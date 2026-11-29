@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 const builder = resolve('scripts/build-editorial.mjs');
+const postAssets = resolve('public/posts');
 const posts = readdirSync('content/threads').map(name => JSON.parse(readFileSync(join('content/threads', name), 'utf8')));
 
 test('every published post has a unique readable URL and preserves its source ID', () => {
@@ -27,6 +28,8 @@ for (const [name, entries, succeeds] of [
     try {
       mkdirSync(join(dir, 'content/threads'), { recursive: true });
       mkdirSync(join(dir, 'lib'));
+      // Gallery-bearing records must retain their committed asset fixtures.
+      if (entries.some(entry => entry.images?.length)) cpSync(postAssets, join(dir, 'public/posts'), { recursive: true });
       for (const entry of entries) writeFileSync(join(dir, 'content/threads', entry.code + '.json'), JSON.stringify(entry));
       const result = spawnSync(process.execPath, [builder], { cwd: dir, encoding: 'utf8' });
       if (succeeds) {

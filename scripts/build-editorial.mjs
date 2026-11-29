@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { validatePostImages } from "../lib/post-images.mjs";
 
 // Bundle editorial records at build time so Pages and the Markdown proxy use
 // the same public inventory, including on deployments without a source tree.
@@ -23,6 +24,7 @@ function records(folder, key, pattern) {
       if (entry.url !== "https://www.threads.com/@savvysave_/post/" + entry.code || !entry.text?.trim()) {
         throw new Error("Missing original Threads source or text in " + name);
       }
+      validatePostImages(entry);
     } else {
       if (!entry.city || !entry.description || !entry.sections?.length) throw new Error("Incomplete guide: " + name);
       for (const section of entry.sections) {
