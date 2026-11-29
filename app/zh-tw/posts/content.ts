@@ -17,6 +17,7 @@ export type ThreadPost = {
   city: string;
   title: string;
   publishedExcerpt?: boolean;
+  images?: { src: string; alt: string; width: number; height: number }[];
 };
 
 export const threadPosts = [...(editorial.threads as ThreadPost[])].sort(

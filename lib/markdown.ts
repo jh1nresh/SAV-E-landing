@@ -102,7 +102,9 @@ ${resources}
   if (path.startsWith("/zh-tw/posts/")) {
     const post = threadPosts.find(p => postPath(p) === path);
     if (!post) return null;
-    return [`# ${post.title}`, post.date, ...(post.publishedExcerpt ? ["節錄，兩筆評論價格請見 Threads 原文。"] : []), post.text, `[@savvysave_ 原文](${post.url})`, resources].join("\n\n") + "\n";
+    return [`# ${post.title}`, post.date, ...(post.publishedExcerpt ? ["節錄，兩筆評論價格請見 Threads 原文。"] : []),
+      ...(post.images?.length ? ["## 貼文圖集", ...post.images.map(image => `![${image.alt.replace(/[\[\]\\\r\n]/g, " ")}](${SITE_ORIGIN}${image.src})`)] : []),
+      post.text, `[@savvysave_ 原文](${post.url})`, resources].join("\n\n") + "\n";
   }
   const key = path.slice(1) as keyof typeof infoPages;
   if (Object.hasOwn(infoPages, key)) {
