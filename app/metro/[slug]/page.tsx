@@ -7,6 +7,7 @@ import { guideMetadata } from '../../zh-tw/guides/content';
 import { TESTFLIGHT_URL } from '../../site';
 import { SITE_ORIGIN } from '../../../lib/site-content';
 import { shopSearchHref, guideCityName, guideDescription, guideHeading, guideStationName, guideStructuredData, guideTitle, guideUpdatedAt, safeJsonLd, shopAnchor, shopMapLink, shopPhoto } from '../../../lib/metro-guide.mjs';
+import BookingCta from '../../components/BookingCta';
 import '../../zh-tw/guides/guides.css';
 import '../food.css';
 
@@ -98,6 +99,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         {tip?.source && <p><a href={tip.source} target="_blank" rel="noopener noreferrer">店家或商圈公告 ↗</a></p>}
       </details>}
     </article>})}</div>
+    <BookingCta surface="metro" slug={slug} variant="pill" />
     {shuanglian && <section className="guide-section" id="faq" aria-labelledby="food-faq-heading">
       <h2 id="food-faq-heading">常見問題</h2>
       {shuanglianFaq.map(({ question, answer }) => <div key={question}>

@@ -1,12 +1,51 @@
 import { POSTS_ROOT, postDate, postMetadata, postPath, sourceOnlyPosts, threadPosts } from "./content";
+import { SITE_ORIGIN } from "../../../lib/site-content";
+import { safeJsonLd } from "../../../lib/metro-guide.mjs";
 import "../guides/guides.css";
 
-export const metadata = postMetadata("城市貼文", "按地區和城市瀏覽 Savvy 在 Threads 發布的美食清單和散步筆記。", POSTS_ROOT);
+const POSTS_DESCRIPTION = "按地區和城市瀏覽 Savvy 在 Threads 發布的美食清單和散步筆記。";
+
+export const metadata = postMetadata("城市貼文", POSTS_DESCRIPTION, POSTS_ROOT);
 
 export default function PostsIndex() {
   const destinations = [...new Set(threadPosts.map((post) => post.region + " · " + post.city))];
+  const url = `${SITE_ORIGIN}${POSTS_ROOT}`;
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#collection`,
+        name: "城市貼文｜Savvy",
+        description: POSTS_DESCRIPTION,
+        url,
+        inLanguage: "zh-Hant",
+        mainEntity: { "@id": `${url}#itemlist` },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${url}#itemlist`,
+        numberOfItems: threadPosts.length,
+        itemListElement: threadPosts.map((post, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: post.title,
+          url: `${SITE_ORIGIN}${postPath(post)}`,
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Savvy", item: `${SITE_ORIGIN}/` },
+          { "@type": "ListItem", position: 2, name: "城市貼文", item: url },
+        ],
+      },
+    ],
+  };
   return (
     <main className="guide-shell" lang="zh-Hant">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
       <a href="/" className="guide-back">← 回到 Savvy</a>
       <header className="guide-header">
         <h1 className="guide-title">城市貼文</h1>

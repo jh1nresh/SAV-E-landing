@@ -16,6 +16,8 @@ export type TravelGuide = {
   city: string;
   date: string;
   description: string;
+  tldr?: string[];
+  faqs?: { q: string; a: string }[];
   sections: { heading: string; paragraphs: Paragraph[]; table?: Comparison }[];
 };
 

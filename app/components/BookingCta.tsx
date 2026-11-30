@@ -1,0 +1,93 @@
+import {
+  getAffiliatesForPage,
+  type AffiliateSurface,
+} from "../../lib/affiliates";
+import "./booking-cta.css";
+
+export type BookingCtaProps = {
+  surface: AffiliateSurface;
+  slug: string;
+  title?: string;
+  variant?: "card" | "pill" | "footer";
+};
+
+const DEFAULT_TITLES: Record<AffiliateSurface, string> = {
+  travel: "行前預訂與交通票券",
+  guide: "出發前順手備齊這些工具",
+  post: "順遊票券、交通與住宿比價",
+  metro: "這站周邊住宿與行程票券",
+};
+
+export default function BookingCta({
+  surface,
+  slug,
+  title,
+  variant = "card",
+}: BookingCtaProps) {
+  const items = getAffiliatesForPage(surface, slug);
+  if (items.length === 0) return null;
+
+  const heading = title ?? DEFAULT_TITLES[surface];
+  const headingId = `booking-cta-${surface}-${slug}`.replace(/[^a-zA-Z0-9_-]/g, "-");
+
+  return (
+    <section
+      className={`booking-cta booking-cta--${variant}`}
+      aria-labelledby={headingId}
+    >
+      <div className="booking-cta__head">
+        <h2 className="booking-cta__title" id={headingId}>
+          {heading}
+        </h2>
+        <span className="booking-cta__tag">合作預訂｜Partner Links</span>
+      </div>
+
+      {variant === "pill" ? (
+        <div className="booking-cta__pills">
+          {items.map((item) => (
+            <a
+              key={item.subId}
+              className="booking-cta__pill"
+              href={item.href}
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+            >
+              <span>{item.label}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div className="booking-cta__grid">
+          {items.map((item) => (
+            <a
+              key={item.subId}
+              className="booking-cta__item"
+              href={item.href}
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+            >
+              <span className="booking-cta__item-top">
+                <span className="booking-cta__merchant">
+                  {item.merchantLabel}
+                </span>
+                {item.badge && (
+                  <span className="booking-cta__badge">{item.badge}</span>
+                )}
+              </span>
+              <span className="booking-cta__label">{item.label} ↗</span>
+              {item.sublabel && variant === "card" && (
+                <span className="booking-cta__sublabel">{item.sublabel}</span>
+              )}
+            </a>
+          ))}
+        </div>
+      )}
+
+      <p className="booking-cta__disclosure">
+        含合作夥伴連結，透過連結預訂我們可能獲得分潤，不影響您的購買價格。Affiliate
+        links: we may earn a commission at no extra cost to you.
+      </p>
+    </section>
+  );
+}

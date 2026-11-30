@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./sakura-editorial.css";
 import { SiteChrome } from "./SiteChrome";
-import { LANG_BOOT_SCRIPT, SITE_DESCRIPTION_ZH, SITE_TITLE_ZH } from "./site";
+import { hreflangAlternates, LANG_BOOT_SCRIPT, SITE_DESCRIPTION_ZH, SITE_TITLE_ZH } from "./site";
 import { SITE_ORIGIN, PRODUCT_TERMS } from "../lib/site-content";
 
 export const metadata: Metadata = {
@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   title: SITE_TITLE_ZH,
   description: SITE_DESCRIPTION_ZH,
   keywords: [...PRODUCT_TERMS],
+  alternates: {
+    languages: hreflangAlternates("/"),
+  },
   openGraph: {
     title: SITE_TITLE_ZH,
     description: SITE_DESCRIPTION_ZH,

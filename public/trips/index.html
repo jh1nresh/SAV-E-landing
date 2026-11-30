@@ -6,6 +6,9 @@
   <title>Savvy 美食地圖收藏 App｜把想去的地方存成地圖</title>
   <meta name="description" content="Savvy 是美食地圖收藏 App：儲存社群貼文連結、確認店家與分店，再把想去的地方排進行程。也能閱讀台北、上海的美食與旅行攻略。">
   <link rel="canonical" href="https://savvy.jeezlabs.io/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://savvy.jeezlabs.io/">
+  <link rel="alternate" hreflang="en" href="https://savvy.jeezlabs.io/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://savvy.jeezlabs.io/">
   <link rel="alternate" type="text/markdown" href="https://savvy.jeezlabs.io/index.md">
   <link rel="service-desc" href="/openapi.json" type="application/json">
   <link rel="service-doc" href="/docs">
@@ -106,6 +109,67 @@
     <h1>Savvy 美食地圖收藏 App</h1>
     <p>Savvy 是 iOS 美食地圖收藏 App。儲存社群連結、確認地點，並把想去的地方排進行程。</p>
     <p><a href="/zh-tw/travel">閱讀旅行攻略</a> · <a href="/zh-tw/posts">瀏覽城市貼文</a> · <a href="/metro">找捷運美食</a></p>
+    <section aria-label="Savvy 工作區功能">
+      <h2>Savvy 工作區五個分頁</h2>
+      <ul>
+        <li><a href="#trips"><strong>我的行程</strong></a>：把確認後的餐廳與景點排進每日行程與步行路線，支援離線檢視與公開範例行程。</li>
+        <li><a href="#atlas"><strong>城市圖鑑</strong></a>：追蹤台北、上海、東京、首爾等城市探索進度，並內嵌台北與上海捷運美食地圖。</li>
+        <li><a href="#collection"><strong>收藏</strong></a>：集中管理待確認的社群線索（Review Candidate）、已確認圖釘（Map Stamp），以及 50+ 篇公開城市貼文與攻略。</li>
+        <li><a href="#journey"><strong>遊記</strong></a>：記錄實際到訪過的店家、筆記與城市足跡，與「想去但還沒去」的收藏分開保存。</li>
+        <li><a href="#app"><strong>App</strong></a>：了解 Savvy iOS Place Memory 工作流程、Free（50 個地點）／Pro（無上限）方案與 TestFlight 測試資訊。</li>
+      </ul>
+    </section>
+    <section aria-label="Savvy 與 Google Maps、Notion、Wanderlog 比較">
+      <h2>Savvy 與 Google Maps、Notion、Wanderlog 比較</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>比較項目</th>
+            <th>Savvy</th>
+            <th>Google Maps</th>
+            <th>Notion</th>
+            <th>Wanderlog</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>社群貼文連結轉地點線索</td>
+            <td>支援（保留 Threads / IG / 小紅書來源連結與線索狀態）</td>
+            <td>不支援（僅能手動搜尋並存成純圖釘）</td>
+            <td>需手動剪貼網址與整理表格</td>
+            <td>需手動搜尋地點或貼上連結</td>
+          </tr>
+          <tr>
+            <td>線索審核 vs 已確認圖釘</td>
+            <td>內建（區分 Clue、Review Candidate 與 Map Stamp）</td>
+            <td>無區分（所有儲存地點混在一起）</td>
+            <td>需自行建立標籤欄位管理</td>
+            <td>以行程清單為主，無來源線索狀態</td>
+          </tr>
+          <tr>
+            <td>捷運／地鐵站美食圖鑑</td>
+            <td>內建台北捷運與上海地鐵站點美食攻略</td>
+            <td>僅顯示一般地圖圖層</td>
+            <td>無內建地圖圖鑑</td>
+            <td>無專為捷運站點設計的美食圖鑑</td>
+          </tr>
+          <tr>
+            <td>想去收藏與實際遊記分離</td>
+            <td>支援（收藏與遊記獨立分頁，避免清單混雜）</td>
+            <td>需另建多個自訂清單</td>
+            <td>需自行設計資料庫關聯</td>
+            <td>偏重單次旅程規劃</td>
+          </tr>
+          <tr>
+            <td>方案與容量</td>
+            <td>Free 免費保存 50 個地點；Pro 無上限（AI 不鎖付費牆）</td>
+            <td>免費（依帳號儲存，無結構化來源追蹤）</td>
+            <td>免費版有區塊與協作限制</td>
+            <td>免費版功能受限，進階匯出需訂閱 Pro</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
   </main>
   <footer class="shellfoot">
     <nav class="shell-resources" aria-label="指南與支援">
