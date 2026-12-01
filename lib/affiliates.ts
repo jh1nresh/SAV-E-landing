@@ -21,18 +21,23 @@ export type AffiliateItem = {
   badge?: string;
 };
 
-export const TRAVELPAYOUTS_MARKER = "605221";
+export const TRAVELPAYOUTS_MARKER = "810133";
+export const TRAVELPAYOUTS_TRS = "605221";
 
 /**
  * Verified Travelpayouts program IDs (`p=`) for `https://tp.media/r`.
+ * `active` reflects whether marker `810133` is currently subscribed to the campaign.
  */
-export const TRAVELPAYOUTS_PROGRAMS: Record<AffiliateMerchant, string> = {
-  klook: "4110",
-  tripcom: "3778",
-  getyourguide: "3965",
-  airalo: "8310",
-  agoda: "2854",
-  kkday: "9074",
+export const TRAVELPAYOUTS_PROGRAMS: Record<
+  AffiliateMerchant,
+  { id: string; active: boolean }
+> = {
+  klook: { id: "4110", active: true },
+  airalo: { id: "8310", active: true },
+  kkday: { id: "9074", active: true },
+  tripcom: { id: "3778", active: false },
+  getyourguide: { id: "3965", active: false },
+  agoda: { id: "2854", active: false },
 };
 
 const MERCHANT_LABELS: Record<AffiliateMerchant, string> = {
@@ -54,14 +59,15 @@ export function buildTravelpayoutsLink({
   subId: string;
 }): string {
   const cleanSubId = subId.replace(/[^a-zA-Z0-9_-]/g, "_");
-  const marker = cleanSubId
-    ? `${TRAVELPAYOUTS_MARKER}.${cleanSubId}`
-    : TRAVELPAYOUTS_MARKER;
   const params = new URLSearchParams({
-    marker,
+    marker: TRAVELPAYOUTS_MARKER,
+    trs: TRAVELPAYOUTS_TRS,
     p: programId,
-    u: targetUrl,
   });
+  if (cleanSubId) {
+    params.set("sub_id", cleanSubId);
+  }
+  params.set("u", targetUrl);
   return `https://tp.media/r?${params.toString()}`;
 }
 
@@ -78,22 +84,24 @@ function materialize(
   slug: string,
   seeds: AffiliateSeed[],
 ): AffiliateItem[] {
-  return seeds.map((seed) => {
-    const subId = `${surface}_${slug}_${seed.merchant}`;
-    return {
-      merchant: seed.merchant,
-      merchantLabel: MERCHANT_LABELS[seed.merchant],
-      label: seed.label,
-      ...(seed.sublabel ? { sublabel: seed.sublabel } : {}),
-      href: buildTravelpayoutsLink({
-        programId: TRAVELPAYOUTS_PROGRAMS[seed.merchant],
-        targetUrl: seed.targetUrl,
+  return seeds
+    .filter((seed) => TRAVELPAYOUTS_PROGRAMS[seed.merchant].active)
+    .map((seed) => {
+      const subId = `${surface}_${slug}_${seed.merchant}`;
+      return {
+        merchant: seed.merchant,
+        merchantLabel: MERCHANT_LABELS[seed.merchant],
+        label: seed.label,
+        ...(seed.sublabel ? { sublabel: seed.sublabel } : {}),
+        href: buildTravelpayoutsLink({
+          programId: TRAVELPAYOUTS_PROGRAMS[seed.merchant].id,
+          targetUrl: seed.targetUrl,
+          subId,
+        }),
         subId,
-      }),
-      subId,
-      ...(seed.badge ? { badge: seed.badge } : {}),
-    };
-  });
+        ...(seed.badge ? { badge: seed.badge } : {}),
+      };
+    });
 }
 
 const TRAVEL_SEEDS: Record<string, AffiliateSeed[]> = {
@@ -132,6 +140,12 @@ const TRAVEL_SEEDS: Record<string, AffiliateSeed[]> = {
       sublabel: "Reef Fleet Terminal 碼頭出發・多船公司比價",
       targetUrl: "https://www.klook.com/zh-TW/city/cairns-106/",
       badge: "行程首選",
+    },
+    {
+      merchant: "kkday",
+      label: "KKday 凱恩斯大堡礁＆庫蘭達雨林套票",
+      sublabel: "支援中文訂票・可搭配碼頭接送",
+      targetUrl: "https://www.kkday.com/zh-tw/city/cairns",
     },
     {
       merchant: "getyourguide",
@@ -195,6 +209,13 @@ const TRAVEL_SEEDS: Record<string, AffiliateSeed[]> = {
       label: "Klook 艾菲爾鐵塔＋塞納河遊船套票",
       sublabel: "中文客服・電子票直接掃碼入場",
       targetUrl: "https://www.klook.com/zh-TW/city/paris-49/",
+      badge: "免排隊",
+    },
+    {
+      merchant: "kkday",
+      label: "KKday 巴黎艾菲爾鐵塔＆博物館通行證",
+      sublabel: "官網售罄時的中文訂票替補方案",
+      targetUrl: "https://www.kkday.com/zh-tw/city/paris",
     },
     {
       merchant: "tripcom",
@@ -223,6 +244,13 @@ const TRAVEL_SEEDS: Record<string, AffiliateSeed[]> = {
       label: "Klook 上海景點門票＆浦江遊船體驗",
       sublabel: "外灘、東方明珠、迪士尼快速訂票",
       targetUrl: "https://www.klook.com/zh-TW/city/shanghai-12/",
+      badge: "熱門票券",
+    },
+    {
+      merchant: "kkday",
+      label: "KKday 上海交通卡＆市區美食體驗",
+      sublabel: "浦東／虹橋機場接送與地鐵通行券",
+      targetUrl: "https://www.kkday.com/zh-tw/city/shanghai",
     },
     {
       merchant: "agoda",
@@ -360,6 +388,12 @@ const DEFAULT_GUIDE_SEEDS: AffiliateSeed[] = [
     badge: "行程工具",
   },
   {
+    merchant: "kkday",
+    label: "KKday 全球一日遊＆在地體驗",
+    sublabel: "繁體中文介面・熱門景點快速預訂",
+    targetUrl: "https://www.kkday.com/zh-tw",
+  },
+  {
     merchant: "tripcom",
     label: "Trip.com 機票、高鐵與飯店比價",
     sublabel: "依收藏清單鎖定住宿區位",
@@ -405,17 +439,17 @@ function getCitySeeds(
   if (city === "shanghai") {
     const all: AffiliateSeed[] = [
       {
-        merchant: "tripcom",
-        label: "Trip.com 上海飯店與高鐵票",
-        sublabel: "海外信用卡友善・近地鐵站住宿",
-        targetUrl: "https://tw.trip.com/hotels/list?city=2",
-        badge: "上海住宿",
-      },
-      {
         merchant: "klook",
         label: "Klook 上海美食與景點套票",
-        sublabel: "外灘游船、迪士尼與市區體驗",
+        sublabel: "外灘遊船、迪士尼與市區體驗",
         targetUrl: "https://www.klook.com/zh-TW/city/shanghai-12/",
+        badge: "上海票券",
+      },
+      {
+        merchant: "kkday",
+        label: "KKday 上海交通卡＆浦江夜遊",
+        sublabel: "機場磁浮、地鐵票與市區導覽",
+        targetUrl: "https://www.kkday.com/zh-tw/city/shanghai",
       },
       {
         merchant: "airalo",

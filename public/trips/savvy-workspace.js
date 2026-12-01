@@ -27,7 +27,7 @@
   });
   const library = [...walks,...restaurants,...taipei,
     {id:'tokyo-tower',name:'東京鐵塔',city:'東京',note:'展望台與參觀資訊',address:'日本東京・港區',image:media+'discovery-live-tokyo.webp',article:'東京鐵塔官方參觀指南',url:'https://www.tokyotower.co.jp/en/',bookingUrl:tpBookingUrl('4110','https://www.klook.com/zh-TW/activity/5260-tokyo-tower-main-deck-ticket/','trips_place_tokyo-tower'),bookingLabel:'Klook 預訂東京鐵塔門票'},
-    {id:'liberty-island',name:'自由女神像',city:'紐約',note:'自由島的渡輪與入島資訊',address:'美國紐約・自由島',image:media+'discovery-live-new-york.webp',article:'美國國家公園署參觀指南',url:'https://www.nps.gov/stli/planyourvisit/index.htm',bookingUrl:tpBookingUrl('3965','https://www.getyourguide.com/statue-of-liberty-l2610/','trips_place_liberty-island'),bookingLabel:'GetYourGuide 預訂自由女神像門票'}
+    {id:'liberty-island',name:'自由女神像',city:'紐約',note:'自由島的渡輪與入島資訊',address:'美國紐約・自由島',image:media+'discovery-live-new-york.webp',article:'美國國家公園署參觀指南',url:'https://www.nps.gov/stli/planyourvisit/index.htm',bookingUrl:tpBookingUrl('4110','https://www.klook.com/zh-TW/city/new-york-10/','trips_place_liberty-island'),bookingLabel:'Klook 預訂紐約自由女神像門票'}
   ];
   const byId = new Map(library.map(p=>[p.id,p]));
   for (const id of ['tokyo-tower', 'liberty-island']) window.savvyGuides.addOfficial(byId.get(id));
