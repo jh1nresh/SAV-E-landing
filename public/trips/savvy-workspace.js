@@ -5,20 +5,29 @@
   const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const restaurants = places.map(p => ({
     id:p.id, name:p.name, city:'上海', note:p.dish, address:p.address, image:'/trips/assets/thumb-'+p.photo+'.webp',
-    article:'第一次吃上海本幫菜，這 7 家怎麼選？', url:'/zh-tw/travel/shanghai-benbang?place='+p.id
+    article:'第一次吃上海本幫菜，這 7 家怎麼選？', url:'/zh-tw/travel/shanghai-benbang?place='+p.id,
+    bookingUrl:p.bookingUrl, bookingLabel:p.bookingLabel
   }));
-  const walks = cityWalks.slice(0,2).map((p,i) => ({
-    id:['wukang','anfu'][i], name:p.name, city:'上海', note:p.description, address:p.detail,
-    image:media+['wukang-mansion.webp','wukang-wide.webp'][i], article:'上海慢慢走：街道散步指南', url:'/zh-tw/travel/shanghai-wukang-walk#walk-'+(i+1)
-  }));
+  const walks = cityWalks.slice(0,2).map((p,i) => {
+    const id = ['wukang','anfu'][i];
+    return {
+      id, name:p.name, city:'上海', note:p.description, address:p.detail,
+      image:media+['wukang-mansion.webp','wukang-wide.webp'][i], article:'上海慢慢走：街道散步指南', url:'/zh-tw/travel/shanghai-wukang-walk#walk-'+(i+1),
+      bookingUrl:tpBookingUrl('4110','https://www.klook.com/zh-TW/city/shanghai-12/','trips_walk_'+id), bookingLabel:'Klook 上海城市漫步與景點套票'
+    };
+  });
   const areas = {'龍山寺':'longshan-temple','台北車站':'taipei-main-station','國父紀念館':'sun-yat-sen-memorial-hall'};
-  const taipei = stationFood.filter(p => p.city==='taipei' && areas[p.area]).map(p => ({
-    id:p.href.split('#').pop(), name:p.name, city:'台北', note:p.dish, address:p.address, image:media+areas[p.area]+'.webp',
-    article:p.area+'站美食攻略', url:p.href
-  }));
+  const taipei = stationFood.filter(p => p.city==='taipei' && areas[p.area]).map(p => {
+    const id = p.href.split('#').pop();
+    return {
+      id, name:p.name, city:'台北', note:p.dish, address:p.address, image:media+areas[p.area]+'.webp',
+      article:p.area+'站美食攻略', url:p.href,
+      bookingUrl:tpBookingUrl('4110','https://www.klook.com/zh-TW/city/taipei-19/','trips_taipei_'+id), bookingLabel:'Klook 台北美食餐券與交通票券'
+    };
+  });
   const library = [...walks,...restaurants,...taipei,
-    {id:'tokyo-tower',name:'東京鐵塔',city:'東京',note:'展望台與參觀資訊',address:'日本東京・港區',image:media+'discovery-live-tokyo.webp',article:'東京鐵塔官方參觀指南',url:'https://www.tokyotower.co.jp/en/'},
-    {id:'liberty-island',name:'自由女神像',city:'紐約',note:'自由島的渡輪與入島資訊',address:'美國紐約・自由島',image:media+'discovery-live-new-york.webp',article:'美國國家公園署參觀指南',url:'https://www.nps.gov/stli/planyourvisit/index.htm'}
+    {id:'tokyo-tower',name:'東京鐵塔',city:'東京',note:'展望台與參觀資訊',address:'日本東京・港區',image:media+'discovery-live-tokyo.webp',article:'東京鐵塔官方參觀指南',url:'https://www.tokyotower.co.jp/en/',bookingUrl:tpBookingUrl('4110','https://www.klook.com/zh-TW/activity/5260-tokyo-tower-main-deck-ticket/','trips_place_tokyo-tower'),bookingLabel:'Klook 預訂東京鐵塔門票'},
+    {id:'liberty-island',name:'自由女神像',city:'紐約',note:'自由島的渡輪與入島資訊',address:'美國紐約・自由島',image:media+'discovery-live-new-york.webp',article:'美國國家公園署參觀指南',url:'https://www.nps.gov/stli/planyourvisit/index.htm',bookingUrl:tpBookingUrl('4110','https://www.klook.com/zh-TW/city/new-york-10/','trips_place_liberty-island'),bookingLabel:'Klook 預訂紐約自由女神像門票'}
   ];
   const byId = new Map(library.map(p=>[p.id,p]));
   for (const id of ['tokyo-tower', 'liberty-island']) window.savvyGuides.addOfficial(byId.get(id));
@@ -341,7 +350,9 @@
       : section === 'guide' ? '閱讀攻略' : tabs[section] || '回到攻略收藏';
     const sources = [{title:p.article,url:p.url}, ...(window.savvyLinksForPlace?.(p.id) || [])];
     const articles = sources.map(source => '<a class="ws-source guide-original" href="'+escape(linkGuide(source.url))+'">'+escape(source.title)+' ↗</a>').join('');
-    root.innerHTML='<article class="ws-place">'+back(target,label)+'<img src="'+escape(p.image)+'" alt=""><p class="ws-meta">'+escape(p.city)+' · '+escape(p.address)+'</p><h1>'+escape(p.name)+'</h1><p class="guide-original">'+escape(p.note)+'</p><section class="ws-related"><h2>相關攻略</h2><div class="guide-actions">'+articles+'</div></section></article>';
+    const booking = p.bookingUrl ? '<a class="ws-source ws-booking" href="'+escape(p.bookingUrl)+'" target="_blank" rel="sponsored noopener noreferrer">'+escape(p.bookingLabel || '預訂行程與票券')+' ↗</a>' : '';
+    const disclosure = p.bookingUrl ? '<p class="ws-meta">含合作訂票連結，透過連結預訂我們可能獲得分潤，不影響您的價格。</p>' : '';
+    root.innerHTML='<article class="ws-place">'+back(target,label)+'<img src="'+escape(p.image)+'" alt=""><p class="ws-meta">'+escape(p.city)+' · '+escape(p.address)+'</p><h1>'+escape(p.name)+'</h1><p class="guide-original">'+escape(p.note)+'</p><section class="ws-related"><h2>相關攻略</h2><div class="guide-actions">'+articles+booking+'</div>'+disclosure+'</section></article>';
   }
   function guideDetail(guide, list, query) {
     const target = returnRoute(query.get('from'), list);

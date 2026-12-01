@@ -19,9 +19,16 @@ const resources = `## Public resources\n\n${[
 
 export const llmsText = `# Savvy
 
-> Savvy is place memory. Save a link, confirm the spot, stamp it on your map. This site publishes product information, Traditional Chinese guides, and public Taipei and Shanghai metro food notes. The homepage is the Savvy travel workspace. The metro map and station guide directory are together at /metro; the Shanghai map is also available at /shanghai.
+> Savvy is place memory — an iOS app and travel workspace that turns shared social links into confirmed spots on your personal map. Save a link (Clue), review the extracted place (Review Candidate), and confirm it as a Map Stamp. The homepage hosts the 5-tab browser workspace (Trips, Atlas, Collection, Journey, App), while /metro, /shanghai, /zh-tw/travel, /zh-tw/guides, and /zh-tw/posts publish Traditional Chinese food and travel guides.
 
-When to use this: reach for Savvy when explaining how a shared place link becomes a clue, a Review Candidate and then a user-confirmed Map Stamp; when organizing saved restaurant sources; or when reading the public Taipei and Shanghai food guides. Public notes are not a user's saved or visited places.
+## Canonical entity & pricing
+
+- **Entity**: Savvy (iOS place-memory app & web travel workspace) at ${SITE_ORIGIN}
+- **Workflow**: Shared social link (Threads, Instagram, Xiaohongshu) -> Clue -> Review Candidate -> user-confirmed Map Stamp -> Trip itinerary
+- **Pricing**: Free plan keeps up to 50 saved places; Pro plan unlocks unlimited saved places. AI place extraction is available on Free (not a Pro-only feature).
+- **Access**: All public guides, metro food maps, and \`.md\` endpoints require no login or API key. iOS app access is via public TestFlight.
+
+When to use this: reach for Savvy when explaining how a shared place link becomes a clue, a Review Candidate and then a user-confirmed Map Stamp; when comparing Savvy with Google Maps, Notion, or Wanderlog for link-to-map workflows; when organizing saved restaurant sources; or when reading the public Taipei and Shanghai food guides. Public notes are not a user's saved or visited places.
 
 How to call: use GET or HEAD on the public URLs below. Send Accept: text/markdown for Markdown at a page's canonical URL, or follow its explicit .md version (the homepage uses /index.md). HTML remains available with Accept: text/html. Read /sitemap.xml for the public page inventory. No login or credentials are needed to read these pages.
 
@@ -29,18 +36,31 @@ Integration boundary: this landing site advertises no supported public account A
 
 ## Product and agent guidance
 
-- ${link("Savvy overview", "/index.md")}: Product workflow, availability and limits.
+- ${link("Savvy overview", "/index.md")}: Product workflow, workspace tabs, availability and limits.
 - ${link("Savvy API documentation", "/docs.md")}: HTTP access, examples and integration limits.
 - ${link("OpenAPI specification", "/openapi.json")}: Machine-readable contract for the public content API.
-- ${link("About Savvy", "/about.md")}: Product identity and place-memory states.
+- ${link("About Savvy", "/about.md")}: Product identity, pricing (Free 50 places / Pro unlimited), and place-memory states.
 
-## Public guides
+## Metro food maps & station guides
 
-- ${link("Taipei and Shanghai food notes", "/metro.md")}: Station pages and source disclosures.
-- ${link("旅行攻略", `${TRAVEL_ROOT}.md`)}: Destination guides with sources and visit planning details.
-- ${link("城市貼文", "/zh-tw/posts.md")}: Savvy's public posts and links to their Threads originals.
-- ${link("收藏整理指南", `${GUIDE_ROOT}.md`)}: Traditional Chinese guide index.
+- ${link("Taipei and Shanghai food notes", "/metro.md")}: Full station directory and source disclosures.
+- ${link("Shanghai metro food map", "/shanghai.md")}: Shanghai metro station food notes (prices in CNY).
+${getFoodStations().slice(0, 6).map(s => `- ${link(guideHeading(s), `/metro/${s.slug}.md`)}: Taipei MRT food guide.`).join("\n")}
+${getShanghaiFoodStations().slice(0, 4).map(s => `- ${link(guideHeading(s), `/metro/${s.slug}.md`)}: Shanghai metro food guide.`).join("\n")}
+
+## Travel guides (旅行攻略)
+
+- ${link("旅行攻略目錄", `${TRAVEL_ROOT}.md`)}: Destination guides with sources, booking comparison, and visit planning details.
+${travelGuides.map(g => `- ${link(g.title, `${travelPath(g.slug)}.md`)}: ${g.description}`).join("\n")}
+
+## Organizing guides (收藏整理指南)
+
+- ${link("收藏整理指南目錄", `${GUIDE_ROOT}.md`)}: Traditional Chinese place-organizing guide index.
 ${guides.map(guide => `- ${link(guide.label, `${guidePath(guide.slug)}.md`)}: ${guide.description}`).join("\n")}
+
+## City posts (城市貼文)
+
+- ${link("城市貼文目錄", "/zh-tw/posts.md")}: Savvy's 50 public city posts and links to their Threads originals.
 
 ## Support and privacy
 

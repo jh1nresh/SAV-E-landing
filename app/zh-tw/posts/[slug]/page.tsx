@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { POSTS_ROOT, postDate, postMetadata, postPath, stationThreads, threadPosts } from "../content";
 import { SITE_ORIGIN } from "../../../../lib/site-content";
 import { safeJsonLd } from "../../../../lib/metro-guide.mjs";
+import BookingCta from "../../../components/BookingCta";
 import "../../guides/guides.css";
 import "../post-gallery.css";
 
@@ -78,15 +79,19 @@ export default async function PostPage(props: Props) {
           </section>
         ) : null}
         <div className="guide-section">
-          {body.split(/\n\n/).map((paragraph, index) => (
-            <p key={index} style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{paragraph}</p>
-          ))}
+          {body.split(/\n\n/).map((paragraph, index) => {
+            if (paragraph.startsWith("## ")) {
+              return <h2 key={index}>{paragraph.slice(3)}</h2>;
+            }
+            return <p key={index} style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{paragraph}</p>;
+          })}
         </div>
       </article>
       <nav className="guide-related" aria-label="原始貼文">
         {related && <a href={related.href}>看{related.title}</a>}
         <a href={post.url}>在 Threads 查看原文與圖片 ↗</a>
       </nav>
+      <BookingCta surface="post" slug={post.slug} variant="footer" />
     </main>
   );
 }

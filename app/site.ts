@@ -10,14 +10,35 @@ export const SITE_DESCRIPTION_ZH =
 
 export const METRO_MAP_COPY = {
   taipei: {
-    "zh-Hant": { title: "台北捷運美食地圖｜Savvy", description: "在台北捷運美食地圖選站，查看站邊店家與完整攻略。" },
-    en: { title: "Taipei MRT food map | Savvy", description: "Choose a Taipei MRT station to find nearby restaurants and food guides." },
+    "zh-Hant": {
+      title: "台北捷運美食地圖｜Savvy",
+      description: "在 Savvy 台北捷運與上海地鐵美食地圖選站，一次查看雙連、中山、大安、靜安寺等站點周邊精選餐廳、招牌餐點、參考價格與完整散步攻略。",
+    },
+    en: {
+      title: "Taipei MRT food map | Savvy",
+      description: "Explore Taipei MRT and Shanghai metro food maps on Savvy. Pick a station to browse curated nearby restaurants, signature dishes, prices, and walking guides.",
+    },
   },
   shanghai: {
-    "zh-Hant": { title: "上海地鐵美食地圖｜Savvy", description: "在上海地鐵美食地圖選站，查看站邊店家與完整攻略。價格以人民幣標示。" },
-    en: { title: "Shanghai metro food map | Savvy", description: "Choose a Shanghai metro station to find nearby restaurants and food guides. Prices are in CNY." },
+    "zh-Hant": {
+      title: "上海地鐵美食地圖｜Savvy",
+      description: "在 Savvy 上海地鐵美食地圖選擇站點，快速瀏覽靜安寺、南京西路、新天地等站邊人氣餐廳、本幫菜小館、參考價格（人民幣）與完整美食散步攻略。",
+    },
+    en: {
+      title: "Shanghai metro food map | Savvy",
+      description: "Explore the Shanghai metro food map on Savvy. Pick a station to browse curated local restaurants, Shanghainese dishes, CNY prices, and station food guides.",
+    },
   },
 } as const;
+
+export function hreflangAlternates(path: string, siteOrigin = "https://savvy.jeezlabs.io") {
+  const normalized = path === "/" ? "" : path;
+  return {
+    "zh-Hant": `${siteOrigin}${normalized || "/"}`,
+    en: `${siteOrigin}${normalized || "/"}?lang=en`,
+    "x-default": `${siteOrigin}${normalized || "/"}`,
+  };
+}
 
 export const isMetroMapPath = (path: string) => path === "/metro" || path === "/shanghai";
 

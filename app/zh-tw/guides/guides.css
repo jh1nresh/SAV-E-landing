@@ -11,6 +11,10 @@
 .guide-shell a:focus-visible, .guide-home a:focus-visible { outline: 3px solid var(--forest); outline-offset: 5px; border-radius: 3px; }
 .guide-toc { padding: 20px 24px; background: var(--kraft); border: 1px solid var(--line); border-radius: var(--radius); }
 .guide-toc p { margin: 0; font-weight: 600; }
+.guide-tldr { margin: 0 0 24px; padding: 20px 24px; background: var(--kraft); border: 1px solid var(--line); border-left: 4px solid var(--forest); border-radius: var(--radius); }
+.guide-tldr h2 { margin: 0 0 10px; font-size: 18px; color: var(--forest); line-height: 1.4; }
+.guide-tldr ul { margin: 0; padding-left: 20px; }
+.guide-tldr li { line-height: 1.85; padding: 3px 0; }
 .guide-toc a { display: inline-block; padding: 6px 0; }
 .guide-section { padding: 32px 0 0; scroll-margin-top: 24px; }
 .guide-section h2, .guide-related h2, .guide-next h2 { color: var(--forest); font-size: 25px; line-height: 1.5; }

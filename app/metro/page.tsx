@@ -1,15 +1,23 @@
 import { getFoodStations, getShanghaiFoodStations } from '../../lib/metro';
 import { FOOD_DISCLAIMER } from '../../lib/metro-logic.mjs';
-import { guideStationName } from '../../lib/metro-guide.mjs';
+import { guideStationName, safeJsonLd } from '../../lib/metro-guide.mjs';
 import { stationEditorial, stationLines } from '../../lib/metro-editorial';
 import { guideMetadata } from '../zh-tw/guides/content';
 import MetroGuideDirectory from './MetroGuideDirectory';
-import MetroMapPage from './MetroMapPage';
-import { METRO_MAP_COPY } from '../site';
+import MetroMapPage, { metroHubSchema } from './MetroMapPage';
+import { hreflangAlternates, METRO_MAP_COPY } from '../site';
 import '../zh-tw/guides/guides.css';
 import './food.css';
 
-export const metadata = guideMetadata(METRO_MAP_COPY.taipei["zh-Hant"].title, METRO_MAP_COPY.taipei["zh-Hant"].description, '/metro');
+const taipeiCopy = METRO_MAP_COPY.taipei["zh-Hant"];
+const baseMeta = guideMetadata(taipeiCopy.title, taipeiCopy.description, '/metro');
+export const metadata = {
+  ...baseMeta,
+  alternates: {
+    ...baseMeta.alternates,
+    languages: hreflangAlternates('/metro'),
+  },
+};
 export default function MetroFoodPage() {
   const cities = [
     { id: 'taipei', name: '台北捷運美食', stations: getFoodStations() },
@@ -18,7 +26,19 @@ export default function MetroFoodPage() {
     slug: station.slug, name: guideStationName(station), cover: station.images.slides[0],
     lines: stationLines(station), ...stationEditorial(station),
   })) }));
-  return <MetroMapPage><section className="guide-shell metro-food metro-directory" lang="zh-Hant" aria-labelledby="metro-directory-title">
+  const schema = metroHubSchema({
+    path: '/metro',
+    title: taipeiCopy.title,
+    description: taipeiCopy.description,
+    stations: cities.flatMap(city => city.stations.map(s => ({ slug: s.slug, name: s.name }))),
+    breadcrumbs: [
+      { name: 'Savvy', path: '/' },
+      { name: '捷運美食地圖', path: '/metro' },
+    ],
+  });
+  return <MetroMapPage>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
+    <section className="guide-shell metro-food metro-directory" lang="zh-Hant" aria-labelledby="metro-directory-title">
     <a className="guide-back" href="/">← 回到首頁</a>
     <header className="guide-header">
       <p className="guide-eyebrow">SAVVY · METRO FOOD GUIDES</p>

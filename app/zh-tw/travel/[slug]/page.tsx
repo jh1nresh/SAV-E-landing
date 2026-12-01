@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { TRAVEL_ROOT, travelGuides, travelMetadata, travelPath } from "../content";
 import { SITE_ORIGIN } from "../../../../lib/site-content";
 import { safeJsonLd } from "../../../../lib/metro-guide.mjs";
+import BookingCta from "../../../components/BookingCta";
 import "../../guides/guides.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -25,11 +26,46 @@ export async function generateMetadata(props: Props) {
 export default async function TravelGuidePage(props: Props) {
   const guide = await findGuide(props);
   const canonical = SITE_ORIGIN + travelPath(guide.slug);
+  const faqNodes = guide.faqs?.length
+    ? [
+        {
+          "@type": "FAQPage",
+          "@id": `${canonical}#faq`,
+          url: canonical,
+          inLanguage: "zh-Hant",
+          mainEntity: guide.faqs.map(({ q, a }) => ({
+            "@type": "Question",
+            name: q,
+            acceptedAnswer: { "@type": "Answer", text: a },
+          })),
+        },
+      ]
+    : [];
   const schema = {
-    "@context": "https://schema.org", "@type": "Article",
-    headline: guide.title, description: guide.description, url: canonical, mainEntityOfPage: canonical,
-    inLanguage: "zh-Hant",
-    author: { "@type": "Organization", name: "Savvy", url: SITE_ORIGIN },
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${canonical}#article`,
+        headline: guide.title,
+        description: guide.description,
+        url: canonical,
+        mainEntityOfPage: canonical,
+        inLanguage: "zh-Hant",
+        dateModified: guide.date,
+        author: { "@type": "Organization", name: "Savvy", url: SITE_ORIGIN },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${canonical}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Savvy", item: `${SITE_ORIGIN}/` },
+          { "@type": "ListItem", position: 2, name: "旅行攻略", item: `${SITE_ORIGIN}${TRAVEL_ROOT}` },
+          { "@type": "ListItem", position: 3, name: guide.title, item: canonical },
+        ],
+      },
+      ...faqNodes,
+    ],
   };
   return (
     <main className="guide-shell guide-article" lang="zh-Hant">
@@ -42,6 +78,16 @@ export default async function TravelGuidePage(props: Props) {
           <p className="guide-lead">{guide.description}</p>
           <p className="guide-small">Savvy · 資料整理於 <time dateTime={guide.date}>{guide.date}</time></p>
         </header>
+        {guide.tldr?.length ? (
+          <aside className="guide-tldr" aria-label="TL;DR 快速結論">
+            <h2>TL;DR 快速結論</h2>
+            <ul>
+              {guide.tldr.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          </aside>
+        ) : null}
         <nav className="guide-toc" aria-label="文章目錄">
           <ol>{guide.sections.map((section, index) => (
             <li key={section.heading}><a href={`#section-${index + 1}`}>{section.heading}</a></li>
@@ -69,7 +115,19 @@ export default async function TravelGuidePage(props: Props) {
             )}
           </section>
         ))}
+        {guide.faqs?.length ? (
+          <section className="guide-section" id="faq">
+            <h2>常見問題</h2>
+            {guide.faqs.map(({ q, a }) => (
+              <div key={q}>
+                <h3>{q}</h3>
+                <p>{a}</p>
+              </div>
+            ))}
+          </section>
+        ) : null}
       </article>
+      <BookingCta surface="travel" slug={guide.slug} title={`${guide.city}熱門票券與行程預訂`} variant="card" />
       <nav className="guide-related" aria-label="更多旅行攻略"><a href={TRAVEL_ROOT}>所有旅行攻略 →</a></nav>
     </main>
   );

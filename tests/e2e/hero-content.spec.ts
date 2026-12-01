@@ -174,7 +174,7 @@ test.describe("hero content and motion", () => {
     await expect(zh).toHaveTitle("台北捷運美食地圖｜Savvy");
     await expect(zh.locator('meta[name="description"]')).toHaveAttribute(
       "content",
-      "在台北捷運美食地圖選站，查看站邊店家與完整攻略。",
+      "在 Savvy 台北捷運與上海地鐵美食地圖選站，一次查看雙連、中山、大安、靜安寺等站點周邊精選餐廳、招牌餐點、參考價格與完整散步攻略。",
     );
     await expect(zh.locator('meta[property="og:title"]')).toHaveAttribute("content", "台北捷運美食地圖｜Savvy");
     await expect(zh.getByRole("heading", { level: 1 })).toHaveText("捷運美食地圖");
@@ -187,7 +187,7 @@ test.describe("hero content and motion", () => {
     await expect(en).toHaveTitle("Taipei MRT food map | Savvy");
     await expect(en.locator('meta[name="description"]')).toHaveAttribute(
       "content",
-      "Choose a Taipei MRT station to find nearby restaurants and food guides.",
+      "Explore Taipei MRT and Shanghai metro food maps on Savvy. Pick a station to browse curated nearby restaurants, signature dishes, prices, and walking guides.",
     );
     await expect(en.getByRole("heading", { level: 1 })).toHaveText("Metro food map");
     await en.close();

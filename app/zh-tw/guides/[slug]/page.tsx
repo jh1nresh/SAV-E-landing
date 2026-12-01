@@ -3,6 +3,7 @@ import { TESTFLIGHT_URL } from "../../../site";
 import { GUIDE_ROOT, SITE_ORIGIN, guideMetadata, guidePath, guides } from "../content";
 import "../guides.css";
 import { organizingGuideSchema, serializeGuideSchema } from "../../../../lib/organizing-guide-schema.mjs";
+import BookingCta from "../../../components/BookingCta";
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
@@ -55,6 +56,7 @@ export default async function GuidePage({ params }: Props) {
           <p className="guide-small">前往 Apple 的測試邀請頁；名額、相容裝置及版本以該頁為準。這不是 App Store 正式下載。</p>
         </aside>
       </article>
+      <BookingCta surface="guide" slug={slug} variant="card" />
       <nav className="guide-related" aria-label="延伸閱讀">
         <h2>接著整理下一步</h2>
         {guides.filter((entry) => entry.slug !== slug).map((entry) => <a key={entry.slug} href={guidePath(entry.slug)}>{entry.label} →</a>)}

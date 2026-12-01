@@ -37,6 +37,26 @@ const nextConfig: NextConfig = {
       { source: "/:path+/", destination: "/:path+", permanent: true },
     ];
   },
+  async headers() {
+    const publicHtmlHeaders = [
+      {
+        key: "Cache-Control",
+        value: "public, s-maxage=3600, stale-while-revalidate=86400",
+      },
+    ];
+    return [
+      { source: "/metro", headers: publicHtmlHeaders },
+      { source: "/metro/:path*", headers: publicHtmlHeaders },
+      { source: "/shanghai", headers: publicHtmlHeaders },
+      { source: "/shanghai/:path*", headers: publicHtmlHeaders },
+      { source: "/zh-tw/:path*", headers: publicHtmlHeaders },
+      { source: "/about", headers: publicHtmlHeaders },
+      { source: "/docs", headers: publicHtmlHeaders },
+      { source: "/contact", headers: publicHtmlHeaders },
+      { source: "/privacy", headers: publicHtmlHeaders },
+      { source: "/support", headers: publicHtmlHeaders },
+    ];
+  },
 };
 
 export default nextConfig;

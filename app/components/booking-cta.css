@@ -1,0 +1,153 @@
+.booking-cta {
+  margin: 32px 0;
+  padding: 20px clamp(14px, 3vw, 24px);
+  background: var(--sakura-wash, #faf5f0);
+  border: 2px solid var(--sakura-edge, #d8cfc4);
+  border-radius: 15px;
+  box-shadow: 3px 4px 0 var(--sakura-shadow, rgba(0, 0, 0, 0.08));
+}
+
+.booking-cta--pill {
+  padding: 16px clamp(14px, 3vw, 22px);
+}
+
+.booking-cta--footer {
+  margin-top: 36px;
+  background: var(--sakura-paper, #fff);
+  box-shadow: 2px 3px 0 var(--kraft, #f3ede4);
+}
+
+.booking-cta__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+
+.booking-cta__title {
+  margin: 0;
+  color: var(--forest, #1d4a3a);
+  font-size: 1.15rem;
+  font-weight: 750;
+  line-height: 1.45;
+}
+
+.booking-cta__tag {
+  font-size: 12px;
+  color: var(--sakura-muted, #6b635b);
+  letter-spacing: 0.04em;
+}
+
+.booking-cta__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.booking-cta--footer .booking-cta__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.booking-cta__item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 14px 16px;
+  min-height: 44px;
+  background: var(--sakura-paper, #fff);
+  border: 1.5px solid var(--sakura-edge, #d8cfc4);
+  border-radius: 11px;
+  color: var(--sakura-ink, #1f1b18);
+  text-decoration: none;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.booking-cta__item:hover {
+  border-color: var(--forest, #1d4a3a);
+  transform: translateY(-1px);
+}
+
+.booking-cta__item:focus-visible,
+.booking-cta__pill:focus-visible {
+  outline: 3px solid var(--forest, #1d4a3a);
+  outline-offset: 3px;
+}
+
+.booking-cta__item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.booking-cta__merchant {
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--forest, #1d4a3a);
+  letter-spacing: 0.03em;
+}
+
+.booking-cta__badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--kraft, #f3ede4);
+  color: var(--forest, #1d4a3a);
+}
+
+.booking-cta__label {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--sakura-ink, #1f1b18);
+}
+
+.booking-cta__sublabel {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--sakura-muted, #6b635b);
+}
+
+.booking-cta__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.booking-cta__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  background: var(--sakura-paper, #fff);
+  border: 1.5px solid var(--forest, #1d4a3a);
+  border-radius: 999px;
+  color: var(--forest, #1d4a3a);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.14s ease;
+}
+
+.booking-cta__pill:hover {
+  background: var(--kraft, #f3ede4);
+}
+
+.booking-cta__disclosure {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--sakura-muted, #6b635b);
+}
+
+@media (max-width: 760px) {
+  .booking-cta__grid,
+  .booking-cta--footer .booking-cta__grid {
+    grid-template-columns: 1fr;
+  }
+}
