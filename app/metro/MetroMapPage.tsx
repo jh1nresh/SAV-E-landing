@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { taipeiDate } from "../../lib/metro-logic.mjs";
 import { SITE_ORIGIN } from "../../lib/site-content";
 import { CityHeroMap } from "./CityHeroMap";
+import { MetroHeading } from "./MetroHeading";
 import "./hero-map.css";
 import "./map-page.css";
 
@@ -59,10 +60,7 @@ export function metroHubSchema({
 export default function MetroMapPage({ children }: { children?: ReactNode }) {
   return (
     <main className="metro-map-page" id="hero">
-      <h1>
-        <span className="zh">捷運美食地圖</span>
-        <span className="en">Metro food map</span>
-      </h1>
+      <MetroHeading />
       <CityHeroMap clock={taipeiDate()} />
       <a className="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" data-testid="osm-attribution">
         Map data © OpenStreetMap contributors
