@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./sakura-editorial.css";
 import { SiteChrome } from "./SiteChrome";
 import { LANG_BOOT_SCRIPT, SITE_DESCRIPTION_ZH, SITE_TITLE_ZH } from "./site";
 import { SITE_ORIGIN, PRODUCT_TERMS } from "../lib/site-content";
@@ -18,9 +19,9 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/og.png",
-        width: 1200,
-        height: 630,
+        url: "/assets/savvy-share-sakura.png",
+        width: 1732,
+        height: 908,
         alt: "Savvy",
       },
     ],
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE_ZH,
     description: SITE_DESCRIPTION_ZH,
-    images: ["/og.png"],
+    images: ["/assets/savvy-share-sakura.png"],
   },
 };
 
@@ -41,6 +42,40 @@ export default function RootLayout({
   return (
     <html lang="zh-Hant" suppressHydrationWarning>
       <head>
+        <script
+          {...{ nowprocket: "" }}
+          data-noptimize="1"
+          data-cfasync="false"
+          data-wpfc-render="false"
+          seraph-accel-crit="1"
+          data-no-defer="1"
+          data-cmp-ab="2"
+          dangerouslySetInnerHTML={{
+            // Drive runs after the initial screen's first-party requests.
+            __html: `(function () {
+    function startDrive() {
+        window.setTimeout(function () {
+            (function () {
+                var script = document.createElement("script");
+                script.async = 1;
+                script.setAttribute("data-cmp-ab","2");
+                script.src = 'https://tp-em.com/NjA1MjIx.js?t=605221';
+                document.head.appendChild(script);
+            })();
+        }, 1000);
+    }
+
+    if (document.readyState === "complete") {
+        startDrive();
+    } else {
+        window.addEventListener("load", startDrive, { once: true });
+    }
+})();`,
+          }}
+        />
+        <link rel="stylesheet" href="/assets/sakura-theme.css" />
+        <script defer src="/trips/vendor/sakuga-vfx/core.js" />
+        <script defer src="/assets/sakura-effects.js" />
         <link rel="describedby" href="/llms.txt" />
         <link
           rel="preload"

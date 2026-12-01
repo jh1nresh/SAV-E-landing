@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { writeFileSync } from "node:fs";
+import { copyFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
@@ -70,9 +70,10 @@ function isDirectRun() {
 function main() {
   const out = process.argv[2] || "public/og.png";
   console.log(`make-og: start ${out}`);
-  const png = buildOgPng();
-  writeFileSync(out, png);
-  console.log(`wrote ${out}`, png.length);
+  // Keep the original public URL useful for previously shared links.
+  // New metadata points directly to the versioned Sakura artwork.
+  copyFileSync("public/assets/savvy-share-sakura.png", out);
+  console.log(`Updated ${out} from the Sakura share artwork`);
   // Stop before any statement appended after this call can run.
   process.exit(0);
 }
