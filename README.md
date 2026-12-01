@@ -1,6 +1,6 @@
 # SAV-E landing
 
-Next.js landing for **Savvy** (`sav-e-landing` on Vercel). Coral hero (App claim + App Store + five official stickers + interactive Doodle metro food map), then Passport / Friends / Day-Night bands, a download CTA, and the footer. zh/en toggle.
+Next.js site for **Savvy** (`sav-e-landing` on Vercel). The Sakura workspace is the homepage, with standalone Taipei and Shanghai metro food maps.
 
 This GitHub repo (`jh1nresh/SAV-E-landing`) is what Vercel project `jhinreshs-projects/sav-e-landing` deploys. Next.js is auto-detected; `.vercel` project metadata stays gitignored.
 
@@ -14,10 +14,16 @@ NEXT_PUBLIC_TESTFLIGHT_URL="https://testflight.apple.com/join/aSVm9hRJ"
 
 App Store badges keep `data-swap="appstore-url"` so the href can be swapped at launch. The current TestFlight destination is identified by a visible localized beta note and the badge's accessible description; update that release-status copy with the destination at launch.
 
+### Savvy test list
+
+- For a local form and email preview without sending, run `SAVVY_TEST_LIST_PREVIEW=1 npm run dev`. Submit a sample address on the homepage. Open `/api/test-list?preview=email` to preview the confirmation email.
+- Set `RESEND_API_KEY`, `SAVVY_TEST_LIST_FROM` (a verified Resend sender such as `Savvy <hello@example.com>`), and `SAVVY_TEST_LIST_SEGMENT` (the ID of a dedicated Resend test-list segment) as server-only variables. Use a Resend key with Contacts and sending access and create the string contact property `savvy_test_confirmation`. Keep the secret in the environment or an ignored local env file. The Sakura workspace sends the signup to the same-origin `POST /api/test-list`. The server requires all three variables before accepting a production signup.
+- Contacts are saved in the configured segment before Resend accepts a transactional email. This flow does not subscribe anyone to a newsletter or update global opt-out preferences. Send testing invitations to the segment separately when the beta opens.
+
 ## Language
 
 - Default: Traditional Chinese (`zh-Hant`)
-- English: `?lang=en` or the EN chip. The homepage is prerendered in Chinese; the head boot script applies the English title and description when `lang=en`, so the page does not read search params.
+- English: choose English in the workspace footer. The metro experience has its own EN chip and supports `?lang=en`.
 - The toggle sets `<html lang>` to `zh-Hant` or `en`
 
 ## Product lock (copy)
@@ -45,7 +51,9 @@ npm run check
 
 ## Pages
 
-- `/` landing
+- `/` Sakura workspace with Trips, Atlas, Collections, Journey and the iOS introduction
+- `/metro` combines the metro map and station guide directory; `/discover` redirects here. `/shanghai` retains its city map.
+- `/zh-tw/travel` travel guides, `/zh-tw/posts` Threads articles with readable slugs and original source links; `/metro/[station]` station guides. Old Threads-code URLs permanently redirect to the corresponding article.
 - `/privacy`
 - `/support`
 - `mailto:support@sav-e.app`
@@ -101,3 +109,14 @@ Run against a production build with `npm run build` followed by `CI=true npm tes
 After a separately approved production deployment, rerun the HTTP checks against
 the canonical domain and repeat the Is Agentic audit. Code changes cannot promise
 search ranking or a new readiness score.
+
+## Editorial publishing and Search Console
+
+Travel guide records live in `content/travel`. Public Threads records live in
+`content/threads` with their original profile permalink. The metro catalog adds
+station originals already linked on the site. `npm run prepare:content`
+validates the records and builds the shared inventory for the collection shelf,
+sitemap, HTML, and negotiated Markdown. Trips and visited-city progress remain
+in the browser and have no sitemap entries.
+
+See [Search Console and Is Agentic verification](docs/editorial-search.md).

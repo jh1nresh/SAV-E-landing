@@ -1,11 +1,13 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { validatePostImages } from "../lib/post-images.mjs";
 
 // Bundle editorial records at build time so Pages and the Markdown proxy use
 // the same public inventory, including on deployments without a source tree.
 function records(folder, key, pattern) {
   const dir = join("content", folder);
   if (!existsSync(dir)) return [];
+  const slugs = new Set();
   return readdirSync(dir).filter(name => name.endsWith(".json")).sort().map(name => {
     const entry = JSON.parse(readFileSync(join(dir, name), "utf8"));
     if (!pattern.test(entry[key]) || name !== entry[key] + ".json") {
@@ -15,9 +17,14 @@ function records(folder, key, pattern) {
       throw new Error("Missing title, region or date in " + name);
     }
     if (folder === "threads") {
+      if (typeof entry.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.slug) || slugs.has(entry.slug)) {
+        throw new Error("Missing, invalid or duplicate post slug in " + name);
+      }
+      slugs.add(entry.slug);
       if (entry.url !== "https://www.threads.com/@savvysave_/post/" + entry.code || !entry.text?.trim()) {
         throw new Error("Missing original Threads source or text in " + name);
       }
+      validatePostImages(entry);
     } else {
       if (!entry.city || !entry.description || !entry.sections?.length) throw new Error("Incomplete guide: " + name);
       for (const section of entry.sections) {

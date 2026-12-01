@@ -1,10 +1,11 @@
 import { guides, GUIDE_ROOT, guidePath } from "../app/zh-tw/guides/content";
 import { TRAVEL_ROOT, travelGuides, travelPath } from "../app/zh-tw/travel/content";
-import { postPath, threadPosts } from "../app/zh-tw/posts/content";
+import { canonicalPostPath, postPath, sourceOnlyPosts, threadPosts } from "../app/zh-tw/posts/content";
 import { getFoodStations, getShanghaiFoodStations } from "./metro";
-import { guideDescription, guideHeading, guideUpdatedAt, shopAnchor, shopMapLink } from "./metro-guide.mjs";
+import { shopSearchHref, guideDescription, guideHeading, guideUpdatedAt, shopAnchor, shopMapLink } from "./metro-guide.mjs";
+import { relatedStations, shuanglianComparison, shuanglianComparisonHeaders, shuanglianFaq, shuanglianPlans, shuanglianTips, stationEditorial } from "./metro-editorial";
 import { FOOD_DISCLAIMER, foodShopRows } from "./metro-logic.mjs";
-import { HERO_EN, HERO_ZH, SITE_DESCRIPTION_EN, SITE_DESCRIPTION_ZH, SITE_TITLE_EN, SITE_TITLE_ZH, TESTFLIGHT_URL } from "../app/site";
+import { METRO_MAP_COPY, TESTFLIGHT_URL } from "../app/site";
 import { infoPages, privacyGuidance, SITE_ORIGIN } from "./site-content";
 
 const link = (name: string, path: string) => `[${name}](${SITE_ORIGIN}${path})`;
@@ -18,7 +19,7 @@ const resources = `## Public resources\n\n${[
 
 export const llmsText = `# Savvy
 
-> Savvy is place memory. Save a link, confirm the spot, stamp it on your map. This site publishes product information, Traditional Chinese guides, and public Taipei and Shanghai metro food notes. The homepage is Taipei, with a city switch to Shanghai. It does not choose a city from language or location.
+> Savvy is place memory. Save a link, confirm the spot, stamp it on your map. This site publishes product information, Traditional Chinese guides, and public Taipei and Shanghai metro food notes. The homepage is the Savvy travel workspace. The metro map and station guide directory are together at /metro; the Shanghai map is also available at /shanghai.
 
 When to use this: reach for Savvy when explaining how a shared place link becomes a clue, a Review Candidate and then a user-confirmed Map Stamp; when organizing saved restaurant sources; or when reading the public Taipei and Shanghai food guides. Public notes are not a user's saved or visited places.
 
@@ -29,12 +30,15 @@ Integration boundary: this landing site advertises no supported public account A
 ## Product and agent guidance
 
 - ${link("Savvy overview", "/index.md")}: Product workflow, availability and limits.
-- ${link("Savvy API documentation", "/docs.md")}: When to use the site, HTTP access and unavailable integrations.
+- ${link("Savvy API documentation", "/docs.md")}: HTTP access, examples and integration limits.
+- ${link("OpenAPI specification", "/openapi.json")}: Machine-readable contract for the public content API.
 - ${link("About Savvy", "/about.md")}: Product identity and place-memory states.
 
 ## Public guides
 
 - ${link("Taipei and Shanghai food notes", "/metro.md")}: Station pages and source disclosures.
+- ${link("旅行攻略", `${TRAVEL_ROOT}.md`)}: Destination guides with sources and visit planning details.
+- ${link("城市貼文", "/zh-tw/posts.md")}: Savvy's public posts and links to their Threads originals.
 - ${link("收藏整理指南", `${GUIDE_ROOT}.md`)}: Traditional Chinese guide index.
 ${guides.map(guide => `- ${link(guide.label, `${guidePath(guide.slug)}.md`)}: ${guide.description}`).join("\n")}
 
@@ -45,24 +49,41 @@ ${guides.map(guide => `- ${link(guide.label, `${guidePath(guide.slug)}.md`)}: ${
 `;
 
 // Only curated public data enters this representation; no account or share lookup.
-function taipeiHomeMarkdown() {
-  return `# ${SITE_TITLE_ZH}\n\n${SITE_DESCRIPTION_ZH}\n\n${SITE_TITLE_EN}\n\n${SITE_DESCRIPTION_EN}\n\n${HERO_ZH.join("\n")}\n\n${HERO_EN.join("\n")}\n\n[Public iOS TestFlight invitation](${TESTFLIGHT_URL})\n\n${resources}\n`;
-}
-
-function shanghaiMarkdown() {
-  const stations = getShanghaiFoodStations();
-  const body = stations.map((station) => `## ${station.station}\n\n第 ${station.n} 站。${station.metro_lines?.length ? `${station.metro_lines.join("、")} 號線。` : ""}\n\n${station.shops.map((shop) => `- ${shop.name ?? "店家"}：${shop.address ?? ""}`).join("\n")}`).join("\n\n");
-  return `# 上海地鐵美食｜Savvy\n\n中文為主。店名和地址用中文，方便給司機或店員看。價錢是人民幣（¥）；筆記沒寫價錢的店，不顯示金額。\n\n${body}\n\n${resources}\n`;
+function metroMapMarkdown(city: "taipei" | "shanghai") {
+  const { title, description } = METRO_MAP_COPY[city]["zh-Hant"];
+  const stations = city === "shanghai" ? getShanghaiFoodStations() : getFoodStations();
+  return [
+    `# ${title}`,
+    description,
+    link("捷運美食攻略", "/metro"),
+    ...stations.map(station => [
+      `## ${link(station.station, `/metro/${station.slug}`)}`,
+      station.shops.map(shop => `- ${shop.name ?? "店家"}：${shop.address ?? ""}`).join("\n"),
+    ].join("\n\n")),
+    "[Map data © OpenStreetMap contributors](https://www.openstreetmap.org/copyright)",
+  ].join("\n\n") + "\n";
 }
 
 export function markdownFor(path: string): string | null {
-  if (path === "/") return taipeiHomeMarkdown();
-  if (path === "/shanghai") return shanghaiMarkdown();
+  path = canonicalPostPath(path);
+  if (path === "/") return `# Savvy 美食地圖收藏 App
+
+Savvy 是 iOS 美食地圖收藏 App。儲存社群連結、確認地點，並把想去的地方排進行程。
+
+我的行程、城市圖鑑、收藏與遊記是瀏覽器中的工作區。攻略與公開貼文可以無須登入直接閱讀。公開的店家清單與示例行程不代表任何人的到訪紀錄。
+
+${resources}
+`;
+  if (path === "/discover") return markdownFor("/metro");
+  if (path === "/shanghai") return metroMapMarkdown("shanghai");
   if (path === TRAVEL_ROOT || path === "/zh-tw/posts") {
     const isGuide = path === TRAVEL_ROOT;
     const entries = isGuide
       ? travelGuides.map(g => link(g.title, travelPath(g.slug)))
-      : threadPosts.map(p => link(p.title, postPath(p.code)));
+      : [
+          ...threadPosts.map(p => `${link(p.title, postPath(p))} · [Threads 原文](${p.url})`),
+          ...sourceOnlyPosts.map(p => `${link(p.title, p.href)} · [Threads 原文](${p.url})`),
+        ];
     return `# ${isGuide ? "旅行攻略" : "城市貼文"}\n\n${entries.map(entry => "- " + entry).join("\n")}\n\n${resources}\n`;
   }
   if (path.startsWith(TRAVEL_ROOT + "/")) {
@@ -79,14 +100,16 @@ export function markdownFor(path: string): string | null {
     return [`# ${guide.title}`, guide.description, [guide.region, guide.city, guide.date].join(" · "), ...body, resources].join("\n\n") + "\n";
   }
   if (path.startsWith("/zh-tw/posts/")) {
-    const post = threadPosts.find(p => postPath(p.code) === path);
+    const post = threadPosts.find(p => postPath(p) === path);
     if (!post) return null;
-    return [`# ${post.title}`, post.date, ...(post.publishedExcerpt ? ["節錄，兩筆評論價格請見 Threads 原文。"] : []), post.text, `[@savvysave_ 原文](${post.url})`, resources].join("\n\n") + "\n";
+    return [`# ${post.title}`, post.date, ...(post.publishedExcerpt ? ["節錄，兩筆評論價格請見 Threads 原文。"] : []),
+      ...(post.images?.length ? ["## 貼文圖集", ...post.images.map(image => `![${image.alt.replace(/[\[\]\\\r\n]/g, " ")}](${SITE_ORIGIN}${image.src})`)] : []),
+      post.text, `[@savvysave_ 原文](${post.url})`, resources].join("\n\n") + "\n";
   }
   const key = path.slice(1) as keyof typeof infoPages;
   if (Object.hasOwn(infoPages, key)) {
     const page = infoPages[key];
-    return `# ${page.title}\n\n${page.description}\n\n${sections(page.sections)}\n\n${key === "docs" ? `\`curl -i -H 'Accept: text/markdown' ${SITE_ORIGIN}/\`\n\n[Website code on GitHub](https://github.com/jh1nresh/SAV-E-landing)\n\n` : ""}${resources}\n`;
+    return `# ${page.title}\n\n${page.description}\n\n${sections(page.sections)}\n\n${key === "docs" ? `\`curl -i -H 'Accept: text/markdown' ${SITE_ORIGIN}/\`\n\n[OpenAPI specification](https://savvy.jeezlabs.io/openapi.json) · [Public guide catalog](https://savvy.jeezlabs.io/trips/library.json)\n\n[Website code on GitHub](https://github.com/jh1nresh/SAV-E-landing)\n\n` : ""}${resources}\n`;
   }
   if (path === "/privacy") return `# Savvy Privacy Policy\n\nSavvy is your private place memory. Places you confirm and save stay yours by default. We do not sell your map. Free keeps 50 saved places. Pro is unlimited saved places.\n\n${sections(privacyGuidance)}\n\n${resources}\n`;
   if (path === "/support") return `# Savvy Support\n\nRead ${link("the HTML support page", "/support")} for the existing published support channel. Share a short, redacted problem description rather than passwords, tokens or an entire place collection.\n\n[Public TestFlight invitation](${TESTFLIGHT_URL})\n\nAvailability and version are determined by Apple and the current build.\n\n${resources}\n`;
@@ -97,9 +120,42 @@ export function markdownFor(path: string): string | null {
     if (block.type === "table" && "rows" in block) return block.rows?.map((row, i) => `| ${row.join(" | ")} |${i === 0 ? `\n| ${row.map(() => "---").join(" | ")} |` : ""}`).join("\n");
     return `${block.type === "question" ? "### " : ""}${"text" in block ? block.text : ""}`;
   }).join("\n\n")}`).join("\n\n")}\n\n[查看 Savvy TestFlight 測試版](${TESTFLIGHT_URL})\n\n這不是 App Store 正式下載。${resources}\n`;
-  if (path === "/metro") return `# 台北、上海捷運美食攻略｜Savvy\n\n${FOOD_DISCLAIMER}\n\n${[{ name: '台北捷運美食', stations: getFoodStations() }, { name: '上海地鐵美食', stations: getShanghaiFoodStations() }].map(city => `## ${city.name}\n\n${city.stations.map(station => `- ${link(guideHeading(station), `/metro/${station.slug}`)}: ${station.tagline ?? ""}`).join("\n")}`).join("\n\n")}\n\n${resources}\n`;
-  const station = [...getFoodStations(), ...getShanghaiFoodStations()].find(entry => path === `/metro/${entry.slug}`);
-  if (station) return `# ${guideHeading(station)}｜Savvy\n\n${guideDescription(station)}\n\n原始筆記：${station.date} · 頁面更新：${guideUpdatedAt(station)}\n\n${station.tagline ?? ""}\n\n${FOOD_DISCLAIMER}\n\n${Object.entries(station.posts).filter(([, url]) => url).map(([name, url]) => `[${name}](${url})`).join(" · ")}\n\n## 店家快速索引\n\n${station.shops.map((shop, index) => `- ${link(shop.name ?? '店家', `/metro/${station.slug}#${shopAnchor(shop, index)}`)}`).join('\n')}\n\n${station.shops.map(shop => { const map = shopMapLink(station, shop); return `## ${shop.name ?? "店家"}\n\n${foodShopRows(shop, station.city).map(([label, value]) => `- ${label}: ${value}`).join("\n")}\n\n[${map.label}](${map.href})`; }).join("\n\n")}\n\n外送價不等於店內價；舊菜單或食記價格不代表今天售價。查詢日期不等於店家更新日期；暫停供應、堂食與窗口限制請看各店說明。步行數字採來源估計，起點可能是其他鄰近車站。地圖連結依店名與地址搜尋，出發前請確認分店與當日營業時間。\n\n${resources}\n`;
+  if (path === "/metro") return `# 台北、上海捷運美食攻略｜Savvy\n\n${FOOD_DISCLAIMER}\n\n${[{ name: '台北捷運美食', stations: getFoodStations() }, { name: '上海地鐵美食', stations: getShanghaiFoodStations() }].map(city => `## ${city.name}\n\n${city.stations.map(station => `- ${link(guideHeading(station), `/metro/${station.slug}`)}: ${stationEditorial(station).intro}`).join("\n")}`).join("\n\n")}\n\n${resources}\n`;
+  const stations = [...getFoodStations(), ...getShanghaiFoodStations()];
+  const station = stations.find(entry => path === `/metro/${entry.slug}`);
+  if (station) {
+    const more = relatedStations(station, stations).map(other => link(guideHeading(other), `/metro/${other.slug}`));
+    const shuanglian = station.slug === "shuanglian";
+    const dayPlans = shuanglian
+      ? ["## 平日和週末怎麼吃", shuanglianPlans.map(({ when, parts }) => `- **${when}** ${parts.map(part => typeof part === "string" ? part : link(part.name, `/metro/${station.slug}#${part.anchor}`)).join("")}`).join("\n")]
+      : [];
+    const comparison = shuanglian ? ["## 雙連站小吃與甜點速查", [
+      `| ${shuanglianComparisonHeaders.join(" | ")} |`,
+      `| ${shuanglianComparisonHeaders.map(() => "---").join(" | ")} |`,
+      ...shuanglianComparison(station).map(({ name, anchor, cells }) =>
+        `| ${[link(name, `/metro/${station.slug}#${anchor}`), ...cells].join(" | ")} |`),
+    ].join("\n"), "外送和歷史菜單價格供參考，店內價格及假日時間以店家公告為準。"] : [];
+    const faq = shuanglian ? ["## 常見問題", ...shuanglianFaq.map(({ question, answer }) => `### ${question}\n\n${answer}`)] : [];
+    const shops = station.shops.map(shop => {
+      const map = shopMapLink(station, shop);
+      const tip = station.slug === "shuanglian" && shop.key ? shuanglianTips[shop.key] : undefined;
+      const rows = foodShopRows(shop, station.city).map(([label, value]) => `- ${label}: ${value}`).join("\n");
+      return [`## ${shop.name ?? "店家"}`, tip?.note, rows, tip?.source && `[店家或商圈公告](${tip.source})`,
+        `[Google Maps](${shopSearchHref(station, shop)}) · [${map.label}](${map.href})`].filter(Boolean).join("\n\n");
+    });
+    return [`# ${guideHeading(station)}｜Savvy`, guideDescription(station), `原始筆記：${station.date} · 頁面更新：${guideUpdatedAt(station)}`,
+      stationEditorial(station).intro, FOOD_DISCLAIMER,
+      Object.entries(station.posts).filter(([, url]) => url).map(([name, url]) => `[${name}](${url})`).join(" · "),
+      ...comparison, ...dayPlans,
+      ...(!shuanglian ? ["## 店家快速索引", station.shops.map((shop, index) => `- ${link(shop.name ?? "店家", `/metro/${station.slug}#${shopAnchor(shop, index)}`)}`).join("\n")] : []),
+      ...shops, "外送價不等於店內價；舊菜單或食記價格不代表今天售價。查詢日期不等於店家更新日期；暫停供應、堂食與窗口限制請看各店說明。步行數字採來源估計，起點可能是其他鄰近車站。地圖連結依店名與地址搜尋，出發前請確認分店與當日營業時間。",
+      ...faq, "## 把想吃的店留到下次",
+      "在 iPhone 分享店家連結給 Savvy，或複製到 App。確認分店後，再存進自己的地圖。",
+      link("查看 Savvy App 測試名單", "/#app"),
+      ...(shuanglian ? [`[查看 iOS TestFlight 測試版](${TESTFLIGHT_URL})`, link("把 IG 收藏整理成地圖", guidePath("instagram-restaurants-to-map"))] : []),
+      ...(more.length ? ["## 同線延伸推薦", more.join(" · ")] : []),
+      ...(shuanglian ? [link("查看全部台北捷運美食", "/metro#taipei")] : []), resources].filter(Boolean).join("\n\n") + "\n";
+  }
   return null;
 }
 

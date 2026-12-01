@@ -20,9 +20,6 @@
     const onMap = mapped.length > 0;
     const sceneCity = Object.hasOwn(cityScenes, trip.city) ? trip.city : all.find(p => Object.hasOwn(cityScenes, p.city))?.city;
     const scene = cityScenes[sceneCity];
-    const sceneImage = scene === 'Shanghai' || scene === 'Taipei'
-      ? 'pocket-city/' + scene + '/still.png'
-      : scene ? 'city-bar-assets/' + scene.toLowerCase() + '-pocket.webp' : '';
     const active = selectedDay < 0 ? all : tripStops[selectedDay] || [];
     const near = active.filter(p => pins[p.id]);
     const guideMap = new Map();
@@ -31,20 +28,17 @@
       guideMap.get(place.article).push(place);
     }
     function articleHref(place) {
-      const url = new URL(place.url, document.baseURI);
-      if (url.origin !== location.origin || !['/trips/walks.html', '/trips/shanghai.html'].includes(url.pathname)) return e(place.url);
-      url.searchParams.set('trip', trip.id);
-      return e(url.pathname + url.search + url.hash);
+      return e(api.linkGuide(place.url));
     }
     function coverArticle(group) {
       const food = group.find(p => p.id === 'lan-xin');
       const place = food || group[0];
       const walk = place.id === 'wukang' || place.id === 'anfu';
-      const image = food ? 'news-assets/benbang.webp' : walk ? 'news-assets/wukang-road.webp' : place.image;
+      const image = food ? '/trips/news-assets/benbang.webp' : walk ? '/trips/news-assets/wukang-road.webp' : place.image;
       return '<a class="reader-article" href="'+articleHref(place)+'"><img src="'+e(image)+'" alt=""><small>'+e(place.city)+' ／ '+(food ? '本幫菜' : walk ? '城市散步' : '地點攻略')+'</small><h3>'+e(place.article)+'</h3></a>';
     }
     function mapView() {
-      if (!onMap) return scene ? '<div class="reader-scene"><img src="'+sceneImage+'" alt="'+e(sceneCity)+'的 Pocket City 街區模型"><a class="reader-chip" href="pocket-city/'+scene+'/index.html">打開互動街區 ↗</a></div>' :
+      if (!onMap) return scene ? '<div class="reader-scene"><img src="/trips/pocket-city/'+scene+'/still.png" alt="'+e(sceneCity)+'的 Pocket City 街區模型"><a class="reader-chip" href="/trips/pocket-city/'+scene+'/index.html">打開互動街區 ↗</a></div>' :
         '<div class="reader-scene reader-no-map"><p>這趟行程尚無街區地圖</p></div>';
       const marks = mapped.map(p => {
         const {x,y,tx,ty,label}=pins[p.id];
@@ -63,9 +57,9 @@
         box=[left,top,width,height].join(' ');
       }
       const labels=roadLabels.map(([x,y,title,rotation])=>'<text transform="translate('+x+' '+y+') rotate('+rotation+')">'+title+'</text>').join('');
-      return '<div class="reader-map"><svg viewBox="'+box+'" role="group" aria-label="上海街區地圖與攻略連結"><image href="news-assets/shanghai-walk-streets.svg" width="720" height="644"/><g class="reader-roads">'+labels+'</g>'+marks+'</svg>'+
+      return '<div class="reader-map"><svg viewBox="'+box+'" role="group" aria-label="上海街區地圖與攻略連結"><image href="/trips/news-assets/shanghai-walk-streets.svg" width="720" height="644"/><g class="reader-roads">'+labels+'</g>'+marks+'</svg>'+
         '<div class="map-mode"><button type="button" data-overview '+(selectedDay<0?'aria-pressed="true"':'aria-pressed="false"')+'>全程街圖</button>' +
-        '<a href="pocket-city/Shanghai/index.html" aria-label="打開武康路 Pocket City 互動模型">街區模型 ↗</a></div>'+
+        '<a href="/trips/pocket-city/Shanghai/index.html" aria-label="打開武康路 Pocket City 互動模型">街區模型 ↗</a></div>'+
         '<div class="map-zoom"><button data-zoom="in" type="button" aria-label="放大街圖">＋</button><button data-zoom="out" type="button" aria-label="縮小街圖">−</button></div><small class="reader-map-credit"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></small></div>';
     }
     function dayRow(day,i) {
@@ -88,7 +82,7 @@
     if (guides.some(g=>g.some(p=>p.id==='lan-xin'))) guides.sort((a,b)=>Number(b.some(p=>p.id==='lan-xin'))-Number(a.some(p=>p.id==='lan-xin')));
     const articleSection=guides.map(coverArticle).join('') || '<p class="reader-muted">加入地點後，就能從這裡讀攻略。</p>';
     const details=all.map(p=>'<a class="reader-directory" href="'+e(linkPlace(p.id))+'"><img src="'+e(p.image)+'" alt=""><span><strong>'+e(p.name)+'</strong><small>'+e(p.note)+'</small></span></a>').join('') || '<p class="reader-muted">行程裡還沒有地點。</p>';
-    const figure=scene ? '<figure class="reader-sketch"><img src="'+sceneImage+'" alt=""><figcaption>'+e(sceneCity)+'街區手記</figcaption></figure>' : '';
+    const figure=scene ? '<figure class="reader-sketch"><img src="/trips/pocket-city/'+scene+'/still.png" alt=""><figcaption>'+e(sceneCity)+'街區手記</figcaption></figure>' : '';
     root.innerHTML='<article class="reader"><header class="reader-head"><div><a class="reader-back" href="#trips">← My Trips</a><h1>'+e(trip.title)+'</h1></div><p>'+e(trip.city)+'<span>／</span>'+summary(trip)+'</p></header>'+
       '<div class="reader-board"><div class="reader-route"><h2>每日路線</h2>'+tripStops.map(dayRow).join('')+editor()+figure+'</div>'+
       '<section class="reader-sheet" aria-label="行程街區">'+mapView()+

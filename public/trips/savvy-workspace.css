@@ -136,10 +136,8 @@ body:has(.trip-dashboard) .appnav a[aria-current]:after{display:none}
 }
 .trip-motion:hover { color:var(--green);background:#efece4; }
 .trip-schedule:empty { display:none; }
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes trip-cover-in { from { opacity:.55; } to { opacity:1; } }
-  .trip-slide-enter { animation:trip-cover-in 250ms ease-out; }
-}
+.trip-cover-track { position:relative;overflow:hidden; }
+.trip-cover-track > .trip-slide-out { position:absolute;inset:0;pointer-events:none; }
 .trip-photo.trip-drawing{object-fit:contain;background:#d5d9cd}
 .trip-window:has(.trip-drawing) .trip-photo{padding:.5rem 0 2rem}
 .trip-mini:not(:has(.trip-photo)),.trip-window:not(:has(.trip-photo)){background:linear-gradient(120deg,#415c51,#6b806e)}

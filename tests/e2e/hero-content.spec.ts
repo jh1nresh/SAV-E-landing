@@ -20,7 +20,7 @@ test.describe("hero content and motion", () => {
     for (const clock of clocks) {
       const page = await context.newPage();
       const weekCount = weekNewCount(metro.stores, clock);
-      await page.goto(`/?clock=${clock}`);
+      await page.goto(`/metro?clock=${clock}`);
       await waitForMap(page);
       expect(await page.evaluate(() => window.__savvyMap!.state().weekCount), `weekCount @${clock}`).toBe(weekCount);
       if (weekCount > 0) await expect(page.locator("#stampA")).toContainText(`本週新增 ${weekCount} 家`);
@@ -44,7 +44,7 @@ test.describe("hero content and motion", () => {
     // WebKit walked every live station and hit the 60s default on CI run 43427323912.
     test.setTimeout(120_000);
     // Exercise both kinds present in the shipped data; synthetic edge cases stay in unit tests.
-    await page.goto("/?reduce=1");
+    await page.goto("/metro?reduce=1");
     await waitForMap(page);
     // Map-level stamp follows the data (P0-10): all example = full stamp, mixed = smaller 部分為範例, all post = none.
     const level = stampLevel(metro.stores);
@@ -91,7 +91,7 @@ test.describe("hero content and motion", () => {
     await page.addInitScript(() => {
       Object.defineProperty(window, "__savvyMap", { configurable: true, value: undefined });
     });
-    const html = await page.request.get("/");
+    const html = await page.request.get("/metro");
     const body = await html.text();
     expect(body).not.toMatch(/本週新增\s+\d+\s*家/);
     // the static poster cannot know today's date, so it never prints 本週新增 (the live map paints it from the clock)
@@ -101,7 +101,7 @@ test.describe("hero content and motion", () => {
   });
 
   test("F-2 / (d) forbidden strings are absent", async ({ page }) => {
-    const res = await page.goto("/");
+    const res = await page.goto("/metro");
     const html = (await res?.text()) ?? "";
     expect(html).not.toContain("本機互動原型");
     expect(html).not.toContain("10/25 預定");
@@ -119,7 +119,7 @@ test.describe("hero content and motion", () => {
         /* ignore */
       }
     });
-    await page.goto("/");
+    await page.goto("/metro");
     await waitForMap(page);
     const banned = hosts.filter((h) => /googleapis|gstatic|maps\.google/.test(h));
     expect(banned).toEqual([]);
@@ -135,7 +135,7 @@ test.describe("hero content and motion", () => {
         /* ignore */
       }
     });
-    const response = await page.goto("/");
+    const response = await page.goto("/metro");
     await page.waitForLoadState("domcontentloaded");
     const html = (await response?.text()) ?? "";
     expect(Buffer.byteLength(html, "utf8")).toBeLessThan(500 * 1024);
@@ -147,57 +147,9 @@ test.describe("hero content and motion", () => {
     expect(firstParty).toEqual([]);
   });
 
-  test("E-1 LCP is the hero headline, badge, or first-screen app screenshot — not the map or a food photo", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
-    await page.waitForLoadState("domcontentloaded");
-    await page.waitForTimeout(1500);
-    const lcp = await page.evaluate(() => {
-      return new Promise<{
-        tag: string;
-        src: string;
-        inMap: boolean;
-        isHeadline: boolean;
-        isBadge: boolean;
-        isFirstScreen: boolean;
-        isFood: boolean;
-      }>((resolve) => {
-        let last: PerformanceEntry & { element?: Element } | undefined;
-        const po = new PerformanceObserver((list) => {
-          last = list.getEntries().at(-1) as PerformanceEntry & { element?: Element };
-        });
-        po.observe({ type: "largest-contentful-paint", buffered: true });
-        setTimeout(() => {
-          po.disconnect();
-          const el = last?.element as HTMLElement | undefined;
-          const src = el instanceof HTMLImageElement ? el.getAttribute("src") ?? "" : "";
-          resolve({
-            tag: el?.tagName ?? "NONE",
-            src,
-            inMap: Boolean(el?.closest?.(".mapwrap, #mapcard, .map-slot, .map-stage")),
-            isHeadline: Boolean(el?.closest?.("h1, .hero .txt .h, .hero .txt .sub")),
-            isBadge: Boolean(el?.closest?.("[data-testid=hero-appstore]")),
-            isFirstScreen: Boolean(
-              el?.closest?.("[data-testid=first-screen-phone-zh], [data-testid=first-screen-phone-en]"),
-            ),
-            isFood: src.includes("/assets/food/") || Boolean(el?.closest?.(".ph, .fc .ph")),
-          });
-        }, 400);
-      });
-    });
-    expect(lcp.inMap, `LCP was ${lcp.tag} inside the map`).toBeFalsy();
-    expect(lcp.isFood, `LCP was food photo ${lcp.src}`).toBeFalsy();
-    expect(
-      lcp.isHeadline || lcp.isBadge || lcp.isFirstScreen,
-      `LCP was ${lcp.tag} ${lcp.src}, expected headline, badge, or first-screen screenshot`,
-    ).toBeTruthy();
-  });
-
   test("D-5 reduced-motion via media query fades without flying", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
+    await page.goto("/metro");
     await waitForMap(page);
     await clickPin(page, "houshanpi");
     const state = await page.evaluate(() => window.__savvyMap!.state());
@@ -207,7 +159,7 @@ test.describe("hero content and motion", () => {
   });
 
   test("D-5 ?reduce also disables fly/morph", async ({ page }) => {
-    await page.goto("/?reduce=1");
+    await page.goto("/metro?reduce=1");
     await waitForMap(page);
     const state = await page.evaluate(() => window.__savvyMap!.state());
     expect(state.reduced).toBeTruthy();
@@ -218,26 +170,26 @@ test.describe("hero content and motion", () => {
 
   test("F-1 metadata includes title description and OG image", async ({ context }) => {
     const zh = await context.newPage();
-    await zh.goto("/");
-    await expect(zh).toHaveTitle("Savvy：把連結存成地圖上的點");
+    await zh.goto("/metro");
+    await expect(zh).toHaveTitle("台北捷運美食地圖｜Savvy");
     await expect(zh.locator('meta[name="description"]')).toHaveAttribute(
       "content",
-      "Savvy 是地點記憶：存連結、確認地點、蓋在地圖上。另有台北與上海捷運美食。",
+      "在台北捷運美食地圖選站，查看站邊店家與完整攻略。",
     );
-    await expect(zh.locator('meta[property="og:title"]')).toHaveAttribute("content", "Savvy：把連結存成地圖上的點");
-    await expect(zh.locator(".hero .sub.zh")).toContainText("存連結 → 確認地點 → 地圖章。");
+    await expect(zh.locator('meta[property="og:title"]')).toHaveAttribute("content", "台北捷運美食地圖｜Savvy");
+    await expect(zh.getByRole("heading", { level: 1 })).toHaveText("捷運美食地圖");
     const og = await zh.locator('meta[property="og:image"]').getAttribute("content");
-    expect(og).toMatch(/og\.png/);
+    expect(og).toMatch(/\/assets\/savvy-share-sakura\.png/);
     await zh.close();
 
     const en = await context.newPage();
-    await en.goto("/?lang=en");
-    await expect(en).toHaveTitle("Savvy: Turn links into pins");
+    await en.goto("/metro?lang=en");
+    await expect(en).toHaveTitle("Taipei MRT food map | Savvy");
     await expect(en.locator('meta[name="description"]')).toHaveAttribute(
       "content",
-      "Savvy is place memory — save a link, confirm the spot, stamp it on your map. Plus Taipei and Shanghai metro food.",
+      "Choose a Taipei MRT station to find nearby restaurants and food guides.",
     );
-    await expect(en.locator(".hero .sub.en")).toContainText("Save a link → confirm the place → pin it on your map.");
+    await expect(en.getByRole("heading", { level: 1 })).toHaveText("Metro food map");
     await en.close();
   });
 });

@@ -8,6 +8,9 @@ export default function TravelIndex() {
     <main className="guide-shell" lang="zh-Hant">
       <a className="guide-back" href="/">← 回到 Savvy</a>
       <header className="guide-header"><h1 className="guide-title">旅行攻略</h1></header>
+      <nav className="guide-related" aria-label="更多攻略">
+        <a href="/metro">台北、上海捷運美食</a><a href="/zh-tw/posts">城市貼文</a><a href="/zh-tw/guides">收藏整理指南</a>
+      </nav>
       {travelGuides.length ? (
         <div className="guide-grid">
           {travelGuides.map((guide) => (

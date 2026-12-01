@@ -48,7 +48,7 @@
     root.replaceChildren(pane);
     const header = el("header", "journey-ws-header");
     const heading = el("div");
-    heading.append(el("h1", "", "Journey"), el("p", "journey-ws-subtitle", "把幾趟行程，寫成一本遊記。"));
+    heading.append(el("h1", "", "遊記"), el("p", "journey-ws-subtitle", "把幾趟行程，寫成一本遊記。"));
     header.append(heading);
     pane.append(header);
     if (!trips.length) {
@@ -188,7 +188,7 @@
         entry.append(el("p", "", row.body));
         if (place?.url) {
           const guide = el("a", "journey-ws-source", (place.article || "閱讀攻略") + " ↗");
-          guide.href = place.url;
+          guide.href = api.linkGuide(place.url);
           entry.append(guide);
         }
         feed.append(entry);

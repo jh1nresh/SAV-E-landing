@@ -11,7 +11,7 @@ const places = [
 
 function placePhoto(place) {
   const photo = document.createElement("img");
-  photo.src = `assets/thumb-${place.photo}.webp`;
+  photo.src = `/trips/assets/thumb-${place.photo}.webp`;
   photo.alt = "";
   photo.width = 240;
   photo.height = 240;

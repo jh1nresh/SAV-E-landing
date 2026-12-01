@@ -125,6 +125,9 @@
         const item = element("li");
         const meta = [row.city || row.region, row.kind === "guide" ? "攻略" : "原文", row.displayDate || row.date].filter(Boolean).join(" · ");
         item.append(element("small", "col-ws-meta", meta), sourceLink(row.title, row.href));
+        if (row.kind === "post" && /^https:\/\/www\.threads\.com\/@savvysave_\/post\/[A-Za-z0-9_-]+$/.test(row.source)) {
+          item.append(sourceLink("Threads 原文 ↗", row.source));
+        }
         return item;
       }));
       more.hidden = matches.length <= limit;
@@ -173,7 +176,7 @@
       const title = place.article || place.name;
       const articleUrl = new URL(url.href);
       articleUrl.hash = "";
-      if (url.origin === location.origin && url.pathname.endsWith("/shanghai.html")) {
+      if (url.origin === location.origin && url.pathname.endsWith("/shanghai-benbang")) {
         articleUrl.searchParams.delete("place");
         articleUrl.searchParams.delete("from");
       }
@@ -206,7 +209,7 @@
     intro.append(element("span", "col-ws-kicker", "Collection"), title);
     const cover = element("img", "col-ws-illustration");
     cover.alt = "";
-    cover.src = current.art ? "city-bar-assets/" + current.art + "-pocket.webp" : "city-bar-assets/savvy-ink-landmarks.webp";
+    cover.src = current.art ? "/trips/city-bar-assets/" + current.art + "-pocket.webp" : "/trips/city-bar-assets/savvy-ink-landmarks.webp";
     if (current.art) cover.classList.add("col-ws-city-art");
     header.append(cover);
     const toggle = element("button", "col-ws-add", "＋ 收藏連結");
@@ -340,7 +343,7 @@
       }
       const body = element("div", "col-ws-card-body");
       const heading = element("h3", "col-ws-card-title");
-      heading.append(sourceLink(guide.title, guide.url));
+      heading.append(sourceLink(guide.title, api.linkGuide(guide.url, true)));
       const meta = element("p", "col-ws-meta", guide.city + " · " + guide.places.length + " 個地點");
       const list = element("ul", "col-ws-place-list");
       for (const place of guide.places) {
@@ -359,7 +362,7 @@
       const li = element("li", "col-ws-saved-row");
       const url = webUrl(record.url);
       const label = element("div", "col-ws-saved-label");
-      label.append(sourceLink(record.title, url.href), element("small", "col-ws-meta", record.city + " · " + url.hostname));
+      label.append(sourceLink(record.title, api.linkGuide(url.href)), element("small", "col-ws-meta", record.city + " · " + url.hostname));
       const place = byId.get(record.placeId);
       if (place) {
         const placeLink = element("a", "col-ws-place", place.name);
