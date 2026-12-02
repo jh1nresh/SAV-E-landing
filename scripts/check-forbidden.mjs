@@ -72,7 +72,11 @@ function grepWord(files, predicate) {
 }
 
 const vendorSourceHits = grepWord(
-  sourceFiles.filter((f) => !/\.(png|jpg|jpeg|webp|gif|ttf|woff2?|otf)$/i.test(f)),
+  sourceFiles.filter(
+    (f) =>
+      !/\.(png|jpg|jpeg|webp|gif|ttf|woff2?|otf)$/i.test(f) &&
+      !/[\\/]public[\\/]google[a-f0-9]+\.html$/i.test(f),
+  ),
   hasUnapprovedVendorMention,
 );
 if (vendorSourceHits.length) {
