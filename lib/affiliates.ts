@@ -75,10 +75,11 @@ type AffiliateSeed = {
   merchant: AffiliateMerchant;
   label: string;
   sublabel?: string;
-  targetUrl?: string;
-  directHref?: string;
   badge?: string;
-};
+} & (
+  | { targetUrl: string; directHref?: never }
+  | { directHref: string; targetUrl?: never }
+);
 
 function materialize(
   surface: AffiliateSurface,
@@ -98,7 +99,7 @@ function materialize(
           seed.directHref ??
           buildTravelpayoutsLink({
             programId: TRAVELPAYOUTS_PROGRAMS[seed.merchant].id,
-            targetUrl: seed.targetUrl!,
+            targetUrl: seed.targetUrl,
             subId,
           }),
         subId,
@@ -426,15 +427,9 @@ const POST_SEEDS: Record<string, AffiliateSeed[]> = {
     {
       merchant: "klook",
       label: "Klook 購買台北咖啡節門票",
-      sublabel: "12/3–12/6 圓山花博｜單日票 250 元・電子票直接入場",
+      sublabel: "2026/12/3–12/6 圓山花博｜門票與體驗券",
       directHref: "https://klook.tpx.lu/jyRTO0sf",
-      badge: "官方購票",
-    },
-    {
-      merchant: "kkday",
-      label: "KKday 台北交通票券與伴手禮",
-      sublabel: "北北基好玩卡、機場捷運與名產宅配",
-      targetUrl: "https://www.kkday.com/zh-tw/city/taipei",
+      badge: "原文購票連結",
     },
   ],
 };
