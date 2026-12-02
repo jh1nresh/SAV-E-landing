@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { POSTS_ROOT, postDate, postMetadata, postPath, stationThreads, threadPosts } from "../content";
+import { hasCustomPostAffiliates } from "../../../../lib/affiliates";
 import { SITE_ORIGIN } from "../../../../lib/site-content";
 import { safeJsonLd } from "../../../../lib/metro-guide.mjs";
 import BookingCta from "../../../components/BookingCta";
@@ -32,6 +33,7 @@ export default async function PostPage(props: Props) {
   const post = await getPost(props);
   const canonical = SITE_ORIGIN + postPath(post);
   const related = stationThreads.find(item => item.code === post.code);
+  const hasCustomCta = hasCustomPostAffiliates(post.slug);
   const schema = {
     "@context": "https://schema.org", "@type": "Article",
     headline: post.title, datePublished: post.date, url: canonical, mainEntityOfPage: canonical,
@@ -70,7 +72,10 @@ export default async function PostPage(props: Props) {
                         <img src={image.src} alt={image.alt} width={image.width} height={image.height}
                           loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "low"} />
                       </a>
-                      <figcaption>{index + 1} / {post.images!.length}</figcaption>
+                      <figcaption>
+                        <span className="post-gallery-count">{index + 1} / {post.images!.length}</span>
+                        <span className="post-gallery-caption">{image.alt}</span>
+                      </figcaption>
                     </figure>
                   </li>
                 ))}
@@ -78,6 +83,9 @@ export default async function PostPage(props: Props) {
             </div>
           </section>
         ) : null}
+        {hasCustomCta && (
+          <BookingCta surface="post" slug={post.slug} variant="pill" title="線上購票" />
+        )}
         <div className="guide-section">
           {body.split(/\n\n/).map((paragraph, index) => {
             if (paragraph.startsWith("## ")) {

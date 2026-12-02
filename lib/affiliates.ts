@@ -533,6 +533,10 @@ function getCitySeeds(
   }];
 }
 
+export function hasCustomPostAffiliates(slug: string): boolean {
+  return Boolean(POST_SEEDS[slug]?.length);
+}
+
 export function getAffiliatesForPage(
   surface: AffiliateSurface,
   slug: string,
