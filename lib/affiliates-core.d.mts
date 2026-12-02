@@ -1,0 +1,45 @@
+export type AffiliateSurface = "travel" | "guide" | "post" | "metro";
+
+export type AffiliateMerchant =
+  | "klook"
+  | "tripcom"
+  | "kkday"
+  | "getyourguide"
+  | "airalo"
+  | "agoda";
+
+export type AffiliateItem = {
+  merchant: AffiliateMerchant;
+  merchantLabel: string;
+  label: string;
+  sublabel?: string;
+  href: string;
+  subId: string;
+  badge?: string;
+};
+
+export type AffiliateResolveOptions = {
+  tripcomActive?: boolean;
+};
+
+export const TRAVELPAYOUTS_MARKER: string;
+export const TRAVELPAYOUTS_TRS: string;
+
+export const TRAVELPAYOUTS_PROGRAMS: Record<
+  AffiliateMerchant,
+  { id: string; active: boolean; directFallback: boolean }
+>;
+
+export function buildTravelpayoutsLink(args: {
+  programId: string;
+  targetUrl: string;
+  subId: string;
+}): string;
+
+export function hasCustomPostAffiliates(slug: string): boolean;
+
+export function getAffiliatesForPage(
+  surface: AffiliateSurface,
+  slug: string,
+  options?: AffiliateResolveOptions,
+): AffiliateItem[];

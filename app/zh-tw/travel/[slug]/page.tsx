@@ -3,6 +3,7 @@ import { TRAVEL_ROOT, travelGuides, travelMetadata, travelPath } from "../conten
 import { SITE_ORIGIN } from "../../../../lib/site-content";
 import { safeJsonLd } from "../../../../lib/metro-guide.mjs";
 import BookingCta from "../../../components/BookingCta";
+import TestList from "../../../TestList";
 import "../../guides/guides.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -126,6 +127,11 @@ export default async function TravelGuidePage(props: Props) {
             ))}
           </section>
         ) : null}
+        <aside className="guide-next" aria-label="下一步">
+          <h2>把想去的地點存進自己的地圖</h2>
+          <p>留下 Email 加入 Savvy 測試名單，開放試用時即可把社群與攻略裡的地點整理成你的私人地圖。</p>
+          <TestList />
+        </aside>
       </article>
       <BookingCta surface="travel" slug={guide.slug} title={`${guide.city}熱門票券與行程預訂`} variant="card" />
       <nav className="guide-related" aria-label="更多旅行攻略"><a href={TRAVEL_ROOT}>所有旅行攻略 →</a></nav>
