@@ -76,8 +76,8 @@
   {
     "slug": "import-google-maps-saves",
     "label": "匯入 Google Maps 收藏",
-    "title": "Google Maps 收藏如何整理到 Savvy？先檢查匯出格式｜Savvy",
-    "description": "分清 Google Maps 清單連結與 Takeout 檔案，了解 Savvy 支援的 JSON、GeoJSON、KML 和 ZIP 內容，以及匯入前的地點確認。",
+    "title": "Google Maps 收藏清單怎麼匯出與整理？Takeout JSON／KML 教學｜Savvy",
+    "description": "Google Maps 收藏清單連結與 Google Takeout 匯出檔有何不同？一次看懂 JSON、GeoJSON、KML、ZIP 與 CSV 支援差異，以及匯入地圖前的地點核對步驟。",
     "updatedAt": "2026-10-28",
     "sections": [
       {
@@ -190,7 +190,7 @@
     "slug": "plan-from-saved-places",
     "label": "從收藏地點整理下次想去的清單",
     "title": "從收藏地點整理下次想去的清單｜Savvy",
-    "description": "把已確認的餐廳與景點排成一份可調整的清單草稿；交通與營業時間出發前再確認。",
+    "description": "把分散收藏的餐廳與景點整理成同城市、可彈性調整的行程清單草稿：先分清來源線索與已確認地點，再挑出必去名單，出發前核對交通與營業時間。",
     "updatedAt": "2026-11-02",
     "sections": [
       {
@@ -264,7 +264,7 @@
     "slug": "threads-xiaohongshu-restaurants-to-map",
     "label": "整理 Threads 與小紅書餐廳收藏",
     "title": "Threads、小紅書的美食收藏怎麼整理成地圖？｜Savvy",
-    "description": "從一則美食貼文找出店名和分店，核對網址，再把台北或上海的店存進自己的地圖。",
+    "description": "看到 Threads 串文或小紅書美食筆記卻找不到店？教你從貼文與留言找出店名、核對台北或上海分店地址，把原文線索整理成可導航的個人地圖。",
     "updatedAt": "2026-11-26",
     "sections": [
       {
@@ -337,7 +337,7 @@
     "slug": "tiktok-youtube-restaurant-links",
     "label": "整理 TikTok 與 YouTube 美食影片",
     "title": "TikTok、YouTube 美食影片怎麼存成餐廳清單？｜Savvy",
-    "description": "把影片連結、出現時間和店家身分留在一起，下次不用重看整支影片找地址。",
+    "description": "看 TikTok 短影音或長篇 YouTube 探店影片想存餐廳？教你記下店家出現時間戳、用招牌比對分店門牌，把影片連結與地址整理成好找的餐廳清單。",
     "updatedAt": "2026-11-26",
     "sections": [
       {
@@ -479,7 +479,7 @@
     "slug": "collect-with-friends-and-stamp",
     "label": "和朋友整理口袋名單與到訪紀錄",
     "title": "和朋友一起整理餐廳清單，去過之後怎麼蓋章？｜Savvy",
-    "description": "把群聊裡來回轉傳的店家，整理成行程前能討論、行程後能回想的清單。",
+    "description": "朋友在群聊狂丟餐廳連結卻越討論越亂？教你一起比對分店地址、排出主選與備案清單，聚餐或旅行實際到訪後再逐筆蓋章記錄心得與必點菜色。",
     "updatedAt": "2026-11-26",
     "sections": [
       {

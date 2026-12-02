@@ -3,7 +3,9 @@ export {
   TRAVELPAYOUTS_PROGRAMS,
   TRAVELPAYOUTS_TRS,
   buildTravelpayoutsLink,
+  detectPostCity,
   getAffiliatesForPage,
+  getTravelMerchantLink,
   hasCustomPostAffiliates,
   localizeAffiliateTargetUrl,
   type AffiliateItem,
@@ -11,4 +13,6 @@ export {
   type AffiliateMerchant,
   type AffiliateResolveOptions,
   type AffiliateSurface,
+  type PostAffiliateCity,
+  type TravelMerchantLink,
 } from "./affiliates-core.mjs";

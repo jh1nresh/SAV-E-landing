@@ -7,24 +7,44 @@ const launchSlugs = [
   "taipei-traditional-breakfast",
 ] as const;
 
-test("public HTML guide routes keep CDN Cache-Control, /.well-known bypasses 406, and launch guides expose reciprocal hreflang and English storefronts", async ({
+test("public HTML guide routes keep CDN Cache-Control and Vary: Accept, /.well-known bypasses 406, and launch guides expose reciprocal hreflang and English storefronts", async ({
   request,
 }) => {
   for (const path of [
+    "/",
     "/zh-tw/travel",
     "/en/travel",
     "/zh-tw/travel/shanghai-bib-gourmand",
     "/en/travel/shanghai-bib-gourmand",
     "/metro/shuanglian",
+    "/about",
   ]) {
     const html = await request.get(path, { headers: { Accept: "text/html" } });
     expect(html.status(), path).toBe(200);
+    expect(html.headers()["cache-control"], path).toContain("public");
     expect(html.headers()["cache-control"], path).toContain("s-maxage=3600");
     expect(html.headers()["cache-control"], path).toContain("stale-while-revalidate");
+    if (path === "/") {
+      expect(
+        (html.headers()["vary"] ?? "").toLowerCase().split(/,\s*/),
+        "Vary header on /",
+      ).toContain("accept");
+    }
+
+    const md = await request.get(path, { headers: { Accept: "text/markdown" } });
+    expect(md.status(), `${path} markdown`).toBe(200);
+    expect(md.headers()["cache-control"], `${path} markdown`).toContain("no-store");
+    expect(
+      (md.headers()["vary"] ?? "").toLowerCase().split(/,\s*/),
+      `Vary header on ${path} markdown`,
+    ).toContain("accept");
   }
 
-  const home = await request.get("/", { headers: { Accept: "text/html" } });
-  expect(home.headers()["cache-control"]).toContain("no-store");
+  const missingHtml = await request.get("/p/private-fixture", {
+    headers: { Accept: "text/html" },
+  });
+  expect(missingHtml.status()).toBe(404);
+  expect(missingHtml.headers()["cache-control"]).toContain("no-store");
 
   const wellKnown = await request.get("/.well-known/apple-app-site-association", {
     headers: { Accept: "application/json" },
@@ -39,13 +59,13 @@ test("public HTML guide routes keep CDN Cache-Control, /.well-known bypasses 406
     expect(zhHtml).toContain(`rel="canonical" href="${origin}${zhPath}"`);
     expect(zhHtml).toMatch(new RegExp(`hreflang="en" href="${origin}${enPath}"`, "i"));
     expect(zhHtml).toMatch(new RegExp(`hreflang="zh-Hant" href="${origin}${zhPath}"`, "i"));
-    expect(zhHtml).toContain("tw.trip.com/hotels/list");
+    expect(zhHtml).toContain("tw.trip.com");
 
     const enHtml = await (await request.get(enPath)).text();
     expect(enHtml).toContain(`rel="canonical" href="${origin}${enPath}"`);
     expect(enHtml).toMatch(new RegExp(`hreflang="zh-Hant" href="${origin}${zhPath}"`, "i"));
     expect(enHtml).toMatch(new RegExp(`hreflang="en" href="${origin}${enPath}"`, "i"));
-    expect(enHtml).toContain("www.trip.com/hotels/list");
+    expect(enHtml).toContain("www.trip.com");
     expect(enHtml).toContain("Show driver / Amap:");
     expect(enHtml).toContain("Get early access");
 
@@ -60,8 +80,7 @@ test("public HTML guide routes keep CDN Cache-Control, /.well-known bypasses 406
     expect(apiDoc.status()).toBe(200);
     expect((await apiDoc.json()).url).toBe(`${origin}${enPath}`);
   }
-},
-);
+});
 
 test("English launch guide renders without overflow and submits waitlist attribution", async ({
   page,
@@ -71,8 +90,8 @@ test("English launch guide renders without overflow and submits waitlist attribu
   await expect(page.locator("main")).toHaveAttribute("lang", "en");
   await expect(page.locator("h1")).toContainText("Shanghai Street Walks & Disneyland Guide");
   await expect(page.locator("#places")).toContainText("上海迪士尼乐园");
-  await expect(page.locator('a[href*="www.trip.com/hotels/list?city=2"]')).toBeVisible();
-  await expect(page.locator('a[href*="shanghai-disney-resort-ticket-shanghai"]')).toBeVisible();
+  await expect(page.locator('a[href*="www.trip.com"]').first()).toBeVisible();
+  await expect(page.locator('a[href*="shanghai-disney-resort-ticket-shanghai"]').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
   let capturedPayload: unknown = null;

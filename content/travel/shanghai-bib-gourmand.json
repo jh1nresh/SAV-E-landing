@@ -142,25 +142,25 @@
         ],
         "rows": [
           [
-            "Trip.com（住宿／高鐵）",
+            "Trip.com",
             "繁體中文介面・支援台灣與海外信用卡",
             "黃浦區、靜安寺、徐匯法租界飯店與長三角高鐵票",
             "清楚標示外賓／台胞證友善接待飯店，走路即達必比登餐廳群"
           ],
           [
-            "Klook（景點／迪士尼門票）",
+            "Klook",
             "繁體中文介面・信用卡與多元行動支付",
             "上海迪士尼樂園一日／二日票、浦江遊船、東方明珠門票",
             "護照或台胞證號碼預先綁定，入園直接刷證件免換實體票"
           ],
           [
-            "KKday（機場接送／交通）",
+            "KKday",
             "繁體中文介面・台灣付款友善",
             "浦東／虹橋機場專車接送、上海磁浮列車與包車",
             "落地直達市區飯店寄放行李，不錯過老店午市第一輪"
           ],
           [
-            "Airalo（免翻牆 eSIM）",
+            "Airalo",
             "App 即買即裝・免拆原本台灣 SIM 卡",
             "中國大陸漫遊免翻牆數據 eSIM",
             "落地即連社群、收發台灣銀行刷卡簡訊並順暢查地圖"
@@ -233,25 +233,25 @@
           ],
           "rows": [
             [
-              "Trip.com (Hotels & Rail)",
+              "Trip.com",
               "English UI · International credit cards",
               "Huangpu, Jing'an & Xuhui hotels + China High-Speed Rail e-tickets",
               "Verified foreign-guest hotel policies within walking distance of Bib Gourmand lanes"
             ],
             [
-              "Klook (Shanghai Disney & Passes)",
+              "Klook",
               "English UI · Apple Pay & international cards",
               "Official Shanghai Disneyland 1-Day/2-Day tickets & Huangpu River cruises",
               "Passport/permit linked in advance — scan your ID directly at the park turnstile"
             ],
             [
-              "KKday (Airport Transfers)",
+              "KKday",
               "English UI · Instant voucher confirmation",
               "Private Pudong (PVG) / Hongqiao (SHA) transfers & Maglev passes",
               "Drop luggage at your hotel fast to catch the pre-noon lunch seating"
             ],
             [
-              "Airalo (China eSIM)",
+              "Airalo",
               "Instant app install · Keep your home SIM active",
               "Unthrottled Mainland China roaming data eSIM",
               "Reach maps, ride-hailing, and social apps immediately after landing without extra VPN setup"

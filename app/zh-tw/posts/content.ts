@@ -62,6 +62,19 @@ export function postMetadata(title: string, description: string, path: string): 
     title: title + "｜Savvy",
     description,
     alternates: { canonical: url, types: { "text/markdown": `${url}.md` } },
-    openGraph: { title, description, url, type: path === POSTS_ROOT ? "website" : "article", locale: "zh_TW" },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: path === POSTS_ROOT ? "website" : "article",
+      locale: "zh_TW",
+      images: ["/assets/savvy-share-sakura.png"],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/assets/savvy-share-sakura.png"],
+    },
   };
 }

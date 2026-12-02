@@ -10,7 +10,8 @@ for (const width of [320, 1280]) {
     const map = page.getByTestId("metro-map");
     await expect(map).toBeVisible();
     await expect(page.locator("main h1:visible")).toHaveCount(1);
-    await expect(page.locator("a.download-entry, .hero-stk, footer.site")).toHaveCount(0);
+    await expect(page.locator("a.download-entry, .hero-stk")).toHaveCount(0);
+    await expect(page.locator("footer.site")).toHaveCount(1);
     await expect(page.locator("nav.top").getByRole("link", { name: "← 捷運美食" })).toHaveAttribute("href", "/metro#taipei");
     const frame = (await page.locator("#vp").boundingBox())!;
     expect(frame.width).toBeGreaterThan(width * 0.7);

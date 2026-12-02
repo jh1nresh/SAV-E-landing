@@ -3,7 +3,8 @@ import { expect, test } from "@playwright/test";
 test("the workspace is the crawlable homepage and links to the public library", async ({ request }) => {
   const home = await request.get("/", { headers: { Accept: "text/html" } });
   expect(home.ok()).toBe(true);
-  expect(home.headers()["cache-control"]).toContain("no-store");
+  expect(home.headers()["cache-control"]).toContain("public");
+  expect(home.headers()["cache-control"]).toContain("s-maxage=3600");
   const html = await home.text();
   expect(html).toContain('<link rel="canonical" href="https://savvy.jeezlabs.io/">');
   expect(html).toContain("<h1>Savvy 美食地圖收藏 App</h1>");
@@ -45,7 +46,7 @@ test("home opens collections and Atlas, and Shanghai links to the Lan Xin guide"
   await expect(main.locator(".atlas-ws-stat strong")).toHaveText("1 / 9");
   await page.getByRole("link", { name: "遊記", exact: true }).click();
   await expect(main.getByRole("heading", { name: "遊記", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "我的行程", exact: true }).click();
+  await page.getByRole("link", { name: "探索", exact: true }).click();
   await main.locator('a[href^="#trip/shanghai-walk"]').first().click();
   await main.getByRole("link", { name: "蘭心", exact: true }).press("Enter");
   await expect(page).toHaveURL(/#guide\/shanghai.*stop=lan-xin/);

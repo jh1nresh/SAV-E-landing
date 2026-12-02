@@ -57,10 +57,10 @@ export function metroHubSchema({
   };
 }
 
-export default function MetroMapPage({ children }: { children?: ReactNode }) {
+export default function MetroMapPage({ children, city }: { children?: ReactNode; city?: "taipei" | "shanghai" }) {
   return (
     <main className="metro-map-page" id="hero">
-      <MetroHeading />
+      <MetroHeading city={city} />
       <CityHeroMap clock={taipeiDate()} />
       <a className="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" data-testid="osm-attribution">
         Map data © OpenStreetMap contributors

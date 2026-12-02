@@ -27,11 +27,22 @@ test("editorial bundle includes all 3 bilingual launch guides with preserved loc
   }
 });
 
-test("proxy.ts caches public HTML guide routes on CDN, keeps / no-store, and bypasses /.well-known/*", () => {
-  const source = readFileSync("proxy.ts", "utf8");
-  assert.match(source, /s-maxage=3600,\s*stale-while-revalidate=86400/);
-  assert.match(source, /path === "\/.well-known" \|\| path\.startsWith\("\/\.well-known\/"\)/);
-  assert.match(source, /path\.startsWith\("\/zh-tw\/"\)/);
-  assert.match(source, /path\.startsWith\("\/en\/"\)/);
-  assert.match(source, /isPublicCacheableHtmlPath\(path\)\s*\?\s*PUBLIC_HTML_CACHE\s*:\s*"private, no-store"/);
+test("proxy.ts, next.config.ts, and vercel.json preserve CDN HTML caching, Edge Vary: Accept, and /.well-known/* bypass", () => {
+  const proxySource = readFileSync("proxy.ts", "utf8");
+  const nextConfigSource = readFileSync("next.config.ts", "utf8");
+  const vercelConfig = JSON.parse(readFileSync("vercel.json", "utf8"));
+  assert.match(proxySource, /path === "\/.well-known" \|\| path\.startsWith\("\/\.well-known\/"\)/);
+  assert.match(proxySource, /path\.startsWith\("\/zh-tw\/"\)/);
+  assert.match(proxySource, /path\.startsWith\("\/en\/"\)/);
+  assert.match(proxySource, /if \(!isPublicCacheableHtmlPath\(path\)\)/);
+  assert.match(nextConfigSource, /s-maxage=3600,\s*stale-while-revalidate=86400/);
+  assert.match(nextConfigSource, /source:\s*"\/en\/:path\*"/);
+  assert.ok(Array.isArray(vercelConfig.headers) && vercelConfig.headers.length >= 1);
+  const varyRule = vercelConfig.headers[0];
+  assert.match(varyRule.source, /zh-tw\|en/);
+  assert.ok(
+    varyRule.headers.some(
+      (h) => h.key === "Vary" && h.value.split(/,\s*/).includes("Accept"),
+    ),
+  );
 });

@@ -17,6 +17,7 @@ export const PUBLIC_HTML_CACHE = "public, s-maxage=3600, stale-while-revalidate=
 
 export function isPublicCacheableHtmlPath(path: string): boolean {
   return (
+    path === "/" ||
     path === "/metro" ||
     path.startsWith("/metro/") ||
     path === "/shanghai" ||
@@ -60,10 +61,9 @@ export function proxy(request: NextRequest) {
   }
   const response = NextResponse.next();
   response.headers.set("Vary", "Accept");
-  response.headers.set(
-    "Cache-Control",
-    isPublicCacheableHtmlPath(path) ? PUBLIC_HTML_CACHE : "private, no-store",
-  );
+  if (!isPublicCacheableHtmlPath(path)) {
+    response.headers.set("Cache-Control", "private, no-store");
+  }
   response.headers.set("Link", '</llms.txt>; rel="describedby"');
   return response;
 }

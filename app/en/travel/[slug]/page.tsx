@@ -6,6 +6,7 @@ import {
   travelMetadata,
   travelPath,
 } from "../../../zh-tw/travel/content";
+import { getTravelMerchantLink } from "../../../../lib/affiliates";
 import { SITE_ORIGIN } from "../../../../lib/site-content";
 import { safeJsonLd } from "../../../../lib/metro-guide.mjs";
 import BookingCta from "../../../components/BookingCta";
@@ -40,6 +41,8 @@ export default async function EnglishTravelGuidePage(props: Props) {
   const guide = await findEnglishGuide(props);
   const { en } = guide;
   const canonical = SITE_ORIGIN + enTravelPath(guide.slug);
+  const defaultImage = `${SITE_ORIGIN}/assets/savvy-share-sakura.png`;
+  const relatedGuides = enTravelGuides.filter((entry) => entry.slug !== guide.slug).slice(0, 4);
   const faqNodes = en.faqs?.length
     ? [
         {
@@ -66,8 +69,16 @@ export default async function EnglishTravelGuidePage(props: Props) {
         url: canonical,
         mainEntityOfPage: canonical,
         inLanguage: "en",
+        datePublished: guide.date,
         dateModified: guide.date,
+        image: defaultImage,
         author: { "@type": "Organization", name: "Savvy", url: SITE_ORIGIN },
+        publisher: {
+          "@type": "Organization",
+          name: "Savvy",
+          url: SITE_ORIGIN,
+          logo: { "@type": "ImageObject", url: defaultImage },
+        },
       },
       {
         "@type": "BreadcrumbList",
@@ -108,6 +119,13 @@ export default async function EnglishTravelGuidePage(props: Props) {
             </ul>
           </aside>
         ) : null}
+        <BookingCta
+          surface="travel"
+          slug={guide.slug}
+          locale="en"
+          title={`Quick ${en.city} Tickets, Hotels & eSIM`}
+          variant="pill"
+        />
         <nav className="guide-toc" aria-label="Table of contents">
           <ol>
             {guide.places?.length ? (
@@ -150,43 +168,79 @@ export default async function EnglishTravelGuidePage(props: Props) {
             </div>
           </section>
         ) : null}
-        {en.sections.map(({ heading, paragraphs, table }, index) => (
-          <section className="guide-section" id={`section-${index + 1}`} key={heading}>
-            <h2>{heading}</h2>
-            {paragraphs.map(({ text, links }) => (
-              <p key={text}>
-                {text}
-                {links?.map(({ label, href }) => (
-                  <span key={href}> <a href={href}>{label}</a></span>
-                ))}
-              </p>
-            ))}
-            {table && (
-              <div className="guide-table-scroll" role="region" aria-labelledby={`table-caption-${index}`} tabIndex={0}>
-                <table>
-                  <caption id={`table-caption-${index}`}>{table.caption}</caption>
-                  <thead>
-                    <tr>
-                      {table.columns.map((column) => (
-                        <th key={column} scope="col">{column}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {table.rows.map(([name, ...cells]) => (
-                      <tr key={[name, ...cells].join("|")}>
-                        <th scope="row">{name}</th>
-                        {cells.map((cell, i) => (
-                          <td key={i}>{cell}</td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-        ))}
+        {en.sections.map(({ heading, paragraphs, table }, index) => {
+          const tableHasAffiliate = Boolean(
+            table?.rows.some(([name]) =>
+              Boolean(getTravelMerchantLink(guide.slug, name, { locale: "en" })),
+            ),
+          );
+          return (
+            <section className="guide-section" id={`section-${index + 1}`} key={heading}>
+              <h2>{heading}</h2>
+              {paragraphs.map(({ text, links }) => (
+                <p key={text}>
+                  {text}
+                  {links?.map(({ label, href }) => (
+                    <span key={href}> <a href={href}>{label}</a></span>
+                  ))}
+                </p>
+              ))}
+              {table && (
+                <>
+                  <div className="guide-table-scroll" role="region" aria-labelledby={`table-caption-${index}`} tabIndex={0}>
+                    <table>
+                      <caption id={`table-caption-${index}`}>{table.caption}</caption>
+                      <thead>
+                        <tr>
+                          {table.columns.map((column) => (
+                            <th key={column} scope="col">{column}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {table.rows.map(([name, ...cells]) => {
+                          const merchantLink = getTravelMerchantLink(guide.slug, name, {
+                            locale: "en",
+                          });
+                          return (
+                            <tr key={[name, ...cells].join("|")}>
+                              <th scope="row">
+                                {merchantLink ? (
+                                  <a
+                                    href={merchantLink.href}
+                                    target="_blank"
+                                    rel="sponsored noopener noreferrer"
+                                    data-affiliate-subid={merchantLink.subId}
+                                    data-affiliate-merchant={merchantLink.merchant}
+                                    data-affiliate-surface="travel"
+                                    data-affiliate-slug={guide.slug}
+                                    data-affiliate-variant="table"
+                                  >
+                                    {name} ↗
+                                  </a>
+                                ) : (
+                                  name
+                                )}
+                              </th>
+                              {cells.map((cell, i) => (
+                                <td key={i}>{cell}</td>
+                              ))}
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  {tableHasAffiliate && (
+                    <p className="guide-small">
+                      Partner platform names in the table include affiliate links at no extra cost to you.
+                    </p>
+                  )}
+                </>
+              )}
+            </section>
+          );
+        })}
         {en.faqs?.length ? (
           <section className="guide-section" id="faq">
             <h2>Frequently Asked Questions</h2>
@@ -214,6 +268,12 @@ export default async function EnglishTravelGuidePage(props: Props) {
         variant="card"
       />
       <nav className="guide-related" aria-label="More travel guides">
+        <h2>Related Travel Guides</h2>
+        {relatedGuides.map((entry) => (
+          <a key={entry.slug} href={enTravelPath(entry.slug)}>
+            {entry.en.region} · {entry.en.city} | {entry.en.title}
+          </a>
+        ))}
         <a href={EN_TRAVEL_ROOT}>All English Travel Guides →</a>
         <a href={travelPath(guide.slug)} hrefLang="zh-Hant" lang="zh-Hant">閱讀繁體中文版 →</a>
       </nav>

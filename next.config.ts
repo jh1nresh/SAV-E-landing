@@ -52,6 +52,10 @@ const nextConfig: NextConfig = {
         key: "Cache-Control",
         value: "public, s-maxage=3600, stale-while-revalidate=86400",
       },
+      {
+        key: "Vary",
+        value: "Accept, RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Accept-Encoding",
+      },
     ];
     return [
       { source: "/metro", headers: publicHtmlHeaders },

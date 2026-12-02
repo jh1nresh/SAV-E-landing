@@ -31,15 +31,6 @@ export const METRO_MAP_COPY = {
   },
 } as const;
 
-export function hreflangAlternates(path: string, siteOrigin = "https://savvy.jeezlabs.io") {
-  const normalized = path === "/" ? "" : path;
-  return {
-    "zh-Hant": `${siteOrigin}${normalized || "/"}`,
-    en: `${siteOrigin}${normalized || "/"}?lang=en`,
-    "x-default": `${siteOrigin}${normalized || "/"}`,
-  };
-}
-
 export const isMetroMapPath = (path: string) => path === "/metro" || path === "/shanghai";
 
 export type SiteLang = "zh-Hant" | "en";

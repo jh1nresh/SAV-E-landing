@@ -139,25 +139,25 @@
         ],
         "rows": [
           [
-            "Trip.com（台北捷運飯店）",
+            "Trip.com",
             "繁體中文／英文介面・多元信用卡",
             "台北車站、善導寺、中山、西門町捷運周邊飯店",
             "可選「不含飯店早餐」房型省房費，下樓步行或搭一站捷運直奔豆漿名店"
           ],
           [
-            "Klook（機場捷運／好玩卡）",
+            "Klook",
             "繁體中文／英文介面・QR Code 即買即用",
             "桃園機場捷運來回票、北北基好玩卡、悠遊卡機場領取",
             "桃園機場 35 分鐘直達台北車站，落地立刻刷卡轉乘捷運"
           ],
           [
-            "KKday（早班機接送／伴手禮）",
+            "KKday",
             "繁體中文／英文介面",
             "桃園／松山機場專車接送、人氣鳳梨酥與牛軋餅飯店配送",
             "紅眼或早班機落地司機直接載去早餐店或飯店寄行李，免排隊買伴手禮"
           ],
           [
-            "Airalo（台灣 5G eSIM）",
+            "Airalo",
             "線上即裝免換卡",
             "台灣高速行動數據 eSIM",
             "清晨抵達免等機場電信櫃檯開門，出關即查捷運出口與公休日"
@@ -230,25 +230,25 @@
           ],
           "rows": [
             [
-              "Trip.com (Taipei MRT Hotels)",
+              "Trip.com",
               "English UI · International cards",
               "Room-only stays near Taipei Main Station, Shandao Temple, Zhongshan & Ximen",
               "Save on hotel breakfast add-ons and walk 5–8 minutes to Taipei's top soy-milk shops"
             ],
             [
-              "Klook (Airport MRT & Passes)",
+              "Klook",
               "English UI · Instant QR vouchers",
               "Taoyuan Airport MRT Express tickets, EasyCard pickup & Taipei Fun Pass",
               "Reach Taipei Main Station in 35 minutes and tap onto any MRT line immediately"
             ],
             [
-              "KKday (Transfers & Gifts)",
+              "KKday",
               "English UI · Fixed pricing",
               "Early-morning TPE private car transfers & hotel-delivered pineapple cakes",
               "Ideal for red-eye arrivals heading straight to 06:00 breakfast counters"
             ],
             [
-              "Airalo (Taiwan 5G eSIM)",
+              "Airalo",
               "Instant app activation",
               "High-speed Taiwan 5G data eSIM",
               "Online the moment you land — even before airport telecom counters open at dawn"

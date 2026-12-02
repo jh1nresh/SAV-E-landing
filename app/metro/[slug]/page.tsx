@@ -4,6 +4,7 @@ import { getFoodStations, getShanghaiFoodStations } from '../../../lib/metro';
 import { FOOD_DISCLAIMER, foodShopRows } from '../../../lib/metro-logic.mjs';
 import { relatedStations, shuanglianComparison, shuanglianComparisonHeaders, shuanglianFaq, shuanglianPlans, shuanglianTips, stationEditorial, stationLines, stationRelatedLabel } from '../../../lib/metro-editorial';
 import { guideMetadata } from '../../zh-tw/guides/content';
+import { postPath, threadPosts, type ThreadPost } from '../../zh-tw/posts/content';
 import TestList from '../../TestList';
 import { SITE_ORIGIN } from '../../../lib/site-content';
 import { shopSearchHref, guideCityName, guideDescription, guideHeading, guideStationName, guideStructuredData, guideTitle, guideUpdatedAt, safeJsonLd, shopAnchor, shopMapLink, shopPhoto } from '../../../lib/metro-guide.mjs';
@@ -25,6 +26,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     twitter: { ...metadata.twitter, ...(photo ? { images: [photo] } : {}) },
   };
 }
+const threadPostCodePattern = /^https:\/\/www\.threads\.com\/@savvysave_\/post\/([A-Za-z0-9_-]+)$/;
+
+function relatedStationPosts(station: (typeof stations)[number]): ThreadPost[] {
+  const code = station.posts.threads?.match(threadPostCodePattern)?.[1];
+  const slugPrefix = station.city === 'shanghai' ? `${station.slug}-` : `taipei-${station.slug}-`;
+  const direct = threadPosts.filter(post => (code && post.code === code) || post.slug.startsWith(slugPrefix));
+  if (direct.length > 0) return direct;
+  const cityLabel = guideCityName(station);
+  return threadPosts
+    .filter(post => post.city === cityLabel && !post.slug.endsWith('-food-guide'))
+    .slice(0, 2);
+}
+
 export default async function StationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const station = stations.find(s => s.slug === slug);
@@ -33,10 +47,11 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
   const shuanglian = station.slug === 'shuanglian';
   const lines = stationLines(station);
   const moreStations = relatedStations(station, stations);
+  const stationPosts = relatedStationPosts(station);
   return <main className="guide-shell metro-food" lang="zh-Hant">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(guideStructuredData(station, SITE_ORIGIN, shuanglian ? shuanglianFaq : undefined)) }} />
-    <a className="guide-back" href={shanghai ? '/metro?city=shanghai' : '/metro'}>{shanghai ? '← 回到上海地圖' : '← 全部捷運美食清單'}</a>
-    <nav className="food-breadcrumbs" aria-label="目前位置"><a href="/">Savvy</a><span aria-hidden="true">／</span><a href="/metro">捷運美食攻略</a><span aria-hidden="true">／</span><span aria-current="page">{guideHeading(station)}</span></nav>
+    <a className="guide-back" href={shanghai ? '/shanghai' : '/metro'}>{shanghai ? '← 回到上海地圖' : '← 全部捷運美食清單'}</a>
+    <nav className="food-breadcrumbs" aria-label="目前位置"><a href="/">Savvy</a><span aria-hidden="true">／</span><a href={shanghai ? '/shanghai' : '/metro'}>{shanghai ? '上海地鐵美食地圖' : '捷運美食攻略'}</a><span aria-hidden="true">／</span><span aria-current="page">{guideHeading(station)}</span></nav>
     <header className="guide-header">
       <p className="guide-eyebrow">{[guideCityName(station), ...lines, shanghai ? '價格以人民幣標示' : '價格以新台幣標示'].join(' · ')}</p>
       <h1 className="guide-title">{guideHeading(station)}</h1>
@@ -114,6 +129,10 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         <a className="food-search-link" href="/zh-tw/guides/instagram-restaurants-to-map">把 IG 收藏整理成地圖 →</a>
       </div>}
     </section>
+    {stationPosts.length > 0 && <nav className="food-before-going guide-related" aria-label="相關城市貼文"><h2>相關美食貼文</h2>
+      {stationPosts.map(post => <a key={post.slug} href={postPath(post)}>{post.title} →</a>)}
+      <a href="/zh-tw/posts">看全部城市貼文 →</a>
+    </nav>}
     {moreStations.length > 0 && <nav className="food-before-going guide-related" aria-label="同線延伸推薦"><h2>同條線還能去哪吃</h2>
       {moreStations.map(other => <a key={other.slug} href={`/metro/${other.slug}`}>{stationRelatedLabel(other)} →</a>)}
       {shuanglian && <a href="/metro#taipei">查看全部台北捷運美食 →</a>}

@@ -10,6 +10,8 @@ export type AffiliateMerchant =
   | "airalo"
   | "agoda";
 
+export type PostAffiliateCity = "shanghai" | "china" | "kaohsiung" | "taipei";
+
 export type AffiliateItem = {
   merchant: AffiliateMerchant;
   merchantLabel: string;
@@ -18,6 +20,13 @@ export type AffiliateItem = {
   href: string;
   subId: string;
   badge?: string;
+};
+
+export type TravelMerchantLink = {
+  merchant: AffiliateMerchant;
+  merchantLabel: string;
+  href: string;
+  subId: string;
 };
 
 export type AffiliateResolveOptions = {
@@ -43,6 +52,14 @@ export function localizeAffiliateTargetUrl(
   targetUrl: string,
   locale?: AffiliateLocale,
 ): string;
+
+export function detectPostCity(slug: string): PostAffiliateCity;
+
+export function getTravelMerchantLink(
+  slug: string,
+  cellText: string,
+  options?: AffiliateResolveOptions,
+): TravelMerchantLink | null;
 
 export function hasCustomPostAffiliates(slug: string): boolean;
 
