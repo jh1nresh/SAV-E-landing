@@ -139,7 +139,7 @@ ${resources}
     if (block.type === "steps" && "items" in block) return block.items?.map((item, i) => `${i + 1}. ${item}`).join("\n");
     if (block.type === "table" && "rows" in block) return block.rows?.map((row, i) => `| ${row.join(" | ")} |${i === 0 ? `\n| ${row.map(() => "---").join(" | ")} |` : ""}`).join("\n");
     return `${block.type === "question" ? "### " : ""}${"text" in block ? block.text : ""}`;
-  }).join("\n\n")}`).join("\n\n")}\n\n[查看 Savvy TestFlight 測試版](${TESTFLIGHT_URL})\n\n這不是 App Store 正式下載。${resources}\n`;
+  }).join("\n\n")}`).join("\n\n")}\n\n${link("加入 Savvy 測試名單", "/#app")}\n\n留下 Email 即可排隊等候試用邀請。${resources}\n`;
   if (path === "/metro") return `# 台北、上海捷運美食攻略｜Savvy\n\n${FOOD_DISCLAIMER}\n\n${[{ name: '台北捷運美食', stations: getFoodStations() }, { name: '上海地鐵美食', stations: getShanghaiFoodStations() }].map(city => `## ${city.name}\n\n${city.stations.map(station => `- ${link(guideHeading(station), `/metro/${station.slug}`)}: ${stationEditorial(station).intro}`).join("\n")}`).join("\n\n")}\n\n${resources}\n`;
   const stations = [...getFoodStations(), ...getShanghaiFoodStations()];
   const station = stations.find(entry => path === `/metro/${entry.slug}`);
@@ -172,7 +172,7 @@ ${resources}
       ...faq, "## 把想吃的店留到下次",
       "在 iPhone 分享店家連結給 Savvy，或複製到 App。確認分店後，再存進自己的地圖。",
       link("查看 Savvy App 測試名單", "/#app"),
-      ...(shuanglian ? [`[查看 iOS TestFlight 測試版](${TESTFLIGHT_URL})`, link("把 IG 收藏整理成地圖", guidePath("instagram-restaurants-to-map"))] : []),
+      ...(shuanglian ? [link("把 IG 收藏整理成地圖", guidePath("instagram-restaurants-to-map"))] : []),
       ...(more.length ? ["## 同線延伸推薦", more.join(" · ")] : []),
       ...(shuanglian ? [link("查看全部台北捷運美食", "/metro#taipei")] : []), resources].filter(Boolean).join("\n\n") + "\n";
   }

@@ -30,7 +30,8 @@ for (const width of [390, 1280]) {
           const guide = guides[index - 1];
           await expect(page).toHaveTitle(guide.title);
           for (const section of guide.sections) await expect(page.getByRole("heading", { name: section.heading, exact: true })).toBeVisible();
-          await expect(page.getByRole("link", { name: "查看 Savvy TestFlight 測試版 ↗" })).toHaveAttribute("href", process.env.NEXT_PUBLIC_TESTFLIGHT_URL || "https://testflight.apple.com/join/aSVm9hRJ");
+          await expect(page.locator(".guide-next").getByRole("button", { name: "加入測試名單" })).toBeVisible();
+          await expect(page.locator('a[href*="testflight.apple.com"]')).toHaveCount(0);
           await expect(page.locator("article")).toContainText("測試版操作參考");
           await expect(page.locator("article")).toContainText("Map Stamp");
           for (const entry of guides.filter(g => g.slug !== guide.slug)) await expect(page.locator(`a[href="${root}/${entry.slug}"]`)).toBeVisible();

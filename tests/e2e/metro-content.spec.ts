@@ -78,7 +78,8 @@ test('Shuanglian offers weekday and weekend picks and expandable sources without
     await shop.locator('summary').press('Enter');
     await expect(shop.getByText('價格出處')).toBeVisible();
     await expect(page.getByRole('link', { name: '查看 Savvy App 測試名單 →' })).toHaveAttribute('href', '/#app');
-    await expect(page.getByRole('link', { name: /查看 iOS TestFlight/ })).toHaveAttribute('href', /^https:\/\/testflight\.apple\.com\/join\//);
+    await expect(page.locator('.food-plan').last().getByRole('button', { name: '加入測試名單' })).toBeVisible();
+    await expect(page.locator('a[href*="testflight.apple.com"]')).toHaveCount(0);
     const related = page.getByRole('navigation', { name: '同線延伸推薦' });
     await expect(related.getByRole('link', { name: '中山站美食 →' })).toHaveAttribute('href', '/metro/zhongshan');
     await expect(related.getByRole('link', { name: '士林站美食 →' })).toHaveAttribute('href', '/metro/shilin');
