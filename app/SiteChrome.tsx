@@ -92,7 +92,13 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<SiteLang>("zh-Hant");
 
   useEffect(() => {
-    const read = () => parseSiteLang(new URLSearchParams(window.location.search).get("lang"));
+    const read = (): SiteLang => {
+      const param = new URLSearchParams(window.location.search).get("lang");
+      if (param === "en" || param === "zh-Hant") return param;
+      return window.location.pathname === "/en" || window.location.pathname.startsWith("/en/")
+        ? "en"
+        : "zh-Hant";
+    };
     const sync = () => {
       const next = read();
       setLangState(next);
@@ -106,9 +112,28 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     const observer = new MutationObserver(() => applyMapMeta(read()));
     observer.observe(document.head, { subtree: true, childList: true, attributes: true, characterData: true });
     return () => { observer.disconnect(); window.removeEventListener("popstate", sync); };
-  }, []);
+  }, [pathname]);
 
   const setLang = useCallback((next: SiteLang) => {
+    const currentPath = window.location.pathname;
+    if (next === "en" && (currentPath === "/zh-tw/travel" || currentPath.startsWith("/zh-tw/travel/"))) {
+      const enLink = document.querySelector<HTMLLinkElement>('link[rel="alternate"][hreflang="en"]');
+      if (enLink?.href) {
+        const target = new URL(enLink.href, window.location.origin);
+        if (target.pathname.startsWith("/en/")) {
+          window.location.assign(`${target.pathname}${window.location.hash}`);
+          return;
+        }
+      }
+    }
+    if (next === "zh-Hant" && (currentPath === "/en/travel" || currentPath.startsWith("/en/travel/"))) {
+      const zhLink = document.querySelector<HTMLLinkElement>('link[rel="alternate"][hreflang="zh-Hant"]');
+      const targetPath = zhLink?.href
+        ? new URL(zhLink.href, window.location.origin).pathname
+        : currentPath.replace(/^\/en\//, "/zh-tw/");
+      window.location.assign(`${targetPath}${window.location.hash}`);
+      return;
+    }
     setLangState(next);
     persistLang(next);
   }, []);
@@ -236,6 +261,7 @@ function SiteFooter() {
     <footer className="site">
       <nav className="editorial-links" aria-label={lang === "en" ? "Savvy resources" : "Savvy 資源"}>
         <a href="/zh-tw/travel" lang="zh-Hant">旅行攻略</a>
+        <a href="/en/travel" lang="en">Travel Guides</a>
         <a href="/zh-tw/posts" lang="zh-Hant">城市貼文</a>
         <a href="/zh-tw/guides" lang="zh-Hant">收藏整理指南（繁體中文）</a>
         <a href="/metro" lang="zh-Hant">捷運美食清單</a>

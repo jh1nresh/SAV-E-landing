@@ -39,9 +39,20 @@
 .guide-home { max-width: 1240px; margin: auto; }
 .guide-home h2 { font-family: var(--sakura-type); font-weight: 750; font-size: 36px; color: var(--forest); }
 .guide-home > a { color: var(--forest); display: inline-block; padding: 12px 0; }
+.guide-lang-switch { margin: 12px 0 0; font-size: 15px; font-weight: 600; }
+.guide-places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 18px 0 8px; }
+.guide-place-card { min-width: 0; padding: 18px 20px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 2px 3px 0 var(--kraft); overflow-wrap: anywhere; }
+.guide-place-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.guide-place-card h3 { margin: 0; font-size: 19px; line-height: 1.4; color: var(--forest); }
+.guide-place-sub { display: block; font-size: 14px; font-weight: 500; color: var(--muted); }
+.guide-place-badge { display: inline-block; padding: 2px 9px; font-size: 12px; font-weight: 700; color: var(--forest); background: var(--kraft); border: 1px solid var(--line); border-radius: 999px; }
+.guide-place-curation { margin: 8px 0 10px; font-size: 15.5px; line-height: 1.75; }
+.guide-place-local { margin: 6px 0; padding: 8px 10px; background: var(--kraft); border-radius: 8px; font-size: 14px; line-height: 1.6; }
+.guide-place-metro { margin: 6px 0 10px; font-size: 14px; color: var(--muted); line-height: 1.6; }
+.guide-place-link { display: inline-block; font-size: 14.5px; font-weight: 650; }
 @media (max-width: 760px) {
   .guide-shell { padding: 24px 22px 56px; }
-  .guide-grid { grid-template-columns: 1fr; }
+  .guide-grid, .guide-places { grid-template-columns: 1fr; }
   .guide-toc { padding: 18px; }
   .guide-toc ol, .guide-section ol { padding-left: 24px; }
   .guide-section td, .guide-section th { padding: 10px; font-size: 15px; }

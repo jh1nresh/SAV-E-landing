@@ -7,6 +7,7 @@ import {
   buildTravelpayoutsLink,
   getAffiliatesForPage,
   hasCustomPostAffiliates,
+  localizeAffiliateTargetUrl,
 } from "../../lib/affiliates-core.mjs";
 
 function assertValidHttpsUrl(href) {
@@ -111,4 +112,50 @@ test("NEXT_PUBLIC_TRAVELPAYOUTS_TRIPCOM_ACTIVE=true enables tp.media links and n
   const custom = getAffiliatesForPage("post", "taipei-coffee-festival-top-10");
   assert.equal(custom.length, 1);
   assert.equal(custom[0].href, "https://klook.tpx.lu/jyRTO0sf");
+});
+
+test("Three cross-strait launch guides materialize Trip.com and Klook CTAs in both zh-Hant and English storefronts", () => {
+  for (const slug of [
+    "shanghai-bib-gourmand",
+    "shanghai-streets-disney",
+    "taipei-traditional-breakfast",
+  ]) {
+    const zhItems = getAffiliatesForPage("travel", slug, { locale: "zh-Hant" });
+    const enItems = getAffiliatesForPage("travel", slug, { locale: "en" });
+    assert.ok(zhItems.length >= 4, `expected >= 4 zh-Hant CTAs for ${slug}`);
+    assert.equal(enItems.length, zhItems.length);
+
+    const zhTrip = zhItems.find((item) => item.merchant === "tripcom");
+    const enTrip = enItems.find((item) => item.merchant === "tripcom");
+    assert.ok(zhTrip && enTrip);
+    assert.equal(new URL(zhTrip.href).hostname, "tw.trip.com");
+    assert.equal(new URL(enTrip.href).hostname, "www.trip.com");
+    assert.match(enTrip.label, /^Trip\.com — /);
+
+    const zhKlook = zhItems.find((item) => item.merchant === "klook");
+    const enKlook = enItems.find((item) => item.merchant === "klook");
+    assert.ok(zhKlook && enKlook);
+    const zhTarget = new URL(zhKlook.href).searchParams.get("u");
+    const enTarget = new URL(enKlook.href).searchParams.get("u");
+    assert.ok(zhTarget?.startsWith("https://www.klook.com/zh-TW/"));
+    assert.ok(enTarget?.startsWith("https://www.klook.com/en-US/"));
+    if (slug.startsWith("shanghai-")) {
+      assert.match(zhTarget, /shanghai-disney-resort-ticket-shanghai/);
+      assert.match(enTarget, /shanghai-disney-resort-ticket-shanghai/);
+    }
+  }
+
+  const enActiveTrip = getAffiliatesForPage("travel", "shanghai-streets-disney", {
+    locale: "en",
+    tripcomActive: true,
+  }).find((item) => item.merchant === "tripcom");
+  assert.ok(enActiveTrip);
+  assert.equal(
+    new URL(enActiveTrip.href).searchParams.get("u"),
+    "https://www.trip.com/hotels/list?city=2",
+  );
+  assert.equal(
+    localizeAffiliateTargetUrl("https://www.kkday.com/zh-tw/city/shanghai", "en"),
+    "https://www.kkday.com/en/city/shanghai",
+  );
 });

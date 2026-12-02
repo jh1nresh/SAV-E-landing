@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { TRAVEL_ROOT, travelGuides, travelMetadata, travelPath } from "../content";
+import { EN_TRAVEL_ROOT, TRAVEL_ROOT, enTravelPath, travelGuides, travelMetadata, travelPath } from "../content";
 import { SITE_ORIGIN } from "../../../../lib/site-content";
 import { safeJsonLd } from "../../../../lib/metro-guide.mjs";
 import BookingCta from "../../../components/BookingCta";
@@ -21,7 +21,11 @@ async function findGuide({ params }: Props) {
 
 export async function generateMetadata(props: Props) {
   const guide = await findGuide(props);
-  return travelMetadata(guide.title, guide.description, travelPath(guide.slug));
+  const zhPath = travelPath(guide.slug);
+  return travelMetadata(guide.title, guide.description, zhPath, {
+    locale: "zh-Hant",
+    ...(guide.en ? { zhPath, enPath: enTravelPath(guide.slug) } : {}),
+  });
 }
 
 export default async function TravelGuidePage(props: Props) {
@@ -78,6 +82,11 @@ export default async function TravelGuidePage(props: Props) {
           <h1 className="guide-title">{guide.title}</h1>
           <p className="guide-lead">{guide.description}</p>
           <p className="guide-small">Savvy · 資料整理於 <time dateTime={guide.date}>{guide.date}</time></p>
+          {guide.en ? (
+            <p className="guide-lang-switch">
+              <a href={enTravelPath(guide.slug)} hrefLang="en" lang="en">Read in English →</a>
+            </p>
+          ) : null}
         </header>
         {guide.tldr?.length ? (
           <aside className="guide-tldr" aria-label="TL;DR 快速結論">
@@ -90,10 +99,47 @@ export default async function TravelGuidePage(props: Props) {
           </aside>
         ) : null}
         <nav className="guide-toc" aria-label="文章目錄">
-          <ol>{guide.sections.map((section, index) => (
-            <li key={section.heading}><a href={`#section-${index + 1}`}>{section.heading}</a></li>
-          ))}</ol>
+          <ol>
+            {guide.places?.length ? (
+              <li><a href="#places">精選地點清單（含當地地址與導航）</a></li>
+            ) : null}
+            {guide.sections.map((section, index) => (
+              <li key={section.heading}><a href={`#section-${index + 1}`}>{section.heading}</a></li>
+            ))}
+          </ol>
         </nav>
+        {guide.places?.length ? (
+          <section className="guide-section" id="places">
+            <h2>精選地點清單（含當地地址與導航）</h2>
+            <div className="guide-places">
+              {guide.places.map((place) => (
+                <div className="guide-place-card" key={place.name}>
+                  <div className="guide-place-top">
+                    <h3>
+                      {place.name}
+                      <span className="guide-place-sub" lang="en">{place.nameEn}</span>
+                    </h3>
+                    <span className="guide-place-badge">{place.category}</span>
+                  </div>
+                  <p className="guide-place-curation">{place.curation}</p>
+                  <p className="guide-place-local">
+                    <strong>當地店名與地址（計程車／導航）：</strong>
+                    <span>{place.localName} · {place.localAddress}</span>
+                  </p>
+                  {place.metro ? <p className="guide-place-metro">交通：{place.metro}</p> : null}
+                  <a
+                    className="guide-place-link"
+                    href={place.mapHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {place.mapLabel} ↗
+                  </a>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
         {guide.sections.map(({ heading, paragraphs, table }, index) => (
           <section className="guide-section" id={`section-${index + 1}`} key={heading}>
             <h2>{heading}</h2>
@@ -130,11 +176,14 @@ export default async function TravelGuidePage(props: Props) {
         <aside className="guide-next" aria-label="下一步">
           <h2>把想去的地點存進自己的地圖</h2>
           <p>留下 Email 加入 Savvy 測試名單，開放試用時即可把社群與攻略裡的地點整理成你的私人地圖。</p>
-          <TestList />
+          <TestList city={guide.city} guideSlug={guide.slug} lang="zh-Hant" />
         </aside>
       </article>
-      <BookingCta surface="travel" slug={guide.slug} title={`${guide.city}熱門票券與行程預訂`} variant="card" />
-      <nav className="guide-related" aria-label="更多旅行攻略"><a href={TRAVEL_ROOT}>所有旅行攻略 →</a></nav>
+      <BookingCta surface="travel" slug={guide.slug} locale="zh-Hant" title={`${guide.city}熱門票券與行程預訂`} variant="card" />
+      <nav className="guide-related" aria-label="更多旅行攻略">
+        <a href={TRAVEL_ROOT}>所有旅行攻略 →</a>
+        <a href={EN_TRAVEL_ROOT} hrefLang="en" lang="en">English Travel Guides →</a>
+      </nav>
     </main>
   );
 }

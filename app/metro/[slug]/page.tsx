@@ -109,7 +109,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
     <section className="food-plan" aria-labelledby="food-save-heading">
       <h2 id="food-save-heading">把想吃的店留到下次</h2>
       <p>在地圖確認分店後，從 iPhone 分享店家連結給 Savvy，或複製到 App。核對地點再存進自己的地圖，想去時就找得到。</p>
-      <div className="food-map-actions"><TestList /><a className="food-search-link" href="/#app">查看 Savvy App 測試名單 →</a><a className="food-search-link" href="/zh-tw/guides/plan-from-saved-places">怎麼整理想去的清單 →</a></div>
+      <div className="food-map-actions"><TestList city={station.city} guideSlug={station.slug} /><a className="food-search-link" href="/#app">查看 Savvy App 測試名單 →</a><a className="food-search-link" href="/zh-tw/guides/plan-from-saved-places">怎麼整理想去的清單 →</a></div>
       {shuanglian && <div className="food-map-actions">
         <a className="food-search-link" href="/zh-tw/guides/instagram-restaurants-to-map">把 IG 收藏整理成地圖 →</a>
       </div>}

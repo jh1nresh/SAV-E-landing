@@ -14,11 +14,31 @@ const feedback: Record<string, [string, string]> = {
   unavailable: ["暫時無法完成報名，請稍後再試。", "We couldn’t complete the signup. Please try again later."],
 };
 
-function Copy({ zh, en }: { zh: string; en: string }) {
-  return <><span className="zh" lang="zh-Hant">{zh}</span><span className="en" lang="en">{en}</span></>;
+export type TestListProps = {
+  city?: string;
+  guideSlug?: string;
+  lang?: "zh-Hant" | "en";
+};
+
+function Copy({
+  zh,
+  en,
+  locale,
+}: {
+  zh: string;
+  en: string;
+  locale?: "zh-Hant" | "en";
+}) {
+  if (locale === "en") return <span lang="en">{en}</span>;
+  return (
+    <>
+      <span className="zh" lang="zh-Hant">{zh}</span>
+      <span className="en" lang="en">{en}</span>
+    </>
+  );
 }
 
-export default function TestList() {
+export default function TestList({ city, guideSlug, lang }: TestListProps = {}) {
   const id = useId();
   const titleId = `${id}-test-list-title`;
   const aboutId = `${id}-test-list-about`;
@@ -33,12 +53,21 @@ export default function TestList() {
     if (busy) return;
     const form = event.currentTarget;
     const email = String(new FormData(form).get("email") ?? "");
+    const payload: Record<string, string> = { email };
+    if (city) payload.city = city;
+    if (guideSlug) payload.guideSlug = guideSlug;
+    const resolvedLang =
+      lang ??
+      (typeof document !== "undefined" && document.documentElement.lang === "en"
+        ? "en"
+        : undefined);
+    if (resolvedLang) payload.lang = resolvedLang;
     setState("submitting");
     try {
       const response = await fetch(form.action, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify(payload),
         signal: AbortSignal.timeout(30_000),
       });
       const result = await response.json();
@@ -52,27 +81,27 @@ export default function TestList() {
 
   return <>
     <button className="test-list-launch" type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
-      <Copy zh="加入測試名單" en="Get early access" />
+      <Copy zh="加入測試名單" en="Get early access" locale={lang} />
     </button>
     <dialog ref={dialog} className="test-list-dialog" aria-labelledby={titleId}>
-      <h2 id={titleId}><Copy zh="加入 Savvy 測試名單" en="Savvy early access" /></h2>
-      <p id={aboutId}><Copy zh="留下 Email，開放試用時我們會通知你。" en="Leave your email and we’ll let you know when testing opens." /> <a href="/privacy"><Copy zh="隱私權政策" en="Privacy policy" /></a></p>
+      <h2 id={titleId}><Copy zh="加入 Savvy 測試名單" en="Savvy early access" locale={lang} /></h2>
+      <p id={aboutId}><Copy zh="留下 Email，開放試用時我們會通知你。" en="Leave your email and we’ll let you know when testing opens." locale={lang} /> <a href="/privacy"><Copy zh="隱私權政策" en="Privacy policy" locale={lang} /></a></p>
       <form method="post" action="/api/test-list" onSubmit={submit} aria-labelledby={titleId}>
         <label htmlFor={emailId}>Email</label>
         <input id={emailId} name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
           maxLength={254} required autoFocus readOnly={busy} aria-describedby={aboutId}
           aria-invalid={state === "invalid" || undefined} onInput={() => { if (!busy && state) setState(""); }} />
         <div className="test-list-actions">
-          <button type="button" onClick={() => dialog.current?.close()}><Copy zh="關閉" en="Close" /></button>
+          <button type="button" onClick={() => dialog.current?.close()}><Copy zh="關閉" en="Close" locale={lang} /></button>
           <button className="test-list-launch" type="submit" disabled={busy || ["confirmed", "confirmation_unknown"].includes(state)}>
-            <Copy zh="加入測試名單" en="Get early access" />
+            <Copy zh="加入測試名單" en="Get early access" locale={lang} />
           </button>
         </div>
       </form>
       <div className="test-list-feedback" role="status">
-        {message && <Copy zh={message[0]} en={message[1]} />}
-        {state === "preview" && <> <a href="/api/test-list?preview=email"><Copy zh="查看確認信" en="Preview the confirmation email" /></a></>}
-        {state === "confirmation_unknown" && <> <a href="/contact"><Copy zh="聯絡 Savvy" en="Contact Savvy" /></a></>}
+        {message && <Copy zh={message[0]} en={message[1]} locale={lang} />}
+        {state === "preview" && <> <a href="/api/test-list?preview=email"><Copy zh="查看確認信" en="Preview the confirmation email" locale={lang} /></a></>}
+        {state === "confirmation_unknown" && <> <a href="/contact"><Copy zh="聯絡 Savvy" en="Contact Savvy" locale={lang} /></a></>}
       </div>
     </dialog>
   </>;

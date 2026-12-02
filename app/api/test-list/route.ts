@@ -1,10 +1,15 @@
 import { confirmationHtml } from "../../../lib/test-list-email.mjs";
-import { registerForTesting, testListConfig } from "../../../lib/test-list-resend.mjs";
+import {
+  createSignupRateLimiter,
+  normalizeSignupAttribution,
+  registerForTesting,
+  testListConfig,
+} from "../../../lib/test-list-resend.mjs";
 import sakura from "../../../lib/test-list-sakura.json";
 
 const preview = () => process.env.NODE_ENV === "development" && process.env.SAVVY_TEST_LIST_PREVIEW === "1";
 const noStore = { "Cache-Control": "private, no-store" };
-const recent = new Map<string, { count: number; expires: number }>();
+const allowedRequest = createSignupRateLimiter();
 
 async function readSignup(request: Request) {
   const reader = request.body?.getReader();
@@ -28,16 +33,6 @@ async function readSignup(request: Request) {
   }
 }
 
-function allowedRequest(ip: string) {
-  const now = Date.now();
-  for (const [key, entry] of recent) if (entry.expires <= now) recent.delete(key);
-  const entry = recent.get(ip);
-  if (entry) return ++entry.count <= 6;
-  if (recent.size >= 1000) return false;
-  recent.set(ip, { count: 1, expires: now + 60_000 });
-  return true;
-}
-
 export function GET(request: Request) {
   if (!preview() || new URL(request.url).searchParams.get("preview") !== "email") {
     return new Response(null, { status: 405, headers: { ...noStore, Allow: "POST" } });
@@ -57,13 +52,17 @@ export async function POST(request: Request) {
   const input = await readSignup(request);
   const email = typeof input?.email === "string" ? input.email.trim().toLowerCase() : "";
   if (email.length > 254 || !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email)) return json("invalid", 400);
+  const attribution = normalizeSignupAttribution(input);
   if (preview()) return json("preview");
   const config = testListConfig(process.env);
   if (!config) return json("unavailable", 503);
-  const ip = request.headers.get("x-vercel-forwarded-for")?.split(",")[0].trim() || "unknown";
+  const ip =
+    request.headers.get("x-vercel-forwarded-for")?.split(",")[0].trim() ||
+    request.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
+    "unknown";
   if (!allowedRequest(ip)) return json("slow_down", 429);
   try {
-    return json(await registerForTesting(email, config));
+    return json(await registerForTesting(email, config, fetch, Date.now, attribution));
   } catch {
     return json("unavailable", 503);
   }

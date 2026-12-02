@@ -1,3 +1,25 @@
-type TestListConfig = { apiKey: string; from: string; segment: string };
+export type TestListConfig = { apiKey: string; from: string; segment: string };
+
+export type SignupAttribution = {
+  city?: string;
+  guideSlug?: string;
+  lang?: "zh-Hant" | "en";
+};
+
+export function normalizeSignupAttribution(input: unknown): SignupAttribution | null;
+
+export function createSignupRateLimiter(options?: {
+  maxPerWindow?: number;
+  windowMs?: number;
+  maxEntries?: number;
+}): (ip: string, now?: number) => boolean;
+
 export function testListConfig(env: NodeJS.ProcessEnv): TestListConfig | null;
-export function registerForTesting(email: string, config: TestListConfig, request?: typeof fetch, now?: () => number): Promise<"confirmed" | "confirmation_pending" | "confirmation_unknown">;
+
+export function registerForTesting(
+  email: string,
+  config: TestListConfig,
+  request?: typeof fetch,
+  now?: () => number,
+  attribution?: SignupAttribution | null,
+): Promise<"confirmed" | "confirmation_pending" | "confirmation_unknown">;

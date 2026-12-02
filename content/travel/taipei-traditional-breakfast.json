@@ -1,0 +1,275 @@
+{
+  "slug": "taipei-traditional-breakfast",
+  "title": "台北傳統早餐攻略｜阜杭豆漿、粉漿蛋餅與大稻埕廟口早起路線",
+  "region": "台灣",
+  "city": "台北",
+  "date": "2026-12-02",
+  "description": "收錄 6 家台北最具代表性的傳統早餐與台式早午餐——從善導寺必比登炭烤厚餅、中正紀念堂鹹豆漿小籠包、松山獅子頭燒餅到大稻埕慈聖宮榕樹下肉粥，附完整地址、捷運出口、收攤時間與住宿交通預訂指南。",
+  "tldr": [
+    "台北經典中式早餐分三大派系：「炭烤厚燒餅＋鹹豆漿（阜杭、鼎元、世界豆漿）」、「古早味酥脆粉漿／特色蛋餅（軟食力、秦小姐）」與「老台北廟口鹹粥紅燒肉（大稻埕慈聖宮）」。",
+    "熱門老店多在中午 11:30–12:30 前售完收攤（阜杭豆漿週一公休），建議把飯店訂在板南線、淡水信義線或中和新蘆線沿線，早上 07:30–09:00 出門最順。",
+    "外籍旅客來台北可先在 Klook 備妥桃園機場捷運車票與北北基好玩卡，住善導寺、中山或西門町一帶下樓就能開吃。"
+  ],
+  "places": [
+    {
+      "name": "阜杭豆漿（華山市場）",
+      "nameEn": "Fu Hang Soy Milk",
+      "localName": "阜杭豆漿",
+      "localAddress": "台北市中正區忠孝東路一段108號2樓（華山市場）",
+      "metro": "捷運板南線善導寺站 5 號出口出站即達（週一公休）",
+      "metroEn": "MRT Blue Line Shandao Temple Exit 5 (Closed Mondays)",
+      "category": "炭烤厚餅豆漿",
+      "categoryEn": "Clay-Oven Shaobing",
+      "curation": "連年入選台北必比登的傳奇早餐，透明廚房現場貼爐烘烤「厚餅夾蛋／油條」，外皮帶焦糖麥香、內裡柔韌，配一碗加辣油的鹹豆漿與焦糖甜餅最經典；排隊人龍雖長但動線前進極快。",
+      "curationEn": "Taipei's Bib Gourmand breakfast benchmark inside 2F Huashan Market: watch bakers slap thick sesame flatbreads onto roaring clay ovens, then order thick shaobing with egg alongside savory curdled soy milk.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E9%98%9C%E6%9D%AD%E8%B1%86%E6%BC%BF%20%E5%BF%A0%E5%AD%9D%E6%9D%B1%E8%B7%AF%E4%B8%80%E6%AE%B5108%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "鼎元豆漿",
+      "nameEn": "Ding Yuan Soy Milk",
+      "localName": "鼎元豆漿",
+      "localAddress": "台北市中正區金華街30-1號",
+      "metro": "捷運淡水信義線／松山新店線中正紀念堂站 3 號出口步行約 5 分鐘",
+      "metroEn": "MRT Red/Green Line Chiang Kai-shek Memorial Hall Exit 3 (5-min walk)",
+      "category": "鹹豆漿與湯包",
+      "categoryEn": "Soy Milk & Dumplings",
+      "curation": "不想排華山市場長隊時的實力派首選，鹹豆漿凝結得如嫩豆腐般滑順，搭配現蒸小籠湯包、韭菜鍋貼與酥脆蜜糖酥餅，店內備有多語點菜單，對海外朋友非常友善。",
+      "curationEn": "Silky, custard-like salty soy milk paired with juicy pork soup dumplings and crispy chive potstickers near CKS Memorial Hall — complete with English check-box order slips.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E9%BC%8E%E5%85%83%E8%B1%86%E6%BC%BF%20%E9%87%91%E8%8F%AF%E8%A1%9730-1%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "秦小姐豆漿店",
+      "nameEn": "Miss Qin Soy Milk",
+      "localName": "秦小姐豆漿店",
+      "localAddress": "台北市松山區延吉街7-6號",
+      "metro": "捷運松山新店線台北小巨蛋站 3 號出口步行約 7 分鐘",
+      "metroEn": "MRT Green Line Taipei Arena Exit 3 (7-min walk)",
+      "category": "特色燒餅蛋餅",
+      "categoryEn": "Specialty Danbing",
+      "curation": "台北獨樹一格的眷村風味早餐店，必點「獅子頭燒餅／蛋餅」與微酸爽脆的「酸豆角（豇豆）蛋餅」，最後再帶一塊酥鬆新疆豬排或豆漿餅當散步點心。",
+      "curationEn": "Beloved Songshan counter famous for braised lion's-head meatball flatbreads and tangy pickled-long-bean egg crepes (danbing) you will not find anywhere else in Taipei.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E7%A7%A6%E5%B0%8F%E5%A7%90%E8%B1%86%E6%BC%BF%E5%BA%97%20%E5%BB%B6%E5%90%89%E8%A1%977-6%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "軟食力（行天宮店）",
+      "nameEn": "Soft Power (Xingtian Temple)",
+      "localName": "軟食力 行天宮店",
+      "localAddress": "台北市中山區民權東路二段135巷30弄21號",
+      "metro": "捷運中和新蘆線行天宮站 4 號出口步行約 5 分鐘",
+      "metroEn": "MRT Orange Line Xingtian Temple Exit 4 (5-min walk)",
+      "category": "古早味粉漿蛋餅",
+      "categoryEn": "Batter Egg Crepes",
+      "curation": "入選台北必比登的台式文青早餐代表，主打外緣煎得恰恰酥脆、中心軟Q的傳統「粉漿蛋餅」，推薦九層塔豬排蛋餅或肉鬆芋泥蛋餅，再配一份地瓜球與黑糖豆漿。",
+      "curationEn": "Bib Gourmand favorite reviving southern-style Taiwanese batter danbing — lacy, crisp edges with a chewy center stuffed with basil pork chop or taro & pork floss.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E8%BB%9F%E9%A3%9F%E5%8A%9B%20%E6%B0%91%E6%AC%8A%E6%9D%B1%E8%B7%AF%E4%BA%8C%E6%AE%B5135%E5%B7%B730%E5%BC%8421%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "世界豆漿大王（永和創始店）",
+      "nameEn": "World Soy Milk King (Yonghe Original)",
+      "localName": "世界豆漿大王",
+      "localAddress": "新北市永和區永和路二段284號",
+      "metro": "捷運中和新蘆線頂溪站 2 號出口步行約 3 分鐘（古亭站過橋一站即達）",
+      "metroEn": "MRT Orange Line Dingxi Exit 2 (1 stop from Guting, 3-min walk)",
+      "category": "焦香永和豆漿",
+      "categoryEn": "Smoky Soy Milk",
+      "curation": "全華人圈「永和豆漿」招牌的發源地，招牌冰熱豆漿帶有獨特微微鍋巴焦香，搭配蘿蔔絲蛋餅與燒餅夾油條，無論紅眼班機清晨或宵夜時段都能吃到。",
+      "curationEn": "The 1955 birthplace of the 'Yonghe Soy Milk' tradition just one MRT stop across the river, celebrated around the clock for its signature smoky soy milk and shredded-radish danbing.",
+      "mapHref": "https://maps.apple.com/?q=%E6%B0%B8%E5%92%8C%20%E4%B8%96%E7%95%8C%E8%B1%86%E6%BC%BF%E5%A4%A7%E7%8E%8B%20%E6%B0%B8%E5%92%8C%E8%B7%AF%E4%BA%8C%E6%AE%B5284%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "大稻埕慈聖宮廟口（葉家肉粥・許仔豬腳麵線）",
+      "nameEn": "Dadaocheng Cisheng Temple Courtyard",
+      "localName": "大稻埕慈聖宮廟口小吃",
+      "localAddress": "台北市大同區保安街49巷17號",
+      "metro": "捷運中和新蘆線大橋頭站 2 號出口步行約 6 分鐘",
+      "metroEn": "MRT Orange Line Daqiaotou Exit 2 (6-min walk)",
+      "category": "老台北廟口鹹粥",
+      "categoryEn": "Temple-Courtyard Savory Congee",
+      "curation": "坐在慈聖宮百年榕樹下折疊桌吃早餐是老台北人的日常儀式：先在廟前攤位點一碗生米煮成的葉家肉粥配現炸紅燒肉，再端一碗清燉蒜泥白肉豬腳湯，吃完順逛迪化街南北貨老屋。",
+      "curationEn": "Sit under century-old banyan trees in Cisheng Temple's courtyard for Taipei's quintessential savory morning feast: crispy red-yeast fried pork with rice congee, followed by a stroll down Dihua Street.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E5%A4%A7%E7%A8%BB%E5%9F%95%E6%85%88%E8%81%96%E5%AE%AE%20%E4%BF%9D%E5%AE%89%E8%A1%9749%E5%B7%B717%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "三天早上不重複：台北捷運早餐黃金搭配",
+      "paragraphs": [
+        {
+          "text": "來台北三天兩夜，每天早餐都能吃出截然不同的口感：第一天搭板南線到善導寺站吃「阜杭豆漿」炭烤厚餅夾蛋，吃完步行去華山 1914 文創園區喝手沖咖啡；第二天搭中和新蘆線到行天宮吃「軟食力」酥脆粉漿蛋餅，或轉去松山「秦小姐豆漿店」試獅子頭燒餅；第三天早上留給大橋頭站「大稻埕慈聖宮廟口」，在榕樹下吃肉粥配紅燒肉後一路散步逛迪化街與大稻埕碼頭。"
+        },
+        {
+          "text": "若遇上阜杭豆漿週一公休，或不想在樓梯口排隊超過 30 分鐘，直接改搭捷運到中正紀念堂站吃「鼎元豆漿」，同樣能一次吃到極高水準的鹹豆漿、小籠湯包與蜜糖酥餅，吃完還能順逛中正紀念堂與永康商圈。"
+        }
+      ]
+    },
+    {
+      "heading": "點餐暗號、現金準備與最佳抵達時段",
+      "paragraphs": [
+        {
+          "text": "傳統豆漿店點餐節奏明快，記住三個內行點法最不慌張：第一，燒餅分「厚餅（老麵炭烤、有嚼勁）」與「薄燒餅（酥皮多層）」，加蔥蛋與半截油條稱作「一套」；第二，「鹹豆漿」是熱豆漿沖入蝦皮、榨菜、油條碎與白醋自然凝結成豆花狀，敢吃辣一定要加一匙辣油；第三，多數傳統早餐攤與廟口小吃仍以新台幣現金（或悠遊卡／台灣本地行動支付）為主，建議隨身備妥百元鈔與零錢。"
+        }
+      ]
+    },
+    {
+      "heading": "台北早餐控住宿選區、機場捷運與交通票券比較",
+      "paragraphs": [
+        {
+          "text": "因為傳統早餐精華時段落在早上 07:00–10:30，挑對捷運沿線住宿與預先備好機場進市區票券能讓你多睡半小時："
+        }
+      ],
+      "table": {
+        "caption": "台北傳統早餐自由行住宿與交通預訂比較",
+        "columns": [
+          "預訂平台與項目",
+          "支援語言與付款",
+          "推薦預訂內容",
+          "早起吃早餐的優勢"
+        ],
+        "rows": [
+          [
+            "Trip.com（台北捷運飯店）",
+            "繁體中文／英文介面・多元信用卡",
+            "台北車站、善導寺、中山、西門町捷運周邊飯店",
+            "可選「不含飯店早餐」房型省房費，下樓步行或搭一站捷運直奔豆漿名店"
+          ],
+          [
+            "Klook（機場捷運／好玩卡）",
+            "繁體中文／英文介面・QR Code 即買即用",
+            "桃園機場捷運來回票、北北基好玩卡、悠遊卡機場領取",
+            "桃園機場 35 分鐘直達台北車站，落地立刻刷卡轉乘捷運"
+          ],
+          [
+            "KKday（早班機接送／伴手禮）",
+            "繁體中文／英文介面",
+            "桃園／松山機場專車接送、人氣鳳梨酥與牛軋餅飯店配送",
+            "紅眼或早班機落地司機直接載去早餐店或飯店寄行李，免排隊買伴手禮"
+          ],
+          [
+            "Airalo（台灣 5G eSIM）",
+            "線上即裝免換卡",
+            "台灣高速行動數據 eSIM",
+            "清晨抵達免等機場電信櫃檯開門，出關即查捷運出口與公休日"
+          ]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "q": "阜杭豆漿幾點去排隊最快？哪一天公休？",
+      "a": "阜杭豆漿固定每週一公休，營業時間為 05:30–12:30（售完提早收）。平日建議 09:30–10:45 錯峰前往，通常 15–25 分鐘內即可點到餐；週末尖峰若排到華山市場一樓騎樓外，約需 35–50 分鐘。"
+    },
+    {
+      "q": "第一次喝台灣「鹹豆漿」會不會不習慣？怎麼點最保險？",
+      "a": "鹹豆漿喝起來像溫熱滑嫩的鹹味茶碗蒸或清燉豆腐湯，裡頭有脆油條、蝦皮與蔥花香氣；建議兩人同行時點一碗冰甜豆漿、一碗熱鹹豆漿加少許辣油分著試，幾乎都會愛上。"
+    },
+    {
+      "q": "台北這些傳統早餐店可以刷海外信用卡嗎？",
+      "a": "多數傳統豆漿店（如阜杭、鼎元、大稻埕廟口攤位）以新台幣現金交易為主，部分支援悠遊卡（EasyCard）；建議在機場領好悠遊卡並換好百元台幣現鈔最順暢。"
+    }
+  ],
+  "en": {
+    "title": "Taipei Traditional Breakfast Guide: Soy Milk, Shaobing, Danbing & MRT Routes",
+    "region": "Taiwan",
+    "city": "Taipei",
+    "description": "Start your mornings in Taipei at 6 iconic traditional breakfast counters — from clay-oven thick shaobing at Fu Hang Soy Milk and silky salty soy milk at Ding Yuan to crispy batter danbing and banyan-shaded temple congee in Dadaocheng — with local Chinese addresses, MRT exits, and Trip.com + Klook tips.",
+    "tldr": [
+      "Taipei's classic breakfast scene spans three distinct styles: clay-oven flatbreads & salty soy milk (Fu Hang, Ding Yuan, World Soy Milk King), crispy batter or specialty egg crepes (Soft Power, Miss Qin), and temple-courtyard pork congee (Dadaocheng Cisheng Temple).",
+      "Most counters peak between 07:30 and 10:00 and sell out around noon (Fu Hang closes Mondays) — book a room-only hotel rate along the MRT Blue, Red, or Orange line so you can walk straight to breakfast.",
+      "Carry NT$100 bills and an EasyCard for traditional stalls, and pre-book your Taoyuan Airport MRT ticket and Taiwan eSIM on Klook/Airalo before flying."
+    ],
+    "sections": [
+      {
+        "heading": "Three Unforgettable Taipei Mornings Without Repeating a Style",
+        "paragraphs": [
+          {
+            "text": "Skip your hotel buffet in Taipei and build three effortless morning loops by MRT: on Day 1, ride the Blue Line to Shandao Temple Exit 5 for clay-oven thick flatbread with egg at Fu Hang Soy Milk, then stroll five minutes to Huashan 1914 Creative Park for pour-over coffee. On Day 2, ride the Orange Line to Xingtian Temple for Bib Gourmand crispy batter egg crepes (danbing) at Soft Power — or head to Miss Qin Soy Milk near Taipei Arena for braised lion's-head meatball flatbreads."
+          },
+          {
+            "text": "Save Day 3 for Old Taipei: exit Daqiaotou MRT Station and pull up a stool under the banyan trees outside Dadaocheng Cisheng Temple for Ye Family meat congee and crispy red-yeast fried pork, then wander south down historic Dihua Street."
+          }
+        ]
+      },
+      {
+        "heading": "How to Order Like a Local: Shaobing, Youtiao & Salty Soy Milk",
+        "paragraphs": [
+          {
+            "text": "At soy-milk shops, 'houbing' means thick, chewy caramel-crusted flatbread baked on a charcoal oven wall, while 'shaobing' is thinner, flaky layered pastry — ask to add scallion egg ('jia dan') or a crispy cruller ('youtiao'). Don't skip 'xian doujiang' (salty soy milk): steaming soy milk poured over dried shrimp, pickled mustard greens, scallions, cruller bits, and a splash of vinegar curdles into a savory custard — finish it with a spoonful of chili oil."
+          },
+          {
+            "text": "Traditional counters and temple stalls move fast and mostly take New Taiwan Dollar cash (with EasyCard accepted at select markets). Each card above preserves the Traditional Chinese shop name and street address if you hop in a cab."
+          }
+        ]
+      },
+      {
+        "heading": "Best Taipei MRT Hotel Zones, Airport Express & Pass Comparison",
+        "paragraphs": [
+          {
+            "text": "Booking a room-only MRT hotel and sorting airport transit ahead of time lets you land at Taoyuan (TPE) and be eating fresh shaobing within the hour:"
+          }
+        ],
+        "table": {
+          "caption": "Taipei Breakfast Itinerary Hotel, Transit & Connectivity Comparison",
+          "columns": [
+            "Platform & Item",
+            "Language & Payment",
+            "What to Book",
+            "Why Breakfast Lovers Pick It"
+          ],
+          "rows": [
+            [
+              "Trip.com (Taipei MRT Hotels)",
+              "English UI · International cards",
+              "Room-only stays near Taipei Main Station, Shandao Temple, Zhongshan & Ximen",
+              "Save on hotel breakfast add-ons and walk 5–8 minutes to Taipei's top soy-milk shops"
+            ],
+            [
+              "Klook (Airport MRT & Passes)",
+              "English UI · Instant QR vouchers",
+              "Taoyuan Airport MRT Express tickets, EasyCard pickup & Taipei Fun Pass",
+              "Reach Taipei Main Station in 35 minutes and tap onto any MRT line immediately"
+            ],
+            [
+              "KKday (Transfers & Gifts)",
+              "English UI · Fixed pricing",
+              "Early-morning TPE private car transfers & hotel-delivered pineapple cakes",
+              "Ideal for red-eye arrivals heading straight to 06:00 breakfast counters"
+            ],
+            [
+              "Airalo (Taiwan 5G eSIM)",
+              "Instant app activation",
+              "High-speed Taiwan 5G data eSIM",
+              "Online the moment you land — even before airport telecom counters open at dawn"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "When is the shortest line at Fu Hang Soy Milk, and what day is it closed?",
+        "a": "Fu Hang Soy Milk is closed every Monday and open Tuesday–Sunday from 05:30 to 12:30 (or until sold out). Weekday mid-mornings between 09:30 and 10:45 typically move through in 15–25 minutes."
+      },
+      {
+        "q": "What if Fu Hang Soy Milk is closed or the line wraps around the block?",
+        "a": "Hop two stops to Chiang Kai-shek Memorial Hall Exit 3 for Ding Yuan Soy Milk — its silky salty soy milk, soup dumplings, and English order sheet make it an equally memorable Taipei morning with shorter waits."
+      },
+      {
+        "q": "Do Taipei traditional breakfast shops accept foreign credit cards?",
+        "a": "Rarely. Most traditional soy-milk counters and Dadaocheng temple stalls are cash-first (some accept EasyCard). Keep NT$100 bills and coins ready for morning runs."
+      }
+    ]
+  }
+}

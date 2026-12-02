@@ -59,6 +59,7 @@ const nextConfig: NextConfig = {
       { source: "/shanghai", headers: publicHtmlHeaders },
       { source: "/shanghai/:path*", headers: publicHtmlHeaders },
       { source: "/zh-tw/:path*", headers: publicHtmlHeaders },
+      { source: "/en/:path*", headers: publicHtmlHeaders },
       { source: "/about", headers: publicHtmlHeaders },
       { source: "/docs", headers: publicHtmlHeaders },
       { source: "/contact", headers: publicHtmlHeaders },

@@ -1,0 +1,278 @@
+{
+  "slug": "shanghai-bib-gourmand",
+  "title": "上海必比登美食攻略｜本幫菜、生煎小籠與地鐵順路排法",
+  "region": "中國",
+  "city": "上海",
+  "date": "2026-12-02",
+  "description": "從進賢路濃油赤醬本幫菜、四川中路老牌生煎到人民廣場現拆蟹粉小籠，按上海地鐵 1、2、8、10 號線整理 6 家必比登與經典小館，附計程車與高德定位地址、錯峰排隊時段與行前住宿門票預訂。",
+  "tldr": [
+    "上海必比登名店集中在「黃浦區（人民廣場・外灘）」與「進賢路・靜安／徐匯交界」，住在地鐵 1、2、10 號線沿線最省通勤時間。",
+    "生煎與小籠建議排在 08:30–10:00 當早午餐；進賢路本幫菜小館座位少，11:00 開門前或 16:45 第一輪最穩妥。",
+    "每家店均附上當地簡體店名與門牌地址，搭計程車、叫網約車或開高德地圖可直接出示，不怕繁簡字或分店搞混。"
+  ],
+  "places": [
+    {
+      "name": "大壺春（四川中路店）",
+      "nameEn": "Da Hu Chun (Middle Sichuan Rd)",
+      "localName": "大壶春（四川中路店）",
+      "localAddress": "上海市黄浦区四川中路136号",
+      "metro": "地鐵 2／10 號線南京東路站 3 號出口步行約 6 分鐘",
+      "metroEn": "Metro Line 2/10 East Nanjing Rd Exit 3 (6-min walk)",
+      "category": "生煎包",
+      "categoryEn": "Pan-Fried Buns",
+      "curation": "連年入選必比登的「清水派」全發酵厚皮生煎老字號，底部焦脆、麵香飽滿；建議點鮮肉生煎配咖哩牛肉粉絲湯，吃完散步 3 分鐘就到外灘。",
+      "curationEn": "Multi-year Bib Gourmand icon famous for fluffy, fully leavened 'dry-style' pan-fried pork buns with shatter-crisp sesame bottoms, three minutes on foot from the Bund.",
+      "mapHref": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%20%E5%A4%A7%E5%A3%B6%E6%98%A5%20%E5%9B%9B%E5%B7%9D%E4%B8%AD%E8%B7%AF136%E5%8F%B7&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
+      "mapLabel": "高德地圖查看位置",
+      "mapLabelEn": "Open in Amap"
+    },
+    {
+      "name": "萊萊小籠・喬艾（天津路店）",
+      "nameEn": "Lai Lai Xiao Long (Tianjin Rd)",
+      "localName": "莱莱小笼·乔艾（天津路店）",
+      "localAddress": "上海市黄浦区天津路506号",
+      "metro": "地鐵 1／2／8 號線人民廣場站 19 號出口步行約 5 分鐘",
+      "metroEn": "Metro Line 1/2/8 People's Square Exit 19 (5-min walk)",
+      "category": "小籠湯包",
+      "categoryEn": "Soup Dumplings",
+      "curation": "必比登推介的現拆蟹粉鮮肉小籠名店，薄皮鎖住金黃蟹油湯汁，搭配薑絲米醋與小餛飩最解膩；避開 12:00–13:30 午間尖峰翻桌最快。",
+      "curationEn": "Bib Gourmand soup-dumpling specialist prized for thin-skinned xiaolongbao brimming with freshly picked crab roe and pork broth; visit mid-morning or mid-afternoon to skip peak lines.",
+      "mapHref": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%20%E8%8E%B1%E8%8E%B1%E5%B0%8F%E7%AC%BC%20%E5%A4%A9%E6%B4%A5%E8%B7%AF506%E5%8F%B7&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
+      "mapLabel": "高德地圖查看位置",
+      "mapLabelEn": "Open in Amap"
+    },
+    {
+      "name": "蘭心餐廳",
+      "nameEn": "Lan Xin Restaurant",
+      "localName": "兰心餐厅（进贤路店）",
+      "localAddress": "上海市黄浦区进贤路130号",
+      "metro": "地鐵 1／10／12 號線陝西南路站 3 號出口步行約 8 分鐘",
+      "metroEn": "Metro Line 1/10/12 South Shaanxi Rd Exit 3 (8-min walk)",
+      "category": "上海本幫菜",
+      "categoryEn": "Benbang Cuisine",
+      "curation": "進賢路最具代表性的必比登家庭式本幫小館，招牌紅燒肉濃油赤醬卻不膩口，配油爆蝦、醬鴨與酒香草頭，2–3 人點三菜一湯剛剛好。",
+      "curationEn": "Intimate Bib Gourmand lane kitchen on Jinxian Road serving caramel-glossy red-braised pork belly, crispy river shrimp, and seasonal greens simmered in Shaoxing wine.",
+      "mapHref": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%20%E5%85%B0%E5%BF%83%E9%A4%90%E5%8E%85%20%E8%BF%9B%E8%B4%A4%E8%B7%AF130%E5%8F%B7&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
+      "mapLabel": "高德地圖查看位置",
+      "mapLabelEn": "Open in Amap"
+    },
+    {
+      "name": "春餐廳",
+      "nameEn": "Chun Restaurant",
+      "localName": "春餐厅",
+      "localAddress": "上海市黄浦区进贤路124号",
+      "metro": "地鐵 1／10／12 號線陝西南路站 3 號出口步行約 8 分鐘",
+      "metroEn": "Metro Line 1/10/12 South Shaanxi Rd Exit 3 (8-min walk)",
+      "category": "上海本幫菜",
+      "categoryEn": "Benbang Cuisine",
+      "curation": "與蘭心相隔幾步的老弄堂家常菜，每日手寫冷盤與熱炒都極穩，油爆蝦外殼酥脆、醃篤鮮筍嫩湯濃，建議開門前半小時到場候位。",
+      "curationEn": "Beloved neighboring lane-house dining room with just a handful of tables; arrive 20–30 minutes before opening for crisp oil-blasted shrimp and bamboo-shoot pork soup.",
+      "mapHref": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%20%E6%98%A5%E9%A4%90%E5%8E%85%20%E8%BF%9B%E8%B4%A4%E8%B7%AF124%E5%8F%B7&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
+      "mapLabel": "高德地圖查看位置",
+      "mapLabelEn": "Open in Amap"
+    },
+    {
+      "name": "豪生酒家",
+      "nameEn": "Hao Sheng Restaurant",
+      "localName": "豪生酒家",
+      "localAddress": "上海市黄浦区广西南路156号",
+      "metro": "地鐵 8 號線大世界站 1 號出口步行約 4 分鐘",
+      "metroEn": "Metro Line 8 Dashijie Exit 1 (4-min walk)",
+      "category": "老城廂本幫菜",
+      "categoryEn": "Old-Town Bistro",
+      "curation": "藏在廣西南路老街區的必比登實力派酒家，草頭圈子處理得乾淨無腥、醬汁醇厚，紅燒大排與響油鱔糊都是老上海常客必點。",
+      "curationEn": "Unpretentious Bib Gourmand neighborhood bistro near Dashijie famed for braised pork intestines over clover greens, sizzling eel noodles, and braised pork chops.",
+      "mapHref": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%20%E8%B1%AA%E7%94%9F%E9%85%92%E5%AE%B6%20%E5%B9%BF%E8%A5%BF%E5%8D%97%E8%B7%AF156%E5%8F%B7&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
+      "mapLabel": "高德地圖查看位置",
+      "mapLabelEn": "Open in Amap"
+    },
+    {
+      "name": "功德林（南京西路總店）",
+      "nameEn": "Godly Vegetarian (West Nanjing Rd)",
+      "localName": "功德林（南京西路总店）",
+      "localAddress": "上海市黄浦区南京西路445号",
+      "metro": "地鐵 2 號線南京西路站或人民廣場站步行約 7 分鐘",
+      "metroEn": "Metro Line 2 West Nanjing Rd or People's Square (7-min walk)",
+      "category": "百年蔬食點心",
+      "categoryEn": "Heritage Vegetarian",
+      "curation": "創立逾百年的必比登淨素老字號，黃油蟹粉、素鴨與蘇式鮮肉（淨素）月餅風味細膩，適合同行有長輩或連吃幾頓濃油赤醬後換換清爽口味。",
+      "curationEn": "Century-old Bib Gourmand vegetarian institution crafting delicate mock-crab tofu, smoky vegetarian duck, and flaky Suzhou-style savory pastries.",
+      "mapHref": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%20%E5%8A%9F%E5%BE%B7%E6%9E%97%20%E5%8D%97%E4%BA%AC%E8%A5%BF%E8%B7%AF445%E5%8F%B7&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
+      "mapLabel": "高德地圖查看位置",
+      "mapLabelEn": "Open in Amap"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "兩條不繞路的上海必比登一日吃法",
+      "paragraphs": [
+        {
+          "text": "第一次到上海吃必比登，最怕跨區來回搭車把時間耗在尖峰塞車。建議把清單拆成「外灘・人民廣場早午餐線」與「進賢路・法租界午晚餐線」：早上 09:00 先到四川中路吃大壺春生煎、順逛外灘萬國建築群，或到人民廣場天津路吃萊萊小籠；中午或傍晚再搭地鐵到陝西南路，走進進賢路挑蘭心餐廳或春餐廳吃紅燒肉與油爆蝦。"
+        },
+        {
+          "text": "若行程還會安排一天去上海迪士尼樂園，建議把市區住宿選在地鐵 2 號線（靜安寺、南京西路、人民廣場）或 10／11 號線交會區，既能步行吃遍必比登老店，隔天一早轉乘地鐵或預約包車前往浦東也最順路。"
+        }
+      ]
+    },
+    {
+      "heading": "台灣與海外旅客現場點餐、付款與排隊實戰細節",
+      "paragraphs": [
+        {
+          "text": "上海多數必比登小館以桌邊掃碼點餐或櫃檯口頭點單為主。台灣旅客出發前先將支付寶（Alipay）或微信支付（WeChat Pay）綁定海外信用卡並完成實名認證，現場結帳與搭上海地鐵乘車碼都能一秒刷過；遇到只收現場取號的小館（如進賢路蘭心、春餐廳），午市 10:50 前或晚市 16:45 前到店最容易直接入座第一輪。"
+        },
+        {
+          "text": "在中國大陸境內查詢步行路線與叫車時，高德地圖與 Apple 地圖的街廓定位最準確；上方精選清單已整理好各店的當地簡體名稱與門牌號碼，無論複製貼進地圖或直接拿給計程車司機看都不會跑錯分店。"
+        }
+      ]
+    },
+    {
+      "heading": "上海住宿選區、迪士尼門票與上網工具預訂比較",
+      "paragraphs": [
+        {
+          "text": "把飯店訂在對的地鐵線上、出發前先買好免翻牆 eSIM 與上海迪士尼電子票，能省下現場排隊與跨境刷卡驗證的時間："
+        }
+      ],
+      "table": {
+        "caption": "上海必比登自由行住宿、門票與上網預訂比較",
+        "columns": [
+          "預訂項目與平台",
+          "支援付款與介面",
+          "推薦預訂內容",
+          "為什麼適合這趟行程"
+        ],
+        "rows": [
+          [
+            "Trip.com（住宿／高鐵）",
+            "繁體中文介面・支援台灣與海外信用卡",
+            "黃浦區、靜安寺、徐匯法租界飯店與長三角高鐵票",
+            "清楚標示外賓／台胞證友善接待飯店，走路即達必比登餐廳群"
+          ],
+          [
+            "Klook（景點／迪士尼門票）",
+            "繁體中文介面・信用卡與多元行動支付",
+            "上海迪士尼樂園一日／二日票、浦江遊船、東方明珠門票",
+            "護照或台胞證號碼預先綁定，入園直接刷證件免換實體票"
+          ],
+          [
+            "KKday（機場接送／交通）",
+            "繁體中文介面・台灣付款友善",
+            "浦東／虹橋機場專車接送、上海磁浮列車與包車",
+            "落地直達市區飯店寄放行李，不錯過老店午市第一輪"
+          ],
+          [
+            "Airalo（免翻牆 eSIM）",
+            "App 即買即裝・免拆原本台灣 SIM 卡",
+            "中國大陸漫遊免翻牆數據 eSIM",
+            "落地即連社群、收發台灣銀行刷卡簡訊並順暢查地圖"
+          ]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "q": "去上海吃必比登餐廳需要事先訂位或大陸門號（+86）嗎？",
+      "a": "多數必比登小吃與進賢路小館（如大壺春、萊萊小籠、蘭心、春餐廳）皆以現場候位或直接點餐為主，不需要 +86 大陸手機門號也能順利入座用餐；只要避開 12:00–13:15 與 18:00–19:30 尖峰即可大幅縮短等候時間。"
+    },
+    {
+      "q": "上海生煎包與小籠湯包有什麼差別？大壺春跟萊萊小籠怎麼選？",
+      "a": "大壺春屬於傳統全發酵麵皮的「清水派」生煎，外皮鬆軟厚實、底殼香脆但湯汁較少；若喜歡皮薄湯多、一咬爆出蟹粉湯汁的口感，推薦先去人民廣場的萊萊小籠，兩家距離僅一站地鐵，完全可以同一天早午餐連吃。"
+    },
+    {
+      "q": "帶台灣信用卡去上海訂房跟現場吃飯方便嗎？",
+      "a": "建議行前在 Trip.com 與 Klook 用台灣信用卡先把上海飯店與迪士尼門票訂妥；抵達上海後，小館與地鐵則用已綁定海外信用卡的支付寶或微信支付掃碼付款，再備少量人民幣現金應急最穩當。"
+    }
+  ],
+  "en": {
+    "title": "Shanghai Bib Gourmand Food Guide: Soup Dumplings, Benbang Classics & Metro Routes",
+    "region": "China",
+    "city": "Shanghai",
+    "description": "Eat through 6 iconic Shanghai Bib Gourmand soup-dumpling counters, pan-fried bun shops, and Jinxian Road lane kitchens along Metro Lines 1, 2, 8 & 10 — complete with local Chinese taxi addresses, queue timing, and Trip.com + Klook booking tips.",
+    "tldr": [
+      "Shanghai's highest-density Bib Gourmand pockets cluster around Huangpu (People's Square & the Bund) and Jinxian Road between Jing'an and Xuhui — book a hotel along Metro Lines 1, 2, or 10 to reach every stop in 15 minutes.",
+      "Hit Da Hu Chun pan-fried buns and Lai Lai crab-roe soup dumplings between 08:30 and 10:00; line up at Jinxian Road lane bistros by 10:50 for lunch or 16:45 for first-seating dinner.",
+      "Every curated venue card preserves the exact local Simplified Chinese name and street number so you can show your taxi driver or paste directly into Amap/DiDi."
+    ],
+    "sections": [
+      {
+        "heading": "Two Zero-Backtracking Bib Gourmand Loops by Metro",
+        "paragraphs": [
+          {
+            "text": "First-time visitors often lose hours crossing Shanghai in rush-hour traffic. Split this list into two tight walkable zones: start your morning on the Bund & People's Square loop with sesame-bottomed pan-fried pork buns at Da Hu Chun on Middle Sichuan Road, followed by freshly steamed crab-roe xiaolongbao at Lai Lai Xiao Long on Tianjin Road."
+          },
+          {
+            "text": "For lunch or dinner, ride Metro Line 1 or 10 to South Shaanxi Road and duck into tree-shaded Jinxian Road, where Lan Xin Restaurant and Chun Restaurant sit doors apart serving glossy red-braised pork belly (hongshao rou), crispy river shrimp, and bamboo-shoot pork soup."
+          }
+        ]
+      },
+      {
+        "heading": "On-the-Ground Ordering, Payment & Map Accuracy Without +86",
+        "paragraphs": [
+          {
+            "text": "You do not need a Mainland +86 phone number to eat at any spot in this guide — counter ordering and walk-in queues work out of the box. Before flying, link your international Visa or Mastercard inside Alipay and WeChat Pay and complete passport/ID verification so QR payments and Shanghai Metro turnstiles work in one tap."
+          },
+          {
+            "text": "Inside Mainland China, Apple Maps (powered locally by AutoNavi) and Amap align accurately with Shanghai street grids. Use the preserved Simplified Chinese 'Show driver / Amap' line on each venue card above whenever hailing a cab or searching branches."
+          }
+        ]
+      },
+      {
+        "heading": "Where to Book Shanghai Hotels, Disneyland Tickets & Connectivity",
+        "paragraphs": [
+          {
+            "text": "Locking in central Metro-connected hotels, passport-linked attraction passes, and an unthrottled China travel eSIM before departure saves hours on arrival:"
+          }
+        ],
+        "table": {
+          "caption": "Shanghai Bib Gourmand Trip Booking & Connectivity Comparison",
+          "columns": [
+            "Platform & Category",
+            "Language & Payment",
+            "Recommended Picks",
+            "Why It Fits This Itinerary"
+          ],
+          "rows": [
+            [
+              "Trip.com (Hotels & Rail)",
+              "English UI · International credit cards",
+              "Huangpu, Jing'an & Xuhui hotels + China High-Speed Rail e-tickets",
+              "Verified foreign-guest hotel policies within walking distance of Bib Gourmand lanes"
+            ],
+            [
+              "Klook (Shanghai Disney & Passes)",
+              "English UI · Apple Pay & international cards",
+              "Official Shanghai Disneyland 1-Day/2-Day tickets & Huangpu River cruises",
+              "Passport/permit linked in advance — scan your ID directly at the park turnstile"
+            ],
+            [
+              "KKday (Airport Transfers)",
+              "English UI · Instant voucher confirmation",
+              "Private Pudong (PVG) / Hongqiao (SHA) transfers & Maglev passes",
+              "Drop luggage at your hotel fast to catch the pre-noon lunch seating"
+            ],
+            [
+              "Airalo (China eSIM)",
+              "Instant app install · Keep your home SIM active",
+              "Unthrottled Mainland China roaming data eSIM",
+              "Reach maps, ride-hailing, and social apps immediately after landing without extra VPN setup"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Do I need reservations or a Mainland +86 phone number for Shanghai Bib Gourmand spots?",
+        "a": "No. Casual Bib Gourmand icons like Da Hu Chun, Lai Lai Xiao Long, Lan Xin, Chun, and Hao Sheng operate primarily on walk-in seating or counter ordering. Arriving 15–20 minutes before 11:00 lunch or 17:00 dinner gets you seated in the first wave."
+      },
+      {
+        "q": "What is the difference between Shanghai shengjianbao and xiaolongbao?",
+        "a": "Da Hu Chun serves traditional fully leavened shengjianbao — fluffy, golden-fried bottoms topped with sesame and scallions — while Lai Lai Xiao Long steams paper-thin xiaolongbao filled with rich crab-roe soup. They are one Metro stop apart and easy to pair on the same morning."
+      },
+      {
+        "q": "Which Shanghai neighborhood is best for combining Bib Gourmand food with sightseeing?",
+        "a": "Jing'an Temple, South Shaanxi Road, and People's Square put you on Metro Lines 1, 2, and 10 — walking distance to Jinxian Road bistros and soup-dumpling shops, with easy transfers to the Bund and Line 11 for Shanghai Disneyland."
+      }
+    ]
+  }
+}

@@ -1,0 +1,278 @@
+{
+  "slug": "shanghai-streets-disney",
+  "title": "上海散步街道＋上海迪士尼攻略｜武康路、安福路到地鐵 11 號線入園動線",
+  "region": "中國",
+  "city": "上海",
+  "date": "2026-12-02",
+  "description": "用一條上海地鐵 11 號線把「梧桐區老洋房散步（武康路、安福路、愚園路）」與「上海迪士尼樂園一日衝園」串成三天兩夜黃金行程，整理台胞證／護照購票入園規則、必玩設施順序與雙區飯店選址。",
+  "tldr": [
+    "上海地鐵 11 號線同時串起「交通大學站（武康大樓）」、「江蘇路站（愚園路）」與終點站「迪士尼站」，住在徐匯／靜安交界即可一線直達樂園免換車。",
+    "建議 Day 1–2 排武康路→安福路→思南路慢散步喝咖啡，體力充沛的平日排上海迪士尼整天，避開週末入園高峰。",
+    "上海迪士尼採實名制綁定證件（台胞證或護照）入園，行前先在 Klook 買妥電子門票並下載官方 App，入園刷證件後立刻抽預約等候卡與買早享／尊享服務。"
+  ],
+  "places": [
+    {
+      "name": "武康大樓與武康路歷史街區",
+      "nameEn": "Wukang Mansion & Wukang Road",
+      "localName": "武康大楼",
+      "localAddress": "上海市徐汇区淮海中路1850号（近武康路口）",
+      "metro": "地鐵 10／11 號線交通大學站 7 號出口步行約 4 分鐘",
+      "metroEn": "Metro Line 10/11 Jiaotong University Exit 7 (4-min walk)",
+      "category": "老洋房街拍",
+      "categoryEn": "Heritage Walk",
+      "curation": "百年前由鄔達克設計的船頭轉角紅磚大樓，平日 09:30 前光線最柔和；拍完沿著梧桐樹影北行武康路，順路逛巴金故居與轉角花園洋房。",
+      "curationEn": "László Hudec's 1924 flatiron landmark anchoring Shanghai's plane-tree avenue; arrive before 09:30 for soft morning light, then stroll north past historic garden villas.",
+      "mapHref": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%20%E6%AD%A6%E5%BA%B7%E5%A4%A7%E6%A5%BC%20%E6%B7%AE%E6%B5%B7%E4%B8%AD%E8%B7%AF1850%E5%8F%B7&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
+      "mapLabel": "高德地圖查看起點",
+      "mapLabelEn": "Open in Amap"
+    },
+    {
+      "name": "安福路咖啡與買手店街區",
+      "nameEn": "Anfu Road Café & Boutique Strip",
+      "localName": "安福路",
+      "localAddress": "上海市徐汇区安福路（武康路口至乌鲁木齐中路段）",
+      "metro": "從武康路北端直轉即達，或地鐵 1／7 號線常熟路站 8 號出口步行 7 分鐘",
+      "metroEn": "Direct turn from north Wukang Rd, or Metro Line 1/7 Changshu Rd Exit 8",
+      "category": "咖啡與選物",
+      "categoryEn": "Cafés & Boutiques",
+      "curation": "武康路散步的自然下半場，短短 800 公尺聚集精品咖啡館、可頌烘焙坊、香氛選品店與上海話劇藝術中心，適合留 90 分鐘坐下來歇腳。",
+      "curationEn": "Shanghai's liveliest 800-meter street-culture corridor packed with specialty espresso bars, bakeries, fragrance studios, and independent fashion boutiques.",
+      "mapHref": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%20%E5%AE%89%E7%A6%8F%E8%B7%AF%20%E6%AD%A6%E5%BA%B7%E8%B7%AF%E5%8F%A3&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
+      "mapLabel": "高德地圖查看街區",
+      "mapLabelEn": "Open in Amap"
+    },
+    {
+      "name": "愚園路生活美學街區",
+      "nameEn": "Yuyuan Road Heritage Lane",
+      "localName": "愚园路历史文化街区",
+      "localAddress": "上海市长宁区愚园路（江苏路至定西路段）",
+      "metro": "地鐵 2／11 號線江蘇路站 7 號出口出站即達",
+      "metroEn": "Metro Line 2/11 Jiangsu Rd Exit 7 (steps from exit)",
+      "category": "弄堂漫步",
+      "categoryEn": "Neighborhood Walk",
+      "curation": "比武康路更自在的生活感老馬路，紅磚弄堂裡藏著插畫書店、手沖咖啡與老上海點心鋪，且位於 2 號與 11 號線交會站，交通極度方便。",
+      "curationEn": "Relaxed red-brick residential boulevard blending neighborhood pastry shops, indie bookshops, and courtyard cafés right at the Line 2/11 transfer hub.",
+      "mapHref": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%20%E6%84%9A%E5%9B%AD%E8%B7%AF%20%E6%B1%9F%E8%8B%8F%E8%B7%AF&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
+      "mapLabel": "高德地圖查看街區",
+      "mapLabelEn": "Open in Amap"
+    },
+    {
+      "name": "思南路與思南公館",
+      "nameEn": "Sinan Road & Sinan Mansions",
+      "localName": "思南公馆",
+      "localAddress": "上海市黄浦区思南路51号（近复兴中路）",
+      "metro": "地鐵 10／13 號線一大会址・新天地站或淮海中路站步行約 7 分鐘",
+      "metroEn": "Metro Line 10/13 Xintiandi or Middle Huaihai Rd (7-min walk)",
+      "category": "花園洋房",
+      "categoryEn": "Garden Villas",
+      "curation": "成片保留的鵝卵石牆面花園洋房群，午後樹影斑駁，適合逛完復興公園後順著思南路散步到田子坊或新天地吃晚餐。",
+      "curationEn": "Quiet cluster of 1920s pebble-dash garden mansions shaded by sycamores, ideal for an afternoon stroll linking Fuxing Park to Xintiandi.",
+      "mapHref": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%20%E6%80%9D%E5%8D%97%E5%85%AC%E9%A6%86%20%E6%80%9D%E5%8D%97%E8%B7%AF51%E5%8F%B7&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
+      "mapLabel": "高德地圖查看位置",
+      "mapLabelEn": "Open in Amap"
+    },
+    {
+      "name": "上海迪士尼樂園（上海迪士尼度假區）",
+      "nameEn": "Shanghai Disneyland",
+      "localName": "上海迪士尼乐园",
+      "localAddress": "上海市浦东新区川沙新镇申迪北路753号",
+      "metro": "地鐵 11 號線迪士尼站 1 號出口步行約 5–8 分鐘直達安檢口",
+      "metroEn": "Metro Line 11 Disney Resort Station Exit 1 (5–8 min walk to gates)",
+      "category": "主題樂園",
+      "categoryEn": "Theme Park",
+      "curation": "全球唯一擁有「瘋狂動物城（Zootopia）熱力追蹤」園區的迪士尼，搭配創極速光輪與沉落寶藏之戰三大王牌設施；務必攜帶購票時登記的台胞證或護照正本刷證入園。",
+      "curationEn": "Home to the world's only Zootopia land alongside TRON Lightcycle Power Run and Pirates of the Caribbean: Battle for the Sunken Treasure; bring the physical passport or Mainland Travel Permit used at booking.",
+      "mapHref": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%E8%BF%AA%E5%A3%AB%E5%B0%BC%E4%B9%90%E5%9B%AD%20%E7%94%B3%E8%BF%AA%E5%8C%97%E8%B7%AF753%E5%8F%B7&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
+      "mapLabel": "高德地圖查看入口",
+      "mapLabelEn": "Open in Amap"
+    },
+    {
+      "name": "迪士尼小鎮（免門票餐飲街區）",
+      "nameEn": "Disneytown",
+      "localName": "迪士尼小镇",
+      "localAddress": "上海市浦东新区申迪西路255弄",
+      "metro": "地鐵 11 號線迪士尼站步行約 5 分鐘（樂園側門憑當日票可進出）",
+      "metroEn": "Metro Line 11 Disney Resort Station (direct side-gate re-entry with park ticket)",
+      "category": "順遊餐飲",
+      "categoryEn": "Dining & Shopping",
+      "curation": "緊鄰樂園側門的免費餐飲購物區，憑當日門票與證件可自由進出樂園吃午晚餐，價格比園內親民且有迪士尼世界商店可先買齊頭飾與伴手禮。",
+      "curationEn": "Ticket-free dining and World of Disney shopping village right outside the park's side gate — re-enter freely with your same-day park ticket for a calmer sit-down meal.",
+      "mapHref": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%20%E8%BF%AA%E5%A3%AB%E5%B0%BC%E5%B0%8F%E9%95%87%20%E7%94%B3%E8%BF%AA%E8%A5%BF%E8%B7%AF255%E5%BC%84&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
+      "mapLabel": "高德地圖查看位置",
+      "mapLabelEn": "Open in Amap"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "為什麼「梧桐區散步＋迪士尼」都要圍繞地鐵 11 號線排？",
+      "paragraphs": [
+        {
+          "text": "許多第一次去上海的旅客不知道：武康大樓所在的「交通大學站」與愚園路所在的「江蘇路站」，正好就在上海地鐵 11 號線上，而 11 號線往東南直開就是終點站「迪士尼站」（車程約 45–50 分鐘，一班車到底免換線）。只要把飯店訂在徐匯、靜安或江蘇路周邊，前兩天出門散步逛街只要 5 分鐘，去迪士尼那天也能搭首班地鐵輕鬆衝早場。"
+        },
+        {
+          "text": "若同行有小孩或打算看完晚間奇夢之光幻影秀煙火再離開，散場時 11 號線人潮較多，建議回程事先預訂迪士尼專車接送，或把最後一晚改住度假區周邊含接駁車的飯店。"
+        }
+      ]
+    },
+    {
+      "heading": "上海迪士尼入園證件、必玩順序與行前準備清單",
+      "paragraphs": [
+        {
+          "text": "上海迪士尼全面採「實名制購票」，台灣旅客購票時需填寫台胞證（或護照）號碼，入園當天必須攜帶同一張實體證件在閘口刷證並拍照綁定門票。入園後打開「上海迪士尼度假區官方 App」掃描門票 QR Code，即可即時查看各設施排隊分鐘數與演出場次。"
+        },
+        {
+          "text": "一日不走回頭路攻略順序：入園後先直衝最熱門的「瘋狂動物城：熱力追蹤」（或走單人通道省時）→ 接著去寶藏灣玩沉浸感最強的「加勒比海盜——沉落寶藏之戰」→ 中午到迪士尼小鎮用餐休息 → 下午玩明日世界「創極速光輪」與「翱翔・飛越地平線」→ 傍晚提早卡位城堡前夜間煙火秀。"
+        }
+      ]
+    },
+    {
+      "heading": "上海迪士尼門票、法租界飯店與專車預訂管道比較",
+      "paragraphs": [
+        {
+          "text": "針對台灣與海外旅客常見的海外刷卡失敗與證件綁定問題，以下整理最順手的預訂組合："
+        }
+      ],
+      "table": {
+        "caption": "上海散步街區與上海迪士尼門票住宿預訂比較",
+        "columns": [
+          "預訂管道",
+          "支援證件與付款",
+          "核心預訂項目",
+          "實戰優勢"
+        ],
+        "rows": [
+          [
+            "Klook（迪士尼門票首選）",
+            "支援台胞證／護照實名・台灣信用卡／LINE Pay",
+            "上海迪士尼一日票、二日票、早鳥優惠與美食套票",
+            "免中國大陸銀行卡即可穩定出票，現場直接刷台胞證／護照入園"
+          ],
+          [
+            "Trip.com（法租界＋迪士尼飯店）",
+            "繁體中文介面・海外卡友善",
+            "徐匯／靜安 11 號線沿線精品飯店、迪士尼周邊接駁飯店",
+            "上海房源覆蓋最完整，可篩選免費迪士尼接駁巴士與地鐵口住宿"
+          ],
+          [
+            "KKday（樂園專車／機場接送）",
+            "繁體中文介面・預先鎖定車資",
+            "迪士尼散場專車接送、浦東機場直達迪士尼或市區包車",
+            "煙火散場免排計程車長龍，司機舉牌接送直達飯店門口"
+          ],
+          [
+            "Airalo（中國免翻牆 eSIM）",
+            "線上購買掃碼安裝",
+            "中國大陸高速數據免翻牆 eSIM",
+            "在園內一邊刷上海迪士尼官方 App 排隊時間，一邊發 IG 限動不中斷"
+          ]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "q": "台灣人買上海迪士尼門票要用台胞證還是護照？",
+      "a": "台灣旅客入境中國大陸多持台胞證，建議在 Klook 或 Trip.com 購票時優先選擇「港澳台居民往來內地通行證（台胞證）」並輸入正確證件號碼，入園當天務必帶台胞證正本直接刷閘機入園。"
+    },
+    {
+      "q": "武康路跟上海迪士尼可以排在同一天嗎？",
+      "a": "不建議排在同一天。上海迪士尼園區面積大，光三大王牌設施加夜間煙火就值得留滿一整天；建議把武康路＋安福路＋思南路排在前一天的悠閒散步日，兩天體力分配最舒服。"
+    },
+    {
+      "q": "從市區武康路／靜安寺一帶去上海迪士尼要多久？",
+      "a": "從地鐵 11 號線「交通大學站」或「江蘇路站」上車，一班車不需轉乘約 45–50 分鐘即可抵達終點「迪士尼站」；若叫車或預訂專車，早晨不塞車約 35–45 分鐘可達。"
+    }
+  ],
+  "en": {
+    "title": "Shanghai Street Walks & Disneyland Guide: Wukang Rd, Anfu Rd & Metro Line 11 Strategy",
+    "region": "China",
+    "city": "Shanghai",
+    "description": "Pair Shanghai's sycamore-lined Former French Concession walks (Wukang Rd, Anfu Rd, Yuyuan Rd & Sinan Rd) with a full day at Shanghai Disneyland using one direct subway spine — Metro Line 11 — with passport entry rules and Trip.com + Klook booking picks.",
+    "tldr": [
+      "Shanghai Metro Line 11 connects Jiaotong University Station (Wukang Mansion) and Jiangsu Road Station (Yuyuan Road) directly to Disney Resort Station in ~48 minutes with zero transfers.",
+      "Spend Day 1–2 strolling Wukang Road, Anfu Road cafés, and Sinan Mansions, then dedicate a weekday to Shanghai Disneyland for Zootopia, TRON, and Pirates.",
+      "Shanghai Disneyland uses strict real-name ID ticketing — pre-book your passport-linked ticket on Klook and keep your physical passport handy at the park turnstile."
+    ],
+    "sections": [
+      {
+        "heading": "The Metro Line 11 Trick: Tree-Lined Cafés + Direct Disney Access",
+        "paragraphs": [
+          {
+            "text": "Most visitors split their trip clumsily between central Shanghai and Pudong. Here is the local shortcut: Jiaotong University Station (steps from Wukang Mansion) and Jiangsu Road Station (Yuyuan Road) sit directly on Shanghai Metro Line 11, which runs all the way to the Disneyland terminus with zero line changes."
+          },
+          {
+            "text": "Base yourself in Xuhui or Jing'an near a Line 10/11 station so you can walk out your hotel door to specialty coffee on Anfu Road on Day 1, and catch an early Line 11 train straight to rope drop on your Disney day — or pre-book a private return transfer after the evening fireworks."
+          }
+        ]
+      },
+      {
+        "heading": "Shanghai Disneyland Passport Entry & Priority Ride Order",
+        "paragraphs": [
+          {
+            "text": "Every Shanghai Disneyland ticket is tied to your travel document number (passport or Mainland Travel Permit). Bring that exact physical ID to the turnstile — staff scan your document and print your paper park pass on entry, which you immediately link inside the official Shanghai Disney Resort App."
+          },
+          {
+            "text": "Best clockwise ride strategy: head straight to Zootopia: Hot Pursuit at rope drop (or use the Single Rider queue) → walk to Treasure Cove for Shanghai's signature Pirates of the Caribbean: Battle for the Sunken Treasure → grab a relaxed lunch out the side gate in Disneytown → ride TRON Lightcycle Power Run and Soaring Over the Horizon in the afternoon → stake out an evening spot for ILLUMINATE! A Nighttime Celebration."
+          }
+        ]
+      },
+      {
+        "heading": "Comparing Klook, Trip.com & Transfer Options for Shanghai + Disney",
+        "paragraphs": [
+          {
+            "text": "International credit cards often hit friction on domestic mini-programs, making international English portals the cleanest way to lock in tickets and stays:"
+          }
+        ],
+        "table": {
+          "caption": "Shanghai Street Walks & Disneyland Booking Comparison",
+          "columns": [
+            "Platform",
+            "ID & Payment Support",
+            "What to Book",
+            "Why Travelers Prefer It"
+          ],
+          "rows": [
+            [
+              "Klook (Official Disney Tickets)",
+              "Foreign passport & permit support · International cards",
+              "Shanghai Disneyland 1-Day / 2-Day tickets & Early Bird combos",
+              "Instant confirmation with passport number — scan your passport directly at the gate"
+            ],
+            [
+              "Trip.com (Shanghai Hotels)",
+              "English UI · Transparent cancellation",
+              "Xuhui/Jing'an boutique hotels on Line 10/11 & Disney shuttle hotels",
+              "Deepest Mainland hotel inventory with verified foreign-guest check-in"
+            ],
+            [
+              "KKday (Private Transfers)",
+              "English UI · Fixed upfront pricing",
+              "Post-fireworks Disneyland private car & Pudong Airport transfers",
+              "Skip the packed post-show subway rush straight to your hotel lobby"
+            ],
+            [
+              "Airalo (China eSIM)",
+              "Instant QR installation",
+              "Unthrottled China data eSIM",
+              "Keeps live Disney wait times, street maps, and Instagram working simultaneously"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Can foreign passport holders enter Shanghai Disneyland without a printed voucher?",
+        "a": "Yes. Once your passport number is registered during checkout on Klook or Trip.com, you simply present your physical passport at the Shanghai Disneyland turnstile to enter and receive your scannable park ticket."
+      },
+      {
+        "q": "Should I combine Wukang Road and Shanghai Disneyland on the same day?",
+        "a": "Keep them on separate days. Shanghai Disneyland easily fills 10–12 hours from rope drop to night fireworks; enjoy Wukang Road, Anfu Road, and Sinan Mansions at an unhurried café pace the day before or after."
+      },
+      {
+        "q": "How long does it take to reach Shanghai Disneyland from the Former French Concession?",
+        "a": "About 45–50 minutes on a direct Metro Line 11 train from Jiaotong University or Jiangsu Road Station, or roughly 35–45 minutes by private transfer outside rush hour."
+      }
+    ]
+  }
+}

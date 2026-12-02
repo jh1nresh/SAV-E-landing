@@ -52,7 +52,7 @@ export default async function GuidePage({ params }: Props) {
         <aside className="guide-next" aria-label="下一步">
           <h2>從一個小步驟開始</h2>
           <p>準備好自己的來源連結或地點資料，留下 Email 加入測試名單，開放試用時我們會通知你。</p>
-          <TestList />
+          <TestList guideSlug={slug} lang="zh-Hant" />
           <p className="guide-small">留下 Email 即可排隊等候試用邀請；無須在此上傳私人收藏。</p>
         </aside>
       </article>
