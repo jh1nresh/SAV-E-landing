@@ -385,6 +385,13 @@ async function notifyIndexNow({ dryRun, env = process.env }) {
       ? Number.parseInt(rawRetryMs, 10)
       : DEFAULT_KEY_RETRY_MS;
 
+  await verifyIndexNowKeyFile({
+    keyLocation,
+    expectedKey: key,
+    dryRun,
+    retryMs,
+  });
+
   const sitemapRes = await fetch(sitemapUrl, {
     method: "GET",
     headers: { Accept: "application/xml, text/xml;q=0.9, */*;q=0.1" },
@@ -406,13 +413,6 @@ async function notifyIndexNow({ dryRun, env = process.env }) {
     key,
     keyLocation,
     urls,
-  });
-
-  await verifyIndexNowKeyFile({
-    keyLocation,
-    expectedKey: key,
-    dryRun,
-    retryMs,
   });
 
   if (dryRun) {
