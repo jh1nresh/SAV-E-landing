@@ -16,8 +16,13 @@ test("homepage negotiates real representations, quality values, HEAD and 406", a
     const response = await request.get("/", { headers: { Accept: accept } });
     expect(response.status(), accept).toBe(status);
     expect(response.headers()["content-type"], accept).toContain(type);
-    if (type !== "text/html") expect(response.headers().vary.toLowerCase().split(/,\s*/), accept).toContain("accept");
-    expect(response.headers()["cache-control"], accept).toContain("no-store");
+    if (type !== "text/html") {
+      expect(response.headers().vary.toLowerCase().split(/,\s*/), accept).toContain("accept");
+      expect(response.headers()["cache-control"], accept).toContain("no-store");
+    } else {
+      expect(response.headers()["cache-control"], accept).toContain("public");
+      expect(response.headers()["cache-control"], accept).toContain("s-maxage=3600");
+    }
     const body = await response.text();
     if (type === "text/markdown") { expect(body).toMatch(/^# Savvy/); expect(body).not.toContain("<!DOCTYPE"); }
     if (type === "text/html") expect(body).toMatch(/<!DOCTYPE html>/i);

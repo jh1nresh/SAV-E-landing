@@ -26,7 +26,8 @@ test("homepage HTML and Markdown identify the same app and verified brand profil
 
 test("workspace rendering keeps the product title and visible app label", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('我的行程');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Savvy 美食地圖收藏 App');
+  await expect(page.locator('.trip-others h2')).toHaveText('我的行程');
   await expect(page).toHaveTitle(title);
   await page.goto('/#app');
   await expect(page.locator('.app-intro-brand')).toHaveText('Savvy 美食地圖收藏 App');

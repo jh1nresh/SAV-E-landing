@@ -1,6 +1,5 @@
 import { safeJsonLd } from "../lib/metro-guide.mjs";
 import { infoPages, SITE_ORIGIN } from "../lib/site-content";
-import { hreflangAlternates } from "./site";
 
 const ORG_SAME_AS = [
   "https://www.threads.com/@savvysave_",
@@ -67,7 +66,6 @@ export function infoMetadata(key: keyof typeof infoPages) {
     description,
     alternates: {
       canonical: `${SITE_ORIGIN}/${key}`,
-      languages: hreflangAlternates(`/${key}`),
       types: { "text/markdown": `${SITE_ORIGIN}/${key}.md` },
     },
     openGraph: {

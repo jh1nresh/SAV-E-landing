@@ -35,9 +35,6 @@ export function proxy(request: NextRequest) {
   }
   const response = NextResponse.next();
   response.headers.set("Vary", "Accept");
-  // Next's App Router overwrites Vary on HTML. Prevent representation reuse
-  // even on clients/CDNs that do not retain our Accept variation.
-  response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("Link", '</llms.txt>; rel="describedby"');
   return response;
 }

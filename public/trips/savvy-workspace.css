@@ -77,7 +77,7 @@ body:has(.trip-dashboard) .appnav a[aria-current]:after{display:none}
 .trip-stat dd span { margin-left:.5rem;color:#516058;font-size:.75rem;font-weight:400; }
 .trip-widget { border:1px solid #e0e2d9;border-radius:.75rem;background:var(--paper); }
 .trip-others header{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.8rem}
-.trip-others h1{margin:0;font-size:1.45rem;letter-spacing:-.045em}
+.trip-others h1,.trip-others h2{margin:0;font-size:1.45rem;letter-spacing:-.045em}
 .trip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,12rem),1fr));gap:.85rem}
 .trip-mini,.trip-create{display:flex;flex-direction:column;min-height:9.4rem;border-radius:1rem}.trip-mini{justify-content:end;padding:1rem}.trip-mini .trip-tag{top:.7rem;left:.7rem}
 .trip-mini strong,.trip-mini small{display:block}.trip-mini strong{font-size:1.15rem;overflow-wrap:anywhere}.trip-mini small{font-size:.76rem}
@@ -121,12 +121,77 @@ body:has(.trip-dashboard) .appnav a[aria-current]:after{display:none}
 
 .trip-feature{position:relative;margin:0}
 .trip-feature[hidden]{display:none}
-.trip-feature .trip-spot{display:block;padding:0;min-height:0;background:#e7e4d6}
+.trip-stage{position:relative}
+.trip-feature .trip-spot{display:block;padding:0;min-height:0;background:#e7e4d6;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .trip-feature .trip-spot::before{display:none}
-.trip-window{isolation:isolate;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:clamp(17rem,25vw,27rem);padding:clamp(1rem,2vw,2rem);background:#40584f}
+.trip-window{isolation:isolate;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;aspect-ratio:16/9;min-height:clamp(17rem,25vw,27rem);max-height:29rem;padding:clamp(1rem,2vw,2rem);background:#40584f}
 .trip-window::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0d1e24c9,transparent 46%)}
 .trip-window .trip-tag{position:static;max-width:100%;padding:0;border:0;background:none;font-size:.875rem;font-weight:500;text-shadow:0 1px 6px #091713}
 .trip-window h2{margin:.5rem 0 0;font-size:clamp(2rem,1.4rem + 2.5vw,4rem)}
+.trip-window .trip-lead{margin:.45rem 0 0;max-width:40rem;font-size:clamp(.86rem,1.05vw,.98rem);line-height:1.5;color:#fffffff0;text-shadow:0 1px 8px #091713cc}
+.trip-feature .trip-nav,
+:root #workspace .trip-feature button.trip-nav{
+  position:absolute;top:clamp(5.5rem,34%,11rem);z-index:3;transform:translateY(-50%);
+  display:inline-grid;place-items:center;width:2.55rem;height:2.55rem;padding:0 0 .12rem;
+  border:1.5px solid rgba(29,26,74,.82);border-radius:999px;
+  background:rgba(255,250,253,.86);color:#1d1a4a;
+  font-size:1.5rem;font-weight:800;line-height:1;
+  box-shadow:0 4px 14px rgba(13,18,36,.24),2px 2px 0 rgba(29,26,74,.85);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:background-color 150ms ease,border-color 150ms ease,transform 150ms ease,box-shadow 150ms ease;
+}
+.trip-feature .trip-nav--prev{left:.85rem}
+.trip-feature .trip-nav--next{right:.85rem}
+.trip-feature .trip-nav:hover,
+:root #workspace .trip-feature button.trip-nav:hover{
+  background:var(--comic-petal,var(--sakura-petal,#ffe0ed));
+  border-color:#1d1a4a;
+  transform:translateY(calc(-50% - 1px));
+}
+.trip-feature .trip-nav:focus-visible,
+:root #workspace .trip-feature button.trip-nav:focus-visible{
+  outline:3px solid var(--comic-focus,#6543c5);outline-offset:3px;
+}
+:root[data-theme="dark"] #workspace .trip-feature button.trip-nav{
+  background:rgba(29,22,46,.82);color:#f6efff;
+  border-color:rgba(205,196,255,.68);
+  box-shadow:0 4px 14px rgba(0,0,0,.45),2px 2px 0 rgba(167,145,220,.72);
+}
+:root[data-theme="dark"] #workspace .trip-feature button.trip-nav:hover{
+  background:rgba(85,50,78,.92);border-color:#e6acff;
+}
+.trip-dots{
+  position:absolute;top:.95rem;right:.95rem;z-index:3;
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.34rem .52rem;border-radius:999px;
+  background:rgba(20,17,42,.54);border:1px solid rgba(255,255,255,.32);
+  box-shadow:0 2px 10px rgba(10,14,28,.24);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.trip-feature .trip-dot,
+:root #workspace .trip-feature button.trip-dot{
+  position:relative;display:block;width:.55rem;height:.55rem;min-width:0;min-height:0;padding:0;
+  border:0;border-radius:999px;box-shadow:none;
+  background:rgba(255,255,255,.58);
+  transition:width 220ms cubic-bezier(.23,1,.32,1),background-color 180ms ease;
+}
+.trip-feature .trip-dot::after{content:"";position:absolute;inset:-.45rem -.22rem}
+.trip-feature .trip-dot:hover,
+:root #workspace .trip-feature button.trip-dot:hover{background:rgba(255,255,255,.92)}
+.trip-feature .trip-dot[aria-current="true"],
+:root #workspace .trip-feature button.trip-dot[aria-current="true"]{
+  width:1.55rem;
+  background:var(--comic-petal,var(--sakura-petal,#ffe0ed));
+  box-shadow:0 0 0 1px rgba(29,26,74,.35);
+}
+.trip-feature .trip-dot:focus-visible,
+:root #workspace .trip-feature button.trip-dot:focus-visible{
+  outline:2px solid #ffe0ed;outline-offset:2px;
+}
+.trip-feature-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.65rem}
+.trip-feature-link{display:inline-flex;align-items:center;min-height:2.1rem;padding:.28rem .78rem;border:1.5px solid var(--comic-edge,#1d1a4a);border-radius:999px;background:var(--paper,#fffefa);color:var(--ink,#172e25);font-size:.8rem;font-weight:750;text-decoration:none;box-shadow:2px 2px 0 var(--comic-edge,#1d1a4a);transition:transform 140ms ease,background-color 140ms ease}
+.trip-feature-link--primary{background:var(--comic-petal,var(--sakura-petal,#ffe0ed))}
+.trip-feature-link:hover{transform:translateY(-1px);text-decoration:underline;text-underline-offset:.16em}
 .trip-feature .trip-ticket{border-radius:0;background:#faf8ef}
 .trip-feature .trip-ticket::before,.trip-feature .trip-ticket::after{display:none}
 .trip-motion {
@@ -142,6 +207,11 @@ body:has(.trip-dashboard) .appnav a[aria-current]:after{display:none}
 .trip-window:has(.trip-drawing) .trip-photo{padding:.5rem 0 2rem}
 .trip-mini:not(:has(.trip-photo)),.trip-window:not(:has(.trip-photo)){background:linear-gradient(120deg,#415c51,#6b806e)}
 @media (max-width:42rem) {
-  .trip-window { min-height:17.5rem; }
+  .trip-window { aspect-ratio:auto;min-height:17.5rem;max-height:none; }
+  .trip-feature .trip-nav,
+  :root #workspace .trip-feature button.trip-nav { top:4.35rem;width:2.25rem;height:2.25rem;font-size:1.35rem; }
+  .trip-feature .trip-nav--prev { left:.65rem; }
+  .trip-feature .trip-nav--next { right:.65rem; }
+  .trip-dots { top:.75rem;right:.75rem; }
   body:has(.trip-dashboard) .shellbar > nav.appnav a { padding-inline:.5rem; }
 }

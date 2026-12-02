@@ -2,6 +2,7 @@ import {
   getAffiliatesForPage,
   type AffiliateSurface,
 } from "../../lib/affiliates";
+import AffiliateClickTracker from "./AffiliateClickTracker";
 import "./booking-cta.css";
 
 export type BookingCtaProps = {
@@ -35,6 +36,7 @@ export default function BookingCta({
       className={`booking-cta booking-cta--${variant}`}
       aria-labelledby={headingId}
     >
+      <AffiliateClickTracker />
       <div className="booking-cta__head">
         <h2 className="booking-cta__title" id={headingId}>
           {heading}
@@ -51,6 +53,11 @@ export default function BookingCta({
               href={item.href}
               target="_blank"
               rel="sponsored noopener noreferrer"
+              data-affiliate-subid={item.subId}
+              data-affiliate-merchant={item.merchant}
+              data-affiliate-surface={surface}
+              data-affiliate-slug={slug}
+              data-affiliate-variant={variant}
             >
               <span>{item.label}</span>
               <span aria-hidden="true">↗</span>
@@ -66,6 +73,11 @@ export default function BookingCta({
               href={item.href}
               target="_blank"
               rel="sponsored noopener noreferrer"
+              data-affiliate-subid={item.subId}
+              data-affiliate-merchant={item.merchant}
+              data-affiliate-surface={surface}
+              data-affiliate-slug={slug}
+              data-affiliate-variant={variant}
             >
               <span className="booking-cta__item-top">
                 <span className="booking-cta__merchant">

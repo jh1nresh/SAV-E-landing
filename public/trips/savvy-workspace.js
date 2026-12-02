@@ -1,5 +1,6 @@
 (() => {
-  const root = document.querySelector('#workspace');
+  const workspaceMain = document.querySelector('#workspace');
+  const root = document.querySelector('#workspace-app') || workspaceMain;
   const storageKey = 'savvy.workspace.trips.v1';
   const media = '/trips/news-assets/';
   const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -35,7 +36,7 @@
     {id:'shanghai-walk',title:'上海弄堂散步',city:'上海',image:media+'wukang-wide.webp',days:[['wukang','anfu'],['lan-xin','chun']]},
     {id:'taipei-food',title:'台北小吃一日走',city:'台北',image:media+'discovery-live-taipei.webp',days:[['shop-xiaowang','shop-yuanfang','shop-zhouji']]}
   ];
-  const tabs = {trips:'我的行程',atlas:'城市圖鑑',collection:'收藏',journey:'遊記',app:'App'};
+  const tabs = {trips:'探索',atlas:'城市圖鑑',collection:'收藏',journey:'遊記',app:'App'};
   function trips(){
     try {
       const saved=JSON.parse(localStorage.getItem(storageKey));
@@ -87,47 +88,103 @@
   function story(p){
     return '<a class="ws-story" href="'+escape(linkPlace(p.id))+'"><img alt="" src="'+escape(p.image)+'"><span><small>'+escape(p.city)+'</small><strong>'+escape(p.name)+'</strong><i>'+escape(p.note)+'</i></span></a>';
   }
-  const slideDelay = 3000;
+  const slideDelay = 4500;
   let clockTimer;
   let disposeFeature;
   function home(list) {
     clearTimeout(clockTimer);
-    const tripsByCity = new Map();
-    for (const trip of list) {
-      const city = landmarkFor(trip.city)?.[0] || String(trip.city ?? '').trim().toLowerCase();
-      if (!tripsByCity.has(city)) tripsByCity.set(city, trip);
-    }
-    const slides = [...tripsByCity.values()];
-    let featured = slides[0];
-    const remaining = () => list.filter(t => t.id !== featured.id);
+    const newsSlides = [
+      {
+        id: 'taipei-coffee-festival-top-10',
+        url: '/zh-tw/posts/taipei-coffee-festival-top-10',
+        image: media + 'taipei-coffee-festival-hero.webp',
+        focus: '50% 45%',
+        alt: '台北咖啡節 10 家必喝先存起來',
+        tag: '最新活動 · 2026.12.03–12.06',
+        title: '台北咖啡節 10 家必喝',
+        lead: '圓山花博 60+ 精品品牌齊聚，13 家海外名店首度來台，出發前先存好必喝清單。',
+        ticket: [
+          ['活動類型', '最新活動'],
+          ['活動地點', '圓山花博'],
+          ['精選名單', '10 <small>家</small>'],
+          ['立即前往', '查看 Top 10 ↗']
+        ]
+      },
+      {
+        id: 'overseas-travel-guides',
+        url: '/zh-tw/travel',
+        image: media + 'discovery-live-tokyo.webp',
+        clip: media + 'discovery-live-tokyo.mp4',
+        focus: '38% 10%',
+        alt: '海外自由行路線與訂票指南',
+        tag: '海外攻略 · 日韓歐澳',
+        title: '海外自由行路線與訂票指南',
+        lead: '釜山膠囊列車、福岡機場直達交通與巴黎鐵塔選票，出發前一次看懂。',
+        ticket: [
+          ['攻略主題', '自由行路線'],
+          ['涵蓋地區', '日韓歐澳'],
+          ['最新更新', '2026.12'],
+          ['立即前往', '閱讀攻略 ↗']
+        ]
+      },
+      {
+        id: 'shanghai-metro-food',
+        url: '/shanghai',
+        image: media + 'discovery-motion-shanghai.webp',
+        clip: media + 'discovery-motion-shanghai.mp4',
+        focus: '40% 8%',
+        alt: '上海地鐵美食地圖',
+        tag: '城市地圖 · 上海地鐵',
+        title: '上海地鐵美食地圖上線',
+        lead: '本幫菜、武康路散步與地鐵沿線站點美食攻略，照站點直接收藏。',
+        ticket: [
+          ['地圖類型', '城市美食'],
+          ['收錄城市', '上海'],
+          ['站點導覽', '地鐵沿線'],
+          ['立即前往', '探索地圖 ↗']
+        ]
+      }
+    ];
+    let slideIndex = 0;
+    let featured = newsSlides[0];
+    const remaining = () => list;
     const stops = t => t.days.flat().map(id => byId.get(id)).filter(Boolean);
     const allStops = list.flatMap(stops);
     const cityNames = new Set([...allStops.map(p => p.city), ...list.map(t => t.city)].filter(Boolean));
     const formatCount = n => n.toLocaleString('zh-Hant');
     const tripUrl = t => '#trip/' + encodeURIComponent(t.id);
     const info = (label, value) => '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>';
-    function coverContent(trip) {
-      const firstStops = stops(trip);
-      const guideCount = new Set(firstStops.map(p => p.article)).size;
+    function coverContent(item) {
       const ticket = '<dl class="trip-ticket">' +
-        info('目的地', escape(trip.city)) + info('天數', formatCount(trip.days.length) + ' <small>天</small>') +
-        info('相關攻略', formatCount(guideCount) + ' <small>篇</small>') +
-        info('行程地點', formatCount(firstStops.length) + ' <small>站</small>') + '</dl>';
-      const landmark = landmarkFor(trip.city);
-      const poster = landmark?.[3];
-      const clip = poster?.startsWith(media) ? poster.replace(/\.webp$/, '.mp4') : '';
-      const artwork = clip
+        item.ticket.map(([label, value]) => info(label, value)).join('') + '</dl>';
+      const artwork = item.clip
         ? '<video class="trip-photo" aria-hidden="true" muted loop playsinline preload="none" poster="' +
-          poster + '" data-clip="' + clip + '" style="object-position:' + landmark[4] + '"></video>'
-        : cover(trip);
-      const position = slides.indexOf(trip) + 1;
+          escape(item.image) + '" data-clip="' + escape(item.clip) + '" style="object-position:' + escape(item.focus) + '"></video>'
+        : '<img class="trip-photo" src="' + escape(item.image) + '" alt="' + escape(item.alt) + '" draggable="false" style="object-position:' + escape(item.focus) + '">';
+      const position = newsSlides.indexOf(item) + 1;
       return '<div class="trip-cover-track"><div class="trip-window" role="group" aria-roledescription="投影片" aria-label="第 ' + position +
-        ' 張，共 ' + slides.length + ' 張">' + artwork +
-        '<span class="trip-tag">' + escape(trip.city) + (landmark ? ' · ' + landmark[2] : '') + '</span>' +
-        '<h2>' + escape(trip.title) + '</h2></div></div>' + ticket;
+        ' 張，共 ' + newsSlides.length + ' 張">' + artwork +
+        '<span class="trip-tag">' + escape(item.tag) + '</span>' +
+        '<h2>' + escape(item.title) + '</h2>' +
+        '<p class="trip-lead">' + escape(item.lead) + '</p></div></div>' + ticket;
     }
-    const hero = '<section class="trip-feature" aria-label="行程封面" aria-roledescription="輪播">' +
-      '<a class="trip-spot" href="' + tripUrl(featured) + '">' + coverContent(featured) + '</a></section>';
+    const navControls = newsSlides.length > 1
+      ? '<button type="button" class="trip-nav trip-nav--prev" aria-label="上一則消息"><span aria-hidden="true">‹</span></button>' +
+        '<button type="button" class="trip-nav trip-nav--next" aria-label="下一則消息"><span aria-hidden="true">›</span></button>' +
+        '<div class="trip-dots" role="group" aria-label="選擇輪播消息">' +
+        newsSlides.map((_, index) => '<button type="button" class="trip-dot" data-slide="' + index + '" aria-label="第 ' + (index + 1) + ' 則"' + (index === 0 ? ' aria-current="true"' : '') + '></button>').join('') +
+        '</div>'
+      : '';
+    const hero = '<section class="trip-feature" aria-label="最新消息與活動" aria-roledescription="輪播">' +
+      '<div class="trip-stage">' +
+      '<a class="trip-spot" href="' + escape(featured.url) + '" draggable="false">' + coverContent(featured) + '</a>' +
+      navControls +
+      '</div>' +
+      '<div class="trip-feature-bar" aria-label="最新消息快捷連結">' +
+      '<a class="trip-feature-link trip-feature-link--primary" href="/zh-tw/posts/taipei-coffee-festival-top-10">台北咖啡節 Top 10 →</a>' +
+      '<a class="trip-feature-link" href="/zh-tw/posts">全部城市貼文 →</a>' +
+      '<a class="trip-feature-link" href="/zh-tw/travel">海外旅行攻略 →</a>' +
+      '</div></section>';
     const stats = (label, count, unit, cities = '') => '<div class="trip-stat"><dt>' + label + '</dt><dd>' + formatCount(count) +
       '<small>' + unit + '</small>' + (cities ? '<span>' + escape(cities) + '</span>' : '') + '</dd></div>';
     const totals = '<dl class="trip-stats" aria-label="行程總覽">' + stats('目的地城市', cityNames.size, '座', [...cityNames].slice(0,3).join(' · ')) +
@@ -166,10 +223,10 @@
       ? '<sakuga-input class="trip-search" type="search" label="搜尋行程或地點" placeholder="搜尋行程或地點"></sakuga-input>'
       : '<input class="trip-search" type="search" aria-label="搜尋行程或地點" placeholder="搜尋行程或地點">';
     root.innerHTML = '<div class="trip-dashboard"><div class="trip-primary">' + hero + totals +
-      '<section class="trip-others"><header><h1>我的行程</h1><div class="trip-tools">' + searchField +
+      '<section class="trip-others"><header><h2>我的行程</h2><div class="trip-tools">' + searchField +
       '<button type="button" data-view aria-pressed="false">列表</button></div></header>' +
       '<div class="trip-grid">' + remaining().map(tripCard).join('') + '<a class="trip-create" href="#new-trip"><b>＋</b>新增行程</a></div></section></div>' +
-      '<aside class="trip-rail" aria-label="旅行工具">' + currency + collections + clocks + '<div class="trip-schedule">' + scheduleFor(featured) + '</div></aside></div>';
+      '<aside class="trip-rail" aria-label="旅行工具">' + currency + collections + clocks + '<div class="trip-schedule">' + (list[0] ? scheduleFor(list[0]) : '') + '</div></aside></div>';
     const search = root.querySelector('.trip-search');
     const grid = root.querySelector('.trip-grid');
     const create = grid.querySelector('.trip-create');
@@ -186,8 +243,11 @@
     };
     const dashboard = root.querySelector('.trip-dashboard');
     const feature = root.querySelector('.trip-feature');
+    const stage = feature.querySelector('.trip-stage');
     const featureLink = feature.querySelector('.trip-spot');
-    const schedule = root.querySelector('.trip-schedule');
+    const prevBtn = feature.querySelector('.trip-nav--prev');
+    const nextBtn = feature.querySelector('.trip-nav--next');
+    const dots = [...feature.querySelectorAll('.trip-dot')];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const listeners = new AbortController();
     const { signal } = listeners;
@@ -204,6 +264,13 @@
       grid.append(create);
     }
 
+    function syncDots() {
+      dots.forEach((dot, index) => {
+        if (index === slideIndex) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    }
+
     function syncMotion() {
       clearTimeout(timer);
       if (signal.aborted) return;
@@ -216,41 +283,117 @@
       } else if (film) {
         film.pause();
       }
-      if (active && slides.length > 1) {
-        timer = setTimeout(advance, slideDelay);
+      if (active && newsSlides.length > 1) {
+        timer = setTimeout(() => goTo(slideIndex + 1, 1), slideDelay);
       }
     }
 
-    function advance() {
-      const outgoing = featureLink.querySelector('.trip-window');
-      outgoing.querySelector('video')?.pause();
-      featured = slides[(slides.indexOf(featured) + 1) % slides.length];
-      featureLink.href = tripUrl(featured);
+    function goTo(nextIndex, direction) {
+      if (newsSlides.length <= 1) return;
+      const targetIndex = ((nextIndex % newsSlides.length) + newsSlides.length) % newsSlides.length;
+      if (targetIndex === slideIndex) {
+        syncMotion();
+        return;
+      }
+      const dir = direction ?? (targetIndex > slideIndex ? 1 : -1);
+      const outgoing = featureLink.querySelector('.trip-window:not(.trip-slide-out)') || featureLink.querySelector('.trip-window');
+      outgoing?.querySelector('video')?.pause();
+      slideIndex = targetIndex;
+      featured = newsSlides[slideIndex];
+      featureLink.href = featured.url;
       featureLink.innerHTML = coverContent(featured);
-      if (!reduced.matches && typeof outgoing.animate === 'function') {
+      syncDots();
+      if (!reduced.matches && outgoing && typeof outgoing.animate === 'function') {
         const track = featureLink.querySelector('.trip-cover-track');
         const incoming = track.firstElementChild;
         outgoing.classList.add('trip-slide-out');
         outgoing.setAttribute('aria-hidden', 'true');
         track.append(outgoing);
         const timing = { duration: 280, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' };
-        incoming.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], timing);
+        const enterFrom = dir >= 0 ? 'translateX(100%)' : 'translateX(-100%)';
+        const exitTo = dir >= 0 ? 'translateX(-100%)' : 'translateX(100%)';
+        incoming.animate([{ transform: enterFrom }, { transform: 'translateX(0)' }], timing);
         const exit = outgoing.animate(
-          [{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }],
+          [{ transform: 'translateX(0)' }, { transform: exitTo }],
           { ...timing, fill: 'forwards' },
         );
         exit.finished.then(() => outgoing.remove(), () => outgoing.remove());
         const fx = window.SakugaFX;
         if (fx) {
-          const { x, y } = fx.at(track, .87, .32);
-          fx.lines(x, y, { n: 5, dir: Math.PI, len: 42, spread: 34, life: .28 });
-          fx.ticks(x + 18, y - 12, { n: 3, len: 7, life: .3 });
+          const { x, y } = fx.at(track, dir >= 0 ? .87 : .13, .32);
+          fx.lines(x, y, { n: 5, dir: dir >= 0 ? Math.PI : 0, len: 42, spread: 34, life: .28 });
+          fx.ticks(x + (dir >= 0 ? 18 : -18), y - 12, { n: 3, len: 7, life: .3 });
         }
       }
-      schedule.innerHTML = scheduleFor(featured);
-      drawTrips();
       syncMotion();
     }
+
+    prevBtn?.addEventListener('click', () => goTo(slideIndex - 1, -1), { signal });
+    nextBtn?.addEventListener('click', () => goTo(slideIndex + 1, 1), { signal });
+    dots.forEach((dot, index) => {
+      dot.addEventListener('click', () => goTo(index), { signal });
+    });
+    feature.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        goTo(slideIndex - 1, -1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        goTo(slideIndex + 1, 1);
+      }
+    }, { signal });
+
+    let swipeStart = null;
+    let pointerSwiping = false;
+    let suppressClickUntil = 0;
+
+    function finishSwipe(endX, endY) {
+      if (!swipeStart) return;
+      const dx = endX - swipeStart.x;
+      const dy = endY - swipeStart.y;
+      swipeStart = null;
+      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+        suppressClickUntil = Date.now() + 450;
+        goTo(slideIndex + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+      }
+    }
+
+    featureLink.addEventListener('dragstart', event => event.preventDefault(), { signal });
+    featureLink.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      pointerSwiping = true;
+      swipeStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    }, { signal });
+    window.addEventListener('pointerup', event => {
+      if (!swipeStart || swipeStart.id !== event.pointerId) return;
+      finishSwipe(event.clientX, event.clientY);
+      pointerSwiping = false;
+    }, { signal });
+    window.addEventListener('pointercancel', event => {
+      if (swipeStart?.id === event.pointerId) swipeStart = null;
+      pointerSwiping = false;
+    }, { signal });
+    featureLink.addEventListener('touchstart', event => {
+      if (pointerSwiping || event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      swipeStart = { x: touch.clientX, y: touch.clientY, id: 'touch' };
+    }, { passive: true, signal });
+    featureLink.addEventListener('touchend', event => {
+      if (!swipeStart || swipeStart.id !== 'touch') return;
+      const touch = event.changedTouches[0];
+      if (touch) finishSwipe(touch.clientX, touch.clientY);
+      else swipeStart = null;
+    }, { passive: true, signal });
+    featureLink.addEventListener('touchcancel', () => {
+      if (swipeStart?.id === 'touch') swipeStart = null;
+    }, { passive: true, signal });
+    featureLink.addEventListener('click', event => {
+      if (Date.now() < suppressClickUntil) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, { capture: true, signal });
 
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting && entry.intersectionRatio >= 0.25;
@@ -263,8 +406,8 @@
       listeners.abort();
       feature.querySelector('video')?.pause();
     };
-    featureLink.onpointerenter = event => { if (event.pointerType === 'mouse') { hovered = true; syncMotion(); } };
-    featureLink.onpointerleave = () => { hovered = false; syncMotion(); };
+    stage.onpointerenter = event => { if (event.pointerType === 'mouse') { hovered = true; syncMotion(); } };
+    stage.onpointerleave = () => { hovered = false; syncMotion(); };
     dashboard.onfocusin = syncMotion;
     dashboard.onfocusout = () => queueMicrotask(syncMotion);
     document.addEventListener('visibilitychange', syncMotion, { signal });
@@ -387,7 +530,7 @@
     const link = event.target.closest('a');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     mobileNav.open = false;
-    if (link.hash === location.hash) root.focus({preventScroll:true});
+    if (link.hash === location.hash) workspaceMain.focus({preventScroll:true});
   });
   mobileNav.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !mobileNav.open) return;
@@ -437,15 +580,15 @@
   }
   document.querySelector('.skip').addEventListener('click', event => {
     event.preventDefault();
-    root.focus();
-    root.scrollIntoView({block:'start'});
+    workspaceMain.focus();
+    workspaceMain.scrollIntoView({block:'start'});
   });
   window.addEventListener('hashchange',()=>{
     const viewLink = document.activeElement?.closest('.atlas-ws-views a');
     mobileNav.open=false;
     render();
     window.scrollTo(0,0);
-    if (!viewLink?.isConnected) root.focus({preventScroll:true});
+    if (!viewLink?.isConnected) workspaceMain.focus({preventScroll:true});
   });
   render();
 })();
