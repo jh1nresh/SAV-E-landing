@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import "./test-list.css";
 
 const feedback: Record<string, [string, string]> = {
@@ -19,6 +19,10 @@ function Copy({ zh, en }: { zh: string; en: string }) {
 }
 
 export default function TestList() {
+  const id = useId();
+  const titleId = `${id}-test-list-title`;
+  const aboutId = `${id}-test-list-about`;
+  const emailId = `${id}-test-list-email`;
   const dialog = useRef<HTMLDialogElement>(null);
   const [state, setState] = useState("");
   const busy = state === "submitting";
@@ -50,13 +54,13 @@ export default function TestList() {
     <button className="test-list-launch" type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
       <Copy zh="加入測試名單" en="Get early access" />
     </button>
-    <dialog ref={dialog} className="test-list-dialog" aria-labelledby="test-list-title">
-      <h2 id="test-list-title"><Copy zh="加入 Savvy 測試名單" en="Savvy early access" /></h2>
-      <p id="test-list-about"><Copy zh="留下 Email，開放試用時我們會通知你。" en="Leave your email and we’ll let you know when testing opens." /> <a href="/privacy"><Copy zh="隱私權政策" en="Privacy policy" /></a></p>
-      <form method="post" action="/api/test-list" onSubmit={submit} aria-labelledby="test-list-title">
-        <label htmlFor="test-list-email">Email</label>
-        <input id="test-list-email" name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
-          maxLength={254} required autoFocus readOnly={busy} aria-describedby="test-list-about"
+    <dialog ref={dialog} className="test-list-dialog" aria-labelledby={titleId}>
+      <h2 id={titleId}><Copy zh="加入 Savvy 測試名單" en="Savvy early access" /></h2>
+      <p id={aboutId}><Copy zh="留下 Email，開放試用時我們會通知你。" en="Leave your email and we’ll let you know when testing opens." /> <a href="/privacy"><Copy zh="隱私權政策" en="Privacy policy" /></a></p>
+      <form method="post" action="/api/test-list" onSubmit={submit} aria-labelledby={titleId}>
+        <label htmlFor={emailId}>Email</label>
+        <input id={emailId} name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
+          maxLength={254} required autoFocus readOnly={busy} aria-describedby={aboutId}
           aria-invalid={state === "invalid" || undefined} onInput={() => { if (!busy && state) setState(""); }} />
         <div className="test-list-actions">
           <button type="button" onClick={() => dialog.current?.close()}><Copy zh="關閉" en="Close" /></button>

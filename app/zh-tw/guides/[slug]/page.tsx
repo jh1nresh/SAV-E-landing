@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { TESTFLIGHT_URL } from "../../../site";
+import TestList from "../../../TestList";
 import { GUIDE_ROOT, SITE_ORIGIN, guideMetadata, guidePath, guides } from "../content";
 import "../guides.css";
 import { organizingGuideSchema, serializeGuideSchema } from "../../../../lib/organizing-guide-schema.mjs";
@@ -51,9 +51,9 @@ export default async function GuidePage({ params }: Props) {
         ))}
         <aside className="guide-next" aria-label="下一步">
           <h2>從一個小步驟開始</h2>
-          <p>準備好自己的來源連結或地點資料，再在裝置上確認 Savvy 的測試版本與可用功能。</p>
-          <a className="guide-button" href={TESTFLIGHT_URL} target="_blank" rel="noopener noreferrer">查看 Savvy TestFlight 測試版 ↗</a>
-          <p className="guide-small">前往 Apple 的測試邀請頁；名額、相容裝置及版本以該頁為準。這不是 App Store 正式下載。</p>
+          <p>準備好自己的來源連結或地點資料，留下 Email 加入測試名單，開放試用時我們會通知你。</p>
+          <TestList />
+          <p className="guide-small">留下 Email 即可排隊等候試用邀請；無須在此上傳私人收藏。</p>
         </aside>
       </article>
       <BookingCta surface="guide" slug={slug} variant="card" />

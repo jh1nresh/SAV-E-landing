@@ -1,34 +1,28 @@
-import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { stripTypeScriptTypes } from "node:module";
 import { resolve } from "node:path";
+import test from "node:test";
+import {
+  TRAVELPAYOUTS_MARKER,
+  TRAVELPAYOUTS_PROGRAMS,
+  TRAVELPAYOUTS_TRS,
+  buildTravelpayoutsLink,
+  detectPostCity,
+  getAffiliatesForPage,
+  getTravelMerchantLink,
+  hasCustomPostAffiliates,
+} from "../../lib/affiliates-core.mjs";
 
 const editorial = JSON.parse(
   readFileSync(resolve("lib/editorial.public.json"), "utf8"),
 );
-const publicMetro = JSON.parse(
-  readFileSync(resolve("app/metro/metro.public.json"), "utf8"),
-);
 
-async function loadAffiliatesModule() {
-  const sourcePath = resolve("lib/affiliates.ts");
-  const source = readFileSync(sourcePath, "utf8");
-  const stripped = stripTypeScriptTypes(source)
-    .replace(
-      /import editorial from "\.\/editorial\.public\.json";/,
-      `const editorial = ${JSON.stringify(editorial)};`,
-    )
-    .replace(
-      /import \{ getShanghaiFoodStations \} from "\.\/metro";/,
-      `const getShanghaiFoodStations = () => ${JSON.stringify(publicMetro.shanghaiFoodStations ?? [])};`,
-    );
-
-  const encoded = Buffer.from(stripped, "utf8").toString("base64");
-  return import(`data:text/javascript;base64,${encoded}`);
+function assertValidHttpsUrl(href) {
+  const url = new URL(href);
+  assert.equal(url.protocol, "https:");
+  assert.ok(url.hostname.length > 0);
+  return url;
 }
-
-const affiliates = await loadAffiliatesModule();
 
 function assertValidAffiliateHref(item, { allowDirectKlookShort = false } = {}) {
   const url = new URL(item.href);
@@ -43,11 +37,11 @@ function assertValidAffiliateHref(item, { allowDirectKlookShort = false } = {}) 
     "https://tp.media/r",
     `expected tp.media/r link for ${item.subId}, got ${item.href}`,
   );
-  assert.equal(url.searchParams.get("marker"), affiliates.TRAVELPAYOUTS_MARKER);
-  assert.equal(url.searchParams.get("trs"), affiliates.TRAVELPAYOUTS_TRS);
+  assert.equal(url.searchParams.get("marker"), TRAVELPAYOUTS_MARKER);
+  assert.equal(url.searchParams.get("trs"), TRAVELPAYOUTS_TRS);
   assert.equal(
     url.searchParams.get("p"),
-    affiliates.TRAVELPAYOUTS_PROGRAMS[item.merchant].id,
+    TRAVELPAYOUTS_PROGRAMS[item.merchant].id,
   );
   assert.equal(
     url.searchParams.get("sub_id"),
@@ -74,15 +68,16 @@ test("all six approved Travelpayouts merchants are active with verified program 
   };
 
   for (const [merchant, programId] of Object.entries(expected)) {
-    const config = affiliates.TRAVELPAYOUTS_PROGRAMS[merchant];
+    const config = TRAVELPAYOUTS_PROGRAMS[merchant];
     assert.ok(config, `missing program config for ${merchant}`);
     assert.equal(config.id, programId, `unexpected program ID for ${merchant}`);
     assert.equal(config.active, true, `${merchant} should be active`);
   }
+  assert.equal(TRAVELPAYOUTS_PROGRAMS.tripcom.directFallback, true);
 });
 
 test("buildTravelpayoutsLink encodes marker, trs, p, sanitized sub_id, and u", () => {
-  const link = affiliates.buildTravelpayoutsLink({
+  const link = buildTravelpayoutsLink({
     programId: "3778",
     targetUrl: "https://tw.trip.com/hotels/list?city=2&checkin=2026-12-01",
     subId: "travel_shanghai/benbang:tripcom",
@@ -99,9 +94,105 @@ test("buildTravelpayoutsLink encodes marker, trs, p, sanitized sub_id, and u", (
   );
 });
 
+test("Shanghai and Taipei travel, metro, post, and guide surfaces materialize active Trip.com CTAs and support direct fallback", () => {
+  for (const slug of ["shanghai-benbang", "shanghai-wukang-walk"]) {
+    const items = getAffiliatesForPage("travel", slug);
+    const tripcom = items.find((item) => item.merchant === "tripcom");
+    assert.ok(tripcom, `expected tripcom CTA on travel/${slug}`);
+    assert.equal(tripcom.merchantLabel, "Trip.com");
+    assert.equal(tripcom.subId, `travel_${slug}_tripcom`);
+    assertValidAffiliateHref(tripcom);
+    const targetUrl = assertValidHttpsUrl(new URL(tripcom.href).searchParams.get("u"));
+    assert.equal(targetUrl.hostname, "tw.trip.com");
+    assert.equal(targetUrl.pathname, "/hotels/list");
+    assert.equal(targetUrl.searchParams.get("city"), "2");
+
+    const fallbackItems = getAffiliatesForPage("travel", slug, { tripcomActive: false });
+    const fallbackTripcom = fallbackItems.find((item) => item.merchant === "tripcom");
+    assert.ok(fallbackTripcom);
+    assert.equal(fallbackTripcom.href, "https://tw.trip.com/hotels/list?city=2");
+  }
+
+  const taipeiItems = getAffiliatesForPage("travel", "taipei-zoo-penguin-walk");
+  const taipeiTripcom = taipeiItems.find((item) => item.merchant === "tripcom");
+  assert.ok(taipeiTripcom, "expected tripcom CTA on travel/taipei-zoo-penguin-walk");
+  assertValidAffiliateHref(taipeiTripcom);
+  const taipeiTarget = assertValidHttpsUrl(new URL(taipeiTripcom.href).searchParams.get("u"));
+  assert.equal(taipeiTarget.hostname, "tw.trip.com");
+  assert.equal(taipeiTarget.searchParams.get("city"), "617");
+
+  const shanghaiMetro = getAffiliatesForPage("metro", "shanghai-yuyuan");
+  const shanghaiMetroTripcom = shanghaiMetro.find((item) => item.merchant === "tripcom");
+  assert.ok(shanghaiMetroTripcom, "expected tripcom CTA on Shanghai metro station");
+  assertValidAffiliateHref(shanghaiMetroTripcom);
+  assert.equal(
+    new URL(shanghaiMetroTripcom.href).searchParams.get("u"),
+    "https://tw.trip.com/hotels/list?city=2",
+  );
+
+  const taipeiMetro = getAffiliatesForPage("metro", "shuanglian");
+  const taipeiMetroTripcom = taipeiMetro.find((item) => item.merchant === "tripcom");
+  assert.ok(taipeiMetroTripcom, "expected tripcom CTA on Taipei metro station");
+  assertValidAffiliateHref(taipeiMetroTripcom);
+  assert.equal(
+    new URL(taipeiMetroTripcom.href).searchParams.get("u"),
+    "https://tw.trip.com/hotels/list?city=617",
+  );
+
+  const shanghaiPost = getAffiliatesForPage("post", "shanghai-food-roundup");
+  const shanghaiPostTripcom = shanghaiPost.find((item) => item.merchant === "tripcom");
+  assert.ok(shanghaiPostTripcom);
+  assertValidAffiliateHref(shanghaiPostTripcom);
+  assert.equal(
+    new URL(shanghaiPostTripcom.href).searchParams.get("u"),
+    "https://tw.trip.com/hotels/list?city=2",
+  );
+
+  const taipeiPost = getAffiliatesForPage("post", "taipei-hot-pot-top-10");
+  const taipeiPostTripcom = taipeiPost.find((item) => item.merchant === "tripcom");
+  assert.ok(taipeiPostTripcom);
+  assertValidAffiliateHref(taipeiPostTripcom);
+  assert.equal(
+    new URL(taipeiPostTripcom.href).searchParams.get("u"),
+    "https://tw.trip.com/hotels/list?city=617",
+  );
+
+  const guideItems = getAffiliatesForPage("guide", "instagram-restaurants-to-map");
+  const guideTripcom = guideItems.find((item) => item.merchant === "tripcom");
+  assert.ok(guideTripcom, "expected tripcom CTA on organizing guide");
+  assertValidAffiliateHref(guideTripcom);
+  assert.equal(
+    new URL(guideTripcom.href).searchParams.get("u"),
+    "https://tw.trip.com/",
+  );
+});
+
+test("NEXT_PUBLIC_TRAVELPAYOUTS_TRIPCOM_ACTIVE overrides Trip.com redirect vs direct fallback", () => {
+  const prev = process.env.NEXT_PUBLIC_TRAVELPAYOUTS_TRIPCOM_ACTIVE;
+  try {
+    process.env.NEXT_PUBLIC_TRAVELPAYOUTS_TRIPCOM_ACTIVE = "false";
+    const directItems = getAffiliatesForPage("metro", "shanghai-yuyuan");
+    const directTripcom = directItems.find((item) => item.merchant === "tripcom");
+    assert.ok(directTripcom);
+    assert.equal(directTripcom.href, "https://tw.trip.com/hotels/list?city=2");
+
+    process.env.NEXT_PUBLIC_TRAVELPAYOUTS_TRIPCOM_ACTIVE = "true";
+    const activeItems = getAffiliatesForPage("metro", "shanghai-yuyuan");
+    const activeTripcom = activeItems.find((item) => item.merchant === "tripcom");
+    assert.ok(activeTripcom);
+    assertValidAffiliateHref(activeTripcom);
+  } finally {
+    if (prev === undefined) {
+      delete process.env.NEXT_PUBLIC_TRAVELPAYOUTS_TRIPCOM_ACTIVE;
+    } else {
+      process.env.NEXT_PUBLIC_TRAVELPAYOUTS_TRIPCOM_ACTIVE = prev;
+    }
+  }
+});
+
 test("china-hot-pot-top-10 routes to China offers (eSIM + China passes) instead of Taipei", () => {
-  assert.equal(affiliates.detectPostCity("china-hot-pot-top-10"), "china");
-  const items = affiliates.getAffiliatesForPage("post", "china-hot-pot-top-10");
+  assert.equal(detectPostCity("china-hot-pot-top-10"), "china");
+  const items = getAffiliatesForPage("post", "china-hot-pot-top-10");
   assert.ok(items.length >= 3, "expected at least 3 China offers");
   assert.ok(
     items.some((item) => item.merchant === "airalo" && item.href.includes("china-esim")),
@@ -124,11 +215,11 @@ test("high-intent sightseeing posts have custom POST_SEEDS", () => {
     "kaohsiung-bts-food-top-10",
   ]) {
     assert.equal(
-      affiliates.hasCustomPostAffiliates(slug),
+      hasCustomPostAffiliates(slug),
       true,
       `expected custom affiliates for ${slug}`,
     );
-    const items = affiliates.getAffiliatesForPage("post", slug);
+    const items = getAffiliatesForPage("post", slug);
     assert.ok(items.length > 0, `expected non-empty offers for ${slug}`);
     for (const item of items) {
       assertValidAffiliateHref(item, {
@@ -142,7 +233,7 @@ test("all 7 travel guides have valid, non-duplicate offers and clickable merchan
   assert.equal(editorial.travel.length, 7);
 
   for (const guide of editorial.travel) {
-    const items = affiliates.getAffiliatesForPage("travel", guide.slug);
+    const items = getAffiliatesForPage("travel", guide.slug);
     assert.ok(items.length >= 4, `expected >= 4 offers for travel/${guide.slug}`);
     assert.equal(
       new Set(items.map((item) => item.subId)).size,
@@ -162,7 +253,7 @@ test("all 7 travel guides have valid, non-duplicate offers and clickable merchan
     for (const section of guide.sections) {
       if (!section.table) continue;
       for (const [firstCell] of section.table.rows) {
-        const tableLink = affiliates.getTravelMerchantLink(guide.slug, firstCell);
+        const tableLink = getTravelMerchantLink(guide.slug, firstCell);
         if (["Klook", "Trip.com", "KKday", "GetYourGuide"].includes(firstCell)) {
           assert.ok(
             tableLink,
@@ -191,7 +282,7 @@ test("all 51 posts generate valid, non-duplicate affiliate offers with zero brok
   assert.equal(editorial.threads.length, 51);
 
   for (const post of editorial.threads) {
-    const items = affiliates.getAffiliatesForPage("post", post.slug);
+    const items = getAffiliatesForPage("post", post.slug);
     assert.ok(items.length > 0, `expected offers for post/${post.slug}`);
     assert.equal(
       new Set(items.map((item) => item.subId)).size,
