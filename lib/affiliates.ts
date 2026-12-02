@@ -75,7 +75,8 @@ type AffiliateSeed = {
   merchant: AffiliateMerchant;
   label: string;
   sublabel?: string;
-  targetUrl: string;
+  targetUrl?: string;
+  directHref?: string;
   badge?: string;
 };
 
@@ -93,11 +94,13 @@ function materialize(
         merchantLabel: MERCHANT_LABELS[seed.merchant],
         label: seed.label,
         ...(seed.sublabel ? { sublabel: seed.sublabel } : {}),
-        href: buildTravelpayoutsLink({
-          programId: TRAVELPAYOUTS_PROGRAMS[seed.merchant].id,
-          targetUrl: seed.targetUrl,
-          subId,
-        }),
+        href:
+          seed.directHref ??
+          buildTravelpayoutsLink({
+            programId: TRAVELPAYOUTS_PROGRAMS[seed.merchant].id,
+            targetUrl: seed.targetUrl!,
+            subId,
+          }),
         subId,
         ...(seed.badge ? { badge: seed.badge } : {}),
       };
@@ -418,6 +421,24 @@ const SHANGHAI_STATION_SLUGS = new Set(
   getShanghaiFoodStations().map((station) => station.slug),
 );
 
+const POST_SEEDS: Record<string, AffiliateSeed[]> = {
+  "taipei-coffee-festival-top-10": [
+    {
+      merchant: "klook",
+      label: "Klook 購買台北咖啡節門票",
+      sublabel: "12/3–12/6 圓山花博｜單日票 250 元・電子票直接入場",
+      directHref: "https://klook.tpx.lu/jyRTO0sf",
+      badge: "官方購票",
+    },
+    {
+      merchant: "kkday",
+      label: "KKday 台北交通票券與伴手禮",
+      sublabel: "北北基好玩卡、機場捷運與名產宅配",
+      targetUrl: "https://www.kkday.com/zh-tw/city/taipei",
+    },
+  ],
+};
+
 const POST_CITY_BY_SLUG = new Map(
   (editorial.threads as Array<{ slug: string; city: string }>).map((post) => [
     post.slug,
@@ -540,6 +561,9 @@ export function getAffiliatesForPage(
     return materialize(surface, slug, getCitySeeds(city, true));
   }
   // surface === "post"
+  if (POST_SEEDS[slug]) {
+    return materialize(surface, slug, POST_SEEDS[slug]);
+  }
   const city = detectPostCity(slug);
   return materialize(surface, slug, getCitySeeds(city, false));
 }
