@@ -135,3 +135,39 @@ test('bespoke quick-win station SEO titles and sanitized descriptions satisfy al
     descriptions.add(desc);
   }
 });
+
+test('guideDescription pairs walkCue only with shops at the selected primaryExit', () => {
+  const mixedWithWalk = {
+    ...station,
+    station: '古亭',
+    slug: 'mixed-with-walk',
+    shops: [
+      { key: 'a', name: 'A店', dish: '麵', exit_walk: '古亭站6號出口步行約12分鐘' },
+      { key: 'b', name: 'B店', dish: '飯', exit_walk: '古亭站5號出口步行4分鐘' },
+      { key: 'c', name: 'C店', dish: '湯', exit_walk: '古亭站5號出口' },
+    ],
+  };
+  assert.match(guideDescription(mixedWithWalk), /從5號出口步行4分鐘/);
+  assert.doesNotMatch(guideDescription(mixedWithWalk), /12分鐘/);
+
+  const mixedWithoutPrimaryWalk = {
+    ...station,
+    city: 'shanghai',
+    station: '打浦橋',
+    slug: 'mixed-no-primary-walk',
+    shops: [
+      { key: 'a', name: 'A店', dish: '菜', exit_walk: '地鐵9號線打浦桥站(地鐵1通道口-日月光中心)370公尺，步行約5分鐘' },
+      { key: 'b', name: 'B店', dish: '麵', exit_walk: '打浦橋站4號口，經徐家匯路至B店；約300公尺／7分鐘' },
+      { key: 'c', name: 'C店', dish: '飯', exit_walk: '打浦橋站4號口，經泰康路至C店；約550公尺／10分鐘' },
+    ],
+  };
+  assert.match(guideDescription(mixedWithoutPrimaryWalk), /從4號口出發/);
+  assert.doesNotMatch(guideDescription(mixedWithoutPrimaryWalk), /步行約5分鐘/);
+
+  const pub = JSON.parse(readFileSync(new URL('../../app/metro/metro.public.json', import.meta.url), 'utf8'));
+  const dapuqiao = pub.shanghaiFoodStations.find(item => item.slug === 'shanghai-dapuqiao');
+  assert.ok(dapuqiao, 'expected shanghai-dapuqiao in metro.public.json');
+  const dapuqiaoDesc = guideDescription(dapuqiao);
+  assert.match(dapuqiaoDesc, /從4號口出發/);
+  assert.doesNotMatch(dapuqiaoDesc, /從4號口步行約5分鐘/);
+});

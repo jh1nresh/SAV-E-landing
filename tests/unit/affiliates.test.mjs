@@ -278,6 +278,41 @@ test("all 7 travel guides have valid, non-duplicate offers and clickable merchan
   }
 });
 
+test("Trip.com comparison-table links use attraction/ticket destinations on ticket guides instead of /hotels/", () => {
+  for (const slug of [
+    "paris-eiffel-tower-tickets",
+    "busan-haeundae-capsule-or-beach-train",
+    "fukuoka-airport-to-hakata",
+    "taipei-zoo-penguin-walk",
+  ]) {
+    const link = getTravelMerchantLink(slug, "Trip.com");
+    assert.ok(link, `expected Trip.com table link for ${slug}`);
+    assertValidAffiliateHref(link);
+    const targetUrl = assertValidHttpsUrl(new URL(link.href).searchParams.get("u"));
+    assert.equal(targetUrl.hostname, "tw.trip.com");
+    assert.equal(
+      targetUrl.pathname.includes("/hotels/"),
+      false,
+      `Trip.com table link on ${slug} must not point to /hotels/: ${targetUrl.href}`,
+    );
+    assert.equal(targetUrl.pathname, "/things-to-do/list");
+    assert.ok(targetUrl.searchParams.get("keyword"), `missing keyword param for ${slug}`);
+  }
+
+  for (const slug of [
+    "cairns-reef-terminal-stay-dinner",
+    "shanghai-benbang",
+    "shanghai-wukang-walk",
+  ]) {
+    const link = getTravelMerchantLink(slug, "Trip.com");
+    assert.ok(link, `expected Trip.com table link for ${slug}`);
+    assertValidAffiliateHref(link);
+    const targetUrl = assertValidHttpsUrl(new URL(link.href).searchParams.get("u"));
+    assert.equal(targetUrl.hostname, "tw.trip.com");
+    assert.equal(targetUrl.pathname, "/hotels/list");
+  }
+});
+
 test("all 51 posts generate valid, non-duplicate affiliate offers with zero broken URLs", () => {
   assert.equal(editorial.threads.length, 51);
 
