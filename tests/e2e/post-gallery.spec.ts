@@ -75,3 +75,34 @@ test('original images remain available with JavaScript disabled', async ({ brows
     expect(new URL(page.url()).pathname).toBe(post.images.at(-1).src);
   } finally { await context.close(); }
 });
+
+
+test('legacy coffee PNG links redirect to WebP for GET and HEAD image requests', async ({ request }) => {
+  for (let index = 1; index <= 12; index++) {
+    const base = `/posts/taipei-coffee-festival-top-10/${String(index).padStart(2, '0')}`;
+    for (const method of ['GET', 'HEAD']) {
+      const redirect = await request.fetch(`${base}.png`, {
+        method, maxRedirects: 0, headers: { Accept: 'image/webp,image/png,image/jpeg' },
+      });
+      expect(redirect.status()).toBe(308);
+      expect(new URL(redirect.headers().location, origin).pathname).toBe(`${base}.webp`);
+      const image = await request.fetch(`${base}.png`, {
+        method, headers: { Accept: 'image/webp,image/png,image/jpeg' },
+      });
+      expect(image.status()).toBe(200);
+      expect(image.headers()['content-type']).toMatch(/^image\/webp/);
+    }
+  }
+});
+
+test('gallery hover keeps reduced-motion readers stationary', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/zh-tw/posts/taipei-coffee-festival-top-10');
+  const card = page.locator('.post-gallery a').first();
+  await card.hover();
+  await expect(card).toHaveCSS('transform', 'none');
+  const transition = await card.evaluate(el => getComputedStyle(el).transitionProperty);
+  expect(transition).not.toMatch(/transform|all/);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(card).not.toHaveCSS('transform', 'none');
+});
