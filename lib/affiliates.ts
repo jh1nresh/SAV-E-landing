@@ -75,9 +75,11 @@ type AffiliateSeed = {
   merchant: AffiliateMerchant;
   label: string;
   sublabel?: string;
-  targetUrl: string;
   badge?: string;
-};
+} & (
+  | { targetUrl: string; directHref?: never }
+  | { directHref: string; targetUrl?: never }
+);
 
 function materialize(
   surface: AffiliateSurface,
@@ -93,11 +95,13 @@ function materialize(
         merchantLabel: MERCHANT_LABELS[seed.merchant],
         label: seed.label,
         ...(seed.sublabel ? { sublabel: seed.sublabel } : {}),
-        href: buildTravelpayoutsLink({
-          programId: TRAVELPAYOUTS_PROGRAMS[seed.merchant].id,
-          targetUrl: seed.targetUrl,
-          subId,
-        }),
+        href:
+          seed.directHref ??
+          buildTravelpayoutsLink({
+            programId: TRAVELPAYOUTS_PROGRAMS[seed.merchant].id,
+            targetUrl: seed.targetUrl,
+            subId,
+          }),
         subId,
         ...(seed.badge ? { badge: seed.badge } : {}),
       };
@@ -418,6 +422,18 @@ const SHANGHAI_STATION_SLUGS = new Set(
   getShanghaiFoodStations().map((station) => station.slug),
 );
 
+const POST_SEEDS: Record<string, AffiliateSeed[]> = {
+  "taipei-coffee-festival-top-10": [
+    {
+      merchant: "klook",
+      label: "Klook 購買台北咖啡節門票",
+      sublabel: "2026/12/3–12/6 圓山花博｜門票與體驗券",
+      directHref: "https://klook.tpx.lu/jyRTO0sf",
+      badge: "原文購票連結",
+    },
+  ],
+};
+
 const POST_CITY_BY_SLUG = new Map(
   (editorial.threads as Array<{ slug: string; city: string }>).map((post) => [
     post.slug,
@@ -540,6 +556,9 @@ export function getAffiliatesForPage(
     return materialize(surface, slug, getCitySeeds(city, true));
   }
   // surface === "post"
+  if (POST_SEEDS[slug]) {
+    return materialize(surface, slug, POST_SEEDS[slug]);
+  }
   const city = detectPostCity(slug);
   return materialize(surface, slug, getCitySeeds(city, false));
 }
