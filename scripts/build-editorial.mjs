@@ -2,6 +2,46 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { validatePostImages } from "../lib/post-images.mjs";
 
+function validateSections(sections, name) {
+  if (!sections?.length) throw new Error("Incomplete guide: " + name);
+  for (const section of sections) {
+    if (!section.heading || !section.paragraphs?.length) throw new Error("Empty section: " + name);
+    for (const paragraph of section.paragraphs) {
+      if (!paragraph.text || paragraph.links?.some(link => !link.label || new URL(link.href).protocol !== "https:")) {
+        throw new Error("Invalid guide paragraph or link: " + name);
+      }
+    }
+    if (section.table?.rows.some(row => row.length !== section.table.columns.length)) {
+      throw new Error("Uneven table: " + name);
+    }
+  }
+}
+
+function validatePlaces(places, name) {
+  if (!places) return;
+  if (!Array.isArray(places) || places.length === 0) throw new Error("Invalid places array: " + name);
+  for (const place of places) {
+    const required = [
+      place.name,
+      place.nameEn,
+      place.localName,
+      place.localAddress,
+      place.category,
+      place.categoryEn,
+      place.curation,
+      place.curationEn,
+      place.mapLabel,
+      place.mapLabelEn,
+    ];
+    if (required.some(field => typeof field !== "string" || !field.trim())) {
+      throw new Error("Missing bilingual place field in " + name);
+    }
+    if (new URL(place.mapHref).protocol !== "https:") {
+      throw new Error("Invalid place mapHref in " + name);
+    }
+  }
+}
+
 // Bundle editorial records at build time so Pages and the Markdown proxy use
 // the same public inventory, including on deployments without a source tree.
 function records(folder, key, pattern) {
@@ -26,15 +66,14 @@ function records(folder, key, pattern) {
       }
       validatePostImages(entry);
     } else {
-      if (!entry.city || !entry.description || !entry.sections?.length) throw new Error("Incomplete guide: " + name);
-      for (const section of entry.sections) {
-        if (!section.heading || !section.paragraphs?.length) throw new Error("Empty section: " + name);
-        for (const paragraph of section.paragraphs) {
-          if (!paragraph.text || paragraph.links?.some(link => !link.label || new URL(link.href).protocol !== "https:")) {
-            throw new Error("Invalid guide paragraph or link: " + name);
-          }
+      if (!entry.city || !entry.description) throw new Error("Incomplete guide: " + name);
+      validateSections(entry.sections, name);
+      validatePlaces(entry.places, name);
+      if (entry.en) {
+        if (!entry.en.title || !entry.en.region || !entry.en.city || !entry.en.description) {
+          throw new Error("Incomplete English guide translation: " + name);
         }
-        if (section.table?.rows.some(row => row.length !== section.table.columns.length)) throw new Error("Uneven table: " + name);
+        validateSections(entry.en.sections, name + " (en)");
       }
     }
     return entry;

@@ -11,6 +11,7 @@ import {
   getAffiliatesForPage,
   getTravelMerchantLink,
   hasCustomPostAffiliates,
+  localizeAffiliateTargetUrl,
 } from "../../lib/affiliates-core.mjs";
 
 const editorial = JSON.parse(
@@ -229,8 +230,8 @@ test("high-intent sightseeing posts have custom POST_SEEDS", () => {
   }
 });
 
-test("all 7 travel guides have valid, non-duplicate offers and clickable merchant table links", () => {
-  assert.equal(editorial.travel.length, 7);
+test("all 10 travel guides have valid, non-duplicate offers and clickable merchant table links", () => {
+  assert.equal(editorial.travel.length, 10);
 
   for (const guide of editorial.travel) {
     const items = getAffiliatesForPage("travel", guide.slug);
@@ -254,7 +255,7 @@ test("all 7 travel guides have valid, non-duplicate offers and clickable merchan
       if (!section.table) continue;
       for (const [firstCell] of section.table.rows) {
         const tableLink = getTravelMerchantLink(guide.slug, firstCell);
-        if (["Klook", "Trip.com", "KKday", "GetYourGuide"].includes(firstCell)) {
+        if (["Klook", "Trip.com", "KKday", "GetYourGuide", "Airalo"].includes(firstCell)) {
           assert.ok(
             tableLink,
             `expected table affiliate link for ${firstCell} in ${guide.slug}`,
@@ -335,4 +336,64 @@ test("all 51 posts generate valid, non-duplicate affiliate offers with zero brok
       });
     }
   }
+});
+
+test("Three cross-strait launch guides materialize Trip.com and Klook CTAs in both zh-Hant and English storefronts", () => {
+  for (const slug of [
+    "shanghai-bib-gourmand",
+    "shanghai-streets-disney",
+    "taipei-traditional-breakfast",
+  ]) {
+    const zhItems = getAffiliatesForPage("travel", slug, { locale: "zh-Hant" });
+    const enItems = getAffiliatesForPage("travel", slug, { locale: "en" });
+    assert.ok(zhItems.length >= 4, `expected >= 4 zh-Hant CTAs for ${slug}`);
+    assert.equal(enItems.length, zhItems.length);
+
+    const zhTrip = zhItems.find((item) => item.merchant === "tripcom");
+    const enTrip = enItems.find((item) => item.merchant === "tripcom");
+    assert.ok(zhTrip && enTrip);
+    assertValidAffiliateHref(zhTrip);
+    assertValidAffiliateHref(enTrip);
+    assert.equal(new URL(new URL(zhTrip.href).searchParams.get("u")).hostname, "tw.trip.com");
+    assert.equal(new URL(new URL(enTrip.href).searchParams.get("u")).hostname, "www.trip.com");
+    assert.match(enTrip.label, /^Trip\.com — /);
+
+    const enFallbackTrip = getAffiliatesForPage("travel", slug, {
+      locale: "en",
+      tripcomActive: false,
+    }).find((item) => item.merchant === "tripcom");
+    assert.ok(enFallbackTrip);
+    assert.equal(new URL(enFallbackTrip.href).hostname, "www.trip.com");
+
+    const enTableTrip = getTravelMerchantLink(slug, "Trip.com", { locale: "en" });
+    assert.ok(enTableTrip);
+    assertValidAffiliateHref(enTableTrip);
+    assert.equal(new URL(new URL(enTableTrip.href).searchParams.get("u")).hostname, "www.trip.com");
+
+    const zhKlook = zhItems.find((item) => item.merchant === "klook");
+    const enKlook = enItems.find((item) => item.merchant === "klook");
+    assert.ok(zhKlook && enKlook);
+    const zhTarget = new URL(zhKlook.href).searchParams.get("u");
+    const enTarget = new URL(enKlook.href).searchParams.get("u");
+    assert.ok(zhTarget?.startsWith("https://www.klook.com/zh-TW/"));
+    assert.ok(enTarget?.startsWith("https://www.klook.com/en-US/"));
+    if (slug.startsWith("shanghai-")) {
+      assert.match(zhTarget, /shanghai-disney-resort-ticket-shanghai/);
+      assert.match(enTarget, /shanghai-disney-resort-ticket-shanghai/);
+    }
+  }
+
+  const enActiveTrip = getAffiliatesForPage("travel", "shanghai-streets-disney", {
+    locale: "en",
+    tripcomActive: true,
+  }).find((item) => item.merchant === "tripcom");
+  assert.ok(enActiveTrip);
+  assert.equal(
+    new URL(enActiveTrip.href).searchParams.get("u"),
+    "https://www.trip.com/hotels/list?city=2",
+  );
+  assert.equal(
+    localizeAffiliateTargetUrl("https://www.kkday.com/zh-tw/city/shanghai", "en"),
+    "https://www.kkday.com/en/city/shanghai",
+  );
 });

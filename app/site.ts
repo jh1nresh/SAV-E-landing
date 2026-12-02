@@ -40,8 +40,10 @@ export function parseSiteLang(value: string | null | undefined): SiteLang {
 }
 
 export function hrefWithLang(path: string, lang: SiteLang): string {
-  if (path.startsWith("mailto:") || path.startsWith("http")) return path;
-  return lang === "en" ? `${path}?lang=en` : path;
+  if (path.startsWith("mailto:") || path.startsWith("http") || lang !== "en") return path;
+  const [withoutHash, hash = ""] = path.split("#");
+  const sep = withoutHash.includes("?") ? "&" : "?";
+  return `${withoutHash}${sep}lang=en${hash ? `#${hash}` : ""}`;
 }
 
 export const LANG_BOOT_SCRIPT = `(() => {
@@ -51,7 +53,8 @@ export const LANG_BOOT_SCRIPT = `(() => {
   try {
     if (localStorage.getItem("savvy.workspace.theme") === "dark") root.dataset.theme = "dark";
   } catch {}
-  root.lang = query.get("lang") === "en" ? "en" : "zh-Hant";
+  const pathEn = location.pathname === "/en" || location.pathname.startsWith("/en/");
+  root.lang = query.get("lang") === "en" || (pathEn && query.get("lang") !== "zh-Hant") ? "en" : "zh-Hant";
   if (query.get("embed") !== "atlas" || !["/metro", "/shanghai"].includes(location.pathname)) return;
   try {
     if (window.parent === window || window.parent.location.origin !== location.origin) return;

@@ -90,9 +90,11 @@ A pull request touching `content/metro/**` triggers Metro content validation and
 
 The canonical site is `https://savvy.jeezlabs.io`. Public pages support
 `Accept: text/markdown` and `Accept: text/html`, honor media quality values,
-and Markdown responses include `Vary: Accept`. Unsupported representations return 406.
-HTML and Markdown responses use `private, no-store`: Next.js 16.4.3 overwrites
-the custom HTML `Vary` value, so negotiated pages must not be cached by URL alone. Missing
+and Markdown responses include `Vary: Accept` with `private, no-store`. Public HTML
+routes use CDN caching (`public, s-maxage=3600, stale-while-revalidate=86400`), with
+`Vary: Accept` emitted directly by `app/route.ts` on `/` and enforced at the outer
+Vercel Edge layer (`vercel.json` `headers`) after Next.js `AppPageRouteModule` runs so
+shared CDN caches isolate HTML from Markdown. Unsupported representations return 406. Missing
 pages keep HTTP 404 and provide Markdown recovery links when requested.
 Explicit Markdown URLs are `/index.md` for the homepage and `<page>.md` for
 other public pages. `/llms.txt` follows the llms.txt Markdown file-list format;

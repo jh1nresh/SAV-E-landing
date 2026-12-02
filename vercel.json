@@ -1,4 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "node scripts/ignore-build.mjs"
+  "ignoreCommand": "node scripts/ignore-build.mjs",
+  "headers": [
+    {
+      "source": "/(metro|shanghai|zh-tw|en|about|docs|contact|privacy|support)(/.*)?",
+      "headers": [
+        {
+          "key": "Vary",
+          "value": "Accept, RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Accept-Encoding"
+        }
+      ]
+    }
+  ]
 }

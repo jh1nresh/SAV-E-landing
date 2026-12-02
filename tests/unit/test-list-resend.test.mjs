@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { registerForTesting, testListConfig } from "../../lib/test-list-resend.mjs";
+import {
+  createSignupRateLimiter,
+  normalizeSignupAttribution,
+  registerForTesting,
+  testListConfig,
+} from "../../lib/test-list-resend.mjs";
 
 const config = { apiKey: "test-key", from: "Savvy <onboarding@resend.dev>", segment: "savvy-beta-fixture" };
 const email = "test+beta@example.com";
@@ -91,4 +96,63 @@ test("reports known acceptance and never retries an unrecorded send after the id
   const keys = unrecorded.calls.filter(call => call.path === "/emails").map(call => call.key);
   assert.deepEqual(keys, [keys[0], keys[0]]);
   assert.match(keys[0], /^savvy-test-list\/[a-f0-9]{64}$/);
+});
+
+test("normalizes optional guide attribution and falls back cleanly if Resend rejects custom properties", async () => {
+  assert.deepEqual(
+    normalizeSignupAttribution({
+      city: " Shanghai ",
+      guideSlug: "Shanghai-Streets-Disney",
+      lang: "en",
+    }),
+    { city: "Shanghai", guideSlug: "shanghai-streets-disney", lang: "en" },
+  );
+  assert.equal(
+    normalizeSignupAttribution({
+      city: "<script>alert(1)</script>",
+      guideSlug: "../bad",
+      lang: "fr",
+    }),
+    null,
+  );
+
+  const recordedProps = [];
+  let rejectCustom = true;
+  const base = fakeResend();
+  const wrappedRequest = async (url, options) => {
+    const parsed = options.body ? JSON.parse(options.body) : null;
+    if (options.method === "PATCH" && parsed?.properties?.savvy_signup_guide) {
+      recordedProps.push(parsed.properties);
+      if (rejectCustom) {
+        return Response.json({ message: "unknown property" }, { status: 422 });
+      }
+    }
+    return base.request(url, options);
+  };
+
+  assert.equal(
+    await registerForTesting(email, config, wrappedRequest, Date.now, {
+      city: "上海",
+      guideSlug: "shanghai-bib-gourmand",
+      lang: "zh-Hant",
+    }),
+    "confirmed",
+  );
+  assert.ok(recordedProps.length >= 1);
+  assert.equal(recordedProps[0].savvy_signup_city, "上海");
+  assert.equal(recordedProps[0].savvy_signup_guide, "shanghai-bib-gourmand");
+  assert.equal(recordedProps[0].savvy_signup_lang, "zh-Hant");
+  rejectCustom = false;
+});
+
+test("signup rate limiter evicts oldest IP when full instead of locking out all new visitors", () => {
+  const allow = createSignupRateLimiter({ maxPerWindow: 2, windowMs: 60_000, maxEntries: 3 });
+  const t0 = 1_000_000;
+  assert.equal(allow("1.1.1.1", t0), true);
+  assert.equal(allow("1.1.1.1", t0), true);
+  assert.equal(allow("1.1.1.1", t0), false);
+  assert.equal(allow("2.2.2.2", t0), true);
+  assert.equal(allow("3.3.3.3", t0), true);
+  // 4th unique IP evicts 1.1.1.1 instead of returning false globally.
+  assert.equal(allow("4.4.4.4", t0), true);
 });

@@ -3,6 +3,31 @@ import { negotiate } from "./lib/negotiate.mjs";
 import { publicProblem } from "./lib/public-api";
 import { llmsText, markdownFor, notFoundMarkdown } from "./lib/markdown";
 
+const PUBLIC_STATIC_PATHS = [
+  "/BingSiteAuth.xml",
+  "/googleca8b7a9a2166aad6.html",
+  "/robots.txt",
+  "/sitemap.xml",
+  "/openapi.json",
+  "/icon.png",
+  "/og.png",
+];
+
+export const PUBLIC_HTML_CACHE = "public, s-maxage=3600, stale-while-revalidate=86400";
+
+export function isPublicCacheableHtmlPath(path: string): boolean {
+  return (
+    path === "/" ||
+    path === "/metro" ||
+    path.startsWith("/metro/") ||
+    path === "/shanghai" ||
+    path.startsWith("/shanghai/") ||
+    path.startsWith("/zh-tw/") ||
+    path.startsWith("/en/") ||
+    ["/about", "/docs", "/contact", "/privacy", "/support"].includes(path)
+  );
+}
+
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   if (path === "/api/public" || path.startsWith("/api/public/")) {
@@ -18,9 +43,10 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
   if (!["GET", "HEAD"].includes(request.method)) return NextResponse.next();
-  // Leave Next's transport and fixed-format resources to their existing handlers.
+  // Leave Next's transport, well-known metadata, and fixed-format resources to their existing handlers.
+  if (path === "/.well-known" || path.startsWith("/.well-known/")) return NextResponse.next();
   if (/^\/posts\/[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9-]+\.(webp|png|jpg)$/.test(path)) return NextResponse.next();
-  if (request.headers.has("rsc") || ["/BingSiteAuth.xml", "/googleca8b7a9a2166aad6.html", "/robots.txt", "/sitemap.xml", "/openapi.json", "/icon.png", "/og.png"].includes(path)) return NextResponse.next();
+  if (request.headers.has("rsc") || PUBLIC_STATIC_PATHS.includes(path)) return NextResponse.next();
   const respond = (body: string, status: number, type = "text/markdown") => new NextResponse(request.method === "HEAD" ? null : body, {
     status, headers: { "Content-Type": `${type}; charset=utf-8`, "Vary": "Accept", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Link": '</llms.txt>; rel="describedby"' },
   });
@@ -35,6 +61,9 @@ export function proxy(request: NextRequest) {
   }
   const response = NextResponse.next();
   response.headers.set("Vary", "Accept");
+  if (!isPublicCacheableHtmlPath(path)) {
+    response.headers.set("Cache-Control", "private, no-store");
+  }
   response.headers.set("Link", '</llms.txt>; rel="describedby"');
   return response;
 }

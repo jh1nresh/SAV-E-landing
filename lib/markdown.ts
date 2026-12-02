@@ -1,5 +1,14 @@
 import { guides, GUIDE_ROOT, guidePath } from "../app/zh-tw/guides/content";
-import { TRAVEL_ROOT, travelGuides, travelPath } from "../app/zh-tw/travel/content";
+import {
+  EN_TRAVEL_ROOT,
+  TRAVEL_ROOT,
+  enTravelGuides,
+  enTravelPath,
+  travelGuides,
+  travelPath,
+  type TravelGuideSection,
+  type TravelPlace,
+} from "../app/zh-tw/travel/content";
 import { canonicalPostPath, postPath, sourceOnlyPosts, threadPosts } from "../app/zh-tw/posts/content";
 import { getFoodStations, getShanghaiFoodStations } from "./metro";
 import { shopSearchHref, guideDescription, guideHeading, guideUpdatedAt, shopAnchor, shopMapLink } from "./metro-guide.mjs";
@@ -14,7 +23,7 @@ const resources = `## Public resources\n\n${[
   ["About Savvy", "/about"], ["Contact Savvy", "/contact"], ["Privacy", "/privacy"],
   ["Savvy API documentation and agent access", "/docs"], ["Savvy homepage", "/"],
   ["Shanghai metro food notes", "/shanghai"], ["Taipei and Shanghai food guides", "/metro"],
-  ["旅行攻略", TRAVEL_ROOT], ["城市貼文", "/zh-tw/posts"], ["收藏整理指南", GUIDE_ROOT], ["Agent instructions", "/llms.txt"], ["Sitemap", "/sitemap.xml"],
+  ["旅行攻略", TRAVEL_ROOT], ["Travel guides (English)", EN_TRAVEL_ROOT], ["城市貼文", "/zh-tw/posts"], ["收藏整理指南", GUIDE_ROOT], ["Agent instructions", "/llms.txt"], ["Sitemap", "/sitemap.xml"],
 ].map(([name, path]) => `- ${link(name, path)}`).join("\n")}`;
 
 export const llmsText = `# Savvy
@@ -51,7 +60,9 @@ ${getShanghaiFoodStations().slice(0, 4).map(s => `- ${link(guideHeading(s), `/me
 ## Travel guides (旅行攻略)
 
 - ${link("旅行攻略目錄", `${TRAVEL_ROOT}.md`)}: Destination guides with sources, booking comparison, and visit planning details.
+- ${link("English travel guides", `${EN_TRAVEL_ROOT}.md`)}: Bilingual Shanghai and Taipei food & city guides with local Chinese taxi addresses.
 ${travelGuides.map(g => `- ${link(g.title, `${travelPath(g.slug)}.md`)}: ${g.description}`).join("\n")}
+${enTravelGuides.map(g => `- ${link(g.en.title, `${enTravelPath(g.slug)}.md`)}: ${g.en.description}`).join("\n")}
 
 ## Organizing guides (收藏整理指南)
 
@@ -84,6 +95,49 @@ function metroMapMarkdown(city: "taipei" | "shanghai") {
   ].join("\n\n") + "\n";
 }
 
+function renderTravelPlacesMarkdown(places: TravelPlace[] | undefined, locale: "zh-Hant" | "en"): string[] {
+  if (!places?.length) return [];
+  if (locale === "en") {
+    const items = places.map((p) =>
+      [
+        `### ${p.nameEn} (${p.name}) — ${p.categoryEn}`,
+        p.curationEn,
+        `- Show driver / Amap: ${p.localName} · ${p.localAddress}`,
+        ...(p.metroEn ? [`- Transit: ${p.metroEn}`] : []),
+        `- [${p.mapLabelEn}](${p.mapHref})`,
+      ].join("\n"),
+    );
+    return [`## Curated Places (with Local Chinese Taxi Addresses)\n\n${items.join("\n\n")}`];
+  }
+  const items = places.map((p) =>
+    [
+      `### ${p.name}（${p.nameEn}）— ${p.category}`,
+      p.curation,
+      `- 當地店名與地址（計程車／導航）：${p.localName} · ${p.localAddress}`,
+      ...(p.metro ? [`- 交通：${p.metro}`] : []),
+      `- [${p.mapLabel}](${p.mapHref})`,
+    ].join("\n"),
+  );
+  return [`## 精選地點清單（含當地地址與導航）\n\n${items.join("\n\n")}`];
+}
+
+function renderTravelSectionsMarkdown(guideSections: TravelGuideSection[]): string[] {
+  return guideSections.map(({ heading, paragraphs, table }) => {
+    const parts = paragraphs.map((p) =>
+      [p.text, ...(p.links ?? []).map((l) => `[${l.label}](${l.href})`)].join(" "),
+    );
+    if (table) {
+      const row = (cells: string[]) => "| " + cells.map((cell) => cell.replaceAll("|", "\\|")).join(" | ") + " |";
+      parts.push(
+        table.caption +
+          "\n\n" +
+          [row(table.columns), row(table.columns.map(() => "---")), ...table.rows.map(row)].join("\n"),
+      );
+    }
+    return `## ${heading}\n\n${parts.join("\n\n")}`;
+  });
+}
+
 export function markdownFor(path: string): string | null {
   path = canonicalPostPath(path);
   if (path === "/") return `# Savvy 美食地圖收藏 App
@@ -96,6 +150,26 @@ ${resources}
 `;
   if (path === "/discover") return markdownFor("/metro");
   if (path === "/shanghai") return metroMapMarkdown("shanghai");
+  if (path === EN_TRAVEL_ROOT) {
+    const entries = enTravelGuides.map((g) => `- ${link(g.en.title, enTravelPath(g.slug))}: ${g.en.description}`);
+    return `# Travel Guides | Savvy\n\nCurated Shanghai and Taipei food & city guides with local Chinese taxi addresses, Metro exits, and Trip.com / Klook booking comparisons.\n\n${entries.join("\n")}\n\n${resources}\n`;
+  }
+  if (path.startsWith(EN_TRAVEL_ROOT + "/")) {
+    const guide = enTravelGuides.find((g) => path === enTravelPath(g.slug));
+    if (!guide) return null;
+    const { en } = guide;
+    const places = renderTravelPlacesMarkdown(guide.places, "en");
+    const body = renderTravelSectionsMarkdown(en.sections);
+    return [
+      `# ${en.title}`,
+      en.description,
+      [en.region, en.city, guide.date].join(" · "),
+      `[閱讀繁體中文版](${SITE_ORIGIN}${travelPath(guide.slug)})`,
+      ...places,
+      ...body,
+      resources,
+    ].join("\n\n") + "\n";
+  }
   if (path === TRAVEL_ROOT || path === "/zh-tw/posts") {
     const isGuide = path === TRAVEL_ROOT;
     const entries = isGuide
@@ -109,15 +183,17 @@ ${resources}
   if (path.startsWith(TRAVEL_ROOT + "/")) {
     const guide = travelGuides.find(g => path === travelPath(g.slug));
     if (!guide) return null;
-    const body = guide.sections.map(({ heading, paragraphs, table }) => {
-      const parts = paragraphs.map(p => [p.text, ...(p.links ?? []).map(l => `[${l.label}](${l.href})`)].join(" "));
-      if (table) {
-        const row = (cells: string[]) => "| " + cells.map(cell => cell.replaceAll("|", "\\|")).join(" | ") + " |";
-        parts.push(table.caption + "\n\n" + [row(table.columns), row(table.columns.map(() => "---")), ...table.rows.map(row)].join("\n"));
-      }
-      return `## ${heading}\n\n${parts.join("\n\n")}`;
-    });
-    return [`# ${guide.title}`, guide.description, [guide.region, guide.city, guide.date].join(" · "), ...body, resources].join("\n\n") + "\n";
+    const places = renderTravelPlacesMarkdown(guide.places, "zh-Hant");
+    const body = renderTravelSectionsMarkdown(guide.sections);
+    return [
+      `# ${guide.title}`,
+      guide.description,
+      [guide.region, guide.city, guide.date].join(" · "),
+      ...(guide.en ? [`[Read in English](${SITE_ORIGIN}${enTravelPath(guide.slug)})`] : []),
+      ...places,
+      ...body,
+      resources,
+    ].join("\n\n") + "\n";
   }
   if (path.startsWith("/zh-tw/posts/")) {
     const post = threadPosts.find(p => postPath(p) === path);

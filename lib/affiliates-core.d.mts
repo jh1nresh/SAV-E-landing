@@ -1,5 +1,7 @@
 export type AffiliateSurface = "travel" | "guide" | "post" | "metro";
 
+export type AffiliateLocale = "zh-Hant" | "en";
+
 export type AffiliateMerchant =
   | "klook"
   | "tripcom"
@@ -29,6 +31,7 @@ export type TravelMerchantLink = {
 
 export type AffiliateResolveOptions = {
   tripcomActive?: boolean;
+  locale?: AffiliateLocale;
 };
 
 export const TRAVELPAYOUTS_MARKER: string;
@@ -44,6 +47,11 @@ export function buildTravelpayoutsLink(args: {
   targetUrl: string;
   subId: string;
 }): string;
+
+export function localizeAffiliateTargetUrl(
+  targetUrl: string,
+  locale?: AffiliateLocale,
+): string;
 
 export function detectPostCity(slug: string): PostAffiliateCity;
 
