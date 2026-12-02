@@ -140,7 +140,7 @@ function SiteNav() {
   const pathname = usePathname();
   if (isMetroMapPath(pathname)) return <MetroMapNav />;
   const workspace = [
-    ["trips", "我的行程", "My trips"],
+    ["trips", "探索", "Explore"],
     ["atlas", "城市圖鑑", "Atlas"],
     ["collection", "收藏", "Collections"],
     ["journey", "遊記", "Journey"],

@@ -46,7 +46,7 @@ test("home opens collections and Atlas, and Shanghai links to the Lan Xin guide"
   await expect(main.locator(".atlas-ws-stat strong")).toHaveText("1 / 9");
   await page.getByRole("link", { name: "遊記", exact: true }).click();
   await expect(main.getByRole("heading", { name: "遊記", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "我的行程", exact: true }).click();
+  await page.getByRole("link", { name: "探索", exact: true }).click();
   await main.locator('a[href^="#trip/shanghai-walk"]').first().click();
   await main.getByRole("link", { name: "蘭心", exact: true }).press("Enter");
   await expect(page).toHaveURL(/#guide\/shanghai.*stop=lan-xin/);

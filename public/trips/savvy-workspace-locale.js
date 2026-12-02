@@ -36,6 +36,7 @@ Savvy 社群|Savvy on social media
 App 介面示意|App preview
 Savvy 收藏清單：把美食與旅行地點集中收藏。|Savvy Saved: collect your food and travel finds in one place.
 Savvy Pocket City 地圖：在台北城市地圖上探索收藏的地點。|Savvy Pocket City map: explore saved places on a city map of Taipei.
+探索|Explore
 我的行程|My Trip
 收藏|Collection
 遊記|Journey
@@ -88,6 +89,9 @@ Savvy Pocket City 地圖：在台北城市地圖上探索收藏的地點。|Savv
 核心攻略入口|Core guide hubs
 投影片|Slide
 輪播|Carousel
+上一則消息|Previous slide
+下一則消息|Next slide
+選擇輪播消息|Choose a slide
 行程總覽|Trip overview
 目的地城市|Cities
 全部行程|All trips
@@ -238,6 +242,7 @@ Savvy Pocket City 地圖：在台北城市地圖上探索收藏的地點。|Savv
     if (copy.has(value)) return copy.get(value);
     const patterns = [
       [/^第 (\d+) 天$/, (_, n) => 'Day ' + n],
+      [/^第 (\d+) 則$/, (_, n) => 'Slide ' + n],
       [/^第 (\d+) 張，共 (\d+) 張$/, (_, n, total) => 'Slide ' + n + ' of ' + total],
       [/^(\d+) 天 · (\d+) 個地點$/, (_, days, places) => days + (days === '1' ? ' day' : ' days') + ' · ' + places + (places === '1' ? ' place' : ' places')],
       [/^(.*?)(\d+) 個地點$/, (_, prefix, n) => prefix.replace(/^(.+?) · $/, (_, city) => english(city) + ' · ') + n + (n === '1' ? ' place' : ' places')],
