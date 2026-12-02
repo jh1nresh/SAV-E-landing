@@ -28,7 +28,7 @@ export default function BookingCta({
   if (items.length === 0) return null;
 
   const heading = title ?? DEFAULT_TITLES[surface];
-  const headingId = `booking-cta-${surface}-${slug}`.replace(/[^a-zA-Z0-9_-]/g, "-");
+  const headingId = `booking-cta-${surface}-${slug}-${variant}`.replace(/[^a-zA-Z0-9_-]/g, "-");
 
   return (
     <section
@@ -76,7 +76,7 @@ export default function BookingCta({
                 )}
               </span>
               <span className="booking-cta__label">{item.label} ↗</span>
-              {item.sublabel && variant === "card" && (
+              {item.sublabel && (
                 <span className="booking-cta__sublabel">{item.sublabel}</span>
               )}
             </a>

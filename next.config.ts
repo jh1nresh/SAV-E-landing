@@ -14,6 +14,15 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Preserve image URLs shared before the coffee gallery switched to WebP.
+      ...Array.from({ length: 12 }, (_, index) => {
+        const card = String(index + 1).padStart(2, "0");
+        return {
+          source: `/posts/taipei-coffee-festival-top-10/${card}.png`,
+          destination: `/posts/taipei-coffee-festival-top-10/${card}.webp`,
+          permanent: true,
+        };
+      }),
       // Keep shared Threads-code URLs working while indexing only readable URLs.
       // Explicit Markdown aliases must redirect before content negotiation too.
       ...editorial.threads.flatMap(({ code, slug }) => ["", ".md"].flatMap(format =>
