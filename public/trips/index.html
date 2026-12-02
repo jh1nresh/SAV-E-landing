@@ -43,13 +43,13 @@
     if (new URLSearchParams(location.search).get('lang') === 'en') openingPage.lang = 'en';
   </script>
   <link rel="stylesheet" href="/assets/sakura-theme.css">
-  <link rel="stylesheet" href="/trips/savvy-workspace.css?v=left-slide">
+  <link rel="stylesheet" href="/trips/savvy-workspace.css?v=hero-news">
   <link rel="stylesheet" href="/trips/savvy-atlas-tab.css?v=sakuga-tabs">
   <link rel="stylesheet" href="/trips/savvy-collection-tab.css">
   <link rel="stylesheet" href="/trips/savvy-journey-tab.css">
   <link rel="stylesheet" href="/trips/savvy-trip-reader.css">
   <link rel="stylesheet" href="/trips/savvy-workspace-motion.css?v=app-posters">
-  <link rel="stylesheet" href="/trips/savvy-home-news.css?v=news-hub-1">
+  <link rel="stylesheet" href="/trips/savvy-home-news.css?v=news-hub-2">
   <script defer src="/trips/guide-data.js"></script>
   <script defer src="/trips/search-catalog.js"></script>
   <script defer src="/trips/savvy-atlas-tab.js?v=metro-canonical"></script>
@@ -65,8 +65,8 @@
   <script defer src="/trips/vendor/sakuga-vfx/progress.js?v=compact-atlas"></script>
   <script defer src="/trips/vendor/sakuga-vfx/tooltip.js?v=waitlist-trigger"></script>
   <script defer src="/trips/savvy-workspace-motion.js?v=early-access"></script>
-  <script defer src="/trips/savvy-workspace.js?v=persistent-news"></script>
-  <script defer src="/trips/savvy-workspace-locale.js?v=localized-app-posters"></script>
+  <script defer src="/trips/savvy-workspace.js?v=hero-news"></script>
+  <script defer src="/trips/savvy-workspace-locale.js?v=hero-news"></script>
   <script defer src="/trips/savvy-workspace-opening.js?v=one-to-hundred"></script>
   <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2" src="/trips/drive.js" defer></script>
 </head>
@@ -105,20 +105,17 @@
   </header>
   <main id="workspace" class="workspace" tabindex="-1">
     <div id="workspace-app" class="workspace-app"></div>
-    <section id="homepage-editorial" class="home-news-hub" aria-labelledby="home-editorial-title">
+    <section id="homepage-editorial" class="home-news-hub" aria-label="城市與攻略總覽">
       <header class="home-news-header">
         <div class="home-news-heading">
           <p class="home-news-kicker">
-            <span data-l="zh-Hant" lang="zh-Hant">最新消息與活動</span>
-            <span data-l="en" lang="en">Latest News &amp; Events</span>
+            <span data-l="zh-Hant" lang="zh-Hant">城市與攻略總覽</span>
+            <span data-l="en" lang="en">City &amp; Guide Hubs</span>
           </p>
-          <h1 id="home-editorial-title">
-            <span data-l="zh-Hant" lang="zh-Hant">Savvy 美食地圖收藏 App</span>
-            <span data-l="en" lang="en">Savvy Saved-Place Map App</span>
-          </h1>
+          <h1>Savvy 美食地圖收藏 App</h1>
           <p class="home-news-lead">
-            <span data-l="zh-Hant" lang="zh-Hant">儲存社群貼文連結、確認店家與分店，再把想去的地方排進行程。追蹤台北、上海最新美食活動與海外自由行攻略。</span>
-            <span data-l="en" lang="en">Save social posts, verify exact places, and turn them into trip itineraries. Explore live food events, metro food maps, and travel guides.</span>
+            <span data-l="zh-Hant" lang="zh-Hant">儲存社群貼文連結、確認店家與分店，再把想去的地方排進行程。直接前往台北與上海捷運美食地圖、海外自由行攻略與收藏教學。</span>
+            <span data-l="en" lang="en">Save social posts, verify exact places, and turn them into trip itineraries. Jump into Taipei &amp; Shanghai metro food maps, travel guides, and saving tutorials.</span>
           </p>
         </div>
         <nav class="home-quick-hubs" aria-label="核心攻略入口">
@@ -131,27 +128,6 @@
       </header>
 
       <div class="home-news-grid">
-        <article class="home-news-card home-news-card--featured">
-          <div class="home-news-meta">
-            <span class="home-news-badge"><span data-l="zh-Hant" lang="zh-Hant">最新活動 · 台北</span><span data-l="en" lang="en">Event · Taipei</span></span>
-            <time datetime="2026-12-02">2026.12</time>
-          </div>
-          <h2>
-            <a href="/zh-tw/posts/taipei-coffee-festival-top-10">
-              <span data-l="zh-Hant" lang="zh-Hant">台北咖啡節 10 家必喝 先存起來</span>
-              <span data-l="en" lang="en">Taipei Coffee Festival: 10 Must-Try Cafes</span>
-            </a>
-          </h2>
-          <p>
-            <span data-l="zh-Hant" lang="zh-Hant">整理台北咖啡節話題咖啡館與人氣必喝清單，直接收藏進你的台北美食地圖。</span>
-            <span data-l="en" lang="en">Ten standout Taipei Coffee Festival spots curated and ready to save to your city map.</span>
-          </p>
-          <a class="home-news-cta" href="/zh-tw/posts/taipei-coffee-festival-top-10">
-            <span data-l="zh-Hant" lang="zh-Hant">查看 Top 10 名單 →</span>
-            <span data-l="en" lang="en">View Top 10 list →</span>
-          </a>
-        </article>
-
         <article class="home-news-card">
           <div class="home-news-meta">
             <span class="home-news-badge"><span data-l="zh-Hant" lang="zh-Hant">城市地圖 · 台北</span><span data-l="en" lang="en">City Map · Taipei</span></span>
@@ -215,41 +191,22 @@
 
         <article class="home-news-card">
           <div class="home-news-meta">
-            <span class="home-news-badge"><span data-l="zh-Hant" lang="zh-Hant">精選特輯 · 50+ 篇</span><span data-l="en" lang="en">City Posts · 50+</span></span>
+            <span class="home-news-badge"><span data-l="zh-Hant" lang="zh-Hant">貼文與收藏整理</span><span data-l="en" lang="en">Posts &amp; Guides</span></span>
           </div>
           <h2>
             <a href="/zh-tw/posts">
-              <span data-l="zh-Hant" lang="zh-Hant">城市美食貼文總覽</span>
-              <span data-l="en" lang="en">City Food Posts Archive</span>
+              <span data-l="zh-Hant" lang="zh-Hant">城市美食貼文與 Google Maps 整理教學</span>
+              <span data-l="en" lang="en">City Food Posts &amp; Map Saving Guides</span>
             </a>
           </h2>
-          <p>
-            <span data-l="zh-Hant" lang="zh-Hant">從台北麻油雞、薑母鴨、甜點名單到上海必逛景點，完整收錄 50+ 篇社群實訪清單。</span>
-            <span data-l="en" lang="en">Over 50 curated lists covering Taipei winter hot pots, desserts, and Shanghai highlights.</span>
-          </p>
+          <ul class="home-news-sublinks">
+            <li><a href="/zh-tw/posts/taipei-coffee-festival-top-10"><span data-l="zh-Hant" lang="zh-Hant">台北咖啡節 10 家必喝 先存起來</span><span data-l="en" lang="en">Taipei Coffee Festival: 10 Must-Try Cafes</span></a></li>
+            <li><a href="/zh-tw/guides/import-google-maps-saves"><span data-l="zh-Hant" lang="zh-Hant">Google Maps 收藏匯出與整理教學</span><span data-l="en" lang="en">Organize Google Maps Saves into Savvy</span></a></li>
+            <li><a href="/zh-tw/guides"><span data-l="zh-Hant" lang="zh-Hant">全部收藏與整理指南</span><span data-l="en" lang="en">All Saving &amp; Organizing Guides</span></a></li>
+          </ul>
           <a class="home-news-cta" href="/zh-tw/posts">
-            <span data-l="zh-Hant" lang="zh-Hant">瀏覽全部城市貼文 →</span>
-            <span data-l="en" lang="en">Browse all city posts →</span>
-          </a>
-        </article>
-
-        <article class="home-news-card">
-          <div class="home-news-meta">
-            <span class="home-news-badge"><span data-l="zh-Hant" lang="zh-Hant">使用指南</span><span data-l="en" lang="en">How-To Guide</span></span>
-          </div>
-          <h2>
-            <a href="/zh-tw/guides/import-google-maps-saves">
-              <span data-l="zh-Hant" lang="zh-Hant">Google Maps 收藏匯出與整理教學</span>
-              <span data-l="en" lang="en">Organize Google Maps Saves into Savvy</span>
-            </a>
-          </h2>
-          <p>
-            <span data-l="zh-Hant" lang="zh-Hant">一步步檢查 Google Takeout 匯出格式，把原本散落的圖釘整理成可排行程的城市地圖。</span>
-            <span data-l="en" lang="en">Check your Google Takeout export format and turn scattered pins into structured trip maps.</span>
-          </p>
-          <a class="home-news-cta" href="/zh-tw/guides/import-google-maps-saves">
-            <span data-l="zh-Hant" lang="zh-Hant">閱讀匯出教學 →</span>
-            <span data-l="en" lang="en">Read export guide →</span>
+            <span data-l="zh-Hant" lang="zh-Hant">瀏覽全部 50+ 篇城市貼文 →</span>
+            <span data-l="en" lang="en">Browse all 50+ city posts →</span>
           </a>
         </article>
       </div>

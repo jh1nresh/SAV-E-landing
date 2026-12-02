@@ -127,6 +127,11 @@ body:has(.trip-dashboard) .appnav a[aria-current]:after{display:none}
 .trip-window::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0d1e24c9,transparent 46%)}
 .trip-window .trip-tag{position:static;max-width:100%;padding:0;border:0;background:none;font-size:.875rem;font-weight:500;text-shadow:0 1px 6px #091713}
 .trip-window h2{margin:.5rem 0 0;font-size:clamp(2rem,1.4rem + 2.5vw,4rem)}
+.trip-window .trip-lead{margin:.45rem 0 0;max-width:40rem;font-size:clamp(.86rem,1.05vw,.98rem);line-height:1.5;color:#fffffff0;text-shadow:0 1px 8px #091713cc}
+.trip-feature-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.65rem}
+.trip-feature-link{display:inline-flex;align-items:center;min-height:2.1rem;padding:.28rem .78rem;border:1.5px solid var(--comic-edge,#1d1a4a);border-radius:999px;background:var(--paper,#fffefa);color:var(--ink,#172e25);font-size:.8rem;font-weight:750;text-decoration:none;box-shadow:2px 2px 0 var(--comic-edge,#1d1a4a);transition:transform 140ms ease,background-color 140ms ease}
+.trip-feature-link--primary{background:var(--comic-petal,var(--sakura-petal,#ffe0ed))}
+.trip-feature-link:hover{transform:translateY(-1px);text-decoration:underline;text-underline-offset:.16em}
 .trip-feature .trip-ticket{border-radius:0;background:#faf8ef}
 .trip-feature .trip-ticket::before,.trip-feature .trip-ticket::after{display:none}
 .trip-motion {

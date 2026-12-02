@@ -49,6 +49,43 @@ Savvy Pocket City 地圖：在台北城市地圖上探索收藏的地點。|Savv
 相關攻略|Related guides
 行程地點|Trip stops
 行程封面|Trip covers
+最新消息與活動|Latest news and events
+最新消息快捷連結|Latest news quick links
+台北咖啡節 10 家必喝|Taipei Coffee Festival: 10 Must-Try Cafes
+台北咖啡節 10 家必喝先存起來|Taipei Coffee Festival: 10 Must-Try Cafes
+圓山花博 60+ 精品品牌齊聚，13 家海外名店首度來台，出發前先存好必喝清單。|60+ specialty coffee brands at Taipei Expo Park, including 13 overseas roasters debuting in Taiwan.
+活動類型|Category
+最新活動|Featured event
+活動地點|Venue
+圓山花博|Taipei Expo Park
+精選名單|Curated picks
+家|cafes
+立即前往|Action
+查看 Top 10 ↗|View Top 10 ↗
+台北咖啡節 Top 10 →|Taipei Coffee Festival Top 10 →
+全部城市貼文 →|All city posts →
+海外旅行攻略 →|Travel guides →
+海外攻略|Travel guides
+日韓歐澳|Japan, Korea, Europe & Australia
+海外自由行路線與訂票指南|Overseas Travel Routes & Ticket Guides
+釜山膠囊列車、福岡機場直達交通與巴黎鐵塔選票，出發前一次看懂。|Busan Capsule Train, Fukuoka Airport transit, and Paris Eiffel Tower ticket picks in one place.
+攻略主題|Topic
+自由行路線|DIY itineraries
+涵蓋地區|Regions
+最新更新|Updated
+閱讀攻略 ↗|Read guides ↗
+城市地圖|City map
+上海地鐵|Shanghai Metro
+上海地鐵美食地圖上線|Shanghai Metro Food Map Live
+本幫菜、武康路散步與地鐵沿線站點美食攻略，照站點直接收藏。|Benbang classics, Wukang Road walks, and station-by-station Shanghai Metro food stops.
+地圖類型|Map type
+城市美食|City food
+收錄城市|City
+站點導覽|Coverage
+地鐵沿線|Along Metro lines
+探索地圖 ↗|Explore map ↗
+城市與攻略總覽|City and guide hubs
+核心攻略入口|Core guide hubs
 投影片|Slide
 輪播|Carousel
 行程總覽|Trip overview
@@ -195,7 +232,7 @@ Savvy Pocket City 地圖：在台北城市地圖上探索收藏的地點。|Savv
   if (new URLSearchParams(location.search).get('lang') === 'en') language = 'en';
   const remembered = new WeakMap();
   const attributes = ['placeholder', 'aria-label', 'aria-roledescription', 'title', 'label', 'alt', 'text'];
-  const authored = '.trip-window h2, .trip-mini strong, .col-ws-card-title, .col-ws-place, .ws-place h1, .reader-head h1, .reader-article h3, .journey-ws-entry p, .guide-original';
+  const authored = '.trip-mini strong, .col-ws-card-title, .col-ws-place, .ws-place h1, .reader-head h1, .reader-article h3, .journey-ws-entry p, .guide-original';
 
   function english(value) {
     if (copy.has(value)) return copy.get(value);
