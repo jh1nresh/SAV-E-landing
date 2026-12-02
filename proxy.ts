@@ -6,6 +6,7 @@ import { llmsText, markdownFor, notFoundMarkdown } from "./lib/markdown";
 const PUBLIC_STATIC_PATHS = [
   "/BingSiteAuth.xml",
   "/googleca8b7a9a2166aad6.html",
+  "/850b3fcf1638fd2912636c027536fcaa.txt",
   "/robots.txt",
   "/sitemap.xml",
   "/openapi.json",
