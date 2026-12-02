@@ -1,5 +1,6 @@
 (() => {
-  const root = document.querySelector('#workspace');
+  const workspaceMain = document.querySelector('#workspace');
+  const root = document.querySelector('#workspace-app') || workspaceMain;
   const storageKey = 'savvy.workspace.trips.v1';
   const media = '/trips/news-assets/';
   const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -166,7 +167,7 @@
       ? '<sakuga-input class="trip-search" type="search" label="搜尋行程或地點" placeholder="搜尋行程或地點"></sakuga-input>'
       : '<input class="trip-search" type="search" aria-label="搜尋行程或地點" placeholder="搜尋行程或地點">';
     root.innerHTML = '<div class="trip-dashboard"><div class="trip-primary">' + hero + totals +
-      '<section class="trip-others"><header><h1>我的行程</h1><div class="trip-tools">' + searchField +
+      '<section class="trip-others"><header><h2>我的行程</h2><div class="trip-tools">' + searchField +
       '<button type="button" data-view aria-pressed="false">列表</button></div></header>' +
       '<div class="trip-grid">' + remaining().map(tripCard).join('') + '<a class="trip-create" href="#new-trip"><b>＋</b>新增行程</a></div></section></div>' +
       '<aside class="trip-rail" aria-label="旅行工具">' + currency + collections + clocks + '<div class="trip-schedule">' + scheduleFor(featured) + '</div></aside></div>';
@@ -387,7 +388,7 @@
     const link = event.target.closest('a');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     mobileNav.open = false;
-    if (link.hash === location.hash) root.focus({preventScroll:true});
+    if (link.hash === location.hash) workspaceMain.focus({preventScroll:true});
   });
   mobileNav.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !mobileNav.open) return;
@@ -437,15 +438,15 @@
   }
   document.querySelector('.skip').addEventListener('click', event => {
     event.preventDefault();
-    root.focus();
-    root.scrollIntoView({block:'start'});
+    workspaceMain.focus();
+    workspaceMain.scrollIntoView({block:'start'});
   });
   window.addEventListener('hashchange',()=>{
     const viewLink = document.activeElement?.closest('.atlas-ws-views a');
     mobileNav.open=false;
     render();
     window.scrollTo(0,0);
-    if (!viewLink?.isConnected) root.focus({preventScroll:true});
+    if (!viewLink?.isConnected) workspaceMain.focus({preventScroll:true});
   });
   render();
 })();

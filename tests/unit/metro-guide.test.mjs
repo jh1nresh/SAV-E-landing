@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { shopSearchHref, guideHeading, guideDescription, guideUpdatedAt, GUIDE_PAGE_UPDATED_AT, shopPhoto, shopMapLink, guideStructuredData, safeJsonLd } from '../../lib/metro-guide.mjs';
+import { shopSearchHref, guideHeading, guideTitle, guideDescription, guideUpdatedAt, GUIDE_PAGE_UPDATED_AT, shopPhoto, shopMapLink, guideStructuredData, safeJsonLd } from '../../lib/metro-guide.mjs';
 
 const station = {
   city: 'taipei', station: '台北車站', slug: 'taipei-main', date: '2026-10-23',
@@ -55,7 +55,26 @@ test('structured data describes published article and actual shops without unsup
   assert.deepEqual(article.citation, ['https://www.instagram.com/p/public/']);
   assert.equal(breadcrumbs.itemListElement.at(-1).item, article.url);
   assert.deepEqual(list.itemListElement.map(item => [item.position, item.name, item.url.split('#')[1]]), [[1, '小店 & 茶', 'shop-first'], [2, '另一店', 'shop-second']]);
+  assert.deepEqual(list.itemListElement[0].item, {
+    '@type': 'FoodEstablishment',
+    name: '小店 & 茶',
+    address: { '@type': 'PostalAddress', streetAddress: '台北市中正區忠孝西路1號', addressCountry: 'TW' },
+  });
+  assert.equal(list.itemListElement[1].item, undefined);
   assert.doesNotMatch(JSON.stringify(data), /aggregateRating|reviewRating|priceRange|offers|geo/);
+
+  const shanghaiStation = {
+    ...station,
+    city: 'shanghai',
+    station: '豫園',
+    slug: 'shanghai-yuyuan',
+    shops: [{ key: 'nanxiang', name: '南翔饅頭店', dish: '鮮肉小籠', address: '上海市黃浦區豫園路87號', exit_walk: '地鐵14號線豫园站(7口)606公尺，步行約8分鐘' }],
+  };
+  const shanghaiData = guideStructuredData(shanghaiStation, 'https://savvy.jeezlabs.io');
+  assert.equal(shanghaiData['@graph'][1].itemListElement[1].item, 'https://savvy.jeezlabs.io/shanghai');
+  assert.equal(shanghaiData['@graph'][2].itemListElement[0].item.address.addressCountry, 'CN');
+  assert.match(guideTitle(shanghaiStation), /7號口1家必吃/);
+  assert.match(guideDescription(shanghaiStation), /7號口步行約8分鐘/);
 });
 
 test('JSON-LD cannot close its script element even with malicious text', () => {

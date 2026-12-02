@@ -35,9 +35,9 @@ export const TRAVELPAYOUTS_PROGRAMS: Record<
   klook: { id: "4110", active: true },
   airalo: { id: "8310", active: true },
   kkday: { id: "9074", active: true },
-  tripcom: { id: "3778", active: false },
-  getyourguide: { id: "3965", active: false },
-  agoda: { id: "2854", active: false },
+  tripcom: { id: "3778", active: true },
+  getyourguide: { id: "3965", active: true },
+  agoda: { id: "2854", active: true },
 };
 
 const MERCHANT_LABELS: Record<AffiliateMerchant, string> = {
@@ -114,14 +114,16 @@ const TRAVEL_SEEDS: Record<string, AffiliateSeed[]> = {
       merchant: "klook",
       label: "Klook 預訂海雲台藍線公園膠囊列車／海岸列車",
       sublabel: "電子憑證免現場排隊・支援中文介面",
-      targetUrl: "https://www.klook.com/zh-TW/city/busan-101/",
+      targetUrl:
+        "https://www.klook.com/zh-TW/search/result/?query=%E6%B5%B7%E9%9B%B2%E5%8F%B0%E8%97%8D%E7%B7%9A%E5%85%AC%E5%9C%92",
       badge: "熱門票券",
     },
     {
       merchant: "kkday",
       label: "KKday 釜山通行證 Visit Busan Pass / 膠囊列車套票",
       sublabel: "搭配甘川洞、松島纜車更划算",
-      targetUrl: "https://www.kkday.com/zh-tw/city/busan",
+      targetUrl:
+        "https://www.kkday.com/zh-tw/product/productlist?keyword=%E6%B5%B7%E9%9B%B2%E5%8F%B0%E8%86%A0%E5%9B%8A%E5%88%97%E8%BB%8A",
     },
     {
       merchant: "tripcom",
@@ -142,20 +144,22 @@ const TRAVEL_SEEDS: Record<string, AffiliateSeed[]> = {
       merchant: "klook",
       label: "Klook 凱恩斯大堡礁一日遊＆浮潛船票",
       sublabel: "Reef Fleet Terminal 碼頭出發・多船公司比價",
-      targetUrl: "https://www.klook.com/zh-TW/city/cairns-106/",
+      targetUrl:
+        "https://www.klook.com/zh-TW/search/result/?query=%E5%87%B1%E6%81%A9%E6%96%AF+%E5%A4%A7%E5%A0%A1%E7%A4%81",
       badge: "行程首選",
     },
     {
       merchant: "kkday",
       label: "KKday 凱恩斯大堡礁＆庫蘭達雨林套票",
       sublabel: "支援中文訂票・可搭配碼頭接送",
-      targetUrl: "https://www.kkday.com/zh-tw/city/cairns",
+      targetUrl:
+        "https://www.kkday.com/zh-tw/product/productlist?keyword=%E5%87%B1%E6%81%A9%E6%96%AF%E5%A4%A7%E5%A0%A1%E7%A4%81",
     },
     {
       merchant: "getyourguide",
       label: "GetYourGuide 大堡礁＆熱帶雨林體驗",
       sublabel: "24 小時前免費取消・英文導覽齊全",
-      targetUrl: "https://www.getyourguide.com/cairns-l446/",
+      targetUrl: "https://www.getyourguide.com/s/?q=Cairns+Great+Barrier+Reef",
     },
     {
       merchant: "agoda",
@@ -177,14 +181,16 @@ const TRAVEL_SEEDS: Record<string, AffiliateSeed[]> = {
       merchant: "klook",
       label: "Klook 福岡地鐵券／JR 九州鐵路周遊券",
       sublabel: "博多車站換票・機場進市區最省時",
-      targetUrl: "https://www.klook.com/zh-TW/city/fukuoka-47/",
+      targetUrl:
+        "https://www.klook.com/zh-TW/search/result/?query=JR+%E4%B9%9D%E5%B7%9E%E9%90%B5%E8%B7%AF%E5%91%A8%E9%81%8A%E5%88%B8",
       badge: "交通票券",
     },
     {
       merchant: "kkday",
       label: "KKday 福岡機場接送＆九州一日遊",
       sublabel: "由布院、太宰府、糸島行程一次預訂",
-      targetUrl: "https://www.kkday.com/zh-tw/city/fukuoka",
+      targetUrl:
+        "https://www.kkday.com/zh-tw/product/productlist?keyword=%E7%A6%8F%E5%B2%A1+%E4%B9%9D%E5%B7%9E%E5%91%A8%E9%81%8A%E5%88%B8",
     },
     {
       merchant: "tripcom",
@@ -212,14 +218,16 @@ const TRAVEL_SEEDS: Record<string, AffiliateSeed[]> = {
       merchant: "klook",
       label: "Klook 艾菲爾鐵塔＋塞納河遊船套票",
       sublabel: "中文客服・電子票直接掃碼入場",
-      targetUrl: "https://www.klook.com/zh-TW/city/paris-49/",
+      targetUrl:
+        "https://www.klook.com/zh-TW/search/result/?query=%E8%89%BE%E8%8F%B2%E7%88%BE%E9%90%B5%E5%A1%94",
       badge: "免排隊",
     },
     {
       merchant: "kkday",
       label: "KKday 巴黎艾菲爾鐵塔＆博物館通行證",
       sublabel: "官網售罄時的中文訂票替補方案",
-      targetUrl: "https://www.kkday.com/zh-tw/city/paris",
+      targetUrl:
+        "https://www.kkday.com/zh-tw/product/productlist?keyword=%E8%89%BE%E8%8F%B2%E7%88%BE%E9%90%B5%E5%A1%94",
     },
     {
       merchant: "tripcom",
@@ -237,6 +245,13 @@ const TRAVEL_SEEDS: Record<string, AffiliateSeed[]> = {
   ],
   "shanghai-benbang": [
     {
+      merchant: "airalo",
+      label: "Airalo 中國免翻牆 eSIM",
+      sublabel: "直接連 Google Maps、LINE 與 Instagram",
+      targetUrl: "https://www.airalo.com/china-esim",
+      badge: "免翻牆 eSIM",
+    },
+    {
       merchant: "tripcom",
       label: "Trip.com 預訂上海飯店＆高鐵車票",
       sublabel: "黃浦、靜安、徐匯區飯店支援海外卡",
@@ -247,14 +262,16 @@ const TRAVEL_SEEDS: Record<string, AffiliateSeed[]> = {
       merchant: "klook",
       label: "Klook 上海景點門票＆浦江遊船體驗",
       sublabel: "外灘、東方明珠、迪士尼快速訂票",
-      targetUrl: "https://www.klook.com/zh-TW/city/shanghai-12/",
+      targetUrl:
+        "https://www.klook.com/zh-TW/search/result/?query=%E4%B8%8A%E6%B5%B7+%E6%B5%A6%E6%B1%9F%E9%81%8A%E8%88%B9",
       badge: "熱門票券",
     },
     {
       merchant: "kkday",
       label: "KKday 上海交通卡＆市區美食體驗",
       sublabel: "浦東／虹橋機場接送與地鐵通行券",
-      targetUrl: "https://www.kkday.com/zh-tw/city/shanghai",
+      targetUrl:
+        "https://www.kkday.com/zh-tw/product/productlist?keyword=%E4%B8%8A%E6%B5%B7%E4%BA%A4%E9%80%9A%E5%8D%A1",
     },
     {
       merchant: "agoda",
@@ -262,15 +279,15 @@ const TRAVEL_SEEDS: Record<string, AffiliateSeed[]> = {
       sublabel: "連住優惠與會員隱藏價",
       targetUrl: "https://www.agoda.com/zh-tw/city/shanghai-cn.html",
     },
+  ],
+  "shanghai-wukang-walk": [
     {
       merchant: "airalo",
       label: "Airalo 中國免翻牆 eSIM",
-      sublabel: "直接連 Google Maps、LINE 與 Instagram",
+      sublabel: "散步查地圖、分享 IG 限動不卡頓",
       targetUrl: "https://www.airalo.com/china-esim",
       badge: "免翻牆 eSIM",
     },
-  ],
-  "shanghai-wukang-walk": [
     {
       merchant: "tripcom",
       label: "Trip.com 徐匯／靜安區步行飯店推薦",
@@ -282,20 +299,15 @@ const TRAVEL_SEEDS: Record<string, AffiliateSeed[]> = {
       merchant: "klook",
       label: "Klook 上海城市漫步＆法租界導覽",
       sublabel: "搭配浦江夜遊與市區景點套票",
-      targetUrl: "https://www.klook.com/zh-TW/city/shanghai-12/",
+      targetUrl:
+        "https://www.klook.com/zh-TW/search/result/?query=%E4%B8%8A%E6%B5%B7%E6%B3%95%E7%A7%9F%E7%95%8C",
     },
     {
       merchant: "kkday",
       label: "KKday 上海交通卡＆機場磁浮套票",
       sublabel: "浦東／虹橋機場進市區快速搞定",
-      targetUrl: "https://www.kkday.com/zh-tw/city/shanghai",
-    },
-    {
-      merchant: "airalo",
-      label: "Airalo 中國免翻牆 eSIM",
-      sublabel: "散步查地圖、分享 IG 限動不卡頓",
-      targetUrl: "https://www.airalo.com/china-esim",
-      badge: "eSIM",
+      targetUrl:
+        "https://www.kkday.com/zh-tw/product/productlist?keyword=%E4%B8%8A%E6%B5%B7%E7%A3%81%E6%B5%AE",
     },
   ],
   "taipei-zoo-penguin-walk": [
@@ -303,14 +315,16 @@ const TRAVEL_SEEDS: Record<string, AffiliateSeed[]> = {
       merchant: "klook",
       label: "Klook 臺北市立動物園＋貓空纜車超值聯票",
       sublabel: "QR Code 直接入園・免現場排購票口",
-      targetUrl: "https://www.klook.com/zh-TW/city/taipei-19/",
+      targetUrl:
+        "https://www.klook.com/zh-TW/search/result/?query=%E8%87%BA%E5%8C%97%E5%B8%82%E7%AB%8B%E5%8B%95%E7%89%A9%E5%9C%92+%E8%B2%93%E7%A9%BA%E7%BA%9C%E8%BB%8A",
       badge: "親子優惠",
     },
     {
       merchant: "kkday",
       label: "KKday 木柵動物園門票＆貓纜一日暢遊券",
       sublabel: "可加購深坑／信義區順遊體驗",
-      targetUrl: "https://www.kkday.com/zh-tw/city/taipei",
+      targetUrl:
+        "https://www.kkday.com/zh-tw/product/productlist?keyword=%E8%B2%93%E7%A9%BA%E7%BA%9C%E8%BB%8A+%E5%8B%95%E7%89%A9%E5%9C%92",
     },
     {
       merchant: "tripcom",
@@ -326,6 +340,74 @@ const TRAVEL_SEEDS: Record<string, AffiliateSeed[]> = {
     },
   ],
 };
+
+const TRAVEL_TABLE_EXTRA_URLS: Record<
+  string,
+  Partial<Record<AffiliateMerchant, string>>
+> = {
+  "busan-haeundae-capsule-or-beach-train": {
+    getyourguide: "https://www.getyourguide.com/s/?q=Busan+Haeundae+Blueline+Park",
+  },
+  "cairns-reef-terminal-stay-dinner": {
+    tripcom: "https://tw.trip.com/hotels/list?city=1246",
+  },
+  "fukuoka-airport-to-hakata": {
+    getyourguide: "https://www.getyourguide.com/s/?q=Fukuoka+Japan",
+  },
+  "shanghai-benbang": {
+    getyourguide: "https://www.getyourguide.com/s/?q=Shanghai+Food+Tour",
+  },
+  "shanghai-wukang-walk": {
+    getyourguide:
+      "https://www.getyourguide.com/s/?q=Shanghai+French+Concession+Walking+Tour",
+  },
+  "taipei-zoo-penguin-walk": {
+    getyourguide: "https://www.getyourguide.com/s/?q=Taipei+Maokong+Gondola",
+  },
+};
+
+const TABLE_CELL_TO_MERCHANT: Record<string, AffiliateMerchant> = {
+  klook: "klook",
+  "trip.com": "tripcom",
+  kkday: "kkday",
+  getyourguide: "getyourguide",
+  agoda: "agoda",
+  airalo: "airalo",
+};
+
+export function getTravelMerchantLink(
+  slug: string,
+  cellText: string,
+): {
+  merchant: AffiliateMerchant;
+  merchantLabel: string;
+  href: string;
+  subId: string;
+} | null {
+  const merchant = TABLE_CELL_TO_MERCHANT[cellText.trim().toLowerCase()];
+  if (!merchant) return null;
+  const program = TRAVELPAYOUTS_PROGRAMS[merchant];
+  if (!program.active) return null;
+
+  const seed = TRAVEL_SEEDS[slug]?.find((item) => item.merchant === merchant);
+  const targetUrl =
+    seed && "targetUrl" in seed && seed.targetUrl
+      ? seed.targetUrl
+      : TRAVEL_TABLE_EXTRA_URLS[slug]?.[merchant];
+  if (!targetUrl) return null;
+
+  const subId = `travel_${slug}_table_${merchant}`;
+  return {
+    merchant,
+    merchantLabel: MERCHANT_LABELS[merchant],
+    href: buildTravelpayoutsLink({
+      programId: program.id,
+      targetUrl,
+      subId,
+    }),
+    subId,
+  };
+}
 
 const DEFAULT_TRAVEL_SEEDS: AffiliateSeed[] = [
   {
@@ -432,28 +514,160 @@ const POST_SEEDS: Record<string, AffiliateSeed[]> = {
       badge: "原文購票連結",
     },
   ],
+  "shanghai-first-visit-top-10-sights": [
+    {
+      merchant: "airalo",
+      label: "Airalo 中國免翻牆 eSIM",
+      sublabel: "上海自由行直連 Maps、LINE 與 IG",
+      targetUrl: "https://www.airalo.com/china-esim",
+      badge: "免翻牆 eSIM",
+    },
+    {
+      merchant: "klook",
+      label: "Klook 外灘浦江遊船＆東方明珠門票",
+      sublabel: "初次造訪上海必玩景點電子票免排隊",
+      targetUrl:
+        "https://www.klook.com/zh-TW/search/result/?query=%E4%B8%8A%E6%B5%B7+%E6%9D%B1%E6%96%B9%E6%98%8E%E7%8F%A0+%E6%B5%A6%E6%B1%9F%E9%81%8A%E8%88%B9",
+      badge: "熱門景點",
+    },
+    {
+      merchant: "tripcom",
+      label: "Trip.com 外灘／南京東路市中心飯店",
+      sublabel: "近地鐵 2 號線與外灘步行圈・支援海外卡",
+      targetUrl: "https://tw.trip.com/hotels/list?city=2",
+      badge: "住宿",
+    },
+    {
+      merchant: "kkday",
+      label: "KKday 上海磁浮列車＆機場接送",
+      sublabel: "浦東／虹橋機場快速進市區",
+      targetUrl:
+        "https://www.kkday.com/zh-tw/product/productlist?keyword=%E4%B8%8A%E6%B5%B7%E7%A3%81%E6%B5%AE",
+    },
+  ],
+  "shanghai-qibao-half-day-guide": [
+    {
+      merchant: "airalo",
+      label: "Airalo 中國免翻牆 eSIM",
+      sublabel: "搭 9 號線查地圖、找老街小吃不卡頓",
+      targetUrl: "https://www.airalo.com/china-esim",
+      badge: "免翻牆 eSIM",
+    },
+    {
+      merchant: "klook",
+      label: "Klook 上海古鎮＆朱家角／七寶半日遊",
+      sublabel: "水鄉古鎮導覽與市區交通套票",
+      targetUrl:
+        "https://www.klook.com/zh-TW/search/result/?query=%E4%B8%8A%E6%B5%B7+%E5%8F%A4%E9%8E%AE",
+      badge: "水鄉古鎮",
+    },
+    {
+      merchant: "kkday",
+      label: "KKday 上海地鐵交通卡＆江南水鄉一日遊",
+      sublabel: "中文訂票・可順遊徐家匯或朱家角",
+      targetUrl:
+        "https://www.kkday.com/zh-tw/product/productlist?keyword=%E4%B8%8A%E6%B5%B7%E5%8F%A4%E9%8E%AE",
+    },
+    {
+      merchant: "tripcom",
+      label: "Trip.com 上海徐家匯／閔行周邊飯店",
+      sublabel: "地鐵 9 號線直達七寶老街",
+      targetUrl: "https://tw.trip.com/hotels/list?city=2",
+    },
+  ],
+  "kaohsiung-bts-food-top-10": [
+    {
+      merchant: "klook",
+      label: "Klook 高雄捷運套票＆高鐵國旅聯票",
+      sublabel: "世運主場館演唱會跑攤最省交通費",
+      targetUrl:
+        "https://www.klook.com/zh-TW/search/result/?query=%E9%AB%98%E9%9B%84%E6%8D%B7%E9%81%8B",
+      badge: "高雄交通",
+    },
+    {
+      merchant: "kkday",
+      label: "KKday 高雄美食餐券＆駁二／愛河體驗",
+      sublabel: "追星順遊必吃美食與景點優惠",
+      targetUrl:
+        "https://www.kkday.com/zh-tw/product/productlist?keyword=%E9%AB%98%E9%9B%84%E7%BE%8E%E9%A3%9F",
+    },
+    {
+      merchant: "agoda",
+      label: "Agoda 高雄捷運紅線／左營巨蛋住宿",
+      sublabel: "演唱會散場搭捷運回飯店超方便",
+      targetUrl: "https://www.agoda.com/zh-tw/city/kaohsiung-tw.html",
+      badge: "住宿",
+    },
+    {
+      merchant: "tripcom",
+      label: "Trip.com 高雄飯店即時房價比價",
+      sublabel: "左營、巨蛋、美麗島周邊旅宿",
+      targetUrl: "https://tw.trip.com/hotels/list?city=619",
+    },
+  ],
 };
 
-const POST_CITY_BY_SLUG = new Map(
-  (editorial.threads as Array<{ slug: string; city: string }>).map((post) => [
-    post.slug,
-    post.city,
-  ]),
+const POST_META_BY_SLUG = new Map(
+  (editorial.threads as Array<{ slug: string; city: string; region: string }>).map(
+    (post) => [post.slug, { city: post.city, region: post.region }],
+  ),
 );
 
-function detectPostCity(slug: string): "shanghai" | "kaohsiung" | "taipei" {
-  const city = POST_CITY_BY_SLUG.get(slug);
-  if (city === "上海" || slug.startsWith("shanghai-")) return "shanghai";
-  if (city === "高雄" || slug.startsWith("kaohsiung-")) return "kaohsiung";
+export type PostAffiliateCity = "shanghai" | "china" | "kaohsiung" | "taipei";
+
+export function detectPostCity(slug: string): PostAffiliateCity {
+  const meta = POST_META_BY_SLUG.get(slug);
+  if (meta?.city === "上海" || slug.startsWith("shanghai-")) return "shanghai";
+  if (meta?.region === "中國" || slug.startsWith("china-")) return "china";
+  if (meta?.city === "高雄" || slug.startsWith("kaohsiung-")) return "kaohsiung";
   return "taipei";
 }
 
 function getCitySeeds(
-  city: "shanghai" | "kaohsiung" | "taipei",
+  city: PostAffiliateCity,
   compact: boolean,
 ): AffiliateSeed[] {
+  if (city === "china") {
+    const all: AffiliateSeed[] = [
+      {
+        merchant: "airalo",
+        label: "Airalo 中國免翻牆 eSIM",
+        sublabel: "跨城市旅遊直連 Google Maps、LINE 與 IG",
+        targetUrl: "https://www.airalo.com/china-esim",
+        badge: "免翻牆 eSIM",
+      },
+      {
+        merchant: "tripcom",
+        label: "Trip.com 中國高鐵票＆各大城市飯店",
+        sublabel: "支援台灣信用卡與海外護照訂票",
+        targetUrl: "https://tw.trip.com/trains/china/",
+        badge: "跨城交通",
+      },
+      {
+        merchant: "klook",
+        label: "Klook 中國熱門城市景點與交通套票",
+        sublabel: "上海、北京、成都、重慶門票與體驗",
+        targetUrl: "https://www.klook.com/zh-TW/country/2-china-things-to-do/",
+      },
+      {
+        merchant: "kkday",
+        label: "KKday 中國旅遊上網卡＆包車一日遊",
+        sublabel: "繁體中文介面・免翻牆方案",
+        targetUrl: "https://www.kkday.com/zh-tw/country/china",
+      },
+    ];
+    return compact ? all.slice(0, 3) : all;
+  }
+
   if (city === "shanghai") {
     const all: AffiliateSeed[] = [
+      {
+        merchant: "airalo",
+        label: "Airalo 中國免翻牆 eSIM",
+        sublabel: "直連 Maps 與社群不卡頓",
+        targetUrl: "https://www.airalo.com/china-esim",
+        badge: "eSIM",
+      },
       {
         merchant: "klook",
         label: "Klook 上海美食與景點套票",
@@ -467,19 +681,18 @@ function getCitySeeds(
         sublabel: "機場磁浮、地鐵票與市區導覽",
         targetUrl: "https://www.kkday.com/zh-tw/city/shanghai",
       },
-      {
-        merchant: "airalo",
-        label: "Airalo 中國免翻牆 eSIM",
-        sublabel: "直連 Maps 與社群不卡頓",
-        targetUrl: "https://www.airalo.com/china-esim",
-        badge: "eSIM",
-      },
     ];
-    return compact ? all : [...all, {
-      merchant: "agoda",
-      label: "Agoda 上海精選飯店",
-      targetUrl: "https://www.agoda.com/zh-tw/city/shanghai-cn.html",
-    }];
+    return compact
+      ? all
+      : [
+          ...all,
+          {
+            merchant: "tripcom",
+            label: "Trip.com 上海精選飯店＆高鐵票",
+            sublabel: "外灘、靜安、法租界住宿比價",
+            targetUrl: "https://tw.trip.com/hotels/list?city=2",
+          },
+        ];
   }
 
   if (city === "kaohsiung") {
@@ -526,11 +739,16 @@ function getCitySeeds(
       targetUrl: "https://www.agoda.com/zh-tw/city/taipei-tw.html",
     },
   ];
-  return compact ? taipei : [...taipei, {
-    merchant: "tripcom",
-    label: "Trip.com 台北住宿比價",
-    targetUrl: "https://tw.trip.com/hotels/list?city=617",
-  }];
+  return compact
+    ? taipei
+    : [
+        ...taipei,
+        {
+          merchant: "tripcom",
+          label: "Trip.com 台北住宿比價",
+          targetUrl: "https://tw.trip.com/hotels/list?city=617",
+        },
+      ];
 }
 
 export function hasCustomPostAffiliates(slug: string): boolean {

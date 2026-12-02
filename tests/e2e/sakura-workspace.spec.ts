@@ -3,7 +3,8 @@ import { expect, test } from "@playwright/test";
 test("the workspace is the crawlable homepage and links to the public library", async ({ request }) => {
   const home = await request.get("/", { headers: { Accept: "text/html" } });
   expect(home.ok()).toBe(true);
-  expect(home.headers()["cache-control"]).toContain("no-store");
+  expect(home.headers()["cache-control"]).toContain("public");
+  expect(home.headers()["cache-control"]).toContain("s-maxage=3600");
   const html = await home.text();
   expect(html).toContain('<link rel="canonical" href="https://savvy.jeezlabs.io/">');
   expect(html).toContain("<h1>Savvy 美食地圖收藏 App</h1>");

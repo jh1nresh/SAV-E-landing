@@ -5,19 +5,12 @@ import { stationEditorial, stationLines } from '../../lib/metro-editorial';
 import { guideMetadata } from '../zh-tw/guides/content';
 import MetroGuideDirectory from './MetroGuideDirectory';
 import MetroMapPage, { metroHubSchema } from './MetroMapPage';
-import { hreflangAlternates, METRO_MAP_COPY } from '../site';
+import { METRO_MAP_COPY } from '../site';
 import '../zh-tw/guides/guides.css';
 import './food.css';
 
 const taipeiCopy = METRO_MAP_COPY.taipei["zh-Hant"];
-const baseMeta = guideMetadata(taipeiCopy.title, taipeiCopy.description, '/metro');
-export const metadata = {
-  ...baseMeta,
-  alternates: {
-    ...baseMeta.alternates,
-    languages: hreflangAlternates('/metro'),
-  },
-};
+export const metadata = guideMetadata(taipeiCopy.title, taipeiCopy.description, '/metro');
 export default function MetroFoodPage() {
   const cities = [
     { id: 'taipei', name: '台北捷運美食', stations: getFoodStations() },

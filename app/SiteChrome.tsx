@@ -129,7 +129,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       <CityContext.Provider value={{ city, setCity }}>
         <SiteNav />
         {children}
-        {!isMetroMapPath(pathname) && <SiteFooter />}
+        <SiteFooter />
       </CityContext.Provider>
     </LangContext.Provider>
   );
@@ -149,28 +149,49 @@ function SiteNav() {
   const workspaceLinks = workspace.map(([route, zh, en]) => (
     <a key={route} href={`${hrefWithLang("/", lang)}#${route}`}>{lang === "en" ? en : zh}</a>
   ));
+  const hubs = [
+    ["/metro", "台北捷運美食", "Taipei MRT"],
+    ["/shanghai", "上海地鐵美食", "Shanghai Metro"],
+    ["/zh-tw/travel", "旅行攻略", "Travel"],
+    ["/zh-tw/posts", "城市貼文", "Posts"],
+    ["/zh-tw/guides", "整理指南", "Guides"],
+  ] as const;
+  const hubLinks = hubs.map(([href, zh, en]) => (
+    <a key={href} href={href} aria-current={pathname === href ? "page" : undefined}>
+      {lang === "en" ? en : zh}
+    </a>
+  ));
 
   return (
-    <nav className="top editorial-nav" aria-label={lang === "en" ? "Main navigation" : "主導覽"}>
-      <a className="brand" href={hrefWithLang("/", lang)}>
-        <img src="/icon.png" alt="" width={44} height={44} />
-        Savvy
-      </a>
-      <div className="editorial-tabs">{workspaceLinks}</div>
-      <LanguageChips />
-      <details className="mobile-nav" onKeyDown={event => {
-        const menu = event.currentTarget;
-        if (event.key !== "Escape" || !menu.open) return;
-        menu.open = false;
-        menu.querySelector("summary")?.focus();
-      }}>
-        <summary aria-label={lang === "en" ? "Menu" : "選單"} />
-        <div className="mobile-nav-links" onClick={event => {
-          if (!(event.target instanceof HTMLAnchorElement)) return;
-          event.currentTarget.closest("details")?.removeAttribute("open");
-        }}>{workspaceLinks}</div>
-      </details>
-    </nav>
+    <>
+      <nav className="top editorial-nav" aria-label={lang === "en" ? "Main navigation" : "主導覽"}>
+        <a className="brand" href={hrefWithLang("/", lang)}>
+          <img src="/icon.png" alt="" width={44} height={44} />
+          Savvy
+        </a>
+        <div className="editorial-tabs">{workspaceLinks}</div>
+        <LanguageChips />
+        <details className="mobile-nav" onKeyDown={event => {
+          const menu = event.currentTarget;
+          if (event.key !== "Escape" || !menu.open) return;
+          menu.open = false;
+          menu.querySelector("summary")?.focus();
+        }}>
+          <summary aria-label={lang === "en" ? "Menu" : "選單"} />
+          <div className="mobile-nav-links" onClick={event => {
+            if (!(event.target instanceof HTMLAnchorElement)) return;
+            event.currentTarget.closest("details")?.removeAttribute("open");
+          }}>
+            {workspaceLinks}
+            <hr className="mobile-nav-divider" />
+            {hubLinks}
+          </div>
+        </details>
+      </nav>
+      <nav className="editorial-hubs" aria-label={lang === "en" ? "Guides and maps" : "攻略與美食地圖"}>
+        {hubLinks}
+      </nav>
+    </>
   );
 }
 
@@ -239,6 +260,7 @@ function SiteFooter() {
         <a href="/zh-tw/posts" lang="zh-Hant">城市貼文</a>
         <a href="/zh-tw/guides" lang="zh-Hant">收藏整理指南（繁體中文）</a>
         <a href="/metro" lang="zh-Hant">捷運美食清單</a>
+        <a href="/shanghai" lang="zh-Hant">上海地鐵美食</a>
         <a href={hrefWithLang("/privacy", lang)}>Savvy Privacy Policy</a>
         <a href={hrefWithLang("/support", lang)}>Savvy Support</a>
       </nav>

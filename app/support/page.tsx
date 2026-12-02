@@ -4,14 +4,18 @@ import { SITE_ORIGIN } from "../../lib/site-content";
 
 export const metadata: Metadata = {
   title: "Savvy Support",
+  description:
+    "Savvy 支援與幫助中心：查看官方客服聯絡信箱與公開 iOS TestFlight 測試版加入連結。",
   alternates: { canonical: `${SITE_ORIGIN}/support` },
 };
 
 export default function SupportPage() {
   return (
     <main className="legal">
-      <h1 className="h zh">Savvy 支援</h1>
-      <h1 className="h en">Savvy Support</h1>
+      <h1 className="h">
+        <span className="zh">Savvy 支援</span>
+        <span className="en">Savvy Support</span>
+      </h1>
       <p className="zh">
         需要幫忙？請寄信到{" "}
         <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>。
