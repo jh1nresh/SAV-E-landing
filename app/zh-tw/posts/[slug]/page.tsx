@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 import { POSTS_ROOT, postDate, postMetadata, postPath, stationThreads, threadPosts } from "../content";
 import { hasCustomPostAffiliates } from "../../../../lib/affiliates";
+import { getFoodStations, getShanghaiFoodStations } from "../../../../lib/metro";
 import { SITE_ORIGIN } from "../../../../lib/site-content";
-import { safeJsonLd } from "../../../../lib/metro-guide.mjs";
+import { guideHeading, safeJsonLd } from "../../../../lib/metro-guide.mjs";
 import BookingCta from "../../../components/BookingCta";
 import "../../guides/guides.css";
 import "../post-gallery.css";
@@ -38,7 +39,21 @@ export default async function PostPage(props: Props) {
   const canonical = SITE_ORIGIN + postPath(post);
   const defaultImage = `${SITE_ORIGIN}/assets/savvy-share-sakura.png`;
   const description = post.text.replace(/\s+/g, " ").trim().slice(0, 145);
-  const related = stationThreads.find(item => item.code === post.code);
+  const allStations = [...getFoodStations(), ...getShanghaiFoodStations()];
+  const matchedStation = allStations.find(station => {
+    const slugPrefix = station.city === "shanghai" ? `${station.slug}-` : `taipei-${station.slug}-`;
+    return post.slug.startsWith(slugPrefix);
+  });
+  const related = stationThreads.find(item => item.code === post.code) ?? (
+    matchedStation ? { href: `/metro/${matchedStation.slug}`, title: guideHeading(matchedStation) } : undefined
+  );
+  const cityMetroFallback = !related
+    ? post.city === "台北"
+      ? { href: "/metro", title: "台北捷運美食地圖攻略" }
+      : post.city === "上海"
+        ? { href: "/shanghai", title: "上海地鐵美食地圖攻略" }
+        : undefined
+    : undefined;
   const hasCustomCta = hasCustomPostAffiliates(post.slug);
   const relatedPosts = [
     ...threadPosts.filter(
@@ -146,7 +161,8 @@ export default async function PostPage(props: Props) {
         </div>
       </article>
       <nav className="guide-related" aria-label="原始貼文">
-        {related && <a href={related.href}>看{related.title}</a>}
+        {related && <a href={related.href}>看{related.title}（含地圖與出口走法） →</a>}
+        {cityMetroFallback && <a href={cityMetroFallback.href}>逛{cityMetroFallback.title} →</a>}
         <a href={post.url}>在 Threads 查看原文與圖片 ↗</a>
       </nav>
       {!hasCustomCta && (

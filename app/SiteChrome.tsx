@@ -237,6 +237,7 @@ function LanguageChips() {
 
 function SiteFooter() {
   const { lang } = useSiteLang();
+  const pathname = usePathname();
   const [dark, setDark] = useState(false);
   useEffect(() => {
     const update = () => setDark(document.documentElement.dataset.theme === "dark");
@@ -276,7 +277,7 @@ function SiteFooter() {
         <a
           href="https://www.openstreetmap.org/copyright"
           rel="noopener noreferrer"
-          data-testid="osm-attribution"
+          data-testid={isMetroMapPath(pathname) ? undefined : "osm-attribution"}
         >
           Map data © OpenStreetMap contributors
         </a>

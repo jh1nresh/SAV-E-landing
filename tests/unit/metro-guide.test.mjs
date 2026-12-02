@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { shopSearchHref, guideHeading, guideTitle, guideDescription, guideUpdatedAt, GUIDE_PAGE_UPDATED_AT, shopPhoto, shopMapLink, guideStructuredData, safeJsonLd } from '../../lib/metro-guide.mjs';
+import { readFileSync } from 'node:fs';
+import { shopSearchHref, guideHeading, guideTitle, guideDescription, guideUpdatedAt, GUIDE_PAGE_UPDATED_AT, STATION_SEO_TITLES, sanitizeDishForDescription, shopPhoto, shopMapLink, guideStructuredData, safeJsonLd } from '../../lib/metro-guide.mjs';
 
 const station = {
   city: 'taipei', station: '台北車站', slug: 'taipei-main', date: '2026-10-23',
@@ -82,4 +83,55 @@ test('JSON-LD cannot close its script element even with malicious text', () => {
   const serialized = safeJsonLd(input);
   assert.equal(serialized.includes('<'), false);
   assert.deepEqual(JSON.parse(serialized), input);
+});
+
+test('sanitizeDishForDescription strips scraped combo numbers, portions, quantities and trailing approximations', () => {
+  assert.equal(sanitizeDishForDescription('1號餐'), '');
+  assert.equal(sanitizeDishForDescription('韭菜盒 約'), '韭菜盒');
+  assert.equal(sanitizeDishForDescription('麻醬涼麵 小份'), '麻醬涼麵');
+  assert.equal(sanitizeDishForDescription('甜不辣 小碗'), '甜不辣');
+  assert.equal(sanitizeDishForDescription('綜合麵線 大碗'), '綜合麵線');
+  assert.equal(sanitizeDishForDescription('小籠包 10 顆'), '小籠包');
+  assert.equal(sanitizeDishForDescription('鍋貼10個'), '鍋貼');
+  assert.equal(sanitizeDishForDescription('生魷魚羹麵 小'), '生魷魚羹麵');
+  assert.equal(sanitizeDishForDescription('黑金滷肉飯（小）'), '黑金滷肉飯');
+  assert.equal(sanitizeDishForDescription('招牌涼麵（大）'), '招牌涼麵');
+  assert.equal(sanitizeDishForDescription('東貝拉特選松厚（小份）'), '東貝拉特選松厚');
+  assert.equal(sanitizeDishForDescription('炸紅燒肉（可點 $100 一份）配肉粥'), '炸紅燒肉配肉粥');
+  assert.equal(sanitizeDishForDescription('招牌牛肉麵小碗'), '招牌牛肉麵');
+  assert.equal(sanitizeDishForDescription('黃金燒麻糬（包起司）'), '黃金燒麻糬（包起司）');
+  assert.equal(sanitizeDishForDescription('紅燒牛肉麵'), '紅燒牛肉麵');
+});
+
+test('bespoke quick-win station SEO titles and sanitized descriptions satisfy all published station invariants', () => {
+  const pub = JSON.parse(readFileSync(new URL('../../app/metro/metro.public.json', import.meta.url), 'utf8'));
+  const allStations = [...pub.foodStations, ...pub.shanghaiFoodStations];
+  const titles = new Set();
+  const descriptions = new Set();
+
+  for (const slug of [
+    'shuanglian', 'taipei-101-world-trade-center', 'shilin', 'xiangshan', 'daan',
+    'dongmen', 'houshanpi', 'nangang', 'taipei-main-station', 'nanjing-fuxing',
+    'zhongxiao-fuxing', 'longshan-temple', 'gongguan', 'ximen',
+    'shanghai-lujiazui', 'shanghai-dapuqiao', 'shanghai-jingan-temple',
+  ]) {
+    assert.equal(Object.hasOwn(STATION_SEO_TITLES, slug), true, `missing STATION_SEO_TITLES entry for ${slug}`);
+  }
+
+  for (const item of allStations) {
+    const title = guideTitle(item);
+    const desc = guideDescription(item);
+    assert.match(title, /美食攻略/, `${item.slug} title must include 美食攻略`);
+    assert.match(title, item.city === 'shanghai' ? /上海/ : /台北/, `${item.slug} title must include city`);
+    if (item.city === 'shanghai') {
+      assert.equal(title.includes(`${item.station}站美食攻略`), true, `${item.slug} title must include ${item.station}站美食攻略`);
+    }
+    assert.equal(desc.includes(`${item.shops.length}家店`), true, `${item.slug} description must include shop count`);
+    assert.doesNotMatch(desc, /1號餐|韭菜盒 約|小份|小碗|大碗|10 顆|（小）|（大）|\$100/, `${item.slug} description leaked scraping noise: ${desc}`);
+    assert.doesNotMatch(desc, /從步行|從[^，]+出口，/, `${item.slug} description has awkward exit phrasing: ${desc}`);
+    assert.equal(titles.has(title), false, `duplicate title: ${title}`);
+    assert.equal(descriptions.has(desc), false, `duplicate description: ${desc}`);
+    titles.add(title);
+    descriptions.add(desc);
+  }
 });
