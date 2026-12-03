@@ -4,6 +4,7 @@ import { getTravelMerchantLink } from "../../../../lib/affiliates";
 import { SITE_ORIGIN } from "../../../../lib/site-content";
 import { safeJsonLd } from "../../../../lib/metro-guide.mjs";
 import BookingCta from "../../../components/BookingCta";
+import MobileStickyTicketBar from "../../../components/MobileStickyTicketBar";
 import PostGallery from "../../../components/PostGallery";
 import TestList from "../../../TestList";
 import "../../guides/guides.css";
@@ -35,6 +36,11 @@ export async function generateMetadata(props: Props) {
 export default async function TravelGuidePage(props: Props) {
   const guide = await findGuide(props);
   const canonical = SITE_ORIGIN + travelPath(guide.slug);
+  const ticketPlaces = guide.places?.filter((place) => Boolean(place.ticketHref)) ?? [];
+  const stickyHookText =
+    guide.slug === "taipei-dec-2026-exhibitions"
+      ? "6 檔特展早鳥票 $280 起"
+      : `${ticketPlaces.length} 處精選早鳥票線上預訂`;
   const faqNodes = guide.faqs?.length
     ? [
         {
@@ -156,7 +162,7 @@ export default async function TravelGuidePage(props: Props) {
           <section className="guide-section" id="places">
             <h2>精選地點清單（含當地地址與導航）</h2>
             <div className="guide-places">
-              {guide.places.map((place) => (
+              {guide.places.map((place, index) => (
                 <div className="guide-place-card" key={place.name}>
                   <div className="guide-place-top">
                     <h3>
@@ -178,8 +184,15 @@ export default async function TravelGuidePage(props: Props) {
                         href={place.ticketHref}
                         target="_blank"
                         rel="sponsored nofollow noopener noreferrer"
+                        data-affiliate-subid={`travel_${guide.slug}_place_${index + 1}_klook`}
+                        data-affiliate-merchant="klook"
+                        data-affiliate-surface="travel"
+                        data-affiliate-slug={guide.slug}
+                        data-affiliate-variant="place_ticket"
+                        data-affiliate-position={index}
+                        data-affiliate-label={place.ticketLabel}
                       >
-                        {place.ticketLabel} ↗
+                        {place.ticketLabel} <span aria-hidden="true">↗</span>
                       </a>
                     ) : null}
                     <a
@@ -212,10 +225,15 @@ export default async function TravelGuidePage(props: Props) {
               {table && (
                 <>
                   <div className="guide-table-scroll" role="region" aria-labelledby={`table-caption-${index}`} tabIndex={0}>
-                    <table>
+                    <table className={tableHasAffiliate ? "has-action-col" : undefined}>
                       <caption id={`table-caption-${index}`}>{table.caption}</caption>
-                      <thead><tr>{table.columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr></thead>
-                      <tbody>{table.rows.map(([name, ...cells]) => {
+                      <thead>
+                        <tr>
+                          {table.columns.map((column) => <th key={column} scope="col">{column}</th>)}
+                          {tableHasAffiliate && <th scope="col" className="guide-table-action-col">預訂連結</th>}
+                        </tr>
+                      </thead>
+                      <tbody>{table.rows.map(([name, ...cells], rowIndex) => {
                         const merchantLink = getTravelMerchantLink(guide.slug, name);
                         return (
                           <tr key={[name, ...cells].join("|")}>
@@ -230,6 +248,8 @@ export default async function TravelGuidePage(props: Props) {
                                   data-affiliate-surface="travel"
                                   data-affiliate-slug={guide.slug}
                                   data-affiliate-variant="table"
+                                  data-affiliate-position={rowIndex}
+                                  data-affiliate-label={name}
                                 >
                                   {name} ↗
                                 </a>
@@ -238,6 +258,29 @@ export default async function TravelGuidePage(props: Props) {
                               )}
                             </th>
                             {cells.map((cell, i) => <td key={i}>{cell}</td>)}
+                            {tableHasAffiliate && (
+                              <td className="guide-table-action-cell">
+                                {merchantLink ? (
+                                  <a
+                                    className="guide-table-cta"
+                                    href={merchantLink.href}
+                                    target="_blank"
+                                    rel="sponsored noopener noreferrer"
+                                    data-affiliate-subid={merchantLink.subId}
+                                    data-affiliate-merchant={merchantLink.merchant}
+                                    data-affiliate-surface="travel"
+                                    data-affiliate-slug={guide.slug}
+                                    data-affiliate-variant="table"
+                                    data-affiliate-position={rowIndex}
+                                    data-affiliate-label={`${name} 查即時票價`}
+                                  >
+                                    查即時票價 <span aria-hidden="true">↗</span>
+                                  </a>
+                                ) : (
+                                  <span className="guide-table-cta-muted" aria-hidden="true">—</span>
+                                )}
+                              </td>
+                            )}
                           </tr>
                         );
                       })}</tbody>
@@ -245,7 +288,7 @@ export default async function TravelGuidePage(props: Props) {
                   </div>
                   {tableHasAffiliate && (
                     <p className="guide-small">
-                      表格內合作平台名稱含合作夥伴分潤連結，不影響您的購買價格。
+                      表格內預訂連結含聯盟分潤，不影響您的購買價格。
                     </p>
                   )}
                 </>
@@ -281,6 +324,14 @@ export default async function TravelGuidePage(props: Props) {
         <a href={TRAVEL_ROOT}>所有旅行攻略 →</a>
         <a href={EN_TRAVEL_ROOT} hrefLang="en" lang="en">English Travel Guides →</a>
       </nav>
+      {ticketPlaces.length > 0 ? (
+        <MobileStickyTicketBar
+          locale="zh-Hant"
+          hookText={stickyHookText}
+          ctaLabel="選展快速購票 ↓"
+          targetId="places"
+        />
+      ) : null}
     </main>
   );
 }
