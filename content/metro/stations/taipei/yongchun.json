@@ -1,0 +1,106 @@
+{
+  "n": 27,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "永春",
+  "slug": "yongchun",
+  "metro_lines": [
+    "BL"
+  ],
+  "tier": 1,
+  "tagline": "虎林街到林口街，麻油腰花、市場炸雞與雪片冰",
+  "shops": [
+    {
+      "key": "shi-jia-ma-you-yao-hua",
+      "name": "施家麻油腰花",
+      "dish": "麻油腰花湯配招牌魯肉飯",
+      "price": null,
+      "price_source": null,
+      "address": "台北市信義區松山路538-2號",
+      "exit_walk": "捷運永春站4號出口步行7分鐘",
+      "hours": "11:00–23:00（週一公休）",
+      "sources": [
+        "https://nash.tw/shi-sesame-chicken2025/",
+        "https://www.mecocute.com/shi-sesame-chicken/"
+      ]
+    },
+    {
+      "key": "xiao-chen-niu-rou-mian",
+      "name": "小陳牛肉麵",
+      "dish": "大塊紅燒牛肉麵",
+      "price": null,
+      "price_source": null,
+      "address": "台北市信義區虎林街135號",
+      "exit_walk": "捷運永春站4號出口步行3分鐘",
+      "hours": "11:00–14:00、17:00–20:00（週日、週一公休）",
+      "sources": [
+        "https://nash.tw/yogogolittechen202606k/",
+        "https://tiffany0118.tw/beefnoodle-chen/"
+      ]
+    },
+    {
+      "key": "jin-xian-song-shan",
+      "name": "金仙魯肉飯 松山店",
+      "dish": "招牌排骨飯配黑毛豬魯肉飯",
+      "price": null,
+      "price_source": null,
+      "address": "台北市信義區松山路473號",
+      "exit_walk": "捷運永春站4號出口步行4分鐘",
+      "hours": "10:30–20:30（週四公休）",
+      "sources": [
+        "https://nash.tw/jinxian2025/",
+        "https://blake.com.tw/blog/post/jinxian"
+      ]
+    },
+    {
+      "key": "dong-jia-zha-ji",
+      "name": "東加炸雞",
+      "dish": "現炸招牌雞翅／腿排",
+      "price": "$25",
+      "price_source": "食記價目（雞翅）",
+      "address": "台北市信義區虎林街108巷1號",
+      "exit_walk": "捷運永春站5號出口步行4分鐘",
+      "hours": "15:00–18:30（售完提早收攤）",
+      "sources": [
+        "https://ifunny.blog/tongafriedchicken/",
+        "https://jumpingsugar.com/blog/post/dongjia-zhaji"
+      ]
+    },
+    {
+      "key": "jia-yi-hong-xin",
+      "name": "嘉義紅心甜品",
+      "dish": "黑糖雪片冰（自選配料）",
+      "price": "$65",
+      "price_source": "tenjo.tw 食記",
+      "address": "台北市信義區林口街42號",
+      "exit_walk": "捷運永春站4號出口步行6分鐘",
+      "hours": "13:00–22:00（週一公休）",
+      "sources": [
+        "https://tenjo.tw/blackice-tw/",
+        "https://leafyeh.com/blackice-tw/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://nash.tw/shi-sesame-chicken2025/",
+    "https://www.mecocute.com/shi-sesame-chicken/",
+    "https://nash.tw/yogogolittechen202606k/",
+    "https://tiffany0118.tw/beefnoodle-chen/",
+    "https://nash.tw/jinxian2025/",
+    "https://blake.com.tw/blog/post/jinxian",
+    "https://ifunny.blog/tongafriedchicken/",
+    "https://jumpingsugar.com/blog/post/dongjia-zhaji",
+    "https://tenjo.tw/blackice-tw/",
+    "https://leafyeh.com/blackice-tw/"
+  ],
+  "nearby_hubs": []
+}

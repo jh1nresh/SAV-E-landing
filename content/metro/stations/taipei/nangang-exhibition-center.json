@@ -1,0 +1,79 @@
+{
+  "n": 66,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "南港展覽館",
+  "slug": "nangang-exhibition-center",
+  "metro_lines": ["BL", "BR"],
+  "tier": 2,
+  "tagline": "5號出口炭烤燒餅、鰻魚飯與經貿園區早午餐",
+  "shops": [
+    {
+      "key": "nangang-laozhang-shaobing",
+      "name": "南港老張炭烤燒餅店",
+      "dish": "炭烤胡椒餅、蔥香小酥餅、糖膏酥餅",
+      "price": "胡椒餅 $50–$60／小酥餅 $15",
+      "price_source": "2025–2026 食記",
+      "address": "台北市南港區忠孝東路七段602號",
+      "exit_walk": "捷運南港展覽館站5號出口步行約6分鐘",
+      "hours": "週二至週五 11:30–20:00；週六、週日 11:00–19:30（週一公休）",
+      "sources": [
+        "https://www.mecocute.com/nangang-laochang/",
+        "https://alinalife.tw/nangang-chang-clayovenrolls/"
+      ]
+    },
+    {
+      "key": "banqianwu-unagi",
+      "name": "板前屋炭烤鰻魚飯",
+      "dish": "蒲燒鰻魚飯、白燒鰻魚飯、日式串燒",
+      "price": "鰻魚飯 $380（另加10%服務費）",
+      "price_source": "2025–2026 食記",
+      "address": "台北市南港區研究院路一段88號",
+      "exit_walk": "捷運南港展覽館站5號出口步行約5分鐘",
+      "hours": "週三至週日 11:30–14:00、17:00–23:00（週一、週二公休）",
+      "sources": [
+        "https://www.mecocute.com/eel-taipei-nangang/",
+        "https://margaret.tw/post-47280738/"
+      ]
+    },
+    {
+      "key": "wushijiu-izakaya",
+      "name": "武侍酒 日式居酒屋",
+      "dish": "牛橫膈膜串燒、明太子白醬烏龍麵、鮭魚炒飯",
+      "price": "串燒 $45–$90／主食 $150–$220（另加10%服務費）",
+      "price_source": "2025–2026 食記",
+      "address": "台北市南港區南港路一段111號",
+      "exit_walk": "捷運南港展覽館站5號出口步行約4分鐘",
+      "hours": "週日至週四 11:30–14:00、17:30–22:30；週五、週六至 23:00",
+      "sources": [
+        "https://www.popdaily.com.tw/forum/food/1689788",
+        "https://char.tw/blog/post/41897425"
+      ]
+    },
+    {
+      "key": "coppii-lumii-jingmao",
+      "name": "Coppii Lumii 冉冉生活 經貿店",
+      "dish": "冉冉大早餐、肉桂捲、奶油糖厚鬆餅",
+      "price": "$200–$400",
+      "price_source": "2025–2026 食記",
+      "address": "台北市南港區經貿二路196-1號",
+      "exit_walk": "捷運南港展覽館站1號出口步行約6分鐘",
+      "hours": "09:00–19:30",
+      "sources": [
+        "https://evalife.tw/coppii/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://www.mecocute.com/nangang-laochang/",
+    "https://alinalife.tw/nangang-chang-clayovenrolls/",
+    "https://www.mecocute.com/eel-taipei-nangang/",
+    "https://margaret.tw/post-47280738/",
+    "https://www.popdaily.com.tw/forum/food/1689788",
+    "https://char.tw/blog/post/41897425",
+    "https://evalife.tw/coppii/"
+  ],
+  "nearby_hubs": []
+}

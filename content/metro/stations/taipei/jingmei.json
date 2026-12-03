@@ -1,0 +1,106 @@
+{
+  "n": 32,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "景美",
+  "slug": "jingmei",
+  "metro_lines": [
+    "G"
+  ],
+  "tier": 1,
+  "tagline": "景美夜市必吃清單，生煎包碳烤、四神湯到豆花",
+  "shops": [
+    {
+      "key": "jing-mei-sheng-jian-bao",
+      "name": "景美上海生煎包",
+      "dish": "高麗菜／鮮肉生煎包",
+      "price": null,
+      "price_source": null,
+      "address": "台北市文山區景文街55號",
+      "exit_walk": "捷運景美站1號出口步行3分鐘",
+      "hours": "07:30–12:30、16:00–21:00（售完為止）",
+      "sources": [
+        "https://goodeat.tw/food/jingmei-sheng-jian-bao/",
+        "https://almablog.tw/blog/post/226823"
+      ]
+    },
+    {
+      "key": "jing-mei-zheng-jia-tan-kao",
+      "name": "景美鄭家碳烤",
+      "dish": "先滷後烤炭香雞腿",
+      "price": "$100",
+      "price_source": "blake.com.tw 食記（烤雞腿）",
+      "address": "台北市文山區景文街51號",
+      "exit_walk": "捷運景美站1號出口步行3分鐘",
+      "hours": "17:30–23:30（週一公休）",
+      "sources": [
+        "https://blake.com.tw/blog/post/zheng-jia-tan-kao",
+        "https://wisely.tw/read-33287.html"
+      ]
+    },
+    {
+      "key": "gao-jia-shuang-guan-si-shen-tang",
+      "name": "高家雙管四神湯",
+      "dish": "雙管小腸四神湯配麻油油飯",
+      "price": null,
+      "price_source": null,
+      "address": "台北市文山區景美街139號",
+      "exit_walk": "捷運景美站1號出口步行4分鐘",
+      "hours": "15:30–22:30（週一公休）",
+      "sources": [
+        "https://lordcat.net/archives/988",
+        "https://upssmile.com/142865/kao-jia-four-spirits-soup"
+      ]
+    },
+    {
+      "key": "e-ma-ma-e-rou",
+      "name": "鵝媽媽鵝肉切仔麵",
+      "dish": "白切鵝肉切盤配切仔麵",
+      "price": null,
+      "price_source": null,
+      "address": "台北市文山區景後街129號1樓",
+      "exit_walk": "捷運景美站1號出口步行5分鐘",
+      "hours": "12:00–22:30（週一公休）",
+      "sources": [
+        "https://nash.tw/mamakk/",
+        "https://followmii.tw/blog/post/jingmei-night-market"
+      ]
+    },
+    {
+      "key": "jing-mei-dou-hua",
+      "name": "景美豆花",
+      "dish": "古早味焦香綜合豆花",
+      "price": null,
+      "price_source": null,
+      "address": "台北市文山區景美街86號",
+      "exit_walk": "捷運景美站2號出口步行4分鐘",
+      "hours": "16:00–00:00（週二公休）",
+      "sources": [
+        "https://blake.com.tw/blog/post/jing-mei-douhua2505",
+        "https://lupanda.tw/feankamtouhua/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://goodeat.tw/food/jingmei-sheng-jian-bao/",
+    "https://almablog.tw/blog/post/226823",
+    "https://blake.com.tw/blog/post/zheng-jia-tan-kao",
+    "https://wisely.tw/read-33287.html",
+    "https://lordcat.net/archives/988",
+    "https://upssmile.com/142865/kao-jia-four-spirits-soup",
+    "https://nash.tw/mamakk/",
+    "https://followmii.tw/blog/post/jingmei-night-market",
+    "https://blake.com.tw/blog/post/jing-mei-douhua2505",
+    "https://lupanda.tw/feankamtouhua/"
+  ],
+  "nearby_hubs": []
+}

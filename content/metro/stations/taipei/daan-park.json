@@ -1,0 +1,102 @@
+{
+  "n": 55,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "大安森林公園",
+  "slug": "daan-park",
+  "metro_lines": [
+    "R"
+  ],
+  "tier": 2,
+  "tagline": "公園周邊散步食光，家常鴨湯、日式食堂與老宅咖啡",
+  "shops": [
+    {
+      "key": "er-ma-shi-yin",
+      "name": "二馬食飲",
+      "dish": "鹹檸檬鴨湯配油蔥乾拌麵",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區信義路三段23之1號",
+      "exit_walk": "捷運大安森林公園站1號出口步行1分鐘",
+      "hours": null,
+      "sources": [
+        "https://anise.tw/167056",
+        "https://charlotte1009.pixnet.net/blog/posts/12223640904"
+      ]
+    },
+    {
+      "key": "da-an-sen-lin-shi-tang",
+      "name": "大安森林食堂",
+      "dish": "現做玉子燒與日式自助家常菜",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區新生南路一段161-3號",
+      "exit_walk": "捷運大安森林公園站1號出口步行2分鐘",
+      "hours": "11:00–21:30",
+      "sources": [
+        "https://storycircle571.com/2019/06/10/%E5%8F%B0%E5%8C%97%E5%A4%A7%E5%AE%89%E2%94%82maido-ookini%E9%A3%9F%E5%A0%82%E2%94%80%E5%A4%A7%E5%AE%89%E6%A3%AE%E6%9E%97%E9%A3%9F%E5%A0%82%EF%BC%8C%E5%A4%A7%E5%AE%89%E6%A3%AE%E6%9E%97%E5%85%AC/"
+      ]
+    },
+    {
+      "key": "qing-shan-ri-he-cafe",
+      "name": "青山日和 CAFE",
+      "dish": "牛雞雙拼日式咖哩飯",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區建國南路二段37號1樓",
+      "exit_walk": "捷運大安森林公園站6號出口步行4分鐘",
+      "hours": "11:30–19:30（週二公休）",
+      "sources": [
+        "https://funintw.com/taipei-daanpark-10delicacy/",
+        "https://yuliko0929.pixnet.net/blog/posts/17335117081"
+      ]
+    },
+    {
+      "key": "sa-ma-la",
+      "name": "洒麻辣",
+      "dish": "重慶古法牛油麻辣鴛鴦鍋",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區建國南路二段11巷6號",
+      "exit_walk": "捷運大安森林公園站5號出口步行4分鐘",
+      "hours": "17:00–01:00（週一公休）",
+      "sources": [
+        "https://www.gomaji.com/blog/%E5%A4%A7%E5%AE%89%E6%A3%AE%E6%9E%97%E5%85%AC%E5%9C%92%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+      ]
+    },
+    {
+      "key": "two-j-cafe",
+      "name": "2J CAFE",
+      "dish": "韓式豬肉泡菜烤餅配手沖咖啡",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區建國南路二段79巷9號",
+      "exit_walk": "捷運大安森林公園站5號出口步行7分鐘",
+      "hours": "週日至週四 11:30–22:00；週五至週六 11:30–00:00",
+      "sources": [
+        "https://upssmile.com/188970/2j-cafe",
+        "https://twobunnytravel.tw/2j-cafe/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://anise.tw/167056",
+    "https://charlotte1009.pixnet.net/blog/posts/12223640904",
+    "https://storycircle571.com/2019/06/10/%E5%8F%B0%E5%8C%97%E5%A4%A7%E5%AE%89%E2%94%82maido-ookini%E9%A3%9F%E5%A0%82%E2%94%80%E5%A4%A7%E5%AE%89%E6%A3%AE%E6%9E%97%E9%A3%9F%E5%A0%82%EF%BC%8C%E5%A4%A7%E5%AE%89%E6%A3%AE%E6%9E%97%E5%85%AC/",
+    "https://funintw.com/taipei-daanpark-10delicacy/",
+    "https://yuliko0929.pixnet.net/blog/posts/17335117081",
+    "https://www.gomaji.com/blog/%E5%A4%A7%E5%AE%89%E6%A3%AE%E6%9E%97%E5%85%AC%E5%9C%92%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+    "https://upssmile.com/188970/2j-cafe",
+    "https://twobunnytravel.tw/2j-cafe/"
+  ],
+  "nearby_hubs": []
+}

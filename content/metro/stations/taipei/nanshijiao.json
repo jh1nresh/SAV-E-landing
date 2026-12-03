@@ -1,0 +1,106 @@
+{
+  "n": 52,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "南勢角",
+  "slug": "nanshijiao",
+  "metro_lines": [
+    "O"
+  ],
+  "tier": 1,
+  "tagline": "華新街緬甸南洋早市到興南夜市，南勢角5間必吃",
+  "shops": [
+    {
+      "key": "liyuan-halal",
+      "name": "786 李園清真小吃",
+      "dish": "現烤印度烤餅、千層餅與印度奶茶",
+      "price": "$40–$60（印度奶茶／飲品）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市中和區華新街12號",
+      "exit_walk": "捷運南勢角站4號出口步行約9分鐘",
+      "hours": "05:30–16:00（週四公休）",
+      "sources": [
+        "https://lordcat.net/archives/2815",
+        "https://www.viviyu.com/archives/30781"
+      ]
+    },
+    {
+      "key": "awei-myanmar",
+      "name": "阿薇緬甸小吃店（阿薇魚湯麵）",
+      "dish": "緬甸魚湯麵、金山麵與炸黃豆餅",
+      "price": "$95（麵食）／$15（炸黃豆餅）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市中和區華新街47號",
+      "exit_walk": "捷運南勢角站4號出口步行約10分鐘",
+      "hours": "週一至五 06:00–14:00；週六、日 06:00–15:00（賣完為止）",
+      "sources": [
+        "https://almablog.tw/blog/post/a-wei-miandian",
+        "https://blake.com.tw/blog/post/a-wei-miandian-202410"
+      ]
+    },
+    {
+      "key": "xiangyu-dimsum",
+      "name": "祥鈺港式茶樓",
+      "dish": "港式點心、鮮蝦腸粉與甘蔗蝦",
+      "price": "$60–$95（港式點心與腸粉）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市中和區華新街65號",
+      "exit_walk": "捷運南勢角站4號出口步行約10分鐘",
+      "hours": "週一至五 11:00–21:00；週六、日 09:30–21:00（週四公休）",
+      "sources": [
+        "https://wisely.tw/read-26864.html",
+        "https://lordcat.net/archives/2934"
+      ]
+    },
+    {
+      "key": "dousiyuan",
+      "name": "豆司苑",
+      "dish": "不受控起司肉蛋吐司",
+      "price": "$100（起司肉蛋）／$50（花生肉蛋吐司）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市中和區南山路320巷3號",
+      "exit_walk": "捷運南勢角站4號出口步行約6分鐘",
+      "hours": "週一至五 06:00–14:00；週六、日 06:30–14:30",
+      "sources": [
+        "https://nash.tw/dosiyuan/",
+        "https://mibaoma.tw/post-463859426/"
+      ]
+    },
+    {
+      "key": "nanshijiao-noodles",
+      "name": "南勢角陽春麵",
+      "dish": "麻醬意麵、陽春麵與黑白切滷味",
+      "price": "$40–$80（麵類）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市中和區景新街467巷6號",
+      "exit_walk": "捷運南勢角站4號出口步行約8分鐘",
+      "hours": "週二至六 17:00–01:00（週日、一公休）",
+      "sources": [
+        "https://appletrees.tw/blog/post/nanshijiaomian",
+        "https://blake.com.tw/blog/post/nanshijiao-yangchunmian-2507"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://lordcat.net/archives/2815",
+    "https://www.viviyu.com/archives/30781",
+    "https://almablog.tw/blog/post/a-wei-miandian",
+    "https://blake.com.tw/blog/post/a-wei-miandian-202410",
+    "https://wisely.tw/read-26864.html",
+    "https://lordcat.net/archives/2934",
+    "https://nash.tw/dosiyuan/",
+    "https://mibaoma.tw/post-463859426/",
+    "https://appletrees.tw/blog/post/nanshijiaomian",
+    "https://blake.com.tw/blog/post/nanshijiao-yangchunmian-2507"
+  ],
+  "nearby_hubs": []
+}

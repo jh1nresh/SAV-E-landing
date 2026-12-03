@@ -1,0 +1,47 @@
+{
+  "n": 103,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "萬芳社區",
+  "slug": "wanfang-community",
+  "metro_lines": ["BR"],
+  "tier": 3,
+  "tagline": "住宅區靜巷早午餐咖啡與興隆路平價日式食堂",
+  "shops": [
+    {
+      "key": "serene-day-cafe",
+      "name": "Serene Day Cafe",
+      "dish": "早午餐盤、手作佛卡夏套餐、手沖咖啡",
+      "price": "早午餐套餐 $250–$280",
+      "price_source": "2024/10 食記",
+      "address": "台北市文山區興隆路三段192巷2弄2號",
+      "exit_walk": "捷運萬芳社區站出口步行約8分鐘",
+      "hours": "08:00–17:00",
+      "sources": [
+        "https://whos-talking.com/2024/10/21/serene-day-cafe/",
+        "https://www.popdaily.com.tw/food/829521"
+      ]
+    },
+    {
+      "key": "pangfuqi-japanese",
+      "name": "胖夫妻日式料理",
+      "dish": "生魚片丼飯、炸豬排定食、烏龍麵與串燒",
+      "price": null,
+      "price_source": null,
+      "address": "台北市文山區興隆路三段36巷6號",
+      "exit_walk": "捷運萬芳社區站出口步行約9分鐘",
+      "hours": "週二至週六 11:00–15:00、16:30–20:30；週日至週一 11:00–14:30",
+      "sources": [
+        "https://goodeat.tw/food/punfuch/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://whos-talking.com/2024/10/21/serene-day-cafe/",
+    "https://www.popdaily.com.tw/food/829521",
+    "https://goodeat.tw/food/punfuch/"
+  ],
+  "nearby_hubs": ["wanfang-hospital", "muzha"]
+}

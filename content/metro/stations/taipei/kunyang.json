@@ -1,0 +1,88 @@
+{
+  "n": 65,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "昆陽",
+  "slug": "kunyang",
+  "metro_lines": [
+    "BL"
+  ],
+  "tier": 2,
+  "tagline": "昆陽街到成德市場，番茄牛肉麵、酥脆鍋貼與濃麻醬",
+  "shops": [
+    {
+      "key": "qi-wei-fan-qie-niu-rou-mian",
+      "name": "奇味番茄牛肉麵",
+      "dish": "新鮮番茄半筋半肉牛肉麵配滷味",
+      "price": null,
+      "price_source": null,
+      "address": "台北市南港區昆陽街140巷12號",
+      "exit_walk": "捷運昆陽站4號出口步行3分鐘",
+      "hours": "11:00–14:30、16:30–20:00（週六公休）",
+      "sources": [
+        "https://nash.tw/strange-tomato20251/",
+        "https://windiewang.com/tag/%E6%98%86%E9%99%BD%E7%AB%99/"
+      ]
+    },
+    {
+      "key": "kun-yang-guo-tie",
+      "name": "昆陽鍋貼專賣店",
+      "dish": "恰恰酥底招牌鍋貼配皮蛋雙醬麵",
+      "price": null,
+      "price_source": null,
+      "address": "台北市南港區昆陽街150-2號",
+      "exit_walk": "捷運昆陽站4號出口步行3分鐘",
+      "hours": "11:00–14:00、17:00–20:00（週六、週日公休）",
+      "sources": [
+        "https://dowonelifestyle.com/taipei-nangang-kunyang-potstickers/",
+        "https://www.walkerland.com.tw/article/view/410362"
+      ]
+    },
+    {
+      "key": "lin-ji-ma-jiang-mian",
+      "name": "林記麻醬麵",
+      "dish": "古早味濃郁麻醬乾麵配綜合湯",
+      "price": null,
+      "price_source": null,
+      "address": "台北市南港區同德路100號（成德市場內）",
+      "exit_walk": "捷運昆陽站4號出口步行8分鐘",
+      "hours": "06:30–13:30（週日、週一公休）",
+      "sources": [
+        "https://appletrees.tw/blog/post/linmjnoodles",
+        "https://niniyeh.com/lin-ji-majiang/"
+      ]
+    },
+    {
+      "key": "cheng-de-wen-zhou-hun-tun",
+      "name": "成德市場溫州大餛飩",
+      "dish": "手工鮮肉溫州大餛飩／紅油抄手",
+      "price": null,
+      "price_source": null,
+      "address": "台北市南港區同德路100號（成德市場內）",
+      "exit_walk": "捷運昆陽站4號出口步行8分鐘",
+      "hours": "06:00–13:30（週一公休）",
+      "sources": [
+        "https://gurunews.tw/cheng-de-wun-jhou/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://nash.tw/strange-tomato20251/",
+    "https://windiewang.com/tag/%E6%98%86%E9%99%BD%E7%AB%99/",
+    "https://dowonelifestyle.com/taipei-nangang-kunyang-potstickers/",
+    "https://www.walkerland.com.tw/article/view/410362",
+    "https://appletrees.tw/blog/post/linmjnoodles",
+    "https://niniyeh.com/lin-ji-majiang/",
+    "https://gurunews.tw/cheng-de-wun-jhou/"
+  ],
+  "nearby_hubs": []
+}

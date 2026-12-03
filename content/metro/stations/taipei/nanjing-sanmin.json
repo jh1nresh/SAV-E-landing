@@ -1,0 +1,104 @@
+{
+  "n": 30,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "南京三民",
+  "slug": "nanjing-sanmin",
+  "metro_lines": [
+    "G"
+  ],
+  "tier": 1,
+  "tagline": "南京東路五段宵夜聚落，涼麵石頭鍋到金賞伴手禮",
+  "shops": [
+    {
+      "key": "chen-jia-liang-mian",
+      "name": "陳家涼麵",
+      "dish": "麻醬涼麵（小）配三合一湯",
+      "price": "$50",
+      "price_source": "anikofoodie.com 食記（小份涼麵）",
+      "address": "台北市松山區南京東路五段123巷29號",
+      "exit_walk": "捷運南京三民站1號出口步行5分鐘",
+      "hours": "06:00–01:30（週日公休）",
+      "sources": [
+        "https://nash.tw/chen-soba/",
+        "https://anikofoodie.com/chencoldnoodles/"
+      ]
+    },
+    {
+      "key": "dong-yin-xiao-chi-dian",
+      "name": "東引小吃店",
+      "dish": "招牌牛油乾麵配現切滷味",
+      "price": null,
+      "price_source": null,
+      "address": "台北市松山區南京東路五段291巷20弄3號",
+      "exit_walk": "捷運南京三民站4號出口步行3分鐘",
+      "hours": "11:00–04:00",
+      "sources": [
+        "https://ajtravel.tw/2019-05-12-2055/",
+        "https://taipeiwalker.walkerland.com.tw/articles/view/1604"
+      ]
+    },
+    {
+      "key": "si-ji-ju-le-bu",
+      "name": "司機俱樂部",
+      "dish": "招牌雞魯飯（小）",
+      "price": "$50",
+      "price_source": "menutaiwan.com 菜單",
+      "address": "台北市松山區南京東路五段399之2號",
+      "exit_walk": "捷運南京三民站4號出口步行6分鐘",
+      "hours": "週一至週五 11:00–14:00、17:30–01:30；週六 17:30–01:30（週日公休）",
+      "sources": [
+        "https://appletrees.tw/blog/post/driversclub",
+        "https://nash.tw/taxi-club/"
+      ]
+    },
+    {
+      "key": "xiao-hong-mei-huo-guo",
+      "name": "小紅莓自助石頭火鍋城",
+      "dish": "桌邊爆香自助石頭火鍋",
+      "price": null,
+      "price_source": null,
+      "address": "台北市松山區寶清街24號",
+      "exit_walk": "捷運南京三民站4號出口步行5分鐘",
+      "hours": "11:30–22:30",
+      "sources": [
+        "https://appletrees.tw/blog/post/cranberries",
+        "https://nash.tw/letsgoxiaohong/"
+      ]
+    },
+    {
+      "key": "jia-de-feng-li-su",
+      "name": "佳德糕餅",
+      "dish": "原味鳳梨酥／蔓越莓鳳梨酥",
+      "price": null,
+      "price_source": null,
+      "address": "台北市松山區南京東路五段88號",
+      "exit_walk": "捷運南京三民站2號出口步行4分鐘",
+      "hours": "08:30–20:30",
+      "sources": [
+        "https://lyes.tw/33466930-%E4%BD%B3%E5%BE%B7%E9%B3%B3%E6%A2%A8%E9%85%A5/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://nash.tw/chen-soba/",
+    "https://anikofoodie.com/chencoldnoodles/",
+    "https://ajtravel.tw/2019-05-12-2055/",
+    "https://taipeiwalker.walkerland.com.tw/articles/view/1604",
+    "https://appletrees.tw/blog/post/driversclub",
+    "https://nash.tw/taxi-club/",
+    "https://appletrees.tw/blog/post/cranberries",
+    "https://nash.tw/letsgoxiaohong/",
+    "https://lyes.tw/33466930-%E4%BD%B3%E5%BE%B7%E9%B3%B3%E6%A2%A8%E9%85%A5/"
+  ],
+  "nearby_hubs": []
+}

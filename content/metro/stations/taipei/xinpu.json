@@ -1,0 +1,106 @@
+{
+  "n": 47,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "新埔",
+  "slug": "xinpu",
+  "metro_lines": [
+    "BL"
+  ],
+  "tier": 1,
+  "tagline": "文化路早午餐、麵線配香腸到裕民街夜市5間必吃",
+  "shops": [
+    {
+      "key": "ukuko",
+      "name": "油庫口蚵仔麵線（文化店）",
+      "dish": "綜合蚵仔大腸麵線與炭烤香腸",
+      "price": "$55（綜合麵線）／$40（烤香腸）",
+      "price_source": "2025 現場菜單",
+      "address": "新北市板橋區文化路一段188巷44號",
+      "exit_walk": "捷運新埔站2號出口步行約6分鐘",
+      "hours": "09:30–19:00（除夕至初四公休）",
+      "sources": [
+        "https://ukuko.com.tw/",
+        "https://icecreamcat.tw/ukuko-oyster/"
+      ]
+    },
+    {
+      "key": "dawangong-lamb",
+      "name": "大碗公當歸羊肉",
+      "dish": "黑金滷肉飯與當歸羊肉片湯",
+      "price": "$30（滷肉飯小）／羊肉湯約$100起",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區四維路112巷2號",
+      "exit_walk": "捷運新埔站1號出口步行約6分鐘",
+      "hours": "16:00–22:00（週日公休）",
+      "sources": [
+        "https://lordcat.net/archives/161292",
+        "https://www.mecocute.com/big-bowl-mutton/"
+      ]
+    },
+    {
+      "key": "56-tangbao",
+      "name": "56巷口湯包",
+      "dish": "小籠湯包與整隻蝦燒賣",
+      "price": "$90（小籠湯包8顆）／$120（蝦仁燒賣）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區裕民街56巷1號",
+      "exit_walk": "捷運新埔站1號出口步行約10分鐘",
+      "hours": "16:30–22:50（週三公休，售完為止）",
+      "sources": [
+        "https://goodeat.tw/food/56ally-xiao-long-bao/",
+        "https://pekoblog.tw/56xiaolongbao/"
+      ]
+    },
+    {
+      "key": "ayi-luroufan",
+      "name": "阿益魯肉飯",
+      "dish": "銅板魯肉飯與焢肉飯",
+      "price": "$15（內用小）／$25（大）／$55（焢肉飯）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區裕民街64號",
+      "exit_walk": "捷運新埔站1號出口步行約9分鐘",
+      "hours": "11:00–20:00",
+      "sources": [
+        "https://mibaoma.tw/ayi/",
+        "https://www.mecocute.com/a-yi/"
+      ]
+    },
+    {
+      "key": "nextdoor-brunch",
+      "name": "隔壁早餐 NextDoor",
+      "dish": "早午餐拼盤與熱煎瀑布吐司",
+      "price": "$190起（早午餐盤）／$75（芋泥起司吐司）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區文化路一段188巷7弄11號",
+      "exit_walk": "捷運新埔站2號出口步行約5分鐘",
+      "hours": "週一至五 07:00–16:30；週六、日 08:00–16:30",
+      "sources": [
+        "https://busy.tw/nextdoor/",
+        "https://upssmile.com/235065/nextdoor"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://ukuko.com.tw/",
+    "https://icecreamcat.tw/ukuko-oyster/",
+    "https://lordcat.net/archives/161292",
+    "https://www.mecocute.com/big-bowl-mutton/",
+    "https://goodeat.tw/food/56ally-xiao-long-bao/",
+    "https://pekoblog.tw/56xiaolongbao/",
+    "https://mibaoma.tw/ayi/",
+    "https://www.mecocute.com/a-yi/",
+    "https://busy.tw/nextdoor/",
+    "https://upssmile.com/235065/nextdoor"
+  ],
+  "nearby_hubs": []
+}

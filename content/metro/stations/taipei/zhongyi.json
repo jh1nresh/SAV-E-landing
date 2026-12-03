@@ -1,0 +1,71 @@
+{
+  "n": 93,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "忠義",
+  "slug": "zhongyi",
+  "metro_lines": [
+    "R"
+  ],
+  "tier": 3,
+  "tagline": "行天宮北投分宮山腳下，沖繩屋台、蔬食義麵與老店小吃",
+  "shops": [
+    {
+      "key": "shao-jiu-li-ju-shi-wu",
+      "name": "燒酒狸居食屋",
+      "dish": "沖繩炒麵／炭火串燒",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區中央北路四段362號",
+      "exit_walk": "捷運忠義站1號出口步行3分鐘",
+      "hours": "11:00–14:30、17:30–21:30（週一公休）",
+      "sources": [
+        "https://www.gomaji.com/blog/%E5%BF%A0%E7%BE%A9%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+      ]
+    },
+    {
+      "key": "niao-wan-yi-er-shu-shi",
+      "name": "鳥玩意兒義式蔬食料理",
+      "dish": "手工薄脆蔬食披薩／義大利麵",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區中央北路四段358號",
+      "exit_walk": "捷運忠義站1號出口步行2分鐘",
+      "hours": "11:00–15:30、17:00–21:00（週一公休）",
+      "sources": [
+        "https://babbitwang.pixnet.net/blog/posts/7106712660"
+      ]
+    },
+    {
+      "key": "guan-du-ke-zai-ping",
+      "name": "關渡蚵仔坪小吃店",
+      "dish": "鮮蚵料理配台式黑白切",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區中央北路四段406號",
+      "exit_walk": "捷運忠義站1號出口步行4分鐘",
+      "hours": null,
+      "sources": [
+        "https://utravel.com.hk/news/detail/14846/%E5%B8%B6%E4%BD%A0%E7%94%A8%E5%8F%B0%E5%8C%97%E6%8D%B7%E9%81%8B"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://www.gomaji.com/blog/%E5%BF%A0%E7%BE%A9%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+    "https://babbitwang.pixnet.net/blog/posts/7106712660",
+    "https://utravel.com.hk/news/detail/14846/%E5%B8%B6%E4%BD%A0%E7%94%A8%E5%8F%B0%E5%8C%97%E6%8D%B7%E9%81%8B"
+  ],
+  "nearby_hubs": [
+    "beitou",
+    "guandu"
+  ]
+}

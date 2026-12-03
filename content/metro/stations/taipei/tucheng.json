@@ -1,0 +1,96 @@
+{
+  "n": 62,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "土城",
+  "slug": "tucheng",
+  "metro_lines": [
+    "BL"
+  ],
+  "tier": 2,
+  "tagline": "和平路市場到金城路，烏醋乾麵、蚵仔麵與巷弄滷肉飯",
+  "shops": [
+    {
+      "key": "xiang-zhuan-tu-cheng",
+      "name": "饗饌台灣小吃 土城店",
+      "dish": "古早味豬油拌飯配台式熱炒",
+      "price": null,
+      "price_source": null,
+      "address": "新北市土城區金城路一段131號1樓",
+      "exit_walk": "捷運土城站1號出口步行3分鐘",
+      "hours": "11:00–14:00、17:00–21:30",
+      "sources": [
+        "https://www.gomaji.com/blog/%E5%9C%9F%E5%9F%8E%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+      ]
+    },
+    {
+      "key": "jin-cheng-wu-cu-mian",
+      "name": "金城路無名烏醋麵",
+      "dish": "烏醋乾麵（小）配骨仔肉湯",
+      "price": "$40",
+      "price_source": "wengweng.tw 食記（小碗烏醋乾麵）",
+      "address": "新北市土城區金城路二段52號",
+      "exit_walk": "捷運土城站1號出口步行7分鐘",
+      "hours": "06:30–14:00（週日公休）",
+      "sources": [
+        "https://wengweng.tw/zhuyin/"
+      ]
+    },
+    {
+      "key": "lao-du-ke-zai-mian",
+      "name": "老杜蚵仔麵 和平店",
+      "dish": "鮮蚵仔麵／香濃雞肉飯配豬肝湯",
+      "price": null,
+      "price_source": null,
+      "address": "新北市土城區和平路2-4號",
+      "exit_walk": "捷運土城站2號出口步行4分鐘",
+      "hours": "06:30–20:00（週六公休）",
+      "sources": [
+        "https://turnnewsapp.com/tw/yummy/67604.html"
+      ]
+    },
+    {
+      "key": "fang-ying-yue-nan-he-fen",
+      "name": "芳瑛越南牛肉河粉 土城和平店",
+      "dish": "綜合蟹醬米粉／生牛肉河粉",
+      "price": null,
+      "price_source": null,
+      "address": "新北市土城區和平路14號",
+      "exit_walk": "捷運土城站2號出口步行4分鐘",
+      "hours": "06:00–14:00（週一公休）",
+      "sources": [
+        "https://yingjun1109.pixnet.net/blog/posts/2034987768"
+      ]
+    },
+    {
+      "key": "yang-er-xiang-lu-rou-fan",
+      "name": "央二巷滷肉飯",
+      "dish": "手切無味精招牌滷肉飯",
+      "price": null,
+      "price_source": null,
+      "address": "新北市土城區中央路二段149巷7號",
+      "exit_walk": "捷運土城站2號出口步行5分鐘",
+      "hours": null,
+      "sources": [
+        "https://goodeat.tw/food/zhongyang-lu-2-ally-lu-rou-fan/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://www.gomaji.com/blog/%E5%9C%9F%E5%9F%8E%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+    "https://wengweng.tw/zhuyin/",
+    "https://turnnewsapp.com/tw/yummy/67604.html",
+    "https://yingjun1109.pixnet.net/blog/posts/2034987768",
+    "https://goodeat.tw/food/zhongyang-lu-2-ally-lu-rou-fan/"
+  ],
+  "nearby_hubs": []
+}

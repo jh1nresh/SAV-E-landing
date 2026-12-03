@@ -1,0 +1,106 @@
+{
+  "n": 51,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "永安市場",
+  "slug": "yongan-market",
+  "metro_lines": [
+    "O"
+  ],
+  "tier": 1,
+  "tagline": "四號公園餐飲戰區，大鍋貼、熟成咖哩到宵夜粥",
+  "shops": [
+    {
+      "key": "yangjia-dumpling",
+      "name": "楊家麵食水餃舘",
+      "dish": "15公分巨無霸大鍋貼與三鮮水餃",
+      "price": "$100–$160（鍋貼6粒）／$115（水餃10粒）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市中和區中和路324巷5號",
+      "exit_walk": "捷運永安市場站唯一出口步行約4分鐘",
+      "hours": "11:00–14:00、17:00–20:30（週一公休）",
+      "sources": [
+        "https://blake.com.tw/blog/post/yangjia-mianshi-202410",
+        "https://anise.tw/281109"
+      ]
+    },
+    {
+      "key": "duimin-cafe",
+      "name": "圖書館對面 Duimin cafe & deli",
+      "dish": "日式咖哩歐姆蛋包飯與早午餐盤",
+      "price": "$220起（咖哩蛋包飯）／$260起（早午餐）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市中和區中和路400巷14弄2號",
+      "exit_walk": "捷運永安市場站唯一出口步行約5分鐘",
+      "hours": "週一至五 11:00–21:30；週六、日 09:00–21:30",
+      "sources": [
+        "https://omofood.com/duimincafedeli/",
+        "https://jeremyfoodie.tw/%E9%A3%9F%E8%A8%98%E6%96%B0%E5%8C%97%E5%B8%82%E4%B8%AD%E5%92%8C%E5%8D%80-%E5%9C%96%E6%9B%B8%E9%A4%A8%E5%B0%8D%E9%9D%A2-duimin-cafe-deli-%E5%92%96%E5%93%A9%E6%AD%90%E5%A7%86%E8%9B%8B/"
+      ]
+    },
+    {
+      "key": "mr-xuefu",
+      "name": "Mr.雪腐（永和店）",
+      "dish": "台18珍奶雪花冰與腸旺鴨血豆腐煲",
+      "price": "$150起（雪花冰）／$110起（鴨血煲）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市永和區得和路2號",
+      "exit_walk": "捷運永安市場站唯一出口步行約7分鐘",
+      "hours": "12:00–22:00",
+      "sources": [
+        "https://tiffany0118.tw/mrchef/",
+        "https://mibaoma.tw/mrchef/"
+      ]
+    },
+    {
+      "key": "tongan-curry",
+      "name": "通庵熟成咖哩（雙和店）",
+      "dish": "28天熟成牛雞綜合咖哩定食",
+      "price": "$230–$280",
+      "price_source": "2025 食記菜單",
+      "address": "新北市中和區中安街48號1樓",
+      "exit_walk": "捷運永安市場站唯一出口步行約6分鐘",
+      "hours": "12:00–14:30、17:00–20:30",
+      "sources": [
+        "https://minako.tw/tongcurry-yunghe/",
+        "https://duringmyjourney.com/tongan-curry/"
+      ]
+    },
+    {
+      "key": "arong-porridge",
+      "name": "阿榮本家香菇肉粥米粉湯",
+      "dish": "香菇肉粥、米粉湯與紅燒肉炸豆腐",
+      "price": "$35起（粥／米粉湯）／$50起（炸物小菜）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市中和區安平路184號",
+      "exit_walk": "捷運永安市場站唯一出口步行約8分鐘",
+      "hours": "17:00–01:00（週一公休）",
+      "sources": [
+        "https://elainelife.com/zhonghe-arong-meat-porridge/",
+        "https://temples.tw/place/9xceyRmyey"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://blake.com.tw/blog/post/yangjia-mianshi-202410",
+    "https://anise.tw/281109",
+    "https://omofood.com/duimincafedeli/",
+    "https://jeremyfoodie.tw/%E9%A3%9F%E8%A8%98%E6%96%B0%E5%8C%97%E5%B8%82%E4%B8%AD%E5%92%8C%E5%8D%80-%E5%9C%96%E6%9B%B8%E9%A4%A8%E5%B0%8D%E9%9D%A2-duimin-cafe-deli-%E5%92%96%E5%93%A9%E6%AD%90%E5%A7%86%E8%9B%8B/",
+    "https://tiffany0118.tw/mrchef/",
+    "https://mibaoma.tw/mrchef/",
+    "https://minako.tw/tongcurry-yunghe/",
+    "https://duringmyjourney.com/tongan-curry/",
+    "https://elainelife.com/zhonghe-arong-meat-porridge/",
+    "https://temples.tw/place/9xceyRmyey"
+  ],
+  "nearby_hubs": []
+}

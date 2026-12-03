@@ -1,0 +1,107 @@
+{
+  "n": 25,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "忠孝新生",
+  "slug": "zhongxiao-xinsheng",
+  "metro_lines": [
+    "BL",
+    "O"
+  ],
+  "tier": 1,
+  "tagline": "華山到光華巷弄，牛肉麵、湯包配冠軍咖啡",
+  "shops": [
+    {
+      "key": "ji-nan-niu-rou-mian",
+      "name": "濟南牛肉麵",
+      "dish": "紅燒牛肉麵（小）",
+      "price": "$230",
+      "price_source": "goodeat.tw 食記菜單",
+      "address": "台北市中正區濟南路二段60之3號",
+      "exit_walk": "捷運忠孝新生站6號出口步行3分鐘",
+      "hours": "週一至週五 11:00–21:00；週六 11:00–16:00（週日公休）",
+      "sources": [
+        "https://goodeat.tw/food/jinan-beef-noodies/",
+        "https://lordcat.net/archives/95072"
+      ]
+    },
+    {
+      "key": "ji-nan-xian-tang-bao",
+      "name": "濟南鮮湯包",
+      "dish": "圓籠鮮湯包／絲瓜蝦仁湯包",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區濟南路三段20號",
+      "exit_walk": "捷運忠孝新生站6號出口步行5分鐘",
+      "hours": "11:20–14:30、17:00–20:30",
+      "sources": [
+        "https://nash.tw/yobrojinan20251/",
+        "https://icecreamcat.tw/zhongzheng-dumplings/"
+      ]
+    },
+    {
+      "key": "yin-ji-shou-gan-mian",
+      "name": "銀記手擀刀切牛肉麵",
+      "dish": "手擀刀切招牌牛肉麵",
+      "price": null,
+      "price_source": null,
+      "address": "台北市中正區八德路一段82巷9弄17號",
+      "exit_walk": "捷運忠孝新生站1號出口步行4分鐘",
+      "hours": "11:00–15:00、17:00–21:00",
+      "sources": [
+        "https://anise.tw/256699",
+        "https://mibaoma.tw/yin-ji/"
+      ]
+    },
+    {
+      "key": "guang-hua-hong-dou-bing",
+      "name": "光華紅豆餅",
+      "dish": "紅豆／奶油爆漿車輪餅",
+      "price": "$20",
+      "price_source": "pekoblog.tw／appletrees.tw 食記",
+      "address": "台北市中正區八德路一段82巷16號",
+      "exit_walk": "捷運忠孝新生站1號出口步行4分鐘",
+      "hours": "12:00–19:00（週日、週一公休，售完提早打烊）",
+      "sources": [
+        "https://pekoblog.tw/post-48532944/",
+        "https://appletrees.tw/blog/post/guanghuahongdoubing"
+      ]
+    },
+    {
+      "key": "simple-kaffa-flagship",
+      "name": "興波咖啡 Simple Kaffa 旗艦店",
+      "dish": "世界冠軍手沖咖啡／皺皺半熟蜂蜜蛋糕",
+      "price": null,
+      "price_source": null,
+      "address": "台北市中正區忠孝東路二段27號",
+      "exit_walk": "捷運忠孝新生站1號出口步行4分鐘",
+      "hours": "10:00–17:00",
+      "sources": [
+        "https://appletrees.tw/blog/post/simplekaffa",
+        "https://mibaoma.tw/simplekaffaflagship/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://goodeat.tw/food/jinan-beef-noodies/",
+    "https://lordcat.net/archives/95072",
+    "https://nash.tw/yobrojinan20251/",
+    "https://icecreamcat.tw/zhongzheng-dumplings/",
+    "https://anise.tw/256699",
+    "https://mibaoma.tw/yin-ji/",
+    "https://pekoblog.tw/post-48532944/",
+    "https://appletrees.tw/blog/post/guanghuahongdoubing",
+    "https://appletrees.tw/blog/post/simplekaffa",
+    "https://mibaoma.tw/simplekaffaflagship/"
+  ],
+  "nearby_hubs": []
+}

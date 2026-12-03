@@ -1,0 +1,75 @@
+{
+  "n": 95,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "頂埔",
+  "slug": "dingpu",
+  "metro_lines": [
+    "BL"
+  ],
+  "tier": 3,
+  "tagline": "中央路四段科技園區日常，紅麵線、平價拉麵與家常定食",
+  "shops": [
+    {
+      "key": "ding-pu-hong-mian-xian",
+      "name": "頂埔紅麵線",
+      "dish": "柴魚大腸頭紅麵線配筒仔米糕",
+      "price": null,
+      "price_source": null,
+      "address": "新北市土城區中央路四段219號",
+      "exit_walk": "捷運頂埔站3號出口步行5分鐘",
+      "hours": "週一至週五 07:00–16:00；週六 06:00–12:30（週日公休）",
+      "sources": [
+        "https://litwenblog.com/tucheng-redvermicelli/",
+        "https://moonsally.com/dingpu-noodels/"
+      ]
+    },
+    {
+      "key": "kitchen-43",
+      "name": "43 私廚",
+      "dish": "豚骨拉麵／麻油豬肝小菜",
+      "price": null,
+      "price_source": null,
+      "address": "新北市土城區中央路四段87號",
+      "exit_walk": "捷運頂埔站2號出口步行3分鐘",
+      "hours": "週一至週五 11:00–14:00、17:00–20:30（週六公休）",
+      "sources": [
+        "https://www.gomaji.com/blog/%E9%A0%82%E5%9F%94%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+        "https://minnie0116.pixnet.net/blog/posts/17343209882"
+      ]
+    },
+    {
+      "key": "shi-ju-liao-li",
+      "name": "食聚料理廚房",
+      "dish": "無味精家常現做每週限定定食",
+      "price": null,
+      "price_source": null,
+      "address": "新北市土城區中央路四段128-1號",
+      "exit_walk": "捷運頂埔站1號出口步行2分鐘",
+      "hours": "11:00–13:30、17:00–19:30（週六、週日公休）",
+      "sources": [
+        "https://foodmedia.com.tw/?p=5469"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://litwenblog.com/tucheng-redvermicelli/",
+    "https://moonsally.com/dingpu-noodels/",
+    "https://www.gomaji.com/blog/%E9%A0%82%E5%9F%94%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+    "https://minnie0116.pixnet.net/blog/posts/17343209882",
+    "https://foodmedia.com.tw/?p=5469"
+  ],
+  "nearby_hubs": [
+    "tucheng",
+    "haishan"
+  ]
+}

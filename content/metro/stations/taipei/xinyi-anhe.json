@@ -1,0 +1,106 @@
+{
+  "n": 33,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "信義安和",
+  "slug": "xinyi-anhe",
+  "metro_lines": [
+    "R"
+  ],
+  "tier": 1,
+  "tagline": "臨江通化夜市米其林巡禮，冰火湯圓到熱炒冷滷",
+  "shops": [
+    {
+      "key": "yu-pin-yuan-tang-yuan",
+      "name": "御品元冰火湯圓",
+      "dish": "桂花綜合冰火湯圓",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區通化街39巷50弄31號",
+      "exit_walk": "捷運信義安和站4號出口步行6分鐘",
+      "hours": "週一至週四 18:00–00:00；週五至週日 17:30–00:00",
+      "sources": [
+        "https://mimigo.tw/linjiang-night-market/",
+        "https://www.shop1688.com.tw/aom20200227192/contact.html"
+      ]
+    },
+    {
+      "key": "luo-ji-xiao-chao",
+      "name": "駱記小炒",
+      "dish": "大火炒螺肉／炒牛肉",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區通化街39巷50弄27號",
+      "exit_walk": "捷運信義安和站4號出口步行6分鐘",
+      "hours": "17:00–00:00（週二公休）",
+      "sources": [
+        "https://goodeat.tw/food/lo-chi-hsiao-chao/",
+        "https://niniyeh.com/luo-ji/"
+      ]
+    },
+    {
+      "key": "liang-ji-lu-wei",
+      "name": "梁記滷味",
+      "dish": "廣東風味冷滷味（鴨脆腸、豆乾）",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區通化街39巷50弄33號",
+      "exit_walk": "捷運信義安和站4號出口步行6分鐘",
+      "hours": "17:50–01:30（隔週二公休）",
+      "sources": [
+        "https://mibaoma.tw/liang-ji-lu-wei/",
+        "https://taiwantour.net/night-market/"
+      ]
+    },
+    {
+      "key": "hong-hua-yan-shui-ji",
+      "name": "紅花麻辣鹽水雞 通化總店",
+      "dish": "招牌麻辣鹽水雞腿",
+      "price": "$70",
+      "price_source": "nash.tw 食記（鹽水雞腿）",
+      "address": "台北市大安區臨江街103號",
+      "exit_walk": "捷運信義安和站4號出口步行7分鐘",
+      "hours": "16:00–00:30",
+      "sources": [
+        "https://nash.tw/rfr/",
+        "https://appletrees.tw/blog/post/redflowerchicken"
+      ]
+    },
+    {
+      "key": "lin-ji-sheng-jian-bao",
+      "name": "林記上海生煎包",
+      "dish": "上海生煎包／脆底鍋貼",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區臨江街21號",
+      "exit_walk": "捷運信義安和站4號出口步行7分鐘",
+      "hours": "16:00–00:00",
+      "sources": [
+        "https://lordcat.net/archives/715",
+        "https://wisely.tw/read-30289.html"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://mimigo.tw/linjiang-night-market/",
+    "https://www.shop1688.com.tw/aom20200227192/contact.html",
+    "https://goodeat.tw/food/lo-chi-hsiao-chao/",
+    "https://niniyeh.com/luo-ji/",
+    "https://mibaoma.tw/liang-ji-lu-wei/",
+    "https://taiwantour.net/night-market/",
+    "https://nash.tw/rfr/",
+    "https://appletrees.tw/blog/post/redflowerchicken",
+    "https://lordcat.net/archives/715",
+    "https://wisely.tw/read-30289.html"
+  ],
+  "nearby_hubs": []
+}

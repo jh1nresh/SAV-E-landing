@@ -1,0 +1,106 @@
+{
+  "n": 44,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "西湖",
+  "slug": "xihu",
+  "metro_lines": [
+    "BR"
+  ],
+  "tier": 1,
+  "tagline": "西湖市場2樓與285巷，內科上班族5間愛店",
+  "shops": [
+    {
+      "key": "xinye-baozaifan",
+      "name": "新爺煲仔飯",
+      "dish": "豉汁排骨煲仔飯／雙拼煲仔飯",
+      "price": "$130（豉汁排骨）／$160（雙拼）",
+      "price_source": "2025 食記菜單",
+      "address": "台北市內湖區內湖路一段285號2樓（西湖市場2F 67號攤）",
+      "exit_walk": "捷運西湖站1號出口步行約1分鐘（直達西湖市場2樓）",
+      "hours": "11:00–14:00、17:00–19:45（週六、日公休）",
+      "sources": [
+        "https://kkmurmur.com/xin-ye-bao-zi-fan/",
+        "https://btplays.com/article/828"
+      ]
+    },
+    {
+      "key": "285-dapaidang",
+      "name": "285大排檔",
+      "dish": "炸排骨飯／滷肉飯便當",
+      "price": "$110（炸排骨飯）／$70（滷肉飯便當小）",
+      "price_source": "2025 菜單記錄",
+      "address": "台北市內湖區內湖路一段285號2樓（西湖市場2F）",
+      "exit_walk": "捷運西湖站1號出口步行約1分鐘（直達西湖市場2樓）",
+      "hours": "週一至週五營業（週五僅營業半天，週六、日公休）",
+      "sources": [
+        "https://dinbendon.net/do/idine?shop=513642",
+        "https://www.menupapa.com/menu/16117"
+      ]
+    },
+    {
+      "key": "fumantang",
+      "name": "富滿堂豬腳極品",
+      "dish": "腿扣便當／綜合豬腳便當",
+      "price": "$150（腿扣便當）／$140（綜合便當）",
+      "price_source": "2025 菜單記錄",
+      "address": "台北市內湖區內湖路一段285巷10號1樓",
+      "exit_walk": "捷運西湖站1號出口步行約3分鐘",
+      "hours": "11:00–20:00（週日公休）",
+      "sources": [
+        "https://alinalife.tw/fumantang-porkknuckle/",
+        "https://www.menupapa.com/menu/6250"
+      ]
+    },
+    {
+      "key": "mianxianchen",
+      "name": "麵線陳專業麵線",
+      "dish": "蝦扯蛋麵線／五福麵線",
+      "price": "$75（小）／$90（大）",
+      "price_source": "2025 食記菜單",
+      "address": "台北市內湖區內湖路一段285巷67弄1號",
+      "exit_walk": "捷運西湖站1號出口步行約5分鐘",
+      "hours": "08:30–17:00（週一、二公休，售完為止）",
+      "sources": [
+        "https://lordcat.net/archives/111668",
+        "https://www.walkerland.com.tw/article/view/318628"
+      ]
+    },
+    {
+      "key": "lailai-soymilk",
+      "name": "來來豆漿（內湖總店）",
+      "dish": "炭燒豆漿與手工蛋餅",
+      "price": "$35（豆漿）／$45（原味蛋餅）",
+      "price_source": "2025 食記菜單",
+      "address": "台北市內湖區內湖路一段93號",
+      "exit_walk": "捷運西湖站1號出口步行約8分鐘",
+      "hours": "24小時營業",
+      "sources": [
+        "https://wanteatfood.com/98988",
+        "https://xnfood.com.tw/come-on-milk/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://kkmurmur.com/xin-ye-bao-zi-fan/",
+    "https://btplays.com/article/828",
+    "https://dinbendon.net/do/idine?shop=513642",
+    "https://www.menupapa.com/menu/16117",
+    "https://alinalife.tw/fumantang-porkknuckle/",
+    "https://www.menupapa.com/menu/6250",
+    "https://lordcat.net/archives/111668",
+    "https://www.walkerland.com.tw/article/view/318628",
+    "https://wanteatfood.com/98988",
+    "https://xnfood.com.tw/come-on-milk/"
+  ],
+  "nearby_hubs": []
+}

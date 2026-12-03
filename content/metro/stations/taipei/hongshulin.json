@@ -1,0 +1,71 @@
+{
+  "n": 94,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "紅樹林",
+  "slug": "hongshulin",
+  "metro_lines": [
+    "R"
+  ],
+  "tier": 3,
+  "tagline": "淡水河畔慢步調食光，河景私房菜、早午餐與歐風甜點",
+  "shops": [
+    {
+      "key": "qiong-jing-yuan-cafe",
+      "name": "芎經園咖啡店複合式餐廳",
+      "dish": "香酥烤雞／麴香紅糟肉配河景下午茶",
+      "price": null,
+      "price_source": null,
+      "address": "新北市淡水區中正東路二段5巷25號",
+      "exit_walk": "捷運紅樹林站1號出口步行5分鐘",
+      "hours": "11:00–21:00（週四公休）",
+      "sources": [
+        "https://newtaipei.travel/zh-tw/shop/detail/208105"
+      ]
+    },
+    {
+      "key": "brunch-818",
+      "name": "818悠活早午餐",
+      "dish": "豐盛手作早午餐拼盤／總匯三明治",
+      "price": null,
+      "price_source": null,
+      "address": "新北市淡水區八勢一街8號",
+      "exit_walk": "捷運紅樹林站1號出口步行3分鐘",
+      "hours": "06:00–15:00",
+      "sources": [
+        "https://ub874001.pixnet.net/blog/posts/902371866356991182"
+      ]
+    },
+    {
+      "key": "xian-tian-mydeli",
+      "name": "閑恬 MyDeli 手作美味坊",
+      "dish": "歐式手作鹹派／起司蛋糕",
+      "price": null,
+      "price_source": null,
+      "address": "新北市淡水區坪頂路22號",
+      "exit_walk": "捷運紅樹林站2號出口步行8分鐘",
+      "hours": null,
+      "sources": [
+        "https://sosense.tw/mydeli/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://newtaipei.travel/zh-tw/shop/detail/208105",
+    "https://ub874001.pixnet.net/blog/posts/902371866356991182",
+    "https://sosense.tw/mydeli/"
+  ],
+  "nearby_hubs": [
+    "tamsui",
+    "zhuwei"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "n": 69,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "七張",
+  "slug": "qizhang",
+  "metro_lines": ["G"],
+  "tier": 2,
+  "tagline": "寶橋路到中正路排隊羊肉湯、排骨炒飯與川味麵堂",
+  "shops": [
+    {
+      "key": "laigangshan-mutton",
+      "name": "賴岡山羊肉",
+      "dish": "當歸帶皮羊肉湯、黑金膠質滷肉飯、羊腳筋湯",
+      "price": "滷肉飯 $35／羊肉湯 $160–$200+",
+      "price_source": "2025–2026 食記",
+      "address": "新北市新店區中正路244-4號1樓",
+      "exit_walk": "捷運七張站1號出口步行約9分鐘",
+      "hours": "16:00–00:00（週四公休）",
+      "sources": [
+        "https://appletrees.tw/blog/post/laigangshanyangrou",
+        "https://marsfood.tw/lai-mutton/"
+      ]
+    },
+    {
+      "key": "xiaole-noodle-baoqiao",
+      "name": "小樂精緻麵食館 寶橋店",
+      "dish": "排骨蛋炒飯、蝦仁紅油抄手拌麵、麻辣雞",
+      "price": "排骨蛋炒飯 $160／蝦仁餛飩麵 $90",
+      "price_source": "2025–2026 食記",
+      "address": "新北市新店區寶橋路67號",
+      "exit_walk": "捷運七張站1號出口步行約6分鐘",
+      "hours": "11:30–20:30（週六公休）",
+      "sources": [
+        "https://appletrees.tw/blog/post/xiale",
+        "https://letsplay.tw/xiaolenoodle/"
+      ]
+    },
+    {
+      "key": "wenwen-breakfast",
+      "name": "穩穩早餐店",
+      "dish": "芋泥肉鬆蛋餅、花生醬雙起司肉蛋吐司、高大鮮奶茶",
+      "price": "蛋餅吐司 $55–$85",
+      "price_source": "2025–2026 食記",
+      "address": "新北市新店區北新路二段121巷4號1樓",
+      "exit_walk": "捷運七張站1號出口步行約2分鐘",
+      "hours": "週一至週五 07:00–11:00；週六、週日 08:00–12:30",
+      "sources": [
+        "https://omofood.com/winwintoast/",
+        "https://ifoodie.tw/post/60f790fa873d7902cf9abf05"
+      ]
+    },
+    {
+      "key": "linshushu-sichuan-noodles",
+      "name": "林蜀塾川味麵堂 新店店",
+      "dish": "四川擔擔麵、重慶紅油小麵、藤椒紅油豬頭皮",
+      "price": "拌麵 $85–$120／湯麵 $155–$170",
+      "price_source": "2025–2026 菜單",
+      "address": "新北市新店區寶橋路6巷4號",
+      "exit_walk": "捷運七張站1號出口步行約4分鐘",
+      "hours": "12:00–14:00、17:30–20:30",
+      "sources": [
+        "https://wisely.tw/read-29777.html",
+        "https://deangchuchat.pixnet.net/blog/posts/8227230094"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://appletrees.tw/blog/post/laigangshanyangrou",
+    "https://marsfood.tw/lai-mutton/",
+    "https://appletrees.tw/blog/post/xiale",
+    "https://letsplay.tw/xiaolenoodle/",
+    "https://omofood.com/winwintoast/",
+    "https://ifoodie.tw/post/60f790fa873d7902cf9abf05",
+    "https://wisely.tw/read-29777.html",
+    "https://deangchuchat.pixnet.net/blog/posts/8227230094"
+  ],
+  "nearby_hubs": []
+}

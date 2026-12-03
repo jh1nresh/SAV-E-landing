@@ -1,0 +1,97 @@
+{
+  "n": 37,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "石牌",
+  "slug": "shipai",
+  "metro_lines": ["R"],
+  "tier": 1,
+  "tagline": "石牌商城裕民一路排隊鍋貼、彈芽麵與古早味冰",
+  "shops": [
+    {
+      "key": "acai-potstickers-shipai",
+      "name": "阿財鍋貼水餃專賣店 石牌創始店",
+      "dish": "韭黃鮮肉鍋貼、高麗菜鮮肉水餃、酸辣湯",
+      "price": "鍋貼 $9／顆、酸辣湯 $40",
+      "price_source": "2025–2026 食記",
+      "address": "台北市北投區裕民一路40巷5號",
+      "exit_walk": "捷運石牌站2號出口步行約6分鐘",
+      "hours": "11:00–14:00、16:00–21:30（週三公休；週四僅供外帶）",
+      "sources": [
+        "https://www.mecocute.com/a-cai/",
+        "https://yukigo.tw/post-47494131/"
+      ]
+    },
+    {
+      "key": "shuiguibo-old-taste",
+      "name": "水龜伯古早味",
+      "dish": "黑糖燒麻糬、雙仙鬧奶、黑糖刨冰",
+      "price": "黑糖刨冰 $55起／燒麻糬 $60（兩顆）／雙仙鬧奶 $75",
+      "price_source": "2025–2026 食記",
+      "address": "台北市北投區石牌路二段75巷8號",
+      "exit_walk": "捷運石牌站1號出口步行約5分鐘",
+      "hours": "11:30–23:00",
+      "sources": [
+        "https://hanblog.tw/sgb_dessert/",
+        "https://nash.tw/shueeeguibog/"
+      ]
+    },
+    {
+      "key": "tanya-noodles",
+      "name": "彈芽麵",
+      "dish": "木須肉絲炒麵、半筋半肉牛肉麵、口水雞",
+      "price": "炒麵小份 $90–$125／牛肉麵 $230",
+      "price_source": "2025/11 食記",
+      "address": "台北市北投區裕民一路40巷15號",
+      "exit_walk": "捷運石牌站2號出口步行約6分鐘",
+      "hours": "11:00–13:55、16:30–20:55（週二公休）",
+      "sources": [
+        "https://kkmurmur.com/tan-ya-noodles/",
+        "https://letsplay.tw/danya2511/"
+      ]
+    },
+    {
+      "key": "xiaoji-big-wonton",
+      "name": "蕭記大餛飩",
+      "dish": "鮮肉大餛飩湯、手工鹹湯圓、油泡肉丸",
+      "price": "大餛飩湯 $100起／肉丸 $50／綜合鹹湯圓 $115–$125",
+      "price_source": "2025/08 食記",
+      "address": "台北市北投區裕民一路40巷21號",
+      "exit_walk": "捷運石牌站2號出口步行約5分鐘",
+      "hours": "07:00–14:00（週一公休，售完為止）",
+      "sources": [
+        "https://nash.tw/xiao-ji-wonton/",
+        "https://blake.com.tw/blog/post/xiao-ji-da-huntun-2508"
+      ]
+    },
+    {
+      "key": "shipai-unnamed-egg-pancake",
+      "name": "石牌無名手工蛋餅",
+      "dish": "現桿手工蛋餅、花生湯、飯糰加蛋",
+      "price": "手工蛋餅 $45／花生湯 $43–$48",
+      "price_source": "2025–2026 食記",
+      "address": "台北市北投區實踐街48巷7號",
+      "exit_walk": "捷運石牌站1號出口步行約10分鐘",
+      "hours": "06:00–11:00（週二公休）",
+      "sources": [
+        "https://appletrees.tw/blog/post/shipaidanbing",
+        "https://bigsharkgogogo.tw/shipai-unnamedaa/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://www.mecocute.com/a-cai/",
+    "https://yukigo.tw/post-47494131/",
+    "https://hanblog.tw/sgb_dessert/",
+    "https://nash.tw/shueeeguibog/",
+    "https://kkmurmur.com/tan-ya-noodles/",
+    "https://letsplay.tw/danya2511/",
+    "https://nash.tw/xiao-ji-wonton/",
+    "https://blake.com.tw/blog/post/xiao-ji-da-huntun-2508",
+    "https://appletrees.tw/blog/post/shipaidanbing",
+    "https://bigsharkgogogo.tw/shipai-unnamedaa/"
+  ],
+  "nearby_hubs": []
+}

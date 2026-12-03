@@ -1,0 +1,103 @@
+{
+  "n": 46,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "板橋",
+  "slug": "banqiao",
+  "metro_lines": [
+    "BL",
+    "Y"
+  ],
+  "tier": 1,
+  "tagline": "新板特區從銅板油飯到沙鍋粥甜點，5間必收",
+  "shops": [
+    {
+      "key": "liubiju",
+      "name": "六必居潮州一品沙鍋粥（中山總店）",
+      "dish": "招牌紅蟳粥／鮑魚粥",
+      "price": "$935起（2人份）",
+      "price_source": "2025 菜單記錄",
+      "address": "新北市板橋區中山路一段158號",
+      "exit_walk": "捷運板橋站3A出口步行約5分鐘",
+      "hours": "週一至四 11:30–14:00、17:30–22:40；週五至23:10；週六、日 11:30–23:10",
+      "sources": [
+        "https://www.mecocute.com/liubiju/",
+        "https://bobotravel.tw/blog/post/liubiju"
+      ]
+    },
+    {
+      "key": "tentendenden",
+      "name": "點點甜甜 Ten Ten Den Den",
+      "dish": "小山園抹茶戚風與手作塔",
+      "price": "$150–$200（切片蛋糕）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區光正街45巷2弄2號",
+      "exit_walk": "捷運板橋站3號出口步行約6分鐘",
+      "hours": "12:30–20:00（不定休依粉專公告）",
+      "sources": [
+        "https://2baby.tw/tentendenden/",
+        "https://salihaha.com/tenden/"
+      ]
+    },
+    {
+      "key": "shenqiu-mianxian",
+      "name": "深丘大腸蚵仔麵線",
+      "dish": "大腸蚵仔綜合麵線",
+      "price": "$55（小）／$75（大）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區新府路2號之1",
+      "exit_walk": "捷運板橋站2號出口步行約6分鐘",
+      "hours": "週一至五 06:00–14:00；週六 06:00–12:00（週日公休，售完為止）",
+      "sources": [
+        "https://appletrees.tw/blog/post/shenqiubq",
+        "https://anise.tw/271227"
+      ]
+    },
+    {
+      "key": "ponpie",
+      "name": "PONPIE 澎派",
+      "dish": "手作季節水果塔與戚風蛋糕",
+      "price": "$150–$200",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區民權路202巷4弄1號",
+      "exit_walk": "捷運板橋站1號出口步行約6分鐘",
+      "hours": "12:00–19:30",
+      "sources": [
+        "https://dpmm2021.pixnet.net/blog/posts/16050163562"
+      ]
+    },
+    {
+      "key": "jianguo-oilrice",
+      "name": "建國街無名油飯",
+      "dish": "古早味油飯與餛飩湯",
+      "price": "$15（油飯）／$25（餛飩湯）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區建國街49號",
+      "exit_walk": "捷運板橋站3號出口步行約7分鐘",
+      "hours": "07:00–13:00（賣完為止）",
+      "sources": [
+        "https://pekoblog.tw/post-46443498/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://www.mecocute.com/liubiju/",
+    "https://bobotravel.tw/blog/post/liubiju",
+    "https://2baby.tw/tentendenden/",
+    "https://salihaha.com/tenden/",
+    "https://appletrees.tw/blog/post/shenqiubq",
+    "https://anise.tw/271227",
+    "https://dpmm2021.pixnet.net/blog/posts/16050163562",
+    "https://pekoblog.tw/post-46443498/"
+  ],
+  "nearby_hubs": []
+}

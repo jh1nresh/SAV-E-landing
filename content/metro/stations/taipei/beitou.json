@@ -1,0 +1,97 @@
+{
+  "n": 38,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "北投",
+  "slug": "beitou",
+  "metro_lines": ["R"],
+  "tier": 1,
+  "tagline": "光明路到北投市場黑金滷肉飯、肉羹與古早紅茶",
+  "shops": [
+    {
+      "key": "hanqi-meat-thick-soup",
+      "name": "漢奇肉羹店",
+      "dish": "肉羹湯、四樣綜合湯（肉羹、排骨酥、豬腸、貢丸）、魯肉飯",
+      "price": "羹湯 $60–$90／魯肉飯 $25",
+      "price_source": "2025 食記",
+      "address": "台北市北投區光明路48號",
+      "exit_walk": "捷運北投站1號出口步行約3分鐘",
+      "hours": "06:30–15:30（週二公休）",
+      "sources": [
+        "https://appletrees.tw/blog/post/hanqirougeng",
+        "https://nash.tw/hanqi2025/"
+      ]
+    },
+    {
+      "key": "aizaicai-braised-pork-rice",
+      "name": "矮仔財滷肉飯",
+      "dish": "黑金滷肉飯、紅燒蹄膀、大腸頭",
+      "price": "滷肉飯 小 $30／大 $40；紅燒蹄膀 $60–$70起",
+      "price_source": "2025–2026 食記",
+      "address": "台北市北投區磺港路33號（北投中繼市場D區418/419號攤）",
+      "exit_walk": "捷運北投站1號出口步行約8分鐘",
+      "hours": "07:00–13:00（週一、週四公休，賣完為止）",
+      "sources": [
+        "https://almablog.tw/blog/post/175363",
+        "https://blake.com.tw/blog/post/ai-zi-cai"
+      ]
+    },
+    {
+      "key": "gaoji-tea-shop",
+      "name": "高記茶莊",
+      "dish": "招牌無憂茶（烏龍綠）、古早味紅茶、鮮奶茶",
+      "price": "中杯 $20–$36／大杯 $25–$45",
+      "price_source": "2025–2026 食記",
+      "address": "台北市北投區清江路25巷54號",
+      "exit_walk": "捷運北投站2號出口步行約8分鐘",
+      "hours": "07:00–22:00",
+      "sources": [
+        "https://bonie.tw/taipei-gaoji-chazhuang-tea-shop/",
+        "https://appletrees.tw/blog/post/gaojichazhuang"
+      ]
+    },
+    {
+      "key": "jianji-spare-rib-noodles",
+      "name": "簡記排骨酥麵",
+      "dish": "排骨酥麵、排骨酥湯、油蔥乾麵",
+      "price": "排骨酥麵 $80–$135／排骨酥湯 $110／乾麵 $45–$60",
+      "price_source": "2025–2026 食記",
+      "address": "台北市北投區公館路9號",
+      "exit_walk": "捷運北投站1號出口步行約8分鐘",
+      "hours": "10:00–14:00、16:30–19:00（週二公休）",
+      "sources": [
+        "https://kkmurmur.com/jian-ji/",
+        "https://nash.tw/jianji/"
+      ]
+    },
+    {
+      "key": "caiyuanyi-black-tea",
+      "name": "蔡元益紅茶",
+      "dish": "古早味紅茶、隱藏版三合一（紅茶加綠茶加烏梅汁）",
+      "price": "小杯 $15起／中大杯 $25–$40",
+      "price_source": "2025–2026 食記",
+      "address": "台北市北投區新市街15號",
+      "exit_walk": "捷運北投站2號出口步行約7分鐘",
+      "hours": "09:00–22:30（週一公休）",
+      "sources": [
+        "https://nash.tw/tsaiyuanyi-black-tea/",
+        "https://hamibobo.tw/tsaiyuanyi-black-tea/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://appletrees.tw/blog/post/hanqirougeng",
+    "https://nash.tw/hanqi2025/",
+    "https://almablog.tw/blog/post/175363",
+    "https://blake.com.tw/blog/post/ai-zi-cai",
+    "https://bonie.tw/taipei-gaoji-chazhuang-tea-shop/",
+    "https://appletrees.tw/blog/post/gaojichazhuang",
+    "https://kkmurmur.com/jian-ji/",
+    "https://nash.tw/jianji/",
+    "https://nash.tw/tsaiyuanyi-black-tea/",
+    "https://hamibobo.tw/tsaiyuanyi-black-tea/"
+  ],
+  "nearby_hubs": []
+}

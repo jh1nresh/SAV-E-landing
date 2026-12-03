@@ -1,0 +1,64 @@
+{
+  "n": 106,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "松山機場",
+  "slug": "songshan-airport",
+  "metro_lines": ["BR"],
+  "tier": 3,
+  "tagline": "航廈牛肉麵與敦化北路人氣餐酒館、海鮮粥火鍋",
+  "shops": [
+    {
+      "key": "pinchuanlan-songshan-airport",
+      "name": "品川蘭 松山機場店",
+      "dish": "紅燒牛肉麵、清燉牛肉麵、帶骨牛小排麵",
+      "price": "$250–$450",
+      "price_source": "2025–2026 報導",
+      "address": "台北市松山區敦化北路340-9號2樓（松山機場第一航廈）",
+      "exit_walk": "捷運松山機場站1號出口步行約3分鐘",
+      "hours": "11:00–20:00",
+      "sources": [
+        "https://www.pinchuanlan.com.tw/Store",
+        "https://www.xinmedia.com/article/301646"
+      ]
+    },
+    {
+      "key": "meowvelous-dunbei",
+      "name": "貓下去敦北俱樂部",
+      "dish": "冠軍薯條、台北涼麵、炸雞與歐陸台味餐酒",
+      "price": null,
+      "price_source": null,
+      "address": "台北市松山區敦化北路218號",
+      "exit_walk": "捷運松山機場站3號出口步行約9分鐘",
+      "hours": "11:30–15:00、17:30–23:30",
+      "sources": [
+        "https://taiwan17go.com/br13food09/",
+        "https://inline.app/booking/-LMrceh80alSnzoyoC2c:inline-live-2a466/-LMrcei6xWvUdqI2052q?language=zh-tw"
+      ]
+    },
+    {
+      "key": "twelve-baskets-dunbei",
+      "name": "十二籃粥火鍋 敦北店",
+      "dish": "生猛海陸大沙公粥火鍋、手工花枝漿",
+      "price": null,
+      "price_source": null,
+      "address": "台北市松山區敦化北路222巷9號",
+      "exit_walk": "捷運松山機場站3號出口步行約9分鐘",
+      "hours": "11:30–22:00（週一公休）",
+      "sources": [
+        "https://ally701.pixnet.net/blog/posts/9448412105",
+        "https://taiwan17go.com/br13food09/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://www.pinchuanlan.com.tw/Store",
+    "https://www.xinmedia.com/article/301646",
+    "https://taiwan17go.com/br13food09/",
+    "https://inline.app/booking/-LMrceh80alSnzoyoC2c:inline-live-2a466/-LMrcei6xWvUdqI2052q?language=zh-tw",
+    "https://ally701.pixnet.net/blog/posts/9448412105"
+  ],
+  "nearby_hubs": ["zhongshan-junior-high-school", "nanjing-fuxing"]
+}

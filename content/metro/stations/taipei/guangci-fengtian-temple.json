@@ -1,0 +1,84 @@
+{
+  "n": 54,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "廣慈／奉天宮",
+  "slug": "guangci-fengtian-temple",
+  "metro_lines": [
+    "R"
+  ],
+  "tier": 2,
+  "tagline": "福德街奉天宮早市老味，水煎包、餡餅粥到羊角饅頭",
+  "shops": [
+    {
+      "key": "feng-tian-gong-jian-bao",
+      "name": "奉天宮素食水煎包",
+      "dish": "手工雙面酥煎高麗菜水煎包",
+      "price": null,
+      "price_source": null,
+      "address": "台北市信義區福德街228號",
+      "exit_walk": "捷運廣慈／奉天宮站1號出口步行5分鐘",
+      "hours": "06:00–12:00（售完為止）",
+      "sources": [
+        "https://food.suiis.com/main.aspx?id=1792",
+        "https://myself781021.pixnet.net/blog/posts/8231104509"
+      ]
+    },
+    {
+      "key": "guo-jia-su-shi-shou-si",
+      "name": "郭家素食壽司",
+      "dish": "招牌河粉壽司／黑米綜合壽司",
+      "price": null,
+      "price_source": null,
+      "address": "台北市信義區福德街219號",
+      "exit_walk": "捷運廣慈／奉天宮站1號出口步行5分鐘",
+      "hours": "06:00–12:00（售完提早收攤）",
+      "sources": [
+        "https://bibi0920.pixnet.net/blog/posts/10180478012"
+      ]
+    },
+    {
+      "key": "fu-de-xian-bing-zhou",
+      "name": "福德餡餅粥",
+      "dish": "炒貓耳朵／小獅子頭湯",
+      "price": null,
+      "price_source": null,
+      "address": "台北市信義區福德街268巷45號",
+      "exit_walk": "捷運廣慈／奉天宮站1號出口步行6分鐘",
+      "hours": "11:00–14:00、17:00–21:00",
+      "sources": [
+        "https://anise.tw/249181"
+      ]
+    },
+    {
+      "key": "bao-ji-man-tou",
+      "name": "包記饅頭店",
+      "dish": "烘烤羊角饅頭",
+      "price": null,
+      "price_source": null,
+      "address": "台北市信義區福德街284號",
+      "exit_walk": "捷運廣慈／奉天宮站1號出口步行6分鐘",
+      "hours": "07:00–18:00（週三公休）",
+      "sources": [
+        "https://www.youtube.com/watch?v=RrnYUOKOwV4"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://food.suiis.com/main.aspx?id=1792",
+    "https://myself781021.pixnet.net/blog/posts/8231104509",
+    "https://bibi0920.pixnet.net/blog/posts/10180478012",
+    "https://anise.tw/249181",
+    "https://www.youtube.com/watch?v=RrnYUOKOwV4"
+  ],
+  "nearby_hubs": []
+}

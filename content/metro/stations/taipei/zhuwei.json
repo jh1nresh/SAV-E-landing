@@ -1,0 +1,84 @@
+{
+  "n": 61,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "竹圍",
+  "slug": "zhuwei",
+  "metro_lines": [
+    "R"
+  ],
+  "tier": 2,
+  "tagline": "民族路到馬偕周邊，創始炸雞、水餃燒臘與居酒屋",
+  "shops": [
+    {
+      "key": "xin-ji-cai-zhu-wei",
+      "name": "馨雞財竹圍創始總店",
+      "dish": "招牌現炸脆皮雞排",
+      "price": null,
+      "price_source": null,
+      "address": "新北市淡水區民族路31-8號",
+      "exit_walk": "捷運竹圍站1號出口步行4分鐘",
+      "hours": "14:30–22:00",
+      "sources": [
+        "https://yogiiilovestea.pixnet.net/blog/posts/16061761199"
+      ]
+    },
+    {
+      "key": "deng-liang-you-jiao",
+      "name": "燈亮有餃",
+      "dish": "手工鮮肉蒸餃／捲餅",
+      "price": null,
+      "price_source": null,
+      "address": "新北市淡水區民權路177之3號",
+      "exit_walk": "捷運竹圍站1號出口步行3分鐘",
+      "hours": "11:00–14:00、16:30–20:00（週日公休）",
+      "sources": [
+        "https://kwangs.pixnet.net/blog/posts/7120690036"
+      ]
+    },
+    {
+      "key": "niao-shao-zhu-wei",
+      "name": "蔦燒日式居酒屋 竹圍店",
+      "dish": "炭火串燒盛合／明太子雞腿肉串",
+      "price": null,
+      "price_source": null,
+      "address": "新北市淡水區民權路145巷3號",
+      "exit_walk": "捷運竹圍站1號出口步行2分鐘",
+      "hours": "17:00–00:00",
+      "sources": [
+        "https://hellomoni.pixnet.net/blog/posts/2036804344"
+      ]
+    },
+    {
+      "key": "liang-ji-shao-la-zhu-wei",
+      "name": "梁記港式燒臘",
+      "dish": "港式三寶飯／燒鴨便當",
+      "price": null,
+      "price_source": null,
+      "address": "新北市淡水區民生路62號",
+      "exit_walk": "捷運竹圍站1號出口步行5分鐘",
+      "hours": "10:30–20:00",
+      "sources": [
+        "https://kaikk.tw/liang-ji-zhuwei/",
+        "https://wudani.com/linang/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://yogiiilovestea.pixnet.net/blog/posts/16061761199",
+    "https://kwangs.pixnet.net/blog/posts/7120690036",
+    "https://hellomoni.pixnet.net/blog/posts/2036804344",
+    "https://kaikk.tw/liang-ji-zhuwei/",
+    "https://wudani.com/linang/"
+  ],
+  "nearby_hubs": []
+}

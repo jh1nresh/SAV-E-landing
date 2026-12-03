@@ -1,0 +1,98 @@
+{
+  "n": 63,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "海山",
+  "slug": "haishan",
+  "metro_lines": [
+    "BL"
+  ],
+  "tier": 2,
+  "tagline": "裕民路與學府路美食街，芋頭冰、米粉湯到北方麵食",
+  "shops": [
+    {
+      "key": "yu-tou-zhi-jia",
+      "name": "芋頭之家",
+      "dish": "招牌蜜芋頭綜合剉冰",
+      "price": null,
+      "price_source": null,
+      "address": "新北市土城區學府路一段262號",
+      "exit_walk": "捷運海山站3號出口步行5分鐘",
+      "hours": "12:00–22:00（週三公休）",
+      "sources": [
+        "https://pekoblog.tw/tucheng-taroice/",
+        "https://blake.com.tw/blog/post/tucheng-yutou"
+      ]
+    },
+    {
+      "key": "hai-shan-mi-fen-tang",
+      "name": "海山米粉湯",
+      "dish": "大骨米粉湯配脆皮綜合煎",
+      "price": null,
+      "price_source": null,
+      "address": "新北市土城區裕民路44號1樓",
+      "exit_walk": "捷運海山站3號出口步行3分鐘",
+      "hours": "10:30–03:00",
+      "sources": [
+        "https://aova.tw/hs-rice-soup/"
+      ]
+    },
+    {
+      "key": "liang-zhi-bei-fang-mian-shi",
+      "name": "兩支北方麵食館 土城總店",
+      "dish": "金牌紅燒牛肉麵／絲瓜蝦仁湯包",
+      "price": "$180",
+      "price_source": "TVBS 食記（紅燒牛肉麵）",
+      "address": "新北市土城區裕民路129號",
+      "exit_walk": "捷運海山站3號出口步行5分鐘",
+      "hours": "11:00–14:00、17:00–21:00",
+      "sources": [
+        "https://supertaste.tvbs.com.tw/pack/341924"
+      ]
+    },
+    {
+      "key": "zhong-yu-dang-gui-ya",
+      "name": "鐘予原味當歸鴨 土城裕民店",
+      "dish": "當歸鴨肉麵線／鴨肉飯",
+      "price": null,
+      "price_source": null,
+      "address": "新北市土城區裕民路132號1樓",
+      "exit_walk": "捷運海山站3號出口步行5分鐘",
+      "hours": "11:00–00:00",
+      "sources": [
+        "https://may128.com/zhong-yu-yuan-wei-tucheng/"
+      ]
+    },
+    {
+      "key": "bao-bao-hong-dou-bing",
+      "name": "寶寶紅豆餅",
+      "dish": "厚餡紅豆／奶油車輪餅",
+      "price": null,
+      "price_source": null,
+      "address": "新北市土城區學府路一段189巷10號",
+      "exit_walk": "捷運海山站3號出口步行6分鐘",
+      "hours": "13:30–18:30（週日公休）",
+      "sources": [
+        "https://www.youtube.com/watch?v=fcIMRxpugsE"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://pekoblog.tw/tucheng-taroice/",
+    "https://blake.com.tw/blog/post/tucheng-yutou",
+    "https://aova.tw/hs-rice-soup/",
+    "https://supertaste.tvbs.com.tw/pack/341924",
+    "https://may128.com/zhong-yu-yuan-wei-tucheng/",
+    "https://www.youtube.com/watch?v=fcIMRxpugsE"
+  ],
+  "nearby_hubs": []
+}

@@ -1,0 +1,46 @@
+{
+  "n": 101,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "動物園",
+  "slug": "taipei-zoo",
+  "metro_lines": ["BR"],
+  "tier": 3,
+  "tagline": "新光路二段動物園與貓纜周邊輕食補給據點",
+  "shops": [
+    {
+      "key": "stone-panda-cafe",
+      "name": "石尚貓熊主題餐廳",
+      "dish": "義大利麵、輕食簡餐、主題蛋糕與咖啡",
+      "price": null,
+      "price_source": null,
+      "address": "台北市文山區新光路二段30號（臺北市立動物園大貓熊館2樓）",
+      "exit_walk": "捷運動物園站1號出口步行約8分鐘",
+      "hours": "09:00–17:00（配合動物園開園日）",
+      "sources": [
+        "https://yoyoman822.pixnet.net/blog/posts/5069553810",
+        "https://taiwan17go.com/zoostationfood/"
+      ]
+    },
+    {
+      "key": "top-hat-food-shop",
+      "name": "高帽子美食雜貨舖",
+      "dish": "輕食點心、冷熱飲品與出遊補給小點",
+      "price": null,
+      "price_source": null,
+      "address": "台北市文山區新光路二段21-1號",
+      "exit_walk": "捷運動物園站2號出口步行約3分鐘",
+      "hours": null,
+      "sources": [
+        "https://taiwan17go.com/zoostationfood/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://yoyoman822.pixnet.net/blog/posts/5069553810",
+    "https://taiwan17go.com/zoostationfood/"
+  ],
+  "nearby_hubs": ["muzha", "wanfang-hospital"]
+}
