@@ -271,3 +271,65 @@ test("Explore hero image fills 100% of the spotlight card width across desktop v
     expect(Math.abs(imgBox!.height - winBox!.height), `trip-photo height at ${width}px`).toBeLessThanOrEqual(2);
   }
 });
+
+test("Scheme A homepage renders editorial desk, explore filter/search, metro pills, and collapsible travel tools", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  // Clutter removed: no fake trip-stats or duplicate hero quick-link bar
+  await expect(page.locator(".trip-stats")).toHaveCount(0);
+  await expect(page.locator(".trip-feature-bar")).toHaveCount(0);
+
+  // Above-the-fold right rail: 4 weekly visual picks + Metro quick entry
+  await expect(page.locator(".home-weekly .home-pick-row")).toHaveCount(4);
+  await expect(page.locator('.home-metro-quick a[href="/metro"]')).toBeVisible();
+  await expect(page.locator('.home-metro-quick a[href="/metro?city=shanghai"]')).toBeVisible();
+
+  // Value banner with H1 & verified metrics
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Savvy 美食地圖收藏 App");
+  await expect(page.locator(".home-value-metrics .home-metric")).toHaveCount(4);
+
+  // Explore feed filter chips
+  await expect(page.locator(".home-explore-grid .home-explore-card")).toHaveCount(9);
+  await page.locator('.home-explore-chip[data-filter="shanghai"]').click();
+  await expect(page.locator('.home-explore-chip[data-filter="shanghai"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".home-explore-grid .home-explore-card")).toHaveCount(3);
+  await page.locator('.home-explore-chip[data-filter="overseas"]').click();
+  await expect(page.locator(".home-explore-grid .home-explore-card")).toHaveCount(3);
+
+  // Real site-wide instant search (curated cards + /trips/library.json)
+  const search = page.locator("#home-explore-search");
+  await search.fill("龍山寺");
+  await expect(page.locator('.home-search-library a[href="/metro/longshan-temple"]')).toBeVisible();
+  await search.fill("莫內");
+  await expect(page.locator('.home-explore-grid a[href="/zh-tw/travel/taipei-dec-2026-exhibitions"]')).toBeVisible();
+  await search.fill("");
+
+  // Visual Metro Food Map cards with hot-station pills
+  await expect(page.locator('.home-metro-card a[href="/metro/dongmen"]')).toBeVisible();
+  await expect(page.locator('.home-metro-card a[href="/metro/shanghai-yuyuan"]')).toBeVisible();
+
+  // Travel tools drawer is collapsed by default and opens cleanly with working FX + clocks
+  const toolsDrawer = page.locator(".trip-tools-drawer");
+  await expect(toolsDrawer).not.toHaveAttribute("open", "");
+  await toolsDrawer.locator("summary").click();
+  await expect(toolsDrawer).toHaveAttribute("open", "");
+  await expect(toolsDrawer.locator(".trip-fx output")).not.toBeEmpty();
+  await expect(toolsDrawer.locator("time[data-zone]").first()).toHaveText(/^\d{2}:\d{2}$/);
+});
+
+test("Scheme A homepage has zero horizontal overflow across viewports and translates cleanly in English", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [320, 390, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(0);
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/?lang=en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Savvy saved-place app");
+  await expect(page.locator(".home-weekly-head h2")).toHaveText("Weekly picks");
+  await expect(page.locator(".home-explore-head h2")).toHaveText("Explore city finds");
+  await expect(page.locator(".home-metro-section h2")).toHaveText("Metro Station Food Maps");
+});
