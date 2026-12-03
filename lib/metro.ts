@@ -74,15 +74,12 @@ export type MetroStation = {
   line: string;
   status: "live" | "coming_soon";
   updatedAt: string | null;
-  mapPos: {
+  mapPos?: {
     line: string;
     at: [number, number];
     snapped?: [number, number];
-    /** Label beside the dot instead of below it (keeps clear of neighbouring photo pins). */
     label?: "left" | "right";
-    /** Extra [dx, dy] nudge for the station name, in map units (DESIGN r12). */
     labelOffset?: [number, number];
-    /** No-JS poster only: replaces labelOffset there so the interactive map stays unchanged (DESIGN r15). */
     posterLabelOffset?: [number, number];
   };
 };
@@ -125,25 +122,6 @@ export {
   weekNewCount,
 };
 
-export function getPublicMetroData(): MetroData {
-  const { _meta, stations, mapStores } = publicMetro as unknown as MetroData & { mapStores: MetroStore[] };
-  return { _meta, stations, stores: mapStores };
-}
-
-export function storesFor(data: MetroData, stationId: string): MetroStore[] {
-  return data.stores.filter((store) => store.stationId === stationId);
-}
-
-export function latestUpdatedAt(data: MetroData): string | null {
-  const dates = data.stations.map((s) => s.updatedAt).filter((d): d is string => Boolean(d));
-  if (!dates.length) return null;
-  return dates.slice().sort().pop() ?? null;
-}
-
-export function stationPoint(station: MetroStation): [number, number] {
-  return station.mapPos.snapped ?? station.mapPos.at;
-}
-
 export type FoodShop = {
   key?: string | null;
   name?: string | null;
@@ -153,18 +131,25 @@ export type FoodShop = {
   address?: string | null;
   exit_walk?: string | null;
   hours?: string | null;
+  sources?: string[] | null;
   lat?: number | null;
   lng?: number | null;
   /** Present only when the package supplied a coordinate field. `WGS-84` is the only stored datum. */
   datum?: "WGS-84" | null;
   geoStatus?: "pending" | "wgs84";
 };
+
 export type FoodStation = {
   city: "taipei" | "shanghai";
-  n: number; date: string; station: string; slug: string; tagline?: string | null;
-  /** English station name from the public projection. Absent when DESIGN did not publish one. */
+  n: number;
+  date: string;
+  station: string;
+  slug: string;
+  tagline?: string | null;
+  /** English station name from the public projection. Absent when not supplied. */
   name_en?: string;
-  map: {
+  /** Optional legacy schematic map position (absent for coordinate-free stations). */
+  map?: {
     line: string;
     at: [number, number];
     snapped?: [number, number];
@@ -172,8 +157,14 @@ export type FoodStation = {
     labelOffset?: [number, number];
     posterLabelOffset?: [number, number];
   };
-  /** Official line numbers for this city, such as Shanghai `["1","14"]`. */
+  /** Official MRT line codes (e.g. Taipei `["R","G"]`, Shanghai `["1","14"]`). */
   metro_lines?: string[];
+  /** Coverage tier (1 = core hub, 2 = neighborhood, 3 = light / cross-link). */
+  tier?: 1 | 2 | 3;
+  /** Suggested nearby food-hub station slugs (especially for Tier 3 light stations). */
+  nearby_hubs?: string[];
+  /** Station-level reference source URLs. */
+  sources?: string[];
   lat?: number | null;
   lng?: number | null;
   datum?: "WGS-84" | null;
@@ -182,23 +173,15 @@ export type FoodStation = {
   images: { photos: string[]; slides: string[] };
   posts: { instagram?: string | null; threads?: string | null; xiaohongshu?: string | null };
 };
+
 export function getFoodStations(): FoodStation[] {
-  return (publicMetro as unknown as { foodStations: FoodStation[] }).foodStations;
+  return (publicMetro as unknown as { foodStations: FoodStation[] }).foodStations ?? [];
 }
 
 export function getShanghaiFoodStations(): FoodStation[] {
   return (publicMetro as unknown as { shanghaiFoodStations?: FoodStation[] }).shanghaiFoodStations ?? [];
 }
 
-/** Schematic hero pins for Shanghai stations that do not have a daily package yet. */
-export type ShanghaiMapPin = {
-  n: number;
-  slug: string;
-  station: string;
-  lines: string[];
-  map: FoodStation["map"];
-};
-
-export function getShanghaiMapPins(): ShanghaiMapPin[] {
-  return (publicMetro as unknown as { shanghaiMapPins?: ShanghaiMapPin[] }).shanghaiMapPins ?? [];
+export function getMetroMeta(): { asOf: string; city?: "taipei" | "shanghai" } {
+  return (publicMetro as unknown as { _meta: { asOf: string; city?: "taipei" | "shanghai" } })._meta;
 }

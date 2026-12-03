@@ -1,14 +1,37 @@
 import type { FoodShop, FoodStation } from './metro';
 export const GUIDE_PAGE_UPDATED_AT: string;
+export const STATION_AREA_HOOKS: Record<string, string>;
+export const STATION_SEO_TITLES: Record<string, (count: number, station?: FoodStation) => string>;
 export function guideCityName(station: FoodStation): string;
 export function guideStationName(station: FoodStation): string;
 export function guideHeading(station: FoodStation): string;
 export function guideTitle(station: FoodStation): string;
 export function guideUpdatedAt(station: FoodStation): string;
 export function guideDescription(station: FoodStation): string;
+export function sanitizeDishForDescription(raw?: string | null): string;
+export function splitAuditField(raw?: string | null): { display: string; record: string | null };
+export function compactExitWalk(raw?: string | null): string;
+export function compactHours(raw?: string | null): string;
+export function compactPrice(raw?: string | null): string;
+export function extractStationExits(station: FoodStation, max?: number): { exits: string[]; label: string };
+export function extractPriceRange(station: FoodStation): {
+  min: number | null;
+  max: number | null;
+  currency: string;
+  floorLabel: string;
+  rangeLabel: string;
+};
 export function shopAnchor(shop: FoodShop, index: number): string;
 export function shopPhoto(station: FoodStation, shop?: FoodShop): string | undefined;
 export function shopMapLink(station: FoodStation, shop: FoodShop): { href: string; label: string };
 export function shopSearchHref(station: FoodStation, shop: FoodShop): string;
 export function guideStructuredData(station: FoodStation, origin: string, faq?: { question: string; answer: string }[]): Record<string, unknown>;
+export function metroHubSchema(input: {
+  origin: string;
+  path: string;
+  title: string;
+  description: string;
+  stations: readonly { slug: string; name: string }[];
+  breadcrumbs: readonly { name: string; path: string }[];
+}): Record<string, unknown>;
 export function safeJsonLd(value: unknown): string;

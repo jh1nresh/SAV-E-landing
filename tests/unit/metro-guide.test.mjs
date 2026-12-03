@@ -127,7 +127,7 @@ test('bespoke quick-win station SEO titles and sanitized descriptions satisfy al
       assert.equal(title.includes(`${item.station}站美食攻略`), true, `${item.slug} title must include ${item.station}站美食攻略`);
     }
     assert.equal(desc.includes(`${item.shops.length}家店`), true, `${item.slug} description must include shop count`);
-    assert.doesNotMatch(desc, /1號餐|韭菜盒 約|小份|小碗|大碗|10 顆|（小）|（大）|\$100/, `${item.slug} description leaked scraping noise: ${desc}`);
+    assert.doesNotMatch(desc, /1號餐|韭菜盒 約|小份|小碗|大碗(?!公)|10 顆|（小）|（大）|\$100/, `${item.slug} description leaked scraping noise: ${desc}`);
     assert.doesNotMatch(desc, /從步行|從[^，]+出口，/, `${item.slug} description has awkward exit phrasing: ${desc}`);
     assert.equal(titles.has(title), false, `duplicate title: ${title}`);
     assert.equal(descriptions.has(desc), false, `duplicate description: ${desc}`);

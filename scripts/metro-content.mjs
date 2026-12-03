@@ -1,9 +1,10 @@
-/** Content adapter for the existing Metro public-payload build. Never fetch remote content. */
-import { readFileSync, readdirSync, existsSync, realpathSync, mkdirSync, copyFileSync } from 'node:fs';
+/** Content adapter for the Metro public-payload build. Never fetch remote content. */
+import { readFileSync, readdirSync, existsSync, realpathSync, mkdirSync, copyFileSync, statSync } from 'node:fs';
 import { resolve, dirname, relative } from 'node:path';
 import { LINE_PATHS, SHANGHAI_LINE_PATHS, linePathsFor, snapToLine } from './metro-lines.mjs';
 import { articleMapStores } from '../lib/metro-articles.mjs';
 import { isCalendarDate } from '../lib/metro-logic.mjs';
+import { getNetworkStation, getStationLines } from '../lib/metro-lines-network.mjs';
 
 export function stripInternal(value) {
   if (Array.isArray(value)) return value.map(stripInternal);
@@ -18,6 +19,7 @@ export const DEFAULT_CITY = 'taipei';
 export const LINE_IDS = new Set(Object.keys(LINE_PATHS));
 export const SHANGHAI_LINE_IDS = new Set(Object.keys(SHANGHAI_LINE_PATHS));
 const IMAGE_REL = /^(photos|slides|slides_zh|slides_en)\/[a-zA-Z0-9_-]+\.(webp|jpg|jpeg|png)$/;
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function resolveCity(value, label = 'city') {
   if (value == null || value === '') return DEFAULT_CITY;
@@ -122,14 +124,48 @@ export function readMetroLines(station) {
   return station.metro_lines.map(line => line.trim());
 }
 
-// 南京東路 is already in the catalog without a food package. The hero's eight
-// pins are the published stations plus the design-only additions, so it stays off.
+function readPublicSources(sources) {
+  if (!Array.isArray(sources)) return [];
+  const out = [];
+  for (const item of sources) {
+    if (typeof item !== 'string') continue;
+    const trimmed = item.trim();
+    if (!/^https?:\/\//i.test(trimmed)) continue;
+    // Never leak review-vendor or googleusercontent URLs into public payloads.
+    if (/google/i.test(trimmed)) continue;
+    try {
+      const parsed = new URL(trimmed);
+      if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') && !parsed.username && !parsed.password) {
+        out.push(trimmed);
+      }
+    } catch {
+      // Ignore non-URL strings (e.g. legacy notes) when projecting public sources.
+    }
+  }
+  return [...new Set(out)];
+}
+
+function readTier(station) {
+  if (station?.tier == null) return null;
+  if (station.tier !== 1 && station.tier !== 2 && station.tier !== 3) {
+    error(`station ${station?.city ?? '?'}:${station?.n ?? '?'} tier must be 1 | 2 | 3`);
+  }
+  return station.tier;
+}
+
+function readNearbyHubs(station) {
+  if (station?.nearby_hubs == null) return [];
+  if (!Array.isArray(station.nearby_hubs) || station.nearby_hubs.some(slug => typeof slug !== 'string' || !SLUG_RE.test(slug))) {
+    error(`station ${station?.city ?? '?'}:${station?.n ?? '?'} nearby_hubs must be an array of station slugs`);
+  }
+  return [...new Set(station.nearby_hubs)];
+}
+
+// 南京東路 is already in the catalog without a food package.
 const SHANGHAI_HERO_HOLDOUTS = new Set(['shanghai-nanjing-east']);
 
 /**
- * Dots for Shanghai design stations whose daily package has not landed.
- * The hero may show the name, line numbers, and schematic position. Notes,
- * sources, verification, and geographic coordinates stay in the catalog.
+ * Legacy helper retained for unit test compatibility; schematic hero map is retired.
  */
 export function publicShanghaiMapPins(design, publishedSlugs = []) {
   if (!Array.isArray(design)) error('DESIGN catalog required');
@@ -173,9 +209,9 @@ export function validateStationMap(s) {
   if (s.map.posterLabelOffset != null && !(Array.isArray(s.map.posterLabelOffset) && s.map.posterLabelOffset.length === 2 &&
       s.map.posterLabelOffset.every(Number.isFinite))) error(`station ${s.n} map.posterLabelOffset must be [dx, dy]`);
 }
+
 /**
- * Daily / GTM packages must never carry map fields: DESIGN owns coordinates.
- * Fail validation (do not silently strip) so a poisoned content PR cannot merge.
+ * Daily / per-station content packages must never carry map coordinates.
  */
 export function rejectPackageMap(station, label = 'daily web.json') {
   if (!station || typeof station !== 'object' || Array.isArray(station)) return station;
@@ -185,16 +221,19 @@ export function rejectPackageMap(station, label = 'daily web.json') {
   return station;
 }
 
+/**
+ * Optional DESIGN catalog loader. Returns [] when design-stations.json is absent.
+ */
 export function loadDesignStations(contentRoot) {
   const path = resolve(contentRoot, 'design-stations.json');
-  if (!existsSync(path)) error('missing DESIGN catalog content/metro/design-stations.json');
+  if (!existsSync(path)) return [];
   const design = JSON.parse(readFileSync(path, 'utf8'));
-  if (!Array.isArray(design) || design.length === 0) error('design-stations.json must be a nonempty array');
+  if (!Array.isArray(design)) error('design-stations.json must be an array');
   const byKey = new Map();
   return design.map(entry => {
     if (!entry || !Number.isSafeInteger(entry.n) || entry.n < 1) error('design entry missing n');
     const city = resolveCity(entry.city, `design entry ${entry.n} city`);
-    if (typeof entry.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.slug)) error(`design entry ${city}:${entry.n} bad slug`);
+    if (typeof entry.slug !== 'string' || !SLUG_RE.test(entry.slug)) error(`design entry ${city}:${entry.n} bad slug`);
     if (typeof entry.station !== 'string' || !entry.station) error(`design entry ${city}:${entry.n} bad station name`);
     const cleaned = { ...entry, city };
     // Unverified Wikipedia/OSM blocks are not coordinates. Never copy them onto lat/lng.
@@ -203,10 +242,9 @@ export function loadDesignStations(contentRoot) {
     cleaned.lat = geo.lat;
     cleaned.lng = geo.lng;
     cleaned.datum = geo.datum;
-    // verified.geo false keeps the stored point from becoming a pin. Schematic map.at is separate.
     cleaned.geoPin = stationGeoPin(cleaned) != null;
     cleaned.geoStatus = cleaned.geoPin ? 'wgs84' : 'pending';
-    validateStationMap(cleaned);
+    if (cleaned.map != null) validateStationMap(cleaned);
     const key = stationKey(city, entry.n);
     if (byKey.has(key)) error(`duplicate DESIGN n ${entry.n}`);
     byKey.set(key, cleaned);
@@ -215,13 +253,13 @@ export function loadDesignStations(contentRoot) {
 }
 
 /**
- * DESIGN is the only approved source of map coordinates.
- * Valid numbers in a package are not enough — the station must exist in design-stations.json.
+ * Attach optional DESIGN metadata (`name_en`, optional `map`) when an entry exists.
+ * Never throws when a station has no DESIGN entry.
  */
-export function applyDesignMaps(stations, design) {
-  if (!Array.isArray(design) || design.length === 0) error('DESIGN catalog required');
+export function applyDesignMaps(stations, design = []) {
+  if (design != null && !Array.isArray(design)) error('DESIGN catalog must be an array');
   const byKey = new Map();
-  for (const entry of design) {
+  for (const entry of design ?? []) {
     const city = resolveCity(entry?.city);
     const key = stationKey(city, entry?.n);
     if (byKey.has(key)) error(`duplicate DESIGN n ${entry.n}`);
@@ -230,20 +268,23 @@ export function applyDesignMaps(stations, design) {
   return stations.map(station => {
     const city = resolveCity(station.city);
     const approved = byKey.get(stationKey(city, station.n));
-    if (!approved) error(`station ${station.n} (${station.slug ?? '?'}) has no DESIGN-approved map`);
-    if (approved.slug !== station.slug) {
-      error(`station ${station.n} slug mismatch: content=${station.slug} DESIGN=${approved.slug}`);
+    const next = { ...station, city };
+    if (approved) {
+      if (approved.slug !== station.slug) {
+        error(`station ${station.n} slug mismatch: content=${station.slug} DESIGN=${approved.slug}`);
+      }
+      if (approved.map != null) next.map = structuredClone(approved.map);
+      else delete next.map;
+      if (approved.map_id != null) next.map_id = approved.map_id;
+      else delete next.map_id;
+      if (typeof approved.name_en === 'string' && approved.name_en) next.name_en = approved.name_en;
+      else delete next.name_en;
+    } else {
+      delete next.map;
+      delete next.map_id;
+      if (!(typeof station.name_en === 'string' && station.name_en)) delete next.name_en;
     }
-    const next = { ...station, city, map: structuredClone(approved.map) };
-    if (approved.map_id != null) next.map_id = approved.map_id;
-    else delete next.map_id;
-    // Public pages may show the English name. The rest of the DESIGN record
-    // (notes, sources, verification) stays in the catalog and out of the site payload.
-    if (typeof approved.name_en === 'string' && approved.name_en) next.name_en = approved.name_en;
-    else delete next.name_en;
     delete next.notes;
-    // Geographic coordinates come only from the content package. A null or missing
-    // pair stays pending; DESIGN schematic map.at is not a lat/lng fallback.
     delete next.public_reference;
     const suppliedGeo = station.station_geo != null || ['lat', 'lng', 'datum', 'coord_datum'].some(key => Object.hasOwn(station, key));
     if (suppliedGeo) {
@@ -258,24 +299,31 @@ export function applyDesignMaps(stations, design) {
       delete next.datum;
       delete next.geoStatus;
     }
-    // Line numbers such as ["1","14"] belong to the package and the city. Do not copy DESIGN `lines`.
     const metroLines = readMetroLines(station);
-    if (metroLines) next.metro_lines = metroLines;
-    else delete next.metro_lines;
-    validateStationMap(next);
+    if (metroLines && metroLines.length > 0) {
+      next.metro_lines = metroLines;
+    } else if (city === 'taipei') {
+      const hydrated = getStationLines(station.slug);
+      if (hydrated.length > 0) next.metro_lines = hydrated;
+      else delete next.metro_lines;
+    } else {
+      delete next.metro_lines;
+    }
+    if (next.map != null) validateStationMap(next);
     return next;
   });
 }
 
-export function mergeFoodStations(base, daily = [], design = null) {
+export function mergeFoodStations(base, daily = [], design = null, perStation = []) {
   if (!Array.isArray(base)) error('stations.json must be an array');
   const stations = new Map();
   const cleanedDaily = daily.map(station => rejectPackageMap(station));
-  for (const raw of [...base, ...cleanedDaily]) {
+  const cleanedPerStation = perStation.map(station => rejectPackageMap(station, 'station json'));
+  for (const raw of [...base, ...cleanedDaily, ...cleanedPerStation]) {
     const city = resolveCity(raw?.city);
     const prev = stations.get(stationKey(city, raw?.n));
     const s = { ...prev, ...stripInternal(raw), city: resolveCity(raw?.city ?? prev?.city) };
-    if (!s || !Number.isSafeInteger(s.n) || s.n < 1 || typeof s.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.slug ?? '') ||
+    if (!s || !Number.isSafeInteger(s.n) || s.n < 1 || typeof s.slug !== 'string' || !SLUG_RE.test(s.slug ?? '') ||
         typeof s.station !== 'string' || !s.station || !isCalendarDate(s.date)) error('invalid station identity/date');
     if (!optionalText(s.tagline) || (s.shops != null && !Array.isArray(s.shops))) error(`invalid fields at ${s.n}`);
     s.shops = (s.shops ?? []).map(shop => {
@@ -288,7 +336,23 @@ export function mergeFoodStations(base, daily = [], design = null) {
       return { ...shop, lat: geo.lat, lng: geo.lng, datum: geo.datum, geoStatus: geo.geoStatus };
     });
     const metroLines = readMetroLines(s);
-    if (metroLines) s.metro_lines = metroLines;
+    if (metroLines && metroLines.length > 0) {
+      s.metro_lines = metroLines;
+    } else if (s.city === 'taipei') {
+      const hydrated = getStationLines(s.slug);
+      if (hydrated.length > 0) s.metro_lines = hydrated;
+    }
+    const tier = readTier(s);
+    if (tier != null) {
+      s.tier = tier;
+    } else if (s.city === 'taipei') {
+      const netTier = getNetworkStation(s.slug)?.tier;
+      if (netTier != null) s.tier = netTier;
+    }
+    const nearbyHubs = readNearbyHubs(s);
+    if (nearbyHubs.length > 0) s.nearby_hubs = nearbyHubs;
+    else delete s.nearby_hubs;
+
     for (const platform of ['instagram', 'threads', 'xiaohongshu']) {
       const url = s.posts?.[platform];
       if (url != null) {
@@ -308,9 +372,12 @@ export function mergeFoodStations(base, daily = [], design = null) {
     slugs.add(key);
   }
   if (design != null) return applyDesignMaps(result, design);
-  for (const s of result) validateStationMap(s);
+  for (const s of result) {
+    if (s.map != null) validateStationMap(s);
+  }
   return result;
 }
+
 export function loadDailyStations(contentRoot, repoRoot = contentRoot) {
   const dailyRoot = resolve(contentRoot, 'daily');
   if (!existsSync(dailyRoot)) return [];
@@ -338,6 +405,30 @@ export function loadDailyStations(contentRoot, repoRoot = contentRoot) {
   return out;
 }
 
+/**
+ * Load per-station JSON files from `content/metro/stations/{taipei,shanghai}/*.json`.
+ */
+export function loadPerStationFiles(contentRoot, repoRoot = contentRoot) {
+  const stationsRoot = resolve(contentRoot, 'stations');
+  if (!existsSync(stationsRoot)) return [];
+  const out = [];
+  for (const cityDir of CITIES) {
+    const dir = resolve(stationsRoot, cityDir);
+    if (!existsSync(dir)) continue;
+    for (const entry of readdirSync(dir).sort()) {
+      if (!entry.endsWith('.json')) continue;
+      const file = resolve(dir, entry);
+      const station = JSON.parse(readFileSync(file, 'utf8'));
+      if (station.city == null || station.city === '') station.city = cityDir;
+      else if (resolveCity(station.city) !== cityDir) {
+        error(`${relative(repoRoot, file)} city does not match directory ${cityDir}`);
+      }
+      out.push(rejectPackageMap(station, relative(repoRoot, file)));
+    }
+  }
+  return out;
+}
+
 function imageLocation(content, station) {
   const folder = `${String(station.n).padStart(2, '0')}-${station.slug}`;
   const city = resolveCity(station.city);
@@ -349,44 +440,76 @@ function imageLocation(content, station) {
   return { imageRoot: scoped, publicFolder: `${city}/${folder}` };
 }
 
-function publishStation(root, content, station, locale) {
+function copyIfChanged(source, dest) {
+  const srcStat = statSync(source);
+  if (existsSync(dest)) {
+    const destStat = statSync(dest);
+    if (destStat.size === srcStat.size && destStat.mtimeMs >= srcStat.mtimeMs) return;
+  }
+  mkdirSync(dirname(dest), { recursive: true });
+  copyFileSync(source, dest);
+}
+
+function publishStation(root, content, station) {
   const { imageRoot, publicFolder } = imageLocation(content, station);
   const folder = `${String(station.n).padStart(2, '0')}-${station.slug}`;
-  const lists = { photos: resolvePhotoList(station.images), slides: resolveSlideList(station.images, locale) };
-  const images = Object.fromEntries(Object.entries(lists).map(([kind, paths]) => [kind, paths.map(path => {
+  const photoPaths = resolvePhotoList(station.images);
+  // Slides (74 MB of PNGs) are intentionally NOT copied into public/metro/images/.
+  const photos = photoPaths.map(path => {
     if (typeof path !== 'string') error('invalid image path');
     const local = path.startsWith(`images/${folder}/`) ? path.slice(`images/${folder}/`.length) : path;
     if (!IMAGE_REL.test(local)) error(`unsafe image path: ${path}`);
     let source = resolve(imageRoot, local);
     if (!existsSync(source)) source = source.replace(/\.[^.]+$/, '.webp');
     if (!existsSync(source)) error(`missing image: ${path}`);
-    if (relative(realpathSync(content), realpathSync(source)).startsWith('..') || relative(realpathSync(imageRoot), realpathSync(source)).startsWith('..')) error('image escapes station directory');
+    if (relative(realpathSync(content), realpathSync(source)).startsWith('..') ||
+        relative(realpathSync(imageRoot), realpathSync(source)).startsWith('..')) {
+      error('image escapes station directory');
+    }
     const target = `/metro/images/${publicFolder}/${relative(imageRoot, source)}`;
     const dest = resolve(root, 'public', target.slice(1));
-    mkdirSync(dirname(dest), { recursive: true });
-    copyFileSync(source, dest);
+    copyIfChanged(source, dest);
     return target;
-  })]));
+  });
+  const images = { photos, slides: [] };
+
   const fields = ['key', 'name', 'dish', 'price', 'price_source', 'address', 'exit_walk', 'hours'];
   const geoFields = ['lat', 'lng', 'datum', 'geoStatus'];
+  const city = resolveCity(station.city);
+  const metroLines = (station.metro_lines && station.metro_lines.length > 0)
+    ? station.metro_lines
+    : (city === 'taipei' ? getStationLines(station.slug) : []);
+  const tier = station.tier ?? (city === 'taipei' ? getNetworkStation(station.slug)?.tier : undefined);
+  const nearbyHubs = readNearbyHubs(station);
+  const stationSources = readPublicSources(station.sources);
+
   const published = {
-    city: resolveCity(station.city), n: station.n, date: station.date, station: station.station, slug: station.slug,
-    map: { ...station.map, snapped: snapToLine(station.map.line, station.map.at) },
+    city,
+    n: station.n,
+    date: station.date,
+    station: station.station,
+    slug: station.slug,
+    ...(station.map != null ? { map: { ...station.map, snapped: snapToLine(station.map.line, station.map.at) } } : {}),
     ...(station.map_id != null ? { map_id: station.map_id } : {}),
-    ...(station.metro_lines ? { metro_lines: station.metro_lines } : {}),
+    ...(metroLines.length > 0 ? { metro_lines: metroLines } : {}),
+    ...(tier != null ? { tier } : {}),
+    ...(nearbyHubs.length > 0 ? { nearby_hubs: nearbyHubs } : {}),
+    ...(stationSources.length > 0 ? { sources: stationSources } : {}),
     ...(station.geoStatus ? { lat: station.lat ?? null, lng: station.lng ?? null, datum: station.datum ?? null, geoStatus: station.geoStatus } : {}),
     tagline: station.tagline ?? null,
     ...(typeof station.name_en === 'string' && station.name_en ? { name_en: station.name_en } : {}),
     shops: (station.shops ?? []).map(shop => {
       const row = Object.fromEntries(fields.map(key => [key, shop[key] ?? null]));
+      const shopSources = readPublicSources(shop.sources);
+      if (shopSources.length > 0) row.sources = shopSources;
       if (shop.geoStatus) for (const key of geoFields) row[key] = shop[key] ?? null;
       return row;
     }),
-    images, posts: station.posts ?? {},
+    images,
+    posts: station.posts ?? {},
   };
-  // Taipei hero cards still require one photo per shop. Shanghai packages may omit photos;
-  // those stations stay out of the Taipei payload and are not given a stand-in image.
-  if (published.city === 'taipei') articleMapStores([published]);
+  // Validate shop identity & non-ambiguous photo keys; missing photos are permitted.
+  articleMapStores([published]);
   return published;
 }
 
@@ -394,7 +517,11 @@ export function buildFoodStations(root, options = {}) {
   const content = resolve(root, 'content/metro');
   const design = loadDesignStations(content);
   const city = options.city == null ? DEFAULT_CITY : resolveCity(options.city);
-  const stations = mergeFoodStations(JSON.parse(readFileSync(resolve(content, 'stations.json'), 'utf8')), loadDailyStations(content, root), design);
+  const basePath = resolve(content, 'stations.json');
+  const base = existsSync(basePath) ? JSON.parse(readFileSync(basePath, 'utf8')) : [];
+  const daily = loadDailyStations(content, root);
+  const perStation = loadPerStationFiles(content, root);
+  const stations = mergeFoodStations(base, daily, design, perStation);
   return stations
     .map(station => publishStation(root, content, station, options.locale ?? localeForCity(station.city)))
     .filter(station => station.city === city);
