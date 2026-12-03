@@ -124,7 +124,12 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         {tip?.source && <p><a href={tip.source} target="_blank" rel="noopener noreferrer">店家或商圈公告 ↗</a></p>}
       </details>}
     </article>})}</div>
-    <BookingCta surface="metro" slug={slug} variant="pill" />
+    <BookingCta
+      surface="metro"
+      slug={slug}
+      variant="pill"
+      title={shanghai ? '上海這站周邊住宿、門票與上網' : '台北近期特展票券與順遊優惠'}
+    />
     {shuanglian && <section className="guide-section" id="faq" aria-labelledby="food-faq-heading">
       <h2 id="food-faq-heading">常見問題</h2>
       {shuanglianFaq.map(({ question, answer }) => <div key={question}>

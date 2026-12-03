@@ -13,6 +13,7 @@ export {
   hasCustomPostAffiliates,
   localizeAffiliateTargetUrl,
   type AffiliateItem,
+  type AffiliateOffer,
   type AffiliateLocale,
   type AffiliateMerchant,
   type AffiliateResolveOptions,

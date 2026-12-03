@@ -20,7 +20,11 @@ export type AffiliateItem = {
   href: string;
   subId: string;
   badge?: string;
+  primary?: boolean;
+  ctaText?: string;
 };
+
+export type AffiliateOffer = AffiliateItem;
 
 export type TravelMerchantLink = {
   merchant: AffiliateMerchant;

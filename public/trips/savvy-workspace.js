@@ -82,7 +82,7 @@
     if (!landmark) return '';
     const [, , label, src, focus] = landmark;
     const fit = src.startsWith('/trips/city-bar-assets/') ? ' trip-drawing' : '';
-    return '<img class="trip-photo' + fit + '" src="' + src + '" alt="' + label + '" style="object-position:' + focus + '">';
+    return '<img class="trip-photo' + fit + '" src="' + src + '" width="1280" height="720" alt="' + label + '" style="object-position:' + focus + '">';
   }
   function back(url,label){return '<a class="ws-back" href="#'+escape(url)+'">← '+escape(label)+'</a>';}
   function story(p){
@@ -91,7 +91,302 @@
   const slideDelay = 4500;
   let clockTimer;
   let disposeFeature;
-  function home(list) {
+  let siteLibraryPromise;
+  function loadSiteLibrary() {
+    if (!siteLibraryPromise) {
+      siteLibraryPromise = fetch('/trips/library.json').then(async response => {
+        if (!response.ok) throw new Error('library');
+        const rows = await response.json();
+        return Array.isArray(rows) ? rows.filter(row => row && typeof row.title === 'string' && typeof row.href === 'string') : [];
+      }).catch(() => {
+        siteLibraryPromise = undefined;
+        return [];
+      });
+    }
+    return siteLibraryPromise;
+  }
+  function normalizeQuery(text) {
+    let out = String(text || '').trim().toLocaleLowerCase();
+    if (typeof searchVariants !== 'undefined' && searchVariants) {
+      out = [...out].map(ch => searchVariants[ch] || ch).join('');
+    }
+    return out;
+  }
+  const weeklyPicks = [
+    {
+      url: '/zh-tw/posts/taipei-coffee-festival-top-10',
+      image: media + 'taipei-coffee-festival-hero.webp',
+      badge: '台北 · 咖啡活動',
+      title: '台北咖啡節 10 家必喝 先存起來',
+      alt: '台北咖啡節 10 家必喝先存起來'
+    },
+    {
+      url: '/zh-tw/travel/taipei-traditional-breakfast',
+      image: '/metro/images/03-shuanglian/photos/atian.webp',
+      badge: '台北 · 傳統早餐',
+      title: '台北傳統早餐攻略｜阜杭豆漿到廟口',
+      alt: '台北傳統早餐攻略'
+    },
+    {
+      url: '/zh-tw/travel/shanghai-bib-gourmand',
+      image: '/metro/images/shanghai/06-shanghai-jiaotong-university/photos/laojishi.webp',
+      badge: '上海 · 必比登',
+      title: '上海必比登美食｜本幫菜與生煎排法',
+      alt: '上海必比登美食攻略'
+    },
+    {
+      url: '/zh-tw/travel/busan-haeundae-capsule-or-beach-train',
+      image: '/trips/city-bar-assets/seoul-scene.webp',
+      badge: '日韓歐澳 · 釜山',
+      title: '釜山海雲台膠囊列車與海岸列車選票',
+      alt: '釜山海雲台膠囊列車與海岸列車選票'
+    }
+  ];
+  const exploreCards = [
+    {
+      id: 'taipei-dec-2026-exhibitions',
+      url: '/zh-tw/travel/taipei-dec-2026-exhibitions',
+      image: media + 'taipei-dec-exhibitions-hero.webp',
+      width: 1280,
+      height: 720,
+      tag: '台北 · 特展活動',
+      title: '12 月台北 6 大話題特展攻略',
+      teaser: '莫內、藥師少女、膽大黨、排球少年與幾米，板南線一線逛完。',
+      cats: ['featured', 'taipei', 'events'],
+      keywords: '莫內 馬諦斯 藥師少女 膽大黨 排球少年 幾米 展覽 台北 松菸 華山 台北展 monet matisse exhibition taipei'
+    },
+    {
+      id: 'taipei-coffee-festival-top-10',
+      url: '/zh-tw/posts/taipei-coffee-festival-top-10',
+      image: media + 'taipei-coffee-festival-hero.webp',
+      width: 1280,
+      height: 720,
+      tag: '台北 · 美食清單',
+      title: '台北咖啡節 10 家必喝 先存起來',
+      teaser: '圓山花博 60+ 精品品牌齊聚，13 家海外名店首度來台。',
+      cats: ['featured', 'taipei', 'events', 'food'],
+      keywords: '咖啡 咖啡節 圓山花博 精品咖啡 cafe coffee taipei'
+    },
+    {
+      id: 'taipei-traditional-breakfast',
+      url: '/zh-tw/travel/taipei-traditional-breakfast',
+      image: '/metro/images/03-shuanglian/photos/atian.webp',
+      width: 1080,
+      height: 608,
+      tag: '台北 · 美食清單',
+      title: '台北傳統早餐攻略｜阜杭豆漿到廟口',
+      teaser: '6 家代表性台式早午餐，附捷運出口與實際收攤時間。',
+      cats: ['featured', 'taipei', 'food'],
+      keywords: '早餐 阜杭豆漿 粉漿蛋餅 大稻埕 燒餅 油條 breakfast taipei'
+    },
+    {
+      id: 'shanghai-bib-gourmand',
+      url: '/zh-tw/travel/shanghai-bib-gourmand',
+      image: '/metro/images/shanghai/06-shanghai-jiaotong-university/photos/laojishi.webp',
+      width: 1152,
+      height: 864,
+      tag: '上海 · 美食清單',
+      title: '上海必比登美食｜本幫菜與生煎排法',
+      teaser: '地鐵 1、2、8、10 號線 6 家必比登與經典小館錯峰路線。',
+      cats: ['featured', 'shanghai', 'food'],
+      keywords: '上海 必比登 本幫菜 生煎 小籠包 地鐵 shanghai bib gourmand'
+    },
+    {
+      id: 'shanghai-streets-disney',
+      url: '/zh-tw/travel/shanghai-streets-disney',
+      image: media + 'wukang-wide.webp',
+      width: 1280,
+      height: 879,
+      tag: '上海 · 散步路線',
+      title: '上海散步街道＋上海迪士尼攻略',
+      teaser: '地鐵 11 號線串聯武康路、安福路與迪士尼一日動線。',
+      cats: ['featured', 'shanghai', 'events'],
+      keywords: '上海 迪士尼 武康路 安福路 散步 11號線 shanghai disney wukang'
+    },
+    {
+      id: 'shanghai-benbang',
+      url: '/zh-tw/travel/shanghai-benbang',
+      image: '/metro/images/shanghai/09-shanghai-lujiazui/photos/yanhua.webp',
+      width: 1152,
+      height: 864,
+      tag: '上海 · 美食清單',
+      title: '上海本幫菜推薦 7 家｜蘭心到小紹興',
+      teaser: '進賢路老牌小館到經典本幫名店，招牌菜與地圖一次收。',
+      cats: ['featured', 'shanghai', 'food'],
+      keywords: '上海 本幫菜 蘭心 紅燒肉 小紹興 進賢路 benbang'
+    },
+    {
+      id: 'busan-haeundae-capsule-or-beach-train',
+      url: '/zh-tw/travel/busan-haeundae-capsule-or-beach-train',
+      image: '/trips/city-bar-assets/seoul-scene.webp',
+      width: 700,
+      height: 572,
+      tag: '日韓歐澳 · 釜山',
+      title: '釜山海雲台膠囊列車與海岸列車選票',
+      teaser: '尾浦搭膠囊、青沙浦轉海岸列車，獨旅與雙人票一次比。',
+      cats: ['featured', 'overseas'],
+      keywords: '釜山 海雲台 膠囊列車 海岸列車 韓國 busan korea'
+    },
+    {
+      id: 'fukuoka-airport-to-hakata',
+      url: '/zh-tw/travel/fukuoka-airport-to-hakata',
+      image: media + 'discovery-live-tokyo.webp',
+      width: 1280,
+      height: 720,
+      tag: '日韓歐澳 · 福岡',
+      title: '福岡機場到博多直達巴士與地鐵攻略',
+      teaser: '國際線入境搭直達巴士省搬行李，或轉國內線 5 分鐘進博多。',
+      cats: ['featured', 'overseas'],
+      keywords: '福岡 博多 機場 直達巴士 地鐵 日本 九州 fukuoka japan'
+    },
+    {
+      id: 'taiwan-beef-noodles-top-10',
+      url: '/zh-tw/posts/taiwan-beef-noodles-top-10',
+      image: '/metro/images/04-dongmen/photos/beefnoodle.webp',
+      width: 1080,
+      height: 608,
+      tag: '台北 · 美食清單',
+      title: '台灣｜牛肉麵必吃榜 10 家',
+      teaser: '紅燒、清燉與台北排隊名店一次整理，出門直接照單吃。',
+      cats: ['featured', 'taipei', 'food'],
+      keywords: '牛肉麵 台北 台灣 紅燒 清燉 東門 beef noodles'
+    },
+    {
+      id: 'paris-eiffel-tower-tickets',
+      url: '/zh-tw/travel/paris-eiffel-tower-tickets',
+      image: media + 'discovery-live-new-york.webp',
+      width: 1280,
+      height: 720,
+      tag: '日韓歐澳 · 巴黎',
+      title: '巴黎艾菲爾鐵塔門票二樓與登頂選票',
+      teaser: '二樓、登頂、樓梯與電梯票差，出發前避開現場排隊。',
+      cats: ['overseas'],
+      keywords: '巴黎 艾菲爾鐵塔 門票 歐洲 法國 paris eiffel'
+    },
+    {
+      id: 'taipei-zoo-penguin-walk',
+      url: '/zh-tw/travel/taipei-zoo-penguin-walk',
+      image: media + 'sun-yat-sen-memorial-hall.webp',
+      width: 590,
+      height: 380,
+      tag: '台北 · 親子特展',
+      title: '木柵動物園企鵝遊行半日路線',
+      teaser: '搭文湖線看企鵝散步與園區動線安排，週末半日就能走完。',
+      cats: ['taipei', 'events'],
+      keywords: '木柵 動物園 企鵝 台北 文湖線 zoo penguin'
+    },
+    {
+      id: 'taipei-hot-pot-top-10',
+      url: '/zh-tw/posts/taipei-hot-pot-top-10',
+      image: '/metro/images/19-taipei-main-station/photos/liushandong.jpg',
+      width: 1152,
+      height: 864,
+      tag: '台北 · 美食清單',
+      title: '台北｜火鍋必吃榜 10 家',
+      teaser: '冬季聚餐、麻辣鍋與在地必收人氣名店清單。',
+      cats: ['taipei', 'food'],
+      keywords: '火鍋 麻辣鍋 台北 聚餐 hot pot'
+    }
+  ];
+  const exploreFilters = [
+    ['featured', '最新精選'],
+    ['taipei', '台北'],
+    ['shanghai', '上海'],
+    ['overseas', '日韓歐澳'],
+    ['events', '特展活動'],
+    ['food', '美食清單']
+  ];
+  const seoDrawerHtml = `<details class="home-seo-drawer">
+    <summary>
+      <span data-l="zh-Hant" lang="zh-Hant">認識 Savvy 工作區功能與 Google Maps、Notion、Wanderlog 比較</span>
+      <span data-l="en" lang="en">About Savvy workspace tabs &amp; comparison with Google Maps, Notion, and Wanderlog</span>
+    </summary>
+    <div class="home-seo-drawer-body">
+      <div class="home-seo-block">
+        <h2>
+          <span data-l="zh-Hant" lang="zh-Hant">Savvy 工作區五個分頁</span>
+          <span data-l="en" lang="en">Five tabs in the Savvy workspace</span>
+        </h2>
+        <ul class="home-seo-list">
+          <li><a href="#trips"><strong><span data-l="zh-Hant" lang="zh-Hant">探索</span><span data-l="en" lang="en">Explore</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：瀏覽最新活動與攻略精選，並把確認後的餐廳與景點排進每日行程與步行路線，支援離線檢視與公開範例行程。</span><span data-l="en" lang="en">: Explore latest news and curated guides, and turn verified restaurants and sights into day-by-day itineraries with sample routes.</span></li>
+          <li><a href="#atlas"><strong><span data-l="zh-Hant" lang="zh-Hant">城市圖鑑</span><span data-l="en" lang="en">Atlas</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：追蹤台北、上海、東京、首爾等城市探索進度，並內嵌台北與上海捷運美食地圖。</span><span data-l="en" lang="en">: Track visited cities across Taipei, Shanghai, Tokyo, and Seoul with embedded metro food maps.</span></li>
+          <li><a href="#collection"><strong><span data-l="zh-Hant" lang="zh-Hant">收藏</span><span data-l="en" lang="en">Collection</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：集中管理待確認的社群線索（Review Candidate）、已確認圖釘（Map Stamp），以及 51 篇公開城市貼文與攻略。</span><span data-l="en" lang="en">: Organize unverified social clues, confirmed map stamps, and 51 public city posts and guides.</span></li>
+          <li><a href="#journey"><strong><span data-l="zh-Hant" lang="zh-Hant">遊記</span><span data-l="en" lang="en">Journey</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：記錄實際到訪過的店家、筆記與城市足跡，與「想去但還沒去」的收藏分開保存。</span><span data-l="en" lang="en">: Log visited places, personal notes, and city footprints separately from your wishlist.</span></li>
+          <li><a href="#app"><strong>App</strong></a><span data-l="zh-Hant" lang="zh-Hant">：了解 Savvy iOS Place Memory 工作流程、Free（50 個地點）／Pro（無上限）方案與 TestFlight 測試資訊。</span><span data-l="en" lang="en">: Learn about the Savvy iOS Place Memory workflow, Free (50 places) vs. Pro plans, and early access.</span></li>
+        </ul>
+      </div>
+      <div class="home-seo-block">
+        <h2>
+          <span data-l="zh-Hant" lang="zh-Hant">Savvy 與 Google Maps、Notion、Wanderlog 比較</span>
+          <span data-l="en" lang="en">Savvy vs. Google Maps, Notion &amp; Wanderlog</span>
+        </h2>
+        <div class="home-seo-table-wrap">
+          <table class="home-seo-table">
+            <thead>
+              <tr>
+                <th><span data-l="zh-Hant" lang="zh-Hant">比較項目</span><span data-l="en" lang="en">Feature</span></th>
+                <th>Savvy</th>
+                <th>Google Maps</th>
+                <th>Notion</th>
+                <th>Wanderlog</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span data-l="zh-Hant" lang="zh-Hant">社群貼文連結轉地點線索</span><span data-l="en" lang="en">Social link to place clue</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">支援（保留 Threads / IG / 小紅書來源連結與線索狀態）</span><span data-l="en" lang="en">Built-in (keeps Threads / IG / RedNote source links &amp; clue state)</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">不支援（僅能手動搜尋並存成純圖釘）</span><span data-l="en" lang="en">Manual search and plain pins only</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">需手動剪貼網址與整理表格</span><span data-l="en" lang="en">Manual copy-paste into tables</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">需手動搜尋地點或貼上連結</span><span data-l="en" lang="en">Manual place search or paste</span></td>
+              </tr>
+              <tr>
+                <td><span data-l="zh-Hant" lang="zh-Hant">線索審核 vs 已確認圖釘</span><span data-l="en" lang="en">Clue review vs. confirmed pin</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">內建（區分 Clue、Review Candidate 與 Map Stamp）</span><span data-l="en" lang="en">Built-in (Clue, Review Candidate, Map Stamp)</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">無區分（所有儲存地點混在一起）</span><span data-l="en" lang="en">No separation across saved pins</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">需自行建立標籤欄位管理</span><span data-l="en" lang="en">Requires custom tag properties</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">以行程清單為主，無來源線索狀態</span><span data-l="en" lang="en">Trip-list focused, no clue state</span></td>
+              </tr>
+              <tr>
+                <td><span data-l="zh-Hant" lang="zh-Hant">捷運／地鐵站美食圖鑑</span><span data-l="en" lang="en">Metro station food guides</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">內建台北捷運與上海地鐵站點美食攻略</span><span data-l="en" lang="en">Built-in Taipei &amp; Shanghai metro food maps</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">僅顯示一般地圖圖層</span><span data-l="en" lang="en">Generic map layer only</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">無內建地圖圖鑑</span><span data-l="en" lang="en">No built-in map atlas</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">無專為捷運站點設計的美食圖鑑</span><span data-l="en" lang="en">No station-based food atlas</span></td>
+              </tr>
+              <tr>
+                <td><span data-l="zh-Hant" lang="zh-Hant">想去收藏與實際遊記分離</span><span data-l="en" lang="en">Wishlist vs. visited journal</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">支援（收藏與遊記獨立分頁，避免清單混雜）</span><span data-l="en" lang="en">Separate Collection and Journey tabs</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">需另建多個自訂清單</span><span data-l="en" lang="en">Requires multiple custom lists</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">需自行設計資料庫關聯</span><span data-l="en" lang="en">Requires custom DB relations</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">偏重單次旅程規劃</span><span data-l="en" lang="en">Oriented around single trips</span></td>
+              </tr>
+              <tr>
+                <td><span data-l="zh-Hant" lang="zh-Hant">方案與容量</span><span data-l="en" lang="en">Pricing &amp; limits</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">Free 免費保存 50 個地點；Pro 無上限（AI 不鎖付費牆）</span><span data-l="en" lang="en">Free up to 50 places; Pro unlimited (AI not paywalled)</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">免費（依帳號儲存，無結構化來源追蹤）</span><span data-l="en" lang="en">Free (no structured source tracking)</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">免費版有區塊與協作限制</span><span data-l="en" lang="en">Free tier has block/collab limits</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">免費版功能受限，進階匯出需訂閱 Pro</span><span data-l="en" lang="en">Advanced export requires Pro</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </details>`;
+
+  function isDefaultTrips(list) {
+    return list.length === seeds.length && list.every((t, i) => {
+      const s = seeds[i];
+      return t.id === s.id &&
+        t.title === s.title &&
+        t.city === s.city &&
+        (t.image || '') === (s.image || '') &&
+        t.days.length === s.days.length &&
+        t.days.every((day, d) => day.length === s.days[d].length && day.every((stop, k) => stop === s.days[d][k]));
+    });
+  }
+
+  function home(list, options = {}) {
     clearTimeout(clockTimer);
     const newsSlides = [
       {
@@ -145,7 +440,7 @@
       },
       {
         id: 'shanghai-metro-food',
-        url: '/shanghai',
+        url: '/metro?city=shanghai',
         image: media + 'discovery-motion-shanghai.webp',
         clip: media + 'discovery-motion-shanghai.mp4',
         focus: '40% 8%',
@@ -165,9 +460,6 @@
     let featured = newsSlides[0];
     const remaining = () => list;
     const stops = t => t.days.flat().map(id => byId.get(id)).filter(Boolean);
-    const allStops = list.flatMap(stops);
-    const cityNames = new Set([...allStops.map(p => p.city), ...list.map(t => t.city)].filter(Boolean));
-    const formatCount = n => n.toLocaleString('zh-Hant');
     const tripUrl = t => '#trip/' + encodeURIComponent(t.id);
     const info = (label, value) => '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>';
     function coverContent(item) {
@@ -176,7 +468,7 @@
       const artwork = item.clip
         ? '<video class="trip-photo" aria-hidden="true" muted loop playsinline preload="none" poster="' +
           escape(item.image) + '" data-clip="' + escape(item.clip) + '" style="object-position:' + escape(item.focus) + '"></video>'
-        : '<img class="trip-photo" src="' + escape(item.image) + '" alt="' + escape(item.alt) + '" draggable="false"' + (item === newsSlides[0] ? ' fetchpriority="high"' : '') + ' style="object-position:' + escape(item.focus) + '">';
+        : '<img class="trip-photo" src="' + escape(item.image) + '" width="1280" height="720" alt="' + escape(item.alt) + '" draggable="false"' + (item === newsSlides[0] ? ' fetchpriority="high"' : '') + ' style="object-position:' + escape(item.focus) + '">';
       const position = newsSlides.indexOf(item) + 1;
       return '<div class="trip-cover-track"><div class="trip-window" role="group" aria-roledescription="投影片" aria-label="第 ' + position +
         ' 張，共 ' + newsSlides.length + ' 張">' + artwork +
@@ -195,18 +487,88 @@
       '<div class="trip-stage">' +
       '<a class="trip-spot" href="' + escape(featured.url) + '" draggable="false">' + coverContent(featured) + '</a>' +
       navControls +
-      '</div>' +
-      '<div class="trip-feature-bar" aria-label="最新消息快捷連結">' +
-      '<a class="trip-feature-link trip-feature-link--primary" href="/zh-tw/travel/taipei-dec-2026-exhibitions">12 月台北 6 大特展 →</a>' +
-      '<a class="trip-feature-link" href="/zh-tw/posts/taipei-coffee-festival-top-10">台北咖啡節 Top 10 →</a>' +
-      '<a class="trip-feature-link" href="/zh-tw/posts">全部城市貼文 →</a>' +
-      '<a class="trip-feature-link" href="/zh-tw/travel">海外旅行攻略 →</a>' +
       '</div></section>';
-    const stats = (label, count, unit, cities = '') => '<div class="trip-stat"><dt>' + label + '</dt><dd>' + formatCount(count) +
-      '<small>' + unit + '</small>' + (cities ? '<span>' + escape(cities) + '</span>' : '') + '</dd></div>';
-    const totals = '<dl class="trip-stats" aria-label="行程總覽">' + stats('目的地城市', cityNames.size, '座', [...cityNames].slice(0,3).join(' · ')) +
-      stats('全部行程', list.length, '趟') + stats('行程天數', list.reduce((n,t) => n + t.days.length, 0), '天') +
-      stats('收錄地點', new Set(allStops.map(p => p.id)).size, '處') + '</dl>';
+
+    const weeklyRail = '<aside class="home-desk-rail" aria-label="本週必看與捷運美食入口">' +
+      '<section class="home-weekly"><div class="home-weekly-head"><h2>本週必看</h2><a class="home-weekly-all" href="/zh-tw/travel">全部攻略 →</a></div>' +
+      '<div class="home-weekly-list">' +
+      weeklyPicks.map(item =>
+        '<a class="home-pick-row" href="' + escape(item.url) + '">' +
+        '<img class="home-pick-thumb" src="' + escape(item.image) + '" width="64" height="64" alt="' + escape(item.alt) + '" loading="eager">' +
+        '<span class="home-pick-body"><span class="home-pick-badge">' + escape(item.badge) + '</span><strong>' + escape(item.title) + '</strong></span>' +
+        '<span class="home-pick-arrow" aria-hidden="true">↗</span></a>'
+      ).join('') +
+      '</div></section>' +
+      '<section class="home-metro-quick" aria-label="捷運美食地圖快捷入口">' +
+      '<div class="home-metro-quick-head"><h2>捷運美食地圖</h2><span>31 站精選</span></div>' +
+      '<div class="home-metro-quick-links">' +
+      '<a class="home-metro-quick-btn" href="/metro"><strong>台北捷運</strong><small>23 站 →</small></a>' +
+      '<a class="home-metro-quick-btn" href="/metro?city=shanghai"><strong>上海地鐵</strong><small>8 站 →</small></a>' +
+      '</div></section></aside>';
+
+    const valueBanner = '<section class="home-value-banner" aria-label="Savvy 簡介與站內規模">' +
+      '<div class="home-value-copy"><h1>Savvy 美食地圖收藏 App</h1>' +
+      '<p class="home-value-pitch">存下 IG / Threads 美食與特展，直接照捷運站與攻略走。</p></div>' +
+      '<nav class="home-value-metrics" aria-label="全站收錄規模">' +
+      '<a class="home-metric" href="/zh-tw/posts"><strong>51</strong><span>城市貼文</span></a>' +
+      '<a class="home-metric" href="/metro"><strong>31</strong><span>捷運站美食</span></a>' +
+      '<a class="home-metric" href="/zh-tw/travel"><strong>11</strong><span>旅行攻略</span></a>' +
+      '<a class="home-metric" href="/zh-tw/guides"><strong>7</strong><span>整理指南</span></a>' +
+      '</nav></section>';
+
+    const exploreCardHtml = card => '<a class="home-explore-card" href="' + escape(card.url) + '">' +
+      '<div class="home-explore-media"><img src="' + escape(card.image) + '" width="' + card.width + '" height="' + card.height + '" alt="' + escape(card.title) + '" loading="lazy">' +
+      '<span class="home-explore-tag">' + escape(card.tag) + '</span></div>' +
+      '<div class="home-explore-card-body"><h3>' + escape(card.title) + '</h3><p>' + escape(card.teaser) + '</p>' +
+      '<span class="home-explore-card-foot">閱讀內容 →</span></div></a>';
+
+    const initialExploreCards = exploreCards.filter(c => c.cats.includes('featured'));
+    const exploreSection = '<section class="home-explore" aria-label="探索城市貼文與攻略">' +
+      '<div class="home-explore-head">' +
+      '<div class="home-explore-title-wrap"><h2>探索城市靈感</h2><span class="home-explore-count" aria-live="polite">精選 ' + initialExploreCards.length + ' 篇</span></div>' +
+      '<div class="home-explore-search"><input id="home-explore-search" class="explore-search-input" type="search" aria-label="搜尋全站貼文、特展、餐廳或捷運站" placeholder="搜尋全站攻略、咖啡、莫內、龍山寺、釜山…"></div>' +
+      '</div>' +
+      '<div class="home-explore-chips" role="group" aria-label="探索分類篩選">' +
+      exploreFilters.map(([id, label], i) => '<button type="button" class="home-explore-chip" data-filter="' + id + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '">' + label + '</button>').join('') +
+      '</div>' +
+      '<div class="home-explore-grid">' + initialExploreCards.map(exploreCardHtml).join('') + '</div>' +
+      '<div class="home-search-library" hidden><div class="home-search-library-head"><h3>全站更多符合結果</h3><span></span></div><ul class="home-search-library-list"></ul></div>' +
+      '<div class="home-explore-more">' +
+      '<a class="home-cta-pill home-cta-pill--primary" href="/zh-tw/posts">瀏覽全部 51 篇城市貼文 →</a>' +
+      '<a class="home-cta-pill" href="/zh-tw/travel">全部 11 篇旅行攻略 →</a>' +
+      '<a class="home-cta-pill" href="/zh-tw/guides">Google Maps 整理指南 →</a>' +
+      '</div></section>';
+
+    const metroSection = '<section class="home-metro-section" aria-label="捷運站美食地圖">' +
+      '<header class="home-section-head"><h2>捷運站美食地圖</h2><p>出站就開吃，點選熱門站點直接看周邊精選店家。</p></header>' +
+      '<div class="home-metro-grid">' +
+      '<article class="home-metro-card">' +
+      '<a class="home-metro-visual" href="/metro">' +
+      '<img src="/trips/news-assets/discovery-live-taipei.webp" width="1280" height="720" alt="台北捷運美食地圖" loading="lazy" style="object-position:49% 18%">' +
+      '<div class="home-metro-visual-copy"><span class="home-metro-badge">台北 · 23 站攻略</span><h3>台北捷運美食地圖</h3></div></a>' +
+      '<div class="home-metro-body"><p>涵蓋板南線、淡水信義線與文湖線 23 個熱門捷運站，每站精選 5 家口碑好店與步行距離。</p>' +
+      '<div class="home-metro-stations" aria-label="台北捷運熱門站點">' +
+      '<a class="home-station-pill" href="/metro/dongmen">東門</a>' +
+      '<a class="home-station-pill" href="/metro/shuanglian">雙連</a>' +
+      '<a class="home-station-pill" href="/metro/longshan-temple">龍山寺</a>' +
+      '<a class="home-station-pill" href="/metro/zhongshan">中山</a>' +
+      '<a class="home-station-pill" href="/metro/daan">大安</a>' +
+      '<a class="home-station-pill" href="/metro/ximen">西門</a>' +
+      '</div><a class="home-metro-cta" href="/metro">開啟完整台北捷運地圖 →</a></div></article>' +
+      '<article class="home-metro-card">' +
+      '<a class="home-metro-visual" href="/metro?city=shanghai">' +
+      '<img src="/trips/news-assets/discovery-motion-shanghai.webp" width="1280" height="720" alt="上海地鐵美食地圖" loading="lazy" style="object-position:40% 15%">' +
+      '<div class="home-metro-visual-copy"><span class="home-metro-badge">上海 · 8 站攻略</span><h3>上海地鐵美食地圖</h3></div></a>' +
+      '<div class="home-metro-body"><p>串聯本幫菜老館、武康路散步與地鐵沿線 8 大人氣站點，出門直接照站點吃透上海。</p>' +
+      '<div class="home-metro-stations" aria-label="上海地鐵熱門站點">' +
+      '<a class="home-station-pill" href="/metro/shanghai-yuyuan">豫園</a>' +
+      '<a class="home-station-pill" href="/metro/shanghai-jingan-temple">靜安寺</a>' +
+      '<a class="home-station-pill" href="/metro/shanghai-jiaotong-university">交通大學・武康路</a>' +
+      '<a class="home-station-pill" href="/metro/shanghai-lujiazui">陸家嘴</a>' +
+      '<a class="home-station-pill" href="/metro/shanghai-south-huangpi-road">黃陂南路</a>' +
+      '</div><a class="home-metro-cta" href="/metro?city=shanghai">開啟完整上海地鐵地圖 →</a></div></article>' +
+      '</div></section>';
+
     const tripCard = t => '<a class="trip-mini" href="' + tripUrl(t) + '">' + cover(t) +
       '<span class="trip-tag">' + escape(t.city) + '</span><div><strong>' + escape(t.title) + '</strong><small>' + summary(t) + '</small></div></a>';
     const languages = ['TWD', 'CNY', 'USD', 'JPY'];
@@ -214,36 +576,31 @@
     const currency = '<section class="trip-widget"><h2>旅行換匯</h2><div class="trip-fx">' +
       '<div><label for="trip-amount">換算金額</label><input id="trip-amount" type="number" min="0" step="any" value="100"><select aria-label="來源幣別">' + fxOptions('TWD') + '</select></div>' +
       '<button type="button" class="trip-swap" aria-label="交換幣別">⇄</button>' +
-      '<div><span>換算結果</span><output for="trip-amount"></output><select aria-label="目標幣別">' + fxOptions('CNY') + '</select></div></div>' +
+      '<div><span>換算結果</span><output for="trip-amount">20.26</output><select aria-label="目標幣別">' + fxOptions('CNY') + '</select></div></div>' +
       '<a class="trip-credit" href="https://www.exchangerate-api.com/">參考匯率 · 2026/11/24 ↗</a></section>';
-    const picks = [['lan-xin','上海本幫菜','/zh-tw/travel/shanghai-benbang'], ['wukang','上海街道散步','/zh-tw/travel/shanghai-wukang-walk'], ['shop-xiaowang','龍山寺站美食',null]];
-    const collections = '<section class="trip-widget"><h2><a href="#collection">攻略收藏 <span>→</span></a></h2><div class="trip-picks">' +
-      picks.map(([id,label,url]) => {
-        const p = byId.get(id);
-        const count = library.filter(x => x.article === p.article).length;
-        return '<a href="' + escape(linkGuide(url || p.url, true)) + '"><strong>' + label + '</strong><small>' + count + ' 處</small></a>';
-      }).join('') + '</div></section>';
     const zones = [['上海','Asia/Shanghai','UTC+8'],['東京','Asia/Tokyo','UTC+9'],['紐約','America/New_York','美東時間']];
     const clocks = '<section class="trip-widget"><h2>城市時間</h2>' + zones.map(([name, zone, note]) => '<div class="trip-clock"><span>' +
-      name + '<small>' + note + '</small></span><time data-zone="' + zone + '"></time></div>').join('') + '</section>';
-    function scheduleFor(trip) {
-      const dayStops = trip.days.flatMap((day, index) => {
-        const first = day.map(id => byId.get(id)).find(Boolean);
-        return first ? [{first, index}] : [];
-      }).slice(0, 3);
-      return dayStops.length ? '<section class="trip-widget"><h2>每日第一站</h2>' +
-        dayStops.map(({first, index}) => '<a class="trip-stop" href="#place/' + encodeURIComponent(first.id) +
-          '?from=' + encodeURIComponent('trip/' + trip.id) + '"><small>第 ' + (index + 1) +
-          ' 天</small><span>' + escape(first.name) + '</span><i aria-hidden="true">↗</i></a>').join('') + '</section>' : '';
-    }
-    const searchField = customElements.get('sakuga-input')
-      ? '<sakuga-input class="trip-search" type="search" label="搜尋行程或地點" placeholder="搜尋行程或地點"></sakuga-input>'
-      : '<input class="trip-search" type="search" aria-label="搜尋行程或地點" placeholder="搜尋行程或地點">';
-    root.innerHTML = '<div class="trip-dashboard"><div class="trip-primary">' + hero + totals +
-      '<section class="trip-others"><header><h2>我的行程</h2><div class="trip-tools">' + searchField +
+      name + '<small>' + note + '</small></span><time data-zone="' + zone + '">--:--</time></div>').join('') + '</section>';
+    const toolsDrawer = '<details class="trip-tools-drawer"><summary>旅行小工具：即時換匯・城市時間</summary><div class="trip-tools-drawer-body">' +
+      currency + clocks + '</div></details>';
+
+    const personalTrips = '<section class="trip-others"><header><h2>我的行程</h2><div class="trip-tools">' +
+      '<input class="trip-search" type="search" aria-label="搜尋行程或地點" placeholder="搜尋行程或地點">' +
       '<button type="button" data-view aria-pressed="false">列表</button></div></header>' +
-      '<div class="trip-grid">' + remaining().map(tripCard).join('') + '<a class="trip-create" href="#new-trip"><b>＋</b>新增行程</a></div></section></div>' +
-      '<aside class="trip-rail" aria-label="旅行工具">' + currency + collections + clocks + '<div class="trip-schedule">' + (list[0] ? scheduleFor(list[0]) : '') + '</div></aside></div>';
+      '<div class="trip-grid">' + remaining().map(tripCard).join('') + '<a class="trip-create" href="#new-trip"><b>＋</b>新增行程</a></div></section>';
+
+    const canHydrate = Boolean(options.hydrate && root.querySelector('.trip-dashboard[data-ssr-home="1"]'));
+    if (!canHydrate) {
+      root.innerHTML = '<div class="trip-dashboard">' +
+        '<div class="home-desk">' + hero + weeklyRail + '</div>' +
+        valueBanner +
+        exploreSection +
+        metroSection +
+        personalTrips +
+        '<div class="home-drawers">' + toolsDrawer + seoDrawerHtml + '</div>' +
+        '</div>';
+    }
+
     const search = root.querySelector('.trip-search');
     const grid = root.querySelector('.trip-grid');
     const create = grid.querySelector('.trip-create');
@@ -275,11 +632,117 @@
     function drawTrips() {
       const query = search.value.trim().toLocaleLowerCase();
       const results = query ? list.filter(t => [t.title, t.city, window.savvySearchText?.(t.city), ...stops(t).map(p => p.name)].some(s => s?.toLocaleLowerCase().includes(query))) : remaining();
-      feature.hidden = Boolean(query);
-      root.querySelector('.trip-stats').hidden = Boolean(query);
       grid.innerHTML = results.map(tripCard).join('') || (query ? '<p role="status">沒有符合的行程。</p>' : '');
       grid.append(create);
     }
+
+    // Explore category chips + real site-wide instant search (curated cards + /trips/library.json)
+    const exploreSearch = root.querySelector('#home-explore-search');
+    const exploreGrid = root.querySelector('.home-explore-grid');
+    const exploreCount = root.querySelector('.home-explore-count');
+    const exploreChips = [...root.querySelectorAll('.home-explore-chip')];
+    const libraryBox = root.querySelector('.home-search-library');
+    const libraryCountEl = libraryBox.querySelector('.home-search-library-head span');
+    const libraryListEl = libraryBox.querySelector('.home-search-library-list');
+    let activeFilter = 'featured';
+    let cachedSiteLibrary = null;
+    let searchToken = 0;
+
+    function renderLibraryMatches(query, matchedHrefs, cardCount) {
+      if (!query || !cachedSiteLibrary) {
+        libraryBox.hidden = true;
+        libraryListEl.innerHTML = '';
+        return;
+      }
+      const norm = normalizeQuery(query);
+      const hits = cachedSiteLibrary.filter(row => {
+        if (matchedHrefs.has(row.href)) return false;
+        const hay = normalizeQuery([row.title, row.city, row.region, window.savvySearchText?.(row.city)].filter(Boolean).join(' '));
+        return hay.includes(norm);
+      }).slice(0, 12);
+      if (!hits.length) {
+        libraryBox.hidden = true;
+        libraryListEl.innerHTML = '';
+        exploreCount.textContent = cardCount ? '找到 ' + cardCount + ' 筆結果' : '沒有符合的內容';
+        return;
+      }
+      const total = cardCount + hits.length;
+      exploreCount.textContent = '找到 ' + total + ' 筆結果';
+      libraryCountEl.textContent = hits.length + ' 篇全站收錄';
+      libraryListEl.innerHTML = hits.map(row => {
+        const badge = row.kind === 'post' ? '貼文' : '攻略';
+        const city = row.city || row.region || '';
+        return '<li><a href="' + escape(row.href) + '"><span class="home-search-kind">' + badge + '</span><span class="home-search-title">' + escape(row.title) + '</span>' + (city ? '<span class="home-search-city">' + escape(city) + '</span>' : '') + '</a></li>';
+      }).join('');
+      libraryBox.hidden = false;
+    }
+
+    function drawExplore() {
+      const rawQuery = exploreSearch.value.trim();
+      const norm = normalizeQuery(rawQuery);
+      const filtered = rawQuery
+        ? exploreCards.filter(card => {
+            const hay = normalizeQuery([
+              card.title,
+              card.teaser,
+              card.tag,
+              card.keywords,
+              window.savvySearchText?.(card.title),
+              window.savvySearchText?.(card.teaser),
+              window.savvySearchText?.(card.tag)
+            ].filter(Boolean).join(' '));
+            return hay.includes(norm);
+          })
+        : exploreCards.filter(card => card.cats.includes(activeFilter));
+      const matchedHrefs = new Set(filtered.map(c => c.url));
+      if (filtered.length) {
+        exploreGrid.innerHTML = filtered.map(exploreCardHtml).join('');
+      } else if (rawQuery) {
+        exploreGrid.innerHTML = cachedSiteLibrary ? '' : '<p class="home-explore-empty" role="status">正在搜尋全站內容…</p>';
+      } else {
+        exploreGrid.innerHTML = '<p class="home-explore-empty" role="status">沒有符合此分類的精選內容。</p>';
+      }
+      if (!rawQuery) {
+        exploreCount.textContent = '精選 ' + filtered.length + ' 篇';
+        libraryBox.hidden = true;
+        libraryListEl.innerHTML = '';
+        return;
+      }
+      exploreCount.textContent = '找到 ' + filtered.length + ' 筆結果';
+      if (cachedSiteLibrary) {
+        renderLibraryMatches(rawQuery, matchedHrefs, filtered.length);
+        if (!filtered.length && libraryBox.hidden) {
+          exploreGrid.innerHTML = '<p class="home-explore-empty" role="status">找不到「' + escape(rawQuery) + '」的相關貼文或攻略，試試看「咖啡」、「莫內」、「龍山寺」或「釜山」。</p>';
+        }
+      } else {
+        const token = ++searchToken;
+        loadSiteLibrary().then(rows => {
+          cachedSiteLibrary = rows;
+          if (token !== searchToken || signal.aborted) return;
+          if (exploreSearch.value.trim() !== rawQuery) return;
+          renderLibraryMatches(rawQuery, matchedHrefs, filtered.length);
+          if (!filtered.length && libraryBox.hidden) {
+            exploreGrid.innerHTML = '<p class="home-explore-empty" role="status">找不到「' + escape(rawQuery) + '」的相關貼文或攻略，試試看「咖啡」、「莫內」、「龍山寺」或「釜山」。</p>';
+          }
+        });
+      }
+    }
+
+    exploreChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        activeFilter = chip.dataset.filter || 'featured';
+        exploreChips.forEach(btn => btn.setAttribute('aria-pressed', String(btn === chip)));
+        if (exploreSearch.value.trim()) exploreSearch.value = '';
+        drawExplore();
+      }, { signal });
+    });
+    const onExploreInput = event => {
+      if (event.isComposing) return;
+      drawExplore();
+    };
+    exploreSearch.addEventListener('focus', () => { if (!cachedSiteLibrary) loadSiteLibrary().then(rows => { cachedSiteLibrary = rows; }); }, { once: true, signal });
+    exploreSearch.addEventListener('input', onExploreInput, { signal });
+    exploreSearch.addEventListener('compositionend', onExploreInput, { signal });
 
     function syncDots() {
       dots.forEach((dot, index) => {
@@ -432,10 +895,9 @@
     const updateSearch = event => {
       if (event.isComposing) return;
       drawTrips();
-      syncMotion();
     };
-    search.addEventListener('input', updateSearch);
-    search.addEventListener('compositionend', updateSearch);
+    search.addEventListener('input', updateSearch, { signal });
+    search.addEventListener('compositionend', updateSearch, { signal });
     syncMotion();
     const fx = root.querySelector('.trip-fx');
     const [from, to] = fx.querySelectorAll('select');
@@ -446,7 +908,7 @@
       const value = amount.valueAsNumber * rates[to.value] / rates[from.value];
       fx.querySelector('output').value = Number.isFinite(value) && value >= 0 ? value.toLocaleString('zh-Hant',{maximumFractionDigits:2}) : '—';
     }
-    fx.addEventListener('input', convert);
+    fx.addEventListener('input', convert, { signal });
     fx.querySelector('button').onclick = () => { [from.value, to.value] = [to.value, from.value]; convert(); };
     convert();
     const clocksOnPage = [...root.querySelectorAll('time[data-zone]')].map(node => [node,
@@ -583,6 +1045,14 @@
       : tabs[active]+' · Savvy';
     if(section==='atlas') {
       window.renderSavvyAtlas(root,api);
+      return;
+    }
+    const isHomeRoute = !['collection', 'journey', 'app', 'new-trip'].includes(section) &&
+      !(section==='trip'&&list.some(t=>t.id===id)) &&
+      !(section==='place'&&byId.has(id)) &&
+      !(section==='guide'&&window.savvyGuides.get(id));
+    if (isHomeRoute && root.querySelector('.trip-dashboard[data-ssr-home="1"]') && isDefaultTrips(list)) {
+      home(list, { hydrate: true });
       return;
     }
     root.replaceChildren();

@@ -10,6 +10,7 @@ import { getTravelMerchantLink } from "../../../../lib/affiliates";
 import { SITE_ORIGIN } from "../../../../lib/site-content";
 import { safeJsonLd } from "../../../../lib/metro-guide.mjs";
 import BookingCta from "../../../components/BookingCta";
+import MobileStickyTicketBar from "../../../components/MobileStickyTicketBar";
 import PostGallery from "../../../components/PostGallery";
 import TestList from "../../../TestList";
 import "../../../zh-tw/guides/guides.css";
@@ -44,6 +45,11 @@ export default async function EnglishTravelGuidePage(props: Props) {
   const guide = await findEnglishGuide(props);
   const { en } = guide;
   const canonical = SITE_ORIGIN + enTravelPath(guide.slug);
+  const ticketPlaces = guide.places?.filter((place) => Boolean(place.ticketHref)) ?? [];
+  const stickyHookText =
+    guide.slug === "taipei-dec-2026-exhibitions"
+      ? "6 exhibitions from NT$280"
+      : `${ticketPlaces.length} curated ticketed spots`;
   const defaultImage = `${SITE_ORIGIN}/assets/savvy-share-sakura.png`;
   const relatedGuides = enTravelGuides.filter((entry) => entry.slug !== guide.slug).slice(0, 4);
   const faqNodes = en.faqs?.length
@@ -155,7 +161,7 @@ export default async function EnglishTravelGuidePage(props: Props) {
           <section className="guide-section" id="places">
             <h2>Curated Places (with Local Chinese Taxi Addresses)</h2>
             <div className="guide-places">
-              {guide.places.map((place) => (
+              {guide.places.map((place, index) => (
                 <div className="guide-place-card" key={place.nameEn}>
                   <div className="guide-place-top">
                     <h3>
@@ -177,8 +183,15 @@ export default async function EnglishTravelGuidePage(props: Props) {
                         href={place.ticketHref}
                         target="_blank"
                         rel="sponsored nofollow noopener noreferrer"
+                        data-affiliate-subid={`travel_${guide.slug}_place_${index + 1}_klook`}
+                        data-affiliate-merchant="klook"
+                        data-affiliate-surface="travel"
+                        data-affiliate-slug={guide.slug}
+                        data-affiliate-variant="place_ticket"
+                        data-affiliate-position={index}
+                        data-affiliate-label={place.ticketLabelEn}
                       >
-                        {place.ticketLabelEn} ↗
+                        {place.ticketLabelEn} <span aria-hidden="true">↗</span>
                       </a>
                     ) : null}
                     <a
@@ -215,17 +228,20 @@ export default async function EnglishTravelGuidePage(props: Props) {
               {table && (
                 <>
                   <div className="guide-table-scroll" role="region" aria-labelledby={`table-caption-${index}`} tabIndex={0}>
-                    <table>
+                    <table className={tableHasAffiliate ? "has-action-col" : undefined}>
                       <caption id={`table-caption-${index}`}>{table.caption}</caption>
                       <thead>
                         <tr>
                           {table.columns.map((column) => (
                             <th key={column} scope="col">{column}</th>
                           ))}
+                          {tableHasAffiliate && (
+                            <th scope="col" className="guide-table-action-col">Book</th>
+                          )}
                         </tr>
                       </thead>
                       <tbody>
-                        {table.rows.map(([name, ...cells]) => {
+                        {table.rows.map(([name, ...cells], rowIndex) => {
                           const merchantLink = getTravelMerchantLink(guide.slug, name, {
                             locale: "en",
                           });
@@ -242,6 +258,8 @@ export default async function EnglishTravelGuidePage(props: Props) {
                                     data-affiliate-surface="travel"
                                     data-affiliate-slug={guide.slug}
                                     data-affiliate-variant="table"
+                                    data-affiliate-position={rowIndex}
+                                    data-affiliate-label={name}
                                   >
                                     {name} ↗
                                   </a>
@@ -252,6 +270,29 @@ export default async function EnglishTravelGuidePage(props: Props) {
                               {cells.map((cell, i) => (
                                 <td key={i}>{cell}</td>
                               ))}
+                              {tableHasAffiliate && (
+                                <td className="guide-table-action-cell">
+                                  {merchantLink ? (
+                                    <a
+                                      className="guide-table-cta"
+                                      href={merchantLink.href}
+                                      target="_blank"
+                                      rel="sponsored noopener noreferrer"
+                                      data-affiliate-subid={merchantLink.subId}
+                                      data-affiliate-merchant={merchantLink.merchant}
+                                      data-affiliate-surface="travel"
+                                      data-affiliate-slug={guide.slug}
+                                      data-affiliate-variant="table"
+                                      data-affiliate-position={rowIndex}
+                                      data-affiliate-label={`${name} Check price`}
+                                    >
+                                      Check price <span aria-hidden="true">↗</span>
+                                    </a>
+                                  ) : (
+                                    <span className="guide-table-cta-muted" aria-hidden="true">—</span>
+                                  )}
+                                </td>
+                              )}
                             </tr>
                           );
                         })}
@@ -260,7 +301,7 @@ export default async function EnglishTravelGuidePage(props: Props) {
                   </div>
                   {tableHasAffiliate && (
                     <p className="guide-small">
-                      Partner platform names in the table include affiliate links at no extra cost to you.
+                      Booking links in this table include affiliate links at no extra cost to you.
                     </p>
                   )}
                 </>
@@ -304,6 +345,14 @@ export default async function EnglishTravelGuidePage(props: Props) {
         <a href={EN_TRAVEL_ROOT}>All English Travel Guides →</a>
         <a href={travelPath(guide.slug)} hrefLang="zh-Hant" lang="zh-Hant">閱讀繁體中文版 →</a>
       </nav>
+      {ticketPlaces.length > 0 ? (
+        <MobileStickyTicketBar
+          locale="en"
+          hookText={stickyHookText}
+          ctaLabel="Pick exhibition ↓"
+          targetId="places"
+        />
+      ) : null}
     </main>
   );
 }

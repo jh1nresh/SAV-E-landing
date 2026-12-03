@@ -19,6 +19,14 @@ import {
 const editorial = JSON.parse(
   readFileSync(resolve("lib/editorial.public.json"), "utf8"),
 );
+const publicMetro = JSON.parse(
+  readFileSync(resolve("app/metro/metro.public.json"), "utf8"),
+);
+const guidesData = JSON.parse(
+  readFileSync(resolve("data/guides.json"), "utf8"),
+);
+
+const PLATFORM_FIRST_RE = /^(Klook|Trip\.com|KKday|Airalo|Agoda|GetYourGuide)\b/i;
 
 function assertValidHttpsUrl(href) {
   const url = new URL(href);
@@ -75,6 +83,39 @@ function assertValidOfferHref(
   const target = url.searchParams.get("u");
   assert.ok(target, `missing u param for ${item.subId}`);
   assertValidHttpsUrl(target);
+}
+
+function assertOfferQualityInvariants(items, contextLabel) {
+  assert.ok(items.length > 0, `expected non-empty offers for ${contextLabel}`);
+  const primaryOffers = items.filter((item) => item.primary === true);
+  assert.equal(
+    primaryOffers.length,
+    1,
+    `expected exactly 1 primary offer for ${contextLabel}, got ${primaryOffers.length}`,
+  );
+  assert.equal(
+    items[0].primary,
+    true,
+    `expected primary offer first for ${contextLabel}`,
+  );
+
+  for (const item of items) {
+    assert.equal(
+      typeof item.label === "string" && item.label.trim().length > 0,
+      true,
+      `missing label for ${item.subId} in ${contextLabel}`,
+    );
+    assert.equal(
+      PLATFORM_FIRST_RE.test(item.label.trim()),
+      false,
+      `label must be benefit-driven instead of platform-first (${item.subId}): "${item.label}"`,
+    );
+    assert.equal(
+      typeof item.ctaText === "string" && item.ctaText.trim().length >= 2 && item.ctaText.trim().length <= 28,
+      true,
+      `expected concise action-verb ctaText for ${item.subId}, got "${item.ctaText}"`,
+    );
+  }
 }
 
 test("only live-subscribed Travelpayouts campaigns (klook, airalo, kkday) are active; unsubscribed campaigns stay inactive to prevent tp.media HTTP 400", () => {
@@ -145,15 +186,18 @@ test("Trip.com defaults to native Allianceid/SID/trip_sub1 URLs across all surfa
     assertValidOfferHref(activeTripcom, { tripcomActive: true });
   }
 
-  const surfaces = [
-    ["travel", "taipei-zoo-penguin-walk", "tw.trip.com", "617"],
-    ["metro", "shanghai-yuyuan", "tw.trip.com", "2"],
-    ["metro", "shuanglian", "tw.trip.com", "617"],
-    ["post", "shanghai-food-roundup", "tw.trip.com", "2"],
-    ["post", "taipei-hot-pot-top-10", "tw.trip.com", "617"],
+  const cityBoundSurfaces = [
+    ["travel", "taipei-zoo-penguin-walk", "tw.trip.com", "617", undefined],
+    ["travel", "cairns-reef-terminal-stay-dinner", "tw.trip.com", "1246", undefined],
+    ["metro", "shanghai-yuyuan", "tw.trip.com", "2", undefined],
+    ["metro", "shuanglian", "www.trip.com", "617", { locale: "en" }],
+    ["post", "shanghai-food-roundup", "tw.trip.com", "2", undefined],
+    ["post", "taipei-hot-pot-top-10", "www.trip.com", "617", { locale: "en" }],
   ];
-  for (const [surface, slug, host, city] of surfaces) {
-    const item = getAffiliatesForPage(surface, slug).find((i) => i.merchant === "tripcom");
+  for (const [surface, slug, host, city, opts] of cityBoundSurfaces) {
+    const item = getAffiliatesForPage(surface, slug, opts).find(
+      (i) => i.merchant === "tripcom",
+    );
     assert.ok(item, `expected tripcom CTA on ${surface}/${slug}`);
     assertValidOfferHref(item);
     const parsed = new URL(item.href);
@@ -161,12 +205,84 @@ test("Trip.com defaults to native Allianceid/SID/trip_sub1 URLs across all surfa
     assert.equal(parsed.searchParams.get("city"), city);
   }
 
-  const guideTripcom = getAffiliatesForPage("guide", "instagram-restaurants-to-map").find(
-    (item) => item.merchant === "tripcom",
-  );
-  assert.ok(guideTripcom, "expected tripcom CTA on organizing guide");
-  assertValidOfferHref(guideTripcom);
-  assert.equal(new URL(guideTripcom.href).hostname, "tw.trip.com");
+  for (const [surface, slug] of [
+    ["metro", "shuanglian"],
+    ["post", "taipei-hot-pot-top-10"],
+    ["guide", "instagram-restaurants-to-map"],
+  ]) {
+    const item = getAffiliatesForPage(surface, slug).find(
+      (i) => i.merchant === "tripcom",
+    );
+    assert.ok(item, `expected tripcom CTA on ${surface}/${slug}`);
+    assertValidOfferHref(item);
+    assert.equal(new URL(item.href).hostname, "tw.trip.com");
+  }
+});
+
+test("Cairns travel guide includes Trip.com Reef Fleet Terminal hotels in top/footer CTAs (zh-Hant and en)", () => {
+  for (const [locale, expectedHost] of [
+    ["zh-Hant", "tw.trip.com"],
+    ["en", "www.trip.com"],
+  ]) {
+    const items = getAffiliatesForPage("travel", "cairns-reef-terminal-stay-dinner", {
+      locale,
+    });
+    assertOfferQualityInvariants(items, `cairns/${locale}`);
+    const tripcom = items.find((item) => item.merchant === "tripcom");
+    assert.ok(tripcom, `expected tripcom hotel offer on Cairns (${locale})`);
+    assertValidOfferHref(tripcom);
+    const parsed = new URL(tripcom.href);
+    assert.equal(parsed.hostname, expectedHost);
+    assert.equal(parsed.pathname, "/hotels/list");
+    assert.equal(parsed.searchParams.get("city"), "1246");
+  }
+});
+
+test("zh-Hant Taipei local posts and Taipei metro pages pitch local exhibitions/dining + outbound travel instead of Taipei hotels", () => {
+  const taipeiLocalSamples = [
+    ["post", "taipei-hot-pot-top-10"],
+    ["post", "taipei-sesame-oil-chicken-top-6"],
+    ["metro", "shuanglian"],
+    ["metro", "dongmen"],
+  ];
+
+  for (const [surface, slug] of taipeiLocalSamples) {
+    const items = getAffiliatesForPage(surface, slug, { locale: "zh-Hant" });
+    assertOfferQualityInvariants(items, `${surface}/${slug}/zh-Hant`);
+    assert.ok(items.length >= 3, `expected >= 3 local offers on ${surface}/${slug}`);
+
+    const primary = items[0];
+    assert.equal(primary.primary, true);
+    assert.equal(primary.merchant, "klook");
+    assert.match(primary.label, /特展|早鳥/);
+    assertValidOfferHref(primary);
+
+    for (const item of items) {
+      assertValidOfferHref(item);
+      assert.equal(
+        /台北飯店|台北住宿|台北捷運站周邊住宿/.test(item.label),
+        false,
+        `zh-Hant Taipei local page ${surface}/${slug} must not pitch Taipei hotels: "${item.label}"`,
+      );
+      if (item.merchant === "tripcom") {
+        const parsed = new URL(item.href);
+        assert.notEqual(
+          parsed.searchParams.get("city"),
+          "617",
+          `zh-Hant Taipei local page ${surface}/${slug} Trip.com must not target Taipei hotels (city=617)`,
+        );
+      }
+    }
+
+    assert.ok(
+      items.some((item) => item.merchant === "kkday"),
+      `expected KKday Taipei dining/experience offer on ${surface}/${slug}`,
+    );
+    assert.ok(
+      items.some((item) => item.merchant === "airalo"),
+      `expected Airalo outbound eSIM offer on ${surface}/${slug}`,
+    );
+  }
 });
 
 test("env vars control Trip.com native Allianceid/SID and optional Travelpayouts override", () => {
@@ -205,6 +321,7 @@ test("env vars control Trip.com native Allianceid/SID and optional Travelpayouts
 test("china-hot-pot-top-10 routes to China offers (eSIM + China passes) instead of Taipei", () => {
   assert.equal(detectPostCity("china-hot-pot-top-10"), "china");
   const items = getAffiliatesForPage("post", "china-hot-pot-top-10");
+  assertOfferQualityInvariants(items, "post/china-hot-pot-top-10");
   assert.ok(items.length >= 3, "expected at least 3 China offers");
   assert.ok(
     items.some((item) => item.merchant === "airalo" && item.href.includes("china-esim")),
@@ -232,7 +349,7 @@ test("high-intent sightseeing posts have custom POST_SEEDS", () => {
       `expected custom affiliates for ${slug}`,
     );
     const items = getAffiliatesForPage("post", slug);
-    assert.ok(items.length > 0, `expected non-empty offers for ${slug}`);
+    assertOfferQualityInvariants(items, `post/${slug}`);
     for (const item of items) {
       assertValidOfferHref(item, {
         allowDirectKlookShort: slug === "taipei-coffee-festival-top-10",
@@ -241,7 +358,7 @@ test("high-intent sightseeing posts have custom POST_SEEDS", () => {
   }
 });
 
-test("all 11 travel guides emit zero unsubscribed tp.media links and keep valid non-duplicate offers", () => {
+test("all 11 travel guides emit zero unsubscribed tp.media links, exactly 1 primary offer, valid ctaText, and non-duplicate offers", () => {
   assert.equal(editorial.travel.length, 11);
   const inactiveProgramIds = new Set(
     Object.values(TRAVELPAYOUTS_PROGRAMS)
@@ -250,27 +367,30 @@ test("all 11 travel guides emit zero unsubscribed tp.media links and keep valid 
   );
 
   for (const guide of editorial.travel) {
-    const items = getAffiliatesForPage("travel", guide.slug);
-    assert.ok(items.length >= 3, `expected >= 3 offers for travel/${guide.slug}`);
-    assert.equal(
-      new Set(items.map((item) => item.subId)).size,
-      items.length,
-      `duplicate subId in travel/${guide.slug}`,
-    );
-    assert.equal(
-      new Set(items.map((item) => item.href)).size,
-      items.length,
-      `duplicate href in travel/${guide.slug}`,
-    );
-    for (const item of items) {
-      assertValidOfferHref(item);
-      const url = new URL(item.href);
-      if (url.hostname === "tp.media") {
-        assert.equal(
-          inactiveProgramIds.has(url.searchParams.get("p")),
-          false,
-          `inactive program ID leaked in travel/${guide.slug}: ${item.href}`,
-        );
+    for (const locale of ["zh-Hant", "en"]) {
+      const items = getAffiliatesForPage("travel", guide.slug, { locale });
+      assert.ok(items.length >= 3, `expected >= 3 offers for travel/${guide.slug} (${locale})`);
+      assertOfferQualityInvariants(items, `travel/${guide.slug}/${locale}`);
+      assert.equal(
+        new Set(items.map((item) => item.subId)).size,
+        items.length,
+        `duplicate subId in travel/${guide.slug} (${locale})`,
+      );
+      assert.equal(
+        new Set(items.map((item) => item.href)).size,
+        items.length,
+        `duplicate href in travel/${guide.slug} (${locale})`,
+      );
+      for (const item of items) {
+        assertValidOfferHref(item);
+        const url = new URL(item.href);
+        if (url.hostname === "tp.media") {
+          assert.equal(
+            inactiveProgramIds.has(url.searchParams.get("p")),
+            false,
+            `inactive program ID leaked in travel/${guide.slug}: ${item.href}`,
+          );
+        }
       }
     }
 
@@ -337,12 +457,13 @@ test("Trip.com comparison-table links use attraction/ticket destinations on tick
   }
 });
 
-test("all 51 posts generate valid, non-duplicate offers with zero unsubscribed tp.media URLs", () => {
+test("all 51 posts, all metro stations, and all guides emit exactly 1 primary offer, valid ctaText, and zero banned tp.media URLs", () => {
   assert.equal(editorial.threads.length, 51);
+  const bannedPrograms = new Set(["3778", "3965", "2854"]);
 
   for (const post of editorial.threads) {
     const items = getAffiliatesForPage("post", post.slug);
-    assert.ok(items.length > 0, `expected offers for post/${post.slug}`);
+    assertOfferQualityInvariants(items, `post/${post.slug}`);
     assert.equal(
       new Set(items.map((item) => item.subId)).size,
       items.length,
@@ -357,6 +478,39 @@ test("all 51 posts generate valid, non-duplicate offers with zero unsubscribed t
       assertValidOfferHref(item, {
         allowDirectKlookShort: post.slug === "taipei-coffee-festival-top-10",
       });
+      const url = new URL(item.href);
+      if (url.hostname === "tp.media") {
+        assert.equal(bannedPrograms.has(url.searchParams.get("p")), false);
+      }
+    }
+  }
+
+  const allMetroSlugs = [
+    ...(publicMetro.foodStations ?? []).map((s) => s.slug),
+    ...(publicMetro.shanghaiFoodStations ?? []).map((s) => s.slug),
+  ];
+  assert.ok(allMetroSlugs.length >= 25, "expected Taipei + Shanghai metro stations");
+  for (const slug of allMetroSlugs) {
+    const items = getAffiliatesForPage("metro", slug);
+    assertOfferQualityInvariants(items, `metro/${slug}`);
+    for (const item of items) {
+      assertValidOfferHref(item);
+      const url = new URL(item.href);
+      if (url.hostname === "tp.media") {
+        assert.equal(bannedPrograms.has(url.searchParams.get("p")), false);
+      }
+    }
+  }
+
+  for (const guide of guidesData) {
+    const items = getAffiliatesForPage("guide", guide.slug);
+    assertOfferQualityInvariants(items, `guide/${guide.slug}`);
+    for (const item of items) {
+      assertValidOfferHref(item);
+      const url = new URL(item.href);
+      if (url.hostname === "tp.media") {
+        assert.equal(bannedPrograms.has(url.searchParams.get("p")), false);
+      }
     }
   }
 });
@@ -372,6 +526,8 @@ test("Cross-strait launch guides materialize direct Trip.com and active Klook CT
     const enItems = getAffiliatesForPage("travel", slug, { locale: "en" });
     assert.ok(zhItems.length >= 4, `expected >= 4 zh-Hant CTAs for ${slug}`);
     assert.equal(enItems.length, zhItems.length);
+    assertOfferQualityInvariants(zhItems, `travel/${slug}/zh-Hant`);
+    assertOfferQualityInvariants(enItems, `travel/${slug}/en`);
 
     const zhTrip = zhItems.find((item) => item.merchant === "tripcom");
     const enTrip = enItems.find((item) => item.merchant === "tripcom");
@@ -380,7 +536,7 @@ test("Cross-strait launch guides materialize direct Trip.com and active Klook CT
     assertValidOfferHref(enTrip);
     assert.equal(new URL(zhTrip.href).hostname, "tw.trip.com");
     assert.equal(new URL(enTrip.href).hostname, "www.trip.com");
-    assert.match(enTrip.label, /^Trip\.com — /);
+    assert.equal(PLATFORM_FIRST_RE.test(enTrip.label), false);
 
     const enTableTrip = getTravelMerchantLink(slug, "Trip.com", { locale: "en" });
     assert.ok(enTableTrip);

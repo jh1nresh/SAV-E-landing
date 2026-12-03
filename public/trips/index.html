@@ -42,12 +42,12 @@
     if (new URLSearchParams(location.search).get('lang') === 'en') openingPage.lang = 'en';
   </script>
   <link rel="stylesheet" href="/assets/sakura-theme.css">
-  <link rel="stylesheet" href="/trips/savvy-workspace.css?v=hero-carousel">
+  <link rel="stylesheet" href="/trips/savvy-workspace.css?v=editorial-v1">
   <link rel="stylesheet" href="/trips/savvy-atlas-tab.css?v=sakuga-tabs">
   <link rel="stylesheet" href="/trips/savvy-collection-tab.css">
   <link rel="stylesheet" href="/trips/savvy-journey-tab.css">
   <link rel="stylesheet" href="/trips/savvy-trip-reader.css">
-  <link rel="stylesheet" href="/trips/savvy-workspace-motion.css?v=app-posters">
+  <link rel="stylesheet" href="/trips/savvy-workspace-motion.css?v=editorial-v1">
   <link rel="stylesheet" href="/trips/savvy-home-news.css?v=news-hub-2">
   <script defer src="/trips/guide-data.js"></script>
   <script defer src="/trips/search-catalog.js"></script>
@@ -63,8 +63,8 @@
   <script defer src="/trips/vendor/sakuga-vfx/progress.js?v=compact-atlas"></script>
   <script defer src="/trips/vendor/sakuga-vfx/tooltip.js?v=waitlist-trigger"></script>
   <script defer src="/trips/savvy-workspace-motion.js?v=early-access"></script>
-  <script defer src="/trips/savvy-workspace.js?v=hero-carousel"></script>
-  <script defer src="/trips/savvy-workspace-locale.js?v=hero-carousel"></script>
+  <script defer src="/trips/savvy-workspace.js?v=editorial-v1"></script>
+  <script defer src="/trips/savvy-workspace-locale.js?v=editorial-v1"></script>
   <script defer src="/trips/vendor/sakuga-vfx/toggle.js"></script>
   <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2" src="/trips/drive.js" defer></script>
 </head>
@@ -98,14 +98,14 @@
   </header>
   <main id="workspace" class="workspace" tabindex="-1">
     <div id="workspace-app" class="workspace-app">
-      <div class="trip-dashboard">
-        <div class="trip-primary">
+      <div class="trip-dashboard" data-ssr-home="1">
+        <div class="home-desk">
           <section class="trip-feature" aria-label="最新消息與活動" aria-roledescription="輪播">
             <div class="trip-stage">
               <a class="trip-spot" href="/zh-tw/travel/taipei-dec-2026-exhibitions" draggable="false">
                 <div class="trip-cover-track">
                   <div class="trip-window" role="group" aria-roledescription="投影片" aria-label="第 1 張，共 4 張">
-                    <img class="trip-photo" src="/trips/news-assets/taipei-dec-exhibitions-hero.webp" alt="12 月台北 6 大話題特展 早鳥預售先買起來" draggable="false" fetchpriority="high" style="object-position:50% 45%">
+                    <img class="trip-photo" src="/trips/news-assets/taipei-dec-exhibitions-hero.webp" width="1280" height="720" alt="12 月台北 6 大話題特展 早鳥預售先買起來" draggable="false" fetchpriority="high" style="object-position:50% 45%">
                     <span class="trip-tag">本月強檔 · 2026.12.12 起</span>
                     <h2>12 月台北 6 大特展</h2>
                     <p class="trip-lead">莫內到馬諦斯、藥師少女、膽大黨海外首展、排球少年與幾米沉浸展，板南線一線逛完。</p>
@@ -127,252 +127,290 @@
                 <button type="button" class="trip-dot" data-slide="3" aria-label="第 4 則"></button>
               </div>
             </div>
-            <div class="trip-feature-bar" aria-label="最新消息快捷連結">
-              <a class="trip-feature-link trip-feature-link--primary" href="/zh-tw/travel/taipei-dec-2026-exhibitions">12 月台北 6 大特展 →</a>
-              <a class="trip-feature-link" href="/zh-tw/posts/taipei-coffee-festival-top-10">台北咖啡節 Top 10 →</a>
-              <a class="trip-feature-link" href="/zh-tw/posts">全部城市貼文 →</a>
-              <a class="trip-feature-link" href="/zh-tw/travel">海外旅行攻略 →</a>
-            </div>
           </section>
-          <dl class="trip-stats" aria-label="行程總覽">
-            <div class="trip-stat"><dt>目的地城市</dt><dd>2<small>座</small><span>上海 · 台北</span></dd></div>
-            <div class="trip-stat"><dt>全部行程</dt><dd>2<small>趟</small></dd></div>
-            <div class="trip-stat"><dt>行程天數</dt><dd>3<small>天</small></dd></div>
-            <div class="trip-stat"><dt>收錄地點</dt><dd>7<small>處</small></dd></div>
-          </dl>
-          <section class="trip-others">
-            <header>
-              <h2>我的行程</h2>
-              <div class="trip-tools">
-                <input class="trip-search" type="search" aria-label="搜尋行程或地點" placeholder="搜尋行程或地點">
-                <button type="button" data-view aria-pressed="false">列表</button>
+          <aside class="home-desk-rail" aria-label="本週必看與捷運美食入口">
+            <section class="home-weekly">
+              <div class="home-weekly-head">
+                <h2>本週必看</h2>
+                <a class="home-weekly-all" href="/zh-tw/travel">全部攻略 →</a>
               </div>
-            </header>
-            <div class="trip-grid">
-              <a class="trip-mini" href="#trip/shanghai-walk"><img class="trip-photo" src="/trips/news-assets/discovery-motion-shanghai.webp" alt="東方明珠塔" style="object-position:40% 8%"><span class="trip-tag">上海</span><div><strong>上海弄堂散步</strong><small>2 天 · 4 個地點</small></div></a>
-              <a class="trip-mini" href="#trip/taipei-food"><img class="trip-photo" src="/trips/news-assets/discovery-live-taipei.webp" alt="台北 101" style="object-position:49% 0%"><span class="trip-tag">台北</span><div><strong>台北小吃一日走</strong><small>1 天 · 3 個地點</small></div></a>
-              <a class="trip-create" href="#new-trip"><b>＋</b>新增行程</a>
-            </div>
-          </section>
-        </div>
-        <aside class="trip-rail" aria-label="旅行工具">
-          <section class="trip-widget">
-            <h2>旅行換匯</h2>
-            <div class="trip-fx">
-              <div><label for="trip-amount">換算金額</label><input id="trip-amount" type="number" min="0" step="any" value="100"><select aria-label="來源幣別"><option selected>TWD</option><option>CNY</option><option>USD</option><option>JPY</option></select></div>
-              <button type="button" class="trip-swap" aria-label="交換幣別">⇄</button>
-              <div><span>換算結果</span><output for="trip-amount">20.26</output><select aria-label="目標幣別"><option>TWD</option><option selected>CNY</option><option>USD</option><option>JPY</option></select></div>
-            </div>
-            <a class="trip-credit" href="https://www.exchangerate-api.com/">參考匯率 · 2026/11/24 ↗</a>
-          </section>
-          <section class="trip-widget">
-            <h2><a href="#collection">攻略收藏 <span>→</span></a></h2>
-            <div class="trip-picks">
-              <a href="/zh-tw/travel/shanghai-benbang"><strong>上海本幫菜</strong><small>7 處</small></a>
-              <a href="/zh-tw/travel/shanghai-wukang-walk"><strong>上海街道散步</strong><small>2 處</small></a>
-              <a href="/metro/longshan-temple"><strong>龍山寺站美食</strong><small>5 處</small></a>
-            </div>
-          </section>
-          <section class="trip-widget">
-            <h2>城市時間</h2>
-            <div class="trip-clock"><span>上海<small>UTC+8</small></span><time data-zone="Asia/Shanghai">--:--</time></div>
-            <div class="trip-clock"><span>東京<small>UTC+9</small></span><time data-zone="Asia/Tokyo">--:--</time></div>
-            <div class="trip-clock"><span>紐約<small>美東時間</small></span><time data-zone="America/New_York">--:--</time></div>
-          </section>
-          <div class="trip-schedule">
-            <section class="trip-widget">
-              <h2>每日第一站</h2>
-              <a class="trip-stop" href="#place/wukang?from=trip%2Fshanghai-walk"><small>第 1 天</small><span>武康路散步</span><i aria-hidden="true">↗</i></a>
-              <a class="trip-stop" href="#place/lan-xin?from=trip%2Fshanghai-walk"><small>第 2 天</small><span>蘭心</span><i aria-hidden="true">↗</i></a>
+              <div class="home-weekly-list">
+                <a class="home-pick-row" href="/zh-tw/posts/taipei-coffee-festival-top-10">
+                  <img class="home-pick-thumb" src="/trips/news-assets/taipei-coffee-festival-hero.webp" width="64" height="64" alt="台北咖啡節 10 家必喝先存起來" loading="eager">
+                  <span class="home-pick-body"><span class="home-pick-badge">台北 · 咖啡活動</span><strong>台北咖啡節 10 家必喝 先存起來</strong></span>
+                  <span class="home-pick-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="home-pick-row" href="/zh-tw/travel/taipei-traditional-breakfast">
+                  <img class="home-pick-thumb" src="/metro/images/03-shuanglian/photos/atian.webp" width="64" height="64" alt="台北傳統早餐攻略" loading="eager">
+                  <span class="home-pick-body"><span class="home-pick-badge">台北 · 傳統早餐</span><strong>台北傳統早餐攻略｜阜杭豆漿到廟口</strong></span>
+                  <span class="home-pick-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="home-pick-row" href="/zh-tw/travel/shanghai-bib-gourmand">
+                  <img class="home-pick-thumb" src="/metro/images/shanghai/06-shanghai-jiaotong-university/photos/laojishi.webp" width="64" height="64" alt="上海必比登美食攻略" loading="eager">
+                  <span class="home-pick-body"><span class="home-pick-badge">上海 · 必比登</span><strong>上海必比登美食｜本幫菜與生煎排法</strong></span>
+                  <span class="home-pick-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="home-pick-row" href="/zh-tw/travel/busan-haeundae-capsule-or-beach-train">
+                  <img class="home-pick-thumb" src="/trips/city-bar-assets/seoul-scene.webp" width="64" height="64" alt="釜山海雲台膠囊列車與海岸列車選票" loading="eager">
+                  <span class="home-pick-body"><span class="home-pick-badge">日韓歐澳 · 釜山</span><strong>釜山海雲台膠囊列車與海岸列車選票</strong></span>
+                  <span class="home-pick-arrow" aria-hidden="true">↗</span>
+                </a>
+              </div>
             </section>
+            <section class="home-metro-quick" aria-label="捷運美食地圖快捷入口">
+              <div class="home-metro-quick-head">
+                <h2>捷運美食地圖</h2>
+                <span>31 站精選</span>
+              </div>
+              <div class="home-metro-quick-links">
+                <a class="home-metro-quick-btn" href="/metro"><strong>台北捷運</strong><small>23 站 →</small></a>
+                <a class="home-metro-quick-btn" href="/metro?city=shanghai"><strong>上海地鐵</strong><small>8 站 →</small></a>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <section class="home-value-banner" aria-label="Savvy 簡介與站內規模">
+          <div class="home-value-copy">
+            <h1>Savvy 美食地圖收藏 App</h1>
+            <p class="home-value-pitch">存下 IG / Threads 美食與特展，直接照捷運站與攻略走。</p>
           </div>
-        </aside>
+          <nav class="home-value-metrics" aria-label="全站收錄規模">
+            <a class="home-metric" href="/zh-tw/posts"><strong>51</strong><span>城市貼文</span></a>
+            <a class="home-metric" href="/metro"><strong>31</strong><span>捷運站美食</span></a>
+            <a class="home-metric" href="/zh-tw/travel"><strong>11</strong><span>旅行攻略</span></a>
+            <a class="home-metric" href="/zh-tw/guides"><strong>7</strong><span>整理指南</span></a>
+          </nav>
+        </section>
+
+        <section class="home-explore" aria-label="探索城市貼文與攻略">
+          <div class="home-explore-head">
+            <div class="home-explore-title-wrap">
+              <h2>探索城市靈感</h2>
+              <span class="home-explore-count" aria-live="polite">精選 9 篇</span>
+            </div>
+            <div class="home-explore-search">
+              <input id="home-explore-search" class="explore-search-input" type="search" aria-label="搜尋全站貼文、特展、餐廳或捷運站" placeholder="搜尋全站攻略、咖啡、莫內、龍山寺、釜山…">
+            </div>
+          </div>
+          <div class="home-explore-chips" role="group" aria-label="探索分類篩選">
+            <button type="button" class="home-explore-chip" data-filter="featured" aria-pressed="true">最新精選</button>
+            <button type="button" class="home-explore-chip" data-filter="taipei" aria-pressed="false">台北</button>
+            <button type="button" class="home-explore-chip" data-filter="shanghai" aria-pressed="false">上海</button>
+            <button type="button" class="home-explore-chip" data-filter="overseas" aria-pressed="false">日韓歐澳</button>
+            <button type="button" class="home-explore-chip" data-filter="events" aria-pressed="false">特展活動</button>
+            <button type="button" class="home-explore-chip" data-filter="food" aria-pressed="false">美食清單</button>
+          </div>
+          <div class="home-explore-grid">
+            <a class="home-explore-card" href="/zh-tw/travel/taipei-dec-2026-exhibitions">
+              <div class="home-explore-media"><img src="/trips/news-assets/taipei-dec-exhibitions-hero.webp" width="1280" height="720" alt="12 月台北 6 大話題特展攻略" loading="lazy"><span class="home-explore-tag">台北 · 特展活動</span></div>
+              <div class="home-explore-card-body"><h3>12 月台北 6 大話題特展攻略</h3><p>莫內、藥師少女、膽大黨、排球少年與幾米，板南線一線逛完。</p><span class="home-explore-card-foot">閱讀內容 →</span></div>
+            </a>
+            <a class="home-explore-card" href="/zh-tw/posts/taipei-coffee-festival-top-10">
+              <div class="home-explore-media"><img src="/trips/news-assets/taipei-coffee-festival-hero.webp" width="1280" height="720" alt="台北咖啡節 10 家必喝 先存起來" loading="lazy"><span class="home-explore-tag">台北 · 美食清單</span></div>
+              <div class="home-explore-card-body"><h3>台北咖啡節 10 家必喝 先存起來</h3><p>圓山花博 60+ 精品品牌齊聚，13 家海外名店首度來台。</p><span class="home-explore-card-foot">閱讀內容 →</span></div>
+            </a>
+            <a class="home-explore-card" href="/zh-tw/travel/taipei-traditional-breakfast">
+              <div class="home-explore-media"><img src="/metro/images/03-shuanglian/photos/atian.webp" width="1080" height="608" alt="台北傳統早餐攻略｜阜杭豆漿到廟口" loading="lazy"><span class="home-explore-tag">台北 · 美食清單</span></div>
+              <div class="home-explore-card-body"><h3>台北傳統早餐攻略｜阜杭豆漿到廟口</h3><p>6 家代表性台式早午餐，附捷運出口與實際收攤時間。</p><span class="home-explore-card-foot">閱讀內容 →</span></div>
+            </a>
+            <a class="home-explore-card" href="/zh-tw/travel/shanghai-bib-gourmand">
+              <div class="home-explore-media"><img src="/metro/images/shanghai/06-shanghai-jiaotong-university/photos/laojishi.webp" width="1152" height="864" alt="上海必比登美食｜本幫菜與生煎排法" loading="lazy"><span class="home-explore-tag">上海 · 美食清單</span></div>
+              <div class="home-explore-card-body"><h3>上海必比登美食｜本幫菜與生煎排法</h3><p>地鐵 1、2、8、10 號線 6 家必比登與經典小館錯峰路線。</p><span class="home-explore-card-foot">閱讀內容 →</span></div>
+            </a>
+            <a class="home-explore-card" href="/zh-tw/travel/shanghai-streets-disney">
+              <div class="home-explore-media"><img src="/trips/news-assets/wukang-wide.webp" width="1280" height="879" alt="上海散步街道＋上海迪士尼攻略" loading="lazy"><span class="home-explore-tag">上海 · 散步路線</span></div>
+              <div class="home-explore-card-body"><h3>上海散步街道＋上海迪士尼攻略</h3><p>地鐵 11 號線串聯武康路、安福路與迪士尼一日動線。</p><span class="home-explore-card-foot">閱讀內容 →</span></div>
+            </a>
+            <a class="home-explore-card" href="/zh-tw/travel/shanghai-benbang">
+              <div class="home-explore-media"><img src="/metro/images/shanghai/09-shanghai-lujiazui/photos/yanhua.webp" width="1152" height="864" alt="上海本幫菜推薦 7 家｜蘭心到小紹興" loading="lazy"><span class="home-explore-tag">上海 · 美食清單</span></div>
+              <div class="home-explore-card-body"><h3>上海本幫菜推薦 7 家｜蘭心到小紹興</h3><p>進賢路老牌小館到經典本幫名店，招牌菜與地圖一次收。</p><span class="home-explore-card-foot">閱讀內容 →</span></div>
+            </a>
+            <a class="home-explore-card" href="/zh-tw/travel/busan-haeundae-capsule-or-beach-train">
+              <div class="home-explore-media"><img src="/trips/city-bar-assets/seoul-scene.webp" width="700" height="572" alt="釜山海雲台膠囊列車與海岸列車選票" loading="lazy"><span class="home-explore-tag">日韓歐澳 · 釜山</span></div>
+              <div class="home-explore-card-body"><h3>釜山海雲台膠囊列車與海岸列車選票</h3><p>尾浦搭膠囊、青沙浦轉海岸列車，獨旅與雙人票一次比。</p><span class="home-explore-card-foot">閱讀內容 →</span></div>
+            </a>
+            <a class="home-explore-card" href="/zh-tw/travel/fukuoka-airport-to-hakata">
+              <div class="home-explore-media"><img src="/trips/news-assets/discovery-live-tokyo.webp" width="1280" height="720" alt="福岡機場到博多直達巴士與地鐵攻略" loading="lazy"><span class="home-explore-tag">日韓歐澳 · 福岡</span></div>
+              <div class="home-explore-card-body"><h3>福岡機場到博多直達巴士與地鐵攻略</h3><p>國際線入境搭直達巴士省搬行李，或轉國內線 5 分鐘進博多。</p><span class="home-explore-card-foot">閱讀內容 →</span></div>
+            </a>
+            <a class="home-explore-card" href="/zh-tw/posts/taiwan-beef-noodles-top-10">
+              <div class="home-explore-media"><img src="/metro/images/04-dongmen/photos/beefnoodle.webp" width="1080" height="608" alt="台灣｜牛肉麵必吃榜 10 家" loading="lazy"><span class="home-explore-tag">台北 · 美食清單</span></div>
+              <div class="home-explore-card-body"><h3>台灣｜牛肉麵必吃榜 10 家</h3><p>紅燒、清燉與台北排隊名店一次整理，出門直接照單吃。</p><span class="home-explore-card-foot">閱讀內容 →</span></div>
+            </a>
+          </div>
+          <div class="home-search-library" hidden>
+            <div class="home-search-library-head"><h3>全站更多符合結果</h3><span></span></div>
+            <ul class="home-search-library-list"></ul>
+          </div>
+          <div class="home-explore-more">
+            <a class="home-cta-pill home-cta-pill--primary" href="/zh-tw/posts">瀏覽全部 51 篇城市貼文 →</a>
+            <a class="home-cta-pill" href="/zh-tw/travel">全部 11 篇旅行攻略 →</a>
+            <a class="home-cta-pill" href="/zh-tw/guides">Google Maps 整理指南 →</a>
+          </div>
+        </section>
+
+        <section class="home-metro-section" aria-label="捷運站美食地圖">
+          <header class="home-section-head">
+            <h2>捷運站美食地圖</h2>
+            <p>出站就開吃，點選熱門站點直接看周邊精選店家。</p>
+          </header>
+          <div class="home-metro-grid">
+            <article class="home-metro-card">
+              <a class="home-metro-visual" href="/metro">
+                <img src="/trips/news-assets/discovery-live-taipei.webp" width="1280" height="720" alt="台北捷運美食地圖" loading="lazy" style="object-position:49% 18%">
+                <div class="home-metro-visual-copy"><span class="home-metro-badge">台北 · 23 站攻略</span><h3>台北捷運美食地圖</h3></div>
+              </a>
+              <div class="home-metro-body">
+                <p>涵蓋板南線、淡水信義線與文湖線 23 個熱門捷運站，每站精選 5 家口碑好店與步行距離。</p>
+                <div class="home-metro-stations" aria-label="台北捷運熱門站點">
+                  <a class="home-station-pill" href="/metro/dongmen">東門</a>
+                  <a class="home-station-pill" href="/metro/shuanglian">雙連</a>
+                  <a class="home-station-pill" href="/metro/longshan-temple">龍山寺</a>
+                  <a class="home-station-pill" href="/metro/zhongshan">中山</a>
+                  <a class="home-station-pill" href="/metro/daan">大安</a>
+                  <a class="home-station-pill" href="/metro/ximen">西門</a>
+                </div>
+                <a class="home-metro-cta" href="/metro">開啟完整台北捷運地圖 →</a>
+              </div>
+            </article>
+            <article class="home-metro-card">
+              <a class="home-metro-visual" href="/metro?city=shanghai">
+                <img src="/trips/news-assets/discovery-motion-shanghai.webp" width="1280" height="720" alt="上海地鐵美食地圖" loading="lazy" style="object-position:40% 15%">
+                <div class="home-metro-visual-copy"><span class="home-metro-badge">上海 · 8 站攻略</span><h3>上海地鐵美食地圖</h3></div>
+              </a>
+              <div class="home-metro-body">
+                <p>串聯本幫菜老館、武康路散步與地鐵沿線 8 大人氣站點，出門直接照站點吃透上海。</p>
+                <div class="home-metro-stations" aria-label="上海地鐵熱門站點">
+                  <a class="home-station-pill" href="/metro/shanghai-yuyuan">豫園</a>
+                  <a class="home-station-pill" href="/metro/shanghai-jingan-temple">靜安寺</a>
+                  <a class="home-station-pill" href="/metro/shanghai-jiaotong-university">交通大學・武康路</a>
+                  <a class="home-station-pill" href="/metro/shanghai-lujiazui">陸家嘴</a>
+                  <a class="home-station-pill" href="/metro/shanghai-south-huangpi-road">黃陂南路</a>
+                </div>
+                <a class="home-metro-cta" href="/metro?city=shanghai">開啟完整上海地鐵地圖 →</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="trip-others">
+          <header>
+            <h2>我的行程</h2>
+            <div class="trip-tools">
+              <input class="trip-search" type="search" aria-label="搜尋行程或地點" placeholder="搜尋行程或地點">
+              <button type="button" data-view aria-pressed="false">列表</button>
+            </div>
+          </header>
+          <div class="trip-grid">
+            <a class="trip-mini" href="#trip/shanghai-walk"><img class="trip-photo" src="/trips/news-assets/discovery-motion-shanghai.webp" width="1280" height="720" alt="東方明珠塔" style="object-position:40% 8%"><span class="trip-tag">上海</span><div><strong>上海弄堂散步</strong><small>2 天 · 4 個地點</small></div></a>
+            <a class="trip-mini" href="#trip/taipei-food"><img class="trip-photo" src="/trips/news-assets/discovery-live-taipei.webp" width="1280" height="720" alt="台北 101" style="object-position:49% 0%"><span class="trip-tag">台北</span><div><strong>台北小吃一日走</strong><small>1 天 · 3 個地點</small></div></a>
+            <a class="trip-create" href="#new-trip"><b>＋</b>新增行程</a>
+          </div>
+        </section>
+
+        <div class="home-drawers">
+          <details class="trip-tools-drawer">
+            <summary>旅行小工具：即時換匯・城市時間</summary>
+            <div class="trip-tools-drawer-body">
+              <section class="trip-widget">
+                <h2>旅行換匯</h2>
+                <div class="trip-fx">
+                  <div><label for="trip-amount">換算金額</label><input id="trip-amount" type="number" min="0" step="any" value="100"><select aria-label="來源幣別"><option selected>TWD</option><option>CNY</option><option>USD</option><option>JPY</option></select></div>
+                  <button type="button" class="trip-swap" aria-label="交換幣別">⇄</button>
+                  <div><span>換算結果</span><output for="trip-amount">20.26</output><select aria-label="目標幣別"><option>TWD</option><option selected>CNY</option><option>USD</option><option>JPY</option></select></div>
+                </div>
+                <a class="trip-credit" href="https://www.exchangerate-api.com/">參考匯率 · 2026/11/24 ↗</a>
+              </section>
+              <section class="trip-widget">
+                <h2>城市時間</h2>
+                <div class="trip-clock"><span>上海<small>UTC+8</small></span><time data-zone="Asia/Shanghai">--:--</time></div>
+                <div class="trip-clock"><span>東京<small>UTC+9</small></span><time data-zone="Asia/Tokyo">--:--</time></div>
+                <div class="trip-clock"><span>紐約<small>美東時間</small></span><time data-zone="America/New_York">--:--</time></div>
+              </section>
+            </div>
+          </details>
+
+          <details class="home-seo-drawer">
+            <summary>
+              <span data-l="zh-Hant" lang="zh-Hant">認識 Savvy 工作區功能與 Google Maps、Notion、Wanderlog 比較</span>
+              <span data-l="en" lang="en">About Savvy workspace tabs &amp; comparison with Google Maps, Notion, and Wanderlog</span>
+            </summary>
+            <div class="home-seo-drawer-body">
+              <div class="home-seo-block">
+                <h2>
+                  <span data-l="zh-Hant" lang="zh-Hant">Savvy 工作區五個分頁</span>
+                  <span data-l="en" lang="en">Five tabs in the Savvy workspace</span>
+                </h2>
+                <ul class="home-seo-list">
+                  <li><a href="#trips"><strong><span data-l="zh-Hant" lang="zh-Hant">探索</span><span data-l="en" lang="en">Explore</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：瀏覽最新活動與攻略精選，並把確認後的餐廳與景點排進每日行程與步行路線，支援離線檢視與公開範例行程。</span><span data-l="en" lang="en">: Explore latest news and curated guides, and turn verified restaurants and sights into day-by-day itineraries with sample routes.</span></li>
+                  <li><a href="#atlas"><strong><span data-l="zh-Hant" lang="zh-Hant">城市圖鑑</span><span data-l="en" lang="en">Atlas</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：追蹤台北、上海、東京、首爾等城市探索進度，並內嵌台北與上海捷運美食地圖。</span><span data-l="en" lang="en">: Track visited cities across Taipei, Shanghai, Tokyo, and Seoul with embedded metro food maps.</span></li>
+                  <li><a href="#collection"><strong><span data-l="zh-Hant" lang="zh-Hant">收藏</span><span data-l="en" lang="en">Collection</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：集中管理待確認的社群線索（Review Candidate）、已確認圖釘（Map Stamp），以及 51 篇公開城市貼文與攻略。</span><span data-l="en" lang="en">: Organize unverified social clues, confirmed map stamps, and 51 public city posts and guides.</span></li>
+                  <li><a href="#journey"><strong><span data-l="zh-Hant" lang="zh-Hant">遊記</span><span data-l="en" lang="en">Journey</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：記錄實際到訪過的店家、筆記與城市足跡，與「想去但還沒去」的收藏分開保存。</span><span data-l="en" lang="en">: Log visited places, personal notes, and city footprints separately from your wishlist.</span></li>
+                  <li><a href="#app"><strong>App</strong></a><span data-l="zh-Hant" lang="zh-Hant">：了解 Savvy iOS Place Memory 工作流程、Free（50 個地點）／Pro（無上限）方案與 TestFlight 測試資訊。</span><span data-l="en" lang="en">: Learn about the Savvy iOS Place Memory workflow, Free (50 places) vs. Pro plans, and early access.</span></li>
+                </ul>
+              </div>
+              <div class="home-seo-block">
+                <h2>
+                  <span data-l="zh-Hant" lang="zh-Hant">Savvy 與 Google Maps、Notion、Wanderlog 比較</span>
+                  <span data-l="en" lang="en">Savvy vs. Google Maps, Notion &amp; Wanderlog</span>
+                </h2>
+                <div class="home-seo-table-wrap">
+                  <table class="home-seo-table">
+                    <thead>
+                      <tr>
+                        <th><span data-l="zh-Hant" lang="zh-Hant">比較項目</span><span data-l="en" lang="en">Feature</span></th>
+                        <th>Savvy</th>
+                        <th>Google Maps</th>
+                        <th>Notion</th>
+                        <th>Wanderlog</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">社群貼文連結轉地點線索</span><span data-l="en" lang="en">Social link to place clue</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">支援（保留 Threads / IG / 小紅書來源連結與線索狀態）</span><span data-l="en" lang="en">Built-in (keeps Threads / IG / RedNote source links &amp; clue state)</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">不支援（僅能手動搜尋並存成純圖釘）</span><span data-l="en" lang="en">Manual search and plain pins only</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">需手動剪貼網址與整理表格</span><span data-l="en" lang="en">Manual copy-paste into tables</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">需手動搜尋地點或貼上連結</span><span data-l="en" lang="en">Manual place search or paste</span></td>
+                      </tr>
+                      <tr>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">線索審核 vs 已確認圖釘</span><span data-l="en" lang="en">Clue review vs. confirmed pin</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">內建（區分 Clue、Review Candidate 與 Map Stamp）</span><span data-l="en" lang="en">Built-in (Clue, Review Candidate, Map Stamp)</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">無區分（所有儲存地點混在一起）</span><span data-l="en" lang="en">No separation across saved pins</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">需自行建立標籤欄位管理</span><span data-l="en" lang="en">Requires custom tag properties</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">以行程清單為主，無來源線索狀態</span><span data-l="en" lang="en">Trip-list focused, no clue state</span></td>
+                      </tr>
+                      <tr>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">捷運／地鐵站美食圖鑑</span><span data-l="en" lang="en">Metro station food guides</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">內建台北捷運與上海地鐵站點美食攻略</span><span data-l="en" lang="en">Built-in Taipei &amp; Shanghai metro food maps</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">僅顯示一般地圖圖層</span><span data-l="en" lang="en">Generic map layer only</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">無內建地圖圖鑑</span><span data-l="en" lang="en">No built-in map atlas</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">無專為捷運站點設計的美食圖鑑</span><span data-l="en" lang="en">No station-based food atlas</span></td>
+                      </tr>
+                      <tr>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">想去收藏與實際遊記分離</span><span data-l="en" lang="en">Wishlist vs. visited journal</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">支援（收藏與遊記獨立分頁，避免清單混雜）</span><span data-l="en" lang="en">Separate Collection and Journey tabs</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">需另建多個自訂清單</span><span data-l="en" lang="en">Requires multiple custom lists</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">需自行設計資料庫關聯</span><span data-l="en" lang="en">Requires custom DB relations</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">偏重單次旅程規劃</span><span data-l="en" lang="en">Oriented around single trips</span></td>
+                      </tr>
+                      <tr>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">方案與容量</span><span data-l="en" lang="en">Pricing &amp; limits</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">Free 免費保存 50 個地點；Pro 無上限（AI 不鎖付費牆）</span><span data-l="en" lang="en">Free up to 50 places; Pro unlimited (AI not paywalled)</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">免費（依帳號儲存，無結構化來源追蹤）</span><span data-l="en" lang="en">Free (no structured source tracking)</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">免費版有區塊與協作限制</span><span data-l="en" lang="en">Free tier has block/collab limits</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">免費版功能受限，進階匯出需訂閱 Pro</span><span data-l="en" lang="en">Advanced export requires Pro</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
       </div>
     </div>
-    <section id="homepage-editorial" class="home-news-hub" aria-label="城市與攻略總覽">
-      <header class="home-news-header">
-        <div class="home-news-heading">
-          <p class="home-news-kicker">
-            <span data-l="zh-Hant" lang="zh-Hant">城市與攻略總覽</span>
-            <span data-l="en" lang="en">City &amp; Guide Hubs</span>
-          </p>
-          <h1>Savvy 美食地圖收藏 App</h1>
-          <p class="home-news-lead">
-            <span data-l="zh-Hant" lang="zh-Hant">儲存社群貼文連結、確認店家與分店，再把想去的地方排進行程。直接前往台北與上海捷運美食地圖、海外自由行攻略與收藏教學。</span>
-            <span data-l="en" lang="en">Save social posts, verify exact places, and turn them into trip itineraries. Jump into Taipei &amp; Shanghai metro food maps, travel guides, and saving tutorials.</span>
-          </p>
-        </div>
-        <nav class="home-quick-hubs" aria-label="核心攻略入口">
-          <a class="home-hub-pill" href="/metro"><span data-l="zh-Hant" lang="zh-Hant">台北捷運美食</span><span data-l="en" lang="en">Taipei Metro</span></a>
-          <a class="home-hub-pill" href="/shanghai"><span data-l="zh-Hant" lang="zh-Hant">上海地鐵美食</span><span data-l="en" lang="en">Shanghai Metro</span></a>
-          <a class="home-hub-pill" href="/zh-tw/travel"><span data-l="zh-Hant" lang="zh-Hant">海外旅行攻略</span><span data-l="en" lang="en">Travel Guides</span></a>
-          <a class="home-hub-pill" href="/zh-tw/posts"><span data-l="zh-Hant" lang="zh-Hant">城市貼文</span><span data-l="en" lang="en">City Posts</span></a>
-          <a class="home-hub-pill" href="/zh-tw/guides"><span data-l="zh-Hant" lang="zh-Hant">收藏整理</span><span data-l="en" lang="en">Saving Guides</span></a>
-        </nav>
-      </header>
-
-      <div class="home-news-grid">
-        <article class="home-news-card">
-          <div class="home-news-meta">
-            <span class="home-news-badge"><span data-l="zh-Hant" lang="zh-Hant">城市地圖 · 台北</span><span data-l="en" lang="en">City Map · Taipei</span></span>
-          </div>
-          <h2>
-            <a href="/metro">
-              <span data-l="zh-Hant" lang="zh-Hant">台北捷運美食地圖</span>
-              <span data-l="en" lang="en">Taipei Metro Food Map</span>
-            </a>
-          </h2>
-          <p>
-            <span data-l="zh-Hant" lang="zh-Hant">依捷運站點瀏覽雙連、龍山寺、大安、中山等站周邊人氣餐廳與在地小吃。</span>
-            <span data-l="en" lang="en">Browse curated local restaurants and street food station by station across Taipei Metro.</span>
-          </p>
-          <a class="home-news-cta" href="/metro">
-            <span data-l="zh-Hant" lang="zh-Hant">探索台北捷運美食 →</span>
-            <span data-l="en" lang="en">Explore Taipei Metro →</span>
-          </a>
-        </article>
-
-        <article class="home-news-card">
-          <div class="home-news-meta">
-            <span class="home-news-badge"><span data-l="zh-Hant" lang="zh-Hant">城市地圖 · 上海</span><span data-l="en" lang="en">City Map · Shanghai</span></span>
-          </div>
-          <h2>
-            <a href="/shanghai">
-              <span data-l="zh-Hant" lang="zh-Hant">上海地鐵美食地圖</span>
-              <span data-l="en" lang="en">Shanghai Metro Food Map</span>
-            </a>
-          </h2>
-          <p>
-            <span data-l="zh-Hant" lang="zh-Hant">收錄上海本幫菜、武康路散步與地鐵沿線熱門站點美食攻略，出門直接照站吃。</span>
-            <span data-l="en" lang="en">Explore Benbang classics, Wukang Road walks, and curated Shanghai Metro food stops.</span>
-          </p>
-          <a class="home-news-cta" href="/shanghai">
-            <span data-l="zh-Hant" lang="zh-Hant">探索上海地鐵美食 →</span>
-            <span data-l="en" lang="en">Explore Shanghai Metro →</span>
-          </a>
-        </article>
-
-        <article class="home-news-card">
-          <div class="home-news-meta">
-            <span class="home-news-badge"><span data-l="zh-Hant" lang="zh-Hant">海外自由行攻略</span><span data-l="en" lang="en">Travel Guides</span></span>
-          </div>
-          <h2>
-            <a href="/zh-tw/travel">
-              <span data-l="zh-Hant" lang="zh-Hant">日韓歐澳自由行路線與訂票指南</span>
-              <span data-l="en" lang="en">Japan, Korea, Europe &amp; Australia Guides</span>
-            </a>
-          </h2>
-          <ul class="home-news-sublinks">
-            <li><a href="/zh-tw/travel/busan-haeundae-capsule-or-beach-train"><span data-l="zh-Hant" lang="zh-Hant">釜山海雲台膠囊列車與海岸列車選票</span><span data-l="en" lang="en">Busan Haeundae Capsule vs. Beach Train</span></a></li>
-            <li><a href="/zh-tw/travel/fukuoka-airport-to-hakata"><span data-l="zh-Hant" lang="zh-Hant">福岡機場到博多直達巴士與地鐵攻略</span><span data-l="en" lang="en">Fukuoka Airport to Hakata Transit Guide</span></a></li>
-            <li><a href="/zh-tw/travel/paris-eiffel-tower-tickets"><span data-l="zh-Hant" lang="zh-Hant">巴黎艾菲爾鐵塔門票二樓與登頂選票</span><span data-l="en" lang="en">Paris Eiffel Tower Tickets Breakdown</span></a></li>
-          </ul>
-          <a class="home-news-cta" href="/zh-tw/travel">
-            <span data-l="zh-Hant" lang="zh-Hant">閱讀全部海外攻略 →</span>
-            <span data-l="en" lang="en">All travel guides →</span>
-          </a>
-        </article>
-
-        <article class="home-news-card">
-          <div class="home-news-meta">
-            <span class="home-news-badge"><span data-l="zh-Hant" lang="zh-Hant">貼文與收藏整理</span><span data-l="en" lang="en">Posts &amp; Guides</span></span>
-          </div>
-          <h2>
-            <a href="/zh-tw/posts">
-              <span data-l="zh-Hant" lang="zh-Hant">城市美食貼文與 Google Maps 整理教學</span>
-              <span data-l="en" lang="en">City Food Posts &amp; Map Saving Guides</span>
-            </a>
-          </h2>
-          <ul class="home-news-sublinks">
-            <li><a href="/zh-tw/posts/taipei-coffee-festival-top-10"><span data-l="zh-Hant" lang="zh-Hant">台北咖啡節 10 家必喝 先存起來</span><span data-l="en" lang="en">Taipei Coffee Festival: 10 Must-Try Cafes</span></a></li>
-            <li><a href="/zh-tw/guides/import-google-maps-saves"><span data-l="zh-Hant" lang="zh-Hant">Google Maps 收藏匯出與整理教學</span><span data-l="en" lang="en">Organize Google Maps Saves into Savvy</span></a></li>
-            <li><a href="/zh-tw/guides"><span data-l="zh-Hant" lang="zh-Hant">全部收藏與整理指南</span><span data-l="en" lang="en">All Saving &amp; Organizing Guides</span></a></li>
-          </ul>
-          <a class="home-news-cta" href="/zh-tw/posts">
-            <span data-l="zh-Hant" lang="zh-Hant">瀏覽全部 50+ 篇城市貼文 →</span>
-            <span data-l="en" lang="en">Browse all 50+ city posts →</span>
-          </a>
-        </article>
-      </div>
-
-      <details class="home-seo-drawer">
-        <summary>
-          <span data-l="zh-Hant" lang="zh-Hant">認識 Savvy 工作區功能與 Google Maps、Notion、Wanderlog 比較</span>
-          <span data-l="en" lang="en">About Savvy workspace tabs &amp; comparison with Google Maps, Notion, and Wanderlog</span>
-        </summary>
-        <div class="home-seo-drawer-body">
-          <div class="home-seo-block">
-            <h2>
-              <span data-l="zh-Hant" lang="zh-Hant">Savvy 工作區五個分頁</span>
-              <span data-l="en" lang="en">Five tabs in the Savvy workspace</span>
-            </h2>
-            <ul class="home-seo-list">
-              <li><a href="#trips"><strong><span data-l="zh-Hant" lang="zh-Hant">探索</span><span data-l="en" lang="en">Explore</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：瀏覽最新活動與攻略精選，並把確認後的餐廳與景點排進每日行程與步行路線，支援離線檢視與公開範例行程。</span><span data-l="en" lang="en">: Explore latest news and curated guides, and turn verified restaurants and sights into day-by-day itineraries with sample routes.</span></li>
-              <li><a href="#atlas"><strong><span data-l="zh-Hant" lang="zh-Hant">城市圖鑑</span><span data-l="en" lang="en">Atlas</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：追蹤台北、上海、東京、首爾等城市探索進度，並內嵌台北與上海捷運美食地圖。</span><span data-l="en" lang="en">: Track visited cities across Taipei, Shanghai, Tokyo, and Seoul with embedded metro food maps.</span></li>
-              <li><a href="#collection"><strong><span data-l="zh-Hant" lang="zh-Hant">收藏</span><span data-l="en" lang="en">Collection</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：集中管理待確認的社群線索（Review Candidate）、已確認圖釘（Map Stamp），以及 50+ 篇公開城市貼文與攻略。</span><span data-l="en" lang="en">: Organize unverified social clues, confirmed map stamps, and 50+ public city posts and guides.</span></li>
-              <li><a href="#journey"><strong><span data-l="zh-Hant" lang="zh-Hant">遊記</span><span data-l="en" lang="en">Journey</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：記錄實際到訪過的店家、筆記與城市足跡，與「想去但還沒去」的收藏分開保存。</span><span data-l="en" lang="en">: Log visited places, personal notes, and city footprints separately from your wishlist.</span></li>
-              <li><a href="#app"><strong>App</strong></a><span data-l="zh-Hant" lang="zh-Hant">：了解 Savvy iOS Place Memory 工作流程、Free（50 個地點）／Pro（無上限）方案與 TestFlight 測試資訊。</span><span data-l="en" lang="en">: Learn about the Savvy iOS Place Memory workflow, Free (50 places) vs. Pro plans, and early access.</span></li>
-            </ul>
-          </div>
-          <div class="home-seo-block">
-            <h2>
-              <span data-l="zh-Hant" lang="zh-Hant">Savvy 與 Google Maps、Notion、Wanderlog 比較</span>
-              <span data-l="en" lang="en">Savvy vs. Google Maps, Notion &amp; Wanderlog</span>
-            </h2>
-            <div class="home-seo-table-wrap">
-              <table class="home-seo-table">
-                <thead>
-                  <tr>
-                    <th><span data-l="zh-Hant" lang="zh-Hant">比較項目</span><span data-l="en" lang="en">Feature</span></th>
-                    <th>Savvy</th>
-                    <th>Google Maps</th>
-                    <th>Notion</th>
-                    <th>Wanderlog</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">社群貼文連結轉地點線索</span><span data-l="en" lang="en">Social link to place clue</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">支援（保留 Threads / IG / 小紅書來源連結與線索狀態）</span><span data-l="en" lang="en">Built-in (keeps Threads / IG / RedNote source links &amp; clue state)</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">不支援（僅能手動搜尋並存成純圖釘）</span><span data-l="en" lang="en">Manual search and plain pins only</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">需手動剪貼網址與整理表格</span><span data-l="en" lang="en">Manual copy-paste into tables</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">需手動搜尋地點或貼上連結</span><span data-l="en" lang="en">Manual place search or paste</span></td>
-                  </tr>
-                  <tr>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">線索審核 vs 已確認圖釘</span><span data-l="en" lang="en">Clue review vs. confirmed pin</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">內建（區分 Clue、Review Candidate 與 Map Stamp）</span><span data-l="en" lang="en">Built-in (Clue, Review Candidate, Map Stamp)</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">無區分（所有儲存地點混在一起）</span><span data-l="en" lang="en">No separation across saved pins</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">需自行建立標籤欄位管理</span><span data-l="en" lang="en">Requires custom tag properties</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">以行程清單為主，無來源線索狀態</span><span data-l="en" lang="en">Trip-list focused, no clue state</span></td>
-                  </tr>
-                  <tr>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">捷運／地鐵站美食圖鑑</span><span data-l="en" lang="en">Metro station food guides</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">內建台北捷運與上海地鐵站點美食攻略</span><span data-l="en" lang="en">Built-in Taipei &amp; Shanghai metro food maps</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">僅顯示一般地圖圖層</span><span data-l="en" lang="en">Generic map layer only</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">無內建地圖圖鑑</span><span data-l="en" lang="en">No built-in map atlas</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">無專為捷運站點設計的美食圖鑑</span><span data-l="en" lang="en">No station-based food atlas</span></td>
-                  </tr>
-                  <tr>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">想去收藏與實際遊記分離</span><span data-l="en" lang="en">Wishlist vs. visited journal</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">支援（收藏與遊記獨立分頁，避免清單混雜）</span><span data-l="en" lang="en">Separate Collection and Journey tabs</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">需另建多個自訂清單</span><span data-l="en" lang="en">Requires multiple custom lists</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">需自行設計資料庫關聯</span><span data-l="en" lang="en">Requires custom DB relations</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">偏重單次旅程規劃</span><span data-l="en" lang="en">Oriented around single trips</span></td>
-                  </tr>
-                  <tr>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">方案與容量</span><span data-l="en" lang="en">Pricing &amp; limits</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">Free 免費保存 50 個地點；Pro 無上限（AI 不鎖付費牆）</span><span data-l="en" lang="en">Free up to 50 places; Pro unlimited (AI not paywalled)</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">免費（依帳號儲存，無結構化來源追蹤）</span><span data-l="en" lang="en">Free (no structured source tracking)</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">免費版有區塊與協作限制</span><span data-l="en" lang="en">Free tier has block/collab limits</span></td>
-                    <td><span data-l="zh-Hant" lang="zh-Hant">免費版功能受限，進階匯出需訂閱 Pro</span><span data-l="en" lang="en">Advanced export requires Pro</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </details>
-    </section>
   </main>
   <footer class="shellfoot">
     <nav class="shell-resources" aria-label="指南與支援">
