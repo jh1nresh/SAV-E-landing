@@ -148,17 +148,26 @@ function SiteNav() {
     ["/zh-tw/posts", "城市貼文", "Posts"],
     ["/zh-tw/guides", "整理指南", "Guides"],
   ] as const;
-  const hubLinks = hubs.map(([href, zh, en]) => (
-    <a key={href} href={href} aria-current={pathname === href ? "page" : undefined}>
-      {lang === "en" ? en : zh}
-    </a>
-  ));
+  const hubLinks = hubs.map(([href, zh, en]) => {
+    const isCurrent =
+      pathname === href ||
+      (href === "/zh-tw/travel" &&
+        (pathname.startsWith("/zh-tw/travel/") ||
+          pathname === "/en/travel" ||
+          pathname.startsWith("/en/travel/"))) ||
+      (href !== "/metro" && href !== "/shanghai" && pathname.startsWith(`${href}/`));
+    return (
+      <a key={href} href={href} aria-current={isCurrent ? "page" : undefined}>
+        {lang === "en" ? en : zh}
+      </a>
+    );
+  });
 
   return (
-    <>
+    <header className="site-chrome">
       <nav className="top editorial-nav" aria-label={lang === "en" ? "Main navigation" : "主導覽"}>
         <a className="brand" href={hrefWithLang("/", lang)}>
-          <img src="/icon.png" alt="" width={44} height={44} />
+          <img src="/icon.png" alt="" width={28} height={28} />
           Savvy
         </a>
         <div className="editorial-tabs">{workspaceLinks}</div>
@@ -183,7 +192,7 @@ function SiteNav() {
       <nav className="editorial-hubs" aria-label={lang === "en" ? "Guides and maps" : "攻略與美食地圖"}>
         {hubLinks}
       </nav>
-    </>
+    </header>
   );
 }
 
