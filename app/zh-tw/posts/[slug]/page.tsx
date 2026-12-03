@@ -106,10 +106,47 @@ export default async function PostPage(props: Props) {
   const firstLine = post.text.split("\n", 1)[0];
   const titleInBody = firstLine.replace(/^[《【]|[】》]$/g, "") === post.title;
   const body = titleInBody ? post.text.slice(firstLine.length).trimStart() : post.text;
+  const paragraphs = body.split(/\n\n/);
   const customCtaTitle =
     post.slug === "taipei-coffee-festival-top-10"
       ? "線上購票"
       : `${post.city === "跨城市" ? post.region : post.city}行程票券與上網`;
+  const inlineCtaTitle =
+    post.city === "台北"
+      ? "順逛台北近期特展與在地優惠"
+      : `${post.city === "跨城市" ? post.region : post.city}順遊票券、上網與住宿`;
+
+  let bodyBeforeCta = paragraphs;
+  let bodyAfterCta: string[] = [];
+  if (!hasCustomCta) {
+    if (paragraphs.length >= 4) {
+      bodyBeforeCta = paragraphs.slice(0, 2);
+      bodyAfterCta = paragraphs.slice(2);
+    } else {
+      const totalLines = paragraphs.reduce(
+        (sum, chunk) => sum + chunk.split("\n").filter((line) => line.trim()).length,
+        0,
+      );
+      if (totalLines >= 7) {
+        const firstLines = paragraphs[0]?.split("\n") ?? [];
+        if (firstLines.length >= 6) {
+          const splitAt = Math.min(4, Math.ceil(firstLines.length / 2));
+          bodyBeforeCta = [firstLines.slice(0, splitAt).join("\n")];
+          bodyAfterCta = [firstLines.slice(splitAt).join("\n"), ...paragraphs.slice(1)];
+        } else if (paragraphs.length >= 2) {
+          bodyBeforeCta = paragraphs.slice(0, 1);
+          bodyAfterCta = paragraphs.slice(1);
+        }
+      }
+    }
+  }
+  const showMidArticleCta = !hasCustomCta && bodyAfterCta.length > 0;
+  const renderParagraph = (paragraph: string, key: string) => {
+    if (paragraph.startsWith("## ")) {
+      return <h2 key={key}>{paragraph.slice(3)}</h2>;
+    }
+    return <p key={key} style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{paragraph}</p>;
+  };
   return (
     <main className="guide-shell guide-article" lang="zh-Hant">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
@@ -137,12 +174,11 @@ export default async function PostPage(props: Props) {
           <BookingCta surface="post" slug={post.slug} variant="pill" title={customCtaTitle} />
         )}
         <div className="guide-section">
-          {body.split(/\n\n/).map((paragraph, index) => {
-            if (paragraph.startsWith("## ")) {
-              return <h2 key={index}>{paragraph.slice(3)}</h2>;
-            }
-            return <p key={index} style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{paragraph}</p>;
-          })}
+          {bodyBeforeCta.map((paragraph, index) => renderParagraph(paragraph, `before-${index}`))}
+          {showMidArticleCta && (
+            <BookingCta surface="post" slug={post.slug} variant="pill" title={inlineCtaTitle} />
+          )}
+          {bodyAfterCta.map((paragraph, index) => renderParagraph(paragraph, `after-${index}`))}
         </div>
       </article>
       <nav className="guide-related" aria-label="原始貼文">

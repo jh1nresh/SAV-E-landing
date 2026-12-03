@@ -173,7 +173,6 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         </div>
       )}
     </header>
-
     {comparisonRows.length > 0 && (
       <section className="food-comparison guide-section food-quick-index" aria-labelledby="food-comparison-heading">
         <h2 id="food-comparison-heading">{station.shops.length} 家店怎麼選（快速對照表）</h2>
@@ -347,7 +346,14 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
       })}
     </div>
 
-    {isTouristHub(station) && <BookingCta surface="metro" slug={slug} variant="pill" />}
+    {isTouristHub(station) && (
+      <BookingCta
+        surface="metro"
+        slug={slug}
+        variant="pill"
+        title={shanghai ? '上海這站周邊住宿、門票與上網' : '台北近期特展票券與順遊優惠'}
+      />
+    )}
 
     {faqs.length > 0 && (
       <section className="guide-section food-faq" id="faq" aria-labelledby="food-faq-heading">
@@ -360,7 +366,6 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         ))}
       </section>
     )}
-
     <section className="food-plan" aria-labelledby="food-save-heading">
       <h2 id="food-save-heading">一鍵把這 {station.shops.length} 家店存進 Savvy 地圖</h2>
       <p>在地圖確認分店後，從 iPhone 分享店家連結給 Savvy，或複製貼文進 App。核對地點再存成自己的地圖清單，下次搭捷運出站就找得到。</p>

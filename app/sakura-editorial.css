@@ -285,8 +285,265 @@ nav.editorial-hubs a[aria-current="page"] {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.top .chip, .editorial-theme, .guide-button, .test-list-launch, .test-list-actions button, .food-filters button):active:not(:disabled) {
+  :is(.top .chip, .editorial-theme, .guide-button, .test-list-launch, .test-list-actions button, .food-filters button, .guide-place-ticket, .guide-table-cta, .mobile-sticky-ticket-bar__cta):active:not(:disabled) {
     transform: translate(2px, 2px);
     box-shadow: 1px 2px 0 var(--sakura-shadow);
+  }
+}
+
+/* Comparison Table Action Column & Tactile CTA Buttons */
+.guide-shell .guide-table-scroll table.has-action-col {
+  min-inline-size: 38rem;
+}
+
+.guide-shell .guide-table-scroll table.has-action-col th:first-child {
+  width: 20%;
+}
+
+.guide-shell .guide-table-scroll th.guide-table-action-col,
+.guide-shell .guide-table-scroll td.guide-table-action-cell {
+  width: 9.5rem;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.guide-shell .guide-table-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--sakura-brand, #5a4fd8);
+  border: 2px solid var(--sakura-edge, #1d1a4a);
+  box-shadow: 2px 2px 0 var(--sakura-shadow, #b8b3ff);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.guide-shell .guide-table-cta-muted {
+  color: var(--sakura-muted, #574e70);
+  font-size: 13px;
+}
+
+@media (hover: hover) {
+  .guide-shell .guide-table-cta:hover {
+    background: #4b3fc4;
+    color: #ffffff;
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
+}
+
+/* Upgraded High-Contrast Place Ticket CTA vs Secondary Map Link */
+.guide-shell .guide-place-card .guide-place-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 12px;
+}
+
+.guide-shell .guide-place-card .guide-place-ticket {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--sakura-brand, #5a4fd8);
+  border: 2px solid var(--sakura-edge, #1d1a4a);
+  box-shadow: 2px 3px 0 var(--sakura-shadow, #b8b3ff);
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+@media (hover: hover) {
+  .guide-shell .guide-place-card .guide-place-ticket:hover {
+    background: #4b3fc4;
+    color: #ffffff;
+    opacity: 1;
+    transform: translateY(-1px);
+    box-shadow: 3px 4px 0 var(--sakura-shadow, #b8b3ff);
+    text-decoration: none;
+  }
+}
+
+.guide-shell .guide-place-card .guide-place-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--sakura-paper, #fff);
+  border: 1.5px solid var(--sakura-line, #a49ab8);
+  color: var(--sakura-muted, #574e70);
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+
+@media (hover: hover) {
+  .guide-shell .guide-place-card .guide-place-link:hover {
+    border-color: var(--sakura-brand, #5a4fd8);
+    color: var(--sakura-ink, #1d1a4a);
+    background: var(--sakura-wash, #eeebff);
+    text-decoration: none;
+  }
+}
+
+/* Mobile-Only Fixed Sticky Quick-Buy Bar (0 CLS fixed overlay) */
+.mobile-sticky-ticket-bar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-sticky-ticket-bar {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 40;
+    display: flex;
+    justify-content: center;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--sakura-paper, #fff) 96%, transparent);
+    border-top: 2px solid var(--sakura-edge, #1d1a4a);
+    box-shadow: 0 -4px 16px rgba(29, 26, 74, 0.14);
+    font-variant-numeric: tabular-nums;
+    transform: translateY(115%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.22s ease, opacity 0.18s ease, visibility 0.22s ease;
+  }
+
+  .mobile-sticky-ticket-bar[data-visible="true"] {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .mobile-sticky-ticket-bar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    inline-size: 100%;
+    max-inline-size: 640px;
+    min-width: 0;
+  }
+
+  .mobile-sticky-ticket-bar__hook {
+    margin: 0;
+    min-width: 0;
+    flex: 1 1 auto;
+    color: var(--sakura-ink, #1d1a4a);
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-sticky-ticket-bar__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .guide-shell .mobile-sticky-ticket-bar__cta,
+  .mobile-sticky-ticket-bar a.mobile-sticky-ticket-bar__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: var(--sakura-brand, #5a4fd8);
+    border: 2px solid var(--sakura-edge, #1d1a4a);
+    box-shadow: 2px 2px 0 var(--sakura-shadow, #b8b3ff);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .mobile-sticky-ticket-bar__dismiss {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1.5px solid var(--sakura-line, #a49ab8);
+    background: var(--sakura-paper, #fff);
+    color: var(--sakura-muted, #574e70);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+}
+
+/* Dark Mode Overrides for Table CTA, Place Ticket & Mobile Sticky Bar */
+:root[data-theme="dark"] .guide-shell .guide-table-cta,
+html.dark .guide-shell .guide-table-cta,
+:root[data-theme="dark"] .guide-shell .guide-place-card .guide-place-ticket,
+html.dark .guide-shell .guide-place-card .guide-place-ticket,
+:root[data-theme="dark"] .guide-shell .mobile-sticky-ticket-bar__cta,
+html.dark .guide-shell .mobile-sticky-ticket-bar__cta,
+:root[data-theme="dark"] .mobile-sticky-ticket-bar a.mobile-sticky-ticket-bar__cta,
+html.dark .mobile-sticky-ticket-bar a.mobile-sticky-ticket-bar__cta {
+  background: var(--sakura-primary, #a9a0ff);
+  border-color: var(--sakura-edge, #a791dc);
+  box-shadow: 2px 3px 0 var(--sakura-shadow, #4d3c76);
+  color: #181424;
+}
+
+@media (hover: hover) {
+  :root[data-theme="dark"] .guide-shell .guide-table-cta:hover,
+  html.dark .guide-shell .guide-table-cta:hover,
+  :root[data-theme="dark"] .guide-shell .guide-place-card .guide-place-ticket:hover,
+  html.dark .guide-shell .guide-place-card .guide-place-ticket:hover {
+    background: var(--sakura-brand, #cdc4ff);
+    color: #181424;
+  }
+}
+
+:root[data-theme="dark"] .mobile-sticky-ticket-bar,
+html.dark .mobile-sticky-ticket-bar {
+  background: color-mix(in srgb, var(--sakura-paper, #251f36) 96%, transparent);
+  border-top-color: var(--sakura-edge, #a791dc);
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-shell .guide-table-cta,
+  .guide-shell .guide-place-card .guide-place-ticket,
+  .guide-shell .guide-place-card .guide-place-link,
+  .mobile-sticky-ticket-bar {
+    transition: none;
   }
 }
