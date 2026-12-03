@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, readdirSync } from 'node:fs';
-import { waitForMap } from './helpers';
 const posts = readdirSync('content/threads').map(name => JSON.parse(readFileSync(`content/threads/${name}`, 'utf8')));
 const origin = 'https://savvy.jeezlabs.io';
 
@@ -58,7 +57,7 @@ test('legacy clients keep Markdown, HEAD and API access without publishing dupli
   }
 });
 
-test('discover moves to the single metro entry while keeping query state and guide links', async ({ request, page }) => {
+test('discover moves to the metro hub while keeping query state and guide links', async ({ request, page }) => {
   for (const suffix of ['', '/', '.md', '.md/']) {
     const response = await request.get('/discover' + suffix + '?city=shanghai&lang=en&embed=atlas', { maxRedirects: 0 });
     expect(response.status()).toBe(308);
@@ -71,29 +70,30 @@ test('discover moves to the single metro entry while keeping query state and gui
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).not.toContain('<loc>' + origin + '/discover</loc>');
   expect(sitemap).toContain('<loc>' + origin + '/metro</loc>');
+  expect(sitemap).toContain('<loc>' + origin + '/shanghai</loc>');
   await page.goto('/metro');
-  await waitForMap(page);
-  await expect(page.getByTestId('metro-map')).toBeVisible();
   await expect(page.locator('main h1:visible')).toHaveCount(1);
-  await expect(page.locator('.metro-directory')).toBeVisible();
-  await expect(page.locator('.metro-directory a[href="/metro/shuanglian"]')).toBeVisible();
-  await page.getByRole('combobox', { name: '捷運路線', exact: true }).selectOption({ label: '紅線' });
-  await expect(page.locator('.metro-directory .guide-card')).not.toHaveCount(0);
-  await page.getByTestId('city-switch-shanghai').click();
-  await expect(page).toHaveURL(/\/metro\?city=shanghai$/);
-  await expect(page.locator('.hero-search-col')).toHaveAttribute('data-city', 'shanghai');
+  await expect(page.locator('main h1')).toHaveText('台北捷運美食攻略：依路線與出口找在地餐廳（2026）');
+  await expect(page.locator('.metro-search-panel')).toBeVisible();
+  await expect(page.locator('#taipei a.metro-station-card[href="/metro/shuanglian"]').first()).toBeVisible();
+  await page.locator('.metro-line-chips button.metro-line-chip', { hasText: '紅線' }).click();
+  await expect(page.locator('.metro-search-results .metro-station-card')).not.toHaveCount(0);
+  await page.locator('a.metro-city-switch-link[href="/shanghai"]').click();
+  await expect(page).toHaveURL(/\/shanghai$/);
+  await expect(page.locator('main h1')).toHaveText('上海地鐵美食攻略（2026）');
 });
 
 
-test('switching from standalone Shanghai loads the combined metro page and preserves history', async ({ page }) => {
-  await page.goto('/shanghai?lang=en');
-  await waitForMap(page);
-  await page.getByTestId('city-switch-taipei').click();
-  await expect(page).toHaveURL(/\/metro\?lang=en$/);
-  await expect(page.locator('.metro-directory')).toBeVisible();
+test('switching from standalone Shanghai loads the Taipei metro hub and preserves history', async ({ page }) => {
+  await page.goto('/shanghai');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', origin + '/shanghai');
+  await expect(page.locator('#shanghai a.metro-station-card')).toHaveCount(8);
+  await page.locator('a.metro-city-switch-link[href="/metro"]').click();
+  await expect(page).toHaveURL(/\/metro$/);
+  await expect(page.locator('#taipei')).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', origin + '/metro');
-  await expect(page.locator('.hero-search-col')).toHaveAttribute('data-city', 'taipei');
   await page.goBack();
-  await expect(page).toHaveURL(/\/shanghai\?lang=en$/);
-  await expect(page.locator('.hero-search-col')).toHaveAttribute('data-city', 'shanghai');
+  await expect(page).toHaveURL(/\/shanghai$/);
+  await expect(page.locator('#shanghai')).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', origin + '/shanghai');
 });
