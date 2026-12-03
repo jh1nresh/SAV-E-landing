@@ -334,12 +334,10 @@ body:has(.trip-dashboard) .shellbar, .shellbar { min-height: 5.2rem; }
 }
 .trip-window .trip-tag {
   color: #1d1a4a;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid rgba(29, 26, 74, 0.1);
   border-radius: 8px;
   box-shadow: 0 2px 6px rgba(29, 26, 74, 0.08);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   text-shadow: none;
   padding: 4px 10px;
   font-size: 0.75rem;
@@ -347,7 +345,7 @@ body:has(.trip-dashboard) .shellbar, .shellbar { min-height: 5.2rem; }
   letter-spacing: 0;
 }
 [data-theme="dark"] .trip-window .trip-tag {
-  background: rgba(22, 19, 33, 0.84);
+  background: rgba(22, 19, 33, 0.9);
   color: #f6efff;
   border-color: rgba(205, 196, 255, 0.22);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
@@ -884,17 +882,15 @@ body:has(.trip-dashboard) .shellbar, .shellbar { min-height: 5.2rem; }
   color: var(--comic-brand);
 }
 
-/* Frosted translucent image badges — no heavy black outlines */
+/* Quiet translucent image badges — no heavy black outlines or per-card blur layers */
 .home-explore-tag,
 .home-metro-badge,
 .trip-dashboard .trip-mini .trip-tag {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.94);
   color: #1d1a4a;
   border: 1px solid rgba(29, 26, 74, 0.1);
   border-radius: 8px;
   box-shadow: 0 2px 6px rgba(29, 26, 74, 0.08);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   font-weight: 600;
   letter-spacing: 0;
 }
@@ -1063,7 +1059,7 @@ body:has(.trip-dashboard) .shell-language select {
 [data-theme="dark"] .home-explore-tag,
 [data-theme="dark"] .home-metro-badge,
 [data-theme="dark"] .trip-dashboard .trip-mini .trip-tag {
-  background: rgba(22, 19, 33, 0.84);
+  background: rgba(22, 19, 33, 0.9);
   color: #f6efff;
   border-color: rgba(205, 196, 255, 0.22);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);

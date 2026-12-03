@@ -225,9 +225,7 @@ html[lang="en"] .legal h1.h {
   align-items: center;
   padding: 4px 10px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid rgba(29, 26, 74, 0.1);
   color: #1d1a4a;
   font-size: 12px;
@@ -236,7 +234,7 @@ html[lang="en"] .legal h1.h {
 }
 
 :root[data-theme="dark"] .guide-shell .guide-card-tag {
-  background: rgba(24, 20, 36, 0.86);
+  background: rgba(24, 20, 36, 0.9);
   border-color: rgba(167, 145, 220, 0.24);
   color: #f6efff;
 }
