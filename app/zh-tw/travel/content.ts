@@ -43,6 +43,13 @@ export type TravelGuideTranslation = {
   sections: TravelGuideSection[];
 };
 
+export type TravelGuideImage = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
 export type TravelGuide = {
   slug: string;
   title: string;
@@ -50,6 +57,7 @@ export type TravelGuide = {
   city: string;
   date: string;
   description: string;
+  images?: TravelGuideImage[];
   tldr?: string[];
   faqs?: { q: string; a: string }[];
   places?: TravelPlace[];
@@ -77,11 +85,12 @@ export function travelMetadata(
   title: string,
   description: string,
   path: string,
-  options?: { locale?: "zh-Hant" | "en"; zhPath?: string; enPath?: string },
+  options?: { locale?: "zh-Hant" | "en"; zhPath?: string; enPath?: string; cover?: TravelGuideImage },
 ): Metadata {
   const isEn = options?.locale === "en";
   const url = new URL(path, SITE_ORIGIN).href;
   const isIndex = path === TRAVEL_ROOT || path === EN_TRAVEL_ROOT;
+  const coverUrl = options?.cover ? SITE_ORIGIN + options.cover.src : undefined;
   return {
     title: isEn ? `${title} | Savvy` : `${title}｜Savvy`,
     description,
@@ -97,13 +106,15 @@ export function travelMetadata(
       url,
       locale: isEn ? "en_US" : "zh_TW",
       type: isIndex ? "website" : "article",
-      images: ["/assets/savvy-share-sakura.png"],
+      images: options?.cover && coverUrl
+        ? [{ ...options.cover, url: coverUrl }]
+        : ["/assets/savvy-share-sakura.png"],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ["/assets/savvy-share-sakura.png"],
+      images: [coverUrl ?? "/assets/savvy-share-sakura.png"],
     },
   };
 }

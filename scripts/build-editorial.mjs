@@ -69,6 +69,7 @@ function records(folder, key, pattern) {
       if (!entry.city || !entry.description) throw new Error("Incomplete guide: " + name);
       validateSections(entry.sections, name);
       validatePlaces(entry.places, name);
+      validatePostImages(entry);
       if (entry.en) {
         if (!entry.en.title || !entry.en.region || !entry.en.city || !entry.en.description) {
           throw new Error("Incomplete English guide translation: " + name);
