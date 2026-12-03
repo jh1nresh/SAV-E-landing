@@ -106,3 +106,50 @@ test('gallery hover keeps reduced-motion readers stationary', async ({ page }) =
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(card).not.toHaveCSS('transform', 'none');
 });
+
+test('travel gallery shows two unsliced cards on desktop with working prev/next controls', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/zh-tw/travel/taipei-dec-2026-exhibitions');
+
+  const header = page.locator('.guide-header');
+  const gallery = page.locator('.post-gallery');
+  const track = page.getByRole('region', { name: '攻略圖卡，可左右捲動' });
+  const cards = track.locator('ol > li');
+
+  await expect(cards).toHaveCount(8);
+
+  // Gallery aligns flush with the article header (no leaked global section padding).
+  const [headerBox, galleryBox, trackBox, firstBox, secondBox] = await Promise.all([
+    header.boundingBox(),
+    gallery.boundingBox(),
+    track.boundingBox(),
+    cards.nth(0).boundingBox(),
+    cards.nth(1).boundingBox(),
+  ]);
+  expect(Math.abs(galleryBox!.x - headerBox!.x)).toBeLessThanOrEqual(2);
+  expect(Math.abs(galleryBox!.width - headerBox!.width)).toBeLessThanOrEqual(2);
+
+  // Both card #1 and card #2 fit completely inside the visible track without slicing card #2.
+  expect(firstBox!.x).toBeGreaterThanOrEqual(trackBox!.x - 1);
+  expect(secondBox!.x + secondBox!.width).toBeLessThanOrEqual(trackBox!.x + trackBox!.width + 1);
+
+  // Prev / Next buttons navigate across card pairs cleanly.
+  const prev = gallery.getByRole('button', { name: '上一組圖卡' });
+  const next = gallery.getByRole('button', { name: '下一組圖卡' });
+  await expect(prev).toBeDisabled();
+  await expect(next).toBeEnabled();
+
+  await next.click();
+  await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  await expect(prev).toBeEnabled();
+  await expect(gallery.locator('.post-gallery-status')).toHaveText('03 / 08');
+  const [thirdBox, fourthBox] = await Promise.all([cards.nth(2).boundingBox(), cards.nth(3).boundingBox()]);
+  expect(Math.abs(thirdBox!.x - trackBox!.x)).toBeLessThanOrEqual(6);
+  expect(fourthBox!.x + fourthBox!.width).toBeLessThanOrEqual(trackBox!.x + trackBox!.width + 1);
+
+  await prev.click();
+  await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBe(0);
+  await expect(prev).toBeDisabled();
+  await expect(gallery.locator('.post-gallery-status')).toHaveText('01 / 08');
+});

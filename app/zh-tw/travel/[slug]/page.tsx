@@ -4,6 +4,7 @@ import { getTravelMerchantLink } from "../../../../lib/affiliates";
 import { SITE_ORIGIN } from "../../../../lib/site-content";
 import { safeJsonLd } from "../../../../lib/metro-guide.mjs";
 import BookingCta from "../../../components/BookingCta";
+import PostGallery from "../../../components/PostGallery";
 import TestList from "../../../TestList";
 import "../../guides/guides.css";
 import "../../posts/post-gallery.css";
@@ -116,38 +117,14 @@ export default async function TravelGuidePage(props: Props) {
           ) : null}
         </header>
         {guide.images?.length ? (
-          <section className="post-gallery" aria-labelledby="travel-gallery-heading">
-            <div className="post-gallery-heading">
-              <h2 id="travel-gallery-heading">特展圖卡總覽</h2>
-              <p className="guide-small">共 {guide.images.length} 張 · 左右滑看，點圖放大</p>
-            </div>
-            <div className="post-gallery-track" tabIndex={0} role="region" aria-label="攻略圖卡，可左右捲動">
-              <ol>
-                {guide.images.map((image, index) => (
-                  <li key={image.src}>
-                    <figure>
-                      <a href={image.src} aria-label={`放大第 ${index + 1} 張：${image.alt}`}>
-                        <img
-                          src={image.src}
-                          alt={image.alt}
-                          width={image.width}
-                          height={image.height}
-                          loading={index === 0 ? "eager" : "lazy"}
-                          fetchPriority={index === 0 ? "high" : "low"}
-                        />
-                      </a>
-                      <figcaption>
-                        <span className="post-gallery-count">
-                          {String(index + 1).padStart(2, "0")} / {String(guide.images!.length).padStart(2, "0")}
-                        </span>
-                        <span className="post-gallery-caption">{image.alt}</span>
-                      </figcaption>
-                    </figure>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </section>
+          <PostGallery
+            images={guide.images}
+            headingId="travel-gallery-heading"
+            heading="特展圖卡總覽"
+            subtitle={`共 ${guide.images.length} 張 · 左右滑看，點圖放大`}
+            regionLabel="攻略圖卡，可左右捲動"
+            locale="zh-Hant"
+          />
         ) : null}
         {guide.tldr?.length ? (
           <aside className="guide-tldr" aria-label="TL;DR 快速結論">

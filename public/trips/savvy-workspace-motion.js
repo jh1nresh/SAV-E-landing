@@ -4,9 +4,13 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let lastDust = -Infinity;
 
-  if (customElements.get('sakuga-toggle')) {
-    themeSwitch.checked = page.dataset.theme === 'dark';
+  function syncThemeSwitch() {
+    if (customElements.get('sakuga-toggle')) {
+      themeSwitch.checked = page.dataset.theme === 'dark';
+    }
   }
+  syncThemeSwitch();
+  customElements.whenDefined?.('sakuga-toggle').then(syncThemeSwitch);
   themeSwitch.addEventListener('change', () => {
     page.dataset.theme = themeSwitch.checked ? 'dark' : 'light';
     try {

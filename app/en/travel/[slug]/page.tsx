@@ -10,6 +10,7 @@ import { getTravelMerchantLink } from "../../../../lib/affiliates";
 import { SITE_ORIGIN } from "../../../../lib/site-content";
 import { safeJsonLd } from "../../../../lib/metro-guide.mjs";
 import BookingCta from "../../../components/BookingCta";
+import PostGallery from "../../../components/PostGallery";
 import TestList from "../../../TestList";
 import "../../../zh-tw/guides/guides.css";
 import "../../../zh-tw/posts/post-gallery.css";
@@ -114,38 +115,14 @@ export default async function EnglishTravelGuidePage(props: Props) {
           </p>
         </header>
         {guide.images?.length ? (
-          <section className="post-gallery" aria-labelledby="travel-gallery-heading">
-            <div className="post-gallery-heading">
-              <h2 id="travel-gallery-heading">Visual Guide Cards</h2>
-              <p className="guide-small">{guide.images.length} cards · Swipe to browse, click to enlarge</p>
-            </div>
-            <div className="post-gallery-track" tabIndex={0} role="region" aria-label="Guide gallery cards, scroll horizontally">
-              <ol>
-                {guide.images.map((image, index) => (
-                  <li key={image.src}>
-                    <figure>
-                      <a href={image.src} aria-label={`Enlarge card ${index + 1}: ${image.alt}`}>
-                        <img
-                          src={image.src}
-                          alt={image.alt}
-                          width={image.width}
-                          height={image.height}
-                          loading={index === 0 ? "eager" : "lazy"}
-                          fetchPriority={index === 0 ? "high" : "low"}
-                        />
-                      </a>
-                      <figcaption>
-                        <span className="post-gallery-count">
-                          {String(index + 1).padStart(2, "0")} / {String(guide.images!.length).padStart(2, "0")}
-                        </span>
-                        <span className="post-gallery-caption">{image.alt}</span>
-                      </figcaption>
-                    </figure>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </section>
+          <PostGallery
+            images={guide.images}
+            headingId="travel-gallery-heading"
+            heading="Visual Guide Cards"
+            subtitle={`${guide.images.length} cards · Swipe to browse, click to enlarge`}
+            regionLabel="Guide gallery cards, scroll horizontally"
+            locale="en"
+          />
         ) : null}
         {en.tldr?.length ? (
           <aside className="guide-tldr" aria-label="TL;DR Quick Takeaways">

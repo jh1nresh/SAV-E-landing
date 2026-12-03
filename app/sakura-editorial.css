@@ -223,7 +223,27 @@ nav.editorial-hubs a[aria-current="page"] {
   }
   nav.top .editorial-tabs,
   nav.editorial-hubs { display: none; }
-  nav.top.editorial-nav .mobile-nav { grid-column: 3; }
+  nav.top.editorial-nav .mobile-nav {
+    position: relative;
+    display: block;
+    justify-self: end;
+    grid-column: 3;
+    grid-row: 1;
+  }
+  nav.top.editorial-nav .mobile-nav summary {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    border: 2px solid var(--sakura-edge, #1d1a4a);
+    border-radius: 9px;
+    background: var(--sakura-paper, #fff);
+    box-shadow: 2px 3px 0 var(--sakura-primary, #8f8df7);
+    color: var(--sakura-ink, #1d1a4a);
+    cursor: pointer;
+    list-style: none;
+  }
+  nav.top.editorial-nav .mobile-nav summary::-webkit-details-marker { display: none; }
 }
 
 @media (max-width: 24rem) {
@@ -252,6 +272,11 @@ nav.editorial-hubs a[aria-current="page"] {
   border: 2px solid var(--sakura-edge);
   border-radius: .65rem;
   font: inherit;
+}
+
+.test-list-dialog .test-list-feedback {
+  min-block-size: 1.5em;
+  margin-block-start: .75rem;
 }
 
 :where(.guide-shell, .metro-map-page) :is(input, select):focus-visible {

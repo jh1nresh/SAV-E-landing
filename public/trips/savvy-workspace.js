@@ -176,7 +176,7 @@
       const artwork = item.clip
         ? '<video class="trip-photo" aria-hidden="true" muted loop playsinline preload="none" poster="' +
           escape(item.image) + '" data-clip="' + escape(item.clip) + '" style="object-position:' + escape(item.focus) + '"></video>'
-        : '<img class="trip-photo" src="' + escape(item.image) + '" alt="' + escape(item.alt) + '" draggable="false" style="object-position:' + escape(item.focus) + '">';
+        : '<img class="trip-photo" src="' + escape(item.image) + '" alt="' + escape(item.alt) + '" draggable="false"' + (item === newsSlides[0] ? ' fetchpriority="high"' : '') + ' style="object-position:' + escape(item.focus) + '">';
       const position = newsSlides.indexOf(item) + 1;
       return '<div class="trip-cover-track"><div class="trip-window" role="group" aria-roledescription="投影片" aria-label="第 ' + position +
         ' 張，共 ' + newsSlides.length + ' 張">' + artwork +
