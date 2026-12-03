@@ -178,6 +178,8 @@ test('extractPriceRange parses shared-currency ranges, single-digit snack prices
     { prices: ['NT$80~120'], min: 80, max: 120, rangeLabel: '約80–120元' },
     { prices: ['100-180元'], min: 100, max: 180, rangeLabel: '約100–180元' },
     { prices: ['$8／顆', '$45'], min: 8, max: 45, rangeLabel: '約8–45元' },
+    { prices: ['$9.5/顆', '$85'], min: 9.5, max: 85, rangeLabel: '約9.5–85元' },
+    { prices: ['6.5元', '12.5-15.5元'], min: 6.5, max: 15.5, rangeLabel: '約6.5–15.5元' },
     { prices: ['2026 食記 7元', '$55/$40'], min: 7, max: 55, rangeLabel: '約7–55元' },
     { prices: ['2026 參考（無標價）'], min: null, max: null, rangeLabel: '' },
   ];
