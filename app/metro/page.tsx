@@ -42,6 +42,20 @@ function topDishesLabel(station: FoodStation): string {
     .join(' · ');
 }
 
+function extraSearchTerms(station: FoodStation, preview: string): string {
+  const seen = new Set(preview.split(' · ').filter(Boolean));
+  const terms: string[] = [];
+  for (const shop of station.shops) {
+    for (const candidate of [sanitizeDishForDescription(shop.dish), shop.dish?.trim(), shop.name?.trim()]) {
+      if (candidate && !seen.has(candidate)) {
+        seen.add(candidate);
+        terms.push(candidate);
+      }
+    }
+  }
+  return terms.join(' ');
+}
+
 export default function MetroFoodPage() {
   const liveBySlug = new Map(taipeiStations.map(station => [station.slug, station]));
   const liveSlugs = new Set(liveBySlug.keys());
@@ -60,6 +74,8 @@ export default function MetroFoodPage() {
     if (live) {
       const { label: exits } = extractStationExits(live, 2);
       const { floorLabel } = extractPriceRange(live);
+      const preview = topDishesLabel(live);
+      const extra = extraSearchTerms(live, preview);
       return {
         s: net.slug,
         n: net.name,
@@ -69,7 +85,8 @@ export default function MetroFoodPage() {
         k: live.shops.length,
         ...(exits ? { e: exits } : {}),
         ...(floorLabel ? { p: floorLabel } : {}),
-        d: topDishesLabel(live),
+        d: preview,
+        ...(extra ? { q: extra } : {}),
       };
     }
     const near = getNearestCoveredStations(net.slug, liveSlugs, 2).map(n => ({

@@ -39,6 +39,20 @@ function topDishesLabel(station: FoodStation): string {
     .join(" · ");
 }
 
+function extraSearchTerms(station: FoodStation, preview: string): string {
+  const seen = new Set(preview.split(" · ").filter(Boolean));
+  const terms: string[] = [];
+  for (const shop of station.shops) {
+    for (const candidate of [sanitizeDishForDescription(shop.dish), shop.dish?.trim(), shop.name?.trim()]) {
+      if (candidate && !seen.has(candidate)) {
+        seen.add(candidate);
+        terms.push(candidate);
+      }
+    }
+  }
+  return terms.join(" ");
+}
+
 export default function ShanghaiPage() {
   const lineMap = new Map<string, MetroLineMeta>();
   for (const station of shanghaiStations) {
@@ -61,6 +75,8 @@ export default function ShanghaiPage() {
   const searchItems: MetroSearchItem[] = shanghaiStations.map((station) => {
     const { label: exits } = extractStationExits(station, 2);
     const { floorLabel } = extractPriceRange(station);
+    const preview = topDishesLabel(station);
+    const extra = extraSearchTerms(station, preview);
     return {
       s: station.slug,
       n: station.station,
@@ -70,7 +86,8 @@ export default function ShanghaiPage() {
       k: station.shops.length,
       ...(exits ? { e: exits } : {}),
       ...(floorLabel ? { p: floorLabel } : {}),
-      d: topDishesLabel(station),
+      d: preview,
+      ...(extra ? { q: extra } : {}),
     };
   });
 

@@ -34,8 +34,10 @@ export type MetroSearchItem = {
   e?: string;
   /** Extracted price floor (e.g. "NT$40起") */
   p?: string;
-  /** Top 2–3 signature dishes (for display & dish search) */
+  /** Top 2–3 signature dishes (for compact card preview) */
   d?: string;
+  /** Additional shop names & dishes beyond the 3-dish card preview (search-only) */
+  q?: string;
   /** Nearest covered stations along shared line(s) for uncovered stations */
   near?: NearestStationRef[];
 };
@@ -78,6 +80,7 @@ export default function MetroGuideDirectory({
           item.a ?? "",
           item.e ?? "",
           item.d ?? "",
+          item.q ?? "",
           ...item.l.map((code) => {
             const info = lineByCode.get(code);
             return info ? `${code} ${info.name} ${info.shortName}` : code;
