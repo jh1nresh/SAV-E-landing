@@ -1,34 +1,48 @@
 .test-list-launch {
-  display: inline-grid;
+  display: inline-flex;
   align-items: center;
-  min-block-size: 3rem;
-  padding: .45rem .9rem;
+  justify-content: center;
+  min-block-size: 48px;
+  padding: .45rem 1.125rem;
   color: var(--sakura-ink);
   background: var(--sakura-paper);
   border: 2px solid var(--sakura-edge);
-  border-radius: .65rem;
+  border-radius: 10px;
   box-shadow: 3px 4px 0 var(--sakura-primary);
   font: inherit;
   font-weight: 750;
   cursor: pointer;
 }
 .test-list-launch:disabled { cursor: default; opacity: .65; }
-.test-list-launch:focus-visible, .test-list-dialog :focus-visible { outline: 3px solid var(--sakura-focus); outline-offset: 3px; }
+.test-list-launch:focus-visible, .test-list-dialog :focus-visible { outline: 2.5px solid var(--sakura-focus); outline-offset: 3px; }
 .test-list-dialog {
   box-sizing: border-box;
   width: min(calc(100% - 2rem), 27rem);
   max-height: calc(100% - 2rem);
-  max-height: calc(100dvh - 2rem);
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 1.4rem;
   color: var(--sakura-ink);
   background: var(--sakura-paper);
   border: 2px solid var(--sakura-edge);
   border-radius: 1rem;
   box-shadow: 5px 6px 0 var(--sakura-shadow);
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .test-list-dialog[open] {
+    transition: transform 200ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), opacity 180ms ease;
+  }
+  @starting-style {
+    .test-list-dialog[open] {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
 }
 .test-list-dialog::backdrop { background: #21174488; }
-.test-list-dialog h2 { margin: 0 0 .65rem; font-size: 1.45rem; font-weight: 780; }
+.test-list-dialog h2 { margin: 0 0 .65rem; font-size: 1.45rem; font-weight: 780; text-wrap: balance; }
 .test-list-dialog p { margin: 0 0 1rem; }
 .test-list-dialog a { text-decoration: underline; text-underline-offset: .15em; }
 .test-list-dialog label { display: block; margin-block-end: .25rem; font-weight: 720; }
@@ -51,7 +65,7 @@
   margin-block-start: 1rem;
 }
 .test-list-actions button { min-block-size: 3rem; padding-inline: .75rem; cursor: pointer; }
-.test-list-feedback:not(:empty) { margin-block-start: .9rem; }
+.test-list-feedback { min-block-size: 1.5em; margin-block-start: .75rem; }
 .test-list-entry { margin-block-start: .85rem; }
 @media (max-width: 28rem) {
   .test-list-dialog { padding: 1rem; }

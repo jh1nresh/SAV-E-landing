@@ -186,8 +186,16 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
           aria-describedby="food-table-hint"
           tabIndex={0}
         >
-          <table>
+          <table className={shuanglian ? 'food-comparison-table food-comparison-table--wide' : 'food-comparison-table'}>
             <caption id="food-comparison-caption">{guideStationName(station)}精選店家速查</caption>
+            <colgroup>
+              {(shuanglian
+                ? ['17%', '17%', '13%', '19%', '18%', '16%']
+                : ['20%', '22%', '14%', '20%', '24%']
+              ).map((width, idx) => (
+                <col key={comparisonHeaders[idx]} style={{ width }} />
+              ))}
+            </colgroup>
             <thead>
               <tr>{comparisonHeaders.map(label => <th key={label} scope="col">{label}</th>)}</tr>
             </thead>

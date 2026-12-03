@@ -88,8 +88,8 @@ export default function TestList({ city, guideSlug, lang }: TestListProps = {}) 
       <p id={aboutId}><Copy zh="留下 Email，開放試用時我們會通知你。" en="Leave your email and we’ll let you know when testing opens." locale={lang} /> <a href="/privacy"><Copy zh="隱私權政策" en="Privacy policy" locale={lang} /></a></p>
       <form method="post" action="/api/test-list" onSubmit={submit} aria-labelledby={titleId}>
         <label htmlFor={emailId}>Email</label>
-        <input id={emailId} name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
-          maxLength={254} required autoFocus readOnly={busy} aria-describedby={aboutId}
+        <input id={emailId} name="email" type="email" inputMode="email" enterKeyHint="send" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+          maxLength={254} required readOnly={busy} aria-describedby={aboutId}
           aria-invalid={state === "invalid" || undefined} onInput={() => { if (!busy && state) setState(""); }} />
         <div className="test-list-actions">
           <button type="button" onClick={() => dialog.current?.close()}><Copy zh="關閉" en="Close" locale={lang} /></button>
