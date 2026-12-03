@@ -16,9 +16,9 @@ import ExploreClient from "./ExploreClient";
 import "../zh-tw/guides/guides.css";
 import "./explore.css";
 
-const EXPLORE_TITLE = "無業配創作者美食地圖｜台北・上海真實口碑｜Savvy";
+const EXPLORE_TITLE = "無業配創作者美食地圖｜台北・上海・北京・廣深蓉真實口碑｜Savvy";
 const EXPLORE_DESCRIPTION =
-  "過濾業配與公關文的真實社群美食地圖。整合 @savvysave_、@zeke_6973 與跨平台無業配口碑，一次看好評亮點、老實說注意事項與進大陸打車／地鐵／海外支付資訊。";
+  "過濾業配與公關文的真實社群美食地圖。整合 @savvysave_、@zeke_6973 與跨平台無業配口碑，涵蓋台北、上海、北京、深圳、成都、廣州，一次看好評亮點、老實說注意事項與進大陸打車／地鐵／海外支付資訊。";
 
 export const metadata: Metadata = guideMetadata(
   EXPLORE_TITLE,

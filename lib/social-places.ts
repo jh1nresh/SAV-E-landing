@@ -42,17 +42,28 @@ export interface CityFacet {
 const CITY_LABELS: Record<string, { zh: string; en: string }> = {
   taipei: { zh: "台北", en: "Taipei" },
   shanghai: { zh: "上海", en: "Shanghai" },
-  kaohsiung: { zh: "高雄", en: "Kaohsiung" },
-  taichung: { zh: "台中", en: "Taichung" },
-  hsinchu: { zh: "新竹", en: "Hsinchu" },
   beijing: { zh: "北京", en: "Beijing" },
   shenzhen: { zh: "深圳", en: "Shenzhen" },
   chengdu: { zh: "成都", en: "Chengdu" },
+  guangzhou: { zh: "廣州", en: "Guangzhou" },
+  kaohsiung: { zh: "高雄", en: "Kaohsiung" },
+  taichung: { zh: "台中", en: "Taichung" },
+  hsinchu: { zh: "新竹", en: "Hsinchu" },
   tokyo: { zh: "東京", en: "Tokyo" },
   hongkong: { zh: "香港", en: "Hong Kong" },
 };
 
-const PRIORITY_CITY_ORDER = ["taipei", "shanghai", "kaohsiung", "taichung", "hsinchu", "beijing", "shenzhen", "chengdu"];
+const PRIORITY_CITY_ORDER = [
+  "taipei",
+  "shanghai",
+  "beijing",
+  "shenzhen",
+  "chengdu",
+  "guangzhou",
+  "kaohsiung",
+  "taichung",
+  "hsinchu",
+];
 
 let cachedPack: SocialPlacePackPublic | null = null;
 let cachedPlacesWithLinks: SocialPlaceWithLinks[] | null = null;
