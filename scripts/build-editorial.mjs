@@ -39,6 +39,18 @@ function validatePlaces(places, name) {
     if (new URL(place.mapHref).protocol !== "https:") {
       throw new Error("Invalid place mapHref in " + name);
     }
+    if (place.ticketHref !== undefined) {
+      if (
+        typeof place.ticketHref !== "string" ||
+        new URL(place.ticketHref).protocol !== "https:" ||
+        typeof place.ticketLabel !== "string" ||
+        !place.ticketLabel.trim() ||
+        typeof place.ticketLabelEn !== "string" ||
+        !place.ticketLabelEn.trim()
+      ) {
+        throw new Error("Invalid place ticket link in " + name);
+      }
+    }
   }
 }
 

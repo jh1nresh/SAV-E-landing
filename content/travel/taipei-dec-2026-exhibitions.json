@@ -74,7 +74,10 @@
       "curationEn": "57 masterpieces from the Toledo Museum of Art including Monet's Water Lilies, Van Gogh, and Picasso. Opens Dec 12; presale NT$400 through Dec 11 (NT$500 on-site).",
       "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E5%AF%8C%E9%82%A6%E7%BE%8E%E8%A1%93%E9%A4%A8%20%E6%9D%BE%E9%AB%98%E8%B7%AF79%E8%99%9F",
       "mapLabel": "Apple 地圖查看位置",
-      "mapLabelEn": "Open in Apple Maps"
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=travel_taipei-dec-2026-exhibitions_monet_klook&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F242781-monet%2F",
+      "ticketLabel": "Klook 購買莫內預售票",
+      "ticketLabelEn": "Book Monet Tickets on Klook"
     },
     {
       "name": "藥師少女的獨語《宮廷的試煉》｜華山中4B館",
@@ -89,7 +92,10 @@
       "curationEn": "Walk-through imperial palace sets with live NPC actors and two mystery routes (Maomao vs. Jinshi). Runs Dec 19 – Apr 6, 2027; presale NT$550 (dual-route perk bundle NT$990).",
       "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E8%8F%AF%E5%B1%B11914%E6%96%87%E5%8C%96%E5%89%B5%E6%84%8F%E7%94%A2%E6%A5%AD%E5%9C%92%E5%8D%80%20%E5%85%AB%E5%BE%B7%E8%B7%AF%E4%B8%80%E6%AE%B51%E8%99%9F",
       "mapLabel": "Apple 地圖查看位置",
-      "mapLabelEn": "Open in Apple Maps"
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://klook.tpx.lu/qT8QIbzP",
+      "ticketLabel": "Klook 購買藥師少女預售票",
+      "ticketLabelEn": "Book Apothecary Tickets on Klook"
     },
     {
       "name": "膽大黨海外首展 Animation Works 展｜華山東2A/B館",
@@ -104,7 +110,10 @@
       "curationEn": "First overseas stop of the Science SARU animation exhibition featuring full-scale Turbo Granny Tunnel and Evil Eye Basement sets plus storyboards. Opens Dec 25; presale NT$390.",
       "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E8%8F%AF%E5%B1%B11914%E6%96%87%E5%8C%96%E5%89%B5%E6%84%8F%E7%94%A2%E6%A5%AD%E5%9C%92%E5%8D%80%20%E5%85%AB%E5%BE%B7%E8%B7%AF%E4%B8%80%E6%AE%B51%E8%99%9F",
       "mapLabel": "Apple 地圖查看位置",
-      "mapLabelEn": "Open in Apple Maps"
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://klook.tpx.lu/abwjKyXq",
+      "ticketLabel": "Klook 購買膽大黨預售票",
+      "ticketLabelEn": "Book DAN DA DAN Tickets on Klook"
     },
     {
       "name": "排球少年!! 動畫 10 週年紀念展｜松山文創園區 2F",
@@ -119,7 +128,10 @@
       "curationEn": "Panoramic cinema theater reliving iconic Karasuno matches plus first-time display of 10-year production artwork and free entry stickers. Runs Dec 25 – Mar 28, 2027; presale NT$390 (pair NT$740).",
       "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E6%9D%BE%E5%B1%B1%E6%96%87%E5%89%B5%E5%9C%92%E5%8D%80%20%E5%85%89%E5%BE%A9%E5%8D%97%E8%B7%AF133%E8%99%9F",
       "mapLabel": "Apple 地圖查看位置",
-      "mapLabelEn": "Open in Apple Maps"
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://klook.tpx.lu/rs5VgKs9",
+      "ticketLabel": "Klook 購買排球少年預售票",
+      "ticketLabelEn": "Book Haikyu!! Tickets on Klook"
     },
     {
       "name": "與幾米頭碰頭 全境式沉浸互動展｜華山東3A館",
@@ -134,7 +146,10 @@
       "curationEn": "A 16x16m 5-surface interactive digital projection experience bringing Jimmy Liao's iconic picture books to life with original music. Shortest run of the six: Dec 24 – Feb 14, 2027.",
       "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E8%8F%AF%E5%B1%B11914%E6%96%87%E5%8C%96%E5%89%B5%E6%84%8F%E7%94%A2%E6%A5%AD%E5%9C%92%E5%8D%80%20%E5%85%AB%E5%BE%B7%E8%B7%AF%E4%B8%80%E6%AE%B51%E8%99%9F",
       "mapLabel": "Apple 地圖查看位置",
-      "mapLabelEn": "Open in Apple Maps"
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://klook.tpx.lu/jUv81ll3",
+      "ticketLabel": "Klook 購買幾米沉浸展門票",
+      "ticketLabelEn": "Book Jimmy Liao Tickets on Klook"
     },
     {
       "name": "國家地理影像方舟 20 週年特展｜華山文創園區",
@@ -149,7 +164,10 @@
       "curationEn": "Joel Sartore's celebrated studio portraits of endangered species against stark black and white backdrops, celebrating 20 years of Photo Ark. Runs Dec 25 – Apr 6, 2027 at Huashan.",
       "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E8%8F%AF%E5%B1%B11914%E6%96%87%E5%8C%96%E5%89%B5%E6%84%8F%E7%94%A2%E6%A5%AD%E5%9C%92%E5%8D%80%20%E5%85%AB%E5%BE%B7%E8%B7%AF%E4%B8%80%E6%AE%B51%E8%99%9F",
       "mapLabel": "Apple 地圖查看位置",
-      "mapLabelEn": "Open in Apple Maps"
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://klook.tpx.lu/XlTry8le",
+      "ticketLabel": "Klook 購買影像方舟門票",
+      "ticketLabelEn": "Book Photo Ark Tickets on Klook"
     }
   ],
   "sections": [

@@ -194,14 +194,26 @@ export default async function TravelGuidePage(props: Props) {
                     <span>{place.localName} · {place.localAddress}</span>
                   </p>
                   {place.metro ? <p className="guide-place-metro">交通：{place.metro}</p> : null}
-                  <a
-                    className="guide-place-link"
-                    href={place.mapHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {place.mapLabel} ↗
-                  </a>
+                  <div className="guide-place-actions">
+                    {place.ticketHref && place.ticketLabel ? (
+                      <a
+                        className="guide-place-ticket"
+                        href={place.ticketHref}
+                        target="_blank"
+                        rel="sponsored nofollow noopener noreferrer"
+                      >
+                        {place.ticketLabel} ↗
+                      </a>
+                    ) : null}
+                    <a
+                      className="guide-place-link"
+                      href={place.mapHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {place.mapLabel} ↗
+                    </a>
+                  </div>
                 </div>
               ))}
             </div>

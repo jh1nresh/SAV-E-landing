@@ -25,6 +25,9 @@ export type TravelPlace = {
   mapHref: string;
   mapLabel: string;
   mapLabelEn: string;
+  ticketHref?: string;
+  ticketLabel?: string;
+  ticketLabelEn?: string;
 };
 
 export type TravelGuideSection = {

@@ -193,14 +193,26 @@ export default async function EnglishTravelGuidePage(props: Props) {
                     <span lang="zh">{place.localName} · {place.localAddress}</span>
                   </p>
                   {place.metroEn ? <p className="guide-place-metro">Transit: {place.metroEn}</p> : null}
-                  <a
-                    className="guide-place-link"
-                    href={place.mapHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {place.mapLabelEn} ↗
-                  </a>
+                  <div className="guide-place-actions">
+                    {place.ticketHref && place.ticketLabelEn ? (
+                      <a
+                        className="guide-place-ticket"
+                        href={place.ticketHref}
+                        target="_blank"
+                        rel="sponsored nofollow noopener noreferrer"
+                      >
+                        {place.ticketLabelEn} ↗
+                      </a>
+                    ) : null}
+                    <a
+                      className="guide-place-link"
+                      href={place.mapHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {place.mapLabelEn} ↗
+                    </a>
+                  </div>
                 </div>
               ))}
             </div>
