@@ -8,6 +8,9 @@ export type AffiliateClickPayload = {
   surface: string;
   slug: string;
   variant: string;
+  position: number;
+  label: string;
+  locale: string;
   href: string;
   page: string;
   ts: number;
@@ -20,6 +23,29 @@ type AffiliateWindow = Window & {
 
 let activeTrackers = 0;
 
+function resolveAffiliatePosition(
+  anchor: HTMLAnchorElement,
+  variant: string,
+): number {
+  const rawPos = anchor.dataset.affiliatePosition;
+  if (rawPos !== undefined && rawPos !== "") {
+    const parsed = Number(rawPos);
+    if (Number.isInteger(parsed) && parsed >= 0) {
+      return parsed;
+    }
+  }
+
+  const container =
+    anchor.closest(".booking-cta, .guide-places, table") ??
+    anchor.parentElement ??
+    document;
+  const siblings = Array.from(
+    container.querySelectorAll<HTMLAnchorElement>("a[data-affiliate-subid]"),
+  ).filter((el) => !variant || (el.dataset.affiliateVariant ?? "") === variant);
+
+  return Math.max(0, siblings.indexOf(anchor));
+}
+
 function handleAffiliateClick(event: MouseEvent) {
   const target = event.target;
   if (!(target instanceof Element)) return;
@@ -29,12 +55,24 @@ function handleAffiliateClick(event: MouseEvent) {
   const subId = anchor.dataset.affiliateSubid ?? "";
   if (!subId) return;
 
+  const variant = anchor.dataset.affiliateVariant ?? "";
+  const label = (
+    anchor.dataset.affiliateLabel ??
+    anchor.textContent ??
+    ""
+  )
+    .replace(/\s+/g, " ")
+    .trim();
+
   const payload: AffiliateClickPayload = {
     sub_id: subId,
     merchant: anchor.dataset.affiliateMerchant ?? "",
     surface: anchor.dataset.affiliateSurface ?? "",
     slug: anchor.dataset.affiliateSlug ?? "",
-    variant: anchor.dataset.affiliateVariant ?? "",
+    variant,
+    position: resolveAffiliatePosition(anchor, variant),
+    label,
+    locale: document.documentElement.lang || "",
     href: anchor.href,
     page: window.location.pathname,
     ts: Date.now(),
