@@ -39,6 +39,9 @@ const nextConfig: NextConfig = {
       }))),
       // Old city links still land on the map now that / serves the workspace.
       { source: "/", has: [{ type: "query", key: "city", value: "(?:taipei|shanghai)" }], destination: "/metro", permanent: true },
+      // Route Shanghai city-query entry points to the dedicated /shanghai directory.
+      { source: "/metro", has: [{ type: "query", key: "city", value: "shanghai" }], destination: "/shanghai", permanent: true },
+      { source: "/metro.md", has: [{ type: "query", key: "city", value: "shanghai" }], destination: "/shanghai.md", permanent: true },
       { source: "/trips/index.html", destination: "/", permanent: true },
       { source: "/taipei", destination: "/metro", statusCode: 301 },
       { source: "/taipei.md", destination: "/metro.md", statusCode: 301 },
