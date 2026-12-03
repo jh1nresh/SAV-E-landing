@@ -3,6 +3,7 @@ import "../public/assets/sakura-theme.css";
 import "./globals.css";
 import "./sakura-editorial.css";
 import { SiteChrome } from "./SiteChrome";
+import AffiliateClickTracker from "./components/AffiliateClickTracker";
 import { LANG_BOOT_SCRIPT, SITE_DESCRIPTION_ZH, SITE_TITLE_ZH } from "./site";
 import { SITE_ORIGIN, PRODUCT_TERMS } from "../lib/site-content";
 
@@ -80,6 +81,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: LANG_BOOT_SCRIPT }} />
       </head>
       <body>
+        <AffiliateClickTracker />
         <SiteChrome>{children}</SiteChrome>
       </body>
     </html>
