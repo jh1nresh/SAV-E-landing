@@ -227,3 +227,10 @@ test("Supabase migration enables RLS, revokes anon/authenticated access, and use
   assert.match(sql, /revoke all on public\.affiliate_clicks_daily_summary from anon, authenticated;/i);
   assert.match(sql, /revoke all on public\.affiliate_clicks_by_source from anon, authenticated;/i);
 });
+
+test("standalone homepage captures UTM and external referrer attribution into savvy_aff_attr_v1", () => {
+  const html = readFileSync(resolve("public/trips/index.html"), "utf8");
+  assert.match(html, /savvy_aff_attr_v1/);
+  assert.match(html, /utm_source/);
+  assert.match(html, /referrer_host/);
+});

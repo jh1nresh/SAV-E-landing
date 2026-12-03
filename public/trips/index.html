@@ -40,6 +40,27 @@
       if (localStorage.getItem('savvy.workspace.locale') === 'en') openingPage.lang = 'en';
     } catch {}
     if (new URLSearchParams(location.search).get('lang') === 'en') openingPage.lang = 'en';
+    try {
+      const k = 'savvy_aff_attr_v1';
+      let a = {};
+      try { a = JSON.parse(sessionStorage.getItem(k) || '{}') || {}; } catch {}
+      const p = new URLSearchParams(location.search);
+      let dirty = false;
+      for (const u of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
+        const v = (p.get(u) || '').trim();
+        if (v) { a[u] = v.slice(0, 64); dirty = true; }
+      }
+      if (!a.referrer_host && document.referrer) {
+        try {
+          const r = new URL(document.referrer);
+          const h = r.hostname.toLowerCase();
+          if ((r.protocol === 'https:' || r.protocol === 'http:') && h && h !== location.hostname.toLowerCase()) {
+            a.referrer_host = h; dirty = true;
+          }
+        } catch {}
+      }
+      if (dirty) sessionStorage.setItem(k, JSON.stringify(a));
+    } catch {}
   </script>
   <link rel="stylesheet" href="/assets/sakura-theme.css">
   <link rel="stylesheet" href="/trips/savvy-workspace.css?v=editorial-v1">
