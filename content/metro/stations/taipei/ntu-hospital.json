@@ -1,0 +1,106 @@
+{
+  "n": 56,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "台大醫院",
+  "slug": "ntu-hospital",
+  "metro_lines": [
+    "R"
+  ],
+  "tier": 2,
+  "tagline": "228公園與城中老味，酸梅湯、明星西點到牛肉拉麵",
+  "shops": [
+    {
+      "key": "gong-yuan-hao-suan-mei-tang",
+      "name": "公園號酸梅湯",
+      "dish": "古法桂花酸梅湯配三色冰淇淋",
+      "price": "$40",
+      "price_source": "食記價目（杯裝酸梅湯）",
+      "address": "台北市中正區衡陽路2號",
+      "exit_walk": "捷運台大醫院站4號出口步行4分鐘",
+      "hours": "10:30–19:30",
+      "sources": [
+        "https://www.walkerland.com.tw/subject/view/417715",
+        "https://springhappylife.tw/20220825-02/"
+      ]
+    },
+    {
+      "key": "ming-xing-ka-fei-guan",
+      "name": "明星咖啡館",
+      "dish": "俄羅斯羅宋湯套餐／招牌俄羅斯軟糖",
+      "price": "$120",
+      "price_source": "icecreamcat.tw 食記（俄羅斯軟糖）",
+      "address": "台北市中正區武昌街一段5號2樓",
+      "exit_walk": "捷運台大醫院站4號出口步行7分鐘",
+      "hours": "11:30–21:00",
+      "sources": [
+        "https://wunweistories.com/food-astoria-20241216/",
+        "https://icecreamcat.tw/astoria/"
+      ]
+    },
+    {
+      "key": "lao-pai-niu-rou-la-mian",
+      "name": "老牌牛肉拉麵大王",
+      "dish": "麻辣牛肉拉麵配蒜香滷味",
+      "price": null,
+      "price_source": null,
+      "address": "台北市中正區重慶南路一段46巷7號",
+      "exit_walk": "捷運台大醫院站4號出口步行6分鐘",
+      "hours": "10:00–20:00",
+      "sources": [
+        "https://appletrees.tw/blog/post/laopaibeeframen",
+        "https://anise.tw/263429"
+      ]
+    },
+    {
+      "key": "a-shun-pai-gu",
+      "name": "阿順排骨",
+      "dish": "招牌雙拼飯（排骨＋小雞塊）",
+      "price": "$130",
+      "price_source": "TVBS／食記價目",
+      "address": "台北市中正區漢口街一段80巷12號",
+      "exit_walk": "捷運台大醫院站4號出口步行7分鐘",
+      "hours": "11:00–15:00、16:00–19:30（週六、週日公休）",
+      "sources": [
+        "https://appletrees.tw/blog/post/ashunporkribs",
+        "https://pekoblog.tw/ashun/"
+      ]
+    },
+    {
+      "key": "xue-wang-bing-qi-lin",
+      "name": "雪王冰淇淋",
+      "dish": "手工古早味與特色台味冰淇淋（豬腳／麻油雞／芋頭）",
+      "price": null,
+      "price_source": null,
+      "address": "台北市中正區武昌街一段65號2樓",
+      "exit_walk": "捷運台大醫院站4號出口步行8分鐘",
+      "hours": "12:00–20:00",
+      "sources": [
+        "https://www.snowking.com.tw/about",
+        "https://www.muzikhotel.com.tw/foods-detail.php?Key=29"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://www.walkerland.com.tw/subject/view/417715",
+    "https://springhappylife.tw/20220825-02/",
+    "https://wunweistories.com/food-astoria-20241216/",
+    "https://icecreamcat.tw/astoria/",
+    "https://appletrees.tw/blog/post/laopaibeeframen",
+    "https://anise.tw/263429",
+    "https://appletrees.tw/blog/post/ashunporkribs",
+    "https://pekoblog.tw/ashun/",
+    "https://www.snowking.com.tw/about",
+    "https://www.muzikhotel.com.tw/foods-detail.php?Key=29"
+  ],
+  "nearby_hubs": []
+}

@@ -1,0 +1,83 @@
+{
+  "n": 85,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "三和國中",
+  "slug": "sanhe-junior-high-school",
+  "metro_lines": [
+    "O"
+  ],
+  "tier": 2,
+  "tagline": "車路頭街與溪尾街周邊，知高飯、羊肉爐到甜品",
+  "shops": [
+    {
+      "key": "yuzhigaohua",
+      "name": "33年知高飯（玉知高華知高飯）",
+      "dish": "招牌知高飯與滷肉飯",
+      "price": "$50–$90",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區溪尾街206號",
+      "exit_walk": "捷運三和國中站2號出口步行約10分鐘",
+      "hours": "10:30–01:00",
+      "sources": [
+        "https://lordcat.net/archives/tag/%E4%B8%89%E5%92%8C%E5%9C%8B%E4%B8%AD%E7%AB%99%E7%BE%8E%E9%A3%9F",
+        "https://taiwan17go.com/mrtsanminshschool/"
+      ]
+    },
+    {
+      "key": "jinhaojia-steak",
+      "name": "金好佳牛排",
+      "dish": "台式鐵板牛排與自助吧",
+      "price": "$180–$350",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區車路頭街93號1樓",
+      "exit_walk": "捷運三和國中站2號出口步行約6分鐘",
+      "hours": "11:00–21:30（週一公休）",
+      "sources": [
+        "https://www.gomaji.com/blog/%E4%B8%89%E5%92%8C%E5%9C%8B%E4%B8%AD%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+      ]
+    },
+    {
+      "key": "happy-deer",
+      "name": "喜鹿甜品 HAPPY DEER",
+      "dish": "豆乳豆花與香港雞蛋仔",
+      "price": "$50–$90",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區車路頭街178號旁",
+      "exit_walk": "捷運三和國中站2號出口步行約8分鐘",
+      "hours": "12:00–22:30",
+      "sources": [
+        "https://www.gomaji.com/blog/%E4%B8%89%E5%92%8C%E5%9C%8B%E4%B8%AD%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+      ]
+    },
+    {
+      "key": "changjiang-lamb",
+      "name": "長疆炭燒羊肉爐（三重三和店）",
+      "dish": "炭燒溫補羊肉爐",
+      "price": "$350–$400起",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區三和路四段15號",
+      "exit_walk": "捷運三和國中站1號出口步行約4分鐘",
+      "hours": null,
+      "sources": [
+        "https://www.241.com.tw/article...478"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://lordcat.net/archives/tag/%E4%B8%89%E5%92%8C%E5%9C%8B%E4%B8%AD%E7%AB%99%E7%BE%8E%E9%A3%9F",
+    "https://taiwan17go.com/mrtsanminshschool/",
+    "https://www.gomaji.com/blog/%E4%B8%89%E5%92%8C%E5%9C%8B%E4%B8%AD%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+    "https://www.241.com.tw/article...478"
+  ],
+  "nearby_hubs": []
+}

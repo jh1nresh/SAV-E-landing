@@ -1,0 +1,81 @@
+{
+  "n": 83,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "丹鳳",
+  "slug": "danfeng",
+  "metro_lines": [
+    "O"
+  ],
+  "tier": 2,
+  "tagline": "下新莊四維市場早市吃到深夜炸雞，4間在地味",
+  "shops": [
+    {
+      "key": "zhenyouwei-chicken",
+      "name": "真有味炸雞",
+      "dish": "現炸雞翅與甘梅地瓜薯條",
+      "price": "$100（雞翅6隻）／$30（地瓜薯條）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市新莊區四維路146號",
+      "exit_walk": "捷運丹鳳站2號出口步行約11分鐘",
+      "hours": "15:30–02:00（週六公休）",
+      "sources": [
+        "https://icecreamcat.tw/true-taste/"
+      ]
+    },
+    {
+      "key": "beigang-siwei-duck",
+      "name": "北港四維生炒鴨肉焿",
+      "dish": "蒜香大火生炒鴨肉焿",
+      "price": null,
+      "price_source": null,
+      "address": "新北市新莊區四維路130號",
+      "exit_walk": "捷運丹鳳站2號出口步行約11分鐘",
+      "hours": null,
+      "sources": [
+        "https://www.youtube.com/watch?v=Wyx2exeU_N0"
+      ]
+    },
+    {
+      "key": "siwei-mitaimu",
+      "name": "四維路無名米苔目",
+      "dish": "古早味米苔目與黑白切小菜",
+      "price": null,
+      "price_source": null,
+      "address": "新北市新莊區四維路151巷口",
+      "exit_walk": "捷運丹鳳站2號出口步行約11分鐘",
+      "hours": "早市至中午（週一、二公休）",
+      "sources": [
+        "https://www.youtube.com/watch?v=Wyx2exeU_N0"
+      ]
+    },
+    {
+      "key": "zhaojia-zongzi",
+      "name": "趙家南部肉粽",
+      "dish": "30年古早味南部肉粽",
+      "price": null,
+      "price_source": null,
+      "address": "新北市新莊區四維路141巷對面",
+      "exit_walk": "捷運丹鳳站2號出口步行約11分鐘",
+      "hours": null,
+      "sources": [
+        "https://taiwan17go.com/mrtdanfeng/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://icecreamcat.tw/true-taste/",
+    "https://www.youtube.com/watch?v=Wyx2exeU_N0",
+    "https://taiwan17go.com/mrtdanfeng/"
+  ],
+  "nearby_hubs": []
+}

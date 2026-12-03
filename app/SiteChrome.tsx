@@ -9,11 +9,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import CitySwitch from "./CitySwitch";
 import {
-  METRO_MAP_COPY,
   SUPPORT_EMAIL,
-  isMetroMapPath,
   hrefWithLang,
   parseSiteLang,
   type SiteLang,
@@ -35,32 +32,12 @@ export type CityId = "taipei" | "shanghai";
 const CityContext = createContext<{ city: CityId; setCity: (city: CityId) => void }>({ city: "taipei", setCity: () => undefined });
 export function useSiteCity() { return useContext(CityContext); }
 
-function applyMapMeta(lang: SiteLang) {
-  const { pathname, search } = window.location;
-  if (!isMetroMapPath(pathname)) return;
-  const city = new URLSearchParams(search).get("city");
-  const { title, description } = METRO_MAP_COPY[city === "shanghai" || (!city && pathname === "/shanghai") ? "shanghai" : "taipei"][lang];
-  if (document.title !== title) document.title = title;
-  // Next can render duplicate metadata during hydration. Keep the nodes
-  // attached so React can reconcile them, with only one description exposed.
-  const [first, ...rest] = document.querySelectorAll('meta[name="description"], meta[data-savvy-description]');
-  if (!first) return;
-  if (first.getAttribute("name") !== "description") first.setAttribute("name", "description");
-  if (first.getAttribute("content") !== description) first.setAttribute("content", description);
-  for (const extra of rest) {
-    if (!extra.hasAttribute("name")) continue;
-    extra.setAttribute("data-savvy-description", "");
-    extra.removeAttribute("name");
-  }
-}
-
 function persistLang(lang: SiteLang) {
   document.documentElement.lang = lang;
   const url = new URL(window.location.href);
   if (lang === "en") url.searchParams.set("lang", "en");
   else url.searchParams.delete("lang");
   window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
-  applyMapMeta(lang);
 }
 
 export function SiteChrome({ children }: { children: ReactNode }) {
@@ -75,20 +52,16 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     window.addEventListener("popstate", readCity);
     return () => window.removeEventListener("popstate", readCity);
   }, [pathname]);
+
   const setCity = useCallback((next: CityId) => {
-    const url = new URL(window.location.href);
-    if (next === "shanghai") url.searchParams.set("city", next);
-    else url.searchParams.delete("city");
-    url.hash = "";
-    // /shanghai has a map-only server tree; load /metro's combined directory.
-    if (url.pathname !== "/metro") {
-      window.location.assign(`/metro${url.search}`);
+    const target = next === "shanghai" ? "/shanghai" : "/metro";
+    if (window.location.pathname !== target) {
+      window.location.assign(target);
       return;
     }
-    window.history.pushState(null, "", `/metro${url.search}`);
     setCityState(next);
-    applyMapMeta(parseSiteLang(url.searchParams.get("lang")));
   }, []);
+
   const [lang, setLangState] = useState<SiteLang>("zh-Hant");
 
   useEffect(() => {
@@ -103,15 +76,10 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       const next = read();
       setLangState(next);
       document.documentElement.lang = next;
-      applyMapMeta(next);
     };
     sync();
     window.addEventListener("popstate", sync);
-    // Next applies the prerendered Chinese metadata after this effect. Keep the
-    // title and description on the language the URL already chose.
-    const observer = new MutationObserver(() => applyMapMeta(read()));
-    observer.observe(document.head, { subtree: true, childList: true, attributes: true, characterData: true });
-    return () => { observer.disconnect(); window.removeEventListener("popstate", sync); };
+    return () => window.removeEventListener("popstate", sync);
   }, [pathname]);
 
   const setLang = useCallback((next: SiteLang) => {
@@ -163,7 +131,6 @@ export function SiteChrome({ children }: { children: ReactNode }) {
 function SiteNav() {
   const { lang } = useSiteLang();
   const pathname = usePathname();
-  if (isMetroMapPath(pathname)) return <MetroMapNav />;
   const workspace = [
     ["trips", "探索", "Explore"],
     ["atlas", "城市圖鑑", "Atlas"],
@@ -220,20 +187,6 @@ function SiteNav() {
   );
 }
 
-function MetroMapNav() {
-  const { lang } = useSiteLang();
-  const { city, setCity } = useSiteCity();
-  return (
-    <nav className="top metro-map-nav has-city" aria-label={lang === "en" ? "Metro map navigation" : "捷運地圖導覽"}>
-      <a className="metro-map-back" href={city === "shanghai" ? "/metro#shanghai" : "/metro#taipei"}>
-        {lang === "en" ? "← Food guides" : "← 捷運美食"}
-      </a>
-      <CitySwitch active={city} lang={lang} onSelect={setCity} />
-      <LanguageChips />
-    </nav>
-  );
-}
-
 function LanguageChips() {
   const { lang, setLang } = useSiteLang();
   return (
@@ -262,7 +215,6 @@ function LanguageChips() {
 
 function SiteFooter() {
   const { lang } = useSiteLang();
-  const pathname = usePathname();
   const [dark, setDark] = useState(false);
   useEffect(() => {
     const update = () => setDark(document.documentElement.dataset.theme === "dark");
@@ -286,7 +238,7 @@ function SiteFooter() {
         <a href="/en/travel" lang="en">Travel Guides</a>
         <a href="/zh-tw/posts" lang="zh-Hant">城市貼文</a>
         <a href="/zh-tw/guides" lang="zh-Hant">收藏整理指南（繁體中文）</a>
-        <a href="/metro" lang="zh-Hant">捷運美食清單</a>
+        <a href="/metro" lang="zh-Hant">台北捷運美食</a>
         <a href="/shanghai" lang="zh-Hant">上海地鐵美食</a>
         <a href={hrefWithLang("/privacy", lang)}>Savvy Privacy Policy</a>
         <a href={hrefWithLang("/support", lang)}>Savvy Support</a>
@@ -303,7 +255,7 @@ function SiteFooter() {
         <a
           href="https://www.openstreetmap.org/copyright"
           rel="noopener noreferrer"
-          data-testid={isMetroMapPath(pathname) ? undefined : "osm-attribution"}
+          data-testid="osm-attribution"
         >
           Map data © OpenStreetMap contributors
         </a>

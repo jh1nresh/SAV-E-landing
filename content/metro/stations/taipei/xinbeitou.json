@@ -1,0 +1,90 @@
+{
+  "n": 59,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "新北投",
+  "slug": "xinbeitou",
+  "metro_lines": [
+    "R"
+  ],
+  "tier": 2,
+  "tagline": "溫泉鄉散步必吃，拉麵、炸彈蔥油餅與七十年台菜",
+  "shops": [
+    {
+      "key": "man-lai-wen-quan-la-mian",
+      "name": "滿來溫泉拉麵",
+      "dish": "招牌溫泉拉麵配溫泉蛋、炸豆腐",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區中和街30號",
+      "exit_walk": "捷運新北投站1號出口步行3分鐘",
+      "hours": "11:30–15:00、17:30–21:00（週一公休）",
+      "sources": [
+        "https://hippolife.tw/taipei-food-manlai",
+        "https://www.bring-you.info/zh-tw/beitou-ramen"
+      ]
+    },
+    {
+      "key": "bei-tou-zha-dan-cong-you-bing",
+      "name": "北投炸彈蔥油餅",
+      "dish": "原味爆漿半熟蛋炸彈蔥油餅",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區光明路218號",
+      "exit_walk": "捷運新北投站1號出口步行2分鐘",
+      "hours": "11:30–21:00（週二公休，售完為止）",
+      "sources": [
+        "https://blake.com.tw/blog/post/beitou-pancakes-2507",
+        "https://bunnyann.tw/pan08/"
+      ]
+    },
+    {
+      "key": "ming-quan-hong-cha",
+      "name": "明泉紅茶",
+      "dish": "仙草奶蜜／古早味大杯紅茶",
+      "price": "$25",
+      "price_source": "bunnyann.tw 食記（大杯古早味紅茶）",
+      "address": "台北市北投區光明路174-2號",
+      "exit_walk": "捷運新北投站1號出口步行5分鐘",
+      "hours": "10:00–23:00",
+      "sources": [
+        "https://bunnyann.tw/mingquan/",
+        "https://appletrees.tw/blog/post/mingquanbt"
+      ]
+    },
+    {
+      "key": "peng-lai-tai-cai",
+      "name": "蓬萊台菜餐廳",
+      "dish": "招牌排骨酥（半斤）／白玉土雞",
+      "price": "$280",
+      "price_source": "nash.tw 2025 食記（排骨酥半斤）",
+      "address": "台北市北投區中和街238號1樓",
+      "exit_walk": "捷運新北投站1號出口步行8分鐘",
+      "hours": "11:00–14:00、17:00–21:00（週一公休）",
+      "sources": [
+        "https://nash.tw/yobroponlai2025/",
+        "https://www.jumpman.tw/ponlai.html"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://hippolife.tw/taipei-food-manlai",
+    "https://www.bring-you.info/zh-tw/beitou-ramen",
+    "https://blake.com.tw/blog/post/beitou-pancakes-2507",
+    "https://bunnyann.tw/pan08/",
+    "https://bunnyann.tw/mingquan/",
+    "https://appletrees.tw/blog/post/mingquanbt",
+    "https://nash.tw/yobroponlai2025/",
+    "https://www.jumpman.tw/ponlai.html"
+  ],
+  "nearby_hubs": []
+}

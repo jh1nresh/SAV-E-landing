@@ -1,0 +1,81 @@
+{
+  "n": 71,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "萬隆",
+  "slug": "wanlong",
+  "metro_lines": ["G"],
+  "tier": 2,
+  "tagline": "羅斯福路五段神級臭豆腐、茶香刨冰與巷弄咖啡",
+  "shops": [
+    {
+      "key": "triangle-ice-wanlong",
+      "name": "三角冰冰品專賣店",
+      "dish": "雙拼奶奶冰、珍珠奶奶冰、手作奶酪刨冰",
+      "price": "奶奶冰 $100–$140／一般刨冰 $50–$120",
+      "price_source": "2025 食記",
+      "address": "台北市文山區羅斯福路五段170巷10號",
+      "exit_walk": "捷運萬隆站4號出口步行約4分鐘",
+      "hours": "12:00–21:30",
+      "sources": [
+        "https://nash.tw/sanjiaobing2025/",
+        "https://tenjo.tw/triangle-ice/"
+      ]
+    },
+    {
+      "key": "shida-branch-stinky-tofu",
+      "name": "師大分部臭豆腐",
+      "dish": "現炸酥脆臭豆腐（附台式泡菜與柚香蘿蔔絲）",
+      "price": "$80／份",
+      "price_source": "2025–2026 食記",
+      "address": "台北市文山區羅斯福路五段87號",
+      "exit_walk": "捷運萬隆站3號出口步行約5分鐘",
+      "hours": "14:00–20:00（週日公休，售完為止）",
+      "sources": [
+        "https://ifunny.blog/stinky-tofu/",
+        "https://icecreamcat.tw/fuhe352-stinky-tofu/"
+      ]
+    },
+    {
+      "key": "jinfu-coffee",
+      "name": "金福咖啡 Jinfu Coffee",
+      "dish": "手沖單品咖啡、戚風蛋糕、生乳酪蛋糕",
+      "price": "飲品 $130–$180／甜點 $150–$180",
+      "price_source": "2024/12 食記",
+      "address": "台北市文山區萬隆街13巷14號",
+      "exit_walk": "捷運萬隆站1號出口步行約3分鐘",
+      "hours": "週一至週五 12:30–20:30；週六、週日 13:00–21:00",
+      "sources": [
+        "https://whos-talking.com/2024/12/24/jinfucoffee/",
+        "https://upssmile.com/252282/jinfucoffee"
+      ]
+    },
+    {
+      "key": "alleys-cafe-wanlong",
+      "name": "秘徑咖啡 Alley's Cafe",
+      "dish": "義大利麵、燉飯、早午餐厚蛋餅、檸檬塔",
+      "price": "主餐 $170–$200／咖啡 $100–$160",
+      "price_source": "2025–2026 食記",
+      "address": "台北市文山區羅斯福路五段218巷9弄3號",
+      "exit_walk": "捷運萬隆站1號出口步行約1分鐘",
+      "hours": "11:00–21:00",
+      "sources": [
+        "https://mymarcy.tw/alleys-cafe/",
+        "https://cinnachic.com/alleys-cafe/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://nash.tw/sanjiaobing2025/",
+    "https://tenjo.tw/triangle-ice/",
+    "https://ifunny.blog/stinky-tofu/",
+    "https://icecreamcat.tw/fuhe352-stinky-tofu/",
+    "https://whos-talking.com/2024/12/24/jinfucoffee/",
+    "https://upssmile.com/252282/jinfucoffee",
+    "https://mymarcy.tw/alleys-cafe/",
+    "https://cinnachic.com/alleys-cafe/"
+  ],
+  "nearby_hubs": []
+}

@@ -1,0 +1,97 @@
+{
+  "n": 74,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "中山國中",
+  "slug": "zhongshan-junior-high-school",
+  "metro_lines": ["BR"],
+  "tier": 2,
+  "tagline": "復興北路與錦州街燒鵝、酸菜鍋與排隊麵線",
+  "shops": [
+    {
+      "key": "laojiu-pickled-cabbage-pot",
+      "name": "老舅的家鄉味 台北復興北路店",
+      "dish": "東北酸菜白肉鍋、手工川丸子、醬牛肉捲餅",
+      "price": "酸菜白肉鍋底 $800起／單點配料 $150–$280",
+      "price_source": "2025–2026 食記",
+      "address": "台北市松山區復興北路307號",
+      "exit_walk": "捷運中山國中站出口步行約3分鐘",
+      "hours": "12:00–14:00、18:00–22:00",
+      "sources": [
+        "https://upssmile.com/44523/laujiotaipei",
+        "https://nash.tw/uncles-hometownkkk/"
+      ]
+    },
+    {
+      "key": "jiahong-roast-goose-xingan",
+      "name": "香港家鴻燒鵝 興安店",
+      "dish": "招牌烤鵝腿飯、港式三寶飯、廣東炒麵",
+      "price": "燒臘飯 $130–$160／烤鵝腿飯 $190",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區興安街53-4號",
+      "exit_walk": "捷運中山國中站出口步行約6分鐘",
+      "hours": "11:00–20:30",
+      "sources": [
+        "https://blake.com.tw/blog/post/siumeixingan",
+        "https://niniyeh.com/jia-hong/"
+      ]
+    },
+    {
+      "key": "golden-mianxian-minquan",
+      "name": "黃金麵線 民權東路店",
+      "dish": "綜合大腸蚵仔肉丁麵線、黃金小籠包",
+      "price": "麵線小 $70／大 $80–$85；小籠包 $80",
+      "price_source": "2025–2026 食記",
+      "address": "台北市松山區民權東路三段160巷15號",
+      "exit_walk": "捷運中山國中站出口步行約6分鐘",
+      "hours": "10:00–19:00（週日公休）",
+      "sources": [
+        "https://wanteatfood.com/06142",
+        "https://www.mecocute.com/goldenms/"
+      ]
+    },
+    {
+      "key": "zhiming-beef-noodles-jinzhou",
+      "name": "志明牛肉麵 錦州店",
+      "dish": "清燉牛肉麵、紅燒半筋半肉麵、招牌滷花干",
+      "price": "牛肉麵 $220–$330／小菜 $30–$50",
+      "price_source": "2025–2026 菜單",
+      "address": "台北市中山區錦州街413號",
+      "exit_walk": "捷運中山國中站出口步行約4分鐘",
+      "hours": "11:30–14:00、16:30–20:45（週六公休）",
+      "sources": [
+        "https://blake.com.tw/blog/post/zhiming",
+        "https://travel.yam.com/place/14508"
+      ]
+    },
+    {
+      "key": "rujiao-fish-maw-chicken",
+      "name": "如嬌花膠雞・鍋物 民權一店",
+      "dish": "黃金花膠雞鍋、剝皮辣椒酸白菜雞鍋、海膽干貝仁仁飯",
+      "price": null,
+      "price_source": null,
+      "address": "台北市中山區民權東路三段60巷9號1樓",
+      "exit_walk": "捷運中山國中站出口步行約5分鐘",
+      "hours": "週一至週五 17:00–23:30；週六、週日 12:00–23:30",
+      "sources": [
+        "https://bonie.tw/taipei-rujiao-hotpot/",
+        "https://www.mecocute.com/rujiao-hotpot/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://upssmile.com/44523/laujiotaipei",
+    "https://nash.tw/uncles-hometownkkk/",
+    "https://blake.com.tw/blog/post/siumeixingan",
+    "https://niniyeh.com/jia-hong/",
+    "https://wanteatfood.com/06142",
+    "https://www.mecocute.com/goldenms/",
+    "https://blake.com.tw/blog/post/zhiming",
+    "https://travel.yam.com/place/14508",
+    "https://bonie.tw/taipei-rujiao-hotpot/",
+    "https://www.mecocute.com/rujiao-hotpot/"
+  ],
+  "nearby_hubs": []
+}

@@ -1,0 +1,61 @@
+{
+  "n": 108,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "大湖公園",
+  "slug": "dahu-park",
+  "metro_lines": ["BR"],
+  "tier": 3,
+  "tagline": "湖畔公園旁親子友善餐酒、湖景義式與歐風早午餐",
+  "shops": [
+    {
+      "key": "triple-cafe-dahu",
+      "name": "Triple Cafe 大湖店",
+      "dish": "美義式早午餐盤、燉飯、義大利麵與炸物拼盤",
+      "price": "低消 $220／人（另加10%服務費）",
+      "price_source": "2025–2026 食記",
+      "address": "台北市內湖區成功路五段118號",
+      "exit_walk": "捷運大湖公園站1號出口步行約3分鐘",
+      "hours": "11:00–21:30",
+      "sources": [
+        "https://kkmurmur.com/triple-cafe/",
+        "https://www.gomaji.com/blog/%E5%A4%A7%E6%B9%96%E5%85%AC%E5%9C%92%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+      ]
+    },
+    {
+      "key": "xiangqu31-dahu",
+      "name": "饗趣31",
+      "dish": "義式義大利麵、燉飯、手工披薩與下午茶",
+      "price": null,
+      "price_source": null,
+      "address": "台北市內湖區成功路五段31號2樓",
+      "exit_walk": "捷運大湖公園站2號出口步行約3分鐘",
+      "hours": "11:00–21:00（週三公休）",
+      "sources": [
+        "https://followmii.tw/blog/post/dilldahupark",
+        "https://www.gomaji.com/blog/%E5%A4%A7%E6%B9%96%E5%85%AC%E5%9C%92%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+      ]
+    },
+    {
+      "key": "le-lakeshore-dahu",
+      "name": "Le Lakeshore",
+      "dish": "歐風早午餐、排餐、義大利麵與手作甜點",
+      "price": null,
+      "price_source": null,
+      "address": "台北市內湖區大湖山莊街221號1樓",
+      "exit_walk": "捷運大湖公園站1號出口步行約5分鐘",
+      "hours": "週二至週四 11:00–19:00；週五至週日 11:00–20:30（週一公休）",
+      "sources": [
+        "https://www.gomaji.com/blog/%E5%A4%A7%E6%B9%96%E5%85%AC%E5%9C%92%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://kkmurmur.com/triple-cafe/",
+    "https://www.gomaji.com/blog/%E5%A4%A7%E6%B9%96%E5%85%AC%E5%9C%92%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+    "https://followmii.tw/blog/post/dilldahupark"
+  ],
+  "nearby_hubs": ["neihu", "huzhou"]
+}

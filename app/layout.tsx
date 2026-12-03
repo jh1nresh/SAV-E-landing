@@ -77,20 +77,6 @@ export default function RootLayout({
         <script defer src="/trips/vendor/sakuga-vfx/core.js" />
         <script defer src="/assets/sakura-effects.js" />
         <link rel="describedby" href="/llms.txt" />
-        <link
-          rel="preload"
-          href="/assets/fonts/Iansui-SavvySubset.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          href="/assets/fonts/Caveat-SemiBold.ttf"
-          as="font"
-          type="font/ttf"
-          crossOrigin="anonymous"
-        />
         <script dangerouslySetInnerHTML={{ __html: LANG_BOOT_SCRIPT }} />
       </head>
       <body>

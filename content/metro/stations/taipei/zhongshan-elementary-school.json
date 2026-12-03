@@ -1,0 +1,97 @@
+{
+  "n": 40,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "中山國小",
+  "slug": "zhongshan-elementary-school",
+  "metro_lines": ["O"],
+  "tier": 1,
+  "tagline": "1號出口散步晴光市場與雙城街夜市五大必吃名店",
+  "shops": [
+    {
+      "key": "huangji-braised-pork-rice",
+      "name": "黃記魯肉飯",
+      "dish": "招牌魯肉飯、蹄膀肉、滷白菜、花枝羹",
+      "price": "魯肉飯小 $35／大 $45–$55",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區中山北路二段183巷28號",
+      "exit_walk": "捷運中山國小站1號出口步行約5分鐘",
+      "hours": "11:30–20:30（週一公休）",
+      "sources": [
+        "https://icecreamcat.tw/huangji-braised-pork-rice/",
+        "https://lordcat.net/archives/867"
+      ]
+    },
+    {
+      "key": "taiwan-crispy-milk-donuts",
+      "name": "台灣人ㄟ脆皮鮮奶甜甜圈 晴光總店",
+      "dish": "原味脆皮鮮奶甜甜圈、包餡甜甜圈（芋頭、紅豆、奶酥）",
+      "price": "原味 $25／包餡 $30–$40",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區雙城街17巷24號",
+      "exit_walk": "捷運中山國小站1號出口步行約4分鐘",
+      "hours": "11:00–19:15（售完為止）",
+      "sources": [
+        "https://alinalife.tw/twdounts/",
+        "https://hamibobo.tw/post-230254531/"
+      ]
+    },
+    {
+      "key": "qingguang-yi-noodles",
+      "name": "晴光意麵",
+      "dish": "招牌乾意麵、肉羹意麵、滷豆腐",
+      "price": "乾意麵 $60／羹麵 $85–$105",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區農安街2巷18號（晴光市場9號攤）",
+      "exit_walk": "捷運中山國小站1號出口步行約5分鐘",
+      "hours": "10:30–20:00",
+      "sources": [
+        "https://wisely.tw/read-22602.html",
+        "https://nixojov.pixnet.net/blog/posts/10344524054"
+      ]
+    },
+    {
+      "key": "atu-sesame-oil-chicken",
+      "name": "阿圖麻油雞 林森總店",
+      "dish": "麻油雞湯、麻油乾麵線、乾米血糕",
+      "price": "麻油雞湯 $130／麻油麵線 $40",
+      "price_source": "2024/12 食記",
+      "address": "台北市中山區林森北路552之2號",
+      "exit_walk": "捷運中山國小站1號出口步行約2分鐘",
+      "hours": "11:00–21:00",
+      "sources": [
+        "https://tenjo.tw/a-tu/",
+        "https://blake.com.tw/blog/post/a-tu-202412"
+      ]
+    },
+    {
+      "key": "qingguang-dingxiang-douhua",
+      "name": "晴光丁香豆花",
+      "dish": "布丁口感丁香豆花、傳統花生粉圓豆花",
+      "price": "$55（含一種配料）",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區雙城街12巷28號",
+      "exit_walk": "捷運中山國小站1號出口步行約4分鐘",
+      "hours": "11:00–21:30",
+      "sources": [
+        "https://may128.com/clove-tofu-pudding/",
+        "https://angelababy0822.com/pudding-beancurd/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://icecreamcat.tw/huangji-braised-pork-rice/",
+    "https://lordcat.net/archives/867",
+    "https://alinalife.tw/twdounts/",
+    "https://hamibobo.tw/post-230254531/",
+    "https://wisely.tw/read-22602.html",
+    "https://nixojov.pixnet.net/blog/posts/10344524054",
+    "https://tenjo.tw/a-tu/",
+    "https://blake.com.tw/blog/post/a-tu-202412",
+    "https://may128.com/clove-tofu-pudding/",
+    "https://angelababy0822.com/pudding-beancurd/"
+  ],
+  "nearby_hubs": []
+}

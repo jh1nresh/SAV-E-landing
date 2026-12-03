@@ -1,0 +1,106 @@
+{
+  "n": 45,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "港墘",
+  "slug": "gangqian",
+  "metro_lines": [
+    "BR"
+  ],
+  "tier": 1,
+  "tagline": "從早午餐咖啡到737巷夜市，港墘站5間必吃",
+  "shops": [
+    {
+      "key": "dachenji",
+      "name": "大陳記古早味麵店",
+      "dish": "招牌醋麵、紅燒肉與炸豆腐",
+      "price": "$50（醋麵小）／$130（紅燒肉）",
+      "price_source": "2025 食記菜單",
+      "address": "台北市內湖區內湖路一段737巷18號",
+      "exit_walk": "捷運港墘站1號出口步行約6分鐘",
+      "hours": "09:00–15:00、16:30–22:00（週日公休）",
+      "sources": [
+        "https://gurunews.tw/da-chen-ji/",
+        "https://menupapa.com/menu/7669"
+      ]
+    },
+    {
+      "key": "juhexi",
+      "name": "居和熹湯包",
+      "dish": "經典薄皮湯包與酸辣湯",
+      "price": "$125（湯包8顆）／$45（酸辣湯）",
+      "price_source": "2025 食記菜單",
+      "address": "台北市內湖區內湖路一段737巷71號",
+      "exit_walk": "捷運港墘站1號出口步行約7分鐘",
+      "hours": "11:30–14:00、17:00–23:30（週一公休）",
+      "sources": [
+        "https://www.walkerland.com.tw/article/view/406819",
+        "https://lordcat.net/archives/94023"
+      ]
+    },
+    {
+      "key": "zhudalang",
+      "name": "豬大郎豬血糕（737巷）",
+      "dish": "招牌巨無霸豬血糕",
+      "price": "$50",
+      "price_source": "2025 媒體報導",
+      "address": "台北市內湖區內湖路一段737巷30號前",
+      "exit_walk": "捷運港墘站1號出口步行約6分鐘",
+      "hours": "16:00–23:00（賣完為止）",
+      "sources": [
+        "https://www.mirrormedia.mg/story/20260501edi013",
+        "https://anise.tw/1006"
+      ]
+    },
+    {
+      "key": "antipodean",
+      "name": "The Antipodean Specialty Coffee（內湖店）",
+      "dish": "T.A.大早餐與澳式白咖啡",
+      "price": "$340起（大早餐）／$140起（咖啡）",
+      "price_source": "2025 食記菜單",
+      "address": "台北市內湖區港墘路26巷4號",
+      "exit_walk": "捷運港墘站1號出口步行約6分鐘",
+      "hours": "週一至五 08:00–18:00；週六、日 07:00–18:00",
+      "sources": [
+        "https://achu.tw/the-antipodean-neihu/",
+        "https://quinniesodyssey.com/the-antipodean-specialty-coffee/"
+      ]
+    },
+    {
+      "key": "wenhu21",
+      "name": "文湖21雞湯麵",
+      "dish": "雞湯蕎麥麵與現煎豬排",
+      "price": "$100（小）／$120（大）／$80（現煎豬排）",
+      "price_source": "2025 食記菜單",
+      "address": "台北市內湖區麗山街68巷5號1樓",
+      "exit_walk": "捷運港墘站1號出口步行約8分鐘",
+      "hours": "11:00–13:50、17:00–20:50（週一公休）",
+      "sources": [
+        "https://kkmurmur.com/wenhu21noodle/",
+        "https://pekoblog.tw/21callnoodle/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://gurunews.tw/da-chen-ji/",
+    "https://menupapa.com/menu/7669",
+    "https://www.walkerland.com.tw/article/view/406819",
+    "https://lordcat.net/archives/94023",
+    "https://www.mirrormedia.mg/story/20260501edi013",
+    "https://anise.tw/1006",
+    "https://achu.tw/the-antipodean-neihu/",
+    "https://quinniesodyssey.com/the-antipodean-specialty-coffee/",
+    "https://kkmurmur.com/wenhu21noodle/",
+    "https://pekoblog.tw/21callnoodle/"
+  ],
+  "nearby_hubs": []
+}

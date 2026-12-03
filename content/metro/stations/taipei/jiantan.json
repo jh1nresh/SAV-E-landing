@@ -1,0 +1,97 @@
+{
+  "n": 36,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "劍潭",
+  "slug": "jiantan",
+  "metro_lines": ["R"],
+  "tier": 1,
+  "tagline": "1號出口直奔士林夜市主入口五大經典排隊老攤",
+  "shops": [
+    {
+      "key": "jiaxiang-charcoal-chicken",
+      "name": "家鄉碳烤雞排 士林店",
+      "dish": "先炸後烤秘製碳烤雞排",
+      "price": "$100／片",
+      "price_source": "2025–2026 食記",
+      "address": "台北市士林區基河路1號",
+      "exit_walk": "捷運劍潭站1號出口步行約2分鐘",
+      "hours": "16:00–00:00",
+      "sources": [
+        "https://appletrees.tw/blog/post/jiaxiangjipai",
+        "https://letsplay.tw/jiaxiang-ji-pai/"
+      ]
+    },
+    {
+      "key": "shilin-ahui-mianxian",
+      "name": "士林廟口阿輝麵線",
+      "dish": "綜合大腸蚵仔麵線、花枝麵線",
+      "price": "$40–$65",
+      "price_source": "2025–2026 食記",
+      "address": "台北市士林區大南路52號",
+      "exit_walk": "捷運劍潭站1號出口步行約6分鐘",
+      "hours": "15:30–23:30",
+      "sources": [
+        "https://appletrees.tw/blog/post/ahui",
+        "https://pekoblog.tw/ahui/"
+      ]
+    },
+    {
+      "key": "xinfating-shaved-ice",
+      "name": "辛發亭冰品名店",
+      "dish": "花生雪片冰、新鮮牛奶雪片冰、抹茶紅豆雪片",
+      "price": "雪片冰 $90–$120",
+      "price_source": "2026/11 食記",
+      "address": "台北市士林區安平街1號",
+      "exit_walk": "捷運劍潭站1號出口步行約5分鐘",
+      "hours": "15:00–23:30（週六、日營業至 24:00）",
+      "sources": [
+        "https://threethree.tw/202611130125/",
+        "https://miosummer123.pixnet.net/blog/posts/17278905404"
+      ]
+    },
+    {
+      "key": "zhongchenghao-oyster-omelette",
+      "name": "忠誠號蚵仔煎",
+      "dish": "招牌蚵仔煎、生炒花枝羹、脆皮臭豆腐",
+      "price": "蚵仔煎 $100／生炒花枝羹 $90",
+      "price_source": "2025–2026 食記",
+      "address": "台北市士林區大東路15-32號",
+      "exit_walk": "捷運劍潭站1號出口步行約5分鐘",
+      "hours": "15:00–01:00",
+      "sources": [
+        "https://wanteatfood.com/16728",
+        "https://wonderfood.pixnet.net/blog/posts/8230477965"
+      ]
+    },
+    {
+      "key": "wangji-frog-eggs",
+      "name": "王記青蛙下蛋 士林總店",
+      "dish": "招牌粉圓加愛玉、古早味粉圓冰",
+      "price": "$35–$50",
+      "price_source": "2025–2026 食記",
+      "address": "台北市士林區文林路101巷口",
+      "exit_walk": "捷運劍潭站1號出口步行約4分鐘",
+      "hours": "17:00–01:00",
+      "sources": [
+        "https://sylvia771982.pixnet.net/blog/posts/8063482475",
+        "https://www.chtime.com.tw/product/p15983766"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://appletrees.tw/blog/post/jiaxiangjipai",
+    "https://letsplay.tw/jiaxiang-ji-pai/",
+    "https://appletrees.tw/blog/post/ahui",
+    "https://pekoblog.tw/ahui/",
+    "https://threethree.tw/202611130125/",
+    "https://miosummer123.pixnet.net/blog/posts/17278905404",
+    "https://wanteatfood.com/16728",
+    "https://wonderfood.pixnet.net/blog/posts/8230477965",
+    "https://sylvia771982.pixnet.net/blog/posts/8063482475",
+    "https://www.chtime.com.tw/product/p15983766"
+  ],
+  "nearby_hubs": []
+}

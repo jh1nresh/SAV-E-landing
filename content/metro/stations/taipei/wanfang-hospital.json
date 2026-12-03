@@ -1,0 +1,81 @@
+{
+  "n": 73,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "萬芳醫院",
+  "slug": "wanfang-hospital",
+  "metro_lines": ["BR"],
+  "tier": 2,
+  "tagline": "興隆路112巷平價湯包、麵疙瘩與大雞排",
+  "shops": [
+    {
+      "key": "fuding-soup-dumplings",
+      "name": "福鼎湯包店",
+      "dish": "小籠湯包、絲瓜蝦仁湯包、蔥油餅、酸辣湯",
+      "price": "小籠湯包 $120／絲瓜蝦仁湯包 $170",
+      "price_source": "2025–2026 菜單",
+      "address": "台北市文山區興隆路三段112巷2弄13號",
+      "exit_walk": "捷運萬芳醫院站出口步行約4分鐘",
+      "hours": "07:00–21:30",
+      "sources": [
+        "https://mibaoma.tw/fuding/",
+        "https://www.walkerland.com.tw/article/view/415321"
+      ]
+    },
+    {
+      "key": "xihongshi-noodles",
+      "name": "西紅柿麵食店",
+      "dish": "牛筋麵疙瘩、鮮蝦蔬菜麵、紅油抄手",
+      "price": "麵食 $100–$195（牛筋麵疙瘩小 $175／大 $195）",
+      "price_source": "2025–2026 食記",
+      "address": "台北市文山區興隆路三段112巷2弄2號",
+      "exit_walk": "捷運萬芳醫院站出口步行約3分鐘",
+      "hours": "10:30–14:00、16:00–21:30（週日公休）",
+      "sources": [
+        "https://goodeat.tw/food/tomato-beef-noodies/",
+        "https://www.walkerland.com.tw/article/view/337248"
+      ]
+    },
+    {
+      "key": "hongfu-danzai-noodles",
+      "name": "鴻福擔仔麵",
+      "dish": "大骨湯麵、蛤蜊湯麵、打拋豬肉飯、紅咖哩牛肉麵",
+      "price": "麵飯 $85–$160",
+      "price_source": "2025–2026 菜單",
+      "address": "台北市文山區興隆路三段112巷2弄20號",
+      "exit_walk": "捷運萬芳醫院站出口步行約4分鐘",
+      "hours": "11:00–14:00、17:00–20:00",
+      "sources": [
+        "https://snoopyblog.com/blog/post/hongfudandannoodles",
+        "https://www.popdaily.com.tw/forum/food/1080618"
+      ]
+    },
+    {
+      "key": "auntie-fumei-shop",
+      "name": "福美阿姨的店",
+      "dish": "巨無霸雞排飯、番茄炒飯加雞排、排骨飯",
+      "price": "雞排飯 $90–$120／排骨飯 $105–$125",
+      "price_source": "2025–2026 食記",
+      "address": "台北市文山區興隆路三段112巷2弄19號",
+      "exit_walk": "捷運萬芳醫院站出口步行約4分鐘",
+      "hours": "週一至週五 11:15–20:30（週六、週日公休）",
+      "sources": [
+        "https://mibaoma.tw/auntiefumei/",
+        "https://www.popdaily.com.tw/forum/food/1227825"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://mibaoma.tw/fuding/",
+    "https://www.walkerland.com.tw/article/view/415321",
+    "https://goodeat.tw/food/tomato-beef-noodies/",
+    "https://www.walkerland.com.tw/article/view/337248",
+    "https://snoopyblog.com/blog/post/hongfudandannoodles",
+    "https://www.popdaily.com.tw/forum/food/1080618",
+    "https://mibaoma.tw/auntiefumei/",
+    "https://www.popdaily.com.tw/forum/food/1227825"
+  ],
+  "nearby_hubs": []
+}

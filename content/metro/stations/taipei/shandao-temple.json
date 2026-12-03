@@ -1,0 +1,108 @@
+{
+  "n": 26,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "善導寺",
+  "slug": "shandao-temple",
+  "metro_lines": [
+    "BL"
+  ],
+  "tier": 1,
+  "tagline": "華山市場到青島東路，必比登早餐與雞湯名店",
+  "shops": [
+    {
+      "key": "fu-hang-dou-jiang",
+      "name": "阜杭豆漿",
+      "dish": "厚餅夾蛋配鹹豆漿",
+      "price": "$50",
+      "price_source": "2025–2026 價目表（厚餅夾蛋）",
+      "address": "台北市中正區忠孝東路一段108號2樓（華山市場2樓）",
+      "exit_walk": "捷運善導寺站5號出口步行1分鐘",
+      "hours": "05:30–12:30（週一公休）",
+      "sources": [
+        "https://shin.tw/taipei-fuhang-breakfast/",
+        "https://arielhsu.tw/fuhang-soy-milk-menu/"
+      ]
+    },
+    {
+      "key": "shuang-yue-qing-dao",
+      "name": "雙月食品社 青島店",
+      "dish": "雙月經典油飯配蛤蜊燉雞腿湯",
+      "price": "$35",
+      "price_source": "2025 雙月官網／食記（經典油飯）",
+      "address": "台北市中正區青島東路6之2號",
+      "exit_walk": "捷運善導寺站2號出口步行3分鐘",
+      "hours": "11:00–14:00、17:00–20:00",
+      "sources": [
+        "https://www.moonmoonfood.com/CISTopic?g=S00027",
+        "https://bigmouthblog.tw/blog/post/250129",
+        "https://stancylife.com/moonmoon/"
+      ]
+    },
+    {
+      "key": "zhong-qing-shang-hang",
+      "name": "忠青商行 善導寺本店",
+      "dish": "極品好蝦炊飯",
+      "price": "$110",
+      "price_source": "2025–2026 菜單",
+      "address": "台北市中正區青島東路6-1號",
+      "exit_walk": "捷運善導寺站2號出口步行3分鐘",
+      "hours": "11:00–20:30",
+      "sources": [
+        "https://mibaoma.tw/chungchingstore/",
+        "https://lordcat.net/archives/117528"
+      ]
+    },
+    {
+      "key": "qiao-zhi-wei-ji-nan",
+      "name": "巧之味手工水餃 濟南店",
+      "dish": "干貝水餃（綠藻皮）",
+      "price": "$10/顆",
+      "price_source": "2025/12 調漲公告",
+      "address": "台北市中正區濟南路二段6號",
+      "exit_walk": "捷運善導寺站2號出口步行8分鐘",
+      "hours": "11:00–19:00（週日公休）",
+      "sources": [
+        "https://blake.com.tw/blog/post/takuminoazi",
+        "https://www.nownews.com/news/6759972"
+      ]
+    },
+    {
+      "key": "immanuel-fish-soup",
+      "name": "以馬內利鮮魚湯",
+      "dish": "整尾吳郭魚鮮魚湯",
+      "price": "$110",
+      "price_source": "anise.tw 食記",
+      "address": "台北市中正區杭州南路一段3號",
+      "exit_walk": "捷運善導寺站5號出口步行5分鐘",
+      "hours": "07:00–14:00（週日公休；週一不供應鮮魚湯）",
+      "sources": [
+        "https://appletrees.tw/blog/post/yimaneiliyutang",
+        "https://anise.tw/264067"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://shin.tw/taipei-fuhang-breakfast/",
+    "https://arielhsu.tw/fuhang-soy-milk-menu/",
+    "https://www.moonmoonfood.com/CISTopic?g=S00027",
+    "https://bigmouthblog.tw/blog/post/250129",
+    "https://stancylife.com/moonmoon/",
+    "https://mibaoma.tw/chungchingstore/",
+    "https://lordcat.net/archives/117528",
+    "https://blake.com.tw/blog/post/takuminoazi",
+    "https://www.nownews.com/news/6759972",
+    "https://appletrees.tw/blog/post/yimaneiliyutang",
+    "https://anise.tw/264067"
+  ],
+  "nearby_hubs": []
+}

@@ -1,0 +1,81 @@
+{
+  "n": 75,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "劍南路",
+  "slug": "jiannan-road",
+  "metro_lines": ["BR"],
+  "tier": 2,
+  "tagline": "美麗華與NOKE米其林台菜、蔬食與臭豆腐",
+  "shops": [
+    {
+      "key": "yuli-stinky-tofu-dazhi",
+      "name": "玉里橋頭臭豆腐 大直店",
+      "dish": "現炸臭豆腐（附蘿蔔絲、泡菜、九層塔）、黑豆漿",
+      "price": "小份 $70（3片）／大份 $110（5片）",
+      "price_source": "2025–2026 報導",
+      "address": "台北市中山區北安路837號",
+      "exit_walk": "捷運劍南路站3號出口步行約4分鐘",
+      "hours": "11:00–19:00（賣完為止）",
+      "sources": [
+        "https://supertaste.tvbs.com.tw/food/352835",
+        "https://niniyeh.com/jiannanlu-cuisine/"
+      ]
+    },
+    {
+      "key": "shinyeh-zhongcai",
+      "name": "欣葉鐘菜 大直萬豪店",
+      "dish": "香煎豬肝、正宗菜脯蛋、紅蟳米糕",
+      "price": "菜脯蛋 $320／香煎豬肝 $380／紅蟳米糕 $1,380",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區樂群二路199號1樓",
+      "exit_walk": "捷運劍南路站3號出口步行約7分鐘",
+      "hours": "11:30–15:00、17:00–21:30",
+      "sources": [
+        "https://www.shinyeh.com.tw/content/zh/brand/Store.aspx?BrandId=11&Id=29",
+        "https://www.marieclaire.com.tw/lifestyle/taste/67966"
+      ]
+    },
+    {
+      "key": "little-tree-food-noke",
+      "name": "小小樹食 忠泰店",
+      "dish": "新加州蔬食佛陀碗、紅油皮蛋豆腐餃、蔬食義大利麵",
+      "price": "午晚餐低消 $500／人（另加10%服務費）",
+      "price_source": "2025–2026 訂位頁",
+      "address": "台北市中山區樂群三路200號4樓（NOKE 忠泰樂生活）",
+      "exit_walk": "捷運劍南路站3號出口步行約4分鐘",
+      "hours": "週日至週四 11:00–21:30；週五、週六 11:00–22:20",
+      "sources": [
+        "https://noke.jutretail.com.tw/restaurant/11",
+        "https://inline.app/booking/-LCT4oHitovQihh2tDEP/-NTNDq06hhL8iJIXfmEw?language=zh-hk"
+      ]
+    },
+    {
+      "key": "steak-inn-dazhi",
+      "name": "雅室牛排 大直旗艦店",
+      "dish": "乾式熟成牛排、酥皮蘑菇湯、蒸烤加拿大活龍蝦",
+      "price": "均消約 $1,800–$2,500+（另加10%服務費）",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區樂群三路303號2樓（春大直商場）",
+      "exit_walk": "捷運劍南路站3號出口步行約6分鐘",
+      "hours": "11:30–15:00、17:30–22:00",
+      "sources": [
+        "https://ifunny.blog/steakinn-dazhi/",
+        "https://wanteatfood.com/64985"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://supertaste.tvbs.com.tw/food/352835",
+    "https://niniyeh.com/jiannanlu-cuisine/",
+    "https://www.shinyeh.com.tw/content/zh/brand/Store.aspx?BrandId=11&Id=29",
+    "https://www.marieclaire.com.tw/lifestyle/taste/67966",
+    "https://noke.jutretail.com.tw/restaurant/11",
+    "https://inline.app/booking/-LCT4oHitovQihh2tDEP/-NTNDq06hhL8iJIXfmEw?language=zh-hk",
+    "https://ifunny.blog/steakinn-dazhi/",
+    "https://wanteatfood.com/64985"
+  ],
+  "nearby_hubs": []
+}

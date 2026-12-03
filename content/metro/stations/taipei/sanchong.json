@@ -1,0 +1,88 @@
+{
+  "n": 80,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "三重",
+  "slug": "sanchong",
+  "metro_lines": [
+    "O"
+  ],
+  "tier": 2,
+  "tagline": "集美街甜品與三重人氣麵線，在地4間老味道",
+  "shops": [
+    {
+      "key": "jimei-pudding",
+      "name": "傳統集美三色布丁",
+      "dish": "綜合三色布丁與傳統豆花",
+      "price": "$65–$70",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區集美街161號",
+      "exit_walk": "捷運三重站1號出口步行約10分鐘",
+      "hours": "12:00–22:00（週日公休）",
+      "sources": [
+        "https://upssmile.com/182944/ct-jimei-tofu-pudding",
+        "https://angelababy0822.com/jimei/"
+      ]
+    },
+    {
+      "key": "sichu-mianxian",
+      "name": "私廚麵線",
+      "dish": "招牌煎豬肝與綜合蚵仔大腸麵線",
+      "price": null,
+      "price_source": null,
+      "address": "新北市三重區集美街189號",
+      "exit_walk": "捷運三重站1號出口步行約10分鐘",
+      "hours": "11:00–21:00",
+      "sources": [
+        "https://www.mecocute.com/st-sanchong/",
+        "https://irenelife.com/blog/post/si-chu-mian-xian"
+      ]
+    },
+    {
+      "key": "lanji-mianxian",
+      "name": "蘭記麵線",
+      "dish": "魚酥綜合麵線",
+      "price": "$40（小）／$55（大）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區集美街127號路口",
+      "exit_walk": "捷運三重站1號出口步行約10分鐘",
+      "hours": "14:30–00:00",
+      "sources": [
+        "https://www.241.com.tw/article...801"
+      ]
+    },
+    {
+      "key": "abe-mianxian",
+      "name": "阿倍麵線",
+      "dish": "多加腸滷大腸麵線",
+      "price": "$55–$60（小）／$65–$70（大）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區忠孝路三段50巷16號",
+      "exit_walk": "捷運三重站1號出口步行約12分鐘",
+      "hours": "07:00–19:00（週日公休）",
+      "sources": [
+        "https://blake.com.tw/blog/post/abe",
+        "https://letsplay.tw/eatabet/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://upssmile.com/182944/ct-jimei-tofu-pudding",
+    "https://angelababy0822.com/jimei/",
+    "https://www.mecocute.com/st-sanchong/",
+    "https://irenelife.com/blog/post/si-chu-mian-xian",
+    "https://www.241.com.tw/article...801",
+    "https://blake.com.tw/blog/post/abe",
+    "https://letsplay.tw/eatabet/"
+  ],
+  "nearby_hubs": []
+}

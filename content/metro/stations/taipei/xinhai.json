@@ -1,0 +1,49 @@
+{
+  "n": 104,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "辛亥",
+  "slug": "xinhai",
+  "metro_lines": ["BR"],
+  "tier": 3,
+  "tagline": "辛亥路四段深夜鹽味拉麵與家常台韓海鮮煎餅",
+  "shops": [
+    {
+      "key": "the-salt-ramen-xinhai",
+      "name": "長生塩人 辛亥店",
+      "dish": "招牌鹽味拉麵、辣味肉醬拉麵、日式炒麵",
+      "price": "$150–$225",
+      "price_source": "2025–2026 食記",
+      "address": "台北市文山區辛亥路四段206號",
+      "exit_walk": "捷運辛亥站出口步行約4分鐘",
+      "hours": "17:00–00:00",
+      "sources": [
+        "https://finn321.pixnet.net/blog/posts/11406814165",
+        "https://goodeat.tw/food/thesaltramen/"
+      ]
+    },
+    {
+      "key": "penglai-bistro-xinhai",
+      "name": "蓬萊小館",
+      "dish": "現煎海鮮煎餅、椒麻雞飯、青菜番茄豆腐湯",
+      "price": "海鮮煎餅 $150／湯品 $40",
+      "price_source": "2025–2026 食記",
+      "address": "台北市文山區辛亥路四段258之1號",
+      "exit_walk": "捷運辛亥站出口步行約6分鐘",
+      "hours": null,
+      "sources": [
+        "https://www.walkerland.com.tw/article/view/359960",
+        "https://ifoodie.tw/post/6470cbf701ba33300503adca"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://finn321.pixnet.net/blog/posts/11406814165",
+    "https://goodeat.tw/food/thesaltramen/",
+    "https://www.walkerland.com.tw/article/view/359960",
+    "https://ifoodie.tw/post/6470cbf701ba33300503adca"
+  ],
+  "nearby_hubs": ["wanfang-hospital", "liuzhangli"]
+}

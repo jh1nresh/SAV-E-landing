@@ -1,0 +1,73 @@
+{
+  "n": 98,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "先嗇宮",
+  "slug": "xianse-temple",
+  "metro_lines": [
+    "O"
+  ],
+  "tier": 3,
+  "tagline": "三重工業區與五谷王老店，烏醋麵、羊肉飯到脆皮臭豆腐",
+  "shops": [
+    {
+      "key": "da-pang-wu-cu-mian",
+      "name": "大胖烏醋麵",
+      "dish": "古早味烏醋乾麵配現切黑白切",
+      "price": null,
+      "price_source": null,
+      "address": "新北市三重區光復路一段138-1號",
+      "exit_walk": "捷運先嗇宮站1號出口步行6分鐘",
+      "hours": null,
+      "sources": [
+        "https://ifunny.blog/category/taipei-mrt-gourmet/orange-line/o16-xianse-temple-station/",
+        "https://taiwan17go.com/o16food09/"
+      ]
+    },
+    {
+      "key": "zheng-yang-rou-rong",
+      "name": "正羊肉榮 總店",
+      "dish": "蒜頭辣椒羊肉飯配羊肉羹",
+      "price": null,
+      "price_source": null,
+      "address": "新北市三重區光復路一段68巷20號",
+      "exit_walk": "捷運先嗇宮站1號出口步行5分鐘",
+      "hours": "10:00–18:30（週日公休）",
+      "sources": [
+        "https://www.gomaji.com/blog/%E5%85%88%E5%97%87%E5%AE%AE%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+      ]
+    },
+    {
+      "key": "yang-ma-ma-xiao-chi",
+      "name": "楊媽媽古早味小吃店",
+      "dish": "酥炸臭豆腐／古早味滷肉飯",
+      "price": null,
+      "price_source": null,
+      "address": "新北市三重區五谷王北街42巷14號",
+      "exit_walk": "捷運先嗇宮站1號出口步行5分鐘",
+      "hours": "11:30–20:00（週日公休）",
+      "sources": [
+        "https://heymumu520.pixnet.net/blog/posts/15287007008"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://ifunny.blog/category/taipei-mrt-gourmet/orange-line/o16-xianse-temple-station/",
+    "https://taiwan17go.com/o16food09/",
+    "https://www.gomaji.com/blog/%E5%85%88%E5%97%87%E5%AE%AE%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+    "https://heymumu520.pixnet.net/blog/posts/15287007008"
+  ],
+  "nearby_hubs": [
+    "sanchong",
+    "xinzhuang"
+  ]
+}

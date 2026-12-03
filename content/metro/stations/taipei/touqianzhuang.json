@@ -1,0 +1,72 @@
+{
+  "n": 99,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "頭前庄",
+  "slug": "touqianzhuang",
+  "metro_lines": [
+    "O",
+    "Y"
+  ],
+  "tier": 3,
+  "tagline": "中正路新莊老味，排隊烤鴨、八十年切仔麵與廟口麵線",
+  "shops": [
+    {
+      "key": "tou-qian-zhuang-kao-ya",
+      "name": "頭前庄烤鴨",
+      "dish": "手工烙餅皮一鴨三吃",
+      "price": null,
+      "price_source": null,
+      "address": "新北市新莊區中正路121之2號",
+      "exit_walk": "捷運頭前庄站2號出口步行2分鐘",
+      "hours": "10:30–19:30",
+      "sources": [
+        "https://www.gomaji.com/blog/%E6%B2%92%E8%BB%8A%E6%80%8E%E9%BA%BC%E5%90%83%E6%96%B0%E8%8E%8A%EF%BC%9F%E9%A0%AD%E5%89%8D%E5%BA%84%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9Ftop7%E5%A0%B1%E4%BD%A0%E7%9F%A5/"
+      ]
+    },
+    {
+      "key": "yan-zhu-qie-zai-mian",
+      "name": "閹豬切仔麵",
+      "dish": "大骨切仔麵配紅燒肉、天梯黑白切",
+      "price": null,
+      "price_source": null,
+      "address": "新北市新莊區中正路139號",
+      "exit_walk": "捷運頭前庄站2號出口步行6分鐘",
+      "hours": null,
+      "sources": [
+        "https://anise.tw/251576"
+      ]
+    },
+    {
+      "key": "da-zhong-miao-mian-xian",
+      "name": "大眾廟蚵仔麵線",
+      "dish": "大腸蚵仔麵線配酥炸臭豆腐",
+      "price": null,
+      "price_source": null,
+      "address": "新北市新莊區中正路84號",
+      "exit_walk": "捷運頭前庄站2號出口步行4分鐘",
+      "hours": null,
+      "sources": [
+        "https://nash.tw/category/mrt-orange-food/%E9%A0%AD%E5%89%8D%E5%BA%84%E7%AB%99/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://www.gomaji.com/blog/%E6%B2%92%E8%BB%8A%E6%80%8E%E9%BA%BC%E5%90%83%E6%96%B0%E8%8E%8A%EF%BC%9F%E9%A0%AD%E5%89%8D%E5%BA%84%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9Ftop7%E5%A0%B1%E4%BD%A0%E7%9F%A5/",
+    "https://anise.tw/251576",
+    "https://nash.tw/category/mrt-orange-food/%E9%A0%AD%E5%89%8D%E5%BA%84%E7%AB%99/"
+  ],
+  "nearby_hubs": [
+    "xinzhuang",
+    "sanchong"
+  ]
+}

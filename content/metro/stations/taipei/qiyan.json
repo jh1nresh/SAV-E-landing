@@ -1,0 +1,73 @@
+{
+  "n": 91,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "奇岩",
+  "slug": "qiyan",
+  "metro_lines": [
+    "R"
+  ],
+  "tier": 3,
+  "tagline": "三合街與中央南路在地味，茶蝦飯、屋台燒肉配豆花",
+  "shops": [
+    {
+      "key": "wo-jia-ke-jia-xiao-guan",
+      "name": "我家客家小館",
+      "dish": "冷壓苦茶油茶蝦飯／白斬雞",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區中央南路二段14-1號",
+      "exit_walk": "捷運奇岩站1號出口步行4分鐘",
+      "hours": null,
+      "sources": [
+        "https://ifunny.blog/tag/%E5%A5%87%E5%B2%A9%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+        "https://taiwan17go.com/kiamstationgourmet/"
+      ]
+    },
+    {
+      "key": "rou-fan-shao-rou-fan",
+      "name": "肉販-燒肉飯",
+      "dish": "男子漢雞腿飯／炙燒牛肋條丼",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區中央南路二段16-30號",
+      "exit_walk": "捷運奇岩站1號出口步行4分鐘",
+      "hours": "11:30–13:30、17:00–21:30（週日公休）",
+      "sources": [
+        "https://www.gomaji.com/blog/%E5%A5%87%E5%B2%A9%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+      ]
+    },
+    {
+      "key": "pang-hu-hu-dou-hua",
+      "name": "胖乎乎豆花",
+      "dish": "黑糖綜合手工豆花",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區三合街二段462號",
+      "exit_walk": "捷運奇岩站1號出口步行2分鐘",
+      "hours": null,
+      "sources": [
+        "https://beryl0810.pixnet.net/blog/posts/16104000971"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://ifunny.blog/tag/%E5%A5%87%E5%B2%A9%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+    "https://taiwan17go.com/kiamstationgourmet/",
+    "https://www.gomaji.com/blog/%E5%A5%87%E5%B2%A9%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+    "https://beryl0810.pixnet.net/blog/posts/16104000971"
+  ],
+  "nearby_hubs": [
+    "beitou",
+    "shipai"
+  ]
+}

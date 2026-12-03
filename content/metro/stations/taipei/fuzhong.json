@@ -1,0 +1,105 @@
+{
+  "n": 48,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "府中",
+  "slug": "fuzhong",
+  "metro_lines": [
+    "BL"
+  ],
+  "tier": 1,
+  "tagline": "黃石市場早市吃到湳雅夜市，府中站5間經典",
+  "shops": [
+    {
+      "key": "gaoji-squid",
+      "name": "高記生炒魷魚",
+      "dish": "生炒魷魚與炸蘿蔔糕糯米腸",
+      "price": "$50（生炒魷魚）／$25（蘿蔔糕）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區宮口街28號（黃石市場內）",
+      "exit_walk": "捷運府中站3號出口步行約5分鐘",
+      "hours": "08:00–17:00（週一公休，售完為止）",
+      "sources": [
+        "https://2baby.tw/huangshi-market-food/",
+        "https://blake.com.tw/blog/post/gaojisheng-chaoyouyu-2610"
+      ]
+    },
+    {
+      "key": "laocao-wonton",
+      "name": "老曹餛飩",
+      "dish": "黑豬肉餛飩湯與麻醬麵",
+      "price": "$70（餛飩湯小）／$90（大）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區茶館街11號",
+      "exit_walk": "捷運府中站3號出口步行約4分鐘",
+      "hours": "週一、三 06:00–14:00；週二、五至日 06:00–19:30（週四公休）",
+      "sources": [
+        "https://2baby.tw/huangshi-market-food/",
+        "https://nash.tw/kaosquid202611k/"
+      ]
+    },
+    {
+      "key": "linyuan-meatball",
+      "name": "林員大粒肉圓",
+      "dish": "大粒肉圓與虱目魚丸湯",
+      "price": "$60（肉圓）／$50（虱目魚丸湯）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區府中路104號",
+      "exit_walk": "捷運府中站1號出口步行約5分鐘",
+      "hours": "10:30–20:30（週一公休）",
+      "sources": [
+        "https://bigsharkgogogo.tw/lin-yuanmeatballaa/",
+        "https://wanteatfood.com/46637"
+      ]
+    },
+    {
+      "key": "wang-sesame-chicken",
+      "name": "王記好吃麻油雞",
+      "dish": "麻油雞腿與乾麵線",
+      "price": "$190（麻油雞腿）／$150（麻油雞塊）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區南雅東路8號（湳雅夜市）",
+      "exit_walk": "捷運府中站1號出口步行約8分鐘",
+      "hours": "17:30–01:00",
+      "sources": [
+        "https://almablog.tw/blog/post/banqiaowang",
+        "https://pekoblog.tw/chickenwang/"
+      ]
+    },
+    {
+      "key": "taile-thai",
+      "name": "泰樂泰國料理",
+      "dish": "打拋豬肉飯與月亮蝦餅",
+      "price": "$115（打拋豬肉飯）／$110（月亮蝦餅）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區公園街52巷4號",
+      "exit_walk": "捷運府中站2號出口步行約8分鐘",
+      "hours": "11:00–14:00、17:00–20:00（週日公休）",
+      "sources": [
+        "https://2baby.tw/taylor/",
+        "https://vivawei.tw/taylethaifood-2025/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://2baby.tw/huangshi-market-food/",
+    "https://blake.com.tw/blog/post/gaojisheng-chaoyouyu-2610",
+    "https://nash.tw/kaosquid202611k/",
+    "https://bigsharkgogogo.tw/lin-yuanmeatballaa/",
+    "https://wanteatfood.com/46637",
+    "https://almablog.tw/blog/post/banqiaowang",
+    "https://pekoblog.tw/chickenwang/",
+    "https://2baby.tw/taylor/",
+    "https://vivawei.tw/taylethaifood-2025/"
+  ],
+  "nearby_hubs": []
+}

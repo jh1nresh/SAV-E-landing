@@ -1,0 +1,102 @@
+{
+  "n": 84,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "三重國小",
+  "slug": "sanchong-elementary-school",
+  "metro_lines": [
+    "O"
+  ],
+  "tier": 2,
+  "tagline": "鋼管鴨肉羹、必比登腿庫與藥膳雞湯5間名店",
+  "shops": [
+    {
+      "key": "beigang-longmen-duck",
+      "name": "北港江記龍門生炒鴨肉焿",
+      "dish": "蒜香生炒鴨肉焿（麵／米粉／粿仔）",
+      "price": "$70–$80",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區龍門路134號",
+      "exit_walk": "捷運三重國小站唯一出口步行約6分鐘",
+      "hours": "08:30–18:00（週日公休）",
+      "sources": [
+        "https://ifunny.blog/dduck/",
+        "https://icecreamcat.tw/dduck/"
+      ]
+    },
+    {
+      "key": "guangxing-tuiku",
+      "name": "光興腿庫",
+      "dish": "腿庫便當、豬腳便當與滷大腸",
+      "price": "$130–$150（便當）／$90–$110（單點）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區仁愛街124號1樓",
+      "exit_walk": "捷運三重國小站唯一出口步行約10分鐘",
+      "hours": "11:00–13:30、16:30–19:30（週六、日公休）",
+      "sources": [
+        "https://www.mecocute.com/guangxing-sanchong/"
+      ]
+    },
+    {
+      "key": "yongjin-herbal",
+      "name": "永晉藥膳坊",
+      "dish": "精品藥膳雞湯盅與臘味煲仔飯",
+      "price": "$145–$230（雞湯）／$250（煲仔飯）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區萬全街72號1樓",
+      "exit_walk": "捷運三重國小站唯一出口步行約9分鐘",
+      "hours": "12:00–14:00、17:00–21:00（週二、四公休）",
+      "sources": [
+        "https://pekoblog.tw/yongjin/",
+        "https://icecreamcat.tw/yong-jin/"
+      ]
+    },
+    {
+      "key": "shiguangzhan",
+      "name": "食光棧",
+      "dish": "食光椒芝麵、川辣口水雞與炸紅燒肉",
+      "price": "$75（椒芝麵）／$180（口水雞）",
+      "price_source": "2025 菜單記錄",
+      "address": "新北市三重區三和路二段216號",
+      "exit_walk": "捷運三重國小站唯一出口步行約5分鐘",
+      "hours": "11:00–14:00、16:00–20:00",
+      "sources": [
+        "https://threethree33.pixnet.net/blog/posts/17347510881"
+      ]
+    },
+    {
+      "key": "tainan-lin-milkfish",
+      "name": "台南林無刺虱目魚",
+      "dish": "無刺虱目魚蓋飯與限量魯魚腸",
+      "price": "$90（虱目魚蓋飯）／$50（魯魚腸）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區大智街173號1樓",
+      "exit_walk": "捷運三重國小站唯一出口步行約10分鐘",
+      "hours": "06:00–14:00（週一公休，售完為止）",
+      "sources": [
+        "https://icecreamcat.tw/tainan-lin/",
+        "https://nash.tw/tainan-lin2024/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://ifunny.blog/dduck/",
+    "https://icecreamcat.tw/dduck/",
+    "https://www.mecocute.com/guangxing-sanchong/",
+    "https://pekoblog.tw/yongjin/",
+    "https://icecreamcat.tw/yong-jin/",
+    "https://threethree33.pixnet.net/blog/posts/17347510881",
+    "https://icecreamcat.tw/tainan-lin/",
+    "https://nash.tw/tainan-lin2024/"
+  ],
+  "nearby_hubs": []
+}

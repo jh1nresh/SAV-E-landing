@@ -1,0 +1,93 @@
+{
+  "n": 77,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "葫洲",
+  "slug": "huzhou",
+  "metro_lines": ["BR"],
+  "tier": 2,
+  "tagline": "民權東路六段與金湖路關東煮、麻辣鍋與深夜乾麵",
+  "shops": [
+    {
+      "key": "taigupan-oden-bar",
+      "name": "太鼓判 ODEN BAR",
+      "dish": "日式關東煮（蘿蔔煮、魚子福袋）、炭烤串燒",
+      "price": "關東煮 $25–$45／串燒烤物 $70–$150",
+      "price_source": "2025–2026 食記",
+      "address": "台北市內湖區金湖路377號",
+      "exit_walk": "捷運葫洲站2號出口步行約5分鐘",
+      "hours": "17:30–22:40（週一公休）",
+      "sources": [
+        "https://www.walkerland.com.tw/article/view/282515",
+        "https://watermelon30.pixnet.net/blog/posts/15322284392"
+      ]
+    },
+    {
+      "key": "sichuan-longfu-neihu",
+      "name": "四川龍府",
+      "dish": "川味麻辣鴛鴦鍋、神仙牛肉盤、嫩牛銷魂飯",
+      "price": "鍋底費 $128／人，低消 $300–$400",
+      "price_source": "2025–2026 食記",
+      "address": "台北市內湖區民權東路六段286號",
+      "exit_walk": "捷運葫洲站2號出口步行約4分鐘",
+      "hours": "週一、三至五 17:00–22:00；週六、日 12:00–15:00、17:00–22:00（週二公休）",
+      "sources": [
+        "https://tenjo.tw/sichuanlongfu/",
+        "https://suni.tw/hotpot19/"
+      ]
+    },
+    {
+      "key": "dongyin-kuaidaoshou-neihu",
+      "name": "東引快刀手 內湖店",
+      "dish": "招牌雙醬麵、牛油乾麵、古早味滷味拼盤",
+      "price": "乾麵 $80起／滷味單品 $40–$60",
+      "price_source": "2025–2026 菜單",
+      "address": "台北市內湖區民權東路六段288號",
+      "exit_walk": "捷運葫洲站2號出口步行約4分鐘",
+      "hours": "11:00–02:00",
+      "sources": [
+        "https://wanteatfood.com/89369",
+        "https://niniyeh.com/dongyin-kuaidaoshou/"
+      ]
+    },
+    {
+      "key": "heyue-chicken-leg",
+      "name": "和悦雞腿",
+      "dish": "現炸雞腿飯、日式炸豬排飯、滷排骨飯",
+      "price": null,
+      "price_source": null,
+      "address": "台北市內湖區民權東路六段296巷5號",
+      "exit_walk": "捷運葫洲站2號出口步行約5分鐘",
+      "hours": "10:00–19:30",
+      "sources": [
+        "https://gurunews.tw/he-yue/"
+      ]
+    },
+    {
+      "key": "no55-brunch-huzhou",
+      "name": "55號 BRUNCH 早餐店",
+      "dish": "原肉切片肉蛋吐司、手作蛋餅、漢堡",
+      "price": "$35–$90",
+      "price_source": "2025–2026 菜單",
+      "address": "台北市內湖區民權東路六段296巷55號",
+      "exit_walk": "捷運葫洲站2號出口步行約6分鐘",
+      "hours": "05:30–13:00",
+      "sources": [
+        "https://leafyeh.com/post-114396164/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://www.walkerland.com.tw/article/view/282515",
+    "https://watermelon30.pixnet.net/blog/posts/15322284392",
+    "https://tenjo.tw/sichuanlongfu/",
+    "https://suni.tw/hotpot19/",
+    "https://wanteatfood.com/89369",
+    "https://niniyeh.com/dongyin-kuaidaoshou/",
+    "https://gurunews.tw/he-yue/",
+    "https://leafyeh.com/post-114396164/"
+  ],
+  "nearby_hubs": []
+}

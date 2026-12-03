@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { loadDailyStations, loadDesignStations } from '../scripts/metro-content.mjs';
+import { loadDailyStations, loadDesignStations, loadPerStationFiles } from '../scripts/metro-content.mjs';
 
 /**
  * 南京東路 is in the design catalog without a food package, and the hero
@@ -16,29 +16,31 @@ export function stationPackageKey(station) {
   return `${city}:${station.n}`;
 }
 
-/** Food packages are stations.json plus every daily web.json. Content PRs add the daily file. */
+/** Food packages are stations.json plus every daily web.json and per-station JSON. */
 export function loadStationPackages(root = '.') {
   const contentRoot = resolve(root, 'content/metro');
   const base = JSON.parse(readFileSync(resolve(contentRoot, 'stations.json'), 'utf8'));
   const daily = loadDailyStations(contentRoot, resolve(root));
-  return { base, daily, keys: new Set([...base, ...daily].map(stationPackageKey)) };
+  const perStation = loadPerStationFiles(contentRoot, resolve(root));
+  return { base, daily, perStation, keys: new Set([...base, ...daily, ...perStation].map(stationPackageKey)) };
 }
 
 /**
- * Published = design stations that have a food package.
- * Map-only = design stations that do not. 南京東路 stays in map-only until its package lands;
- * heroMapPins is the subset the hero actually draws.
+ * Published = all stations with a food package (with optional DESIGN metadata merged).
+ * Map-only = design stations that do not have a food package yet.
  */
 export function publicationSets(root = '.') {
   const design = loadDesignStations(resolve(root, 'content/metro'));
   const packages = loadStationPackages(root);
-  const published = [];
-  const mapOnly = [];
-  for (const entry of design) {
-    (packages.keys.has(stationPackageKey(entry)) ? published : mapOnly).push(entry);
+  const designByKey = new Map(design.map(entry => [stationPackageKey(entry), entry]));
+  const publishedMap = new Map();
+  for (const pkg of [...packages.base, ...packages.daily, ...packages.perStation]) {
+    const key = stationPackageKey(pkg);
+    const d = designByKey.get(key);
+    publishedMap.set(key, d ? { ...pkg, city: d.city, map: d.map, ...(d.name_en ? { name_en: d.name_en } : {}) } : { ...pkg, city: pkg.city || 'taipei' });
   }
-  published.sort(byStationNumber);
-  mapOnly.sort(byStationNumber);
+  const published = [...publishedMap.values()].sort(byStationNumber);
+  const mapOnly = design.filter(entry => !packages.keys.has(stationPackageKey(entry))).sort(byStationNumber);
   return { design, packages, published, mapOnly };
 }
 
@@ -49,7 +51,7 @@ export function publishedIn(sets, city) {
 /** Latest food package for a city. A later daily file replaces the same city and n; the newest date wins, then the larger n. */
 export function newestPackage(sets, city) {
   const merged = new Map();
-  for (const station of [...sets.packages.base, ...sets.packages.daily]) {
+  for (const station of [...sets.packages.base, ...sets.packages.daily, ...(sets.packages.perStation ?? [])]) {
     const key = stationPackageKey(station);
     if (!key.startsWith(`${city}:`)) continue;
     merged.set(key, station);

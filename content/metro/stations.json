@@ -260,7 +260,10 @@
         "address": "台北市大同區赤峰街44巷20號1樓",
         "exit_walk": "1 號出口約 3 分鐘",
         "hours": "週一至週五10:00–15:00；週六、日公休；來源未標更新日；2026-11-14查詢 https://chifeng.org.tw/阿田麵/",
-        "sources": null
+        "sources": [
+          "https://chifeng.org.tw/%e9%98%bf%e7%94%b0%e9%ba%b5/",
+          "https://achu.tw/a-tian-mian-chifeng/"
+        ]
       },
       {
         "key": "oyster",
@@ -271,7 +274,11 @@
         "address": "台北市中山區民生西路66巷1號",
         "exit_walk": "1 號出口右手邊",
         "hours": "07:30–16:00；週日公休（2025-10影片記錄）；2025-10-08記錄；2026-11-14查詢 https://www.youtube.com/watch?v=VGdLXZauDpw",
-        "sources": null
+        "sources": [
+          "https://blog.footinder.app/%e5%8f%b0%e5%8c%97%e5%b8%82%e4%b8%ad%e5%b1%b1%e5%8d%80-2/%e5%8f%b0%e5%8c%97%e5%b8%82-%e4%b8%ad%e5%b1%b1%e5%8d%80-%e9%9b%99%e9%80%a3%e8%9a%b5%e4%bb%94%e9%ba%b5%e7%b7%9a/",
+          "https://wanchen-travel.com/shuanglian-noodle-2/",
+          "https://www.youtube.com/watch?v=VGdLXZauDpw"
+        ]
       },
       {
         "key": "zinaigu",
@@ -282,7 +289,10 @@
         "address": "台北市大同區萬全街4號",
         "exit_walk": "2 號出口約 1 分鐘",
         "hours": "週一13:00–19:30；週二至五10:00–19:30；週六09:00–19:30；週日休（Google地圖參考，非外送時段）；來源未標更新日；2026-11-15查詢 https://www.google.com/maps/place/滋奶谷菓子燒/data=!4m6!3m5!1s0x3442a969fd17e8c7:0x4b799acff0ab30a8!8m2!3d25.0577898!4d121.5204929!16s%2Fg%2F11xdl577f",
-        "sources": null
+        "sources": [
+          "https://www.ubereats.com/tw-en/store/滋奶谷菓子燒專賣店/zCPwzUZoUo6GSxs47uU6Rg",
+          "https://www.klook.com/zh-TW/activity/33006-no-4-cake-shuanglian-station/"
+        ]
       },
       {
         "key": "yuanzai",
@@ -293,7 +303,10 @@
         "address": "台北市大同區民生西路136號",
         "exit_walk": "1 號出口約 3 分鐘",
         "hours": "週二至週日11:00–21:00；週一公休，遇國定假日正常營業",
-        "sources": null
+        "sources": [
+          "https://www.sweetriceball.tw/about.html",
+          "https://mibaoma.tw/sweetriceball/"
+        ]
       },
       {
         "key": "huoshi",
@@ -304,7 +317,10 @@
         "address": "台北市大同區赤峰街71巷34號",
         "exit_walk": "雙連站約 4 分鐘",
         "hours": "週一至五13:00–21:30；週六、日12:30–21:30（2026-07報導）；2026-07-04記錄；2026-11-14查詢 https://supertaste.tvbs.com.tw/food/360339",
-        "sources": null
+        "sources": [
+          "https://wunweistories.com/food-huoshih-202505/",
+          "https://supertaste.tvbs.com.tw/food/360339"
+        ]
       }
     ],
     "images": {
@@ -1372,16 +1388,18 @@
         ]
       },
       {
-        "key": "longji",
-        "name": "龍華燒臘（原龍記）",
-        "dish": "燒臘飯",
-        "price": null,
-        "price_source": null,
-        "address": "大安區信義路四段30巷32號",
-        "exit_walk": "大安站附近",
-        "hours": "營業狀態需確認：原食記現已標示歇業，關閉日期及店方公告未核實。原筆記時段 11:00–14:00、16:30–20:30，不可作為現行營業保證；2026-11-14查詢 https://scenery.tw/longji-snack-shop/",
+        "key": "zhouji",
+        "name": "周記切仔麵",
+        "dish": "切仔麵、魯肉飯與黑白切",
+        "price": "$55（切仔麵）／$40（魯肉飯）",
+        "price_source": "2025 食記菜單",
+        "address": "台北市大安區復興南路一段267號",
+        "exit_walk": "捷運大安站6號出口步行約3分鐘",
+        "hours": "11:00–22:00（週一公休）",
         "sources": [
-          "https://boboeatking.pixnet.net/blog/posts/16191603959"
+          "https://kkmurmur.com/chou-chi-noodle/",
+          "https://jazwanderer.com/zhouji/",
+          "https://anise.tw/161536"
         ]
       },
       {
@@ -1402,7 +1420,6 @@
     "images": {
       "photos": [
         "images/11-daan/photos/laozhao.jpg",
-        "images/11-daan/photos/longji.jpg",
         "images/11-daan/photos/overthere.jpg",
         "images/11-daan/photos/suispy.jpg",
         "images/11-daan/photos/yonghe.jpg"
@@ -1431,10 +1448,11 @@
       "https://travel.ettoday.net/article/3209912.htm",
       "https://achu.tw/daan-lao-zhao/",
       "https://nash.tw/jiangsu-lao-zhao2026/",
-      "https://boboeatking.pixnet.net/blog/posts/16191603959",
       "https://metrobites.app/taipei/daan/food/大安站那邊-精緻熱炒",
       "https://jennieschen.pixnet.net/blog/posts/49777688",
-      "3.jp"
+      "https://kkmurmur.com/chou-chi-noodle/",
+      "https://jazwanderer.com/zhouji/",
+      "https://anise.tw/161536"
     ],
     "_source_files": {
       "text": "/workspace/shared/gtm/savvy-ready/2026-10-31/ig.txt",

@@ -1,0 +1,59 @@
+{
+  "n": 102,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "木柵",
+  "slug": "muzha",
+  "metro_lines": ["BR"],
+  "tier": 3,
+  "tagline": "木柵路與和平東路四段老宅甜點、披薩與手沖咖啡",
+  "shops": [
+    {
+      "key": "mupatisserie-muzha",
+      "name": "沐林甜點烘焙坊",
+      "dish": "手工布丁、爆漿泡芙、法式手作蛋糕",
+      "price": "內用低消 $200／人",
+      "price_source": "2025–2026 食記",
+      "address": "台北市文山區和平東路四段308號1樓",
+      "exit_walk": "捷運木柵站出口步行約4分鐘",
+      "hours": "12:30–18:30",
+      "sources": [
+        "https://myjourney.tw/mupatisserie/"
+      ]
+    },
+    {
+      "key": "maixiangyuan-pizza",
+      "name": "麥香園手工披薩",
+      "dish": "麻辣臭豆腐創意披薩、自製青醬義大利麵",
+      "price": null,
+      "price_source": null,
+      "address": "台北市文山區木柵路四段38號",
+      "exit_walk": "捷運木柵站出口步行約2分鐘",
+      "hours": "10:30–14:00、16:00–21:00",
+      "sources": [
+        "https://www.gomaji.com/blog/%E6%9C%A8%E6%9F%B5%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+      ]
+    },
+    {
+      "key": "kroast-coffee-muzha",
+      "name": "Kroast Coffee",
+      "dish": "自家烘焙精品手沖咖啡、義式拿鐵",
+      "price": null,
+      "price_source": null,
+      "address": "台北市文山區和平東路四段360號",
+      "exit_walk": "捷運木柵站出口步行約2分鐘",
+      "hours": null,
+      "sources": [
+        "https://nanocakl.com/muzha-food/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://myjourney.tw/mupatisserie/",
+    "https://www.gomaji.com/blog/%E6%9C%A8%E6%9F%B5%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+    "https://nanocakl.com/muzha-food/"
+  ],
+  "nearby_hubs": ["wanfang-hospital", "jingmei"]
+}

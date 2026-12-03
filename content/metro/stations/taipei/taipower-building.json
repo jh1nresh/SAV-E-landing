@@ -1,0 +1,106 @@
+{
+  "n": 29,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "台電大樓",
+  "slug": "taipower-building",
+  "metro_lines": [
+    "G"
+  ],
+  "tier": 1,
+  "tagline": "師大夜市經典一條龍，滷味蒜香鹽酥雞配菠蘿油",
+  "shops": [
+    {
+      "key": "deng-long-lu-wei",
+      "name": "燈籠滷味 創始總店",
+      "dish": "招牌中藥加熱滷味",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區師大路43號",
+      "exit_walk": "捷運台電大樓站3號出口步行4分鐘",
+      "hours": "11:30–00:30",
+      "sources": [
+        "https://www.lanternfood.com/shop",
+        "https://niniyeh.com/deng-long-taipei/"
+      ]
+    },
+    {
+      "key": "shi-yuan-yan-su-ji",
+      "name": "師園鹽酥雞 師大本店",
+      "dish": "招牌蒜香鹽酥雞",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區師大路39巷14號",
+      "exit_walk": "捷運台電大樓站3號出口步行4分鐘",
+      "hours": "12:00–00:30",
+      "sources": [
+        "https://funpass.travel.taipei/store/info/B6Q1",
+        "https://mymarcy.tw/shiyun23633999/"
+      ]
+    },
+    {
+      "key": "xu-ji-sheng-jian-bao",
+      "name": "許記生煎包",
+      "dish": "高麗菜豬肉生煎包",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區師大路39巷12號",
+      "exit_walk": "捷運台電大樓站3號出口步行4分鐘",
+      "hours": "15:30–23:00（售完為止）",
+      "sources": [
+        "https://anise.tw/247692",
+        "https://lordcat.net/archives/42"
+      ]
+    },
+    {
+      "key": "hao-hao-wei-bo-luo-bao",
+      "name": "好好味港式菠蘿包 師大店",
+      "dish": "招牌冰火菠蘿油",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區龍泉街19-1號",
+      "exit_walk": "捷運台電大樓站3號出口步行5分鐘",
+      "hours": "14:00–22:00",
+      "sources": [
+        "https://lordcat.net/archives/64",
+        "https://kiki5152.pixnet.net/blog/posts/5063656791"
+      ]
+    },
+    {
+      "key": "a-nuo-ke-li-bing",
+      "name": "阿諾可麗餅 師大店",
+      "dish": "法式酥脆可麗餅（甜鹹多口味）",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區師大路39巷1號",
+      "exit_walk": "捷運台電大樓站3號出口步行3分鐘",
+      "hours": "12:30–23:00",
+      "sources": [
+        "https://funpass.travel.taipei/store/info/wdeE",
+        "https://lordcat.net/archives/39"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://www.lanternfood.com/shop",
+    "https://niniyeh.com/deng-long-taipei/",
+    "https://funpass.travel.taipei/store/info/B6Q1",
+    "https://mymarcy.tw/shiyun23633999/",
+    "https://anise.tw/247692",
+    "https://lordcat.net/archives/42",
+    "https://lordcat.net/archives/64",
+    "https://kiki5152.pixnet.net/blog/posts/5063656791",
+    "https://funpass.travel.taipei/store/info/wdeE",
+    "https://lordcat.net/archives/39"
+  ],
+  "nearby_hubs": []
+}

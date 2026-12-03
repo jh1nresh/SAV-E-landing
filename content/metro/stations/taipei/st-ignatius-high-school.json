@@ -1,0 +1,97 @@
+{
+  "n": 86,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "徐匯中學",
+  "slug": "st-ignatius-high-school",
+  "metro_lines": [
+    "O"
+  ],
+  "tier": 2,
+  "tagline": "徐匯廣場與永安北路巷弄，脆皮肉圓到義日小館",
+  "shops": [
+    {
+      "key": "seto-tianbula",
+      "name": "瀨戶老阿伯甜不辣專賣店（蘆洲總店）",
+      "dish": "脆皮紅糟肉圓與手作甜不辣",
+      "price": "$60–$100",
+      "price_source": "2025 食記菜單",
+      "address": "新北市蘆洲區中山一路114號",
+      "exit_walk": "捷運徐匯中學站1號出口步行約4分鐘",
+      "hours": null,
+      "sources": [
+        "https://upssmile.com/248161/oldbaba114"
+      ]
+    },
+    {
+      "key": "vanilla-salt",
+      "name": "香草與塩",
+      "dish": "炙燒秘制牛丼飯與明太子起司烤餅",
+      "price": "$150（牛丼飯）／$110（明太子烤餅）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市蘆洲區中山一路108巷1號",
+      "exit_walk": "捷運徐匯中學站1號出口步行約4分鐘",
+      "hours": "週三至五、日 17:30–20:30；週六 11:30–14:00、17:30–20:30（週一、二公休）",
+      "sources": [
+        "https://tenjo.tw/vanillaplussalt/"
+      ]
+    },
+    {
+      "key": "old-house-cafe",
+      "name": "Old House Cafe 老屋咖啡",
+      "dish": "手沖咖啡、早午餐與自家烘焙甜點",
+      "price": null,
+      "price_source": null,
+      "address": "新北市蘆洲區集賢路269巷3號",
+      "exit_walk": "捷運徐匯中學站2號出口步行約6分鐘",
+      "hours": null,
+      "sources": [
+        "https://taiwan17go.com/mrtstignatiuschool/"
+      ]
+    },
+    {
+      "key": "heibang-kitchen",
+      "name": "黑邦廚房",
+      "dish": "泰式椰香海鮮燉飯與義式料理",
+      "price": null,
+      "price_source": null,
+      "address": "新北市三重區永安北路二段25巷10號",
+      "exit_walk": "捷運徐匯中學站1號出口步行約6分鐘",
+      "hours": "12:00–14:30、17:30–21:00（週一公休）",
+      "sources": [
+        "https://www.gomaji.com/blog/%E5%BE%90%E5%8C%AF%E4%B8%AD%E5%AD%B8%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+        "https://irenelife.com/blog/post/%E4%B8%89%E9%87%8D-%E6%8D%B7%E9%81%8B%E5%BE%90%E5%8C%AF%E4%B8%AD%E5%AD%B8%E7%AB%99%E7%BE%8E%E9%A3%9F-%E9%BB%91%E9%82%A6%E5%BB%9A%E6%88%BF"
+      ]
+    },
+    {
+      "key": "hezhiwu",
+      "name": "合之屋",
+      "dish": "限量豚骨拉麵與天婦羅炸壽司",
+      "price": null,
+      "price_source": null,
+      "address": "新北市三重區永安北路二段37號",
+      "exit_walk": "捷運徐匯中學站1號出口步行約6分鐘",
+      "hours": "週二至五 11:00–14:00、17:00–21:00；週末全天（週一公休）",
+      "sources": [
+        "https://www.gomaji.com/blog/%E5%BE%90%E5%8C%AF%E4%B8%AD%E5%AD%B8%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://upssmile.com/248161/oldbaba114",
+    "https://tenjo.tw/vanillaplussalt/",
+    "https://taiwan17go.com/mrtstignatiuschool/",
+    "https://www.gomaji.com/blog/%E5%BE%90%E5%8C%AF%E4%B8%AD%E5%AD%B8%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+    "https://irenelife.com/blog/post/%E4%B8%89%E9%87%8D-%E6%8D%B7%E9%81%8B%E5%BE%90%E5%8C%AF%E4%B8%AD%E5%AD%B8%E7%AB%99%E7%BE%8E%E9%A3%9F-%E9%BB%91%E9%82%A6%E5%BB%9A%E6%88%BF"
+  ],
+  "nearby_hubs": []
+}

@@ -1,0 +1,102 @@
+{
+  "n": 58,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "明德",
+  "slug": "mingde",
+  "metro_lines": [
+    "R"
+  ],
+  "tier": 2,
+  "tagline": "明德路日常食堂，家常合菜、乾麵便當配自烘咖啡",
+  "shops": [
+    {
+      "key": "zuo-ye-ye-xiao-guan",
+      "name": "左爺爺風味小館",
+      "dish": "紅燒獅子頭／南洋咖哩雞",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區明德路59號",
+      "exit_walk": "捷運明德站1號出口步行3分鐘",
+      "hours": "11:00–14:00、17:00–20:00",
+      "sources": [
+        "https://tinalife.tw/blog/post/mrtsuo",
+        "https://qpjj.tw/mr_tsuo/"
+      ]
+    },
+    {
+      "key": "huang-de-ji-gan-mian",
+      "name": "黃德記天才乾麵",
+      "dish": "招牌蔥花特製醬汁乾麵",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區東華街一段392號",
+      "exit_walk": "捷運明德站1號出口步行3分鐘",
+      "hours": "08:30–14:00、17:00–20:15（週六晚及週日公休）",
+      "sources": [
+        "https://flyblog.tw/20240330-2/",
+        "https://s.openrice.com/cHRSm02A4q600"
+      ]
+    },
+    {
+      "key": "nong-coffee-roaster",
+      "name": "穠咖啡 Nong Coffee Roaster",
+      "dish": "自家烘焙手沖咖啡配手工甜點",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區明德路146號1樓",
+      "exit_walk": "捷運明德站1號出口步行3分鐘",
+      "hours": "10:00–18:00（週一公休）",
+      "sources": [
+        "https://iceoffice.com.tw/nong-coffee-roaster/",
+        "https://misshuan.tw/nong-coffee-roaster-2019-1023/"
+      ]
+    },
+    {
+      "key": "yi-quan-bian-dang",
+      "name": "益全便當",
+      "dish": "酥脆炸雞腿便當",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區明德路168號",
+      "exit_walk": "捷運明德站1號出口步行5分鐘",
+      "hours": "10:30–14:00、16:30–20:00（週六、週日公休）",
+      "sources": [
+        "https://www.gomaji.com/blog/%E6%98%8E%E5%BE%B7%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+      ]
+    },
+    {
+      "key": "zhong-cheng-cong-you-bing",
+      "name": "忠誠山東蔥油餅",
+      "dish": "燈亮出爐酥脆蔥油餅",
+      "price": null,
+      "price_source": null,
+      "address": "台北市士林區克強路3號",
+      "exit_walk": "捷運明德站1號出口步行9分鐘",
+      "hours": "07:00–19:00（售完為止）",
+      "sources": [
+        "https://blake.com.tw/blog/category/%E5%A4%A7%E5%8F%B0%E5%8C%97%E6%8D%B7%E9%81%8B%E7%BE%8E%E9%A3%9F/%E6%B7%A1%E6%B0%B4%E4%BF%A1%E7%BE%A9%E7%B7%9A/%E6%98%8E%E5%BE%B7%E7%AB%99"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://tinalife.tw/blog/post/mrtsuo",
+    "https://qpjj.tw/mr_tsuo/",
+    "https://flyblog.tw/20240330-2/",
+    "https://s.openrice.com/cHRSm02A4q600",
+    "https://iceoffice.com.tw/nong-coffee-roaster/",
+    "https://misshuan.tw/nong-coffee-roaster-2019-1023/",
+    "https://www.gomaji.com/blog/%E6%98%8E%E5%BE%B7%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+    "https://blake.com.tw/blog/category/%E5%A4%A7%E5%8F%B0%E5%8C%97%E6%8D%B7%E9%81%8B%E7%BE%8E%E9%A3%9F/%E6%B7%A1%E6%B0%B4%E4%BF%A1%E7%BE%A9%E7%B7%9A/%E6%98%8E%E5%BE%B7%E7%AB%99"
+  ],
+  "nearby_hubs": []
+}

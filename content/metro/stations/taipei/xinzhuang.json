@@ -1,0 +1,90 @@
+{
+  "n": 81,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "新莊",
+  "slug": "xinzhuang",
+  "metro_lines": [
+    "O"
+  ],
+  "tier": 2,
+  "tagline": "新莊廟街百年老味，燒餅油條、潤餅到傳統米粿",
+  "shops": [
+    {
+      "key": "xiongji-shaobing",
+      "name": "熊記燒餅油條專賣店",
+      "dish": "燒餅油條加蔥蛋與花生湯",
+      "price": null,
+      "price_source": null,
+      "address": "新北市新莊區新莊路291號",
+      "exit_walk": "捷運新莊站2號出口步行約6分鐘",
+      "hours": "06:30–09:30（週一、三、五公休，售完為止）",
+      "sources": [
+        "https://marsfood.tw/breakfast/",
+        "https://2baby.tw/xiong-ji/"
+      ]
+    },
+    {
+      "key": "ciyougong-runbing",
+      "name": "新莊廟街慈祐宮潤餅捲",
+      "dish": "蛋酥花生粉古早味潤餅捲",
+      "price": "$60",
+      "price_source": "2025 食記菜單",
+      "address": "新北市新莊區新莊路218號（慈祐宮前）",
+      "exit_walk": "捷運新莊站2號出口步行約5分鐘",
+      "hours": "16:00–22:30（週一公休，售完為止）",
+      "sources": [
+        "https://pekoblog.tw/post-47675043/",
+        "https://marukoblog.tw/taiwanese-roll.html"
+      ]
+    },
+    {
+      "key": "aruiguan-guo",
+      "name": "阿瑞官粿店",
+      "dish": "芋粿巧與古早味草仔粿",
+      "price": "$35–$45",
+      "price_source": "2025 食記菜單",
+      "address": "新北市新莊區新莊路49號",
+      "exit_walk": "捷運新莊站2號出口步行約7分鐘",
+      "hours": "08:00–17:00（週一公休）",
+      "sources": [
+        "https://almablog.tw/blog/post/186281",
+        "https://pekoblog.tw/aruiguan/"
+      ]
+    },
+    {
+      "key": "laoshunxiang",
+      "name": "老順香餅店",
+      "dish": "金牌鳳梨酥與傳統鹹光餅",
+      "price": null,
+      "price_source": null,
+      "address": "新北市新莊區新莊路341號",
+      "exit_walk": "捷運新莊站2號出口步行約6分鐘",
+      "hours": "09:00–22:00",
+      "sources": [
+        "https://supertaste.tvbs.com.tw/hot/358026",
+        "https://www.xinzhuangmiaojie.org/%E8%80%81%E9%A0%86%E9%A6%99%E9%A4%85%E5%BA%97/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://marsfood.tw/breakfast/",
+    "https://2baby.tw/xiong-ji/",
+    "https://pekoblog.tw/post-47675043/",
+    "https://marukoblog.tw/taiwanese-roll.html",
+    "https://almablog.tw/blog/post/186281",
+    "https://pekoblog.tw/aruiguan/",
+    "https://supertaste.tvbs.com.tw/hot/358026",
+    "https://www.xinzhuangmiaojie.org/%E8%80%81%E9%A0%86%E9%A6%99%E9%A4%85%E5%BA%97/"
+  ],
+  "nearby_hubs": []
+}

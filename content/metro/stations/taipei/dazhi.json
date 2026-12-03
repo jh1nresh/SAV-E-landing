@@ -1,0 +1,97 @@
+{
+  "n": 43,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "大直",
+  "slug": "dazhi",
+  "metro_lines": ["BR"],
+  "tier": 1,
+  "tagline": "實踐大學大直街學區高CP值美食與北安路老字號",
+  "shops": [
+    {
+      "key": "dazhi-bistro",
+      "name": "大直小館",
+      "dish": "秘製紙包雞（需預訂）、港式煲仔飯、廣東炒麵",
+      "price": "主食 $140–$200／熱炒合菜 $260–$350",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區北安路535之1號",
+      "exit_walk": "捷運大直站1號出口步行約2分鐘",
+      "hours": "11:00–14:00、17:00–21:00（週一公休）",
+      "sources": [
+        "https://lordcat.net/archives/2536",
+        "https://tenjo.tw/2015-01-06-332/"
+      ]
+    },
+    {
+      "key": "aidi-douhua",
+      "name": "愛弟豆花",
+      "dish": "檸檬豆花（粉圓、花生）、冬季薑汁紅豆豆花",
+      "price": "小杯 $45／大杯 $55",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區北安路542號",
+      "exit_walk": "捷運大直站3號出口步行約2分鐘",
+      "hours": "10:30–23:30",
+      "sources": [
+        "https://nash.tw/idi/",
+        "https://wanteatfood.com/15777"
+      ]
+    },
+    {
+      "key": "brother-noodles-dazhi",
+      "name": "兄弟麵館 大直店",
+      "dish": "雞蓉蛋醬麵、荊芥蝦油麵、魚卵拌麵（大中小碗同價）",
+      "price": "$100–$150",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區大直街46巷36號",
+      "exit_walk": "捷運大直站1號出口步行約3分鐘",
+      "hours": "11:00–14:00、17:00–20:00（週日公休）",
+      "sources": [
+        "https://nash.tw/letsgobrother/",
+        "https://upssmile.com/162168/brother-noodle-dazhi"
+      ]
+    },
+    {
+      "key": "jiajia-steakhouse",
+      "name": "佳佳牛排館",
+      "dish": "台式排餐（牛排、雞腿排）附炒飯與鹹粥自助沙拉吧",
+      "price": "排餐 $300–$350起／單點沙拉吧 $220",
+      "price_source": "2025/07 食記",
+      "address": "台北市中山區大直街41號",
+      "exit_walk": "捷運大直站1號出口步行約4分鐘",
+      "hours": "11:00–14:00、17:00–21:00（週二公休）",
+      "sources": [
+        "https://blake.com.tw/blog/post/jia-jia-niupai-guan-2507",
+        "https://lordcat.net/archives/130"
+      ]
+    },
+    {
+      "key": "linwenbi-cold-noodles",
+      "name": "林文必涼麵 大直店",
+      "dish": "中華雞絲涼麵、涼麵現炸雞排套餐、泰式酸辣涼麵",
+      "price": "涼麵 $50–$75／雞排套餐 $130–$145",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區大直街38號",
+      "exit_walk": "捷運大直站1號出口步行約3分鐘",
+      "hours": "10:00–14:00、16:00–20:00（週日公休）",
+      "sources": [
+        "https://shj4179.pixnet.net/blog/posts/16063032107",
+        "https://blake.com.tw/blog/post/linwenbi"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://lordcat.net/archives/2536",
+    "https://tenjo.tw/2015-01-06-332/",
+    "https://nash.tw/idi/",
+    "https://wanteatfood.com/15777",
+    "https://nash.tw/letsgobrother/",
+    "https://upssmile.com/162168/brother-noodle-dazhi",
+    "https://blake.com.tw/blog/post/jia-jia-niupai-guan-2507",
+    "https://lordcat.net/archives/130",
+    "https://shj4179.pixnet.net/blog/posts/16063032107",
+    "https://blake.com.tw/blog/post/linwenbi"
+  ],
+  "nearby_hubs": []
+}

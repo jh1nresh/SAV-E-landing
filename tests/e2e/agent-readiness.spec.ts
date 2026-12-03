@@ -100,7 +100,7 @@ test("every public sitemap page has raw HTML, canonical identity and matching Ma
   }
 });
 
-test("no-JS metro map and trust pages expose meaningful content and metadata", async ({ browser }, testInfo) => {
+test("no-JS metro hub and trust pages expose meaningful content and metadata", async ({ browser }, testInfo) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL: testInfo.project.use.baseURL, viewport: { width: 390, height: 844 } });
   try {
     const page = await context.newPage();
@@ -114,9 +114,10 @@ test("no-JS metro map and trust pages expose meaningful content and metadata", a
     await expect(page.locator('meta[name="keywords"]')).toHaveAttribute("content", /place memory/);
     await expect(page.locator('meta[name="keywords"]')).toHaveAttribute("content", /地點記憶/);
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("捷運美食地圖");
-    await expect(page.getByRole("img", { name: "台北捷運美食地圖" })).toBeVisible();
-    await expect(page.locator(".sd-dock a[href='/metro/shuanglian']")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("台北捷運美食攻略：依路線與出口找在地餐廳（2026）");
+    await expect(page.locator("#taipei .metro-line-section")).toHaveCount(6);
+    await expect(page.locator("#taipei a.metro-station-card[href='/metro/shuanglian']").first()).toBeVisible();
+    await expect(page.locator("a.metro-city-switch-link[href='/shanghai']")).toBeVisible();
     expect(await response!.text()).not.toContain("foodStations");
     const markdown = await page.request.get("/metro.md");
     expect(markdown.ok()).toBe(true);

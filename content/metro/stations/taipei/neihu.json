@@ -1,0 +1,81 @@
+{
+  "n": 76,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "內湖",
+  "slug": "neihu",
+  "metro_lines": ["BR"],
+  "tier": 2,
+  "tagline": "湖光市場四十年成功肉圓、乾烙韭菜盒與排隊日料",
+  "shops": [
+    {
+      "key": "huguang-chenggong-meatball",
+      "name": "湖光市場成功肉圓",
+      "dish": "油泡筍絲豬肉圓、貢丸魚丸綜合湯",
+      "price": "肉圓 $50／湯品 $25",
+      "price_source": "2025–2026 食記",
+      "address": "台北市內湖區成功路四段16號旁",
+      "exit_walk": "捷運內湖站1號出口步行約6分鐘",
+      "hours": "週一 11:00–14:00；週二 09:00–12:30；週三至週日 09:00–17:00（售完為止）",
+      "sources": [
+        "https://kkmurmur.com/success-meat-balls/",
+        "https://anise.tw/286904"
+      ]
+    },
+    {
+      "key": "liangmami-chive-box",
+      "name": "亮媽咪乾烙韭菜盒",
+      "dish": "無油鐵板乾烙韭菜盒",
+      "price": "單個 $35／三個 $100",
+      "price_source": "2025–2026 食記",
+      "address": "台北市內湖區成功路四段1號",
+      "exit_walk": "捷運內湖站1號出口步行約7分鐘",
+      "hours": "週一、二、四、五 15:30–21:00（週三、六、日公休）",
+      "sources": [
+        "https://kkmurmur.com/pan-seared-chive-pockets/",
+        "https://auntie.tw/farmers-market/"
+      ]
+    },
+    {
+      "key": "nanjing-qilixiang-neihu",
+      "name": "南京七里香 內湖總店",
+      "dish": "酥炸臭豆腐、麻辣鴨血臭豆腐、二寶湯、滷肉飯",
+      "price": "臭豆腐 $50–$65／滷肉飯 $30",
+      "price_source": "2025–2026 食記",
+      "address": "台北市內湖區康寧路一段56號",
+      "exit_walk": "捷運內湖站1號出口步行約7分鐘",
+      "hours": "15:00–22:30（週二公休）",
+      "sources": [
+        "https://leafyeh.com/neihu-stinky-tofu/",
+        "https://www.walkerland.com.tw/article/view/313370"
+      ]
+    },
+    {
+      "key": "chengshi-xiaorenwu-huguang",
+      "name": "澄食小人屋 湖光店",
+      "dish": "招牌海鮮丼飯、限量九宮格極上握壽司",
+      "price": "$200–$600",
+      "price_source": "2025–2026 報導",
+      "address": "台北市內湖區成功路四段41巷1號",
+      "exit_walk": "捷運內湖站1號出口步行約5分鐘",
+      "hours": "11:30–14:00、17:30–20:30（週一公休）",
+      "sources": [
+        "https://supertaste.tvbs.com.tw/pack/346730",
+        "https://www.walkerland.com.tw/article/view/349128"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://kkmurmur.com/success-meat-balls/",
+    "https://anise.tw/286904",
+    "https://kkmurmur.com/pan-seared-chive-pockets/",
+    "https://auntie.tw/farmers-market/",
+    "https://leafyeh.com/neihu-stinky-tofu/",
+    "https://www.walkerland.com.tw/article/view/313370",
+    "https://supertaste.tvbs.com.tw/pack/346730",
+    "https://www.walkerland.com.tw/article/view/349128"
+  ],
+  "nearby_hubs": []
+}

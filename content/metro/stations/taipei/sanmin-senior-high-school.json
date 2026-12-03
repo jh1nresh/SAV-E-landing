@@ -1,0 +1,104 @@
+{
+  "n": 87,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "三民高中",
+  "slug": "sanmin-senior-high-school",
+  "metro_lines": [
+    "O"
+  ],
+  "tier": 2,
+  "tagline": "蘆洲切仔麵發源地與湧蓮寺夜市5間排隊老店",
+  "shops": [
+    {
+      "key": "tianding-noodle",
+      "name": "添丁切仔麵",
+      "dish": "添丁招牌切仔麵與黑白切",
+      "price": "$50（切仔麵）／$80（招牌湯麵）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市蘆洲區得勝街22號",
+      "exit_walk": "捷運三民高中站1號出口步行約6分鐘",
+      "hours": "08:00–20:30（週二公休）",
+      "sources": [
+        "https://wanteatfood.com/81913",
+        "https://niniyeh.com/td/"
+      ]
+    },
+    {
+      "key": "damiaokou-noodle",
+      "name": "蘆洲大廟口切仔麵",
+      "dish": "乳白大骨湯切仔麵（布丁麵）",
+      "price": "$40起",
+      "price_source": "2025 食記菜單",
+      "address": "新北市蘆洲區得勝街6號",
+      "exit_walk": "捷運三民高中站1號出口步行約5分鐘",
+      "hours": "06:00–15:30（不定休）",
+      "sources": [
+        "https://appletrees.tw/blog/post/damiaokou"
+      ]
+    },
+    {
+      "key": "wangpai-lamb",
+      "name": "汪派沙茶羊肉（蘆洲總店）",
+      "dish": "麻辣沙茶炒羊肉與羊肉炒麵",
+      "price": "$90（炒麵／燴飯）／$100–$150（炒羊肉）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市蘆洲區成功路168號",
+      "exit_walk": "捷運三民高中站1號出口步行約7分鐘",
+      "hours": "16:30–23:30",
+      "sources": [
+        "https://almablog.tw/blog/post/wangpai2",
+        "https://www.mecocute.com/wang-pai/"
+      ]
+    },
+    {
+      "key": "wangjia-scallion-pancake",
+      "name": "蘆洲王家手作蔥餅",
+      "dish": "爆蔥半煎炸手作厚蔥餅",
+      "price": "$50",
+      "price_source": "2025 食記菜單",
+      "address": "新北市蘆洲區成功路189號",
+      "exit_walk": "捷運三民高中站1號出口步行約6分鐘",
+      "hours": "16:30–21:00（週一公休）",
+      "sources": [
+        "https://almablog.tw/blog/post/wang-onion-pancakes",
+        "https://www.mecocute.com/tamsui-wangpancakes/"
+      ]
+    },
+    {
+      "key": "hongji-meatball",
+      "name": "洪記正宗清蒸肉圓",
+      "dish": "清蒸肉圓與四神湯",
+      "price": "$40（肉圓2粒）／$25–$40（湯品）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市蘆洲區得勝街76號之1",
+      "exit_walk": "捷運三民高中站1號出口步行約6分鐘",
+      "hours": "17:00–22:00（週一公休，售完為止）",
+      "sources": [
+        "https://www.walkerland.com.tw/article/view/254759",
+        "https://hantianblog.com/archives/378"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://wanteatfood.com/81913",
+    "https://niniyeh.com/td/",
+    "https://appletrees.tw/blog/post/damiaokou",
+    "https://almablog.tw/blog/post/wangpai2",
+    "https://www.mecocute.com/wang-pai/",
+    "https://almablog.tw/blog/post/wang-onion-pancakes",
+    "https://www.mecocute.com/tamsui-wangpancakes/",
+    "https://www.walkerland.com.tw/article/view/254759",
+    "https://hantianblog.com/archives/378"
+  ],
+  "nearby_hubs": []
+}

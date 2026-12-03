@@ -4,16 +4,30 @@ import { mkdirSync, readFileSync } from 'node:fs';
 const metro = JSON.parse(readFileSync('app/metro/metro.public.json', 'utf8'));
 const stations = [...metro.foodStations, ...metro.shanghaiFoodStations];
 
-test('both-city directory and complete guide content work without JavaScript', async ({ browser, baseURL }) => {
+test('both-city directories and complete guide content work without JavaScript', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
   try {
     await page.goto('/metro');
-    for (const station of stations) await expect(page.locator(`a.guide-card[href="/metro/${station.slug}"]`)).toHaveCount(1);
-    await page.locator('a.guide-card[href="/metro/shanghai-south-huangpi-road"]').click();
+    const taipeiHrefs = new Set(
+      await page
+        .locator('#taipei a.metro-station-card')
+        .evaluateAll(links => links.map(link => link.getAttribute('href'))),
+    );
+    for (const station of metro.foodStations) {
+      expect(taipeiHrefs.has(`/metro/${station.slug}`), station.slug).toBe(true);
+    }
+
+    await page.locator('a.metro-city-switch-link[href="/shanghai"]').click();
+    await expect(page).toHaveURL(/\/shanghai$/);
+    for (const station of metro.shanghaiFoodStations) {
+      await expect(page.locator(`#shanghai a.metro-station-card[href="/metro/${station.slug}"]`)).toHaveCount(1);
+    }
+
+    await page.locator('#shanghai a.metro-station-card[href="/metro/shanghai-south-huangpi-road"]').click();
     await expect(page.locator('h1')).toContainText('美食攻略');
     await expect(page.locator('.food-map-link')).toHaveCount(5);
-    await page.locator('.food-quick-index a').nth(1).click();
+    await page.locator('.food-quick-index tbody a').nth(1).click();
     const target = page.locator('.food-shops article').nth(1);
     await expect(target).toBeInViewport();
     await expect(target).toBeFocused();

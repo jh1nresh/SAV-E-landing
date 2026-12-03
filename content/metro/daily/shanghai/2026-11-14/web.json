@@ -39,8 +39,8 @@
       "image_kind": "generated_remake_pending",
       "price": null,
       "price_source": null,
-      "hours": null,
-      "exit_walk": null,
+      "hours": "10:00–22:00",
+      "exit_walk": "地鐵2／14號線陸家嘴站6號或8號口連通國金中心商場，步行約3分鐘",
       "category": "huaiyang",
       "lat": null,
       "lng": null,
@@ -57,14 +57,15 @@
       "address": "上海市浦東新區陸家嘴西路168號正大廣場4F30-31",
       "address_en": "4F30-31, Super Brand Mall, 168 Lujiazui West Road, Pudong New Area, Shanghai",
       "sources": [
-        "https://hk.trip.com/moments/detail/shanghai-2-147373052/"
+        "https://hk.trip.com/moments/detail/shanghai-2-147373052/",
+        "https://www.superbrandmall.com/cn/store/677e110a4ef30ee9445a3edc"
       ],
       "image_reference": "refs/REF-yuanyuan.jpg",
       "image_kind": "generated_remake_pending",
-      "price": null,
-      "price_source": null,
-      "hours": null,
-      "exit_walk": null,
+      "price": "RMB168／隻（脆皮小乳鴨參考價）",
+      "price_source": "門市餐單參考價",
+      "hours": "10:00–22:00",
+      "exit_walk": "地鐵2／14號線陸家嘴站1號或2號口步行約5分鐘（正大廣場4F）",
       "category": "shanghainese",
       "lat": null,
       "lng": null,
@@ -83,14 +84,15 @@
       "sources": [
         "https://hk.trip.com/moments/theme/poi-city-144301715-restaurant-993134/",
         "https://hk.trip.com/moments/detail/shanghai-2-142373029/",
-        "https://hk.trip.com/moments/detail/shanghai-2-142774815/"
+        "https://hk.trip.com/moments/detail/shanghai-2-142774815/",
+        "https://www.trip.com/restaurant/china/shanghai/detail/restaurant-144301715/"
       ],
       "image_reference": "refs/REF-puhui.jpg",
       "image_kind": "generated_remake_pending",
       "price": null,
       "price_source": null,
-      "hours": null,
-      "exit_walk": null,
+      "hours": "11:00–14:00、17:00–21:00",
+      "exit_walk": "地鐵2／14號線陸家嘴站1號或2號口步行約5分鐘（正大廣場5F）",
       "category": "anhui",
       "lat": null,
       "lng": null,
@@ -108,14 +110,15 @@
       "address_en": "3F podium, Jin Mao Tower, 88 Century Avenue, Pudong New Area, Shanghai",
       "sources": [
         "https://m.xiaomishu.com/shop/S45C16K25142/",
-        "https://hk.trip.com/moments/detail/shanghai-2-144387930/"
+        "https://hk.trip.com/moments/detail/shanghai-2-144387930/",
+        "https://www.sina.cn/news/detail/5288657313597622.html"
       ],
       "image_reference": "refs/REF-pinguan.jpg",
       "image_kind": "generated_remake_pending",
       "price": null,
       "price_source": null,
-      "hours": null,
-      "exit_walk": null,
+      "hours": "11:00–21:30",
+      "exit_walk": "地鐵2／14號線陸家嘴站6號口步行約5分鐘（金茂大廈裙房3F）",
       "category": "modern-shanghainese",
       "lat": null,
       "lng": null,
@@ -133,14 +136,15 @@
       "address_en": "Shop 4, 3F, Shanghai Tower, 501 Yincheng Middle Road, Pudong New Area, Shanghai",
       "sources": [
         "https://hk.trip.com/moments/detail/shanghai-2-140873657/",
-        "https://you.ctrip.com/food/shanghai2/78246907-dianping.html"
+        "https://you.ctrip.com/food/shanghai2/78246907-dianping.html",
+        "https://hk.trip.com/restaurant/china/shanghai/detail/quanmao-restaurant-78246907/"
       ],
       "image_reference": "refs/REF-quanmao.jpg",
       "image_kind": "generated_remake_pending",
       "price": null,
       "price_source": null,
-      "hours": null,
-      "exit_walk": null,
+      "hours": "11:00–21:30",
+      "exit_walk": "地鐵2號線陸家嘴站6號口／14號線8號口步行約6分鐘（上海中心大廈3F）",
       "category": "shanghainese",
       "lat": null,
       "lng": null,
@@ -210,7 +214,11 @@
     "https://m.xiaomishu.com/shop/S45C16K25142/",
     "https://yongfugroup.com/yhsy",
     "https://you.ctrip.com/food/shanghai2/78246907-dianping.html",
-    "https://www.wikidata.org/wiki/Q1073629"
+    "https://www.wikidata.org/wiki/Q1073629",
+    "https://www.superbrandmall.com/cn/store/677e110a4ef30ee9445a3edc",
+    "https://www.trip.com/restaurant/china/shanghai/detail/restaurant-144301715/",
+    "https://www.sina.cn/news/detail/5288657313597622.html",
+    "https://hk.trip.com/restaurant/china/shanghai/detail/quanmao-restaurant-78246907/"
   ],
   "_source_files": [
     "sources.md",

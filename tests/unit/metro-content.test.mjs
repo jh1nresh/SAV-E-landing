@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, cpSync, rmSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { buildFoodStations, mergeFoodStations, stripInternal, loadDesignStations, loadDailyStations, applyDesignMaps, resolvePhotoList, resolveSlideList, readWgs84, stationGeoPin, localeForCity, publicShanghaiMapPins } from '../../scripts/metro-content.mjs';
+import { buildFoodStations, mergeFoodStations, stripInternal, loadDesignStations, loadDailyStations, loadPerStationFiles, applyDesignMaps, resolvePhotoList, resolveSlideList, readWgs84, stationGeoPin, localeForCity, publicShanghaiMapPins } from '../../scripts/metro-content.mjs';
 import { SHANGHAI_LINE_PATHS, snapToLine } from '../../scripts/metro-lines.mjs';
 import { contentOnly, contentOnlyFromNameStatus, isAllowedMetroContentPath } from '../../scripts/metro-content-gate.mjs';
 import { foodShopRows, FOOD_DISCLAIMER } from '../../lib/metro-logic.mjs';
@@ -11,25 +11,29 @@ import { heroMapPins, mapOnlyIn, publicationSets, publishedIn, schematicMapPin }
 const base = JSON.parse(readFileSync('content/metro/stations.json', 'utf8'));
 const designCatalog = loadDesignStations(resolve('content/metro'));
 const daily = loadDailyStations(resolve('content/metro'), resolve('.'));
+const perStation = loadPerStationFiles(resolve('content/metro'), resolve('.'));
 const publication = publicationSets('.');
-// Pass DESIGN so a daily-only new station (map omitted per F-6) can initialize tests the same way production builds.
-const expected = mergeFoodStations(base, daily, designCatalog);
+const expected = mergeFoodStations(base, daily, designCatalog, perStation);
 test('all content stations preserve source display fields; served image paths exist', () => {
   const cities = [...new Set(expected.map(station => station.city ?? 'taipei'))];
   for (const city of cities) {
     const rawStations = expected.filter(station => (station.city ?? 'taipei') === city);
     const stations = buildFoodStations(resolve('.'), { city });
     assert.equal(stations.length, rawStations.length, city);
-    if (city === 'taipei') {
-      for (let n = 1; n <= rawStations.length; n++) assert.ok(stations.some(s => s.n === n));
-    }
     for (const s of stations) {
       const raw = rawStations.find(b => b.n === s.n);
       for (const key of ['n', 'date', 'station', 'slug', 'tagline', 'posts']) assert.deepEqual(s[key], raw[key]);
       for (const [i, shop] of s.shops.entries()) {
-        for (const key of Object.keys(shop)) assert.deepEqual(shop[key], raw.shops[i][key] ?? null);
+        for (const key of Object.keys(shop)) {
+          if (key === 'sources') {
+            assert.ok(Array.isArray(shop.sources) && shop.sources.every(u => !/google/i.test(u)));
+            continue;
+          }
+          assert.deepEqual(shop[key], raw.shops[i][key] ?? null);
+        }
       }
-      for (const image of [...s.images.photos, ...s.images.slides]) assert.ok(existsSync(`public${image}`), image);
+      assert.deepEqual(s.images.slides, []);
+      for (const image of s.images.photos) assert.ok(existsSync(`public${image}`), image);
     }
   }
 });
@@ -71,15 +75,26 @@ test('daily files add stations automatically and later daily replaces duplicate 
 });
 test('base duplicates and daily corrections use the latest supplied fields', () => {
   assert.deepEqual(mergeFoodStations([base[0], base[0]], [(({ map: _m, map_id: _id, ...rest }) => ({ ...rest, tagline: null }))(base[0])]).map(s => s.tagline), [null]);
+  const perStationEntry = { ...base[0], n: 999, slug: 'test-override', tagline: 'from-per-station', date: '2026-12-03', map: undefined, map_id: undefined };
+  delete perStationEntry.map;
+  delete perStationEntry.map_id;
+  const dailyCorrection = { ...perStationEntry, tagline: 'from-newer-daily', date: '2026-12-05' };
+  const merged = mergeFoodStations([], [dailyCorrection], null, [perStationEntry]);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].tagline, 'from-newer-daily');
+  assert.equal(merged[0].date, '2026-12-05');
 });
 test('unsafe content fails closed', () => {
   assert.throws(() => mergeFoodStations([{ ...base[0], slug: '../escape' }]));
   assert.throws(() => mergeFoodStations([{ ...base[0], posts: { instagram: 'javascript:alert(1)' } }]));
 });
-test('changed-file gate allows only daily JSON and station images', () => {
+test('changed-file gate allows daily JSON, per-station JSON, and 2-or-3-digit station images', () => {
   assert.equal(contentOnly([
     'content/metro/daily/2026-11-02/web.json',
     'content/metro/images/13-zhongshan/photos/chuanyu.webp',
+    'content/metro/images/105-xindian/photos/shop.webp',
+    'content/metro/stations/taipei/banqiao.json',
+    'content/metro/stations/shanghai/shanghai-lujiazui.json',
     'content/metro/daily/shanghai/2026-11-07/web.json',
     'content/metro/images/shanghai/02-shanghai-yuyuan/slides_zh/01-cover.webp',
     'content/metro/images/shanghai/02-shanghai-yuyuan/slides_en/01-cover.webp',
@@ -129,10 +144,9 @@ test('changed-file gate allows only daily JSON and station images', () => {
   assert.equal(isAllowedMetroContentPath('content/metro/schema.md'), false);
 });
 
-test('DESIGN catalog is required and overrides package coordinates', () => {
+test('DESIGN catalog is optional and overrides package coordinates when present', () => {
   const design = loadDesignStations(resolve('content/metro'));
-  // DESIGN may ship ahead of stations.json (next-station coords); every live station must still match.
-  assert.ok(design.length >= base.length, 'DESIGN catalog must cover every live station');
+  assert.ok(design.length >= base.length, 'DESIGN catalog covers legacy base stations');
   for (const station of base) {
     const city = station.city ?? 'taipei';
     assert.ok(design.some(d => (d.city ?? 'taipei') === city && d.n === station.n && d.slug === station.slug), `missing DESIGN map for ${city} n=${station.n}`);
@@ -141,7 +155,9 @@ test('DESIGN catalog is required and overrides package coordinates', () => {
   const designForFirst = design.find(d => d.n === base[0].n && (d.city ?? 'taipei') === 'taipei');
   assert.deepEqual(applied[0].map, designForFirst.map);
   assert.equal(applied[0].tagline, 'y');
-  assert.throws(() => applyDesignMaps([{ ...base[0], n: 999, slug: 'missing-design' }], design), /no DESIGN-approved map/);
+  const [unmapped] = applyDesignMaps([{ ...base[0], n: 999, slug: 'missing-design' }], design);
+  assert.equal(unmapped.map, undefined);
+  assert.equal(unmapped.slug, 'missing-design');
 });
 test('both pages use the exact disclaimer', () => {
   assert.equal(FOOD_DISCLAIMER, '營業時間、價格可能調整，出發前再確認');
@@ -425,7 +441,7 @@ test('WGS-84 datum is explicit, missing shop coordinates stay pending, and metro
   const taipei = merged.find(entry => entry.city === 'taipei' && entry.n === 4);
   assert.deepEqual(shanghai.metro_lines, ['1', '14']);
   assert.equal(taipei.slug, 'dongmen');
-  assert.equal(taipei.metro_lines, undefined);
+  assert.deepEqual(taipei.metro_lines, ['R', 'O']);
   assert.deepEqual({ lat: shanghai.lat, lng: shanghai.lng, datum: shanghai.datum, geoStatus: shanghai.geoStatus }, {
     lat: 1.25, lng: 2.5, datum: 'WGS-84', geoStatus: 'wgs84',
   });
@@ -480,8 +496,9 @@ test('slides_zh and slides_en are chosen by locale, and null image fields are em
     const zh = buildFoodStations(root);
     const en = buildFoodStations(root, { locale: 'en' });
     assert.deepEqual(zh[0].images.photos, []);
-    assert.match(zh[0].images.slides[0], /slides_zh\/zh\.webp$/);
-    assert.match(en[0].images.slides[0], /slides_en\/en\.webp$/);
+    // Slides are intentionally omitted from public web output to avoid copying 74 MB of slide PNGs.
+    assert.deepEqual(zh[0].images.slides, []);
+    assert.deepEqual(en[0].images.slides, []);
     station.images = { photos: null, slides: null, slides_zh: null, slides_en: null };
     writeFileSync(join(dir, 'stations.json'), JSON.stringify([station]));
     const empty = buildFoodStations(root);

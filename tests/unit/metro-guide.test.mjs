@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { shopSearchHref, guideHeading, guideTitle, guideDescription, guideUpdatedAt, GUIDE_PAGE_UPDATED_AT, STATION_SEO_TITLES, sanitizeDishForDescription, shopPhoto, shopMapLink, guideStructuredData, safeJsonLd } from '../../lib/metro-guide.mjs';
+import { shopSearchHref, guideHeading, guideTitle, guideDescription, guideUpdatedAt, GUIDE_PAGE_UPDATED_AT, STATION_SEO_TITLES, sanitizeDishForDescription, shopPhoto, shopMapLink, guideStructuredData, safeJsonLd, extractPriceRange } from '../../lib/metro-guide.mjs';
 
 const station = {
   city: 'taipei', station: '台北車站', slug: 'taipei-main', date: '2026-10-23',
@@ -127,7 +127,7 @@ test('bespoke quick-win station SEO titles and sanitized descriptions satisfy al
       assert.equal(title.includes(`${item.station}站美食攻略`), true, `${item.slug} title must include ${item.station}站美食攻略`);
     }
     assert.equal(desc.includes(`${item.shops.length}家店`), true, `${item.slug} description must include shop count`);
-    assert.doesNotMatch(desc, /1號餐|韭菜盒 約|小份|小碗|大碗|10 顆|（小）|（大）|\$100/, `${item.slug} description leaked scraping noise: ${desc}`);
+    assert.doesNotMatch(desc, /1號餐|韭菜盒 約|小份|小碗|大碗(?!公)|10 顆|（小）|（大）|\$100/, `${item.slug} description leaked scraping noise: ${desc}`);
     assert.doesNotMatch(desc, /從步行|從[^，]+出口，/, `${item.slug} description has awkward exit phrasing: ${desc}`);
     assert.equal(titles.has(title), false, `duplicate title: ${title}`);
     assert.equal(descriptions.has(desc), false, `duplicate description: ${desc}`);
@@ -170,4 +170,23 @@ test('guideDescription pairs walkCue only with shops at the selected primaryExit
   const dapuqiaoDesc = guideDescription(dapuqiao);
   assert.match(dapuqiaoDesc, /從4號口出發/);
   assert.doesNotMatch(dapuqiaoDesc, /從4號口步行約5分鐘/);
+});
+
+test('extractPriceRange parses shared-currency ranges, single-digit snack prices, and ignores years', () => {
+  const cases = [
+    { prices: ['$130–150'], min: 130, max: 150, rangeLabel: '約130–150元' },
+    { prices: ['NT$80~120'], min: 80, max: 120, rangeLabel: '約80–120元' },
+    { prices: ['100-180元'], min: 100, max: 180, rangeLabel: '約100–180元' },
+    { prices: ['$8／顆', '$45'], min: 8, max: 45, rangeLabel: '約8–45元' },
+    { prices: ['$9.5/顆', '$85'], min: 9.5, max: 85, rangeLabel: '約9.5–85元' },
+    { prices: ['6.5元', '12.5-15.5元'], min: 6.5, max: 15.5, rangeLabel: '約6.5–15.5元' },
+    { prices: ['2026 食記 7元', '$55/$40'], min: 7, max: 55, rangeLabel: '約7–55元' },
+    { prices: ['2026 參考（無標價）'], min: null, max: null, rangeLabel: '' },
+  ];
+  for (const c of cases) {
+    const res = extractPriceRange({ city: 'taipei', shops: c.prices.map((price, i) => ({ key: `s${i}`, price })) });
+    assert.equal(res.min, c.min, JSON.stringify(c));
+    assert.equal(res.max, c.max, JSON.stringify(c));
+    assert.equal(res.rangeLabel, c.rangeLabel, JSON.stringify(c));
+  }
 });

@@ -1,39 +1,129 @@
 import type { FoodStation } from "./metro";
-import { guideDescription, guideStationName, shopAnchor } from "./metro-guide.mjs";
+import {
+  TAIPEI_LINE_BY_CODE,
+  getRelatedStationSlugs,
+  getStationLines,
+  type TaipeiLineCode,
+} from "./metro-lines-network.mjs";
+import {
+  compactExitWalk,
+  compactHours,
+  compactPrice,
+  extractPriceRange,
+  extractStationExits,
+  guideDescription,
+  guideStationName,
+  sanitizeDishForDescription,
+  shopAnchor,
+  splitAuditField,
+} from "./metro-guide.mjs";
 
-const taipeiLineNames: Record<string, string> = {
-  R: "紅線", G: "綠線", BL: "藍線", O: "橘線", BR: "文湖線",
-};
-const mapLineCodes: Record<string, string> = {
-  L_red: "R", L_green: "G", L_blue: "BL", L_orange: "O",
-};
-const taipeiTransfers: Record<string, string[]> = {
-  dongmen: ["R", "O"],
-  "nanjing-fuxing": ["G", "BR"],
-  "zhongxiao-fuxing": ["BL", "BR"],
-  ximen: ["BL", "G"],
-  daan: ["R", "BR"],
-  guting: ["G", "O"],
-  zhongshan: ["R", "G"],
-  "chiang-kai-shek-memorial-hall": ["R", "G"],
-};
+const TOURIST_HUB_SLUGS = new Set([
+  "taipei-101-world-trade-center",
+  "dongmen",
+  "ximen",
+  "longshan-temple",
+  "shilin",
+  "tamsui",
+  "taipei-main-station",
+  "xiangshan",
+  "raohe-songshan",
+  "zhongshan",
+  "beimen",
+  "jiantan",
+  "beitou",
+  "banqiao",
+]);
 
-export function stationLines(station: FoodStation) {
-  if (station.city === "shanghai") return (station.metro_lines ?? []).map(line => `上海 ${line} 號線`);
-  const codes = taipeiTransfers[station.slug] ?? station.metro_lines ?? [mapLineCodes[station.map.line]];
-  return codes.map(code => taipeiLineNames[code]).filter(Boolean);
+export function isTouristHub(station: FoodStation): boolean {
+  return station.city === "shanghai" || TOURIST_HUB_SLUGS.has(station.slug);
 }
 
-export function relatedStations(station: FoodStation, stations: FoodStation[]) {
-  if (station.slug === "shuanglian") {
-    return ["zhongshan", "shilin"].flatMap(slug => stations.filter(other => other.slug === slug));
+export type StationLineBadge = {
+  code: string;
+  name: string;
+  shortName: string;
+  color: string;
+  textColor: string;
+};
+
+const SHANGHAI_LINE_COLORS: Record<string, { color: string; textColor: string }> = {
+  "1": { color: "#e4002b", textColor: "#ffffff" },
+  "2": { color: "#8cc220", textColor: "#141414" },
+  "7": { color: "#f37021", textColor: "#ffffff" },
+  "8": { color: "#009edb", textColor: "#ffffff" },
+  "9": { color: "#7cc8e8", textColor: "#141414" },
+  "10": { color: "#b19cd9", textColor: "#141414" },
+  "11": { color: "#800020", textColor: "#ffffff" },
+  "12": { color: "#007a60", textColor: "#ffffff" },
+  "13": { color: "#ec9bad", textColor: "#141414" },
+  "14": { color: "#827a04", textColor: "#ffffff" },
+};
+
+export function stationLineBadges(station: FoodStation): StationLineBadge[] {
+  if (station.city === "shanghai") {
+    return (station.metro_lines ?? []).map((code) => {
+      const palette = SHANGHAI_LINE_COLORS[code] ?? { color: "#5c6470", textColor: "#ffffff" };
+      return {
+        code,
+        name: `上海 ${code} 號線`,
+        shortName: `${code}號線`,
+        color: palette.color,
+        textColor: palette.textColor,
+      };
+    });
   }
-  const lines = stationLines(station);
-  return stations
-    .filter(other => other.city === station.city && other.slug !== station.slug && stationLines(other).some(line => lines.includes(line)))
-    .sort((a, b) => Math.hypot(a.map.at[0] - station.map.at[0], a.map.at[1] - station.map.at[1])
-      - Math.hypot(b.map.at[0] - station.map.at[0], b.map.at[1] - station.map.at[1]))
-    .slice(0, 3);
+  const networkCodes = getStationLines(station.slug);
+  const codes = networkCodes.length > 0
+    ? networkCodes
+    : ((station.metro_lines ?? []).filter((c): c is TaipeiLineCode => c in TAIPEI_LINE_BY_CODE));
+  return codes.map((code) => {
+    const info = TAIPEI_LINE_BY_CODE[code];
+    return {
+      code: info.code,
+      name: info.name,
+      shortName: info.shortName,
+      color: info.color,
+      textColor: info.textColor,
+    };
+  });
+}
+
+export function stationLines(station: FoodStation): string[] {
+  if (station.city === "shanghai") {
+    return (station.metro_lines ?? []).map((line) => `上海 ${line} 號線`);
+  }
+  return stationLineBadges(station).map((line) => line.shortName);
+}
+
+/**
+ * Deterministic MRT-network related stations (5–6 adjacent/transfer stations, ZERO map coordinate dependency).
+ */
+export function relatedStations(
+  station: FoodStation,
+  stations: FoodStation[],
+  limit = 6,
+): FoodStation[] {
+  const sameCity = stations.filter((other) => other.city === station.city && other.slug !== station.slug);
+  const bySlug = new Map(sameCity.map((other) => [other.slug, other]));
+
+  if (station.city === "taipei") {
+    const slugs = getRelatedStationSlugs(station.slug, bySlug.keys(), limit);
+    return slugs
+      .map((slug) => bySlug.get(slug))
+      .filter((item): item is FoodStation => Boolean(item));
+  }
+
+  // Shanghai: prioritize shared metro_lines, then deterministic station order.
+  const ownLines = new Set(station.metro_lines ?? []);
+  const shared = sameCity
+    .filter((other) => (other.metro_lines ?? []).some((line) => ownLines.has(line)))
+    .sort((a, b) => a.n - b.n);
+  const sharedSlugs = new Set(shared.map((item) => item.slug));
+  const rest = sameCity
+    .filter((other) => !sharedSlugs.has(other.slug))
+    .sort((a, b) => a.n - b.n);
+  return [...shared, ...rest].slice(0, limit);
 }
 
 const choices: Record<string, { intro: string; meals?: string[]; scenes?: string[] }> = {
@@ -47,7 +137,7 @@ const choices: Record<string, { intro: string; meals?: string[]; scenes?: string
   "nanjing-fuxing": { intro: "上班日午餐先看海南雞飯，週末則要避開。過了正餐時間想吃麵，可看筆記標為 24 小時的福德涼麵，也別忘了週二休。", meals: ["午餐", "晚餐", "宵夜"], scenes: ["小吃"] },
   "zhongxiao-fuxing": { intro: "韭菜盒和涼麵適合想簡單吃一份的時候。想點熱食就看木須炒麵或鍋貼，木須麵配合午晚兩段營業時間再出發。", meals: ["午餐", "晚餐"], scenes: ["小吃"] },
   ximen: { intro: "逛西門想先吃點鹹的，可挑大腸麵線或滷肉飯加蛋。吃完再去喝楊桃冰，下午到西門時比較容易排進同一趟。", meals: ["午餐", "下午茶", "晚餐"], scenes: ["小吃", "甜點"] },
-  daan: { intro: "早上用燒餅油條或酥皮蛋餅開場，午餐再挑豬腳麵或燒臘飯。想分著吃，清單還有脆皮雞半隻。", meals: ["早餐", "午餐"], scenes: ["小吃", "聚餐"] },
+  daan: { intro: "早上用燒餅油條或酥皮蛋餅開場，午餐再挑豬腳麵或切仔麵配黑白切。想分著吃，清單還有脆皮雞半隻。", meals: ["早餐", "午餐"], scenes: ["小吃", "聚餐"] },
   guting: { intro: "從紫米飯糰、炸醬麵到臭豆腐，適合各自挑一份。想和朋友坐下吃一頓，把酸菜白肉鍋留給那餐。", meals: ["早餐"], scenes: ["小吃", "聚餐"] },
   zhongshan: { intro: "身邊有人想吃酸辣粉或螺螄粉，就從這兩碗比較。想吃湯或一份米飯，清單裡還有魷魚羹和排骨飯。" },
   daqiaotou: { intro: "早一點到大橋頭，先吃油飯或米糕。想吃熱湯就看排骨湯和鮮肉湯圓，還有一站能用綜合麻糬收尾。", meals: ["早餐", "下午茶"], scenes: ["小吃", "甜點"] },
@@ -74,6 +164,22 @@ export function stationEditorial(station: FoodStation) {
   return choices[station.slug] ?? { intro: guideDescription(station) };
 }
 
+export const stationComparisonHeaders = ["店家", "招牌必點", "參考價", "出口步行", "營業速覽"];
+
+export function stationComparison(station: FoodStation) {
+  return station.shops.map((shop, index) => {
+    const dish = sanitizeDishForDescription(shop.dish) || shop.dish?.trim() || "—";
+    const price = compactPrice(shop.price) || (station.city === "shanghai" ? "—" : "待確認");
+    const exitWalk = compactExitWalk(shop.exit_walk) || "—";
+    const hours = compactHours(shop.hours) || "—";
+    return {
+      name: shop.name ?? "店家",
+      anchor: shopAnchor(shop, index),
+      cells: [dish, price, exitWalk, hours],
+    };
+  });
+}
+
 export const shuanglianTips: Record<string, { tag: string; note: string; source?: string }> = {
   atian: { tag: "平日午餐 · 15:00 前", note: "想簡單吃一碗，就點陽春麵加滷蛋。赤峰商圈列的營業時間是平日 10:00–15:00，週末不排這家。", source: "https://chifeng.org.tw/阿田麵/" },
   oyster: { tag: "早餐 · 週日休", note: "早上到雙連想吃熱食，1 號出口右手邊就有麵線。筆記記錄 07:30 開門、週日休，清早或假日去前先確認。" },
@@ -97,7 +203,13 @@ export function shuanglianComparison(station: FoodStation) {
     return {
       name: shop.name ?? "店家",
       anchor: shopAnchor(shop, index),
-      cells: [shop.key === "oyster" ? "蚵仔麵線" : shop.dish ?? "—", choice?.meal ?? "—", shop.price ?? "—", choice?.weekend ?? "—", shop.exit_walk ?? "—"],
+      cells: [
+        shop.key === "oyster" ? "蚵仔麵線" : shop.dish ?? "—",
+        choice?.meal ?? "—",
+        shop.price ?? "—",
+        choice?.weekend ?? "—",
+        compactExitWalk(shop.exit_walk) || "—",
+      ],
     };
   });
 }
@@ -116,6 +228,97 @@ export const shuanglianFaq = [
     answer: "平日中午從 1 號出口走到阿田麵，再沿赤峰街去貨室甜品。週六早上可以從 1 號出口的麵線出發，走到 2 號出口附近買紅豆餅。星期天下午可從民生西路的雙連圓仔湯走到赤峰街吃冰。",
   },
 ];
+
+function extractNumericPrice(raw?: string | null): number | null {
+  if (!raw) return null;
+  const match = raw.match(/(?:NT\$|\$|¥|￥|RMB\s*)\s*([0-9][0-9,]{0,4}(?:\.[0-9]+)?)|([0-9][0-9,]{0,4}(?:\.[0-9]+)?)\s*(?:元|塊)/iu);
+  if (!match) return null;
+  const n = Number((match[1] || match[2] || "").replace(/,/g, ""));
+  return Number.isFinite(n) && n >= 1 && n <= 10000 ? n : null;
+}
+
+/**
+ * Generates 2–3 strictly factual, non-fabricated Q&As from real station shop fields
+ * so visible FAQ content and FAQPage JSON-LD match 1:1 on EVERY station page.
+ */
+export function stationFaq(station: FoodStation): { question: string; answer: string }[] {
+  if (station.slug === "shuanglian") return shuanglianFaq;
+  const stationName = guideStationName(station);
+  const shops = station.shops ?? [];
+  if (shops.length === 0) return [];
+
+  const faqs: { question: string; answer: string }[] = [];
+
+  // Q1: Exits (only from real exit_walk data)
+  const { label: exitLabel } = extractStationExits(station, 3);
+  const shopsWithExit = shops
+    .map((s) => ({ name: s.name?.trim(), exit: compactExitWalk(s.exit_walk) }))
+    .filter((s): s is { name: string; exit: string } => Boolean(s.name && s.exit));
+  if (exitLabel && shopsWithExit.length > 0) {
+    const sample = shopsWithExit.slice(0, 3).map((s) => `${s.name}（${s.exit}）`).join("、");
+    faqs.push({
+      question: station.city === "shanghai"
+        ? `${stationName}哪個地鐵出口附近美食最多？`
+        : `${stationName}幾號出口美食最多？`,
+      answer: `本頁收錄的 ${shops.length} 家店主要集中在 ${exitLabel} 周邊，包含${sample}。實際入口與步行距離可參考上方速查表與各店地圖連結。`,
+    });
+  }
+
+  // Q2: Price range (only from real numeric prices)
+  const priceRange = extractPriceRange(station);
+  const pricedShops = shops
+    .map((s) => ({
+      name: s.name?.trim(),
+      dish: sanitizeDishForDescription(s.dish) || s.dish?.trim() || "",
+      priceText: compactPrice(s.price),
+      value: extractNumericPrice(s.price),
+    }))
+    .filter((s): s is { name: string; dish: string; priceText: string; value: number } => Boolean(s.name && s.value !== null))
+    .sort((a, b) => a.value - b.value);
+
+  if (priceRange.min !== null && pricedShops.length > 0) {
+    const picks = pricedShops.slice(0, 2).map((s) =>
+      s.dish ? `${s.name}的${s.dish}（${s.priceText}）` : `${s.name}（${s.priceText}）`,
+    ).join("、");
+    const currencyNote = station.city === "shanghai" ? "人民幣" : "新台幣";
+    faqs.push({
+      question: station.city === "shanghai"
+        ? `${stationName}周邊餐廳價位大概多少？`
+        : `${stationName}附近有平價美食或銅板小吃嗎？`,
+      answer: `本頁有標示參考價格（${currencyNote}）的品項${priceRange.rangeLabel}，例如${picks}。歷史食記與外送價僅供參考，店內最新售價以現場菜單為準。`,
+    });
+  }
+
+  // Q3: Closed days / hours notes or signature dishes
+  const shopsWithClosedDay = shops
+    .map((s) => ({ name: s.name?.trim(), hours: compactHours(s.hours) }))
+    .filter((s): s is { name: string; hours: string } => Boolean(s.name && s.hours && /休|公休|歇業|外帶|訂位/.test(s.hours)));
+
+  if (shopsWithClosedDay.length > 0) {
+    const notes = shopsWithClosedDay.slice(0, 3).map((s) => `${s.name}（${s.hours}）`).join("、");
+    faqs.push({
+      question: `去${stationName}吃美食出發前需要注意什麼？`,
+      answer: `部分店家有固定公休日或特殊營業時段，例如${notes}。本頁資料依公開來源整理，營業時間與菜單可能調整，出發前建議先點各店地圖連結確認當日狀態。`,
+    });
+  } else {
+    const topPicks = shops
+      .map((s) => {
+        const dish = sanitizeDishForDescription(s.dish) || s.dish?.trim();
+        return s.name && dish ? `${s.name}（${dish}）` : s.name;
+      })
+      .filter(Boolean)
+      .slice(0, 3)
+      .join("、");
+    if (topPicks) {
+      faqs.push({
+        question: `${stationName}附近有哪些推薦必吃餐點？`,
+        answer: `本頁共收錄 ${shops.length} 家${stationName}周邊店家，包含${topPicks}。營業時間與參考價格可能隨時調整，出發前請透過各店地圖連結確認當日營業狀態。`,
+      });
+    }
+  }
+
+  return faqs;
+}
 
 export const shuanglianPlans = [
   { when: "平日午餐", parts: ["從 1 號出口走去", { name: "阿田麵", anchor: "shop-atian" }, "，15:00 前到。吃完再沿赤峰街走到", { name: "貨室甜品", anchor: "shop-huoshi" }, "。"] },

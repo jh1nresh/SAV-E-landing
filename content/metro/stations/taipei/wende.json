@@ -1,0 +1,60 @@
+{
+  "n": 107,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "文德",
+  "slug": "wende",
+  "metro_lines": ["BR"],
+  "tier": 3,
+  "tagline": "碧湖公園畔日式喫茶屋、蕃茄小火鍋與市場炸雞",
+  "shops": [
+    {
+      "key": "zhenzhuguozi-tea-house",
+      "name": "珍珠菓子喫茶屋",
+      "dish": "日式手工和菓子、抹茶飲品、日式咖哩定食",
+      "price": null,
+      "price_source": null,
+      "address": "台北市內湖區內湖路二段103巷38號",
+      "exit_walk": "捷運文德站2號出口步行約8分鐘",
+      "hours": "11:00–17:30",
+      "sources": [
+        "https://missmoomoo.pixnet.net/blog/posts/16089972200"
+      ]
+    },
+    {
+      "key": "tomato-hotpot-wende",
+      "name": "蕃茄小火鍋",
+      "dish": "招牌清甜蕃茄湯底個人小火鍋",
+      "price": null,
+      "price_source": null,
+      "address": "台北市內湖區內湖路二段154號",
+      "exit_walk": "捷運文德站2號出口步行約6分鐘",
+      "hours": "10:30–14:30、16:30–21:00（週日公休）",
+      "sources": [
+        "https://taiwan17go.com/mrtwende/",
+        "https://ifoodie.tw/best/%E5%8F%B0%E5%8C%97%E5%B8%82/%E6%8D%B7%E9%81%8B%E6%96%87%E5%BE%B7%E7%AB%99"
+      ]
+    },
+    {
+      "key": "wende-fried-chicken",
+      "name": "文德炸雞",
+      "dish": "現炸酥脆雞腿、雞翅、甘梅薯條",
+      "price": null,
+      "price_source": null,
+      "address": "台北市內湖區文德路47-2號",
+      "exit_walk": "捷運文德站2號出口步行約3分鐘",
+      "hours": null,
+      "sources": [
+        "https://taiwan17go.com/mrtwende/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://missmoomoo.pixnet.net/blog/posts/16089972200",
+    "https://taiwan17go.com/mrtwende/",
+    "https://ifoodie.tw/best/%E5%8F%B0%E5%8C%97%E5%B8%82/%E6%8D%B7%E9%81%8B%E6%96%87%E5%BE%B7%E7%AB%99"
+  ],
+  "nearby_hubs": ["neihu", "gangqian"]
+}

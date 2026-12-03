@@ -1,16 +1,15 @@
 #!/usr/bin/env node
 /**
- * Read content stations and legacy store metadata, drop private keys, snap map positions to the schematic
- * lines, validate, and write the public payload used by the site.
+ * Build the public Metro payload (`app/metro/metro.public.json`) from content stations.
+ * Drops legacy schematic map bloat (`mapStores`, `shanghaiMapPins`, legacy `stores`) and private keys.
  */
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isAllowedStoreSource } from "./source-links.mjs";
 export { isAllowedSourceUrl } from "./source-links.mjs";
-import { articleMapStores } from "../lib/metro-articles.mjs";
 import { STORE_KINDS } from "../lib/metro-logic.mjs";
-import { buildFoodStations, loadDesignStations, publicShanghaiMapPins, validateStationMap } from "./metro-content.mjs";
+import { buildFoodStations, validateStationMap } from "./metro-content.mjs";
 import { snapToLine } from "./metro-lines.mjs";
 
 const PRIVATE_KEY = "not" + "es";
@@ -49,7 +48,7 @@ function stripPrivate(value) {
 function toPublicStores(data) {
   return {
     ...data,
-    stores: data.stores.map((store) => {
+    stores: (data.stores ?? []).map((store) => {
       const next = { ...store };
       const imageSource = next[IMAGE_SOURCE_KEY];
       delete next[IMAGE_SOURCE_KEY];
@@ -90,7 +89,7 @@ function validate(data) {
   const ids = new Set();
   for (const [i, s] of data.stations.entries()) {
     const p = `stations[${i}]`;
-    for (const key of ["id", "order", "name", "line", "status", "updatedAt", "mapPos"]) {
+    for (const key of ["id", "order", "name", "line", "status", "updatedAt"]) {
       if (!(key in s)) fail(`${p} missing ${key}`);
     }
     if (typeof s.id !== "string" || !s.id) fail(`${p}.id`);
@@ -103,13 +102,15 @@ function validate(data) {
     if (s.updatedAt !== null && !isYmd(s.updatedAt)) fail(`${p}.updatedAt`);
     if (s.status === "coming_soon" && s.updatedAt !== null) fail(`${p} coming_soon must have null updatedAt`);
     if (s.status === "live" && !s.updatedAt) fail(`${p} live station needs updatedAt`);
-    if (!s.mapPos || !LINE_IDS.has(s.mapPos.line)) fail(`${p}.mapPos.line`);
-    if (
-      !Array.isArray(s.mapPos.at) ||
-      s.mapPos.at.length !== 2 ||
-      !s.mapPos.at.every((n) => typeof n === "number" && Number.isFinite(n))
-    ) {
-      fail(`${p}.mapPos.at must be [number, number]`);
+    if (s.mapPos != null) {
+      if (!LINE_IDS.has(s.mapPos.line)) fail(`${p}.mapPos.line`);
+      if (
+        !Array.isArray(s.mapPos.at) ||
+        s.mapPos.at.length !== 2 ||
+        !s.mapPos.at.every((n) => typeof n === "number" && Number.isFinite(n))
+      ) {
+        fail(`${p}.mapPos.at must be [number, number]`);
+      }
     }
   }
 
@@ -119,8 +120,6 @@ function validate(data) {
     if (!STORE_KINDS.includes(s.kind)) fail(`${p}.kind must be one of ${STORE_KINDS.join(", ")}`);
     const isPost = s.kind === "post";
     if ("backfill" in s && typeof s.backfill !== "boolean") fail(`${p}.backfill must be boolean`);
-    // example entries keep the full legacy field set; post entries need only identity + source + date,
-    // and carry no price (shown as 價格待查), so everything else is optional-but-typed.
     for (const key of isPost
       ? ["id", "stationId", "name", "sourcePosts", "addedAt", "verified"]
       : [
@@ -186,32 +185,64 @@ function validate(data) {
   }
 }
 
-const LINE_LABELS = { L_red: "淡水信義線", L_blue: "板南線", L_green: "松山新店線", L_orange: "中和新蘆線" };
+const LINE_LABELS = {
+  L_red: "淡水信義線",
+  L_blue: "板南線",
+  L_green: "松山新店線",
+  L_orange: "中和新蘆線",
+  R: "淡水信義線",
+  BL: "板南線",
+  G: "松山新店線",
+  O: "中和新蘆線",
+  BR: "文湖線",
+  Y: "環狀線",
+};
+
+/**
+ * Legacy helper retained for unit tests (`add-place`, `metro-kind`, `source-links`).
+ */
 export function buildPublicMetro(raw, foodStations = buildFoodStations(root)) {
   const stripped = stripPrivate(raw);
   if (hasPrivate(stripped)) fail("private field survived strip");
   stripped.stations = foodStations.map(station => {
-    validateStationMap(station);
+    if (station.map != null) validateStationMap(station);
     const id = station.map_id ?? station.slug;
     const legacy = stripped.stations?.find(s => s.id === id);
-    return { id, slug: station.slug, order: station.n, name: legacy?.name ?? station.station,
-      line: LINE_LABELS[station.map.line], status: "live",
+    const primaryLine = station.map?.line ?? station.metro_lines?.[0] ?? "R";
+    return {
+      id,
+      slug: station.slug,
+      order: station.n,
+      name: legacy?.name ?? station.station,
+      line: LINE_LABELS[primaryLine] ?? primaryLine,
+      status: "live",
       updatedAt: legacy?.updatedAt > station.date ? legacy.updatedAt : station.date,
-      mapPos: { line: station.map.line, at: station.map.at, ...(station.map.label ? { label: station.map.label } : {}),
-        ...(station.map.labelOffset ? { labelOffset: station.map.labelOffset } : {}),
-        ...(station.map.posterLabelOffset ? { posterLabelOffset: station.map.posterLabelOffset } : {}) } };
+      ...(station.map != null
+        ? {
+            mapPos: {
+              line: station.map.line,
+              at: station.map.at,
+              ...(station.map.label ? { label: station.map.label } : {}),
+              ...(station.map.labelOffset ? { labelOffset: station.map.labelOffset } : {}),
+              ...(station.map.posterLabelOffset ? { posterLabelOffset: station.map.posterLabelOffset } : {}),
+            },
+          }
+        : {}),
+    };
   });
   validate(stripped);
   const publicData = toPublicStores(stripped);
   for (const station of publicData.stations) {
-    station.mapPos = {
-      line: station.mapPos.line,
-      at: station.mapPos.at,
-      snapped: snapToLine(station.mapPos.line, station.mapPos.at),
-      ...(station.mapPos.label ? { label: station.mapPos.label } : {}),
-      ...(station.mapPos.labelOffset ? { labelOffset: station.mapPos.labelOffset } : {}),
-      ...(station.mapPos.posterLabelOffset ? { posterLabelOffset: station.mapPos.posterLabelOffset } : {}),
-    };
+    if (station.mapPos != null) {
+      station.mapPos = {
+        line: station.mapPos.line,
+        at: station.mapPos.at,
+        snapped: snapToLine(station.mapPos.line, station.mapPos.at),
+        ...(station.mapPos.label ? { label: station.mapPos.label } : {}),
+        ...(station.mapPos.labelOffset ? { labelOffset: station.mapPos.labelOffset } : {}),
+        ...(station.mapPos.posterLabelOffset ? { posterLabelOffset: station.mapPos.posterLabelOffset } : {}),
+      };
+    }
   }
   const text = JSON.stringify(publicData);
   if (text.includes(`"${PRIVATE_KEY}"`)) fail("serialized output still contains a private field");
@@ -221,25 +252,43 @@ export function buildPublicMetro(raw, foodStations = buildFoodStations(root)) {
   return publicData;
 }
 
+function latestDate(stations, fallback) {
+  let latest = fallback;
+  for (const s of stations) {
+    if (s.date && (!latest || s.date > latest)) latest = s.date;
+  }
+  return latest;
+}
+
+function validateArticlePayload(payload) {
+  const serialized = JSON.stringify(payload);
+  if (serialized.includes(`"${PRIVATE_KEY}"`)) fail("serialized output still contains a private field");
+  if (serialized.includes("#example")) fail("serialized output still contains #example");
+  if (serialized.includes(PRICE_SOURCE_KEY)) fail("price source field leaked into public output");
+  const priceText = JSON.stringify(
+    [...payload.foodStations, ...payload.shanghaiFoodStations].flatMap((station) =>
+      station.shops.map((shop) => [shop.price, shop.price_source]),
+    ),
+  );
+  if (/google/i.test(priceText)) fail("vendor name leaked into public price fields");
+}
+
 function main() {
   try {
-    const raw = JSON.parse(readFileSync(srcPath, "utf8"));
+    const rawMeta = existsSync(srcPath) ? JSON.parse(readFileSync(srcPath, "utf8"))._meta : null;
     const foodStations = buildFoodStations(root, { city: "taipei" });
     const shanghaiFoodStations = buildFoodStations(root, { city: "shanghai" });
-    const publicData = buildPublicMetro(raw, foodStations);
-    publicData.foodStations = foodStations;
-    publicData.shanghaiFoodStations = shanghaiFoodStations;
-    publicData.shanghaiMapPins = publicShanghaiMapPins(
-      loadDesignStations(resolve(root, "content/metro")),
-      shanghaiFoodStations.map((station) => station.slug),
-    );
-    publicData.mapStores = articleMapStores(foodStations);
-    const serialized = JSON.stringify(publicData);
-    if (serialized.includes(`"${PRIVATE_KEY}"`)) fail("serialized output still contains a private field");
+    const asOf = latestDate([...foodStations, ...shanghaiFoodStations], rawMeta?.asOf ?? "2026-12-03");
+    const publicData = {
+      _meta: { asOf, city: "taipei" },
+      foodStations,
+      shanghaiFoodStations,
+    };
+    validateArticlePayload(publicData);
     mkdirSync(dirname(outPath), { recursive: true });
     writeFileSync(outPath, `${JSON.stringify(publicData, null, 2)}\n`, "utf8");
     console.log(
-      `metro public ok: ${publicData.stations.length} stations, ${publicData.stores.length} stores → ${outPath}`,
+      `metro public ok: ${foodStations.length} taipei + ${shanghaiFoodStations.length} shanghai stations → ${outPath}`,
     );
     // Stop before any statement appended after this call can run.
     process.exit(0);

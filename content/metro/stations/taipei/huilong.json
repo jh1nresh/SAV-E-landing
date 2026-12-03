@@ -1,0 +1,62 @@
+{
+  "n": 100,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "迴龍",
+  "slug": "huilong",
+  "metro_lines": ["O"],
+  "tier": 3,
+  "tagline": "中正路出口旁無刺虱目魚粥、蔬食與老宅咖啡",
+  "shops": [
+    {
+      "key": "lurofa-milkfish-porridge",
+      "name": "魯肉發無刺虱目魚粥",
+      "dish": "無刺虱目魚肚粥、膠質滷肉飯、滷大腸",
+      "price": "滷肉飯 $40／魚肚粥 $95／滷大腸 $55",
+      "price_source": "2025–2026 食記",
+      "address": "新北市新莊區中正路730-18號",
+      "exit_walk": "捷運迴龍站1號出口步行約3分鐘",
+      "hours": "06:00–15:30（週日、週一公休）",
+      "sources": [
+        "https://www.gomaji.com/blog/%E8%BF%B4%E9%BE%8D%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+        "https://carriewu103.pixnet.net/blog/posts/12223512162"
+      ]
+    },
+    {
+      "key": "ziranfeng-veggie",
+      "name": "自然楓蔬活坊",
+      "dish": "青醬野菇義大利麵、三杯猴頭菇、蔬食燉飯",
+      "price": null,
+      "price_source": null,
+      "address": "新北市新莊區中正路925號",
+      "exit_walk": "捷運迴龍站2號出口步行約1分鐘",
+      "hours": "11:00–14:00、17:00–20:30（週二公休）",
+      "sources": [
+        "https://www.gomaji.com/blog/%E8%BF%B4%E9%BE%8D%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+      ]
+    },
+    {
+      "key": "linju-coffee-studio",
+      "name": "林椐 Neighborhood Coffee Studio",
+      "dish": "手沖單品咖啡、酒香提拉米蘇、特調飲品",
+      "price": null,
+      "price_source": null,
+      "address": "新北市新莊區中正路新生巷55號",
+      "exit_walk": "捷運迴龍站1號出口步行約6分鐘",
+      "hours": null,
+      "sources": [
+        "https://taiwan17go.com/o21food05/",
+        "https://blake.com.tw/blog/category/%E5%A4%A7%E5%8F%B0%E5%8C%97%E6%8D%B7%E9%81%8B%E7%BE%8E%E9%A3%9F/%E4%B8%AD%E5%92%8C%E6%96%B0%E8%98%86%E7%B7%9A/%E8%BF%B4%E9%BE%8D%E7%AB%99"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://www.gomaji.com/blog/%E8%BF%B4%E9%BE%8D%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+    "https://carriewu103.pixnet.net/blog/posts/12223512162",
+    "https://taiwan17go.com/o21food05/",
+    "https://blake.com.tw/blog/category/%E5%A4%A7%E5%8F%B0%E5%8C%97%E6%8D%B7%E9%81%8B%E7%BE%8E%E9%A3%9F/%E4%B8%AD%E5%92%8C%E6%96%B0%E8%98%86%E7%B7%9A/%E8%BF%B4%E9%BE%8D%E7%AB%99"
+  ],
+  "nearby_hubs": ["danfeng", "fu-jen-university"]
+}

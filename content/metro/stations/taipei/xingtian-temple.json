@@ -1,0 +1,97 @@
+{
+  "n": 39,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "行天宮",
+  "slug": "xingtian-temple",
+  "metro_lines": ["O"],
+  "tier": 1,
+  "tagline": "錦州街與松江市場排隊麻糬、日料、鵝肉與火鍋",
+  "shops": [
+    {
+      "key": "bulao-hakka-mochi",
+      "name": "不老客家傳統麻糬",
+      "dish": "手工包餡麻糬（花生、芝麻、紅豆、芋頭）、季節草莓大福",
+      "price": "單顆 $14／6顆盒裝 $80",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區松江路297巷1號",
+      "exit_walk": "捷運行天宮站3號出口步行約3分鐘",
+      "hours": "11:00–18:00（週日公休）",
+      "sources": [
+        "https://icecreamcat.tw/bulao/",
+        "https://almablog.tw/blog/post/183235"
+      ]
+    },
+    {
+      "key": "xiaoliu-shokudo",
+      "name": "小六食堂",
+      "dish": "無菜單日本料理（晚餐預約制）、生魚片丼飯定食",
+      "price": "晚餐無菜單 $900+10%",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區錦州街252號",
+      "exit_walk": "捷運行天宮站3號出口步行約3分鐘",
+      "hours": "11:30–14:00、18:00–21:00（週日公休）",
+      "sources": [
+        "https://goodeat.tw/food/six/",
+        "https://lordcat.net/archives/476"
+      ]
+    },
+    {
+      "key": "acheng-goose-jilin",
+      "name": "阿城鵝肉 吉林店",
+      "dish": "煙燻鵝肉、白斬鵝肉、鵝油拌飯、黃金筍",
+      "price": "鵝肉小份 $300–$320／鵝油拌飯 $25",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區吉林路105號",
+      "exit_walk": "捷運行天宮站1號出口步行約6分鐘",
+      "hours": "11:30–21:00",
+      "sources": [
+        "https://bobotravel.tw/blog/post/acheng-goose",
+        "https://tenjo.tw/acheng/"
+      ]
+    },
+    {
+      "key": "songjiang-stone-hotpot",
+      "name": "松江自助石頭火鍋城",
+      "dish": "現炒自助石頭火鍋、牛肉／豬肉盤、花枝丸",
+      "price": "開鍋費 $60／人，肉盤約 $70、配料 $20–$100",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區松江路315號1樓",
+      "exit_walk": "捷運行天宮站3號出口步行約3分鐘",
+      "hours": "11:00–23:30",
+      "sources": [
+        "https://anise.tw/263618",
+        "https://monicaleecat.pixnet.net/blog/posts/17343515522"
+      ]
+    },
+    {
+      "key": "soft-power-xingtian",
+      "name": "軟食力 行天宮店",
+      "dish": "古早味粉漿蛋餅（五香豆乳雞、雙蛋經典）、炸湯圓",
+      "price": "粉漿蛋餅 $45–$130",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區民權東路二段135巷30弄21號",
+      "exit_walk": "捷運行天宮站3號出口步行約6分鐘",
+      "hours": "07:00–14:00（週一公休）",
+      "sources": [
+        "https://icecreamcat.tw/soft-power/",
+        "https://nash.tw/letsgosoft/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://icecreamcat.tw/bulao/",
+    "https://almablog.tw/blog/post/183235",
+    "https://goodeat.tw/food/six/",
+    "https://lordcat.net/archives/476",
+    "https://bobotravel.tw/blog/post/acheng-goose",
+    "https://tenjo.tw/acheng/",
+    "https://anise.tw/263618",
+    "https://monicaleecat.pixnet.net/blog/posts/17343515522",
+    "https://icecreamcat.tw/soft-power/",
+    "https://nash.tw/letsgosoft/"
+  ],
+  "nearby_hubs": []
+}

@@ -53,17 +53,24 @@ test("Sakura dark mode carries between the workspace and travel guides", async (
   await expect(page.locator(".theme-switch").getByRole("switch")).toHaveAttribute("aria-checked", "true");
 });
 
-test("both city map pages keep Sakura controls and dark mode on mobile", async ({ page }) => {
+test("both city metro hubs keep Sakura controls and dark mode on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
-  for (const path of ["/metro", "/shanghai"]) {
+  for (const [path, sibling] of [
+    ["/metro", "/shanghai"],
+    ["/shanghai", "/metro"],
+  ] as const) {
     await page.goto(path);
     await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 255, 255)");
-    await expect(page.getByTestId("city-switch")).toBeVisible();
-    await expect(page.locator("nav.top .mobile-nav")).toHaveCount(0);
+    await expect(page.locator("nav.top .mobile-nav")).toBeVisible();
+    await expect(page.locator(`nav.editorial-hubs a[href="${path}"]`)).toHaveAttribute("aria-current", "page");
+    await expect(page.locator(`a.metro-city-switch-link[href="${sibling}"]`)).toBeVisible();
+    await expect(page.locator("footer.site")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
   }
   await page.goto("/zh-tw/travel");
   await page.getByRole("switch", { name: "深色模式" }).click();
+  await page.goto("/metro");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(24, 20, 36)");
   await page.goto("/shanghai");
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(24, 20, 36)");
   await page.goto("/trips/pocket-city/Taipei/index.html", { waitUntil: "domcontentloaded" });
