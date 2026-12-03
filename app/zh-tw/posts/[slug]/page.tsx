@@ -5,6 +5,7 @@ import { getFoodStations, getShanghaiFoodStations } from "../../../../lib/metro"
 import { SITE_ORIGIN } from "../../../../lib/site-content";
 import { guideHeading, safeJsonLd } from "../../../../lib/metro-guide.mjs";
 import BookingCta from "../../../components/BookingCta";
+import PostGallery from "../../../components/PostGallery";
 import "../../guides/guides.css";
 import "../post-gallery.css";
 
@@ -123,30 +124,14 @@ export default async function PostPage(props: Props) {
           {post.publishedExcerpt && <p className="guide-small">節錄，兩筆評論價格請見 Threads 原文。</p>}
         </header>
         {post.images?.length ? (
-          <section className="post-gallery" aria-labelledby="post-gallery-heading">
-            <div className="post-gallery-heading">
-              <h2 id="post-gallery-heading">貼文圖集</h2>
-              <p className="guide-small">共 {post.images.length} 張 · 左右滑看，點圖放大</p>
-            </div>
-            <div className="post-gallery-track" tabIndex={0} role="region" aria-label="貼文圖片，可左右捲動">
-              <ol>
-                {post.images.map((image, index) => (
-                  <li key={image.src}>
-                    <figure>
-                      <a href={image.src} aria-label={`放大第 ${index + 1} 張：${image.alt}`}>
-                        <img src={image.src} alt={image.alt} width={image.width} height={image.height}
-                          loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "low"} />
-                      </a>
-                      <figcaption>
-                        <span className="post-gallery-count">{index + 1} / {post.images!.length}</span>
-                        <span className="post-gallery-caption">{image.alt}</span>
-                      </figcaption>
-                    </figure>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </section>
+          <PostGallery
+            images={post.images}
+            headingId="post-gallery-heading"
+            heading="貼文圖集"
+            subtitle={`共 ${post.images.length} 張 · 左右滑看，點圖放大`}
+            regionLabel="貼文圖片，可左右捲動"
+            locale="zh-Hant"
+          />
         ) : null}
         {hasCustomCta && (
           <BookingCta surface="post" slug={post.slug} variant="pill" title={customCtaTitle} />

@@ -64,8 +64,8 @@
   color: var(--muted);
 }
 .theme-switch { margin: 0; zoom: .78; }
-.theme-switch:not(:defined) { display: none; }
-.theme-control:has(.theme-switch:not(:defined)) > span { display: none; }
+.theme-switch:not(:defined) { display: inline-block; width: 108px; height: 54px; visibility: hidden; }
+.theme-control:has(.theme-switch:not(:defined)) > span { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   body, body:has(.trip-dashboard), .appbar, .trip-widget,
   .trip-feature .trip-ticket, .journey-ws-journal, .col-ws-card {
@@ -176,11 +176,11 @@ body:has(.trip-dashboard) .shellbar, .shellbar { min-height: 5.2rem; }
 }
 .shellbar .brand { font-size: 3rem; }
 :root body .appbar .appnav {
-  background: var(--paper);
-  border: 2px solid var(--comic-edge);
+  background: transparent;
+  border: 0;
   border-radius: .85rem;
-  box-shadow: var(--comic-press-shadow);
-  padding: .19rem;
+  box-shadow: none;
+  padding: 0;
 }
 :root body .appbar .appnav a { border-radius: .52rem; color: var(--ink); }
 :root body .appbar .appnav a[aria-current] {
@@ -194,7 +194,16 @@ body:has(.trip-dashboard) .shellbar, .shellbar { min-height: 5.2rem; }
   box-shadow: none;
   padding: 0;
 }
-.workspace-tabs:not(:defined) { display: flex; }
+.workspace-tabs:not(:defined) {
+  display: grid;
+  grid-template-columns: var(--workspace-tab-columns);
+  border: 2px solid var(--comic-edge);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 3px 4px 0 var(--comic-petal);
+}
+.workspace-tabs:not(:defined) a + a { border-inline-start: 1px solid var(--line); }
+.workspace-tabs:not(:defined) a:last-child { border-inline-start-width: 2px; }
 .workspace-tabs {
   width: clamp(21rem, 36vw, 25rem);
   --sk-card: var(--paper);
@@ -208,10 +217,11 @@ body:has(.trip-dashboard) .shellbar, .shellbar { min-height: 5.2rem; }
 }
 :root[lang="zh-Hant"] .workspace-tabs a { font-style: normal; }
 .workspace-tabs::part(indicator) { background: var(--comic-wash); }
-:root body .appbar .appnav .workspace-tabs:defined a {
+:root body .appbar .appnav .workspace-tabs a {
   min-height: 2.65rem;
-  justify-items: center;
-  padding-inline: .25rem;
+  display: grid;
+  place-items: center;
+  padding: 0 .25rem;
   border-radius: 0;
   z-index: 1;
 }
@@ -570,8 +580,7 @@ body:has(.trip-dashboard) .shellbar, .shellbar { min-height: 5.2rem; }
   outline-offset: 3px;
 }
 @media (max-height: 28rem) { .waitlist-dialog { overflow: auto } }
-.waitlist-form .waitlist-status { margin: .85rem 0 0; color: var(--green); font-weight: 650; }
-.waitlist-status:empty { display: none; }
+.waitlist-form .waitlist-status { margin: .85rem 0 0; min-height: 1.45em; color: var(--green); font-weight: 650; }
 :root[lang="en"] .atlas-ws-tile-label small { display: none; }
 .ws-guide { width: min(100%, 64rem); margin-inline: auto; }
 .guide-header {
@@ -622,9 +631,15 @@ body:has(.trip-dashboard) .shellbar, .shellbar { min-height: 5.2rem; }
   --sk-bw: 2px;
   --sk-sh: var(--comic-press-shadow);
 }
-:is(.trip-search, .waitlist-email, .trip-form-input)::part(input) {
+:is(.trip-search, .waitlist-email, .trip-form-input)::part(input),
+.trip-tools input.trip-search {
+  width: var(--sk-input-width, min(14rem, 53vw));
+  max-width: 100%;
+  background: var(--paper);
   color: var(--ink);
-  border-color: var(--comic-edge);
+  border: 2px solid var(--comic-edge);
+  border-radius: .65rem;
+  box-shadow: var(--comic-press-shadow);
   font: 650 .88rem/1.4 var(--sakuga-ui);
   padding: .62rem .75rem;
 }

@@ -93,7 +93,7 @@ nav.top.metro-map-nav {
   box-shadow: none;
 }
 .metro-map-page .pin .gr { border-radius: 14px; }
-.metro-map-page :is(.hud.cart b, .hud.hint, .pin .lab) { font-family: var(--sakura-type); }
+.metro-map-page :is(.hud.cart b, .hud.cart span, .hud.hint, .pin .lab) { font-family: var(--sakura-type); }
 .metro-map-page .hud.hint {
   border-style: solid;
   border-color: var(--sakura-line);

@@ -10,6 +10,16 @@
 }
 
 @font-face {
+  font-family: "Caveat Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Helvetica");
+  font-weight: 600;
+  size-adjust: 67.04%;
+  ascent-override: 143.21%;
+  descent-override: 44.75%;
+  line-gap-override: 0%;
+}
+
+@font-face {
   font-family: Iansui;
   font-weight: 400;
   font-display: swap;
@@ -31,6 +41,12 @@
 
 * {
   box-sizing: border-box;
+}
+
+@media (min-width: 801px) {
+  html {
+    scrollbar-gutter: stable;
+  }
 }
 
 html,
@@ -115,7 +131,8 @@ nav.top.has-city .city-switch-row {
   display: flex;
   gap: 10px;
   align-items: center;
-  font: 600 34px Caveat, cursive;
+  min-height: 44px;
+  font: 600 34px/1 Caveat, "Caveat Fallback", cursive;
   text-decoration: none;
   color: var(--ink);
 }
@@ -356,6 +373,28 @@ footer.site p a {
 @media (max-width: 800px) {
   :root {
     --gap: 64px;
+  }
+
+  .mobile-nav {
+    position: relative;
+    display: block;
+    justify-self: end;
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .mobile-nav summary {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    border: 2px solid var(--sakura-edge, #1d1a4a);
+    border-radius: 9px;
+    list-style: none;
+  }
+
+  .mobile-nav summary::-webkit-details-marker {
+    display: none;
   }
 
   nav.top {

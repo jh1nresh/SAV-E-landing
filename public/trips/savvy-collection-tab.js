@@ -104,22 +104,45 @@
     note.setAttribute("role", "status");
     const list = element("ul", "col-ws-publication-list");
     const retry = element("button", "col-ws-cancel", "重新載入");
-    const more = element("button", "col-ws-cancel", "顯示更多");
+    const more = element("button", "col-ws-cancel col-ws-more-slot", "顯示更多");
     more.type = retry.type = "button";
     shelf.append(header, controls, note, list, retry, more);
     let entries = [];
     let cities = null;
     let phase = "loading";
     let limit = 6;
+    function skeletonRow() {
+      const item = element("li", "col-ws-publication-skeleton");
+      item.setAttribute("aria-hidden", "true");
+      item.append(
+        element("span", "col-ws-skeleton-bar col-ws-skeleton-bar--meta"),
+        element("span", "col-ws-skeleton-bar col-ws-skeleton-bar--title"),
+        element("span", "col-ws-skeleton-bar col-ws-skeleton-bar--sub"),
+      );
+      return item;
+    }
     function draw() {
+      const loading = phase === "loading";
       const scope = cities ? entries.filter(row => cities.has(row.city)) : entries;
       const regions = [...new Set(scope.map(row => row.region).filter(Boolean))];
       const previous = region.value;
       region.replaceChildren(option("", "全部地區"), ...regions.map(r => option(r, r)));
       region.value = regions.includes(previous) ? previous : "";
-      controls.hidden = !scope.length;
-      region.hidden = regions.length < 2;
+      controls.hidden = !loading && !scope.length;
+      region.hidden = !loading && regions.length < 2;
+      region.disabled = kind.disabled = loading;
       retry.hidden = phase !== "error";
+      if (loading) {
+        list.replaceChildren(...Array.from({ length: limit }, skeletonRow));
+        more.hidden = false;
+        more.dataset.loading = "true";
+        more.disabled = true;
+        note.textContent = "";
+        note.hidden = true;
+        return;
+      }
+      delete more.dataset.loading;
+      more.disabled = false;
       const matches = scope.filter(row => (!region.value || row.region === region.value) && (!kind.value || row.kind === kind.value));
       list.replaceChildren(...matches.slice(0, limit).map(row => {
         const item = element("li");
@@ -131,7 +154,7 @@
         return item;
       }));
       more.hidden = matches.length <= limit;
-      note.textContent = phase === "loading" ? "載入中…" : phase === "error" ? "暫時無法載入攻略與原文。" :
+      note.textContent = phase === "error" ? "暫時無法載入攻略與原文。" :
         !matches.length ? "目前沒有符合的文章。" : "";
       note.hidden = !note.textContent;
     }
