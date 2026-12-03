@@ -7,6 +7,12 @@ import {
   isVerifiedPublicLink,
   sanitizeSocialPlacePack,
 } from "../../lib/social-places-filter.mjs";
+import {
+  ALLOWED_FEEDBACK_SIGNALS,
+  buildFeedbackPayload,
+  scrubFeedbackReason,
+  submitPlaceFeedback,
+} from "../../lib/place-feedback.mjs";
 import { hasUnapprovedVendorMention } from "../../scripts/public-guide-copy.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -335,4 +341,49 @@ test("explore affiliates strictly render only active Travelpayouts programs", ()
   const exploreBlock = affSrc.slice(affSrc.indexOf("const EXPLORE_CITY_SEEDS"), affSrc.indexOf("export function getActiveMerchants"));
   assert.ok(exploreBlock.length > 0);
   assert.equal(/merchant:\s*"(tripcom|agoda|getyourguide)"/.test(exploreBlock), false);
+});
+
+test("place feedback helper enforces zero-PII contract, allowed enum, and graceful local fallback", async () => {
+  assert.deepEqual(ALLOWED_FEEDBACK_SIGNALS, [
+    "suspected_ad_shill",
+    "place_closed",
+    "coord_wrong",
+    "foreign_card_ok",
+    "foreign_card_failed",
+    "english_menu_ok",
+    "helpful_consensus",
+  ]);
+
+  const payload = buildFeedbackPayload({
+    signalType: "foreign_card_ok",
+    socialLinkId: "psl_1234567890ab",
+    reasonText: "Alipay worked! Contact test@example.com or +886-912-345-678 " + "x".repeat(200),
+  });
+  assert.equal(payload.signal_type, "foreign_card_ok");
+  assert.equal(payload.client_surface, "web_explore");
+  assert.equal(payload.social_link_id, "psl_1234567890ab");
+  assert.ok(payload.reason_text && payload.reason_text.length <= 160);
+  assert.equal(payload.reason_text.includes("test@example.com"), false);
+  assert.equal(payload.reason_text.includes("912-345-678"), false);
+  assert.equal(JSON.stringify(payload).includes('"not' + 'es"'), false);
+  assert.equal(hasUnapprovedVendorMention(JSON.stringify(payload)), false);
+
+  assert.equal(scrubFeedbackReason("   "), null);
+  assert.throws(() => buildFeedbackPayload({ signalType: "not_a_signal" }), /Unsupported feedback/);
+
+  // Graceful local fallback when no API URL is configured
+  const offlineRes = await submitPlaceFeedback({
+    savvyPlaceId: "svp_shanghai_poi_e2989b95",
+    signalType: "helpful_consensus",
+    apiBaseUrl: "",
+  });
+  assert.equal(offlineRes.ok, true);
+  assert.equal(offlineRes.mode, "local");
+
+  // Rejects invalid place IDs cleanly without throwing
+  const badRes = await submitPlaceFeedback({
+    savvyPlaceId: "invalid-id",
+    signalType: "helpful_consensus",
+  });
+  assert.equal(badRes.ok, false);
 });

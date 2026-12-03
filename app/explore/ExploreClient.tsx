@@ -540,6 +540,8 @@ export default function ExploreClient({
                   )}
 
                 <UnbiasedConsensus
+                  savvyPlaceId={place.savvy_place_id}
+                  regionJurisdiction={place.region_jurisdiction}
                   consensus={place.unbiased_consensus}
                   links={place.links}
                   lang={lang}

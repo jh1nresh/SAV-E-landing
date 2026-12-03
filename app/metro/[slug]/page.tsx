@@ -317,6 +317,8 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
 
             {matchedSocial && (
               <UnbiasedConsensus
+                savvyPlaceId={matchedSocial.savvy_place_id}
+                regionJurisdiction={matchedSocial.region_jurisdiction}
                 consensus={matchedSocial.unbiased_consensus}
                 links={matchedSocial.links}
                 compact

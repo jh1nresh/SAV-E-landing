@@ -1,9 +1,11 @@
 import type {
   PlaceSocialLinkPublic,
+  RegionJurisdiction,
   SocialPlatform,
   UnbiasedConsensusData,
 } from "../../lib/social-places";
 import type { SiteLang } from "../site";
+import PlaceFeedbackStrip from "./PlaceFeedbackStrip";
 import "./unbiased-consensus.css";
 
 const PLATFORM_LABELS: Record<SocialPlatform, { zh: string; en: string }> = {
@@ -27,6 +29,8 @@ function tierLabel(link: PlaceSocialLinkPublic, lang: SiteLang): string {
 }
 
 export interface UnbiasedConsensusProps {
+  savvyPlaceId?: string;
+  regionJurisdiction?: RegionJurisdiction;
   consensus: UnbiasedConsensusData;
   links: PlaceSocialLinkPublic[];
   lang?: SiteLang;
@@ -35,6 +39,8 @@ export interface UnbiasedConsensusProps {
 }
 
 export default function UnbiasedConsensus({
+  savvyPlaceId,
+  regionJurisdiction,
   consensus,
   links,
   lang = "zh-Hant",
@@ -167,6 +173,15 @@ export default function UnbiasedConsensus({
           );
         })}
       </div>
+
+      {savvyPlaceId && (
+        <PlaceFeedbackStrip
+          savvyPlaceId={savvyPlaceId}
+          regionJurisdiction={regionJurisdiction}
+          primaryLinkId={verifiedLinks[0]?.link_id ?? null}
+          lang={lang}
+        />
+      )}
     </section>
   );
 }
