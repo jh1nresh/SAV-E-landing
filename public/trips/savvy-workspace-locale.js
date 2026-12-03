@@ -57,6 +57,7 @@ Savvy Pocket City 地圖：在台北城市地圖上探索收藏的地點。|Savv
 12 月台北 6 大話題特展 早鳥預售先買起來|6 Must-See Taipei Exhibitions (Dec 2026)
 莫內到馬諦斯、藥師少女、膽大黨海外首展、排球少年與幾米沉浸展，板南線一線逛完。|Monet to Matisse, Apothecary Diaries, DAN DA DAN, Haikyu!! & Jimmy Liao along the MRT Blue Line.
 本月強檔|December spotlight
+2026.12.12 起|From Dec 12, 2026
 冬季特展|Winter exhibitions
 主要展館|Venues
 台北 4 館|4 Taipei venues
@@ -78,7 +79,7 @@ Savvy Pocket City 地圖：在台北城市地圖上探索收藏的地點。|Savv
 全部城市貼文 →|All city posts →
 海外旅行攻略 →|Travel guides →
 海外攻略|Travel guides
-日韓歐澳|Japan, Korea, Europe & Australia
+日韓歐澳|Overseas
 海外自由行路線與訂票指南|Overseas Travel Routes & Ticket Guides
 釜山膠囊列車、福岡機場直達交通與巴黎鐵塔選票，出發前一次看懂。|Busan Capsule Train, Fukuoka Airport transit, and Paris Eiffel Tower ticket picks in one place.
 攻略主題|Topic
@@ -98,6 +99,90 @@ Savvy Pocket City 地圖：在台北城市地圖上探索收藏的地點。|Savv
 探索地圖 ↗|Explore map ↗
 城市與攻略總覽|City and guide hubs
 核心攻略入口|Core guide hubs
+本週必看與捷運美食入口|Weekly picks and metro food maps
+本週必看|Weekly picks
+全部攻略 →|All guides →
+咖啡活動|Coffee event
+傳統早餐|Traditional breakfast
+必比登|Bib Gourmand
+釜山|Busan
+福岡|Fukuoka
+巴黎|Paris
+親子特展|Family & events
+散步路線|City walks
+台北咖啡節 10 家必喝 先存起來|Taipei Coffee Festival: 10 Must-Try Cafes
+台北傳統早餐攻略｜阜杭豆漿到廟口|Taipei Traditional Breakfast: Soy Milk & Danbing
+台北傳統早餐攻略|Taipei Traditional Breakfast Guide
+上海必比登美食｜本幫菜與生煎排法|Shanghai Bib Gourmand: Benbang & Shengjian
+上海必比登美食攻略|Shanghai Bib Gourmand Food Guide
+釜山海雲台膠囊列車與海岸列車選票|Busan Haeundae: Sky Capsule vs. Beach Train
+捷運美食地圖快捷入口|Metro food map quick links
+台北捷運|Taipei Metro
+Savvy 簡介與站內規模|About Savvy and library stats
+存下 IG / Threads 美食與特展，直接照捷運站與攻略走。|Save IG & Threads food finds and exhibitions, then follow station maps and guides.
+全站收錄規模|Site library scale
+捷運站美食|Metro stations
+整理指南|Saving guides
+探索城市貼文與攻略|Explore city posts and guides
+探索城市靈感|Explore city finds
+搜尋全站貼文、特展、餐廳或捷運站|Search all posts, exhibitions, food, or stations
+搜尋全站攻略、咖啡、莫內、龍山寺、釜山…|Search guides, coffee, Monet, Longshan, Busan…
+探索分類篩選|Filter explore picks
+最新精選|Featured
+特展活動|Exhibitions
+美食清單|Food lists
+12 月台北 6 大話題特展攻略|6 Must-See Taipei Exhibitions (Dec 2026)
+莫內、藥師少女、膽大黨、排球少年與幾米，板南線一線逛完。|Monet, Apothecary Diaries, DAN DA DAN, Haikyu!! & Jimmy Liao along the MRT Blue Line.
+圓山花博 60+ 精品品牌齊聚，13 家海外名店首度來台。|60+ specialty coffee brands at Taipei Expo Park, including 13 overseas roasters.
+6 家代表性台式早午餐，附捷運出口與實際收攤時間。|6 iconic Taiwanese breakfast spots with MRT exits and real closing times.
+地鐵 1、2、8、10 號線 6 家必比登與經典小館錯峰路線。|6 Bib Gourmand & classic eateries along Shanghai Metro lines 1, 2, 8 & 10.
+上海散步街道＋上海迪士尼攻略|Shanghai Street Walks & Disneyland Guide
+地鐵 11 號線串聯武康路、安福路與迪士尼一日動線。|Connect Wukang Road, Anfu Road, and Shanghai Disney along Metro Line 11.
+上海本幫菜推薦 7 家｜蘭心到小紹興|7 Classic Shanghai Benbang Restaurants
+進賢路老牌小館到經典本幫名店，招牌菜與地圖一次收。|From Jinxian Road staples to Benbang classics, with signature dishes and map pins.
+尾浦搭膠囊、青沙浦轉海岸列車，獨旅與雙人票一次比。|Mipo Sky Capsule vs. Cheongsapo Beach Train compared for solo and pair trips.
+福岡機場到博多直達巴士與地鐵攻略|Fukuoka Airport to Hakata: Bus vs. Subway
+國際線入境搭直達巴士省搬行李，或轉國內線 5 分鐘進博多。|Direct airport bus with luggage vs. 5-minute subway ride from domestic terminal.
+台灣｜牛肉麵必吃榜 10 家|Taiwan Top 10 Beef Noodle Shops
+紅燒、清燉與台北排隊名店一次整理，出門直接照單吃。|Braised, clear-broth, and cult-favorite Taipei beef noodle bowls in one list.
+巴黎艾菲爾鐵塔門票二樓與登頂選票|Paris Eiffel Tower Tickets: 2nd Floor vs. Summit
+二樓、登頂、樓梯與電梯票差，出發前避開現場排隊。|Compare 2nd floor, summit, stairs, and lift tickets before you go.
+木柵動物園企鵝遊行半日路線|Taipei Zoo Penguin Walk Half-Day Route
+搭文湖線看企鵝散步與園區動線安排，週末半日就能走完。|Easy half-day Brown Line route for the penguin walk and zoo highlights.
+台北｜火鍋必吃榜 10 家|Taipei Top 10 Hot Pot Picks
+冬季聚餐、麻辣鍋與在地必收人氣名店清單。|Winter gatherings, spicy mala broths, and local favorite hot pot spots.
+閱讀內容 →|Read guide →
+全站更多符合結果|More matches across Savvy
+貼文|Post
+攻略|Guide
+正在搜尋全站內容…|Searching all guides and posts…
+沒有符合此分類的精選內容。|No curated picks in this category yet.
+沒有符合的內容|No matches found
+瀏覽全部 51 篇城市貼文 →|Browse all 51 city posts →
+全部 11 篇旅行攻略 →|All 11 travel guides →
+Google Maps 整理指南 →|Google Maps organizing guides →
+捷運站美食地圖|Metro Station Food Maps
+出站就開吃，點選熱門站點直接看周邊精選店家。|Step out and eat—tap a station for curated nearby restaurants.
+台北捷運美食地圖|Taipei Metro Food Map
+涵蓋板南線、淡水信義線與文湖線 23 個熱門捷運站，每站精選 5 家口碑好店與步行距離。|23 Taipei MRT stations across Blue, Red, and Brown lines with 5 curated eats per stop.
+台北捷運熱門站點|Popular Taipei MRT stations
+東門|Dongmen
+雙連|Shuanglian
+龍山寺|Longshan Temple
+中山|Zhongshan
+大安|Daan
+西門|Ximen
+開啟完整台北捷運地圖 →|Open full Taipei MRT map →
+上海地鐵美食地圖|Shanghai Metro Food Map
+串聯本幫菜老館、武康路散步與地鐵沿線 8 大人氣站點，出門直接照站點吃透上海。|8 key Shanghai Metro stations linking Benbang classics, Wukang Road, and local noodles.
+上海地鐵熱門站點|Popular Shanghai Metro stations
+豫園|Yuyuan
+靜安寺|Jing’an Temple
+交通大學・武康路|Jiaotong Univ. / Wukang Rd
+陸家嘴|Lujiazui
+黃陂南路|South Huangpi Rd
+開啟完整上海地鐵地圖 →|Open full Shanghai Metro map →
+旅行小工具：即時換匯・城市時間|Travel tools: Currency converter & world clocks
 投影片|Slide
 輪播|Carousel
 上一則消息|Previous slide
@@ -258,6 +343,13 @@ Savvy Pocket City 地圖：在台北城市地圖上探索收藏的地點。|Savv
       [/^(\d+) 天 · (\d+) 個地點$/, (_, days, places) => days + (days === '1' ? ' day' : ' days') + ' · ' + places + (places === '1' ? ' place' : ' places')],
       [/^(.*?)(\d+) 個地點$/, (_, prefix, n) => prefix.replace(/^(.+?) · $/, (_, city) => english(city) + ' · ') + n + (n === '1' ? ' place' : ' places')],
       [/^(\d+) 處$/, (_, n) => n + (n === '1' ? ' place' : ' places')],
+      [/^精選 (\d+) 篇$/, (_, n) => n + ' curated picks'],
+      [/^找到 (\d+) 筆結果$/, (_, n) => n + (n === '1' ? ' result' : ' results')],
+      [/^(\d+) 篇全站收錄$/, (_, n) => n + ' more across Savvy'],
+      [/^(\d+) 站精選$/, (_, n) => n + ' stations'],
+      [/^(\d+) 站 →$/, (_, n) => n + ' stops →'],
+      [/^(\d+) 站攻略$/, (_, n) => n + ' stations'],
+      [/^找不到「(.+)」的相關貼文或攻略，試試看「咖啡」、「莫內」、「龍山寺」或「釜山」。$/, (_, q) => 'No matches for “' + q + '”. Try “coffee”, “Monet”, “Longshan”, or “Busan”.'],
       [/^參考匯率(.*)$/, (_, rest) => 'Reference rates' + rest],
       [/^我去過(.+)$/, (_, city) => 'Mark ' + english(city) + ' as visited'],
       [/^在新分頁展開(.+)$/, (_, name) => 'Open ' + english(name) + ' in a new tab'],
@@ -269,7 +361,7 @@ Savvy Pocket City 地圖：在台北城市地圖上探索收藏的地點。|Savv
     ];
     for (const [pattern, replace] of patterns) if (pattern.test(value)) return value.replace(pattern, replace);
     const parts = value.split(' · ');
-    return parts.length > 1 ? parts.map(part => copy.get(part) || part).join(' · ') : value;
+    return parts.length > 1 ? parts.map(part => english(part)).join(' · ') : value;
   }
   function update(node, property, value, write) {
     const memory = remembered.get(node) || new Map();
