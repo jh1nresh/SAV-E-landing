@@ -1,4 +1,4 @@
-export type AffiliateSurface = "travel" | "guide" | "post" | "metro";
+export type AffiliateSurface = "travel" | "guide" | "post" | "metro" | "explore";
 
 export type AffiliateLocale = "zh-Hant" | "en";
 
@@ -66,6 +66,13 @@ export function getTravelMerchantLink(
 ): TravelMerchantLink | null;
 
 export function hasCustomPostAffiliates(slug: string): boolean;
+
+export function getActiveMerchants(): AffiliateMerchant[];
+
+export function getExploreAffiliatesForCity(
+  city: string,
+  options?: AffiliateResolveOptions,
+): AffiliateItem[];
 
 export function getAffiliatesForPage(
   surface: AffiliateSurface,

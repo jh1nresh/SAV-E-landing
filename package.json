@@ -5,7 +5,7 @@
   "scripts": {
     "predev": "npm run prepare:content",
     "dev": "next dev",
-    "prebuild": "node scripts/guard-build-scripts.mjs && node scripts/run-bounded.mjs --timeout-ms 60000 --label build-metro -- node scripts/build-metro.mjs && node scripts/run-bounded.mjs --timeout-ms 60000 --label build-editorial -- node scripts/build-editorial.mjs && node scripts/run-bounded.mjs --timeout-ms 15000 --retries 2 --label make-og -- node scripts/make-og.mjs",
+    "prebuild": "node scripts/guard-build-scripts.mjs && node scripts/run-bounded.mjs --timeout-ms 60000 --label build-metro -- node scripts/build-metro.mjs && node scripts/run-bounded.mjs --timeout-ms 60000 --label build-editorial -- node scripts/build-editorial.mjs && node scripts/run-bounded.mjs --timeout-ms 60000 --label build-social-pack -- node scripts/build-social-pack.mjs && node scripts/run-bounded.mjs --timeout-ms 15000 --retries 2 --label make-og -- node scripts/make-og.mjs",
     "build": "node scripts/guard-build-scripts.mjs && node scripts/run-bounded.mjs --timeout-ms 480000 --label next-build -- node node_modules/next/dist/bin/next build",
     "start": "next start",
     "lint": "tsc --noEmit",
@@ -17,7 +17,7 @@
     "pretypecheck": "npm run prepare:content",
     "pretest": "npm run prepare:content",
     "prelint": "npm run prepare:content",
-    "prepare:content": "node scripts/guard-build-scripts.mjs && node scripts/run-bounded.mjs --timeout-ms 60000 --label build-metro -- node scripts/build-metro.mjs && node scripts/run-bounded.mjs --timeout-ms 60000 --label build-editorial -- node scripts/build-editorial.mjs"
+    "prepare:content": "node scripts/guard-build-scripts.mjs && node scripts/run-bounded.mjs --timeout-ms 60000 --label build-metro -- node scripts/build-metro.mjs && node scripts/run-bounded.mjs --timeout-ms 60000 --label build-editorial -- node scripts/build-editorial.mjs && node scripts/run-bounded.mjs --timeout-ms 60000 --label build-social-pack -- node scripts/build-social-pack.mjs"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.1",

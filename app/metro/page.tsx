@@ -38,7 +38,7 @@ export default function MetroFoodPage() {
       <h2 className="guide-title" id="metro-directory-title">台北、上海捷運美食攻略</h2>
       <p className="guide-lead">先選一站，再看餐點、參考價格和店家位置。</p>
       <p className="guide-small">{FOOD_DISCLAIMER}</p>
-      <nav className="food-city-index" aria-label="依城市找美食"><a href="#taipei">台北捷運</a><a href="#shanghai">上海地鐵</a><a href="#hero">回到捷運地圖</a></nav>
+      <nav className="food-city-index" aria-label="依城市找美食"><a href="#taipei">台北捷運</a><a href="#shanghai">上海地鐵</a><a href="/explore">無業配創作者地圖</a><a href="#hero">回到捷運地圖</a></nav>
     </header>
     <MetroGuideDirectory cities={cities} />
   </section></MetroMapPage>;

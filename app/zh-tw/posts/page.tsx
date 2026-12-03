@@ -49,7 +49,7 @@ export default function PostsIndex() {
       <a href="/" className="guide-back">← 回到 Savvy</a>
       <header className="guide-header">
         <h1 className="guide-title">城市貼文</h1>
-        <p className="guide-small">@savvysave_ · {threadPosts.length + sourceOnlyPosts.length} 則</p>
+        <p className="guide-small">@savvysave_ · {threadPosts.length + sourceOnlyPosts.length} 則 · <a href="/explore">看跨創作者無業配地圖 →</a></p>
       </header>
       {destinations.length ? (
         <nav className="guide-toc" aria-label="按目的地瀏覽">

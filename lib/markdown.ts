@@ -16,12 +16,14 @@ import { relatedStations, shuanglianComparison, shuanglianComparisonHeaders, shu
 import { FOOD_DISCLAIMER, foodShopRows } from "./metro-logic.mjs";
 import { METRO_MAP_COPY, TESTFLIGHT_URL } from "../app/site";
 import { infoPages, privacyGuidance, SITE_ORIGIN } from "./site-content";
+import { getSocialCreators, getSocialPlacePack, getVerifiedSocialPlaces } from "./social-places";
 
 const link = (name: string, path: string) => `[${name}](${SITE_ORIGIN}${path})`;
 const sections = (items: readonly { heading: string; text: string }[]) => items.map(item => `## ${item.heading}\n\n${item.text}`).join("\n\n");
 const resources = `## Public resources\n\n${[
   ["About Savvy", "/about"], ["Contact Savvy", "/contact"], ["Privacy", "/privacy"],
   ["Savvy API documentation and agent access", "/docs"], ["Savvy homepage", "/"],
+  ["無業配創作者美食地圖", "/explore"],
   ["Shanghai metro food notes", "/shanghai"], ["Taipei and Shanghai food guides", "/metro"],
   ["旅行攻略", TRAVEL_ROOT], ["Travel guides (English)", EN_TRAVEL_ROOT], ["城市貼文", "/zh-tw/posts"], ["收藏整理指南", GUIDE_ROOT], ["Agent instructions", "/llms.txt"], ["Sitemap", "/sitemap.xml"],
 ].map(([name, path]) => `- ${link(name, path)}`).join("\n")}`;
@@ -52,6 +54,7 @@ Integration boundary: this landing site advertises no supported public account A
 
 ## Metro food maps & station guides
 
+- ${link("Unbiased Social Map (無業配創作者地圖)", "/explore.md")}: Ad-free multi-creator Taipei & Shanghai consensus (highlights, caveats, Mainland China survival kit).
 - ${link("Taipei and Shanghai food notes", "/metro.md")}: Full station directory and source disclosures.
 - ${link("Shanghai metro food map", "/shanghai.md")}: Shanghai metro station food notes (prices in CNY).
 ${getFoodStations().slice(0, 6).map(s => `- ${link(guideHeading(s), `/metro/${s.slug}.md`)}: Taipei MRT food guide.`).join("\n")}
@@ -149,6 +152,28 @@ Savvy 是 iOS 美食地圖收藏 App。儲存社群連結、確認地點，並�
 ${resources}
 `;
   if (path === "/discover") return markdownFor("/metro");
+  if (path === "/explore") {
+    const pack = getSocialPlacePack();
+    const places = getVerifiedSocialPlaces();
+    const creators = getSocialCreators();
+    return [
+      "# 無業配創作者美食地圖｜Savvy",
+      `過濾業配與公關文的公開口碑地圖。已核實 ${pack.summary.total_places} 處地點、${pack.summary.total_verified_links} 則無業配來源、攔截 ${pack.summary.total_quarantined_links} 則疑似業配。`,
+      `收錄創作者：${creators.map((c) => `${c.creator_handle}（${c.display_name}）`).join("、")}`,
+      ...places.slice(0, 30).map((place) => [
+        `## ${place.canonical_name}（${place.city}）`,
+        place.unbiased_consensus.summary,
+        place.unbiased_consensus.highlights.length
+          ? `- 好評亮點：${place.unbiased_consensus.highlights.join("；")}`
+          : null,
+        place.unbiased_consensus.caveats.length
+          ? `- 老實說注意：${place.unbiased_consensus.caveats.join("；")}`
+          : null,
+        `- 來源：${place.links.map((l) => `[${l.creator_handle} (${l.platform})](${l.canonical_url})`).join(" · ")}`,
+      ].filter(Boolean).join("\n")),
+      resources,
+    ].join("\n\n") + "\n";
+  }
   if (path === "/shanghai") return metroMapMarkdown("shanghai");
   if (path === EN_TRAVEL_ROOT) {
     const entries = enTravelGuides.map((g) => `- ${link(g.en.title, enTravelPath(g.slug))}: ${g.en.description}`);

@@ -8,7 +8,9 @@ import { postPath, threadPosts, type ThreadPost } from '../../zh-tw/posts/conten
 import TestList from '../../TestList';
 import { SITE_ORIGIN } from '../../../lib/site-content';
 import { shopSearchHref, guideCityName, guideDescription, guideHeading, guideStationName, guideStructuredData, guideTitle, guideUpdatedAt, safeJsonLd, shopAnchor, shopMapLink, shopPhoto } from '../../../lib/metro-guide.mjs';
+import { findSocialPlaceForMetroShop } from '../../../lib/social-places';
 import BookingCta from '../../components/BookingCta';
+import UnbiasedConsensus from '../../components/UnbiasedConsensus';
 import '../../zh-tw/guides/guides.css';
 import '../food.css';
 
@@ -94,6 +96,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
       const hours = shop.hours?.split(/；(?=來源未標更新日|20\d{2}-\d{2}-\d{2}\s*(?:查詢|記錄|核對))/u)[0];
       const hasHoursRecord = Boolean(shop.hours && hours !== shop.hours);
       const records = rows.filter(([label]) => label === '價格出處' || (label === '營業時間' && hasHoursRecord));
+      const matchedSocial = findSocialPlaceForMetroShop(station.city, shop.name);
       return <article className="guide-card" id={shopAnchor(shop, index)} tabIndex={-1} key={shop.key ?? index}>
       {photo && <figure className="food-shop-photo"><img src={photo} alt={`${shop.name}：${shop.dish || guideStationName(station) + '美食'}`} width={800} height={600} loading="lazy" /><figcaption>{shop.name}</figcaption></figure>}
       {shop.name && <h2>{shop.name}</h2>}
@@ -108,6 +111,13 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         <a className="food-search-link" href={shopSearchHref(station, shop)} target="_blank" rel="noopener noreferrer" aria-label={`在 Google Maps 搜尋${shop.name}`}>Google Maps ↗</a>
         <a className="food-map-link" href={map.href} target="_blank" rel="noopener noreferrer" aria-label={`在${map.label}查看${shop.name}`}>{map.label} ↗</a>
       </div>
+      {matchedSocial && (
+        <UnbiasedConsensus
+          consensus={matchedSocial.unbiased_consensus}
+          links={matchedSocial.links}
+          compact
+        />
+      )}
       {(records.length > 0 || tip?.source) && <details className="food-sources">
         <summary>資料來源與查核紀錄</summary>
         {records.length > 0 && <dl>{records.map(([label, value]) => <div className="food-row" key={label}><dt>{label}</dt><dd>{sourceText(value)}</dd></div>)}</dl>}
