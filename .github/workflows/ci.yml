@@ -59,8 +59,6 @@ jobs:
           name: next-build-${{ github.sha }}
           path: |
             .next
-            app/metro/metro.public.json
-            lib/editorial.public.json
             public/og.png
           retention-days: 1
           include-hidden-files: true
@@ -102,6 +100,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Prepare generated metro and editorial assets
+        run: npm run prepare:content
 
       - name: Download prebuilt site
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
