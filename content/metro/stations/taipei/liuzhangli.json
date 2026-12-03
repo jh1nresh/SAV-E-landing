@@ -1,0 +1,97 @@
+{
+  "n": 41,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "六張犁",
+  "slug": "liuzhangli",
+  "metro_lines": ["BR"],
+  "tier": 1,
+  "tagline": "和平東路三段與樂業街咖哩、麻辣鍋與排隊海鮮丼",
+  "shops": [
+    {
+      "key": "sato-curry-heping",
+      "name": "佐藤咖哩 和平店",
+      "dish": "經典牛肉咖哩、牛雞綜合咖哩、起司肉醬咖哩",
+      "price": "$220–$390",
+      "price_source": "2025–2026 食記",
+      "address": "台北市大安區和平東路三段228巷9號1樓",
+      "exit_walk": "捷運六張犁站出口步行約5分鐘",
+      "hours": "11:30–14:30、17:30–21:00",
+      "sources": [
+        "https://goodeat.tw/food/sato-curry-heping/",
+        "https://jeremyfoodie.tw/%E9%A3%9F%E8%A8%98%E5%8F%B0%E5%8C%97%E5%B8%82-%E4%BD%90%E8%97%A4%E5%92%96%E5%93%A9-sato-curry-%E5%92%8C%E5%B9%B3%E5%BA%97-%E6%AD%A3%E7%B5%B1%E6%97%A5%E5%BC%8F%E5%92%96%E5%93%A9%E5%B0%88/"
+      ]
+    },
+    {
+      "key": "zhanji-hotpot-dunnan",
+      "name": "詹記麻辣火鍋 敦南店",
+      "dish": "招牌麻辣鴨血豆腐鍋底、美國牛五花、花枝蝦漿",
+      "price": "單點均消約 $800–$1,000／人（另加10%服務費）",
+      "price_source": "2025–2026 食記",
+      "address": "台北市大安區和平東路三段60號1樓",
+      "exit_walk": "捷運六張犁站出口步行約6分鐘",
+      "hours": "12:00–01:00（每月第一週與最後一週週三 14:30–17:00 休息）",
+      "sources": [
+        "https://jumpingsugar.com/blog/post/chanchihotpots",
+        "https://www.myfunnow.com/en/branches/3027422487027?page=3"
+      ]
+    },
+    {
+      "key": "leye-mianxian",
+      "name": "樂業麵線",
+      "dish": "綜合麵線（大腸、蚵仔、肉丁）",
+      "price": "小 $65–$70／大 $80–$85",
+      "price_source": "2025/03 食記",
+      "address": "台北市大安區樂業街136號",
+      "exit_walk": "捷運六張犁站出口步行約7分鐘",
+      "hours": "09:00–19:00（週日公休）",
+      "sources": [
+        "https://tenjo.tw/leye-noodles/",
+        "https://blake.com.tw/blog/post/leye-noodle-2503"
+      ]
+    },
+    {
+      "key": "sushi-ba-liuzhangli",
+      "name": "壽司爸",
+      "dish": "豪華海鮮丼、干貝花枝丼、鮮魚味噌湯",
+      "price": "丼飯 $170–$470",
+      "price_source": "2025–2026 食記",
+      "address": "台北市大安區和平東路三段212巷14號",
+      "exit_walk": "捷運六張犁站出口步行約6分鐘",
+      "hours": "12:00–14:00、17:30–20:00（週日、週一公休）",
+      "sources": [
+        "https://foodieyu.com/sushi-bar/",
+        "https://mayawang.site/14540"
+      ]
+    },
+    {
+      "key": "xiaohui-cold-noodles",
+      "name": "小慧涼麵",
+      "dish": "大份麻醬涼麵、味噌綜合湯、炒飯",
+      "price": "涼麵小 $35／大 $45；湯品 $20–$35",
+      "price_source": "2025–2026 食記",
+      "address": "台北市大安區臥龍街151巷10號",
+      "exit_walk": "捷運六張犁站出口步行約7分鐘",
+      "hours": "12:00–18:30（週日公休，售完為止）",
+      "sources": [
+        "https://www.mecocute.com/xiao-hui-cold-noodles/",
+        "https://nash.tw/herewegoxiaohu/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://goodeat.tw/food/sato-curry-heping/",
+    "https://jeremyfoodie.tw/%E9%A3%9F%E8%A8%98%E5%8F%B0%E5%8C%97%E5%B8%82-%E4%BD%90%E8%97%A4%E5%92%96%E5%93%A9-sato-curry-%E5%92%8C%E5%B9%B3%E5%BA%97-%E6%AD%A3%E7%B5%B1%E6%97%A5%E5%BC%8F%E5%92%96%E5%93%A9%E5%B0%88/",
+    "https://jumpingsugar.com/blog/post/chanchihotpots",
+    "https://www.myfunnow.com/en/branches/3027422487027?page=3",
+    "https://tenjo.tw/leye-noodles/",
+    "https://blake.com.tw/blog/post/leye-noodle-2503",
+    "https://foodieyu.com/sushi-bar/",
+    "https://mayawang.site/14540",
+    "https://www.mecocute.com/xiao-hui-cold-noodles/",
+    "https://nash.tw/herewegoxiaohu/"
+  ],
+  "nearby_hubs": []
+}

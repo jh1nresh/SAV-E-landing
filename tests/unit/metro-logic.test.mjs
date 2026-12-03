@@ -47,6 +47,7 @@ test("build strips private fields, snaps mapPos, keeps public data", () => {
   assert.ok(!JSON.stringify(pub).includes("INTERNAL_NOTE_MUST_NOT_SHIP"));
   assert.ok(!JSON.stringify(pub).includes(`"${"not" + "es"}"`));
   for (const station of pub.stations) {
+    if (!station.mapPos) continue;
     assert.ok(Array.isArray(station.mapPos.snapped));
     assert.equal(station.mapPos.snapped.length, 2);
     assert.ok(station.mapPos.snapped.every((n) => Number.isFinite(n)));

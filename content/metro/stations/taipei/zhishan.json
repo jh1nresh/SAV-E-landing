@@ -1,0 +1,98 @@
+{
+  "n": 57,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "芝山",
+  "slug": "zhishan",
+  "metro_lines": [
+    "R"
+  ],
+  "tier": 2,
+  "tagline": "福華路出口美食圈，老牌韓料、早午餐到排隊紅豆餅",
+  "shops": [
+    {
+      "key": "marcus-lao-cang-ku",
+      "name": "Marcus老倉庫",
+      "dish": "班尼迪克蛋美式早午餐",
+      "price": null,
+      "price_source": null,
+      "address": "台北市士林區福華路146號",
+      "exit_walk": "捷運芝山站2號出口步行2分鐘",
+      "hours": "10:00–21:00",
+      "sources": [
+        "https://www.kkday.com/zh-tw/blog/98700/asia-taiwan-shibayama-station-food",
+        "https://vreranda.pixnet.net/blog/posts/8232128988"
+      ]
+    },
+    {
+      "key": "yue-zhi-shao-hong-dou-bing",
+      "name": "月之燒紅豆餅",
+      "dish": "爆餡紅豆／奶油車輪餅",
+      "price": null,
+      "price_source": null,
+      "address": "台北市士林區福華路164巷20號",
+      "exit_walk": "捷運芝山站2號出口步行3分鐘",
+      "hours": "12:00–20:00",
+      "sources": [
+        "https://stancylife.com/tonma/"
+      ]
+    },
+    {
+      "key": "wu-shi-fu-dong-bei-da-bing",
+      "name": "吳師父東北大餅",
+      "dish": "蔥花千層大餅／榨菜肉絲捲餅",
+      "price": null,
+      "price_source": null,
+      "address": "台北市士林區福華路162-1號",
+      "exit_walk": "捷運芝山站1號出口步行1分鐘",
+      "hours": "週一至週五 07:00–21:00；週六至週日 08:00–20:00",
+      "sources": [
+        "https://stancylife.com/tonma/"
+      ]
+    },
+    {
+      "key": "nan-zi-yang-shi",
+      "name": "男子-手作日式洋食",
+      "dish": "男子漢厚切豬排黑武士咖哩",
+      "price": null,
+      "price_source": null,
+      "address": "台北市士林區福華路164巷13號",
+      "exit_walk": "捷運芝山站2號出口步行3分鐘",
+      "hours": "11:30–14:00、17:00–20:30",
+      "sources": [
+        "https://www.kkday.com/zh-tw/blog/98700/asia-taiwan-shibayama-station-food"
+      ]
+    },
+    {
+      "key": "a-li-lang-cun-luo",
+      "name": "阿里郎村落",
+      "dish": "馬鈴薯豬骨湯／海鮮煎餅",
+      "price": null,
+      "price_source": null,
+      "address": "台北市士林區福華路149號",
+      "exit_walk": "捷運芝山站2號出口步行1分鐘",
+      "hours": "11:30–14:00、17:00–21:00（週一公休）",
+      "sources": [
+        "https://travelearth195.com/hiphoptaki/",
+        "https://blake.com.tw/blog/post/arirang-village-2505"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://www.kkday.com/zh-tw/blog/98700/asia-taiwan-shibayama-station-food",
+    "https://vreranda.pixnet.net/blog/posts/8232128988",
+    "https://stancylife.com/tonma/",
+    "https://travelearth195.com/hiphoptaki/",
+    "https://blake.com.tw/blog/post/arirang-village-2505"
+  ],
+  "nearby_hubs": []
+}

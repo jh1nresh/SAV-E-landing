@@ -1,0 +1,81 @@
+{
+  "n": 67,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "新店",
+  "slug": "xindian",
+  "metro_lines": ["G"],
+  "tier": 2,
+  "tagline": "碧潭散步必吃光明街老字號鴨肉羹、油飯與米粉湯",
+  "shops": [
+    {
+      "key": "beiya-duck-thick-soup",
+      "name": "北鴨鴨肉羹",
+      "dish": "鴨肉羹、鴨肉飯、鴨肉羹麵",
+      "price": "鴨肉飯 $55／鴨肉羹 $85",
+      "price_source": "2025–2026 食記",
+      "address": "新北市新店區光明街169號",
+      "exit_walk": "捷運新店站出口步行約6分鐘",
+      "hours": "11:00–20:30（週三公休）",
+      "sources": [
+        "https://blake.com.tw/blog/post/bei-ya-rou-geng",
+        "https://tenjo.tw/beiya-duck/"
+      ]
+    },
+    {
+      "key": "yongbo-rice-noodle-soup",
+      "name": "勇伯米粉湯",
+      "dish": "古早味米粉湯、油豆腐、黑白切小菜",
+      "price": "米粉湯 $25／小菜 $25–$100",
+      "price_source": "2025–2026 食記",
+      "address": "新北市新店區光明街57號",
+      "exit_walk": "捷運新店站出口步行約4分鐘",
+      "hours": "09:00–20:00（週一公休）",
+      "sources": [
+        "https://ladymoko.com/yong-bo-mi-fen-tang/",
+        "https://anise.tw/205977"
+      ]
+    },
+    {
+      "key": "liulian-noodles-guangming",
+      "name": "劉漣麵 新店光明總店",
+      "dish": "塔香辣肉醬皮蛋麵、雲南乾麵、肉燥飯",
+      "price": "皮蛋麵小 $65–$75／大 $80–$95",
+      "price_source": "2025–2026 食記",
+      "address": "新北市新店區光明街68號",
+      "exit_walk": "捷運新店站出口步行約5分鐘",
+      "hours": "週日至週四 11:30–14:00、17:00–21:00（週五、週六公休）",
+      "sources": [
+        "https://nash.tw/liulianmian/",
+        "https://aikolife.com/xindian-noodle/"
+      ]
+    },
+    {
+      "key": "guangming-street-oil-rice",
+      "name": "光明街油飯",
+      "dish": "古早味油飯、炒米粉、豬血湯、肉羹湯",
+      "price": "油飯小 $25–$35／湯品 $25–$35",
+      "price_source": "2025–2026 食記",
+      "address": "新北市新店區光明街125號",
+      "exit_walk": "捷運新店站出口步行約5分鐘",
+      "hours": "09:30–20:30（週日公休）",
+      "sources": [
+        "https://appletrees.tw/blog/post/guangmingjie-youfan",
+        "https://wisely.tw/read-26003.html"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://blake.com.tw/blog/post/bei-ya-rou-geng",
+    "https://tenjo.tw/beiya-duck/",
+    "https://ladymoko.com/yong-bo-mi-fen-tang/",
+    "https://anise.tw/205977",
+    "https://nash.tw/liulianmian/",
+    "https://aikolife.com/xindian-noodle/",
+    "https://appletrees.tw/blog/post/guangmingjie-youfan",
+    "https://wisely.tw/read-26003.html"
+  ],
+  "nearby_hubs": []
+}

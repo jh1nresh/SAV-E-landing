@@ -1,0 +1,102 @@
+{
+  "n": 49,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "江子翠",
+  "slug": "jiangzicui",
+  "metro_lines": [
+    "BL"
+  ],
+  "tier": 1,
+  "tagline": "板橋早午餐核心加在地肉圓居酒屋，5間必訪",
+  "shops": [
+    {
+      "key": "haochu-brunch",
+      "name": "好初早餐（江翠本店）",
+      "dish": "板橋炸肉餅堡與板煎鹹豬肉堡",
+      "price": "$95（炸肉餅堡）／$99（鹹豬肉堡）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區文化路二段125巷70號",
+      "exit_walk": "捷運江子翠站2號出口步行約5分鐘",
+      "hours": "週一至五 07:30–15:00；週六、日 08:00–15:15",
+      "sources": [
+        "https://lupanda.tw/hoochuu/",
+        "https://www.walkerland.com.tw/article/view/296647"
+      ]
+    },
+    {
+      "key": "taihe-soymilk",
+      "name": "太和豆漿",
+      "dish": "無敵海景饅頭蛋",
+      "price": "$70–$80",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區民治街69號",
+      "exit_walk": "捷運江子翠站5號出口步行約10分鐘",
+      "hours": "05:00–11:30",
+      "sources": [
+        "https://appletrees.tw/blog/post/taihedoujiang",
+        "https://cold91.com/taihe-soymilk/"
+      ]
+    },
+    {
+      "key": "fuku-brunch",
+      "name": "甜福 Fuku Brunch",
+      "dish": "義式田園雞早午餐拼盤",
+      "price": "$179–$220",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區松江街70號",
+      "exit_walk": "捷運江子翠站2號出口步行約8分鐘",
+      "hours": "08:00–17:00（週三公休）",
+      "sources": [
+        "https://www.walkerland.com.tw/article/view/87956"
+      ]
+    },
+    {
+      "key": "shitou-meatball",
+      "name": "石頭肉圓",
+      "dish": "鳥蛋筍絲肉圓與豬血腸湯",
+      "price": "$40（肉圓）／$40（豬血腸湯）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區文化路二段410巷11號",
+      "exit_walk": "捷運江子翠站5號出口步行約3分鐘",
+      "hours": "11:30–20:30（週日公休）",
+      "sources": [
+        "https://blake.com.tw/blog/post/shitou-rou-yuan-2506",
+        "https://www.ringring.com.tw/ringring3048/"
+      ]
+    },
+    {
+      "key": "laochuanjiao",
+      "name": "老串角居酒屋（板橋江翠店）",
+      "dish": "剝皮辣椒串角炒飯與明太子烤山藥",
+      "price": "$160（炒飯）／串燒$120起",
+      "price_source": "2025 食記菜單",
+      "address": "新北市板橋區文化路二段182巷7弄15號",
+      "exit_walk": "捷運江子翠站3號出口步行約4分鐘",
+      "hours": "17:30–01:30",
+      "sources": [
+        "https://yukigo.tw/kushikadoizakaya/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://lupanda.tw/hoochuu/",
+    "https://www.walkerland.com.tw/article/view/296647",
+    "https://appletrees.tw/blog/post/taihedoujiang",
+    "https://cold91.com/taihe-soymilk/",
+    "https://www.walkerland.com.tw/article/view/87956",
+    "https://blake.com.tw/blog/post/shitou-rou-yuan-2506",
+    "https://www.ringring.com.tw/ringring3048/",
+    "https://yukigo.tw/kushikadoizakaya/"
+  ],
+  "nearby_hubs": []
+}

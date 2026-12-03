@@ -1,0 +1,96 @@
+{
+  "n": 88,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "蘆洲",
+  "slug": "luzhou",
+  "metro_lines": [
+    "O"
+  ],
+  "tier": 2,
+  "tagline": "蘆洲站光榮路與長榮路商圈，油雞、餐酒到烘焙",
+  "shops": [
+    {
+      "key": "ganfujing-bbq",
+      "name": "甘釜京韓日燒肉料理專門店",
+      "dish": "韓日燒肉與牽絲起司肋排",
+      "price": null,
+      "price_source": null,
+      "address": "新北市蘆洲區光榮路32號",
+      "exit_walk": "捷運蘆洲站1號出口步行約10分鐘",
+      "hours": null,
+      "sources": [
+        "https://taiwan17go.com/o54food14/"
+      ]
+    },
+    {
+      "key": "humor-kitchen",
+      "name": "幽默廚房 Humor Kitchen",
+      "dish": "美式早午餐盤、漢堡與義大利麵",
+      "price": null,
+      "price_source": null,
+      "address": "新北市蘆洲區光榮路28號",
+      "exit_walk": "捷運蘆洲站2號出口步行約10分鐘",
+      "hours": "平日 11:00–14:00、17:30–21:00；週末 10:00–14:30、17:00–20:00（週二公休）",
+      "sources": [
+        "https://donna.tw/luzhou/"
+      ]
+    },
+    {
+      "key": "fengji-hao",
+      "name": "豐雞號（蘆洲店）",
+      "dish": "港式招牌油雞飯與滷牛肉撈麵",
+      "price": null,
+      "price_source": null,
+      "address": "新北市蘆洲區長榮路148號1樓",
+      "exit_walk": "捷運蘆洲站1號出口步行約12分鐘",
+      "hours": null,
+      "sources": [
+        "https://taiwan17go.com/o54food14/",
+        "https://lizzzstyle.tw/%E8%98%86%E6%B4%B2%E7%BE%8E%E9%A3%9F/"
+      ]
+    },
+    {
+      "key": "grasso-bistro",
+      "name": "Grasso胖肚子小餐館",
+      "dish": "手工窯烤披薩與義式燉飯",
+      "price": null,
+      "price_source": null,
+      "address": "新北市蘆洲區長樂路70號",
+      "exit_walk": "捷運蘆洲站2號出口步行約12分鐘",
+      "hours": "平日 12:00–14:00、18:00–20:50；週末 12:00–14:00、17:30–20:50",
+      "sources": [
+        "https://dpmm2021.pixnet.net/blog/posts/16104673073"
+      ]
+    },
+    {
+      "key": "hezheng-bakery",
+      "name": "和正農作（蘆洲長榮店）",
+      "dish": "歐式手作麵包與吐司",
+      "price": null,
+      "price_source": null,
+      "address": "新北市蘆洲區長榮路33號",
+      "exit_walk": "捷運蘆洲站1號出口步行約12分鐘",
+      "hours": "12:30–20:30",
+      "sources": [
+        "https://donna.tw/luzhou/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://taiwan17go.com/o54food14/",
+    "https://donna.tw/luzhou/",
+    "https://lizzzstyle.tw/%E8%98%86%E6%B4%B2%E7%BE%8E%E9%A3%9F/",
+    "https://dpmm2021.pixnet.net/blog/posts/16104673073"
+  ],
+  "nearby_hubs": []
+}

@@ -1,0 +1,61 @@
+{
+  "n": 92,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "復興崗",
+  "slug": "fuxinggang",
+  "metro_lines": [
+    "R"
+  ],
+  "tier": 3,
+  "tagline": "出站過馬路即達的在地老味，煙燻鴨肉與滑順大腸麵線",
+  "shops": [
+    {
+      "key": "rong-ji-ya-rou-zhuang",
+      "name": "榮記鴨肉庄",
+      "dish": "煙燻鴨肉切盤／古早味炸排骨",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區中央北路三段122號",
+      "exit_walk": "捷運復興崗站1號出口步行2分鐘",
+      "hours": "11:00–14:30、17:00–22:00（週一公休）",
+      "sources": [
+        "https://nash.tw/rongduck/",
+        "https://nurseilife.cc/longji/"
+      ]
+    },
+    {
+      "key": "fang-jia-mian-xian",
+      "name": "方家麵線",
+      "dish": "招牌大腸麵線配筒仔米糕",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區中央北路三段74號",
+      "exit_walk": "捷運復興崗站1號出口步行2分鐘",
+      "hours": "12:00–19:00（週六公休）",
+      "sources": [
+        "https://travel.ettoday.net/article/762656.htm",
+        "https://ysl2015.pixnet.net/blog/posts/12205502032"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://nash.tw/rongduck/",
+    "https://nurseilife.cc/longji/",
+    "https://travel.ettoday.net/article/762656.htm",
+    "https://ysl2015.pixnet.net/blog/posts/12205502032"
+  ],
+  "nearby_hubs": [
+    "beitou",
+    "xinbeitou"
+  ]
+}

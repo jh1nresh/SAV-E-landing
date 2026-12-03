@@ -1,0 +1,71 @@
+{
+  "n": 97,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "小碧潭",
+  "slug": "xiaobitan",
+  "metro_lines": [
+    "G"
+  ],
+  "tier": 3,
+  "tagline": "中央路巷弄隱藏版好店，三代酥餅、老火煲湯與澳式早午餐",
+  "shops": [
+    {
+      "key": "lao-zhong-yang-bing-fang",
+      "name": "老中央餅坊",
+      "dish": "蔥肉餡酥餅／芝麻糖餡酥餅",
+      "price": null,
+      "price_source": null,
+      "address": "新北市新店區中央路133巷22號",
+      "exit_walk": "捷運小碧潭站2號出口步行3分鐘",
+      "hours": "07:00–18:00（週一公休）",
+      "sources": [
+        "https://dongandwilliam.tw/laocake/"
+      ]
+    },
+    {
+      "key": "bai-jiu-tang-fang",
+      "name": "百九湯坊",
+      "dish": "老火砂鍋雞湯與主廚功夫私房菜",
+      "price": null,
+      "price_source": null,
+      "address": "新北市新店區中央路133巷18號",
+      "exit_walk": "捷運小碧潭站2號出口步行3分鐘",
+      "hours": null,
+      "sources": [
+        "https://www.gomaji.com/blog/%E5%B0%8F%E7%A2%A7%E6%BD%AD%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+      ]
+    },
+    {
+      "key": "yarra-cafe",
+      "name": "YARRA Cafe",
+      "dish": "澳式早午餐拼盤配精品咖啡",
+      "price": null,
+      "price_source": null,
+      "address": "新北市新店區中央五街32號1樓",
+      "exit_walk": "捷運小碧潭站2號出口步行4分鐘",
+      "hours": "週二至週五 09:00–16:00；週六至週日 08:00–16:00（週一公休）",
+      "sources": [
+        "https://upssmile.com/tag/%E5%B0%8F%E7%A2%A7%E6%BD%AD%E7%AB%99%E9%99%84%E8%BF%91%E7%BE%8E%E9%A3%9F"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://dongandwilliam.tw/laocake/",
+    "https://www.gomaji.com/blog/%E5%B0%8F%E7%A2%A7%E6%BD%AD%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/",
+    "https://upssmile.com/tag/%E5%B0%8F%E7%A2%A7%E6%BD%AD%E7%AB%99%E9%99%84%E8%BF%91%E7%BE%8E%E9%A3%9F"
+  ],
+  "nearby_hubs": [
+    "qizhang",
+    "xindian"
+  ]
+}

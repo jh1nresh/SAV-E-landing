@@ -1,0 +1,107 @@
+{
+  "n": 28,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "松江南京",
+  "slug": "songjiang-nanjing",
+  "metro_lines": [
+    "G",
+    "O"
+  ],
+  "tier": 1,
+  "tagline": "四平商圈上班族戰區，豬腳、雞肉飯到手工水餃",
+  "shops": [
+    {
+      "key": "fu-ba-wang-zhu-jiao",
+      "name": "富霸王豬腳",
+      "dish": "霸王腿扣",
+      "price": "$130",
+      "price_source": "niniyeh.com 食記菜單",
+      "address": "台北市中山區南京東路二段115巷20號",
+      "exit_walk": "捷運松江南京站7號出口步行4分鐘",
+      "hours": "11:00–19:30（週日、週一公休）",
+      "sources": [
+        "https://nash.tw/letsgofubawang/",
+        "https://niniyeh.com/fubawang-pork-knuckle/"
+      ]
+    },
+    {
+      "key": "liang-ji-ji-rou-fan",
+      "name": "梁記嘉義雞肉飯",
+      "dish": "嘉義雞肉飯加半熟荷包蛋",
+      "price": "$40",
+      "price_source": "ajtravel.tw／nash.tw 食記（單點雞肉飯）",
+      "address": "台北市中山區松江路90巷19號",
+      "exit_walk": "捷運松江南京站3號出口步行4分鐘",
+      "hours": "週一至週五 10:00–14:30、16:30–20:00（週六、週日公休）",
+      "sources": [
+        "https://ajtravel.tw/2020-05-24-2503/",
+        "https://nash.tw/liang-ji-chicken-rice/"
+      ]
+    },
+    {
+      "key": "si-ping-xiao-guan",
+      "name": "四平小館",
+      "dish": "東北酸菜白肉鍋（小鍋）",
+      "price": "$980",
+      "price_source": "食記菜單（小鍋起價）",
+      "address": "台北市中山區四平街45號",
+      "exit_walk": "捷運松江南京站7號出口步行4分鐘",
+      "hours": "11:30–14:30、17:00–22:00",
+      "sources": [
+        "https://www.mecocute.com/sihping/",
+        "https://kkmurmur.com/siping-restaurant/"
+      ]
+    },
+    {
+      "key": "si-ping-fan-qie-niu-rou-mian",
+      "name": "四平街番茄牛肉麵",
+      "dish": "招牌番茄牛肉刀削麵",
+      "price": null,
+      "price_source": null,
+      "address": "台北市中山區四平街93號",
+      "exit_walk": "捷運松江南京站7號出口步行5分鐘",
+      "hours": "11:00–14:00、17:00–20:00（週日公休）",
+      "sources": [
+        "https://blake.com.tw/blog/post/siping-jie-2511",
+        "https://tenjo.tw/sipingjie-noodles/"
+      ]
+    },
+    {
+      "key": "a-e-shui-jiao",
+      "name": "阿娥水餃",
+      "dish": "韭黃蝦仁鮮肉水餃",
+      "price": "$7/顆",
+      "price_source": "nash.tw 2025 食記",
+      "address": "台北市中山區南京東路二段21巷9號",
+      "exit_walk": "捷運松江南京站1號出口步行6分鐘",
+      "hours": "11:30–19:00（週六、週日公休）",
+      "sources": [
+        "https://nash.tw/aeshuijiao2025/",
+        "https://tenjo.tw/ae-dumpling/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://nash.tw/letsgofubawang/",
+    "https://niniyeh.com/fubawang-pork-knuckle/",
+    "https://ajtravel.tw/2020-05-24-2503/",
+    "https://nash.tw/liang-ji-chicken-rice/",
+    "https://www.mecocute.com/sihping/",
+    "https://kkmurmur.com/siping-restaurant/",
+    "https://blake.com.tw/blog/post/siping-jie-2511",
+    "https://tenjo.tw/sipingjie-noodles/",
+    "https://nash.tw/aeshuijiao2025/",
+    "https://tenjo.tw/ae-dumpling/"
+  ],
+  "nearby_hubs": []
+}

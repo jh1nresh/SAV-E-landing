@@ -1,0 +1,106 @@
+{
+  "n": 50,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "頂溪",
+  "slug": "dingxi",
+  "metro_lines": [
+    "O"
+  ],
+  "tier": 1,
+  "tagline": "永和豆漿創始店吃到樂華夜市，頂溪站5間必訪",
+  "shops": [
+    {
+      "key": "shijie-soymilk",
+      "name": "世界豆漿大王（永和創始店）",
+      "dish": "炭燒焦香豆漿與燒餅油條夾蛋",
+      "price": "外送豆漿 $58／燒餅油條夾蛋 $85",
+      "price_source": "外送平台參考價（非店內價）",
+      "address": "新北市永和區永和路二段284號",
+      "exit_walk": "捷運頂溪站2號出口步行約3分鐘",
+      "hours": "24小時營業",
+      "sources": [
+        "https://wanteatfood.com/95402",
+        "https://wisely.tw/read-33483.html"
+      ]
+    },
+    {
+      "key": "jiajiaxiang",
+      "name": "佳佳香鍋貼（永和總店）",
+      "dish": "韭黃豬肉大鍋貼與酸辣湯",
+      "price": "$8／顆（鍋貼）／$40（酸辣湯）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市永和區永和路一段114號",
+      "exit_walk": "捷運頂溪站1號出口步行約8分鐘",
+      "hours": "10:30–22:30",
+      "sources": [
+        "https://anise.tw/259072",
+        "https://nash.tw/jiajiaxiang/"
+      ]
+    },
+    {
+      "key": "guanji-papaya",
+      "name": "官記純檸檬泰式涼拌木瓜",
+      "dish": "純檸檬泰式涼拌青木瓜",
+      "price": "$80–$100",
+      "price_source": "2025 食記菜單",
+      "address": "新北市永和區永平路180巷1號（樂華夜市）",
+      "exit_walk": "捷運頂溪站1號出口步行約9分鐘",
+      "hours": "17:00–23:30（週日公休）",
+      "sources": [
+        "https://appletrees.tw/blog/post/guanjiyonghe",
+        "https://auntie.tw/guan/"
+      ]
+    },
+    {
+      "key": "abas-taro",
+      "name": "阿爸の芋圓（樂華店）",
+      "dish": "招牌芋見泥蔗片冰",
+      "price": "$145–$185",
+      "price_source": "2025 食記菜單",
+      "address": "新北市永和區保平路18巷1號",
+      "exit_walk": "捷運頂溪站1號出口步行約10分鐘",
+      "hours": "15:30–23:00",
+      "sources": [
+        "https://mibaoma.tw/abba-yonghe/",
+        "https://tenjo.tw/abba/"
+      ]
+    },
+    {
+      "key": "xiagang-migao",
+      "name": "下港米糕排骨酥店",
+      "dish": "筒仔米糕與排骨酥湯",
+      "price": "$35（筒仔米糕）／$49（排骨酥湯）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市永和區保平路14號",
+      "exit_walk": "捷運頂溪站1號出口步行約9分鐘",
+      "hours": "11:00–13:55、17:00–20:25（週日公休）",
+      "sources": [
+        "https://anise.tw/246196",
+        "https://mibaoma.tw/post-137797060/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://wanteatfood.com/95402",
+    "https://wisely.tw/read-33483.html",
+    "https://anise.tw/259072",
+    "https://nash.tw/jiajiaxiang/",
+    "https://appletrees.tw/blog/post/guanjiyonghe",
+    "https://auntie.tw/guan/",
+    "https://mibaoma.tw/abba-yonghe/",
+    "https://tenjo.tw/abba/",
+    "https://anise.tw/246196",
+    "https://mibaoma.tw/post-137797060/"
+  ],
+  "nearby_hubs": []
+}

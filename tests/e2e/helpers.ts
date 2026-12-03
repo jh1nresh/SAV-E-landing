@@ -1,5 +1,15 @@
 import { expect, type Page } from "@playwright/test";
-import type {} from "../../app/metro/map-runtime";
+
+declare global {
+  interface Window {
+    __savvyMap?: {
+      select: (id: string) => void;
+      panTo?: (x: number, y: number) => void;
+      zoomTo?: (k: number) => void;
+      state?: () => Record<string, unknown>;
+    };
+  }
+}
 
 export async function waitForMap(page: Page) {
   const slot = page.locator("[data-testid=metro-map-slot], [data-testid=metro-map]");

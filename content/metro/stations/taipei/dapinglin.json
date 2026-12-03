@@ -1,0 +1,81 @@
+{
+  "n": 70,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "大坪林",
+  "slug": "dapinglin",
+  "metro_lines": ["G", "Y"],
+  "tier": 2,
+  "tagline": "二十張路與大豐路溫體牛肉鍋、眷村麵與排隊便當",
+  "shops": [
+    {
+      "key": "kungfupig-noodles",
+      "name": "功夫豬私廚好麵",
+      "dish": "功夫紅燒牛肉麵、慢熬番茄雙肉好麵、滷味都會盤",
+      "price": "牛肉麵 $220–$250",
+      "price_source": "2025–2026 食記",
+      "address": "新北市新店區二十張路30號1樓",
+      "exit_walk": "捷運大坪林站1號出口步行約6分鐘",
+      "hours": "週一 17:30–20:50；週二至週日 11:00–15:00、17:00–20:50",
+      "sources": [
+        "https://upssmile.com/242860/kungfupig",
+        "https://blaircho.com/kungfupig/"
+      ]
+    },
+    {
+      "key": "keaichun-bento",
+      "name": "可愛村便當",
+      "dish": "酥炸雞腿飯、排骨飯、爌肉飯（限外帶）",
+      "price": "排骨／爌肉飯 $110、雞腿飯 $120",
+      "price_source": "2025/07 食記",
+      "address": "新北市新店區大豐路8號",
+      "exit_walk": "捷運大坪林站1號出口步行約8分鐘",
+      "hours": "11:30–20:30（週日公休）",
+      "sources": [
+        "https://mibaoma.tw/cutevillage-2507/",
+        "https://anise.tw/269639"
+      ]
+    },
+    {
+      "key": "ahui-yellow-beef",
+      "name": "阿輝現炒黃牛肉",
+      "dish": "溫體黃牛肉火鍋（一板鍋）、沙茶牛肉、牛雜湯",
+      "price": "一板鍋 $600／現炒牛肉 $220／牛雜湯 $75",
+      "price_source": "2025–2026 食記",
+      "address": "新北市新店區中興路三段225號",
+      "exit_walk": "捷運大坪林站5號出口步行約1分鐘",
+      "hours": "11:30–14:00、17:00–22:00（週日至 21:00；週一、週二公休）",
+      "sources": [
+        "https://nash.tw/herewegoa-hui/",
+        "https://maggieblog.tw/a-hui-beef/"
+      ]
+    },
+    {
+      "key": "xuda-soy-milk",
+      "name": "旭達豆漿店",
+      "dish": "現桿酥脆招牌手工蛋餅、飯糰加蛋、豆漿紅茶",
+      "price": "招牌蛋餅 $45／飯糰 $35–$50",
+      "price_source": "2025 食記",
+      "address": "新北市新店區中正路438號",
+      "exit_walk": "捷運大坪林站1號出口步行約12分鐘",
+      "hours": "週二至週五 05:00–11:00；週六、週日 05:00–11:30（週一公休）",
+      "sources": [
+        "https://nash.tw/xuiida2025/",
+        "https://blake.com.tw/blog/post/xu-da"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://upssmile.com/242860/kungfupig",
+    "https://blaircho.com/kungfupig/",
+    "https://mibaoma.tw/cutevillage-2507/",
+    "https://anise.tw/269639",
+    "https://nash.tw/herewegoa-hui/",
+    "https://maggieblog.tw/a-hui-beef/",
+    "https://nash.tw/xuiida2025/",
+    "https://blake.com.tw/blog/post/xu-da"
+  ],
+  "nearby_hubs": []
+}

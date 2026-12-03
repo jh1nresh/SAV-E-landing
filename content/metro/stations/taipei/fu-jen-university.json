@@ -1,0 +1,100 @@
+{
+  "n": 82,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "輔大",
+  "slug": "fu-jen-university",
+  "metro_lines": [
+    "O"
+  ],
+  "tier": 2,
+  "tagline": "輔大514巷與建國一路，高CP值學生美食5選",
+  "shops": [
+    {
+      "key": "menya-saburo",
+      "name": "麵屋三郎",
+      "dish": "濃郁豚骨叉燒拉麵",
+      "price": "$160–$280",
+      "price_source": "2025 食記菜單",
+      "address": "新北市新莊區建國一路92號",
+      "exit_walk": "捷運輔大站2號出口步行約5分鐘",
+      "hours": "11:00–14:00、17:00–21:00（週四公休）",
+      "sources": [
+        "https://www.tony60533.com/category/%E6%96%B0%E8%8E%8A%E8%BC%94%E5%A4%A7%E7%BE%8E%E9%A3%9F/",
+        "https://www.walkerland.com.tw/subject/view/327684"
+      ]
+    },
+    {
+      "key": "taohuayuan",
+      "name": "陶花園",
+      "dish": "招牌酥炸大豬排飯與起司藍帶豬排",
+      "price": "$160（大豬排）／$140（藍帶豬排）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市新莊區中正路514巷7號",
+      "exit_walk": "捷運輔大站2號出口步行約4分鐘",
+      "hours": "11:00–14:30、17:00–20:30",
+      "sources": [
+        "https://www.popdaily.com.tw/food/468846",
+        "https://www.tony60533.com/fju-foodie/"
+      ]
+    },
+    {
+      "key": "laoye-beef-noodle",
+      "name": "老葉牛肉麵",
+      "dish": "紅燒牛肉麵與滷味小菜",
+      "price": "$100（小）／$110（大）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市新莊區建國一路14號",
+      "exit_walk": "捷運輔大站2號出口步行約3分鐘",
+      "hours": "11:00–23:00",
+      "sources": [
+        "https://www.popdaily.com.tw/food/468846"
+      ]
+    },
+    {
+      "key": "gourmet-pasta",
+      "name": "古米特 Gourmet Pasta",
+      "dish": "奶油培根義大利麵與茄汁牛肉燉飯",
+      "price": "$110（義大利麵）／$120（燉飯）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市新莊區中正路514巷47號",
+      "exit_walk": "捷運輔大站2號出口步行約5分鐘",
+      "hours": "11:00–14:30、16:30–21:00",
+      "sources": [
+        "https://www.popdaily.com.tw/food/468846",
+        "https://www.gomaji.com/blog/%E8%BC%94%E5%A4%A7%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+      ]
+    },
+    {
+      "key": "mingchu-teppanyaki",
+      "name": "名廚鐵板燒",
+      "dish": "香蒜雞排與平價鐵板主餐",
+      "price": "$150–$250",
+      "price_source": "2025 食記菜單",
+      "address": "新北市新莊區建國一路3號",
+      "exit_walk": "捷運輔大站2號出口步行約2分鐘",
+      "hours": "11:00–14:00、17:00–22:30",
+      "sources": [
+        "https://carol781219.pixnet.net/blog/posts/9454217927"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://www.tony60533.com/category/%E6%96%B0%E8%8E%8A%E8%BC%94%E5%A4%A7%E7%BE%8E%E9%A3%9F/",
+    "https://www.walkerland.com.tw/subject/view/327684",
+    "https://www.popdaily.com.tw/food/468846",
+    "https://www.tony60533.com/fju-foodie/",
+    "https://carol781219.pixnet.net/blog/posts/9454217927",
+    "https://www.gomaji.com/blog/%E8%BC%94%E5%A4%A7%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+  ],
+  "nearby_hubs": []
+}

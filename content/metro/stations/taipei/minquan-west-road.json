@@ -1,0 +1,99 @@
+{
+  "n": 34,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "民權西路",
+  "slug": "minquan-west-road",
+  "metro_lines": ["R", "O"],
+  "tier": 1,
+  "tagline": "天祥路、昌吉街與撫順街巷弄老店與甜點一次收",
+  "shops": [
+    {
+      "key": "mianxian-chuanqi",
+      "name": "麵線傳奇",
+      "dish": "綜合麵線（大腸頭、鮮蚵、瘦肉）",
+      "price": "小 $70／大 $85",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區天祥路39號",
+      "exit_walk": "捷運民權西路站4號出口步行約3分鐘",
+      "hours": "08:00–17:00（週日公休）",
+      "sources": [
+        "https://bigsharkgogogo.tw/legend-of-noodlesbb/",
+        "https://kkmurmur.com/noodles-legend/"
+      ]
+    },
+    {
+      "key": "hong-changji-pork-blood-soup",
+      "name": "紅昌吉豬血湯",
+      "dish": "招牌豬血湯、古早味滷肉飯",
+      "price": "豬血湯 $55–$110／滷肉飯 $40–$45",
+      "price_source": "2025 食記",
+      "address": "台北市大同區昌吉街46號",
+      "exit_walk": "捷運民權西路站5號出口步行約6分鐘",
+      "hours": "11:00–21:00",
+      "sources": [
+        "https://wanteatfood.com/10534",
+        "https://nash.tw/changjistreet-porkbloodsoup2025/",
+        "https://upssmile.com/233669/changjistreet-pigsbloodsoup"
+      ]
+    },
+    {
+      "key": "cun-siou-jia",
+      "name": "村秀家ベーカリー 大同日光宅",
+      "dish": "綜合水果千層蛋糕、小山園抹茶千層",
+      "price": "$190–$260／片",
+      "price_source": "2025–2026 食記",
+      "address": "台北市大同區昌吉街4-1號",
+      "exit_walk": "捷運民權西路站1號出口步行約5分鐘",
+      "hours": "週三至週五 12:00–18:30、週六至週日 12:00–19:00（週一、週二公休）",
+      "sources": [
+        "https://cunsioujia.com/datong/",
+        "https://tenjo.tw/cunsioujia/"
+      ]
+    },
+    {
+      "key": "tianxiang-pork-knuckle-rice",
+      "name": "天祥豬腳飯",
+      "dish": "招牌豬腳飯、腿庫飯、羊肉蛤蜊泡飯",
+      "price": "$90–$110",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中山區民權西路56巷4號",
+      "exit_walk": "捷運民權西路站2號出口步行約5分鐘",
+      "hours": "11:00–21:00（週六公休）",
+      "sources": [
+        "https://goodeat.tw/food/tianxiangporkrice/",
+        "https://mayawang.site/988"
+      ]
+    },
+    {
+      "key": "takeout-burger-minquan",
+      "name": "TakeOut Burger & Cafe 民權店",
+      "dish": "花生醬起司漢堡、黑松露漢堡、羅勒炸雞",
+      "price": "漢堡 $370–$480",
+      "price_source": "2025–2026 菜單",
+      "address": "台北市中山區撫順街11號1樓",
+      "exit_walk": "捷運民權西路站9號出口步行約2分鐘",
+      "hours": "11:00–22:00",
+      "sources": [
+        "https://tinalife.tw/blog/post/358973324",
+        "https://www.walkerland.com.tw/article/view/262599"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://bigsharkgogogo.tw/legend-of-noodlesbb/",
+    "https://kkmurmur.com/noodles-legend/",
+    "https://wanteatfood.com/10534",
+    "https://nash.tw/changjistreet-porkbloodsoup2025/",
+    "https://upssmile.com/233669/changjistreet-pigsbloodsoup",
+    "https://cunsioujia.com/datong/",
+    "https://tenjo.tw/cunsioujia/",
+    "https://goodeat.tw/food/tianxiangporkrice/",
+    "https://mayawang.site/988",
+    "https://tinalife.tw/blog/post/358973324",
+    "https://www.walkerland.com.tw/article/view/262599"
+  ],
+  "nearby_hubs": []
+}

@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { mergeFoodStations, loadDesignStations, loadDailyStations } from '../../scripts/metro-content.mjs';
+import { splitAuditField } from '../../lib/metro-guide.mjs';
 
 type Shop = {
   key?: string | null;
@@ -29,38 +30,81 @@ const shopFields = {
   hours: '營業時間',
 } as const;
 
+const metroPublic = JSON.parse(readFileSync('app/metro/metro.public.json', 'utf8')) as {
+  foodStations: Station[];
+  shanghaiFoodStations: Station[];
+};
 const baseStations = JSON.parse(readFileSync('content/metro/stations.json', 'utf8')) as Station[];
 const dailyStations = loadDailyStations('content/metro') as Station[];
-// Both cities are public guides, generated from stations.json + daily + DESIGN.
 const designCatalog = loadDesignStations('content/metro');
-const stations = mergeFoodStations(baseStations, dailyStations, designCatalog) as Station[];
+const coreStations = mergeFoodStations(baseStations, dailyStations, designCatalog) as Station[];
+
+// Also include one newly added per-station guide from each of the 5 Taipei MRT lines.
+const newLineSamples = ['minquan-west-road', 'banqiao', 'xindian', 'songjiang-nanjing', 'gangqian']
+  .map(slug => metroPublic.foodStations.find(s => s.slug === slug))
+  .filter((s): s is Station => Boolean(s && !coreStations.some(c => c.slug === s.slug)));
+const stations = [...coreStations, ...newLineSamples];
 const disclaimer = '營業時間、價格可能調整，出發前再確認';
 
-test('food list shows source disclaimer and every station', async ({ page }) => {
+function formatSourceText(value: string) {
+  return value.replace(/https?:\/\/[^\s]+/g, url =>
+    '查看來源 ↗' + (url.match(/[。，；、）]+$/u)?.[0] ?? ''));
+}
+
+test('food directories show source disclaimer and every Taipei and Shanghai station', async ({ page }) => {
   await page.goto('/metro');
   await expect(page.getByText(disclaimer, { exact: true })).toBeVisible();
-  await expect(page.locator('main .guide-card')).toHaveCount(stations.length);
+  const taipeiHrefs = await page
+    .locator('#taipei a.metro-station-card')
+    .evaluateAll(links => [...new Set(links.map(link => link.getAttribute('href')))]);
+  expect(taipeiHrefs).toHaveLength(metroPublic.foodStations.length);
+  for (const station of metroPublic.foodStations) {
+    expect(taipeiHrefs).toContain(`/metro/${station.slug}`);
+  }
+
+  await page.goto('/shanghai');
+  await expect(page.getByText(disclaimer, { exact: true })).toBeVisible();
+  const shanghaiHrefs = await page
+    .locator('#shanghai a.metro-station-card')
+    .evaluateAll(links => links.map(link => link.getAttribute('href')));
+  expect(shanghaiHrefs).toHaveLength(metroPublic.shanghaiFoodStations.length);
+  for (const station of metroPublic.shanghaiFoodStations) {
+    expect(shanghaiHrefs).toContain(`/metro/${station.slug}`);
+  }
 });
 
-test('line, time and dining filters can be combined and cleared', async ({ page }) => {
+test('line chips, instant search, uncovered station fallback, and clear work on /metro', async ({ page }) => {
   await page.goto('/metro');
-  const results = page.locator('.food-city-section .guide-card');
-  await page.getByLabel('捷運路線').selectOption('紅線');
-  await page.getByLabel('用餐時段').selectOption('早餐');
-  await page.getByLabel('用餐情境').selectOption('銅板小吃');
-  await expect(results.locator('h3')).toHaveText(['雙連站', '士林站']);
-  await page.getByLabel('捷運路線').selectOption('上海 14 號線');
-  await expect(page.getByRole('status')).toContainText('沒有符合的攻略');
-  await page.getByRole('button', { name: '清除篩選' }).click();
-  await expect(results).toHaveCount(stations.length);
+  const results = page.locator('.metro-search-results');
+  const redChip = page.locator('.metro-line-chips button.metro-line-chip', { hasText: '紅線' });
+  await redChip.click();
+  await expect(redChip).toHaveAttribute('aria-pressed', 'true');
+  await expect(results.locator('a.metro-station-card[href="/metro/shuanglian"]')).toBeVisible();
+  await expect(results.locator('a.metro-station-card[href="/metro/shilin"]')).toBeVisible();
+
+  await page.locator('#metro-station-search').fill('雙連');
+  await expect(results.locator('a.metro-station-card')).toHaveCount(1);
+  await expect(results.locator('a.metro-station-card h3')).toContainText('雙連站');
+
+  await page.locator('button.metro-search-clear').click();
+  await expect(results).toHaveCount(0);
+  await expect(redChip).toHaveAttribute('aria-pressed', 'false');
+
+  // Uncovered station search shows nearest covered station links instead of a dead end.
+  await page.locator('#metro-station-search').fill('橋和');
+  await expect(results.locator('.metro-uncovered-card')).toBeVisible();
+  await expect(results.locator('.metro-uncovered-card .metro-nearest-link').first()).toHaveAttribute('href', /^\/metro\/.+/);
+
+  await page.locator('#metro-station-search').fill('zzznonexistentstation999');
+  await expect(results.locator('.metro-search-status')).toContainText('找不到完全符合的站點或料理');
 });
 
-test('Shuanglian offers weekday and weekend picks and expandable sources without JavaScript', async ({ browser, baseURL }) => {
+test('Shuanglian offers weekday and weekend picks, comparison table, FAQ, and expandable sources without JavaScript', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 780 } });
   try {
     const page = await context.newPage();
     await page.goto('/metro/shuanglian');
-    const table = page.getByRole('region', { name: '雙連站小吃與甜點速查' });
+    const table = page.getByRole('region', { name: '雙連站精選店家速查' });
     await expect(table.getByRole('row')).toHaveCount(6);
     await expect(table.getByRole('row', { name: /滋奶谷/ })).toContainText('外送 NT$175／5入');
     await table.focus();
@@ -77,15 +121,15 @@ test('Shuanglian offers weekday and weekend picks and expandable sources without
     await expect(shop.getByText('價格出處')).toBeHidden();
     await shop.locator('summary').press('Enter');
     await expect(shop.getByText('價格出處')).toBeVisible();
-    await expect(page.getByRole('link', { name: '查看 Savvy App 測試名單 →' })).toHaveAttribute('href', '/#app');
+    await expect(page.getByRole('link', { name: '了解 Savvy App 功能 →' })).toHaveAttribute('href', '/#app');
     await expect(page.locator('.food-plan').last().getByRole('button', { name: '加入測試名單' })).toBeVisible();
-    await expect(page.locator('a[href*="testflight.apple.com"]')).toHaveCount(0);
-    const related = page.getByRole('navigation', { name: '同線延伸推薦' });
+    await expect(page.locator('a[href*="testflight.apple.com"]')).toHaveCount(1);
+    const related = page.getByRole('navigation', { name: '同線與轉乘站延伸推薦' });
     await expect(related.getByRole('link', { name: '中山站美食 →' })).toHaveAttribute('href', '/metro/zhongshan');
-    await expect(related.getByRole('link', { name: '士林站美食 →' })).toHaveAttribute('href', '/metro/shilin');
+    await expect(related.getByRole('link', { name: '民權西路站美食 →' })).toHaveAttribute('href', '/metro/minquan-west-road');
     const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText())['@graph'];
     const faq = graph.find((node: { '@type': string }) => node['@type'] === 'FAQPage');
-    const visibleFaq = page.getByRole('region', { name: '常見問題' });
+    const visibleFaq = page.getByRole('region', { name: '雙連站美食常見問題' });
     expect(faq.mainEntity).toHaveLength(3);
     await expect(visibleFaq.locator('h3')).toHaveText(faq.mainEntity.map((item: { name: string }) => item.name));
     await expect(visibleFaq.locator('p')).toHaveText(faq.mainEntity.map((item: { acceptedAnswer: { text: string } }) => item.acceptedAnswer.text));
@@ -98,13 +142,13 @@ test('Shuanglian offers weekday and weekend picks and expandable sources without
 });
 
 for (const station of stations) {
-  test(`${station.slug} shows source content and working images`, async ({ page }) => {
+  test(`${station.slug} shows source content, comparison table, FAQ, and working images`, async ({ page }) => {
     await expectStationContent(page, station);
   });
 }
 
 test('food pages fit a narrow viewport', async ({ context }) => {
-  for (const path of ['/metro', '/metro/xiaojudan']) {
+  for (const path of ['/metro', '/shanghai', '/metro/xiaojudan']) {
     const page = await context.newPage();
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(path);
@@ -134,7 +178,7 @@ async function expectStationContent(page: Page, station: Station) {
     const card = cards.nth(index);
     const anchor = await card.getAttribute('id');
     expect(list.itemListElement[index].url).toBe(`${article.url}#${anchor}`);
-    await expect(page.locator('.food-quick-index a').nth(index)).toHaveAttribute('href', `#${anchor}`);
+    await expect(page.locator('.food-quick-index tbody a').nth(index)).toHaveAttribute('href', `#${anchor}`);
     const map = new URL((await card.locator('.food-map-link').getAttribute('href'))!);
     expect(map.protocol).toBe('https:');
     expect(map.hostname).toBe(station.city === 'shanghai' ? 'uri.amap.com' : 'maps.apple.com');
@@ -149,13 +193,58 @@ async function expectStationContent(page: Page, station: Station) {
     if (await photo.count()) expect((await photo.getAttribute('src'))!.split('/').at(-1)?.replace(/\.[^.]+$/, '')).toBe(shop.key);
     if (shop.name) await expect(card.locator('h2')).toHaveText(shop.name);
     else await expect(card.locator('h2')).toHaveCount(0);
+
+    const mainRows = card.locator(':scope > dl .food-row');
+    const sourceRows = card.locator('details.food-sources dl .food-row');
+    const hoursSplit = splitAuditField(shop.hours);
+    const exitSplit = splitAuditField(shop.exit_walk);
+
     for (const [key, label] of Object.entries(shopFields) as [keyof typeof shopFields, string][]) {
-      const rowLabel = station.city === 'shanghai' && key === 'price' ? '價格（人民幣）' : label;
-      const row = card.locator('.food-row').filter({ has: page.locator('dt', { hasText: new RegExp(`^${rowLabel.replace(/[()]/g, '\\$&')}$`) }) });
       const value = shop[key];
+      if (key === 'price_source') {
+        const row = sourceRows.filter({ has: page.locator('dt', { hasText: /^價格出處$/ }) });
+        if (value) {
+          await expect(row.locator('dd')).toHaveText(formatSourceText(value));
+        } else {
+          await expect(row).toHaveCount(0);
+        }
+        continue;
+      }
+
+      if (key === 'hours') {
+        if (value) {
+          const hasRecord = Boolean(hoursSplit.record);
+          const visibleLabel = hasRecord ? '營業速覽' : '營業時間';
+          const visibleRow = mainRows.filter({ has: page.locator('dt', { hasText: new RegExp(`^${visibleLabel}$`) }) });
+          await expect(visibleRow.locator('dd')).toHaveText(formatSourceText(hoursSplit.display || value));
+          if (hasRecord) {
+            const auditRow = sourceRows.filter({ has: page.locator('dt', { hasText: /^營業時間$/ }) });
+            await expect(auditRow.locator('dd')).toHaveText(formatSourceText(value));
+          }
+        } else {
+          await expect(mainRows.filter({ has: page.locator('dt', { hasText: /^營業(?:時間|速覽)$/ }) })).toHaveCount(0);
+        }
+        continue;
+      }
+
+      if (key === 'exit_walk') {
+        if (value) {
+          const visibleRow = mainRows.filter({ has: page.locator('dt', { hasText: /^出口／步行$/ }) });
+          await expect(visibleRow.locator('dd')).toHaveText(formatSourceText(exitSplit.display || value));
+          if (exitSplit.record) {
+            const auditRow = sourceRows.filter({ has: page.locator('dt', { hasText: /^出口／步行$/ }) });
+            await expect(auditRow.locator('dd')).toHaveText(formatSourceText(value));
+          }
+        } else {
+          await expect(mainRows.filter({ has: page.locator('dt', { hasText: /^出口／步行$/ }) })).toHaveCount(0);
+        }
+        continue;
+      }
+
+      const rowLabel = station.city === 'shanghai' && key === 'price' ? '價格（人民幣）' : label;
+      const row = mainRows.filter({ has: page.locator('dt', { hasText: new RegExp(`^${rowLabel.replace(/[()]/g, '\\$&')}$`) }) });
       if (value) {
-        await expect(row.locator('dd')).toHaveText(value.replace(/https?:\/\/[^\s]+/g, url =>
-          '查看來源 ↗' + (url.match(/[。，；、）]+$/u)?.[0] ?? '')));
+        await expect(row.locator('dd')).toHaveText(formatSourceText(value));
         for (const url of value.match(/https?:\/\/[^\s]+/g) ?? []) {
           expect(await row.locator('dd a').evaluateAll(links => links.map(link => link.getAttribute('href'))))
             .toContain(url.replace(/[。，；、）]+$/u, ''));

@@ -1,0 +1,103 @@
+{
+  "n": 78,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "景安",
+  "slug": "jingan",
+  "metro_lines": [
+    "O",
+    "Y"
+  ],
+  "tier": 2,
+  "tagline": "中和景安站轉乘美食，拉麵、日料到巷弄咖啡",
+  "shops": [
+    {
+      "key": "zangwei-ramen",
+      "name": "藏味拉麵",
+      "dish": "魚介豚骨拉麵與濃厚豚骨叉燒",
+      "price": "$230（魚介豚骨）／$300（叉燒盛宴）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市中和區景安路132巷1號",
+      "exit_walk": "捷運景安站唯一出口步行約3分鐘",
+      "hours": "11:30–14:00、17:00–21:00（週一公休）",
+      "sources": [
+        "https://victu33.com/2025/10/22/jingan-food-diary/",
+        "https://www.popdaily.com.tw/food/1437945"
+      ]
+    },
+    {
+      "key": "yuesheng-donburi",
+      "name": "悅勝 丼飯、生魚片、握壽司專賣店（中和店）",
+      "dish": "炙燒海鮮丼與炙燒握壽司七貫",
+      "price": "$300（炙燒海鮮丼）／$350（炙燒七貫）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市中和區景平路335-3號1樓",
+      "exit_walk": "捷運景安站唯一出口步行約4分鐘",
+      "hours": "11:00–14:00、17:00–21:00（週一公休）",
+      "sources": [
+        "https://www.popdaily.com.tw/food/819798",
+        "https://taiwan17go.com/mrtjingan14food/"
+      ]
+    },
+    {
+      "key": "gangli-cha-chaan-teng",
+      "name": "港麗港式茶餐廳",
+      "dish": "干炒牛河與廣東臘味炒飯",
+      "price": "$168（干炒牛河）／$155（臘味炒飯）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市中和區景安路134號",
+      "exit_walk": "捷運景安站唯一出口步行約2分鐘",
+      "hours": "11:00–21:00",
+      "sources": [
+        "https://www.popdaily.com.tw/food/1437945",
+        "https://misoway.com/jinganfood/"
+      ]
+    },
+    {
+      "key": "busan-feizhu",
+      "name": "釜山飛豬",
+      "dish": "韓式豬大骨豬肉麵與血腸五花肉",
+      "price": "$150起",
+      "price_source": "2025 食記菜單",
+      "address": "新北市中和區景平路257號",
+      "exit_walk": "捷運景安站唯一出口步行約5分鐘",
+      "hours": null,
+      "sources": [
+        "https://travel.yam.com/article/140714"
+      ]
+    },
+    {
+      "key": "doubar-cafe",
+      "name": "豆BAR",
+      "dish": "手沖咖啡與手作甜點",
+      "price": null,
+      "price_source": null,
+      "address": "新北市中和區南華路27號1樓",
+      "exit_walk": "捷運景安站唯一出口步行約6分鐘",
+      "hours": "13:00–21:00（週一、二公休）",
+      "sources": [
+        "https://www.kkday.com/zh-tw/blog/98368/asia-taiwan-taipei-jingan-station-food",
+        "https://taiwan17go.com/mrtjingan14food/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://victu33.com/2025/10/22/jingan-food-diary/",
+    "https://www.popdaily.com.tw/food/1437945",
+    "https://www.popdaily.com.tw/food/819798",
+    "https://taiwan17go.com/mrtjingan14food/",
+    "https://misoway.com/jinganfood/",
+    "https://travel.yam.com/article/140714",
+    "https://www.kkday.com/zh-tw/blog/98368/asia-taiwan-taipei-jingan-station-food"
+  ],
+  "nearby_hubs": []
+}

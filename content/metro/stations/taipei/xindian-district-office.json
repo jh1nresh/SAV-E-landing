@@ -1,0 +1,81 @@
+{
+  "n": 68,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "新店區公所",
+  "slug": "xindian-district-office",
+  "metro_lines": ["G"],
+  "tier": 2,
+  "tagline": "北新路一段與中華路鱸魚湯、鵝肉與川菜老館",
+  "shops": [
+    {
+      "key": "superman-seabass-soup",
+      "name": "超人鱸魚湯",
+      "dish": "新鮮現煮鱸魚湯、柴燒麥芽豬腳、滷肉飯",
+      "price": null,
+      "price_source": null,
+      "address": "新北市新店區北新路一段349號",
+      "exit_walk": "捷運新店區公所站1號出口步行約3分鐘",
+      "hours": "11:00–14:00、17:00–19:30（週日、週一公休）",
+      "sources": [
+        "https://appletrees.tw/blog/post/superman",
+        "https://icecreamcat.tw/chaoren-luyu-tang/"
+      ]
+    },
+    {
+      "key": "bitan-bridge-goose",
+      "name": "碧潭橋頭鵝肉專賣店",
+      "dish": "現切白斬鵝肉、煙燻鵝肉、鵝油切仔麵",
+      "price": null,
+      "price_source": null,
+      "address": "新北市新店區北新路一段127號",
+      "exit_walk": "捷運新店區公所站1號出口步行約10分鐘",
+      "hours": "11:00–17:00（週一公休，售完為止）",
+      "sources": [
+        "https://upssmile.com/283320/bitan-chiao-tou-goose",
+        "https://travel.ettoday.net/article/3205534.htm"
+      ]
+    },
+    {
+      "key": "yangzijiang-sichuan",
+      "name": "揚子江川味館",
+      "dish": "川味客家熱炒、合菜、煨麵",
+      "price": null,
+      "price_source": null,
+      "address": "新北市新店區中華路31號1樓",
+      "exit_walk": "捷運新店區公所站1號出口步行約5分鐘",
+      "hours": "11:00–14:00、17:30–21:00",
+      "sources": [
+        "https://www.fonfood.com/store/344804",
+        "https://elsa30.pixnet.net/blog/posts/31769027"
+      ]
+    },
+    {
+      "key": "toujia-beef-noodles",
+      "name": "頭家牛肉麵",
+      "dish": "招牌紅燒牛肉麵、酥炸排骨麵",
+      "price": null,
+      "price_source": null,
+      "address": "新北市新店區新生街3巷2號",
+      "exit_walk": "捷運新店區公所站1號出口步行約5分鐘",
+      "hours": null,
+      "sources": [
+        "https://leafyeh.com/post-117104204/",
+        "https://duh606.pixnet.net/blog/posts/11399251359"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://appletrees.tw/blog/post/superman",
+    "https://icecreamcat.tw/chaoren-luyu-tang/",
+    "https://upssmile.com/283320/bitan-chiao-tou-goose",
+    "https://travel.ettoday.net/article/3205534.htm",
+    "https://www.fonfood.com/store/344804",
+    "https://elsa30.pixnet.net/blog/posts/31769027",
+    "https://leafyeh.com/post-117104204/",
+    "https://duh606.pixnet.net/blog/posts/11399251359"
+  ],
+  "nearby_hubs": []
+}

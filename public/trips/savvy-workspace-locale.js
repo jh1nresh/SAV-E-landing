@@ -15,6 +15,7 @@ Savvy 美食地圖收藏 App|Savvy saved-place app
 捷運美食地圖|Metro food map
 這座城市目前沒有捷運美食攻略。|There are no metro food guides for this city yet.
 查看全部捷運美食攻略 →|Browse all metro food guides →
+查看全部上海地鐵美食攻略 →|Browse all Shanghai metro food guides →
 隱私|Privacy
 支援|Support
 攻略與原文|Guides & original posts

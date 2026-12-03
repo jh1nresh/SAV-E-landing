@@ -1,0 +1,60 @@
+{
+  "n": 105,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "麟光",
+  "slug": "linguang",
+  "metro_lines": ["BR"],
+  "tier": 3,
+  "tagline": "和平東路三段炭烤燒餅、砂鍋雞湯與富士山刨冰",
+  "shops": [
+    {
+      "key": "heji-soy-milk-linguang",
+      "name": "和記豆漿店",
+      "dish": "炭火貼爐厚燒餅夾蛋、古早味鹹豆漿",
+      "price": "燒餅夾蛋 $45／鹹豆漿 $25",
+      "price_source": "2025–2026 食記",
+      "address": "台北市信義區和平東路三段463巷2之2號",
+      "exit_walk": "捷運麟光站出口步行約4分鐘",
+      "hours": "06:00–11:00（週一、週二公休）",
+      "sources": [
+        "https://www.popdaily.com.tw/food/1485968"
+      ]
+    },
+    {
+      "key": "jiwo-chicken-soup",
+      "name": "雞窩餐廳",
+      "dish": "砂鍋土雞湯、蔥餅、台川風味家常合菜",
+      "price": "砂鍋土雞湯（中）$1,860",
+      "price_source": "2025–2026 食記",
+      "address": "台北市信義區和平東路三段377號",
+      "exit_walk": "捷運麟光站出口步行約4分鐘",
+      "hours": "11:30–14:00、17:30–21:00（週三公休）",
+      "sources": [
+        "https://www.gomaji.com/blog/%E9%BA%9F%E5%85%89%E7%BE%8E%E9%A3%9F/",
+        "https://www.popdaily.com.tw/food/1485968"
+      ]
+    },
+    {
+      "key": "jiang-eat-ice",
+      "name": "醬吃冰",
+      "dish": "富士山造型刨冰、起司奶蓋黑糖冰",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區和平東路三段406巷7號1樓",
+      "exit_walk": "捷運麟光站出口步行約3分鐘",
+      "hours": "12:00–22:30（週二公休）",
+      "sources": [
+        "https://www.gomaji.com/blog/%E9%BA%9F%E5%85%89%E7%BE%8E%E9%A3%9F/",
+        "https://www.popdaily.com.tw/food/1485968"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://www.popdaily.com.tw/food/1485968",
+    "https://www.gomaji.com/blog/%E9%BA%9F%E5%85%89%E7%BE%8E%E9%A3%9F/"
+  ],
+  "nearby_hubs": ["liuzhangli", "technology-building"]
+}

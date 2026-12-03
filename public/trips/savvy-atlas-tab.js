@@ -89,10 +89,11 @@
   function metroView(selected) {
     const fragment = document.createDocumentFragment();
     const header = element("header", "atlas-ws-metro-header");
-    const title = element("h2", "", selected.city + (selected.id === "Taipei" ? "捷運美食" : "地鐵美食"));
+    const isShanghai = selected.id === "Shanghai";
+    const title = element("h2", "", selected.city + (isShanghai ? "地鐵美食" : "捷運美食"));
     title.tabIndex = -1;
-    const guides = element("a", "atlas-ws-metro-guides", "查看全部捷運美食攻略 →");
-    guides.href = "/metro";
+    const guides = element("a", "atlas-ws-metro-guides", isShanghai ? "查看全部上海地鐵美食攻略 →" : "查看全部捷運美食攻略 →");
+    guides.href = isShanghai ? "/shanghai" : "/metro";
     header.append(title, guides);
     fragment.append(header);
     if (!["Taipei", "Shanghai"].includes(selected.id)) {
@@ -100,10 +101,10 @@
       return fragment;
     }
     const frame = element("iframe", "atlas-ws-metro-frame");
-    frame.title = "捷運美食地圖";
+    frame.title = isShanghai ? "上海地鐵美食站點目錄" : "台北捷運美食站點目錄";
     const query = new URLSearchParams({ embed: "atlas" });
     if (document.documentElement.lang === "en") query.set("lang", "en");
-    frame.src = (selected.id === "Shanghai" ? "/shanghai" : "/metro") + "?" + query.toString();
+    frame.src = (isShanghai ? "/shanghai" : "/metro") + "?" + query.toString();
     fragment.append(frame);
     return fragment;
   }

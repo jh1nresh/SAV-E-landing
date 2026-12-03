@@ -11,8 +11,9 @@ import {
 } from "../app/zh-tw/travel/content";
 import { canonicalPostPath, postPath, sourceOnlyPosts, threadPosts } from "../app/zh-tw/posts/content";
 import { getFoodStations, getShanghaiFoodStations } from "./metro";
-import { shopSearchHref, guideDescription, guideHeading, guideUpdatedAt, shopAnchor, shopMapLink } from "./metro-guide.mjs";
-import { relatedStations, shuanglianComparison, shuanglianComparisonHeaders, shuanglianFaq, shuanglianPlans, shuanglianTips, stationEditorial } from "./metro-editorial";
+import { TAIPEI_LINES, getLineStations } from "./metro-lines-network.mjs";
+import { shopSearchHref, guideDescription, guideHeading, guideStationName, guideUpdatedAt, shopAnchor, shopMapLink } from "./metro-guide.mjs";
+import { relatedStations, shuanglianComparison, shuanglianComparisonHeaders, shuanglianPlans, shuanglianTips, stationComparison, stationComparisonHeaders, stationEditorial, stationFaq, stationLineBadges } from "./metro-editorial";
 import { FOOD_DISCLAIMER, foodShopRows } from "./metro-logic.mjs";
 import { METRO_MAP_COPY, TESTFLIGHT_URL } from "../app/site";
 import { infoPages, privacyGuidance, SITE_ORIGIN } from "./site-content";
@@ -52,13 +53,13 @@ Integration boundary: this landing site advertises no supported public account A
 - ${link("OpenAPI specification", "/openapi.json")}: Machine-readable contract for the public content API.
 - ${link("About Savvy", "/about.md")}: Product identity, pricing (Free 50 places / Pro unlimited), and place-memory states.
 
-## Metro food maps & station guides
+## Metro food directories & station guides
 
-- ${link("Unbiased Social Map (無業配創作者地圖)", "/explore.md")}: Ad-free multi-creator Taipei & Shanghai consensus (highlights, caveats, Mainland China survival kit).
-- ${link("Taipei and Shanghai food notes", "/metro.md")}: Full station directory and source disclosures.
-- ${link("Shanghai metro food map", "/shanghai.md")}: Shanghai metro station food notes (prices in CNY).
-${getFoodStations().slice(0, 6).map(s => `- ${link(guideHeading(s), `/metro/${s.slug}.md`)}: Taipei MRT food guide.`).join("\n")}
-${getShanghaiFoodStations().slice(0, 4).map(s => `- ${link(guideHeading(s), `/metro/${s.slug}.md`)}: Shanghai metro food guide.`).join("\n")}
+- ${link("Unbiased Social Map (無業配創作者地圖)", "/explore.md")}: Ad-free multi-creator Taipei, Shanghai, Beijing, Shenzhen, Chengdu & Guangzhou consensus (highlights, caveats, Mainland China survival kit).
+- ${link(`Taipei MRT food directory (${getFoodStations().length} stations across all 5 main lines: R/BL/G/O/BR)`, "/metro.md")}: Full line-by-line Taipei MRT station food index with exits, reference prices, and sources.
+- ${link(`Shanghai metro food directory (${getShanghaiFoodStations().length} stations)`, "/shanghai.md")}: Shanghai metro station food guides (prices in CNY).
+${getFoodStations().slice(0, 10).map(s => `- ${link(guideHeading(s), `/metro/${s.slug}.md`)}: ${guideDescription(s)}`).join("\n")}
+${getShanghaiFoodStations().slice(0, 4).map(s => `- ${link(guideHeading(s), `/metro/${s.slug}.md`)}: ${guideDescription(s)}`).join("\n")}
 
 ## Travel guides (旅行攻略)
 
@@ -89,12 +90,13 @@ function metroMapMarkdown(city: "taipei" | "shanghai") {
   return [
     `# ${title}`,
     description,
-    link("捷運美食攻略", "/metro"),
+    link("台北捷運美食總覽（109 站）", "/metro"),
     ...stations.map(station => [
-      `## ${link(station.station, `/metro/${station.slug}`)}`,
-      station.shops.map(shop => `- ${shop.name ?? "店家"}：${shop.address ?? ""}`).join("\n"),
-    ].join("\n\n")),
-    "[Map data © OpenStreetMap contributors](https://www.openstreetmap.org/copyright)",
+      `## ${link(guideHeading(station), `/metro/${station.slug}`)}`,
+      station.tagline || stationEditorial(station).intro,
+      station.shops.map(shop => `- ${shop.name ?? "店家"}${shop.dish ? `（${shop.dish}）` : ""}：${shop.address ?? ""}`).join("\n"),
+    ].filter(Boolean).join("\n\n")),
+    resources,
   ].join("\n\n") + "\n";
 }
 
@@ -241,41 +243,68 @@ ${resources}
     if (block.type === "table" && "rows" in block) return block.rows?.map((row, i) => `| ${row.join(" | ")} |${i === 0 ? `\n| ${row.map(() => "---").join(" | ")} |` : ""}`).join("\n");
     return `${block.type === "question" ? "### " : ""}${"text" in block ? block.text : ""}`;
   }).join("\n\n")}`).join("\n\n")}\n\n${link("加入 Savvy 測試名單", "/#app")}\n\n留下 Email 即可排隊等候試用邀請。${resources}\n`;
-  if (path === "/metro") return `# 台北、上海捷運美食攻略｜Savvy\n\n${FOOD_DISCLAIMER}\n\n${[{ name: '台北捷運美食', stations: getFoodStations() }, { name: '上海地鐵美食', stations: getShanghaiFoodStations() }].map(city => `## ${city.name}\n\n${city.stations.map(station => `- ${link(guideHeading(station), `/metro/${station.slug}`)}: ${stationEditorial(station).intro}`).join("\n")}`).join("\n\n")}\n\n${resources}\n`;
+  if (path === "/metro") {
+    const taipeiStations = getFoodStations();
+    const bySlug = new Map(taipeiStations.map(s => [s.slug, s]));
+    const lineSections = TAIPEI_LINES
+      .map(line => {
+        const covered = getLineStations(line.code)
+          .map(net => bySlug.get(net.slug))
+          .filter((s): s is NonNullable<typeof s> => Boolean(s));
+        if (!covered.length) return null;
+        return `## ${line.name}（${covered.length} 站）\n\n${covered.map(station => `- ${link(guideStationName(station), `/metro/${station.slug}`)}: ${station.tagline || stationEditorial(station).intro}`).join("\n")}`;
+      })
+      .filter(Boolean)
+      .join("\n\n");
+    return `# 台北捷運美食攻略：依路線與出口找在地餐廳（2026）｜Savvy\n\n收錄台北捷運五大主線（紅／藍／綠／橘／文湖線）共 ${taipeiStations.length} 站精選在地美食。${FOOD_DISCLAIMER}\n\n${lineSections}\n\n## 上海地鐵美食\n\n查看 ${link(`上海地鐵美食攻略（${getShanghaiFoodStations().length} 站）`, "/shanghai")}。\n\n${resources}\n`;
+  }
   const stations = [...getFoodStations(), ...getShanghaiFoodStations()];
   const station = stations.find(entry => path === `/metro/${entry.slug}`);
   if (station) {
+    const bySlug = new Map(stations.map(s => [s.slug, s]));
     const more = relatedStations(station, stations).map(other => link(guideHeading(other), `/metro/${other.slug}`));
+    const nearbyHubs = (station.nearby_hubs ?? [])
+      .map(slug => bySlug.get(slug))
+      .filter((s): s is NonNullable<typeof s> => Boolean(s))
+      .map(hub => link(guideHeading(hub), `/metro/${hub.slug}`));
+    const lineSummary = stationLineBadges(station).map(b => b.name).join(" / ");
     const shuanglian = station.slug === "shuanglian";
     const dayPlans = shuanglian
       ? ["## 平日和週末怎麼吃", shuanglianPlans.map(({ when, parts }) => `- **${when}** ${parts.map(part => typeof part === "string" ? part : link(part.name, `/metro/${station.slug}#${part.anchor}`)).join("")}`).join("\n")]
       : [];
-    const comparison = shuanglian ? ["## 雙連站小吃與甜點速查", [
-      `| ${shuanglianComparisonHeaders.join(" | ")} |`,
-      `| ${shuanglianComparisonHeaders.map(() => "---").join(" | ")} |`,
-      ...shuanglianComparison(station).map(({ name, anchor, cells }) =>
-        `| ${[link(name, `/metro/${station.slug}#${anchor}`), ...cells].join(" | ")} |`),
+    const tableHeaders = shuanglian ? shuanglianComparisonHeaders : stationComparisonHeaders;
+    const tableRows = shuanglian ? shuanglianComparison(station) : stationComparison(station);
+    const escCell = (v: string) => v.replaceAll("|", "\\|").replaceAll("\n", " ");
+    const comparison = tableRows.length ? [`## ${guideStationName(station)}美食速查表`, [
+      `| ${tableHeaders.join(" | ")} |`,
+      `| ${tableHeaders.map(() => "---").join(" | ")} |`,
+      ...tableRows.map(({ name, anchor, cells }) =>
+        `| ${[link(name, `/metro/${station.slug}#${anchor}`), ...cells.map(escCell)].join(" | ")} |`),
     ].join("\n"), "外送和歷史菜單價格供參考，店內價格及假日時間以店家公告為準。"] : [];
-    const faq = shuanglian ? ["## 常見問題", ...shuanglianFaq.map(({ question, answer }) => `### ${question}\n\n${answer}`)] : [];
+    const faqs = stationFaq(station);
+    const faq = faqs.length ? ["## 常見問題", ...faqs.map(({ question, answer }) => `### ${question}\n\n${answer}`)] : [];
     const shops = station.shops.map(shop => {
       const map = shopMapLink(station, shop);
-      const tip = station.slug === "shuanglian" && shop.key ? shuanglianTips[shop.key] : undefined;
+      const tip = shuanglian && shop.key ? shuanglianTips[shop.key] : undefined;
       const rows = foodShopRows(shop, station.city).map(([label, value]) => `- ${label}: ${value}`).join("\n");
       return [`## ${shop.name ?? "店家"}`, tip?.note, rows, tip?.source && `[店家或商圈公告](${tip.source})`,
         `[Google Maps](${shopSearchHref(station, shop)}) · [${map.label}](${map.href})`].filter(Boolean).join("\n\n");
     });
-    return [`# ${guideHeading(station)}｜Savvy`, guideDescription(station), `原始筆記：${station.date} · 頁面更新：${guideUpdatedAt(station)}`,
+    return [`# ${guideHeading(station)}｜Savvy`, station.tagline, guideDescription(station),
+      [lineSummary && `路線：${lineSummary}`, `原始筆記：${station.date}`, `頁面更新：${guideUpdatedAt(station)}`].filter(Boolean).join(" · "),
       stationEditorial(station).intro, FOOD_DISCLAIMER,
       Object.entries(station.posts).filter(([, url]) => url).map(([name, url]) => `[${name}](${url})`).join(" · "),
       ...comparison, ...dayPlans,
-      ...(!shuanglian ? ["## 店家快速索引", station.shops.map((shop, index) => `- ${link(shop.name ?? "店家", `/metro/${station.slug}#${shopAnchor(shop, index)}`)}`).join("\n")] : []),
       ...shops, "外送價不等於店內價；舊菜單或食記價格不代表今天售價。查詢日期不等於店家更新日期；暫停供應、堂食與窗口限制請看各店說明。步行數字採來源估計，起點可能是其他鄰近車站。地圖連結依店名與地址搜尋，出發前請確認分店與當日營業時間。",
-      ...faq, "## 把想吃的店留到下次",
+      ...faq,
+      ...(nearbyHubs.length ? ["## 鄰近熱門美食站", nearbyHubs.join(" · ")] : []),
+      "## 把想吃的店留到下次",
       "在 iPhone 分享店家連結給 Savvy，或複製到 App。確認分店後，再存進自己的地圖。",
-      link("查看 Savvy App 測試名單", "/#app"),
-      ...(shuanglian ? [link("把 IG 收藏整理成地圖", guidePath("instagram-restaurants-to-map"))] : []),
+      `[下載 Savvy TestFlight](${TESTFLIGHT_URL}) · ${link("查看 Savvy App 介紹", "/#app")}`,
+      link("把 IG 收藏整理成地圖", guidePath("instagram-restaurants-to-map")),
       ...(more.length ? ["## 同線延伸推薦", more.join(" · ")] : []),
-      ...(shuanglian ? [link("查看全部台北捷運美食", "/metro#taipei")] : []), resources].filter(Boolean).join("\n\n") + "\n";
+      link(station.city === "shanghai" ? "查看全部上海地鐵美食" : "查看全部台北捷運美食（109 站）", station.city === "shanghai" ? "/shanghai" : "/metro"),
+      resources].filter(Boolean).join("\n\n") + "\n";
   }
   return null;
 }

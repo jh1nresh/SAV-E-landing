@@ -1,0 +1,97 @@
+{
+  "n": 35,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "圓山",
+  "slug": "yuanshan",
+  "metro_lines": ["R"],
+  "tier": 1,
+  "tagline": "從大龍峒早市炸蛋餅吃到酒泉街夜市老台味",
+  "shops": [
+    {
+      "key": "chongqing-soy-milk",
+      "name": "重慶豆漿",
+      "dish": "招牌炸蛋餅、鹹豆漿、飯糰",
+      "price": "炸蛋餅 $45／鹹豆漿 $30",
+      "price_source": "2025–2026 食記",
+      "address": "台北市大同區重慶北路三段335巷32號",
+      "exit_walk": "捷運圓山站2號出口步行約10分鐘",
+      "hours": "週一、二、四、五 05:30–11:30；週六、日 05:30–13:00（週三公休）",
+      "sources": [
+        "https://appletrees.tw/blog/post/zhadanbing",
+        "https://kkmurmur.com/chong-qing-chinese-omelet/"
+      ]
+    },
+    {
+      "key": "hongchawu-tea-house",
+      "name": "紅茶屋生活飲品館",
+      "dish": "古早味紅茶（1000cc 大杯）、綠豆沙",
+      "price": "大杯紅茶 $25／冰沙 $30–$50",
+      "price_source": "2025–2026 食記",
+      "address": "台北市大同區重慶北路三段335巷56之1號",
+      "exit_walk": "捷運圓山站2號出口步行約10分鐘",
+      "hours": "06:30–20:30（週一公休）",
+      "sources": [
+        "https://tenjo.tw/blacktea-house/",
+        "https://appletrees.tw/blog/post/hongchawu"
+      ]
+    },
+    {
+      "key": "meiman-food",
+      "name": "梅滿美食",
+      "dish": "焢肉飯、魯肉飯、排骨酥湯",
+      "price": "焢肉飯 $80／魯肉飯 $35–$40／排骨酥湯 $55–$60",
+      "price_source": "2025–2026 食記",
+      "address": "台北市大同區哈密街83號",
+      "exit_walk": "捷運圓山站2號出口步行約7分鐘",
+      "hours": "週一至週五 06:00–14:00（週六、週日公休）",
+      "sources": [
+        "https://appletrees.tw/blog/post/meiman",
+        "https://icecreamcat.tw/mei-man/"
+      ]
+    },
+    {
+      "key": "dalongdong-pepper-bun",
+      "name": "大龍峒胡椒餅",
+      "dish": "現烤胡椒餅、蔥燒餅",
+      "price": "胡椒餅 $50",
+      "price_source": "2025–2026 食記",
+      "address": "台北市大同區大龍街與酒泉街交叉口",
+      "exit_walk": "捷運圓山站2號出口步行約6分鐘",
+      "hours": "14:30–21:00（週一公休）",
+      "sources": [
+        "https://truelove770304.pixnet.net/blog/posts/16166421296",
+        "https://www.popdaily.com.tw/forum/travel/1553876"
+      ]
+    },
+    {
+      "key": "diyi-native-goose",
+      "name": "第一土鵝肉",
+      "dish": "土鵝肉切盤、切仔麵、米血",
+      "price": "切仔麵 $35／鵝腿切盤依重量秤價（約 $170–$220）",
+      "price_source": "2025–2026 食記",
+      "address": "台北市大同區酒泉街54之1號",
+      "exit_walk": "捷運圓山站2號出口步行約6分鐘",
+      "hours": "15:00–21:00（賣完為止）",
+      "sources": [
+        "https://wisely.tw/read-31020.html",
+        "https://lazyneco.tw/2093/%E7%AC%AC%E4%B8%80%E5%9C%9F%E9%B5%9D-%E5%9C%93%E5%B1%B1%E7%AB%99-%E5%8F%B0%E5%8C%97/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://appletrees.tw/blog/post/zhadanbing",
+    "https://kkmurmur.com/chong-qing-chinese-omelet/",
+    "https://tenjo.tw/blacktea-house/",
+    "https://appletrees.tw/blog/post/hongchawu",
+    "https://appletrees.tw/blog/post/meiman",
+    "https://icecreamcat.tw/mei-man/",
+    "https://truelove770304.pixnet.net/blog/posts/16166421296",
+    "https://www.popdaily.com.tw/forum/travel/1553876",
+    "https://wisely.tw/read-31020.html",
+    "https://lazyneco.tw/2093/%E7%AC%AC%E4%B8%80%E5%9C%9F%E9%B5%9D-%E5%9C%93%E5%B1%B1%E7%AB%99-%E5%8F%B0%E5%8C%97/"
+  ],
+  "nearby_hubs": []
+}

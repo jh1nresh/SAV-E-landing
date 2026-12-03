@@ -1,0 +1,104 @@
+{
+  "n": 79,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "菜寮",
+  "slug": "cailiao",
+  "metro_lines": [
+    "O"
+  ],
+  "tier": 2,
+  "tagline": "今大魯肉飯、手工脆皮蛋餅到深夜迴轉串燒",
+  "shops": [
+    {
+      "key": "jinda-luroufan",
+      "name": "今大魯肉飯",
+      "dish": "黑金魯肉飯與扒菜排骨湯",
+      "price": "$30（小）／$45（大）／$55（排骨湯）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區大仁街40號",
+      "exit_walk": "捷運菜寮站3號出口步行約9分鐘",
+      "hours": "06:30–21:00（週四公休）",
+      "sources": [
+        "https://tenjo.tw/jinda-lobahpng/",
+        "https://wanteatfood.com/97815"
+      ]
+    },
+    {
+      "key": "shanghai-danbing",
+      "name": "上海蛋餅豆漿大王",
+      "dish": "手工脆皮蛋餅與港式蘿蔔糕",
+      "price": "$45（原味蛋餅）／$30（蘿蔔糕）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區三寧街2號",
+      "exit_walk": "捷運菜寮站1號出口步行約5分鐘",
+      "hours": "03:30–12:00（週一公休）",
+      "sources": [
+        "https://icecreamcat.tw/shanghai-dan-bing/",
+        "https://nowhot01.com/shanghai-danbing-sanchong/"
+      ]
+    },
+    {
+      "key": "zhai-ding-ting",
+      "name": "宅丁亭 迴轉串燒‧現釀啤酒",
+      "dish": "明太子雞腿排與剝皮辣椒牛肉卷串燒",
+      "price": "串燒 $40起",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區中正南路62號",
+      "exit_walk": "捷運菜寮站2號出口步行約7分鐘",
+      "hours": "18:00–01:00（週一公休）",
+      "sources": [
+        "https://www.mecocute.com/skewerdrink/",
+        "https://travel.yam.com/article/134539"
+      ]
+    },
+    {
+      "key": "lihong-mifentang",
+      "name": "麗紅米粉湯",
+      "dish": "古早味米粉湯與手工糯米花生大腸頭",
+      "price": "$25–$35（米粉湯小）／$30–$100（黑白切）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區大同南路65號",
+      "exit_walk": "捷運菜寮站2號出口步行約9分鐘",
+      "hours": "07:30–13:30（週五公休）",
+      "sources": [
+        "https://www.walkerland.com.tw/article/view/417781"
+      ]
+    },
+    {
+      "key": "jimei-jianbao",
+      "name": "集美煎包小籠包",
+      "dish": "高麗菜水煎包與老麵鮮肉小籠包",
+      "price": "$8／顆",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區集美街199號",
+      "exit_walk": "捷運菜寮站2號出口步行約9分鐘",
+      "hours": "06:00–20:00（週日公休）",
+      "sources": [
+        "https://appletrees.tw/blog/post/jsfriedbuns",
+        "https://2baby.tw/jimei-street/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://tenjo.tw/jinda-lobahpng/",
+    "https://wanteatfood.com/97815",
+    "https://icecreamcat.tw/shanghai-dan-bing/",
+    "https://nowhot01.com/shanghai-danbing-sanchong/",
+    "https://www.mecocute.com/skewerdrink/",
+    "https://travel.yam.com/article/134539",
+    "https://www.walkerland.com.tw/article/view/417781",
+    "https://appletrees.tw/blog/post/jsfriedbuns",
+    "https://2baby.tw/jimei-street/"
+  ],
+  "nearby_hubs": []
+}

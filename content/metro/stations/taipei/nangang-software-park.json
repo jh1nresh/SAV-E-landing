@@ -1,0 +1,61 @@
+{
+  "n": 109,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "南港軟體園區",
+  "slug": "nangang-software-park",
+  "metro_lines": ["BR"],
+  "tier": 3,
+  "tagline": "空橋直通中信金融園區必比登台菜、川菜與輕食",
+  "shops": [
+    {
+      "key": "shinyeh-bistro-nangang",
+      "name": "欣葉小聚 南港店",
+      "dish": "紅麴松阪肉、青龍皮皮挫、三杯Q彈豬腳",
+      "price": null,
+      "price_source": null,
+      "address": "台北市南港區經貿二路166號1樓（中國信託金融園區A棟）",
+      "exit_walk": "捷運南港軟體園區站1號出口步行約5分鐘",
+      "hours": "11:00–14:30、17:00–21:30",
+      "sources": [
+        "https://www.gomaji.com/blog/%E5%8D%97%E6%B8%AF%E4%B8%AD%E4%BF%A1%E7%BE%8E%E9%A3%9F/"
+      ]
+    },
+    {
+      "key": "kaifun-sichuan-nangang",
+      "name": "開飯川食堂 南港店",
+      "dish": "流口水雞、翻滾吧肥腸、梅汁二弄雞",
+      "price": null,
+      "price_source": null,
+      "address": "台北市南港區經貿二路186-1號3樓（中國信託金融園區C棟）",
+      "exit_walk": "捷運南港軟體園區站1號出口步行約5分鐘",
+      "hours": "平日 11:30–15:00、17:30–21:30；假日 11:00–16:00、17:00–21:30",
+      "sources": [
+        "https://www.kaifun.com.tw/zh-TW/store/KF005",
+        "https://www.gomaji.com/blog/%E5%8D%97%E6%B8%AF%E4%B8%AD%E4%BF%A1%E7%BE%8E%E9%A3%9F/"
+      ]
+    },
+    {
+      "key": "gonna-eat-nangang",
+      "name": "gonna EAT 共樂遊 南港中信店",
+      "dish": "地中海超級食物沙拉、舒肥雞胸能量碗、帕尼尼",
+      "price": null,
+      "price_source": null,
+      "address": "台北市南港區經貿二路186-1號1樓（中國信託金融園區C棟）",
+      "exit_walk": "捷運南港軟體園區站1號出口步行約5分鐘",
+      "hours": "11:00–21:30",
+      "sources": [
+        "https://keeat.pixnet.net/blog/posts/9468866867",
+        "https://www.gomaji.com/blog/%E5%8D%97%E6%B8%AF%E4%B8%AD%E4%BF%A1%E7%BE%8E%E9%A3%9F/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://www.gomaji.com/blog/%E5%8D%97%E6%B8%AF%E4%B8%AD%E4%BF%A1%E7%BE%8E%E9%A3%9F/",
+    "https://www.kaifun.com.tw/zh-TW/store/KF005",
+    "https://keeat.pixnet.net/blog/posts/9468866867"
+  ],
+  "nearby_hubs": ["nangang-exhibition-center", "nangang"]
+}

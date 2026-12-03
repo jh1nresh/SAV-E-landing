@@ -1,0 +1,86 @@
+{
+  "n": 60,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "關渡",
+  "slug": "guandu",
+  "metro_lines": [
+    "R"
+  ],
+  "tier": 2,
+  "tagline": "知行路往關渡宮老味，油飯切仔麵、鵝肉配雙胞胎",
+  "shops": [
+    {
+      "key": "sheng-ji-you-fan",
+      "name": "勝記油飯",
+      "dish": "檜木桶油飯（小）配什錦湯",
+      "price": "$25",
+      "price_source": "stancylife.com 食記（小碗油飯）",
+      "address": "台北市北投區知行路316巷3號",
+      "exit_walk": "捷運關渡站1號出口步行7分鐘",
+      "hours": "06:30–14:30（售完為止）",
+      "sources": [
+        "https://anise.tw/276816",
+        "https://stancylife.com/shenjioilrice/"
+      ]
+    },
+    {
+      "key": "a-dui-shuang-bao-tai",
+      "name": "阿對雙胞胎",
+      "dish": "現炸雙胞胎／奶酥捲",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區知行路（關渡宮旁）",
+      "exit_walk": "捷運關渡站1號出口步行9分鐘",
+      "hours": "平日 12:00–售完；假日 10:00–售完（週一公休）",
+      "sources": [
+        "https://irenelife.com/blog/post/a-dui"
+      ]
+    },
+    {
+      "key": "a-cheng-qie-zai-mian",
+      "name": "阿成切仔麵",
+      "dish": "古早味切仔麵配黑白切",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區知行路296號",
+      "exit_walk": "捷運關渡站1號出口步行6分鐘",
+      "hours": "05:30–13:30（週一、週二公休）",
+      "sources": [
+        "https://anise.tw/278781",
+        "https://travel.ettoday.net/article/2974101.htm"
+      ]
+    },
+    {
+      "key": "guan-du-e-rou",
+      "name": "關渡鵝肉",
+      "dish": "煙燻／白切鵝肉切盤配鵝油飯",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區知行路190號",
+      "exit_walk": "捷運關渡站1號出口步行5分鐘",
+      "hours": "11:00–19:00（週二公休）",
+      "sources": [
+        "https://orange.udn.com/orange/story/123282/9455212"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://anise.tw/276816",
+    "https://stancylife.com/shenjioilrice/",
+    "https://irenelife.com/blog/post/a-dui",
+    "https://anise.tw/278781",
+    "https://travel.ettoday.net/article/2974101.htm",
+    "https://orange.udn.com/orange/story/123282/9455212"
+  ],
+  "nearby_hubs": []
+}

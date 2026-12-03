@@ -1,0 +1,73 @@
+{
+  "n": 90,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "唭哩岸",
+  "slug": "qilian",
+  "metro_lines": [
+    "R"
+  ],
+  "tier": 3,
+  "tagline": "西安街與東華街巷弄小食，老麵肉包、下飯川菜與宵夜滷味",
+  "shops": [
+    {
+      "key": "wo-long-gang-bao-zi",
+      "name": "臥籠崗包子專賣店",
+      "dish": "老麵鮮肉包／剝皮辣椒包",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區西安街二段269號",
+      "exit_walk": "捷運唭哩岸站2號出口步行2分鐘",
+      "hours": null,
+      "sources": [
+        "https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%85%B6%E5%93%A9%E5%B2%B8%E7%AB%99"
+      ]
+    },
+    {
+      "key": "lai-chi-chuan-cai",
+      "name": "來喫川菜",
+      "dish": "糖醋里肌／五更腸旺",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區東華街二段180號",
+      "exit_walk": "捷運唭哩岸站1號出口步行3分鐘",
+      "hours": "11:30–14:00、17:00–21:00（週一公休）",
+      "sources": [
+        "https://www.mylovefamily.tw/?p=169304",
+        "https://autoreserve.com/zh-tw/restaurants/NtAcEJoAoNUebPHsfcJV"
+      ]
+    },
+    {
+      "key": "san-wu-hao-you-lu-wei",
+      "name": "三五好友滷味吧",
+      "dish": "皮蛋肉燥寬粉／手工紅油抄手",
+      "price": null,
+      "price_source": null,
+      "address": "台北市北投區西安街二段293號",
+      "exit_walk": "捷運唭哩岸站2號出口步行2分鐘",
+      "hours": "週一至週五 17:40–23:15；週六 18:20–22:30（週日公休）",
+      "sources": [
+        "https://thehumancomedy.pixnet.net/blog/posts/16066580978"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://www.fonfood.com/%E6%8D%B7%E9%81%8B%E5%85%B6%E5%93%A9%E5%B2%B8%E7%AB%99",
+    "https://www.mylovefamily.tw/?p=169304",
+    "https://autoreserve.com/zh-tw/restaurants/NtAcEJoAoNUebPHsfcJV",
+    "https://thehumancomedy.pixnet.net/blog/posts/16066580978"
+  ],
+  "nearby_hubs": [
+    "shipai",
+    "beitou"
+  ]
+}

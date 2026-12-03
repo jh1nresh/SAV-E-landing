@@ -11,39 +11,43 @@ const root = resolve('.');
 const raw = JSON.parse(readFileSync('data/metro.json', 'utf8'));
 const base = JSON.parse(readFileSync('content/metro/stations.json', 'utf8'));
 
-test('every content station has a hero marker snapped within two units of its position', () => {
+test('stations with DESIGN maps snap within two units, and map-less stations build cleanly', () => {
   const food = buildFoodStations(root);
   const hero = buildPublicMetro(raw, food).stations;
-  // food may include daily-only Taipei stations beyond stations.json (DESIGN-approved onboarding).
   const taipeiBase = base.filter(station => (station.city ?? 'taipei') === 'taipei');
   assert.ok(food.length >= taipeiBase.length);
   assert.equal(hero.length, food.length);
   for (const station of food) {
     const marker = hero.find(s => s.id === (station.map_id ?? station.slug));
     assert.ok(marker, station.slug);
-    assert.ok(marker.mapPos.line in LINE_PATHS);
-    assert.ok(marker.mapPos.snapped.every(Number.isFinite));
-    assert.ok(Math.hypot(...marker.mapPos.snapped.map((v, i) => v - station.map.at[i])) <= 2, station.slug);
     assert.equal(marker.order, station.n);
-    assert.deepEqual(marker.mapPos.labelOffset, station.map.labelOffset);
-    assert.deepEqual(marker.mapPos.posterLabelOffset, station.map.posterLabelOffset);
+    if (station.map) {
+      assert.ok(marker.mapPos.line in LINE_PATHS);
+      assert.ok(marker.mapPos.snapped.every(Number.isFinite));
+      assert.ok(Math.hypot(...marker.mapPos.snapped.map((v, i) => v - station.map.at[i])) <= 2, station.slug);
+      assert.deepEqual(marker.mapPos.labelOffset, station.map.labelOffset);
+      assert.deepEqual(marker.mapPos.posterLabelOffset, station.map.posterLabelOffset);
+    } else {
+      assert.equal(marker.mapPos, undefined);
+    }
   }
 });
 
-test('missing or invalid map positions fail content and hero builds', () => {
+test('missing map positions are allowed while malformed map positions still fail validation', () => {
   const dir = mkdtempSync(join(tmpdir(), 'metro-map-'));
   try {
     mkdirSync(join(dir, 'content/metro'), { recursive: true });
     const station = { ...base[0], images: {} };
     delete station.map;
     writeFileSync(join(dir, 'content/metro/stations.json'), JSON.stringify([station]));
-    // DESIGN catalog is required; without an approved entry the build fails closed.
     writeFileSync(join(dir, 'content/metro/design-stations.json'), JSON.stringify([
       { n: 2, slug: 'other', station: '其他', map: base[1].map },
     ]));
-    assert.throws(() => buildFoodStations(dir), /no DESIGN-approved map/);
-    assert.throws(() => buildPublicMetro(raw, [station]), /missing map position/);
-    for (const map of [null, { line: 'unknown', at: [0, 0] }, { line: 'L_red', at: [Infinity, 0] }, { line: 'L_red', at: [0] }]) {
+    const [built] = buildFoodStations(dir);
+    assert.equal(built.slug, station.slug);
+    assert.equal(built.map, undefined);
+    assert.doesNotThrow(() => buildPublicMetro({ ...raw, stores: [] }, [station]));
+    for (const map of [{ line: 'unknown', at: [0, 0] }, { line: 'L_red', at: [Infinity, 0] }, { line: 'L_red', at: [0] }]) {
       assert.throws(() => mergeFoodStations([{ ...station, map }]), /missing map position/);
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }

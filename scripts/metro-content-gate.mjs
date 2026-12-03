@@ -3,17 +3,19 @@ import { fileURLToPath } from 'node:url';
 
 /** Daily content JSON: legacy Taipei path, or content/metro/daily/<city>/YYYY-MM-DD/web.json */
 export const DAILY_WEB_JSON = /^content\/metro\/daily\/(?:(?:taipei|shanghai)\/)?\d{4}-\d{2}-\d{2}\/web\.json$/;
-/** Station images under images/[<city>/]<NN-slug>/{photos|slides|slides_zh|slides_en}/ */
-export const METRO_IMAGE = /^content\/metro\/images\/(?:(?:taipei|shanghai)\/)?\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\/(?:photos|slides|slides_zh|slides_en)\/[a-zA-Z0-9_-]+\.(?:webp|jpg|jpeg|png)$/;
+/** Per-station content JSON: content/metro/stations/(taipei|shanghai)/<slug>.json */
+export const STATION_JSON = /^content\/metro\/stations\/(?:taipei|shanghai)\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
+/** Station images under images/[<city>/]<NN-slug>/{photos|slides|slides_zh|slides_en}/ (2- or 3-digit n) */
+export const METRO_IMAGE = /^content\/metro\/images\/(?:(?:taipei|shanghai)\/)?\d{2,3}-[a-z0-9]+(?:-[a-z0-9]+)*\/(?:photos|slides|slides_zh|slides_en)\/[a-zA-Z0-9_-]+\.(?:webp|jpg|jpeg|png)$/;
 
 export function isAllowedMetroContentPath(path) {
   if (typeof path !== 'string' || !path || path.includes('\0')) return false;
   if (path.split('/').some(part => part === '..' || part === '.' || !part)) return false;
-  return DAILY_WEB_JSON.test(path) || METRO_IMAGE.test(path);
+  return DAILY_WEB_JSON.test(path) || STATION_JSON.test(path) || METRO_IMAGE.test(path);
 }
 
 /**
- * Content auto-merge gate: only explicit daily JSON + image paths.
+ * Content auto-merge gate: only explicit daily/station JSON + image paths.
  * Rejects code, workflows, DESIGN config, docs, build.py, stations.json, symlinks (caller), deletes (caller).
  */
 export function contentOnly(files) {
@@ -50,14 +52,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const entries = parseNameStatus(raw);
     eligible = contentOnlyFromNameStatus(entries);
     message = eligible
-      ? 'All changed files are Metro daily JSON or images (no deletes/code/DESIGN).'
-      : 'Skipping auto-merge: empty diff, deletes, or changes outside allowed daily/image paths. Human review required.';
+      ? 'All changed files are Metro content JSON or images (no deletes/code/DESIGN).'
+      : 'Skipping auto-merge: empty diff, deletes, or changes outside allowed content/image paths. Human review required.';
   } else {
     const files = raw.split('\0').filter(Boolean);
     eligible = contentOnly(files);
     message = eligible
-      ? 'All changed files are Metro daily JSON or images.'
-      : 'Skipping auto-merge: empty diff or changes outside allowed daily/image paths. Human review required.';
+      ? 'All changed files are Metro content JSON or images.'
+      : 'Skipping auto-merge: empty diff or changes outside allowed content/image paths. Human review required.';
   }
   console.log(message);
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `eligible=${eligible}\n`);

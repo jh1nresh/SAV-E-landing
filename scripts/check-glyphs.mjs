@@ -1,11 +1,14 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+/**
+ * Verify that the optional Iansui subset font still covers core landing UI strings.
+ * Station names and article copy use the system font stack so new MRT stations (e.g. 崗/唭/墘/庄)
+ * never require font re-subsetting.
+ */
 import { ttfCmapCodepoints } from "./ttf-cmap.mjs";
 import { EXAMPLE_STAMP_NOTE, PARTIAL_STAMP_NOTE, PRICE_PENDING_LABEL, countBadge, countLabel, footNote, imageAlt } from "../lib/metro-logic.mjs";
 
 const present = ttfCmapCodepoints("public/assets/fonts/Iansui-SavvySubset.woff2");
 
-const metro = JSON.parse(readFileSync("app/metro/metro.public.json", "utf8"));
 const ui = [
   "看到喜歡的存下",
   "去過的都記得",
@@ -24,12 +27,7 @@ const ui = [
   "範例資料",
   "示意",
   "即將更新",
-  "全圖",
-  "點一站，看吃什麼",
   "捷運口袋名單",
-  "菜圖為 AI 示意，非店家實拍。價格為示意。",
-  "這一站的店家資料準備中。",
-  "核對完成後，會更新到這張地圖上。",
   "步行約",
   "步行時間未取得",
   "營業時間：未取得",
@@ -39,21 +37,12 @@ const ui = [
   "共",
   "間",
   "看全部",
-  "淡水河",
-  "基隆河",
-  "台北車站",
   "淡水信義線",
   "板南線",
   "松山新店線",
+  "中和新蘆線",
+  "文湖線",
 ];
-
-function collect(value, acc) {
-  if (typeof value === "string") acc.push(value);
-  else if (Array.isArray(value)) value.forEach((v) => collect(v, acc));
-  else if (value && typeof value === "object") {
-    Object.values(value).forEach((v) => collect(v, acc));
-  }
-}
 
 // Label copy comes from the same pure functions the UI uses, so a new label can never skip the glyph guard.
 const labelCopy = [
@@ -67,11 +56,6 @@ const labelCopy = [
   imageAlt({ kind: "example", name: "", dish: "" }),
 ];
 const strings = [...ui, ...labelCopy];
-// Article text uses the system font in food pages and map cards; new shops need no font regeneration.
-// Shanghai station names, including design-only hero pins, are the same kind of article text.
-const { foodStations, shanghaiFoodStations, shanghaiMapPins, mapStores, ...mapData } = metro;
-void shanghaiMapPins;
-collect(mapData, strings);
 
 const skip = /[\s\dA-Za-z0-9.,:;!?'"“”‘’…—–\-_/#+@$%&()[\]{}<>~`|\\^*=]|[▲△○●□■]/u;
 const missing = new Map();

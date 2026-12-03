@@ -1,0 +1,84 @@
+{
+  "n": 64,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "亞東醫院",
+  "slug": "far-eastern-hospital",
+  "metro_lines": [
+    "BL"
+  ],
+  "tier": 2,
+  "tagline": "南雅南路與貴興路寶藏小店，炒餅飯糰到法式甜點",
+  "shops": [
+    {
+      "key": "deng-shi-wei-mian-shi",
+      "name": "鄧食味麵食館",
+      "dish": "豬肉炒餅／三星小籠湯包",
+      "price": "$95",
+      "price_source": "食記菜單（豬肉炒餅）",
+      "address": "新北市板橋區南雅南路二段144巷2號",
+      "exit_walk": "捷運亞東醫院站2號出口步行4分鐘",
+      "hours": "11:00–13:40、16:30–20:40（週一公休）",
+      "sources": [
+        "https://goodcutecat.pixnet.net/blog/posts/10352061191"
+      ]
+    },
+    {
+      "key": "kai-xin-fan-tuan",
+      "name": "開心飯糰 1號站",
+      "dish": "超過35種口味手工大飯糰",
+      "price": null,
+      "price_source": null,
+      "address": "新北市板橋區南雅南路二段144巷8號",
+      "exit_walk": "捷運亞東醫院站2號出口步行4分鐘",
+      "hours": "05:50–12:00（週日公休）",
+      "sources": [
+        "https://pekoblog.tw/post-47355354/"
+      ]
+    },
+    {
+      "key": "bei-gang-shou-gong-fen-yuan",
+      "name": "北港手工粉圓",
+      "dish": "手工無色素黑糖粉圓粉粿冰",
+      "price": null,
+      "price_source": null,
+      "address": "新北市板橋區貴興路74號",
+      "exit_walk": "捷運亞東醫院站3號出口步行7分鐘",
+      "hours": null,
+      "sources": [
+        "https://yyhouse.tw/tag/%E4%BA%9E%E6%9D%B1%E9%86%AB%E9%99%A2%E7%AB%99/"
+      ]
+    },
+    {
+      "key": "dao-ding-sen-patisserie",
+      "name": "稻町森法式甜點舖",
+      "dish": "法式季節限定塔派／手作泡芙",
+      "price": null,
+      "price_source": null,
+      "address": "新北市板橋區貴興路86號",
+      "exit_walk": "捷運亞東醫院站3號出口步行8分鐘",
+      "hours": "13:00–19:00（週二公休）",
+      "sources": [
+        "https://pekoblog.tw/fehs/",
+        "https://elsa30.pixnet.net/blog/posts/46014063"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://goodcutecat.pixnet.net/blog/posts/10352061191",
+    "https://pekoblog.tw/post-47355354/",
+    "https://yyhouse.tw/tag/%E4%BA%9E%E6%9D%B1%E9%86%AB%E9%99%A2%E7%AB%99/",
+    "https://pekoblog.tw/fehs/",
+    "https://elsa30.pixnet.net/blog/posts/46014063"
+  ],
+  "nearby_hubs": []
+}

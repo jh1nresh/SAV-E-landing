@@ -1,0 +1,106 @@
+{
+  "n": 24,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "忠孝敦化",
+  "slug": "zhongxiao-dunhua",
+  "metro_lines": [
+    "BL"
+  ],
+  "tier": 1,
+  "tagline": "東區216巷老店，從燒臘茶餐吃到粉圓豆花",
+  "shops": [
+    {
+      "key": "lao-you-ji",
+      "name": "老友記粥麵飯館",
+      "dish": "招牌燒鴨腿飯／雙拼燒臘飯",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區敦化南路一段232巷16號1樓",
+      "exit_walk": "捷運忠孝敦化站6號出口步行4分鐘",
+      "hours": "11:30–21:00",
+      "sources": [
+        "https://wanteatfood.com/88022",
+        "https://tenjo.tw/laoyouji/"
+      ]
+    },
+    {
+      "key": "bo-ji-cha-can-ting",
+      "name": "波記茶餐廳",
+      "dish": "干炒牛河／XO醬炒公仔麵",
+      "price": null,
+      "price_source": null,
+      "address": "台北市大安區延吉街70巷8號",
+      "exit_walk": "捷運忠孝敦化站2號出口步行5分鐘",
+      "hours": "12:00–22:00",
+      "sources": [
+        "https://www.klook.com/zh-TW/activity/25194-boji-hk-style-restaurant-zhongxiao-dunhua-station/",
+        "https://lordcat.net/archives/3378"
+      ]
+    },
+    {
+      "key": "mian-wu-niu-yi",
+      "name": "麵屋牛一 雞骨牛肉麵",
+      "dish": "紅燒雞骨牛肉麵",
+      "price": "$250",
+      "price_source": "食記菜單整理",
+      "address": "台北市大安區敦化南路一段151號1樓",
+      "exit_walk": "捷運忠孝敦化站7號出口步行4分鐘",
+      "hours": "週日至週四 12:00–21:30；週五至週六 12:00–22:00",
+      "sources": [
+        "https://www.klook.com/zh-HK/activity/14725-beef-one-beef-noodles-taipei/",
+        "https://menutaiwan.com/tw/restaurants/hDQgGhYzZB"
+      ]
+    },
+    {
+      "key": "dong-qu-fen-yuan",
+      "name": "東區粉圓",
+      "dish": "綜合粉圓冰（任選配料）",
+      "price": "$75",
+      "price_source": "blake.com.tw／wanteatfood.com 食記",
+      "address": "台北市大安區忠孝東路四段216巷38號",
+      "exit_walk": "捷運忠孝敦化站3號出口步行4分鐘",
+      "hours": "11:00–23:00",
+      "sources": [
+        "https://blake.com.tw/blog/post/eastern-ice",
+        "https://wanteatfood.com/11589"
+      ]
+    },
+    {
+      "key": "sao-dou-hua",
+      "name": "騷豆花 敦南旗艦店",
+      "dish": "古早味傳統手工豆花",
+      "price": "$60",
+      "price_source": "騷豆花官網菜單",
+      "address": "台北市大安區敦化南路一段236巷36號1樓",
+      "exit_walk": "捷運忠孝敦化站3號出口步行5分鐘",
+      "hours": "11:30–22:00",
+      "sources": [
+        "https://www.saodouhua.com.tw/menu.html",
+        "https://niniyeh.com/sao-tofu-pudding-tpe/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://wanteatfood.com/88022",
+    "https://tenjo.tw/laoyouji/",
+    "https://www.klook.com/zh-TW/activity/25194-boji-hk-style-restaurant-zhongxiao-dunhua-station/",
+    "https://lordcat.net/archives/3378",
+    "https://www.klook.com/zh-HK/activity/14725-beef-one-beef-noodles-taipei/",
+    "https://menutaiwan.com/tw/restaurants/hDQgGhYzZB",
+    "https://blake.com.tw/blog/post/eastern-ice",
+    "https://wanteatfood.com/11589",
+    "https://www.saodouhua.com.tw/menu.html",
+    "https://niniyeh.com/sao-tofu-pudding-tpe/"
+  ],
+  "nearby_hubs": []
+}

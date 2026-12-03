@@ -1,0 +1,106 @@
+{
+  "n": 31,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "北門",
+  "slug": "beimen",
+  "metro_lines": [
+    "G"
+  ],
+  "tier": 1,
+  "tagline": "永樂市場與大稻埕老味，油飯米粉湯到起酥蛋糕",
+  "shops": [
+    {
+      "key": "lin-he-fa-you-fan",
+      "name": "林合發油飯店",
+      "dish": "百年古早味油飯（一台斤）",
+      "price": "$130",
+      "price_source": "mibaoma.tw 食記",
+      "address": "台北市大同區迪化街一段21號（永樂市場1樓）",
+      "exit_walk": "捷運北門站3號出口步行8分鐘",
+      "hours": "07:30–12:00（週一公休，售完提早收攤）",
+      "sources": [
+        "https://mibaoma.tw/linhefa/",
+        "https://achu.tw/lin-he-fa/"
+      ]
+    },
+    {
+      "key": "min-le-qi-yu-mi-fen",
+      "name": "民樂旗魚米粉湯",
+      "dish": "旗魚米粉湯（小）配炸紅燒肉",
+      "price": "$40",
+      "price_source": "食記價目（小碗旗魚米粉湯）",
+      "address": "台北市大同區民樂街3號",
+      "exit_walk": "捷運北門站3號出口步行8分鐘",
+      "hours": "06:00–13:00",
+      "sources": [
+        "https://mibaoma.tw/post-463252829/",
+        "https://holin168.pixnet.net/blog/posts/15335034529"
+      ]
+    },
+    {
+      "key": "yong-le-tuo-tuo-yu-geng",
+      "name": "永樂台南土魠魚羹",
+      "dish": "香酥土魠魚羹",
+      "price": "$130",
+      "price_source": "食記與外送菜單",
+      "address": "台北市大同區民樂街1號",
+      "exit_walk": "捷運北門站3號出口步行8分鐘",
+      "hours": "08:00–19:00",
+      "sources": [
+        "https://pekoblog.tw/post-41549755/",
+        "https://nanocakl.com/localfishsoup/"
+      ]
+    },
+    {
+      "key": "fu-hong-niu-rou-mian",
+      "name": "富宏牛肉麵",
+      "dish": "紅燒牛肉麵（小）",
+      "price": "$110",
+      "price_source": "hanblog.tw 食記",
+      "address": "台北市萬華區洛陽街67-69號",
+      "exit_walk": "捷運北門站1號出口步行8分鐘",
+      "hours": "24小時營業",
+      "sources": [
+        "https://appletrees.tw/blog/post/fuhong",
+        "https://hanblog.tw/fuhong-beefnoodles/"
+      ]
+    },
+    {
+      "key": "jia-fu-qi-su-dan-gao",
+      "name": "加福奇士蛋糕專門店",
+      "dish": "招牌起酥蛋糕（小盒）",
+      "price": "$320",
+      "price_source": "icecreamcat.tw 食記",
+      "address": "台北市大同區延平北路二段72號",
+      "exit_walk": "捷運北門站3號出口步行10分鐘",
+      "hours": "週一至週五 09:00–19:00；週六 09:00–17:00（週日公休）",
+      "sources": [
+        "https://icecreamcat.tw/jiafu-cake/",
+        "https://almablog.tw/blog/post/185708"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://mibaoma.tw/linhefa/",
+    "https://achu.tw/lin-he-fa/",
+    "https://mibaoma.tw/post-463252829/",
+    "https://holin168.pixnet.net/blog/posts/15335034529",
+    "https://pekoblog.tw/post-41549755/",
+    "https://nanocakl.com/localfishsoup/",
+    "https://appletrees.tw/blog/post/fuhong",
+    "https://hanblog.tw/fuhong-beefnoodles/",
+    "https://icecreamcat.tw/jiafu-cake/",
+    "https://almablog.tw/blog/post/185708"
+  ],
+  "nearby_hubs": []
+}

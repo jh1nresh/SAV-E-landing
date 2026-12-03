@@ -1,0 +1,73 @@
+{
+  "n": 96,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "永寧",
+  "slug": "yongning",
+  "metro_lines": [
+    "BL"
+  ],
+  "tier": 3,
+  "tagline": "中央路三段轉運周邊，阿發師台菜、大份量花壽司與咖啡",
+  "shops": [
+    {
+      "key": "tu-cheng-qing-qing",
+      "name": "土城青青餐廳",
+      "dish": "魷魚螺肉蒜／傳統辦桌手路台菜",
+      "price": null,
+      "price_source": null,
+      "address": "新北市土城區中央路三段6號",
+      "exit_walk": "捷運永寧站4號出口步行4分鐘",
+      "hours": "11:00–22:00",
+      "sources": [
+        "https://goodeat.tw/north/new-taipei/tucheng/",
+        "https://taiwan17go.com/tuchenglunch/"
+      ]
+    },
+    {
+      "key": "wu-ba-shou-si",
+      "name": "五八壽司・丼飯・烏龍麵",
+      "dish": "大份量招牌花壽司／味噌烏龍麵",
+      "price": null,
+      "price_source": null,
+      "address": "新北市土城區中央路三段58號",
+      "exit_walk": "捷運永寧站1號出口步行2分鐘",
+      "hours": "11:00–21:00",
+      "sources": [
+        "https://fupo.tw/blog/post/335701409"
+      ]
+    },
+    {
+      "key": "wei-mei-ka-fei",
+      "name": "韋美咖啡",
+      "dish": "手作鹹派／鬆餅配精品咖啡",
+      "price": null,
+      "price_source": null,
+      "address": "新北市土城區中央路三段153號1樓",
+      "exit_walk": "捷運永寧站1號出口步行4分鐘",
+      "hours": "08:00–18:00（週四公休）",
+      "sources": [
+        "https://www.gomaji.com/blog/%E6%B0%B8%E5%AF%A7%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://goodeat.tw/north/new-taipei/tucheng/",
+    "https://taiwan17go.com/tuchenglunch/",
+    "https://fupo.tw/blog/post/335701409",
+    "https://www.gomaji.com/blog/%E6%B0%B8%E5%AF%A7%E6%8D%B7%E9%81%8B%E7%AB%99%E7%BE%8E%E9%A3%9F/"
+  ],
+  "nearby_hubs": [
+    "tucheng",
+    "haishan"
+  ]
+}

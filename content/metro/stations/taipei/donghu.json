@@ -1,0 +1,106 @@
+{
+  "n": 89,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "東湖",
+  "slug": "donghu",
+  "metro_lines": [
+    "BR"
+  ],
+  "tier": 2,
+  "tagline": "東湖路119巷水餃牛肉麵到泡系雞白湯拉麵",
+  "shops": [
+    {
+      "key": "wangjia-dumpling",
+      "name": "王家水餃館",
+      "dish": "手工韭菜豬肉水餃與雙榨乾麵",
+      "price": "$10／顆（水餃）",
+      "price_source": "2025 食記菜單",
+      "address": "台北市內湖區東湖路119巷2號",
+      "exit_walk": "捷運東湖站3號出口步行約6分鐘",
+      "hours": "11:00–15:00、16:30–21:00（週二公休）",
+      "sources": [
+        "https://alinalife.tw/donghu-food/",
+        "https://kkmurmur.com/wangdumpling/"
+      ]
+    },
+    {
+      "key": "azhu-beef-noodle",
+      "name": "阿助牛肉麵",
+      "dish": "紅燒牛肉麵與牛肉燴飯",
+      "price": "$110（紅燒牛肉麵）／$120（牛肉燴飯）",
+      "price_source": "2025 食記菜單",
+      "address": "台北市內湖區東湖路119巷50弄7號",
+      "exit_walk": "捷運東湖站3號出口步行約7分鐘",
+      "hours": "11:00–14:30、17:00–20:30",
+      "sources": [
+        "https://alinalife.tw/azhu-beefnoodle/",
+        "https://vivawei.tw/azhu-beef-noodles/"
+      ]
+    },
+    {
+      "key": "menya-xinjia",
+      "name": "麵屋昕家",
+      "dish": "關西風泡系雞白湯玉子拉麵",
+      "price": "$260（雞白湯玉子）／$210（鹽味雞湯）",
+      "price_source": "2025 食記菜單",
+      "address": "台北市內湖區康寧路三段189巷11弄12號1樓",
+      "exit_walk": "捷運東湖站3號出口步行約8分鐘",
+      "hours": "週二至四 17:00–20:30；週五、六 11:30–13:30、17:00–20:30（週日、一公休）",
+      "sources": [
+        "https://alinalife.tw/shingaramen/",
+        "https://auntie.tw/shingaramen/"
+      ]
+    },
+    {
+      "key": "azhi-breakfast",
+      "name": "阿枝早點",
+      "dish": "巨無霸韭菜蛋餅與手工肉排蛋餅",
+      "price": "$35–$50（韭菜蛋餅）／$45（肉排蛋餅）",
+      "price_source": "2025 食記菜單",
+      "address": "台北市內湖區安泰街53巷16號",
+      "exit_walk": "捷運東湖站3號出口步行約9分鐘",
+      "hours": "06:00–12:30",
+      "sources": [
+        "https://alinalife.tw/azhi/",
+        "https://gurunews.tw/post-45228570/"
+      ]
+    },
+    {
+      "key": "chuanxiangyuan",
+      "name": "川香園小館",
+      "dish": "重慶小麵與重慶口水雞",
+      "price": "$70起（重慶小麵）",
+      "price_source": "2025 食記菜單",
+      "address": "台北市內湖區東湖路43巷19號",
+      "exit_walk": "捷運東湖站3號出口步行約7分鐘",
+      "hours": "11:00–15:00、17:00–21:00（週日公休）",
+      "sources": [
+        "https://alinalife.tw/chuanxiangyuan/",
+        "https://blake.com.tw/blog/post/chuan-xiangyuan-2507"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://alinalife.tw/donghu-food/",
+    "https://kkmurmur.com/wangdumpling/",
+    "https://alinalife.tw/azhu-beefnoodle/",
+    "https://vivawei.tw/azhu-beef-noodles/",
+    "https://alinalife.tw/shingaramen/",
+    "https://auntie.tw/shingaramen/",
+    "https://alinalife.tw/azhi/",
+    "https://gurunews.tw/post-45228570/",
+    "https://alinalife.tw/chuanxiangyuan/",
+    "https://blake.com.tw/blog/post/chuan-xiangyuan-2507"
+  ],
+  "nearby_hubs": []
+}

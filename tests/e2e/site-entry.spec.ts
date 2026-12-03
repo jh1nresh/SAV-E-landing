@@ -1,25 +1,29 @@
 import { expect, test } from "@playwright/test";
-import { noHorizontalOverflow, waitForMap } from "./helpers";
+import { noHorizontalOverflow } from "./helpers";
+
+const TAIPEI_HUB_H1 = "台北捷運美食攻略：依路線與出口找在地餐廳（2026）";
+const SHANGHAI_HUB_H1 = "上海地鐵美食攻略（2026）";
 
 for (const width of [320, 1280]) {
-  test(`the focused map and its navigation fit at ${width}px`, async ({ page }) => {
+  test(`the map-free metro hub and its navigation fit at ${width}px`, async ({ page }) => {
     const height = 800;
     await page.setViewportSize({ width, height });
     await page.goto("/metro");
-    await waitForMap(page);
-    const map = page.getByTestId("metro-map");
-    await expect(map).toBeVisible();
     await expect(page.locator("main h1:visible")).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(TAIPEI_HUB_H1);
+    await expect(page.locator(".metro-search-panel")).toBeVisible();
+    await expect(page.locator("#taipei .metro-line-section")).toHaveCount(6);
+    await expect(page.locator(".map-stage, [data-testid='metro-map']")).toHaveCount(0);
     await expect(page.locator("a.download-entry, .hero-stk")).toHaveCount(0);
+    await expect(page.locator("nav.top")).toHaveCount(1);
     await expect(page.locator("footer.site")).toHaveCount(1);
-    await expect(page.locator("nav.top").getByRole("link", { name: "← 捷運美食" })).toHaveAttribute("href", "/metro#taipei");
-    const frame = (await page.locator("#vp").boundingBox())!;
-    expect(frame.width).toBeGreaterThan(width * 0.7);
-    expect(frame.y + 200).toBeLessThan(height);
+    await expect(page.locator('nav.editorial-hubs a[href="/metro"]')).toHaveAttribute("aria-current", "page");
+    await expect(page.locator('a.metro-city-switch-link[href="/shanghai"]')).toBeVisible();
     const english = page.getByRole("button", { name: "EN", exact: true });
     await english.press("Enter");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Metro food map");
-    await expect(map).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator('nav.editorial-hubs a[href="/metro"]')).toHaveText("Taipei MRT");
+    await expect(page.locator('nav.editorial-hubs a[href="/shanghai"]')).toHaveText("Shanghai Metro");
     await noHorizontalOverflow(page);
   });
 }
@@ -29,12 +33,14 @@ test("native city and guide links work without JavaScript", async ({ browser, ba
   try {
     const page = await context.newPage();
     await page.goto("/metro");
-    await expect(page.getByRole("img", { name: "台北捷運美食地圖" })).toBeVisible();
-    await page.getByTestId("city-switch-shanghai").click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(TAIPEI_HUB_H1);
+    await expect(page.locator('#taipei a.metro-station-card[href="/metro/shuanglian"]').first()).toBeVisible();
+    await page.locator('a.metro-city-switch-link[href="/shanghai"]').click();
     await expect(page).toHaveURL(/\/shanghai$/);
-    await expect(page.getByRole("img", { name: "上海地鐵美食地圖" })).toBeVisible();
-    await page.getByRole("link", { name: "← 捷運美食" }).click();
-    await expect(page).toHaveURL(/\/metro#shanghai$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(SHANGHAI_HUB_H1);
+    await expect(page.locator('#shanghai a.metro-station-card[href="/metro/shanghai-yuyuan"]')).toBeVisible();
+    await page.locator('a.guide-back[href="/metro"]').click();
+    await expect(page).toHaveURL(/\/metro$/);
   } finally {
     await context.close();
   }

@@ -1,0 +1,97 @@
+{
+  "n": 72,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "小南門",
+  "slug": "xiaonanmen",
+  "metro_lines": ["G"],
+  "tier": 2,
+  "tagline": "延平南路福州乾麵老店、雞白湯拉麵與江浙館子",
+  "shops": [
+    {
+      "key": "hualin-dry-noodles",
+      "name": "樺林乾麵",
+      "dish": "招牌福州乾麵、炸醬麵、蛋包餛飩綜合湯",
+      "price": "乾麵 $40–$50／綜合湯 $65",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中正區中華路一段91巷15號",
+      "exit_walk": "捷運小南門站1號出口步行約4分鐘",
+      "hours": "週一至週五 07:30–19:00（週六、週日公休）",
+      "sources": [
+        "https://appletrees.tw/blog/post/hualin",
+        "https://icecreamcat.tw/hualin/"
+      ]
+    },
+    {
+      "key": "xiaonanmen-fools-noodles",
+      "name": "小南門福州傻瓜乾麵 延平總店",
+      "dish": "傻瓜乾麵、招牌綜合湯、紅油抄手",
+      "price": "乾麵小 $65／大 $77；綜合湯 $100",
+      "price_source": "2025–2026 菜單",
+      "address": "台北市中正區延平南路153號",
+      "exit_walk": "捷運小南門站1號出口步行約3分鐘",
+      "hours": "週一至週六 07:00–22:30；週日 07:00–21:30",
+      "sources": [
+        "https://www.foolsnoodles.com.tw/location.php",
+        "https://woman.udn.com/woman/story/123162/8979393"
+      ]
+    },
+    {
+      "key": "zhongyuan-fuzhou-noodles",
+      "name": "中原福州乾麵",
+      "dish": "福州乾拌麵、魚丸蛋包餛飩綜合湯、黑白切小菜",
+      "price": "乾拌麵小 $35–$40／大 $60；湯品 $35–$65",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中正區延平南路164號",
+      "exit_walk": "捷運小南門站1號出口步行約3分鐘",
+      "hours": "週一至週五 06:00–19:30（週六、週日公休）",
+      "sources": [
+        "https://appletrees.tw/blog/post/zfdrynoodles",
+        "https://nash.tw/letsgozhongyu/"
+      ]
+    },
+    {
+      "key": "chongxi-old-noodles",
+      "name": "重熙老麵 小南門店",
+      "dish": "雞濃白湯老麵、雞油拌老麵、雞濃白湯野菜燉飯",
+      "price": "雞濃白湯老麵 $200起／雞油拌麵 $150",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中正區廣州街8巷7號",
+      "exit_walk": "捷運小南門站3號出口步行約4分鐘",
+      "hours": "週一至週六 11:30–14:00、17:00–21:00（週日公休）",
+      "sources": [
+        "https://tenjo.tw/chongxiramen/",
+        "https://menutaiwan.com/tw/restaurants/UPbEdo4sNM"
+      ]
+    },
+    {
+      "key": "yufang-restaurant",
+      "name": "川揚郁坊小館",
+      "dish": "肉絲炒干絲、鍋巴蝦仁、蔥開煨麵、東坡肉",
+      "price": "煨麵 $110–$240／熱菜 $200–$450",
+      "price_source": "2025–2026 食記",
+      "address": "台北市中正區延平南路163巷2號",
+      "exit_walk": "捷運小南門站2號出口步行約3分鐘",
+      "hours": "11:00–14:00、17:00–20:30（週一公休）",
+      "sources": [
+        "https://kkmurmur.com/yufang-restaurant/",
+        "https://nash.tw/letsgoyuyufangg/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://appletrees.tw/blog/post/hualin",
+    "https://icecreamcat.tw/hualin/",
+    "https://www.foolsnoodles.com.tw/location.php",
+    "https://woman.udn.com/woman/story/123162/8979393",
+    "https://appletrees.tw/blog/post/zfdrynoodles",
+    "https://nash.tw/letsgozhongyu/",
+    "https://tenjo.tw/chongxiramen/",
+    "https://menutaiwan.com/tw/restaurants/UPbEdo4sNM",
+    "https://kkmurmur.com/yufang-restaurant/",
+    "https://nash.tw/letsgoyuyufangg/"
+  ],
+  "nearby_hubs": []
+}

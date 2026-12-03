@@ -1,0 +1,97 @@
+{
+  "n": 42,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "科技大樓",
+  "slug": "technology-building",
+  "metro_lines": ["BR"],
+  "tier": 1,
+  "tagline": "台大後門118巷與和平東路二段學生平價美食",
+  "shops": [
+    {
+      "key": "zhixiang-cold-noodles",
+      "name": "芝鄉涼麵",
+      "dish": "招牌麻醬涼麵、三合一味噌湯、紅燒豆干",
+      "price": "涼麵 $45–$95／味噌湯 $25–$60",
+      "price_source": "2025–2026 食記",
+      "address": "台北市大安區和平東路二段311巷26號",
+      "exit_walk": "捷運科技大樓站出口步行約3分鐘",
+      "hours": "週二至週六 06:30–19:30；週日至週一 06:30–14:00",
+      "sources": [
+        "https://appletrees.tw/blog/post/zhixiang",
+        "https://pekoblog.tw/zhixiang/"
+      ]
+    },
+    {
+      "key": "ameng-stone-bowl-pho",
+      "name": "阿孟石碗燒河粉",
+      "dish": "DIY石碗燒牛肉河粉、越式米線",
+      "price": "$140–$160",
+      "price_source": "2025–2026 食記",
+      "address": "台北市大安區和平東路二段118巷69號",
+      "exit_walk": "捷運科技大樓站出口步行約7分鐘",
+      "hours": "11:00–14:00、17:00–20:00",
+      "sources": [
+        "https://tenjo.tw/ameng/",
+        "https://tsayjiayiing.pixnet.net/blog/posts/8234942045"
+      ]
+    },
+    {
+      "key": "mamas-iron-skillet-brunch",
+      "name": "MAMA'S 鐵鍋早午餐 和平店",
+      "dish": "香料雞腿早午餐盤、芋泥煉奶起司蛋吐司、手作捲餅",
+      "price": "吐司蛋餅 $65–$150／早午餐盤 $220–$290",
+      "price_source": "2025–2026 食記",
+      "address": "台北市大安區和平東路二段311巷43弄42號",
+      "exit_walk": "捷運科技大樓站出口步行約4分鐘",
+      "hours": "08:00–16:00",
+      "sources": [
+        "https://rlaidiary.com/mamas-brunch/",
+        "https://sekainomys.com/mamas/"
+      ]
+    },
+    {
+      "key": "dianwei-kitchen",
+      "name": "滇味小廚",
+      "dish": "雲南過橋米線、椒麻雞、打拋豬肉飯、大薄片",
+      "price": "飯麵主食 $140–$190／熱炒單點 $150–$250",
+      "price_source": "2025–2026 菜單",
+      "address": "台北市大安區復興南路二段340巷5號",
+      "exit_walk": "捷運科技大樓站出口步行約6分鐘",
+      "hours": "週一至週五 11:00–14:00、17:00–20:45；週六至週日 11:00–14:30、17:00–20:45",
+      "sources": [
+        "https://anise.tw/4725",
+        "https://www.walkerland.com.tw/article/view/36235"
+      ]
+    },
+    {
+      "key": "qiaofang-pie",
+      "name": "巧房餡餅",
+      "dish": "現煎牛肉餡餅、豬肉餡餅、蘿蔔絲餅、韭菜盒子",
+      "price": "$30–$40",
+      "price_source": "2025–2026 食記",
+      "address": "台北市大安區和平東路二段313號",
+      "exit_walk": "捷運科技大樓站出口步行約4分鐘",
+      "hours": "11:00–19:30（週日公休，售完為止）",
+      "sources": [
+        "https://appletrees.tw/blog/post/qiaofang",
+        "https://tenjo.tw/qiaofang/"
+      ]
+    }
+  ],
+  "images": { "photos": [], "slides": [] },
+  "posts": { "instagram": null, "threads": null, "xiaohongshu": null },
+  "sources": [
+    "https://appletrees.tw/blog/post/zhixiang",
+    "https://pekoblog.tw/zhixiang/",
+    "https://tenjo.tw/ameng/",
+    "https://tsayjiayiing.pixnet.net/blog/posts/8234942045",
+    "https://rlaidiary.com/mamas-brunch/",
+    "https://sekainomys.com/mamas/",
+    "https://anise.tw/4725",
+    "https://www.walkerland.com.tw/article/view/36235",
+    "https://appletrees.tw/blog/post/qiaofang",
+    "https://tenjo.tw/qiaofang/"
+  ],
+  "nearby_hubs": []
+}

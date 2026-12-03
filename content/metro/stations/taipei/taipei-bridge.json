@@ -1,0 +1,106 @@
+{
+  "n": 53,
+  "city": "taipei",
+  "date": "2026-12-03",
+  "station": "台北橋",
+  "slug": "taipei-bridge",
+  "metro_lines": [
+    "O"
+  ],
+  "tier": 1,
+  "tagline": "三和夜市與文化北路，三重在地老字號5間必吃",
+  "shops": [
+    {
+      "key": "dianxiaoer",
+      "name": "店小二魯肉飯（大同北路總店）",
+      "dish": "膠質魯肉飯與蝦仁羹",
+      "price": "$35（魯肉飯小）／$50（蝦仁羹）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區大同北路27號",
+      "exit_walk": "捷運台北橋站唯一出口步行約7分鐘",
+      "hours": "11:00–21:30",
+      "sources": [
+        "https://tenjo.tw/dianxiaoer/",
+        "https://www.mecocute.com/dianxiaoerr/"
+      ]
+    },
+    {
+      "key": "zhuji-squid",
+      "name": "朱記花枝羹",
+      "dish": "花枝羹配炒米粉（一套）",
+      "price": "$90（花枝羹）／$40（炒米粉）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區正義北路51號",
+      "exit_walk": "捷運台北橋站唯一出口步行約5分鐘",
+      "hours": "08:10–22:30（週二公休，售完為止）",
+      "sources": [
+        "https://nash.tw/letsgozhuji/",
+        "https://appletrees.tw/blog/post/zhuhuazhi"
+      ]
+    },
+    {
+      "key": "kesihai",
+      "name": "蚵四海小吃",
+      "dish": "雞蛋蚵仔煎與綜合羹",
+      "price": "$65–$70（蚵仔煎）／$70（綜合羹）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區長元街58號（三和夜市）",
+      "exit_walk": "捷運台北橋站唯一出口步行約6分鐘",
+      "hours": "16:00–21:30（週三公休）",
+      "sources": [
+        "https://almablog.tw/blog/post/182756",
+        "https://appletrees.tw/blog/post/schesihai"
+      ]
+    },
+    {
+      "key": "wanli-meatball",
+      "name": "萬粒肉圓",
+      "dish": "古早味肉圓與貢丸湯",
+      "price": "$40–$45（肉圓）／$30（貢丸湯）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區長壽街22號（三和夜市）",
+      "exit_walk": "捷運台北橋站唯一出口步行約7分鐘",
+      "hours": "11:00–21:00（售完為止）",
+      "sources": [
+        "https://tenjo.tw/wanli-meatball/",
+        "https://www.tony60533.com/wanli-meatballs/"
+      ]
+    },
+    {
+      "key": "yunlin-potsticker",
+      "name": "雲林鍋貼",
+      "dish": "冰花招牌鍋貼與脆皮蛋煎",
+      "price": "$7–$8／顆（鍋貼）／$60（脆皮蛋煎）",
+      "price_source": "2025 食記菜單",
+      "address": "新北市三重區重新路二段97號",
+      "exit_walk": "捷運台北橋站唯一出口步行約7分鐘",
+      "hours": "11:00–14:00、17:00–22:00（週一公休）",
+      "sources": [
+        "https://www.mecocute.com/yunlin-frieddumpling/",
+        "https://icecreamcat.tw/yun-lin-guotie/"
+      ]
+    }
+  ],
+  "images": {
+    "photos": [],
+    "slides": []
+  },
+  "posts": {
+    "instagram": null,
+    "threads": null,
+    "xiaohongshu": null
+  },
+  "sources": [
+    "https://tenjo.tw/dianxiaoer/",
+    "https://www.mecocute.com/dianxiaoerr/",
+    "https://nash.tw/letsgozhuji/",
+    "https://appletrees.tw/blog/post/zhuhuazhi",
+    "https://almablog.tw/blog/post/182756",
+    "https://appletrees.tw/blog/post/schesihai",
+    "https://tenjo.tw/wanli-meatball/",
+    "https://www.tony60533.com/wanli-meatballs/",
+    "https://www.mecocute.com/yunlin-frieddumpling/",
+    "https://icecreamcat.tw/yun-lin-guotie/"
+  ],
+  "nearby_hubs": []
+}
