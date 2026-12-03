@@ -153,7 +153,7 @@
       title: '12 月台北 6 大話題特展攻略',
       teaser: '莫內、藥師少女、膽大黨、排球少年與幾米，板南線一線逛完。',
       cats: ['featured', 'taipei', 'events'],
-      keywords: '莫內 馬諦斯 藥師少女 膽大黨 排球少年 幾米 展覽 台北 松菸 華山 台北展'
+      keywords: '莫內 馬諦斯 藥師少女 膽大黨 排球少年 幾米 展覽 台北 松菸 華山 台北展 monet matisse exhibition taipei'
     },
     {
       id: 'taipei-coffee-festival-top-10',
@@ -375,7 +375,15 @@
   </details>`;
 
   function isDefaultTrips(list) {
-    return list.length === seeds.length && list.every((t, i) => t.id === seeds[i].id && t.title === seeds[i].title && t.days.length === seeds[i].days.length);
+    return list.length === seeds.length && list.every((t, i) => {
+      const s = seeds[i];
+      return t.id === s.id &&
+        t.title === s.title &&
+        t.city === s.city &&
+        (t.image || '') === (s.image || '') &&
+        t.days.length === s.days.length &&
+        t.days.every((day, d) => day.length === s.days[d].length && day.every((stop, k) => stop === s.days[d][k]));
+    });
   }
 
   function home(list, options = {}) {
@@ -674,7 +682,15 @@
       const norm = normalizeQuery(rawQuery);
       const filtered = rawQuery
         ? exploreCards.filter(card => {
-            const hay = normalizeQuery([card.title, card.teaser, card.tag, card.keywords, window.savvySearchText?.(card.title), window.savvySearchText?.(card.tag)].filter(Boolean).join(' '));
+            const hay = normalizeQuery([
+              card.title,
+              card.teaser,
+              card.tag,
+              card.keywords,
+              window.savvySearchText?.(card.title),
+              window.savvySearchText?.(card.teaser),
+              window.savvySearchText?.(card.tag)
+            ].filter(Boolean).join(' '));
             return hay.includes(norm);
           })
         : exploreCards.filter(card => card.cats.includes(activeFilter));

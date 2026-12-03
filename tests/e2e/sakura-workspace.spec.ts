@@ -332,4 +332,21 @@ test("Scheme A homepage has zero horizontal overflow across viewports and transl
   await expect(page.locator(".home-weekly-head h2")).toHaveText("Weekly picks");
   await expect(page.locator(".home-explore-head h2")).toHaveText("Explore city finds");
   await expect(page.locator(".home-metro-section h2")).toHaveText("Metro Station Food Maps");
+
+  // Searching English placeholder term ("Monet") matches translated teaser
+  await page.locator("#home-explore-search").fill("Monet");
+  await expect(page.locator('.home-explore-grid a[href="/zh-tw/travel/taipei-dec-2026-exhibitions"]')).toBeVisible();
+
+  // Modified sample trip stops bypass SSR default hydration so updated stop counts render on reload
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "savvy.workspace.trips.v1",
+      JSON.stringify([
+        { id: "shanghai-walk", title: "上海弄堂散步", city: "上海", image: "/trips/news-assets/wukang-wide.webp", days: [["wukang", "anfu", "chun"], ["lan-xin", "chun"]] },
+        { id: "taipei-food", title: "台北小吃一日走", city: "台北", image: "/trips/news-assets/discovery-live-taipei.webp", days: [["shop-xiaowang", "shop-yuanfang", "shop-zhouji"]] },
+      ]),
+    );
+  });
+  await page.goto("/");
+  await expect(page.locator('a[href="#trip/shanghai-walk"] small')).toHaveText("2 天 · 5 個地點");
 });
