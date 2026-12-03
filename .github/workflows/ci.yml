@@ -13,10 +13,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  prepare-and-build:
     runs-on: ubuntu-latest
-    # Run 43427323912 was cancelled at 25m0s with WebKit still on the 23-station suite.
-    timeout-minutes: 40
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,6 +34,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Unit tests
+        run: npm run test:unit
+
       - name: Build production site
         env:
           NEXT_PUBLIC_TESTFLIGHT_URL: https://testflight.apple.com/join/ci-placeholder
@@ -46,29 +48,112 @@ jobs:
         run: test -s .next/BUILD_ID
 
       - name: Recheck build output
-        run: npm run check
+        run: node scripts/check-forbidden.mjs && node scripts/check-glyphs.mjs && node scripts/check-output.mjs
 
-      - name: Install Playwright browsers
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Upload production build for E2E shards
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: next-build-${{ github.sha }}
+          path: |
+            .next
+            public/og.png
+          retention-days: 1
+          include-hidden-files: true
+
+  e2e:
+    needs: prepare-and-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: chromium
+            shard: "1/2"
+            label: chromium-1
+          - project: chromium
+            shard: "2/2"
+            label: chromium-2
+          - project: webkit
+            shard: "1/4"
+            label: webkit-1
+          - project: webkit
+            shard: "2/4"
+            label: webkit-2
+          - project: webkit
+            shard: "3/4"
+            label: webkit-3
+          - project: webkit
+            shard: "4/4"
+            label: webkit-4
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prepare generated metro and editorial assets
+        run: npm run prepare:content
+
+      - name: Download prebuilt site
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: next-build-${{ github.sha }}
+
+      - name: Cache Playwright browser (${{ matrix.project }})
+        id: pw-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ matrix.project }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright browser & OS deps (${{ matrix.project }})
         run: |
           # Keep the runner's official HTTPS archive/security fallbacks; skip the stalled Azure mirror.
           grep -q '^https://archive\.ubuntu\.com/ubuntu/' /etc/apt/apt-mirrors.txt
           sudo sed -i '\|^http://azure\.archive\.ubuntu\.com/ubuntu/[[:space:]]|d' /etc/apt/apt-mirrors.txt
-          npx playwright install --with-deps chromium webkit
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
+            npx playwright install-deps ${{ matrix.project }}
+          else
+            npx playwright install --with-deps ${{ matrix.project }}
+          fi
 
-      - name: Unit and Playwright tests
+      - name: Playwright E2E (${{ matrix.label }})
         env:
           CI: "true"
           NEXT_PUBLIC_TESTFLIGHT_URL: https://testflight.apple.com/join/ci-placeholder
-        run: npm test
-
-      - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=high
+          NEXT_PUBLIC_SAVVY_TEST_HOOKS: "1"
+        run: npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}
 
       - name: Keep guide viewport evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: guide-screenshots-${{ github.sha }}
+          name: guide-screenshots-${{ matrix.label }}-${{ github.sha }}
           path: guide-screenshots/*.png
           if-no-files-found: ignore
           retention-days: 7
+
+  # Preserves the exact required status check name "build" for main branch protection.
+  build:
+    needs: [prepare-and-build, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify all CI jobs succeeded
+        run: |
+          if [ "${{ needs.prepare-and-build.result }}" != "success" ] || [ "${{ needs.e2e.result }}" != "success" ]; then
+            echo "CI failed: prepare-and-build=${{ needs.prepare-and-build.result }}, e2e=${{ needs.e2e.result }}"
+            exit 1
+          fi
+          echo "All CI checks passed."

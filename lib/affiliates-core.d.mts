@@ -38,6 +38,8 @@ export type AffiliateResolveOptions = {
 
 export const TRAVELPAYOUTS_MARKER: string;
 export const TRAVELPAYOUTS_TRS: string;
+export const TRIPCOM_ALLIANCE_ID: string;
+export const TRIPCOM_SID: string;
 
 export const TRAVELPAYOUTS_PROGRAMS: Record<
   AffiliateMerchant,

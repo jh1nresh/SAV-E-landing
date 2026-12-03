@@ -6,6 +6,8 @@ import {
   TRAVELPAYOUTS_MARKER,
   TRAVELPAYOUTS_PROGRAMS,
   TRAVELPAYOUTS_TRS,
+  TRIPCOM_ALLIANCE_ID,
+  TRIPCOM_SID,
   buildTravelpayoutsLink,
   detectPostCity,
   getAffiliatesForPage,
@@ -45,6 +47,12 @@ function assertValidOfferHref(
       url.hostname,
       "tp.media",
       `inactive Trip.com campaign must never emit tp.media/r: ${item.href}`,
+    );
+    assert.equal(url.searchParams.get("Allianceid"), TRIPCOM_ALLIANCE_ID);
+    assert.equal(url.searchParams.get("SID"), TRIPCOM_SID);
+    assert.equal(
+      url.searchParams.get("trip_sub1"),
+      item.subId.replace(/[^a-zA-Z0-9_-]/g, "_"),
     );
     return;
   }
@@ -104,7 +112,7 @@ test("buildTravelpayoutsLink encodes marker, trs, p, sanitized sub_id, and u", (
   );
 });
 
-test("Trip.com defaults to direct working URLs across all surfaces, supports native Trip.com Affiliate Allianceid/sid, and still honors explicit Travelpayouts override", () => {
+test("Trip.com defaults to native Allianceid/SID/trip_sub1 URLs across all surfaces and honors overrides", () => {
   for (const slug of ["shanghai-benbang", "shanghai-wukang-walk"]) {
     const items = getAffiliatesForPage("travel", slug);
     const tripcom = items.find((item) => item.merchant === "tripcom");
@@ -112,18 +120,24 @@ test("Trip.com defaults to direct working URLs across all surfaces, supports nat
     assert.equal(tripcom.merchantLabel, "Trip.com");
     assert.equal(tripcom.subId, `travel_${slug}_tripcom`);
     assertValidOfferHref(tripcom);
-    assert.equal(tripcom.href, "https://tw.trip.com/hotels/list?city=2");
+    const parsedDefault = new URL(tripcom.href);
+    assert.equal(parsedDefault.hostname, "tw.trip.com");
+    assert.equal(parsedDefault.pathname, "/hotels/list");
+    assert.equal(parsedDefault.searchParams.get("city"), "2");
+    assert.equal(parsedDefault.searchParams.get("Allianceid"), "11467744");
+    assert.equal(parsedDefault.searchParams.get("SID"), "336761006");
+    assert.equal(parsedDefault.searchParams.get("trip_sub1"), `travel_${slug}_tripcom`);
 
-    const nativeAffiliate = getAffiliatesForPage("travel", slug, {
+    const customAffiliate = getAffiliatesForPage("travel", slug, {
       tripcomAllianceId: "1234567",
       tripcomSid: "8901234",
     }).find((item) => item.merchant === "tripcom");
-    assert.ok(nativeAffiliate);
-    const nativeUrl = new URL(nativeAffiliate.href);
+    assert.ok(customAffiliate);
+    const nativeUrl = new URL(customAffiliate.href);
     assert.equal(nativeUrl.hostname, "tw.trip.com");
     assert.equal(nativeUrl.searchParams.get("city"), "2");
     assert.equal(nativeUrl.searchParams.get("Allianceid"), "1234567");
-    assert.equal(nativeUrl.searchParams.get("sid"), "8901234");
+    assert.equal(nativeUrl.searchParams.get("SID"), "8901234");
 
     const activeItems = getAffiliatesForPage("travel", slug, { tripcomActive: true });
     const activeTripcom = activeItems.find((item) => item.merchant === "tripcom");
@@ -151,10 +165,11 @@ test("Trip.com defaults to direct working URLs across all surfaces, supports nat
     (item) => item.merchant === "tripcom",
   );
   assert.ok(guideTripcom, "expected tripcom CTA on organizing guide");
-  assert.equal(guideTripcom.href, "https://tw.trip.com/");
+  assertValidOfferHref(guideTripcom);
+  assert.equal(new URL(guideTripcom.href).hostname, "tw.trip.com");
 });
 
-test("env vars control Trip.com native Allianceid/sid and optional Travelpayouts override", () => {
+test("env vars control Trip.com native Allianceid/SID and optional Travelpayouts override", () => {
   const prevActive = process.env.NEXT_PUBLIC_TRAVELPAYOUTS_TRIPCOM_ACTIVE;
   const prevAlliance = process.env.NEXT_PUBLIC_TRIPCOM_ALLIANCE_ID;
   const prevSid = process.env.NEXT_PUBLIC_TRIPCOM_SID;
@@ -169,7 +184,7 @@ test("env vars control Trip.com native Allianceid/sid and optional Travelpayouts
     const parsed = new URL(nativeItem.href);
     assert.equal(parsed.hostname, "tw.trip.com");
     assert.equal(parsed.searchParams.get("Allianceid"), "777777");
-    assert.equal(parsed.searchParams.get("sid"), "888888");
+    assert.equal(parsed.searchParams.get("SID"), "888888");
 
     process.env.NEXT_PUBLIC_TRAVELPAYOUTS_TRIPCOM_ACTIVE = "true";
     const activeItem = getAffiliatesForPage("metro", "shanghai-yuyuan").find(

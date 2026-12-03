@@ -2,6 +2,8 @@ export {
   TRAVELPAYOUTS_MARKER,
   TRAVELPAYOUTS_PROGRAMS,
   TRAVELPAYOUTS_TRS,
+  TRIPCOM_ALLIANCE_ID,
+  TRIPCOM_SID,
   buildTravelpayoutsLink,
   detectPostCity,
   getAffiliatesForPage,
