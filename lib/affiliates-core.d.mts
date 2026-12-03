@@ -31,6 +31,8 @@ export type TravelMerchantLink = {
 
 export type AffiliateResolveOptions = {
   tripcomActive?: boolean;
+  tripcomAllianceId?: string;
+  tripcomSid?: string;
   locale?: AffiliateLocale;
 };
 
