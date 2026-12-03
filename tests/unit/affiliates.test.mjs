@@ -230,8 +230,8 @@ test("high-intent sightseeing posts have custom POST_SEEDS", () => {
   }
 });
 
-test("all 10 travel guides have valid, non-duplicate offers and clickable merchant table links", () => {
-  assert.equal(editorial.travel.length, 10);
+test("all 11 travel guides have valid, non-duplicate offers and clickable merchant table links", () => {
+  assert.equal(editorial.travel.length, 11);
 
   for (const guide of editorial.travel) {
     const items = getAffiliatesForPage("travel", guide.slug);

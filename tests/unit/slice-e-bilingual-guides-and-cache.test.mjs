@@ -10,6 +10,7 @@ test("editorial bundle includes all 3 bilingual launch guides with preserved loc
     ["shanghai-bib-gourmand", "上海", "Shanghai"],
     ["shanghai-streets-disney", "上海", "Shanghai"],
     ["taipei-traditional-breakfast", "台北", "Taipei"],
+    ["taipei-dec-2026-exhibitions", "台北", "Taipei"],
   ]) {
     const guide = slugs.get(slug);
     assert.ok(guide, `missing launch guide ${slug}`);

@@ -12,6 +12,7 @@ import { safeJsonLd } from "../../../../lib/metro-guide.mjs";
 import BookingCta from "../../../components/BookingCta";
 import TestList from "../../../TestList";
 import "../../../zh-tw/guides/guides.css";
+import "../../../zh-tw/posts/post-gallery.css";
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
@@ -34,6 +35,7 @@ export async function generateMetadata(props: Props) {
     locale: "en",
     zhPath: travelPath(guide.slug),
     enPath,
+    ...(guide.images?.[0] ? { cover: guide.images[0] } : {}),
   });
 }
 
@@ -71,7 +73,9 @@ export default async function EnglishTravelGuidePage(props: Props) {
         inLanguage: "en",
         datePublished: guide.date,
         dateModified: guide.date,
-        image: defaultImage,
+        image: guide.images?.length
+          ? guide.images.map((image) => SITE_ORIGIN + image.src)
+          : defaultImage,
         author: { "@type": "Organization", name: "Savvy", url: SITE_ORIGIN },
         publisher: {
           "@type": "Organization",
@@ -109,6 +113,40 @@ export default async function EnglishTravelGuidePage(props: Props) {
             <a href={travelPath(guide.slug)} hrefLang="zh-Hant" lang="zh-Hant">閱讀繁體中文版 →</a>
           </p>
         </header>
+        {guide.images?.length ? (
+          <section className="post-gallery" aria-labelledby="travel-gallery-heading">
+            <div className="post-gallery-heading">
+              <h2 id="travel-gallery-heading">Visual Guide Cards</h2>
+              <p className="guide-small">{guide.images.length} cards · Swipe to browse, click to enlarge</p>
+            </div>
+            <div className="post-gallery-track" tabIndex={0} role="region" aria-label="Guide gallery cards, scroll horizontally">
+              <ol>
+                {guide.images.map((image, index) => (
+                  <li key={image.src}>
+                    <figure>
+                      <a href={image.src} aria-label={`Enlarge card ${index + 1}: ${image.alt}`}>
+                        <img
+                          src={image.src}
+                          alt={image.alt}
+                          width={image.width}
+                          height={image.height}
+                          loading={index === 0 ? "eager" : "lazy"}
+                          fetchPriority={index === 0 ? "high" : "low"}
+                        />
+                      </a>
+                      <figcaption>
+                        <span className="post-gallery-count">
+                          {String(index + 1).padStart(2, "0")} / {String(guide.images!.length).padStart(2, "0")}
+                        </span>
+                        <span className="post-gallery-caption">{image.alt}</span>
+                      </figcaption>
+                    </figure>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        ) : null}
         {en.tldr?.length ? (
           <aside className="guide-tldr" aria-label="TL;DR Quick Takeaways">
             <h2>TL;DR Quick Takeaways</h2>
@@ -155,14 +193,26 @@ export default async function EnglishTravelGuidePage(props: Props) {
                     <span lang="zh">{place.localName} · {place.localAddress}</span>
                   </p>
                   {place.metroEn ? <p className="guide-place-metro">Transit: {place.metroEn}</p> : null}
-                  <a
-                    className="guide-place-link"
-                    href={place.mapHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {place.mapLabelEn} ↗
-                  </a>
+                  <div className="guide-place-actions">
+                    {place.ticketHref && place.ticketLabelEn ? (
+                      <a
+                        className="guide-place-ticket"
+                        href={place.ticketHref}
+                        target="_blank"
+                        rel="sponsored nofollow noopener noreferrer"
+                      >
+                        {place.ticketLabelEn} ↗
+                      </a>
+                    ) : null}
+                    <a
+                      className="guide-place-link"
+                      href={place.mapHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {place.mapLabelEn} ↗
+                    </a>
+                  </div>
                 </div>
               ))}
             </div>

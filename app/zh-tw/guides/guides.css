@@ -49,7 +49,10 @@
 .guide-place-curation { margin: 8px 0 10px; font-size: 15.5px; line-height: 1.75; }
 .guide-place-local { margin: 6px 0; padding: 8px 10px; background: var(--kraft); border-radius: 8px; font-size: 14px; line-height: 1.6; }
 .guide-place-metro { margin: 6px 0 10px; font-size: 14px; color: var(--muted); line-height: 1.6; }
+.guide-place-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 10px; }
 .guide-place-link { display: inline-block; font-size: 14.5px; font-weight: 650; }
+.guide-place-ticket { display: inline-flex; align-items: center; padding: 6px 13px; border-radius: 999px; background: var(--forest); color: #fff; font-size: 14px; font-weight: 650; text-decoration: none; }
+.guide-place-ticket:hover { opacity: .9; text-decoration: none; }
 @media (max-width: 760px) {
   .guide-shell { padding: 24px 22px 56px; }
   .guide-grid, .guide-places { grid-template-columns: 1fr; }

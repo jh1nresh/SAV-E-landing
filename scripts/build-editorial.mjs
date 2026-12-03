@@ -39,6 +39,18 @@ function validatePlaces(places, name) {
     if (new URL(place.mapHref).protocol !== "https:") {
       throw new Error("Invalid place mapHref in " + name);
     }
+    if (place.ticketHref !== undefined) {
+      if (
+        typeof place.ticketHref !== "string" ||
+        new URL(place.ticketHref).protocol !== "https:" ||
+        typeof place.ticketLabel !== "string" ||
+        !place.ticketLabel.trim() ||
+        typeof place.ticketLabelEn !== "string" ||
+        !place.ticketLabelEn.trim()
+      ) {
+        throw new Error("Invalid place ticket link in " + name);
+      }
+    }
   }
 }
 
@@ -69,6 +81,7 @@ function records(folder, key, pattern) {
       if (!entry.city || !entry.description) throw new Error("Incomplete guide: " + name);
       validateSections(entry.sections, name);
       validatePlaces(entry.places, name);
+      validatePostImages(entry);
       if (entry.en) {
         if (!entry.en.title || !entry.en.region || !entry.en.city || !entry.en.description) {
           throw new Error("Incomplete English guide translation: " + name);
