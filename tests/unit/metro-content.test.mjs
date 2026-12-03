@@ -75,6 +75,14 @@ test('daily files add stations automatically and later daily replaces duplicate 
 });
 test('base duplicates and daily corrections use the latest supplied fields', () => {
   assert.deepEqual(mergeFoodStations([base[0], base[0]], [(({ map: _m, map_id: _id, ...rest }) => ({ ...rest, tagline: null }))(base[0])]).map(s => s.tagline), [null]);
+  const perStationEntry = { ...base[0], n: 999, slug: 'test-override', tagline: 'from-per-station', date: '2026-12-03', map: undefined, map_id: undefined };
+  delete perStationEntry.map;
+  delete perStationEntry.map_id;
+  const dailyCorrection = { ...perStationEntry, tagline: 'from-newer-daily', date: '2026-12-05' };
+  const merged = mergeFoodStations([], [dailyCorrection], null, [perStationEntry]);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].tagline, 'from-newer-daily');
+  assert.equal(merged[0].date, '2026-12-05');
 });
 test('unsafe content fails closed', () => {
   assert.throws(() => mergeFoodStations([{ ...base[0], slug: '../escape' }]));

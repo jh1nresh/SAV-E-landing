@@ -234,7 +234,7 @@ function extractNumericPrice(raw?: string | null): number | null {
   const match = raw.match(/(?:NT\$|\$|¥|￥|RMB\s*)\s*([0-9][0-9,]{0,4})|([0-9][0-9,]{0,4})\s*(?:元|塊)/iu);
   if (!match) return null;
   const n = Number((match[1] || match[2] || "").replace(/,/g, ""));
-  return Number.isFinite(n) && n >= 10 && n <= 10000 ? n : null;
+  return Number.isFinite(n) && n >= 1 && n <= 10000 ? n : null;
 }
 
 /**

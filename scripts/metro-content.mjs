@@ -319,7 +319,7 @@ export function mergeFoodStations(base, daily = [], design = null, perStation = 
   const stations = new Map();
   const cleanedDaily = daily.map(station => rejectPackageMap(station));
   const cleanedPerStation = perStation.map(station => rejectPackageMap(station, 'station json'));
-  for (const raw of [...base, ...cleanedDaily, ...cleanedPerStation]) {
+  for (const raw of [...base, ...cleanedPerStation, ...cleanedDaily]) {
     const city = resolveCity(raw?.city);
     const prev = stations.get(stationKey(city, raw?.n));
     const s = { ...prev, ...stripInternal(raw), city: resolveCity(raw?.city ?? prev?.city) };
