@@ -95,6 +95,22 @@
     clearTimeout(clockTimer);
     const newsSlides = [
       {
+        id: 'taipei-dec-2026-exhibitions',
+        url: '/zh-tw/travel/taipei-dec-2026-exhibitions',
+        image: media + 'taipei-dec-exhibitions-hero.webp',
+        focus: '50% 45%',
+        alt: '12 月台北 6 大話題特展 早鳥預售先買起來',
+        tag: '本月強檔 · 2026.12.12 起',
+        title: '12 月台北 6 大特展',
+        lead: '莫內到馬諦斯、藥師少女、膽大黨海外首展、排球少年與幾米沉浸展，板南線一線逛完。',
+        ticket: [
+          ['活動類型', '冬季特展'],
+          ['主要展館', '台北 4 館'],
+          ['精選檔期', '6 <small>檔</small>'],
+          ['立即前往', '看攻略 ↗']
+        ]
+      },
+      {
         id: 'taipei-coffee-festival-top-10',
         url: '/zh-tw/posts/taipei-coffee-festival-top-10',
         image: media + 'taipei-coffee-festival-hero.webp',
@@ -181,7 +197,8 @@
       navControls +
       '</div>' +
       '<div class="trip-feature-bar" aria-label="最新消息快捷連結">' +
-      '<a class="trip-feature-link trip-feature-link--primary" href="/zh-tw/posts/taipei-coffee-festival-top-10">台北咖啡節 Top 10 →</a>' +
+      '<a class="trip-feature-link trip-feature-link--primary" href="/zh-tw/travel/taipei-dec-2026-exhibitions">12 月台北 6 大特展 →</a>' +
+      '<a class="trip-feature-link" href="/zh-tw/posts/taipei-coffee-festival-top-10">台北咖啡節 Top 10 →</a>' +
       '<a class="trip-feature-link" href="/zh-tw/posts">全部城市貼文 →</a>' +
       '<a class="trip-feature-link" href="/zh-tw/travel">海外旅行攻略 →</a>' +
       '</div></section>';

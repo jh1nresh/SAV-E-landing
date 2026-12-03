@@ -53,6 +53,17 @@ Savvy Pocket City 地圖：在台北城市地圖上探索收藏的地點。|Savv
 最新消息與活動|Latest news and events
 最新消息快捷連結|Latest news quick links
 台北咖啡節 10 家必喝|Taipei Coffee Festival: 10 Must-Try Cafes
+12 月台北 6 大特展|6 Must-See Taipei Exhibitions (Dec 2026)
+12 月台北 6 大話題特展 早鳥預售先買起來|6 Must-See Taipei Exhibitions (Dec 2026)
+莫內到馬諦斯、藥師少女、膽大黨海外首展、排球少年與幾米沉浸展，板南線一線逛完。|Monet to Matisse, Apothecary Diaries, DAN DA DAN, Haikyu!! & Jimmy Liao along the MRT Blue Line.
+本月強檔|December spotlight
+冬季特展|Winter exhibitions
+主要展館|Venues
+台北 4 館|4 Taipei venues
+精選檔期|Exhibitions
+檔|shows
+看攻略 ↗|Read guide ↗
+12 月台北 6 大特展 →|Taipei Dec Exhibitions →
 台北咖啡節 10 家必喝先存起來|Taipei Coffee Festival: 10 Must-Try Cafes
 圓山花博 60+ 精品品牌齊聚，13 家海外名店首度來台，出發前先存好必喝清單。|60+ specialty coffee brands at Taipei Expo Park, including 13 overseas roasters debuting in Taiwan.
 活動類型|Category

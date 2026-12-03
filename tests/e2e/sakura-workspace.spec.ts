@@ -250,3 +250,24 @@ test("Sakuga Atlas tabs animate in place and retain keyboard focus", async ({ pa
   await expect(views.getByRole("link", { name: "城市", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".atlas-ws-metro-frame")).toHaveCount(0);
 });
+
+test("Explore hero image fills 100% of the spotlight card width across desktop viewports", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const track = page.locator(".trip-feature .trip-cover-track").first();
+    const win = page.locator(".trip-feature .trip-window").first();
+    const img = page.locator(".trip-feature .trip-window .trip-photo").first();
+    await expect(img).toBeVisible();
+    const [trackBox, winBox, imgBox] = await Promise.all([
+      track.boundingBox(),
+      win.boundingBox(),
+      img.boundingBox(),
+    ]);
+    expect(trackBox && winBox && imgBox, `missing boxes at ${width}px`).toBeTruthy();
+    expect(Math.abs(winBox!.width - trackBox!.width), `trip-window width at ${width}px`).toBeLessThanOrEqual(2);
+    expect(Math.abs(imgBox!.width - trackBox!.width), `trip-photo width at ${width}px`).toBeLessThanOrEqual(2);
+    expect(Math.abs(imgBox!.height - winBox!.height), `trip-photo height at ${width}px`).toBeLessThanOrEqual(2);
+  }
+});

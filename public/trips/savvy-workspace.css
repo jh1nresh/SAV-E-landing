@@ -124,14 +124,16 @@ body:has(.trip-dashboard) .appnav a[aria-current]:after{display:none}
 .trip-stage{position:relative}
 .trip-feature .trip-spot{display:block;padding:0;min-height:0;background:#e7e4d6;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .trip-feature .trip-spot::before{display:none}
-.trip-window{isolation:isolate;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;aspect-ratio:16/9;min-height:clamp(17rem,25vw,27rem);max-height:29rem;padding:clamp(1rem,2vw,2rem);background:#40584f}
-.trip-window::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0d1e24c9,transparent 46%)}
+.trip-window{box-sizing:border-box;width:100%;isolation:isolate;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;aspect-ratio:16/9;min-height:clamp(17rem,25vw,27rem);max-height:29rem;padding:clamp(1rem,2vw,2rem);background:#1b242c}
+.trip-window::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(10,16,24,.84) 0%,rgba(10,16,24,.44) 42%,rgba(10,16,24,.08) 72%,transparent 100%)}
+.trip-window .trip-photo{transition:transform 420ms cubic-bezier(.22,1,.36,1)}
+@media (hover:hover) and (pointer:fine){.trip-spot:hover .trip-window .trip-photo{transform:scale(1.02)}}
 .trip-window .trip-tag{position:static;max-width:100%;padding:0;border:0;background:none;font-size:.875rem;font-weight:500;text-shadow:0 1px 6px #091713}
 .trip-window h2{margin:.5rem 0 0;font-size:clamp(2rem,1.4rem + 2.5vw,4rem)}
 .trip-window .trip-lead{margin:.45rem 0 0;max-width:40rem;font-size:clamp(.86rem,1.05vw,.98rem);line-height:1.5;color:#fffffff0;text-shadow:0 1px 8px #091713cc}
 .trip-feature .trip-nav,
 :root #workspace .trip-feature button.trip-nav{
-  position:absolute;top:clamp(5.5rem,34%,11rem);z-index:3;transform:translateY(-50%);
+  position:absolute;top:clamp(7rem,42%,13.5rem);z-index:3;transform:translateY(-50%);
   display:inline-grid;place-items:center;width:2.55rem;height:2.55rem;padding:0 0 .12rem;
   border:1.5px solid rgba(29,26,74,.82);border-radius:999px;
   background:rgba(255,250,253,.86);color:#1d1a4a;
@@ -201,7 +203,7 @@ body:has(.trip-dashboard) .appnav a[aria-current]:after{display:none}
 }
 .trip-motion:hover { color:var(--green);background:#efece4; }
 .trip-schedule:empty { display:none; }
-.trip-cover-track { position:relative;overflow:hidden; }
+.trip-cover-track { position:relative;width:100%;overflow:hidden; }
 .trip-cover-track > .trip-slide-out { position:absolute;inset:0;pointer-events:none; }
 .trip-photo.trip-drawing{object-fit:contain;background:#d5d9cd}
 .trip-window:has(.trip-drawing) .trip-photo{padding:.5rem 0 2rem}
