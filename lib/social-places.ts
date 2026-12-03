@@ -48,6 +48,10 @@ const CITY_LABELS: Record<string, { zh: string; en: string }> = {
   guangzhou: { zh: "廣州", en: "Guangzhou" },
   kaohsiung: { zh: "高雄", en: "Kaohsiung" },
   taichung: { zh: "台中", en: "Taichung" },
+  tainan: { zh: "台南", en: "Tainan" },
+  keelung: { zh: "基隆", en: "Keelung" },
+  yilan: { zh: "宜蘭", en: "Yilan" },
+  taoyuan: { zh: "桃園", en: "Taoyuan" },
   hsinchu: { zh: "新竹", en: "Hsinchu" },
   tokyo: { zh: "東京", en: "Tokyo" },
   hongkong: { zh: "香港", en: "Hong Kong" },
@@ -62,6 +66,10 @@ const PRIORITY_CITY_ORDER = [
   "guangzhou",
   "kaohsiung",
   "taichung",
+  "tainan",
+  "keelung",
+  "yilan",
+  "taoyuan",
   "hsinchu",
 ];
 
@@ -132,31 +140,32 @@ export function getVerifiedSocialPlaces(filters?: {
   return result;
 }
 
-export function getInitialFeaturedSocialPlaces(limit = 32): SocialPlaceWithLinks[] {
+export function getInitialFeaturedSocialPlaces(limit = 28): SocialPlaceWithLinks[] {
   const all = getVerifiedSocialPlaces();
   if (all.length <= limit) return all;
 
   const picked = new Map<string, SocialPlaceWithLinks>();
-  // Guarantee every multi-creator and external-creator place is in initial SSR HTML.
+  // 1. Prioritize multi-creator consensus places first (bounded by limit).
   for (const place of all) {
-    if (
-      place.unbiased_consensus.creator_count > 1 ||
-      place.links.some((link) => link.ownership !== "owned")
-    ) {
+    if (picked.size >= Math.min(limit, 14)) break;
+    if (place.unbiased_consensus.creator_count > 1) {
       picked.set(place.savvy_place_id, place);
     }
   }
-  // Balance Taipei and Shanghai spots to fill remaining initial SSR slots.
-  for (const city of ["shanghai", "taipei"]) {
-    let added = 0;
-    for (const place of all) {
-      if (picked.size >= limit || added >= 10) break;
-      if (place.city === city && !picked.has(place.savvy_place_id)) {
-        picked.set(place.savvy_place_id, place);
-        added += 1;
-      }
+  // 2. Ensure every Mainland China & newly added Taiwan city has at least 1 SSR card.
+  for (const city of ["shanghai", "beijing", "shenzhen", "chengdu", "guangzhou", "taipei", "tainan", "keelung", "yilan", "taoyuan"]) {
+    if (picked.size >= limit) break;
+    const candidate = all.find((p) => p.city === city && !picked.has(p.savvy_place_id));
+    if (candidate) picked.set(candidate.savvy_place_id, candidate);
+  }
+  // 3. Ensure @zeke_6973 and other external creators remain well-represented within limit.
+  for (const place of all) {
+    if (picked.size >= limit) break;
+    if (place.links.some((link) => link.ownership !== "owned") && !picked.has(place.savvy_place_id)) {
+      picked.set(place.savvy_place_id, place);
     }
   }
+  // 4. Fill remaining slots by default ranking.
   for (const place of all) {
     if (picked.size >= limit) break;
     if (!picked.has(place.savvy_place_id)) {
