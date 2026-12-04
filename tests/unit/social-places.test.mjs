@@ -5,6 +5,8 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   isVerifiedPublicLink,
+  isVerifiedSourcePermalink,
+  matchSocialPlaceForShop,
   sanitizeSocialPlacePack,
 } from "../../lib/social-places-filter.mjs";
 import {
@@ -171,7 +173,7 @@ test("social pack sanitizer strictly excludes quarantine and shill-flagged links
       {
         link_id: "psl_aaaaaaaaaaaa",
         savvy_place_id: "svp_shanghai_lanxin",
-        canonical_url: "https://www.threads.com/@savvysave_/post/example1",
+        canonical_url: "https://www.threads.com/@savvysave_/post/DgCtb30j6Jp",
         platform: "threads",
         creator_id: "savvysave_",
         creator_handle: "@savvysave_",
@@ -189,7 +191,7 @@ test("social pack sanitizer strictly excludes quarantine and shill-flagged links
       {
         link_id: "psl_bbbbbbbbbbbb",
         savvy_place_id: "svp_shanghai_lanxin",
-        canonical_url: "https://www.threads.com/@zeke_6973/post/example2",
+        canonical_url: "https://www.threads.com/@zeke_6973/post/DgKeQKFIF6A",
         platform: "threads",
         creator_id: "zeke_6973",
         creator_handle: "@zeke_6973",
@@ -241,7 +243,7 @@ test("social pack sanitizer strictly excludes quarantine and shill-flagged links
       {
         link_id: "psl_eeeeeeeeeeee",
         savvy_place_id: "svp_taipei_shuanglian_spot",
-        canonical_url: "https://www.threads.com/@savvysave_/post/shuanglian",
+        canonical_url: "https://www.threads.com/@savvysave_/post/De14cqVlbaV",
         platform: "threads",
         creator_id: "savvysave_",
         creator_handle: "@savvysave_",
@@ -310,6 +312,11 @@ test("bundled social-places.public.json passes quarantine, jurisdiction, and ven
       `unexpected trust_tier: ${link.trust_tier}`,
     );
     assert.equal(link.anti_shill_flags.length, 0);
+    assert.equal(
+      isVerifiedSourcePermalink(link.canonical_url, link.platform),
+      true,
+      `placeholder or invalid source permalink in public snapshot: ${link.canonical_url}`,
+    );
     if (link.ownership !== "owned") {
       assert.equal(link.media_rehosted, false);
       assert.equal(link.attribution_required, true);
@@ -386,4 +393,161 @@ test("place feedback helper enforces zero-PII contract, allowed enum, and gracef
     signalType: "helpful_consensus",
   });
   assert.equal(badRes.ok, false);
+});
+
+test("permalink validator rejects placeholder URLs and keeps real creator permalinks", () => {
+  // Placeholder / synthetic URLs MUST be rejected
+  assert.equal(
+    isVerifiedSourcePermalink("https://www.youtube.com/watch?v=shanghai_disney_walk_2026", "youtube"),
+    false,
+  );
+  assert.equal(
+    isVerifiedSourcePermalink("https://www.threads.com/@zeke_6973/post/zeke_shanghai_disney_07", "threads"),
+    false,
+  );
+  assert.equal(
+    isVerifiedSourcePermalink("https://www.instagram.com/p/taipei_yongkang_viral_2026", "instagram"),
+    false,
+  );
+  assert.equal(
+    isVerifiedSourcePermalink("https://www.reddit.com/r/travelchina/comments/sh_bund_tips_2026", "reddit"),
+    false,
+  );
+  assert.equal(
+    isVerifiedSourcePermalink("https://www.xiaohongshu.com/explore/674a11bb000000001c028811", "xiaohongshu"),
+    false,
+  );
+
+  // Real platform permalinks MUST be accepted
+  assert.equal(
+    isVerifiedSourcePermalink("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "youtube"),
+    true,
+  );
+  assert.equal(
+    isVerifiedSourcePermalink("https://www.threads.com/@zeke_6973/post/DgKeQKFIF6A", "threads"),
+    true,
+  );
+  assert.equal(
+    isVerifiedSourcePermalink("https://www.threads.com/@zeke_6973/post/DdgT__eILNF", "threads"),
+    true,
+  );
+  assert.equal(
+    isVerifiedSourcePermalink("https://www.instagram.com/p/DfCR_U1m_Xl", "instagram"),
+    true,
+  );
+  assert.equal(
+    isVerifiedSourcePermalink("https://www.reddit.com/r/travelchina/comments/1abc2de/bund_tips/", "reddit"),
+    true,
+  );
+  assert.equal(
+    isVerifiedSourcePermalink("https://www.xiaohongshu.com/explore/674a3f8c000000001b027e4a", "xiaohongshu"),
+    true,
+  );
+});
+
+test("metro-shop social matching requires place identity and rejects false-positive substring or cross-branch matches", () => {
+  const candidates = [
+    {
+      savvy_place_id: "svp_shanghai_wukang_road",
+      canonical_name: "武康路",
+      localized_names: { zh_hant: "武康路", zh_hans: "武康路", en: "Wukang Road" },
+      aliases: [],
+      address: "上海市徐匯區武康路（武康大樓至安福路口）",
+    },
+    {
+      savvy_place_id: "svp_shanghai_huxi_guangdong",
+      canonical_name: "滬西老弄堂麵館（廣東路店）",
+      localized_names: { zh_hant: "滬西老弄堂麵館（廣東路店）", zh_hans: null, en: null },
+      aliases: ["滬西老弄堂麵館"],
+      address: "上海市黃浦區廣東路500號",
+    },
+    {
+      savvy_place_id: "svp_shanghai_jiajia_huanghe",
+      canonical_name: "佳家湯包",
+      localized_names: { zh_hant: "佳家湯包", zh_hans: null, en: null },
+      aliases: [],
+      address: "上海市黃浦區黃河路90號",
+    },
+    {
+      savvy_place_id: "svp_taipei_tianjin",
+      canonical_name: "天津蔥抓餅 永康街本店",
+      localized_names: { zh_hant: "天津蔥抓餅 永康街本店", zh_hans: null, en: null },
+      aliases: [],
+      address: "台北市大安區永康街6巷1號",
+    },
+    {
+      savvy_place_id: "svp_taipei_rose_food",
+      canonical_name: "螺螄福 Rose food 赤峰店",
+      localized_names: { zh_hant: "螺螄福 Rose food 赤峰店", zh_hans: null, en: null },
+      aliases: [],
+      address: "台北市大同區赤峰街14-1號",
+    },
+  ];
+
+  // Must NOT match restaurant to street attraction via branch parenthetical substring
+  assert.equal(
+    matchSocialPlaceForShop(candidates, {
+      name: "咚馨酒家（武康路店）",
+      address: "上海市徐匯區武康路98號",
+    }),
+    null,
+  );
+
+  // Must NOT match Jing'an branch to Guangdong Road branch
+  assert.equal(
+    matchSocialPlaceForShop(candidates, {
+      name: "滬西老弄堂麵館（靜安寺店）",
+      address: "上海市靜安區北京西路1738號",
+    }),
+    null,
+  );
+
+  // Must NOT match Jing'an Jiajia branch to Huanghe Road branch
+  assert.equal(
+    matchSocialPlaceForShop(candidates, {
+      name: "佳家湯包（晶品店）",
+      address: "上海市靜安區愚園路68號晶品B2／LG2",
+    }),
+    null,
+  );
+
+  // Same brand + matching street address MUST match
+  assert.equal(
+    matchSocialPlaceForShop(candidates, {
+      name: "天津蔥抓餅",
+      address: "台北市大安區永康街6巷1號",
+    })?.savvy_place_id,
+    "svp_taipei_tianjin",
+  );
+  assert.equal(
+    matchSocialPlaceForShop(candidates, {
+      name: "螺螄福",
+      address: "大同區赤峰街14-1號",
+    })?.savvy_place_id,
+    "svp_taipei_rose_food",
+  );
+
+  // Explicit savvy_place_id MUST match directly
+  assert.equal(
+    matchSocialPlaceForShop(candidates, {
+      savvy_place_id: "svp_shanghai_huxi_guangdong",
+      name: "Any Display Name",
+    })?.savvy_place_id,
+    "svp_shanghai_huxi_guangdong",
+  );
+});
+
+test("ExploreClient clears China-only filter for non-mainland cities and preserves affiliate click tracking", () => {
+  const exploreClientSrc = readFileSync(join(repoRoot, "app/explore/ExploreClient.tsx"), "utf8");
+  // Clears onlyChinaKit whenever the selected city has no CN_MAINLAND places
+  assert.equal(exploreClientSrc.includes('city === "taipei"'), false);
+  assert.match(exploreClientSrc, /nextHasMainland/);
+  assert.match(exploreClientSrc, /if \(!nextHasMainland\)\s*\{\s*setOnlyChinaKit\(false\);/);
+  // Mounts AffiliateClickTracker and sets data-affiliate-* attributes on Explore partner links
+  assert.match(exploreClientSrc, /import AffiliateClickTracker from "\.\.\/components\/AffiliateClickTracker"/);
+  assert.match(exploreClientSrc, /<AffiliateClickTracker \/>/);
+  assert.match(exploreClientSrc, /data-affiliate-subid=\{item\.subId\}/);
+  assert.match(exploreClientSrc, /data-affiliate-merchant=\{item\.merchant\}/);
+  assert.match(exploreClientSrc, /data-affiliate-surface="explore"/);
+  assert.match(exploreClientSrc, /data-affiliate-slug=\{selectedCity\}/);
 });

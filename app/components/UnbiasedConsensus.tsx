@@ -58,6 +58,13 @@ export default function UnbiasedConsensus({
 
   if (verifiedLinks.length === 0) return null;
 
+  const visibleHighlights = compact
+    ? consensus.highlights.slice(0, 3)
+    : consensus.highlights;
+  const visibleCaveats = compact
+    ? consensus.caveats.slice(0, 2)
+    : consensus.caveats;
+
   return (
     <section
       className={`consensus-box${compact ? " consensus-box--compact" : ""}`}
@@ -95,9 +102,9 @@ export default function UnbiasedConsensus({
           <h4 className="consensus-box__col-title">
             {isEn ? "Highlights" : "好評亮點"}
           </h4>
-          {consensus.highlights.length > 0 ? (
+          {visibleHighlights.length > 0 ? (
             <ul>
-              {consensus.highlights.map((item) => (
+              {visibleHighlights.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
@@ -112,9 +119,9 @@ export default function UnbiasedConsensus({
           <h4 className="consensus-box__col-title">
             {isEn ? "Honest Watch-outs" : "老實說・出發前注意"}
           </h4>
-          {consensus.caveats.length > 0 ? (
+          {visibleCaveats.length > 0 ? (
             <ul>
-              {consensus.caveats.map((item) => (
+              {visibleCaveats.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
@@ -128,51 +135,85 @@ export default function UnbiasedConsensus({
         </div>
       </div>
 
-      <div className="consensus-box__sources" aria-label={isEn ? "Creator sources" : "來源出處"}>
-        {verifiedLinks.map((link) => {
-          const platformText = PLATFORM_LABELS[link.platform]?.[isEn ? "en" : "zh"] ?? link.platform;
-          return (
-            <div className="consensus-source" key={link.link_id || link.canonical_url}>
-              <div className="consensus-source__top">
-                {onSelectCreator ? (
-                  <button
-                    type="button"
-                    className="consensus-source__creator consensus-source__creator--btn"
-                    onClick={() => onSelectCreator(link.creator_handle)}
-                  >
-                    <strong>{link.creator_handle}</strong>
-                    {link.creator_display_name &&
-                      link.creator_display_name !== link.creator_handle && (
-                        <span> · {link.creator_display_name}</span>
-                      )}
-                  </button>
-                ) : (
-                  <span className="consensus-source__creator">
-                    <strong>{link.creator_handle}</strong>
-                    {link.creator_display_name &&
-                      link.creator_display_name !== link.creator_handle && (
-                        <span> · {link.creator_display_name}</span>
-                      )}
-                  </span>
-                )}
-                <span className="consensus-source__pill">{platformText}</span>
-                <span className="consensus-source__tier">{tierLabel(link, lang)}</span>
-              </div>
-              <p className="consensus-source__quote">「{link.evidence_quote}」</p>
+      {compact ? (
+        <div className="consensus-sources-compact" aria-label={isEn ? "Creator sources" : "來源出處"}>
+          {verifiedLinks.map((link) => {
+            const platformText = PLATFORM_LABELS[link.platform]?.[isEn ? "en" : "zh"] ?? link.platform;
+            const visibleHighlights = compact
+    ? consensus.highlights.slice(0, 3)
+    : consensus.highlights;
+  const visibleCaveats = compact
+    ? consensus.caveats.slice(0, 2)
+    : consensus.caveats;
+
+  return (
               <a
-                className="consensus-source__link"
+                key={link.link_id || link.canonical_url}
+                className="consensus-source-chip"
                 href={link.canonical_url}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {isEn
-                  ? `Read original on ${platformText} ↗`
-                  : `前往 ${platformText} 查看原文 ↗`}
+                <strong>{link.creator_handle}</strong>
+                <span>{platformText} ↗</span>
               </a>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="consensus-box__sources" aria-label={isEn ? "Creator sources" : "來源出處"}>
+          {verifiedLinks.map((link) => {
+            const platformText = PLATFORM_LABELS[link.platform]?.[isEn ? "en" : "zh"] ?? link.platform;
+            const visibleHighlights = compact
+    ? consensus.highlights.slice(0, 3)
+    : consensus.highlights;
+  const visibleCaveats = compact
+    ? consensus.caveats.slice(0, 2)
+    : consensus.caveats;
+
+  return (
+              <div className="consensus-source" key={link.link_id || link.canonical_url}>
+                <div className="consensus-source__top">
+                  {onSelectCreator ? (
+                    <button
+                      type="button"
+                      className="consensus-source__creator consensus-source__creator--btn"
+                      onClick={() => onSelectCreator(link.creator_handle)}
+                    >
+                      <strong>{link.creator_handle}</strong>
+                      {link.creator_display_name &&
+                        link.creator_display_name !== link.creator_handle && (
+                          <span> · {link.creator_display_name}</span>
+                        )}
+                    </button>
+                  ) : (
+                    <span className="consensus-source__creator">
+                      <strong>{link.creator_handle}</strong>
+                      {link.creator_display_name &&
+                        link.creator_display_name !== link.creator_handle && (
+                          <span> · {link.creator_display_name}</span>
+                        )}
+                    </span>
+                  )}
+                  <span className="consensus-source__pill">{platformText}</span>
+                  <span className="consensus-source__tier">{tierLabel(link, lang)}</span>
+                </div>
+                <p className="consensus-source__quote">「{link.evidence_quote}」</p>
+                <a
+                  className="consensus-source__link"
+                  href={link.canonical_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {isEn
+                    ? `Read original on ${platformText} ↗`
+                    : `前往 ${platformText} 查看原文 ↗`}
+                </a>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {savvyPlaceId && (
         <PlaceFeedbackStrip

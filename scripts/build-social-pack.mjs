@@ -27,7 +27,9 @@ if (!sourcePath) {
   if (existsSync(outPath)) {
     const existing = JSON.parse(readFileSync(outPath, "utf8"));
     const clean = sanitizeSocialPlacePack(existing);
-    writeIfChanged(publicAssetPath, JSON.stringify(clean) + "\n");
+    const compactJson = JSON.stringify(clean) + "\n";
+    writeIfChanged(outPath, compactJson);
+    writeIfChanged(publicAssetPath, compactJson);
     console.log(
       `build-social-pack: kept bundled snapshot (${clean.summary.total_places} places, ${clean.summary.total_verified_links} verified links)`,
     );

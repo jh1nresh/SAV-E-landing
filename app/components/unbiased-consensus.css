@@ -7,9 +7,33 @@
 }
 
 .consensus-box--compact {
-  margin-top: 14px;
-  padding: 12px 14px;
+  margin-top: 12px;
+  padding: 10px 12px;
   border-width: 1.5px;
+}
+
+.consensus-box--compact .consensus-box__head {
+  margin-bottom: 6px;
+}
+
+.consensus-box--compact .consensus-box__summary {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.consensus-box--compact .consensus-box__col {
+  padding: 8px 10px;
+}
+
+.consensus-box--compact .consensus-box__col ul {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.consensus-box--compact .consensus-feedback {
+  margin-top: 8px;
+  padding-top: 8px;
 }
 
 .consensus-box__head {
@@ -111,6 +135,32 @@
   font-size: 13px;
   line-height: 1.55;
   color: var(--sakura-muted, #574e70);
+}
+
+.consensus-sources-compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.consensus-source-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--sakura-paper, #fff);
+  border: 1.5px solid var(--sakura-line, #a49ab8);
+  color: var(--sakura-brand, #5a4fd8);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.consensus-source-chip:hover {
+  border-color: var(--sakura-brand, #5a4fd8);
 }
 
 .consensus-box__sources {

@@ -18,6 +18,7 @@ import {
 import { TESTFLIGHT_URL } from "../site";
 import { useSiteLang } from "../SiteChrome";
 import TestList from "../TestList";
+import AffiliateClickTracker from "../components/AffiliateClickTracker";
 import ChinaSurvivalKit from "../components/ChinaSurvivalKit";
 import UnbiasedConsensus from "../components/UnbiasedConsensus";
 import "../components/booking-cta.css";
@@ -124,7 +125,13 @@ export default function ExploreClient({
   function handleSelectCity(city: string) {
     setSelectedCity(city);
     setVisibleCount(PAGE_SIZE);
-    if (city !== "all" && city === "taipei") {
+    const nextHasMainland =
+      city === "all" ||
+      places.some(
+        (place) =>
+          place.city === city && place.region_jurisdiction === "CN_MAINLAND",
+      );
+    if (!nextHasMainland) {
       setOnlyChinaKit(false);
     }
     syncUrl(city, selectedCreator);
@@ -222,6 +229,12 @@ export default function ExploreClient({
       place.region_jurisdiction === "CN_MAINLAND" &&
       (selectedCity === "all" || place.city === selectedCity),
   );
+
+  useEffect(() => {
+    if (onlyChinaKit && !hasMainlandInView) {
+      setOnlyChinaKit(false);
+    }
+  }, [onlyChinaKit, hasMainlandInView]);
 
   function focusPlace(placeId: string) {
     setHighlightedId(placeId);
@@ -361,7 +374,7 @@ export default function ExploreClient({
             }
             aria-label={isEn ? "Search verified places" : "搜尋已核實地點"}
           />
-          {hasMainlandInView && (
+          {(hasMainlandInView || onlyChinaKit) && (
             <button
               type="button"
               className="explore-pill"
@@ -602,6 +615,7 @@ export default function ExploreClient({
           className="booking-cta booking-cta--card"
           aria-labelledby="explore-booking-heading"
         >
+          <AffiliateClickTracker />
           <div className="booking-cta__head">
             <h2 className="booking-cta__title" id="explore-booking-heading">
               {isEn
@@ -611,13 +625,20 @@ export default function ExploreClient({
             <span className="booking-cta__tag">合作預訂｜Active Partners</span>
           </div>
           <div className="booking-cta__grid">
-            {activeAffiliates.map((item) => (
+            {activeAffiliates.map((item, index) => (
               <a
                 key={item.subId}
                 className="booking-cta__item"
                 href={item.href}
                 target="_blank"
                 rel="sponsored noopener noreferrer"
+                data-affiliate-subid={item.subId}
+                data-affiliate-merchant={item.merchant}
+                data-affiliate-surface="explore"
+                data-affiliate-slug={selectedCity}
+                data-affiliate-variant="card"
+                data-affiliate-position={index}
+                data-affiliate-label={item.label}
               >
                 <span className="booking-cta__item-top">
                   <span className="booking-cta__merchant">{item.merchantLabel}</span>

@@ -239,7 +239,10 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
           : [];
         const compactExit = compactExitWalk(shop.exit_walk);
         const cleanDish = sanitizeDishForDescription(shop.dish) || shop.dish?.trim();
-        const matchedSocial = findSocialPlaceForMetroShop(station.city, shop.name);
+        const matchedSocial = findSocialPlaceForMetroShop(station.city, {
+          name: shop.name,
+          address: shop.address,
+        });
 
         return (
           <article

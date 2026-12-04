@@ -190,5 +190,16 @@ export interface SocialPlacePackPublic {
   social_links: PlaceSocialLinkPublic[];
 }
 
+export interface ShopIdentityInput {
+  name?: string | null;
+  address?: string | null;
+  savvy_place_id?: string | null;
+}
+
+export function isVerifiedSourcePermalink(value: unknown, platform?: string): boolean;
 export function isVerifiedPublicLink(link: unknown): boolean;
 export function sanitizeSocialPlacePack(raw: unknown): SocialPlacePackPublic;
+export function matchSocialPlaceForShop<T extends CanonicalPlacePublic>(
+  candidates: readonly T[],
+  shopInput: string | ShopIdentityInput | null | undefined,
+): T | null;

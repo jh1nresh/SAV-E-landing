@@ -1,9 +1,11 @@
 import rawPack from "./social-places.public.json";
 import {
+  matchSocialPlaceForShop,
   sanitizeSocialPlacePack,
   type CanonicalPlacePublic,
   type CreatorProfilePublic,
   type PlaceSocialLinkPublic,
+  type ShopIdentityInput,
   type SocialPlacePackPublic,
 } from "./social-places-filter.mjs";
 
@@ -209,38 +211,13 @@ export function getSocialCities(): CityFacet[] {
     });
 }
 
-function normalizeForMatch(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[\s・·\-_()（）「」『』【】,.、，]/g, "")
-    .trim();
-}
-
 export function findSocialPlaceForMetroShop(
   city: string,
-  shopName: string | null | undefined,
+  shop: string | ShopIdentityInput | null | undefined,
 ): SocialPlaceWithLinks | null {
-  if (!shopName) return null;
-  const target = normalizeForMatch(shopName);
-  if (target.length < 2) return null;
+  if (!shop) return null;
   const candidates = getVerifiedSocialPlaces({ city });
-  for (const place of candidates) {
-    const names = [
-      place.canonical_name,
-      place.localized_names.zh_hant,
-      place.localized_names.zh_hans,
-      place.localized_names.en,
-      ...place.aliases,
-    ].filter((name): name is string => Boolean(name));
-    for (const name of names) {
-      const norm = normalizeForMatch(name);
-      if (!norm || norm.length < 2) continue;
-      if (norm === target || (norm.length >= 3 && target.includes(norm)) || (target.length >= 3 && norm.includes(target))) {
-        return place;
-      }
-    }
-  }
-  return null;
+  return matchSocialPlaceForShop(candidates, shop);
 }
 
 export function buildAppleMapsLink(place: CanonicalPlacePublic): string {
