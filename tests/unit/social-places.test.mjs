@@ -15,6 +15,11 @@ import {
   scrubFeedbackReason,
   submitPlaceFeedback,
 } from "../../lib/place-feedback.mjs";
+import {
+  TRIPCOM_ALLIANCE_ID,
+  TRIPCOM_SID,
+  getExploreAffiliatesForCity,
+} from "../../lib/affiliates-core.mjs";
 import { hasUnapprovedVendorMention } from "../../scripts/public-guide-copy.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -338,16 +343,41 @@ test("bundled social-places.public.json passes quarantine, jurisdiction, and ven
   assert.equal(raw.includes('"not' + 'es"'), false);
 });
 
-test("explore affiliates strictly render only active Travelpayouts programs", () => {
+test("explore affiliates strictly render active Travelpayouts programs plus native Trip.com eSIM (zero airalo/agoda/getyourguide)", () => {
   const affSrc = readFileSync(join(repoRoot, "lib/affiliates-core.mjs"), "utf8");
   assert.match(affSrc, /klook:\s*\{\s*id:\s*"4110",\s*active:\s*true/);
-  assert.match(affSrc, /airalo:\s*\{\s*id:\s*"8310",\s*active:\s*true/);
   assert.match(affSrc, /kkday:\s*\{\s*id:\s*"9074",\s*active:\s*true/);
-  assert.match(affSrc, /tripcom:\s*\{\s*id:\s*"3778",\s*active:\s*false/);
-  // EXPLORE_CITY_SEEDS must only reference active merchants
+  assert.match(affSrc, /tripcom:\s*\{\s*id:\s*"3778",\s*active:\s*false,\s*directFallback:\s*true/);
+  // EXPLORE_CITY_SEEDS must never reference retired airalo or unsubscribed non-fallback merchants
   const exploreBlock = affSrc.slice(affSrc.indexOf("const EXPLORE_CITY_SEEDS"), affSrc.indexOf("export function getActiveMerchants"));
   assert.ok(exploreBlock.length > 0);
-  assert.equal(/merchant:\s*"(tripcom|agoda|getyourguide)"/.test(exploreBlock), false);
+  assert.equal(/merchant:\s*"(airalo|agoda|getyourguide)"/.test(exploreBlock), false);
+  assert.equal(/airalo/i.test(exploreBlock), false);
+
+  for (const city of ["all", "shanghai", "taipei", "beijing", "shenzhen", "chengdu", "guangzhou", "tainan"]) {
+    for (const locale of ["zh-Hant", "en"]) {
+      const items = getExploreAffiliatesForCity(city, { locale });
+      assert.equal(items.length, 3, `expected 3 explore offers for ${city}/${locale}`);
+      assert.equal(
+        new Set(items.map((item) => item.subId)).size,
+        items.length,
+        `duplicate subId in explore/${city}/${locale}`,
+      );
+      assert.equal(
+        items.some((item) => item.merchant === "airalo" || item.href.toLowerCase().includes("airalo")),
+        false,
+        `retired airalo leaked in explore/${city}/${locale}`,
+      );
+      const esim = items.find((item) => item.merchant === "tripcom" && item.subId === `explore_${city}_tripcom_esim`);
+      assert.ok(esim, `expected Trip.com eSIM offer for explore/${city}/${locale}`);
+      const url = new URL(esim.href);
+      assert.equal(url.hostname, locale === "en" ? "www.trip.com" : "tw.trip.com");
+      assert.equal(url.pathname, "/things-to-do/list");
+      assert.equal(url.searchParams.get("Allianceid"), TRIPCOM_ALLIANCE_ID);
+      assert.equal(url.searchParams.get("SID"), TRIPCOM_SID);
+      assert.equal(url.searchParams.get("trip_sub1"), `explore_${city}_tripcom_esim`);
+    }
+  }
 });
 
 test("place feedback helper enforces zero-PII contract, allowed enum, and graceful local fallback", async () => {
