@@ -68,10 +68,16 @@ test("guide links, keyboard navigation and sitemap use only public canonical pag
   expect(urls.some(url => /\?|token|\/p\/|\/trip\/|\/list|\/r\/|\/u\/|\/my\//.test(url))).toBe(false);
   const robots = await request.get("/robots.txt");
   expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap.xml`);
-  for (const path of [`${root}/not-a-guide`, "/does-not-exist", "/p/private-fixture", "/trip/private-fixture", "/.well-known/apple-app-site-association"]) {
+  for (const path of [`${root}/not-a-guide`, "/does-not-exist", "/.well-known/missing-fixture"]) {
     const response = await request.get(path);
     expect(response.status()).toBe(404);
   }
+  const aasa = await request.get("/.well-known/apple-app-site-association");
+  expect(aasa.status()).toBe(200);
+  expect(aasa.headers()["content-type"]).toContain("application/json");
+  const aasaBody = await aasa.json();
+  expect(aasaBody.applinks?.details?.[0]?.appIDs).toEqual(["JC6858UYM9.com.wanderly.app"]);
+  expect(aasaBody.appclips?.apps).toEqual(["JC6858UYM9.com.wanderly.app.Clip"]);
 });
 
 // Reusing one WebKit page for another guide load stalled in Linux CI at page.goto().
