@@ -36,6 +36,7 @@
   font-size: 1.12rem;
   font-weight: 800;
   line-height: 1.4;
+  text-wrap: balance;
 }
 
 .booking-cta__reassurance {
@@ -90,15 +91,16 @@
   border-radius: 12px;
   color: var(--sakura-ink, #1d1a4a);
   text-decoration: none;
-  overflow-wrap: anywhere;
-  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+  overflow-wrap: break-word;
+  transition: transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), border-color 150ms ease, background-color 150ms ease;
 }
 
-.booking-cta__item:hover {
-  border-color: var(--sakura-brand, #5a4fd8);
-  box-shadow: 2px 3px 0 var(--sakura-shadow, #b8b3ff);
-  transform: translateY(-1px);
-  text-decoration: none;
+@media (hover: hover) and (pointer: fine) {
+  .booking-cta__item:hover {
+    border-color: var(--sakura-brand, #5a4fd8);
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
 }
 
 /* Primary Offer Card: High-Contrast Sakura Brand Hero */
@@ -115,16 +117,17 @@
   color: #ffffff;
 }
 
-.booking-cta__item--primary:hover {
-  background: #4b3fc4;
-  border-color: var(--sakura-edge, #1d1a4a);
-  box-shadow: 4px 5px 0 var(--sakura-edge, #1d1a4a);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .booking-cta__item--primary:hover {
+    background: #4b3fc4;
+    border-color: var(--sakura-edge, #1d1a4a);
+    transform: translateY(-1px);
+  }
 }
 
 .booking-cta__item:focus-visible,
 .booking-cta__pill:focus-visible {
-  outline: 3px solid var(--sakura-focus, #6543c5);
+  outline: 2.5px solid var(--sakura-focus, #6543c5);
   outline-offset: 3px;
 }
 
@@ -240,13 +243,15 @@
   font-weight: 750;
   line-height: 1.2;
   white-space: nowrap;
-  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 
-.booking-cta__item:hover .booking-cta__action {
-  background: var(--sakura-brand, #5a4fd8);
-  border-color: var(--sakura-brand, #5a4fd8);
-  color: #ffffff;
+@media (hover: hover) and (pointer: fine) {
+  .booking-cta__item:hover .booking-cta__action {
+    background: var(--sakura-brand, #5a4fd8);
+    border-color: var(--sakura-brand, #5a4fd8);
+    color: #ffffff;
+  }
 }
 
 .booking-cta__action--primary {
@@ -260,10 +265,12 @@
   font-weight: 800;
 }
 
-.booking-cta__item--primary:hover .booking-cta__action--primary {
-  background: var(--sakura-petal, #ffe0ed);
-  border-color: #1d1a4a;
-  color: #1d1a4a;
+@media (hover: hover) and (pointer: fine) {
+  .booking-cta__item--primary:hover .booking-cta__action--primary {
+    background: var(--sakura-petal, #ffe0ed);
+    border-color: #1d1a4a;
+    color: #1d1a4a;
+  }
 }
 
 /* Pill Variant */
@@ -291,17 +298,18 @@
   font-weight: 700;
   line-height: 1.35;
   text-decoration: none;
-  overflow-wrap: anywhere;
-  transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  overflow-wrap: break-word;
+  transition: transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), background-color 150ms ease, border-color 150ms ease;
 }
 
-.booking-cta a.booking-cta__pill:hover {
-  border-color: var(--sakura-brand, #5a4fd8);
-  background: var(--sakura-paper, #fff);
-  color: var(--sakura-ink, #1d1a4a);
-  box-shadow: 2px 3px 0 var(--sakura-shadow, #b8b3ff);
-  transform: translateY(-1px);
-  text-decoration: none;
+@media (hover: hover) and (pointer: fine) {
+  .booking-cta a.booking-cta__pill:hover {
+    border-color: var(--sakura-brand, #5a4fd8);
+    background: var(--sakura-paper, #fff);
+    color: var(--sakura-ink, #1d1a4a);
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
 }
 
 .booking-cta a.booking-cta__pill--primary {
@@ -314,11 +322,12 @@
   font-weight: 800;
 }
 
-.booking-cta a.booking-cta__pill--primary:hover {
-  background: #4b3fc4;
-  border-color: var(--sakura-edge, #1d1a4a);
-  color: #ffffff;
-  box-shadow: 4px 4px 0 var(--sakura-edge, #1d1a4a);
+@media (hover: hover) and (pointer: fine) {
+  .booking-cta a.booking-cta__pill--primary:hover {
+    background: #4b3fc4;
+    border-color: var(--sakura-edge, #1d1a4a);
+    color: #ffffff;
+  }
 }
 
 .booking-cta__pill-badge {
@@ -357,13 +366,15 @@
   font-weight: 750;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 
-.booking-cta a.booking-cta__pill:not(.booking-cta__pill--primary):hover .booking-cta__pill-action {
-  background: var(--sakura-brand, #5a4fd8);
-  border-color: var(--sakura-brand, #5a4fd8);
-  color: #ffffff;
+@media (hover: hover) and (pointer: fine) {
+  .booking-cta a.booking-cta__pill:not(.booking-cta__pill--primary):hover .booking-cta__pill-action {
+    background: var(--sakura-brand, #5a4fd8);
+    border-color: var(--sakura-brand, #5a4fd8);
+    color: #ffffff;
+  }
 }
 
 .booking-cta__pill--primary .booking-cta__pill-action {
@@ -374,10 +385,12 @@
   font-weight: 800;
 }
 
-.booking-cta__pill--primary:hover .booking-cta__pill-action {
-  background: var(--sakura-petal, #ffe0ed);
-  border-color: #1d1a4a;
-  color: #1d1a4a;
+@media (hover: hover) and (pointer: fine) {
+  .booking-cta__pill--primary:hover .booking-cta__pill-action {
+    background: var(--sakura-petal, #ffe0ed);
+    border-color: #1d1a4a;
+    color: #1d1a4a;
+  }
 }
 
 .booking-cta__disclosure {
@@ -388,52 +401,59 @@
   opacity: 0.82;
 }
 
-/* Dark Mode Support ([data-theme="dark"] & html.dark) */
-:root[data-theme="dark"] .booking-cta--footer,
-html.dark .booking-cta--footer {
+@media (prefers-reduced-motion: no-preference) {
+  .booking-cta__item:active,
+  .booking-cta a.booking-cta__pill:active {
+    transform: scale(0.985);
+  }
+}
+
+/* Dark Mode Support (:root[data-theme="dark"]) */
+:root[data-theme="dark"] .booking-cta--footer {
   background: var(--sakura-paper, #251f36);
   box-shadow: 3px 4px 0 var(--sakura-shadow, #4d3c76);
 }
 
 :root[data-theme="dark"] .booking-cta__item--primary,
-html.dark .booking-cta__item--primary,
-:root[data-theme="dark"] .booking-cta a.booking-cta__pill--primary,
-html.dark .booking-cta a.booking-cta__pill--primary {
+:root[data-theme="dark"] .booking-cta a.booking-cta__pill--primary {
   background: #4b3ec4;
   border-color: var(--sakura-primary, #a9a0ff);
   box-shadow: 3px 4px 0 var(--sakura-shadow, #4d3c76);
   color: #ffffff;
 }
 
-:root[data-theme="dark"] .booking-cta__item--primary:hover,
-html.dark .booking-cta__item--primary:hover,
-:root[data-theme="dark"] .booking-cta a.booking-cta__pill--primary:hover,
-html.dark .booking-cta a.booking-cta__pill--primary:hover {
-  background: #5a4fd8;
-}
-
 :root[data-theme="dark"] .booking-cta__top-pick,
-html.dark .booking-cta__top-pick,
-:root[data-theme="dark"] .booking-cta__pill-badge,
-html.dark .booking-cta__pill-badge {
+:root[data-theme="dark"] .booking-cta__pill-badge {
   background: #ffe0ed;
   color: #181424;
 }
 
 :root[data-theme="dark"] .booking-cta__action--primary,
-html.dark .booking-cta__action--primary,
-:root[data-theme="dark"] .booking-cta__pill--primary .booking-cta__pill-action,
-html.dark .booking-cta__pill--primary .booking-cta__pill-action {
+:root[data-theme="dark"] .booking-cta__pill--primary .booking-cta__pill-action {
   background: var(--sakura-primary, #a9a0ff);
   border-color: #181424;
   color: #181424;
 }
 
-:root[data-theme="dark"] .booking-cta__item:not(.booking-cta__item--primary):hover .booking-cta__action,
-html.dark .booking-cta__item:not(.booking-cta__item--primary):hover .booking-cta__action {
-  background: var(--sakura-primary, #a9a0ff);
-  border-color: var(--sakura-primary, #a9a0ff);
-  color: #181424;
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="dark"] .booking-cta__item--primary:hover,
+  :root[data-theme="dark"] .booking-cta a.booking-cta__pill--primary:hover {
+    background: #5a4fd8;
+  }
+
+  :root[data-theme="dark"] .booking-cta__item:not(.booking-cta__item--primary):hover .booking-cta__action,
+  :root[data-theme="dark"] .booking-cta a.booking-cta__pill:not(.booking-cta__pill--primary):hover .booking-cta__pill-action {
+    background: var(--sakura-primary, #a9a0ff);
+    border-color: var(--sakura-primary, #a9a0ff);
+    color: #181424;
+  }
+
+  :root[data-theme="dark"] .booking-cta__item--primary:hover .booking-cta__action--primary,
+  :root[data-theme="dark"] .booking-cta a.booking-cta__pill--primary:hover .booking-cta__pill-action {
+    background: var(--sakura-brand, #cdc4ff);
+    border-color: #181424;
+    color: #181424;
+  }
 }
 
 @media (max-width: 760px) {
@@ -460,15 +480,59 @@ html.dark .booking-cta__item:not(.booking-cta__item--primary):hover .booking-cta
   }
 }
 
+@media (max-width: 480px) {
+  .booking-cta a.booking-cta__pill {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 10px 12px;
+  }
+
+  .booking-cta a.booking-cta__pill--primary {
+    padding: 10px 12px;
+  }
+
+  .booking-cta a.booking-cta__pill--primary .booking-cta__pill-badge {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+
+  .booking-cta a.booking-cta__pill--primary .booking-cta__pill-action {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    padding: 4px 10px;
+  }
+
+  .booking-cta a.booking-cta__pill--primary .booking-cta__pill-label {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .booking-cta a.booking-cta__pill:not(.booking-cta__pill--primary) .booking-cta__pill-label {
+    grid-column: 1;
+  }
+
+  .booking-cta a.booking-cta__pill:not(.booking-cta__pill--primary) .booking-cta__pill-action {
+    grid-column: 2;
+    justify-self: end;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .booking-cta__item,
-  .booking-cta__pill,
-  .booking-cta__action {
-    transition: none;
+  .booking-cta a.booking-cta__pill,
+  .booking-cta__action,
+  .booking-cta__pill-action {
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
   }
 
   .booking-cta__item:hover,
-  .booking-cta__pill:hover {
+  .booking-cta__item:active,
+  .booking-cta a.booking-cta__pill:hover,
+  .booking-cta a.booking-cta__pill:active {
     transform: none;
   }
 }

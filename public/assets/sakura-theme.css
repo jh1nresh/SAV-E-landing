@@ -13,6 +13,8 @@
   --sakura-petal: #ffe0ed;
   --sakura-brand: #5a4fd8;
   --sakura-focus: #6543c5;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root[data-theme="dark"] {
@@ -35,17 +37,22 @@
 
 @media (max-width: 800px) {
   .mobile-nav {
+    box-sizing: border-box;
     position: relative;
     display: block;
     justify-self: end;
     grid-row: 1;
+    inline-size: 44px;
+    block-size: 44px;
   }
 
   .mobile-nav summary {
+    box-sizing: border-box;
     display: grid;
     place-items: center;
     inline-size: 44px;
     block-size: 44px;
+    padding: 0;
     border: 2px solid var(--sakura-edge);
     border-radius: 9px;
     background: var(--sakura-paper);
@@ -53,10 +60,21 @@
     color: var(--sakura-ink);
     cursor: pointer;
     list-style: none;
+    transition: transform 160ms var(--ease-out), background-color 150ms ease;
   }
 
-  .mobile-nav summary::-webkit-details-marker { display: none; }
-  .mobile-nav summary::before {
+  .mobile-nav summary::marker,
+  .mobile-nav summary::-webkit-details-marker {
+    display: none;
+    content: "";
+  }
+
+  .mobile-nav summary svg {
+    display: block;
+    pointer-events: none;
+  }
+
+  .mobile-nav summary:empty::before {
     content: "";
     inline-size: 18px;
     block-size: 2px;
@@ -73,11 +91,32 @@
     inset-inline-end: 0;
     z-index: 12;
     inline-size: min(14rem, calc(100vw - 2.5rem));
+    max-block-size: calc(100dvh - 5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: .3rem;
     border: 2px solid var(--sakura-edge);
     border-radius: 12px;
     background: var(--sakura-paper);
     box-shadow: 3px 4px 0 var(--sakura-petal);
+    transform-origin: top right;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-nav[open] .mobile-nav-links {
+      transition: transform 200ms var(--ease-out), opacity 180ms ease;
+    }
+
+    @starting-style {
+      .mobile-nav[open] .mobile-nav-links {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+    }
+
+    .mobile-nav summary:active {
+      transform: scale(0.97);
+    }
   }
 
   .mobile-nav-links a {
@@ -98,12 +137,12 @@
     font-weight: 800;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .mobile-nav-links a:hover { background: var(--sakura-wash); }
   }
 
   .mobile-nav :is(summary, a):focus-visible {
-    outline: 3px solid var(--sakura-focus);
-    outline-offset: 2px;
+    outline: 2.5px solid var(--sakura-focus);
+    outline-offset: 3px;
   }
 }

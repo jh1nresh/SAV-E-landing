@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "../public/assets/sakura-theme.css";
 import "./globals.css";
 import "./sakura-editorial.css";
@@ -6,6 +6,17 @@ import { SiteChrome } from "./SiteChrome";
 import AffiliateClickTracker from "./components/AffiliateClickTracker";
 import { LANG_BOOT_SCRIPT, SITE_DESCRIPTION_ZH, SITE_TITLE_ZH } from "./site";
 import { SITE_ORIGIN, PRODUCT_TERMS } from "../lib/site-content";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#251f36" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
