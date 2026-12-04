@@ -62,6 +62,7 @@ export default function TravelIndex() {
         <p className="guide-lead">精選上海、台北、釜山、福岡、巴黎與凱恩斯的散步動線、美食清單與票券交通比較。</p>
       </header>
       <nav className="guide-related guide-related--inline" aria-label="更多攻略">
+        <a href="/explore">無業配創作者地圖</a>
         <a href={EN_TRAVEL_ROOT} hrefLang="en" lang="en">English Travel Guides →</a>
         <a href="/metro">台北、上海捷運美食</a>
         <a href="/zh-tw/posts">城市貼文</a>

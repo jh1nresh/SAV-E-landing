@@ -33,13 +33,16 @@ test("proxy.ts, next.config.ts, and vercel.json preserve CDN HTML caching, Edge 
   const nextConfigSource = readFileSync("next.config.ts", "utf8");
   const vercelConfig = JSON.parse(readFileSync("vercel.json", "utf8"));
   assert.match(proxySource, /path === "\/.well-known" \|\| path\.startsWith\("\/\.well-known\/"\)/);
+  assert.match(proxySource, /path === "\/explore"/);
   assert.match(proxySource, /path\.startsWith\("\/zh-tw\/"\)/);
   assert.match(proxySource, /path\.startsWith\("\/en\/"\)/);
   assert.match(proxySource, /if \(!isPublicCacheableHtmlPath\(path\)\)/);
   assert.match(nextConfigSource, /s-maxage=3600,\s*stale-while-revalidate=86400/);
+  assert.match(nextConfigSource, /source:\s*"\/explore"/);
   assert.match(nextConfigSource, /source:\s*"\/en\/:path\*"/);
   assert.ok(Array.isArray(vercelConfig.headers) && vercelConfig.headers.length >= 1);
   const varyRule = vercelConfig.headers[0];
+  assert.match(varyRule.source, /\bexplore\b/);
   assert.match(varyRule.source, /zh-tw\|en/);
   assert.ok(
     varyRule.headers.some(

@@ -124,7 +124,6 @@ export default function MetroFoodPage() {
       { name: '台北捷運美食攻略', path: '/metro' },
     ],
   });
-
   return (
     <main className="guide-shell metro-food metro-hub" lang="zh-Hant">
       <script
@@ -144,6 +143,9 @@ export default function MetroFoodPage() {
           <a href="#taipei">各線站點總覽（{taipeiStations.length} 站）</a>
           <a className="metro-city-switch-link" href="/shanghai">
             上海地鐵美食攻略（{shanghaiCount} 站）→
+          </a>
+          <a className="metro-city-switch-link" href="/explore">
+            無業配創作者地圖 →
           </a>
         </nav>
       </header>
@@ -222,6 +224,7 @@ export default function MetroFoodPage() {
         <p>另外收錄 {shanghaiCount} 個上海地鐵站（豫園、靜安寺、陸家嘴、打浦橋、南京西路、徐家匯等）周邊本幫菜與人氣小館攻略。</p>
         <div className="food-map-actions">
           <a className="food-search-link" href="/shanghai">前往上海地鐵美食攻略 →</a>
+          <a className="food-search-link" href="/explore">看無業配創作者地圖 →</a>
           <a className="food-search-link" href="/zh-tw/travel">看台北與上海旅行攻略 →</a>
         </div>
       </section>

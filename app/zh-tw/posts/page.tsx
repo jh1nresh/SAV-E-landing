@@ -59,6 +59,7 @@ export default function PostsIndex() {
         </div>
         <h1 className="guide-title">城市貼文</h1>
         <p className="guide-lead">{POSTS_DESCRIPTION}</p>
+        <p className="guide-small"><a href="/explore">看跨創作者無業配地圖 →</a></p>
       </header>
       {destinations.length ? (
         <nav className="guide-toc guide-toc--pills" aria-label="按目的地瀏覽">

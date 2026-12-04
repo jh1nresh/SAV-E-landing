@@ -27,12 +27,14 @@ const DEFAULT_TITLES: Record<AffiliateLocale, Record<AffiliateSurface, string>> 
     guide: "出發前順手備齊這些工具",
     post: "順遊票券、體驗與出遊比價",
     metro: "周邊精選票券與出遊優惠",
+    explore: "出發前備妥票券與免翻牆上網",
   },
   en: {
     travel: "Book Hotels, Tickets & Connectivity Before You Go",
     guide: "Helpful Trip Tools Before Departure",
     post: "Compare Tickets, Transport & Nearby Stays",
     metro: "Nearby Hotels & Experience Passes",
+    explore: "Travel Essentials & No-VPN eSIM",
   },
 };
 

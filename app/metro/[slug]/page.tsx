@@ -40,7 +40,9 @@ import {
   shopSearchHref,
   splitAuditField,
 } from '../../../lib/metro-guide.mjs';
+import { findSocialPlaceForMetroShop } from '../../../lib/social-places';
 import BookingCta from '../../components/BookingCta';
+import UnbiasedConsensus from '../../components/UnbiasedConsensus';
 import '../../zh-tw/guides/guides.css';
 import '../food.css';
 
@@ -245,6 +247,10 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
           : [];
         const compactExit = compactExitWalk(shop.exit_walk);
         const cleanDish = sanitizeDishForDescription(shop.dish) || shop.dish?.trim();
+        const matchedSocial = findSocialPlaceForMetroShop(station.city, {
+          name: shop.name,
+          address: shop.address,
+        });
 
         return (
           <article
@@ -319,6 +325,16 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
                 {map.label} ↗
               </a>
             </div>
+
+            {matchedSocial && (
+              <UnbiasedConsensus
+                savvyPlaceId={matchedSocial.savvy_place_id}
+                regionJurisdiction={matchedSocial.region_jurisdiction}
+                consensus={matchedSocial.unbiased_consensus}
+                links={matchedSocial.links}
+                compact
+              />
+            )}
 
             {(records.length > 0 || shopSources.length > 0 || tip?.source) && (
               <details className="food-sources">

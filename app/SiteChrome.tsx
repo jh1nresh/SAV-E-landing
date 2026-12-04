@@ -314,6 +314,7 @@ function SiteFooter() {
   return (
     <footer className="site">
       <nav className="editorial-links" aria-label={lang === "en" ? "Savvy resources" : "Savvy 資源"}>
+        <a href="/explore" lang="zh-Hant">無業配創作者地圖</a>
         <a href="/zh-tw/travel" lang="zh-Hant">旅行攻略</a>
         <a href="/en/travel" lang="en">Travel Guides</a>
         <a href="/zh-tw/posts" lang="zh-Hant">城市貼文</a>
