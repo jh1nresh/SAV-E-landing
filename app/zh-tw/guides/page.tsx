@@ -46,22 +46,33 @@ export default function GuidesIndex() {
       },
     ],
   };
+
   return (
     <main className="guide-shell" lang="zh-Hant">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeGuideSchema(schema) }} />
       <a className="guide-back" href="/metro">← 回到捷運美食地圖</a>
-      <header className="guide-header">
-        <p className="guide-eyebrow">SAVVY FIELD NOTES · 收藏整理指南</p>
-        <h1 className="guide-title">把想去的地方，<br />一步步整理回來。</h1>
+      <header className="guide-header guide-header--index">
+        <div className="guide-header-top">
+          <p className="guide-eyebrow">Savvy 收藏整理指南</p>
+          <span className="guide-header-count">{guides.length} 篇整理指南</span>
+        </div>
+        <h1 className="guide-title">把想去的地方，一步步整理回來</h1>
         <p className="guide-lead">先留下來源，再確認地點。從你手上的一則貼文或一份收藏開始。</p>
       </header>
+      <nav className="guide-related guide-related--inline" aria-label="更多資源">
+        <a href="/zh-tw/travel">旅行攻略</a>
+        <a href="/zh-tw/posts">城市貼文</a>
+        <a href="/metro">台北、上海捷運美食</a>
+      </nav>
       <div className="guide-grid">
         {guides.map((guide, index) => (
           <a className="guide-card" href={guidePath(guide.slug)} key={guide.slug}>
-            <span className="guide-number">0{index + 1}</span>
+            <span className="guide-number">{String(index + 1).padStart(2, "0")}</span>
             <h2>{guide.label}</h2>
-            <p>{guide.description}</p>
-            <span className="guide-read">閱讀指南 →</span>
+            <p className="guide-card-desc">{guide.description}</p>
+            <div className="guide-card-foot">
+              <span className="guide-read">閱讀指南 →</span>
+            </div>
           </a>
         ))}
       </div>

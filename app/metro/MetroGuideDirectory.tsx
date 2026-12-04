@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 export type MetroLineMeta = {
   code: string;
@@ -60,6 +60,13 @@ export default function MetroGuideDirectory({
   const [query, setQuery] = useState("");
   const [activeLine, setActiveLine] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const initialValue = inputRef.current?.value;
+    if (initialValue) {
+      setQuery((prev) => (prev === "" ? initialValue : prev));
+    }
+  }, []);
 
   const lineByCode = useMemo(
     () => new Map(lines.map((line) => [line.code, line])),

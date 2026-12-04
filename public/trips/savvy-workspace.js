@@ -122,7 +122,7 @@
     },
     {
       url: '/zh-tw/travel/taipei-traditional-breakfast',
-      image: '/metro/images/03-shuanglian/photos/atian.webp',
+      image: '/metro/images/06-shilin/photos/danbing.webp',
       badge: '台北 · 傳統早餐',
       title: '台北傳統早餐攻略｜阜杭豆漿到廟口',
       alt: '台北傳統早餐攻略'
@@ -135,20 +135,22 @@
       alt: '上海必比登美食攻略'
     },
     {
-      url: '/zh-tw/travel/busan-haeundae-capsule-or-beach-train',
-      image: '/trips/city-bar-assets/seoul-scene.webp',
-      badge: '日韓歐澳 · 釜山',
-      title: '釜山海雲台膠囊列車與海岸列車選票',
-      alt: '釜山海雲台膠囊列車與海岸列車選票'
+      url: '/zh-tw/travel/shanghai-streets-disney',
+      image: media + 'wukang-wide.webp',
+      badge: '上海 · 散步路線',
+      title: '上海散步街道＋上海迪士尼攻略',
+      alt: '上海散步街道＋上海迪士尼攻略'
     }
   ];
   const exploreCards = [
     {
       id: 'taipei-dec-2026-exhibitions',
       url: '/zh-tw/travel/taipei-dec-2026-exhibitions',
-      image: media + 'taipei-dec-exhibitions-hero.webp',
-      width: 1280,
-      height: 720,
+      image: '/posts/taipei-dec-2026-exhibitions/02.webp',
+      width: 1080,
+      height: 1350,
+      focus: '50% 46%',
+      cropClass: 'home-explore-art-crop',
       tag: '台北 · 特展活動',
       title: '12 月台北 6 大話題特展攻略',
       teaser: '莫內、藥師少女、膽大黨、排球少年與幾米，板南線一線逛完。',
@@ -170,7 +172,7 @@
     {
       id: 'taipei-traditional-breakfast',
       url: '/zh-tw/travel/taipei-traditional-breakfast',
-      image: '/metro/images/03-shuanglian/photos/atian.webp',
+      image: '/metro/images/06-shilin/photos/danbing.webp',
       width: 1080,
       height: 608,
       tag: '台北 · 美食清單',
@@ -216,28 +218,30 @@
       keywords: '上海 本幫菜 蘭心 紅燒肉 小紹興 進賢路 benbang'
     },
     {
-      id: 'busan-haeundae-capsule-or-beach-train',
-      url: '/zh-tw/travel/busan-haeundae-capsule-or-beach-train',
-      image: '/trips/city-bar-assets/seoul-scene.webp',
-      width: 700,
-      height: 572,
-      tag: '日韓歐澳 · 釜山',
-      title: '釜山海雲台膠囊列車與海岸列車選票',
-      teaser: '尾浦搭膠囊、青沙浦轉海岸列車，獨旅與雙人票一次比。',
-      cats: ['featured', 'overseas'],
-      keywords: '釜山 海雲台 膠囊列車 海岸列車 韓國 busan korea'
+      id: 'taipei-hot-pot-top-10',
+      url: '/zh-tw/posts/taipei-hot-pot-top-10',
+      image: '/metro/images/01-xiaojudan/photos/mianmian-photo.webp',
+      width: 1024,
+      height: 1024,
+      focus: '50% 50%',
+      tag: '台北 · 美食清單',
+      title: '台北｜火鍋必吃榜 10 家',
+      teaser: '冬季聚餐、麻辣鍋與在地必收人氣名店清單。',
+      cats: ['featured', 'taipei', 'food'],
+      keywords: '火鍋 麻辣鍋 台北 聚餐 hot pot'
     },
     {
-      id: 'fukuoka-airport-to-hakata',
-      url: '/zh-tw/travel/fukuoka-airport-to-hakata',
-      image: media + 'discovery-live-tokyo.webp',
-      width: 1280,
-      height: 720,
-      tag: '日韓歐澳 · 福岡',
-      title: '福岡機場到博多直達巴士與地鐵攻略',
-      teaser: '國際線入境搭直達巴士省搬行李，或轉國內線 5 分鐘進博多。',
-      cats: ['featured', 'overseas'],
-      keywords: '福岡 博多 機場 直達巴士 地鐵 日本 九州 fukuoka japan'
+      id: 'taiwan-braised-pork-rice-top-10',
+      url: '/zh-tw/posts/taiwan-braised-pork-rice-top-10',
+      image: '/metro/images/20-longshan-temple/photos/xiaowang.jpg',
+      width: 864,
+      height: 1152,
+      focus: '50% 62%',
+      tag: '台北 · 美食清單',
+      title: '台灣｜滷肉飯必吃榜 10 家',
+      teaser: '黃記、一甲子、今大與北中南必比登滷肉飯名店一次收齊。',
+      cats: ['featured', 'taipei', 'food'],
+      keywords: '滷肉飯 魯肉飯 黃記 一甲子 萬華 台北 台灣 braised pork rice luroufan'
     },
     {
       id: 'taiwan-beef-noodles-top-10',
@@ -252,11 +256,47 @@
       keywords: '牛肉麵 台北 台灣 紅燒 清燉 東門 beef noodles'
     },
     {
+      id: 'busan-haeundae-capsule-or-beach-train',
+      url: '/zh-tw/travel/busan-haeundae-capsule-or-beach-train',
+      editorialHeader: {
+        city: 'Busan',
+        region: '釜山 · 海雲台',
+        route: '尾浦 ── 青沙浦 ── 松亭',
+        meta: '膠囊列車 · 海岸列車',
+        tone: 'coastal'
+      },
+      tag: '日韓歐澳 · 釜山',
+      title: '釜山海雲台膠囊列車與海岸列車選票',
+      teaser: '尾浦搭膠囊、青沙浦轉海岸列車，獨旅與雙人票一次比。',
+      cats: ['overseas'],
+      keywords: '釜山 海雲台 膠囊列車 海岸列車 韓國 busan korea'
+    },
+    {
+      id: 'fukuoka-airport-to-hakata',
+      url: '/zh-tw/travel/fukuoka-airport-to-hakata',
+      editorialHeader: {
+        city: 'Fukuoka',
+        region: '福岡 · 博多',
+        route: '國際線航廈 ── 博多站',
+        meta: '直達巴士 · 地鐵空港線',
+        tone: 'transit'
+      },
+      tag: '日韓歐澳 · 福岡',
+      title: '福岡機場到博多直達巴士與地鐵攻略',
+      teaser: '國際線入境搭直達巴士省搬行李，或轉國內線 5 分鐘進博多。',
+      cats: ['overseas'],
+      keywords: '福岡 博多 機場 直達巴士 地鐵 日本 九州 fukuoka japan'
+    },
+    {
       id: 'paris-eiffel-tower-tickets',
       url: '/zh-tw/travel/paris-eiffel-tower-tickets',
-      image: media + 'discovery-live-new-york.webp',
-      width: 1280,
-      height: 720,
+      editorialHeader: {
+        city: 'Paris',
+        region: '巴黎 · 戰神廣場',
+        route: '二樓觀景台 ── 頂樓登頂',
+        meta: '電梯票 · 樓梯票比較',
+        tone: 'atelier'
+      },
       tag: '日韓歐澳 · 巴黎',
       title: '巴黎艾菲爾鐵塔門票二樓與登頂選票',
       teaser: '二樓、登頂、樓梯與電梯票差，出發前避開現場排隊。',
@@ -266,26 +306,18 @@
     {
       id: 'taipei-zoo-penguin-walk',
       url: '/zh-tw/travel/taipei-zoo-penguin-walk',
-      image: media + 'sun-yat-sen-memorial-hall.webp',
-      width: 590,
-      height: 380,
+      editorialHeader: {
+        city: 'Taipei Zoo',
+        region: '台北 · 木柵動物園',
+        route: '文湖線動物園站 ── 企鵝館',
+        meta: '週末半日路線 · 遊行時刻',
+        tone: 'garden'
+      },
       tag: '台北 · 親子特展',
       title: '木柵動物園企鵝遊行半日路線',
       teaser: '搭文湖線看企鵝散步與園區動線安排，週末半日就能走完。',
       cats: ['taipei', 'events'],
       keywords: '木柵 動物園 企鵝 台北 文湖線 zoo penguin'
-    },
-    {
-      id: 'taipei-hot-pot-top-10',
-      url: '/zh-tw/posts/taipei-hot-pot-top-10',
-      image: '/metro/images/19-taipei-main-station/photos/liushandong.jpg',
-      width: 1152,
-      height: 864,
-      tag: '台北 · 美食清單',
-      title: '台北｜火鍋必吃榜 10 家',
-      teaser: '冬季聚餐、麻辣鍋與在地必收人氣名店清單。',
-      cats: ['taipei', 'food'],
-      keywords: '火鍋 麻辣鍋 台北 聚餐 hot pot'
     }
   ];
   const exploreFilters = [
@@ -516,11 +548,23 @@
       '<a class="home-metric" href="/zh-tw/guides"><strong>7</strong><span>整理指南</span></a>' +
       '</nav></section>';
 
-    const exploreCardHtml = card => '<a class="home-explore-card" href="' + escape(card.url) + '">' +
-      '<div class="home-explore-media"><img src="' + escape(card.image) + '" width="' + card.width + '" height="' + card.height + '" alt="' + escape(card.title) + '" loading="lazy">' +
-      '<span class="home-explore-tag">' + escape(card.tag) + '</span></div>' +
-      '<div class="home-explore-card-body"><h3>' + escape(card.title) + '</h3><p>' + escape(card.teaser) + '</p>' +
-      '<span class="home-explore-card-foot">閱讀內容 →</span></div></a>';
+    const exploreCardHtml = card => {
+      const mediaHtml = card.image
+        ? '<div class="home-explore-media"><img' + (card.cropClass ? ' class="' + escape(card.cropClass) + '"' : '') + ' src="' + escape(card.image) + '" width="' + card.width + '" height="' + card.height + '" alt="' + escape(card.title) + '" loading="lazy"' + (card.focus ? ' style="object-position:' + escape(card.focus) + '"' : '') + '>' +
+          '<span class="home-explore-tag">' + escape(card.tag) + '</span></div>'
+        : '<div class="home-explore-media home-explore-media--editorial home-explore-media--' + escape(card.editorialHeader?.tone || 'coastal') + '">' +
+          '<span class="home-explore-tag">' + escape(card.tag) + '</span>' +
+          '<div class="home-editorial-cover">' +
+          '<span class="home-editorial-eyebrow">' + escape(card.editorialHeader?.city || '') + '</span>' +
+          '<strong class="home-editorial-region">' + escape(card.editorialHeader?.region || card.title) + '</strong>' +
+          '<span class="home-editorial-route">' + escape(card.editorialHeader?.route || '') + '</span>' +
+          '<span class="home-editorial-meta">' + escape(card.editorialHeader?.meta || '') + '</span>' +
+          '</div></div>';
+      return '<a class="home-explore-card" href="' + escape(card.url) + '">' +
+        mediaHtml +
+        '<div class="home-explore-card-body"><h3>' + escape(card.title) + '</h3><p>' + escape(card.teaser) + '</p>' +
+        '<span class="home-explore-card-foot">閱讀內容 →</span></div></a>';
+    };
 
     const initialExploreCards = exploreCards.filter(c => c.cats.includes('featured'));
     const exploreSection = '<section class="home-explore" aria-label="探索城市貼文與攻略">' +
@@ -544,8 +588,9 @@
       '<div class="home-metro-grid">' +
       '<article class="home-metro-card">' +
       '<a class="home-metro-visual" href="/metro">' +
-      '<img src="/trips/news-assets/discovery-live-taipei.webp" width="1280" height="720" alt="台北捷運美食地圖" loading="lazy" style="object-position:49% 18%">' +
-      '<div class="home-metro-visual-copy"><span class="home-metro-badge">台北 · 23 站攻略</span><h3>台北捷運美食地圖</h3></div></a>' +
+      '<img src="/trips/news-assets/metro-taipei-preview.webp" width="960" height="540" alt="台北捷運美食地圖" loading="lazy" style="object-position:50% 50%">' +
+      '<span class="home-metro-badge">台北 · 23 站攻略</span>' +
+      '<div class="home-metro-visual-copy"><h3>台北捷運美食地圖</h3></div></a>' +
       '<div class="home-metro-body"><p>涵蓋板南線、淡水信義線與文湖線 23 個熱門捷運站，每站精選 5 家口碑好店與步行距離。</p>' +
       '<div class="home-metro-stations" aria-label="台北捷運熱門站點">' +
       '<a class="home-station-pill" href="/metro/dongmen">東門</a>' +
@@ -557,8 +602,9 @@
       '</div><a class="home-metro-cta" href="/metro">開啟完整台北捷運地圖 →</a></div></article>' +
       '<article class="home-metro-card">' +
       '<a class="home-metro-visual" href="/metro?city=shanghai">' +
-      '<img src="/trips/news-assets/discovery-motion-shanghai.webp" width="1280" height="720" alt="上海地鐵美食地圖" loading="lazy" style="object-position:40% 15%">' +
-      '<div class="home-metro-visual-copy"><span class="home-metro-badge">上海 · 8 站攻略</span><h3>上海地鐵美食地圖</h3></div></a>' +
+      '<img src="/trips/news-assets/metro-shanghai-preview.webp" width="960" height="540" alt="上海地鐵美食地圖" loading="lazy" style="object-position:50% 50%">' +
+      '<span class="home-metro-badge">上海 · 8 站攻略</span>' +
+      '<div class="home-metro-visual-copy"><h3>上海地鐵美食地圖</h3></div></a>' +
       '<div class="home-metro-body"><p>串聯本幫菜老館、武康路散步與地鐵沿線 8 大人氣站點，出門直接照站點吃透上海。</p>' +
       '<div class="home-metro-stations" aria-label="上海地鐵熱門站點">' +
       '<a class="home-station-pill" href="/metro/shanghai-yuyuan">豫園</a>' +

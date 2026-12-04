@@ -282,8 +282,9 @@ test("Scheme A homepage renders editorial desk, explore filter/search, metro pil
   await expect(page.locator(".trip-stats")).toHaveCount(0);
   await expect(page.locator(".trip-feature-bar")).toHaveCount(0);
 
-  // Above-the-fold right rail: 4 weekly visual picks + Metro quick entry
+  // Above-the-fold right rail: 4 weekly visual picks + Metro quick entry (no wrong-city photos)
   await expect(page.locator(".home-weekly .home-pick-row")).toHaveCount(4);
+  await expect(page.locator('.home-weekly img[src*="seoul-scene"], .home-weekly img[src*="discovery-live-tokyo"]')).toHaveCount(0);
   await expect(page.locator('.home-metro-quick a[href="/metro"]')).toBeVisible();
   await expect(page.locator('.home-metro-quick a[href="/metro?city=shanghai"]')).toBeVisible();
 
@@ -291,13 +292,17 @@ test("Scheme A homepage renders editorial desk, explore filter/search, metro pil
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Savvy 美食地圖收藏 App");
   await expect(page.locator(".home-value-metrics .home-metric")).toHaveCount(4);
 
-  // Explore feed filter chips
+  // Explore feed filter chips + distinct Card 1 cover + authentic photography
   await expect(page.locator(".home-explore-grid .home-explore-card")).toHaveCount(9);
+  await expect(page.locator(".home-explore-grid .home-explore-card").first().locator("img")).toHaveAttribute("src", "/posts/taipei-dec-2026-exhibitions/02.webp");
+  await expect(page.locator('.home-explore-grid img[src*="seoul-scene"], .home-explore-grid img[src*="discovery-live-tokyo"]')).toHaveCount(0);
   await page.locator('.home-explore-chip[data-filter="shanghai"]').click();
   await expect(page.locator('.home-explore-chip[data-filter="shanghai"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".home-explore-grid .home-explore-card")).toHaveCount(3);
   await page.locator('.home-explore-chip[data-filter="overseas"]').click();
   await expect(page.locator(".home-explore-grid .home-explore-card")).toHaveCount(3);
+  await expect(page.locator(".home-explore-grid .home-explore-media--editorial")).toHaveCount(3);
+  await expect(page.locator(".home-explore-grid img")).toHaveCount(0);
 
   // Real site-wide instant search (curated cards + /trips/library.json)
   const search = page.locator("#home-explore-search");
@@ -307,7 +312,9 @@ test("Scheme A homepage renders editorial desk, explore filter/search, metro pil
   await expect(page.locator('.home-explore-grid a[href="/zh-tw/travel/taipei-dec-2026-exhibitions"]')).toBeVisible();
   await search.fill("");
 
-  // Visual Metro Food Map cards with hot-station pills
+  // Visual Metro Food Map cards use real illustrated previews + hot-station pills
+  await expect(page.locator('.home-metro-card img[src="/trips/news-assets/metro-taipei-preview.webp"]')).toBeVisible();
+  await expect(page.locator('.home-metro-card img[src="/trips/news-assets/metro-shanghai-preview.webp"]')).toBeVisible();
   await expect(page.locator('.home-metro-card a[href="/metro/dongmen"]')).toBeVisible();
   await expect(page.locator('.home-metro-card a[href="/metro/shanghai-yuyuan"]')).toBeVisible();
 
