@@ -1,0 +1,461 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import {
+  EDITORIAL_BUNDLE,
+  EDITORIAL_IMAGE,
+  THREADS_JSON,
+  TRAVEL_JSON,
+  editorialContentOnly,
+  editorialContentOnlyFromNameStatus,
+  isAllowedEditorialContentPath,
+  parseNameStatus,
+} from '../../scripts/editorial-content-gate.mjs';
+import {
+  buildThreadPostFromPack,
+  buildTravelGuideFromPack,
+  discoverOutputPacks,
+  parseArgs,
+  parseCopyMarkdown,
+  readWebpDimensions,
+  resolveStagePaths,
+  slugFromFolder,
+  syncOutputToWeb,
+  toTraditionalZh,
+} from '../../scripts/sync-output-to-web.mjs';
+import { validatePostImages } from '../../lib/post-images.mjs';
+import { findBuildScriptViolations } from '../../scripts/guard-build-scripts.mjs';
+
+function makeVp8Webp(width, height) {
+  const buf = Buffer.alloc(30);
+  buf.write('RIFF', 0, 'ascii');
+  buf.writeUInt32LE(22, 4);
+  buf.write('WEBP', 8, 'ascii');
+  buf.write('VP8 ', 12, 'ascii');
+  buf.writeUInt32LE(10, 16);
+  // Frame tag: keyframe (bit 0 = 0)
+  buf[20] = 0x10;
+  buf[21] = 0x00;
+  buf[22] = 0x00;
+  // Start code 0x9d 0x01 0x2a
+  buf[23] = 0x9d;
+  buf[24] = 0x01;
+  buf[25] = 0x2a;
+  buf.writeUInt16LE(width & 0x3fff, 26);
+  buf.writeUInt16LE(height & 0x3fff, 28);
+  return buf;
+}
+
+function makeVp8lWebp(width, height) {
+  const buf = Buffer.alloc(25);
+  buf.write('RIFF', 0, 'ascii');
+  buf.writeUInt32LE(17, 4);
+  buf.write('WEBP', 8, 'ascii');
+  buf.write('VP8L', 12, 'ascii');
+  buf.writeUInt32LE(5, 16);
+  buf[20] = 0x2f;
+  const bits = (((height - 1) & 0x3fff) << 14) | ((width - 1) & 0x3fff);
+  buf.writeUInt32LE(bits >>> 0, 21);
+  return buf;
+}
+
+function makeVp8xWebp(width, height) {
+  const buf = Buffer.alloc(30);
+  buf.write('RIFF', 0, 'ascii');
+  buf.writeUInt32LE(22, 4);
+  buf.write('WEBP', 8, 'ascii');
+  buf.write('VP8X', 12, 'ascii');
+  buf.writeUInt32LE(10, 16);
+  const wMinus1 = width - 1;
+  const hMinus1 = height - 1;
+  buf[24] = wMinus1 & 0xff;
+  buf[25] = (wMinus1 >>> 8) & 0xff;
+  buf[26] = (wMinus1 >>> 16) & 0xff;
+  buf[27] = hMinus1 & 0xff;
+  buf[28] = (hMinus1 >>> 8) & 0xff;
+  buf[29] = (hMinus1 >>> 16) & 0xff;
+  return buf;
+}
+
+test('readWebpDimensions parses VP8, VP8L, and VP8X headers and rejects invalid buffers', () => {
+  assert.deepEqual(readWebpDimensions(makeVp8Webp(1080, 1350)), { width: 1080, height: 1350 });
+  assert.deepEqual(readWebpDimensions(makeVp8lWebp(1080, 1440)), { width: 1080, height: 1440 });
+  assert.deepEqual(readWebpDimensions(makeVp8xWebp(1920, 1080)), { width: 1920, height: 1080 });
+
+  // Also test VP8 with upper scale bits set in width/height fields
+  const vp8Scaled = makeVp8Webp(1080, 1350);
+  vp8Scaled.writeUInt16LE((2 << 14) | 1080, 26);
+  vp8Scaled.writeUInt16LE((1 << 14) | 1350, 28);
+  assert.deepEqual(readWebpDimensions(vp8Scaled), { width: 1080, height: 1350 });
+
+  assert.throws(() => readWebpDimensions(Buffer.from('not a webp')), /too short|Invalid WebP/);
+  assert.throws(() => readWebpDimensions(Buffer.alloc(32)), /RIFF\/WEBP/);
+  const badVp8 = makeVp8Webp(100, 100);
+  badVp8[23] = 0x00;
+  assert.throws(() => readWebpDimensions(badVp8), /start code/);
+  const badVp8l = makeVp8lWebp(100, 100);
+  badVp8l[20] = 0x00;
+  assert.throws(() => readWebpDimensions(badVp8l), /0x2f/);
+});
+
+test('editorial-content-gate allowlist permits only safe editorial content and rejects traversal/code/deletes', () => {
+  const allowed = [
+    'content/travel/taipei-winter-sweet-soup.json',
+    'content/travel/taichung-local-food-top-6.json',
+    'content/threads/Dgbt9Luj4xB.json',
+    'content/threads/De9MN_VlRw-.json',
+    'public/posts/taipei-winter-sweet-soup/01.webp',
+    'public/posts/shanghai-disneyland-guide/14.webp',
+    'public/travel/yilan-snacks/001.png',
+    'public/travel/yilan-snacks/02.jpg',
+    'public/travel/yilan-snacks/03.jpeg',
+    'lib/editorial.public.json',
+  ];
+  assert.equal(editorialContentOnly(allowed), true);
+  assert.ok(TRAVEL_JSON.test(allowed[0]));
+  assert.ok(THREADS_JSON.test(allowed[2]));
+  assert.ok(EDITORIAL_IMAGE.test(allowed[4]));
+  assert.ok(EDITORIAL_BUNDLE.test(allowed[9]));
+
+  const rejected = [
+    '',
+    'package.json',
+    'lib/affiliates-core.mjs',
+    'scripts/sync-output-to-web.mjs',
+    'scripts/editorial-content-gate.mjs',
+    '.github/workflows/editorial-content-automerge.yml',
+    'app/page.tsx',
+    'content/travel/../package.json',
+    'content/travel/./foo.json',
+    'content/travel/Bad_Slug.json',
+    'content/travel/nested/foo.json',
+    'content/threads/bad/code.json',
+    'public/posts/taipei-winter-sweet-soup/../evil.webp',
+    'public/posts/taipei-winter-sweet-soup/cover.webp',
+    'public/posts/taipei-winter-sweet-soup/1.webp',
+    'public/posts/taipei-winter-sweet-soup/01.svg',
+    'public/posts/taipei-winter-sweet-soup/01.webp\0.png',
+    'public\\posts\\taipei-winter-sweet-soup\\01.webp',
+    'docs/EDITORIAL-AUTO-SYNC.md',
+  ];
+  for (const bad of rejected) {
+    assert.equal(isAllowedEditorialContentPath(bad), false, `expected reject: ${bad}`);
+  }
+  assert.equal(editorialContentOnly([]), false);
+  assert.equal(editorialContentOnly([allowed[0], 'package.json']), false);
+
+  // Name-status checks: allow A/M, reject D/R/C/T
+  const addModRaw = 'A\0content/travel/yilan-snacks.json\0M\0lib/editorial.public.json\0';
+  assert.equal(editorialContentOnlyFromNameStatus(parseNameStatus(addModRaw)), true);
+
+  const deleteRaw = 'D\0content/travel/yilan-snacks.json\0';
+  assert.equal(editorialContentOnlyFromNameStatus(parseNameStatus(deleteRaw)), false);
+
+  const renameRaw =
+    'R100\0content/travel/old.json\0content/travel/new.json\0';
+  assert.equal(editorialContentOnlyFromNameStatus(parseNameStatus(renameRaw)), false);
+
+  const typechangeRaw = 'T\0public/posts/yilan-snacks/01.webp\0';
+  assert.equal(editorialContentOnlyFromNameStatus(parseNameStatus(typechangeRaw)), false);
+});
+
+test('slugFromFolder maps curated folders and normalizes future dated/platform folders', () => {
+  assert.equal(slugFromFolder('2026-12-03-taipei-dec-exhibitions'), 'taipei-dec-2026-exhibitions');
+  assert.equal(slugFromFolder('shanghai-disneyland-guide'), 'shanghai-disneyland-guide');
+  assert.equal(slugFromFolder('2026-12-04-taipei-winter-sweet-soup'), 'taipei-winter-sweet-soup');
+  assert.equal(slugFromFolder('2026-12-03-taichung-xhs-food'), 'taichung-local-food-top-6');
+  assert.equal(slugFromFolder('2026-12-04-taiwan-daoxiaomian-xhs'), 'taiwan-daoxiaomian-top-6');
+  assert.equal(slugFromFolder('2026-12-04-chiayi-turkey-rice-xhs'), 'chiayi-turkey-rice-top-6');
+
+  assert.equal(slugFromFolder('2026-12-05-yilan-snacks-xhs'), 'yilan-snacks');
+  assert.equal(slugFromFolder('2026-12-06-tainan-beef-soup-threads'), 'tainan-beef-soup');
+  assert.equal(slugFromFolder('tokyo_ramen_guide'), 'tokyo-ramen-guide');
+  assert.throws(() => slugFromFolder(''), /non-empty/);
+  assert.throws(() => slugFromFolder('---'), /valid slug/);
+});
+
+test('toTraditionalZh and parseCopyMarkdown handle XHS and Threads copy cleanly', () => {
+  const converted = toTraditionalZh(
+    '听劝交作业｜嘉义刘里长火鸡肉饭与台中山河鲁肉饭、肉员、萝卜干（台币）',
+  );
+  assert.equal(converted, '嘉義劉里長火雞肉飯與台中山河魯肉飯、肉圓、蘿蔔乾（台幣）');
+
+  const md = [
+    '# 台北湯圓必吃｜Threads 貼文文案',
+    '',
+    '## 一、主貼文',
+    '```text',
+    '《台北湯圓必吃》',
+    '01 御品元冰火湯圓',
+    '📌 出門前先看公休日。',
+    '```',
+    '## 二、作者第 1 則留言',
+    '```text',
+    '2 個避坑補充：',
+    '・雙連圓仔湯週一休。',
+    '```',
+    '## 三、作者第 2 則留言',
+    '```text',
+    '[聯盟佔位提醒｜台灣體驗餐券給 Klook]',
+    '・待補 Klook 短鏈',
+    '```',
+  ].join('\n');
+  const parsed = parseCopyMarkdown(md);
+  assert.equal(parsed.heading, '台北湯圓必吃');
+  assert.match(parsed.mainPost, /御品元冰火湯圓/);
+  assert.ok(parsed.tips.some(t => t.includes('雙連圓仔湯週一休')));
+  assert.ok(parsed.tips.every(t => !t.includes('聯盟佔位提醒')));
+});
+
+test('buildTravelGuideFromPack, buildThreadPostFromPack, dry-run, and idempotency work end-to-end', () => {
+  const work = mkdtempSync(join(tmpdir(), 'savvy-sync-test-'));
+  try {
+    const outDir = join(work, 'output');
+    const repoRoot = join(work, 'repo');
+    mkdirSync(join(outDir, '_assets'), { recursive: true });
+    mkdirSync(join(outDir, 'video-only-kit'), { recursive: true });
+    writeFileSync(join(outDir, 'video-only-kit', 'demo.mp4'), 'video');
+
+    // Pack 1: Simplified Chinese XHS pack with cheat_sheet
+    const packDir = join(outDir, '2026-12-05-yilan-snacks-xhs');
+    mkdirSync(packDir, { recursive: true });
+    writeFileSync(join(packDir, '01.webp'), makeVp8xWebp(1080, 1440));
+    writeFileSync(join(packDir, '02.webp'), makeVp8Webp(1080, 1440));
+    writeFileSync(join(packDir, '03.webp'), makeVp8lWebp(1080, 1440));
+    writeFileSync(join(packDir, '04.webp'), makeVp8Webp(1080, 1440));
+    writeFileSync(
+      join(packDir, 'slides.json'),
+      JSON.stringify({
+        slug: 'yilan-snacks-xhs',
+        platform: 'xhs',
+        font_locale: 'sc',
+        title: '听劝交作业｜宜兰必吃小吃 2 家',
+        cover: {
+          stamp: '宜兰',
+          title_lines: ['宜兰必吃小吃', '2家老店清单'],
+          subtitle: '三星葱油饼 · 蒜味肉羹',
+        },
+        items: [
+          {
+            index: '01',
+            zone: '宜兰礁溪',
+            title: '柯氏葱油饼',
+            hook: '现擀半煎炸加蛋',
+            desc: '外酥内软带满满三星葱香，刷甜辣酱最对味。',
+            tag_label: '营业',
+            tag_value: '礁溪路四段128号 · 09:00-18:00',
+          },
+        ],
+        cheat_sheet: {
+          title: '宜兰老店速查表',
+          subtitle: '出发前先看营业时间',
+          columns: ['店名 / 区域', '招牌必点', '营业提醒'],
+          rows: [
+            {
+              index: '01',
+              shop: '柯氏葱油饼',
+              area: '礁溪',
+              dish: '加蛋葱油饼',
+              tip: '09:00-18:00（周三休）',
+            },
+          ],
+        },
+        cta: { summary_line1: '宜兰小吃' },
+      }),
+    );
+    writeFileSync(
+      join(packDir, 'xhs-copy.md'),
+      '# 宜兰必吃小吃（小红书文案包）\n\n```text\n宜兰老店整理。\n⚠️ 周末排队较久，建议早点到。\n```\n',
+    );
+
+    const packs = discoverOutputPacks(outDir);
+    assert.equal(packs.length, 1);
+    assert.equal(packs[0].folder, '2026-12-05-yilan-snacks-xhs');
+    assert.equal(packs[0].defaultSlug, 'yilan-snacks');
+
+    const guide = buildTravelGuideFromPack(packs[0]);
+    assert.equal(guide.slug, 'yilan-snacks');
+    assert.equal(guide.region, '台灣');
+    assert.equal(guide.city, '宜蘭');
+    assert.equal(guide.date, '2026-12-05');
+    assert.ok(!guide.title.includes('听劝'), 'should convert/strip simplified XHS prefix');
+    assert.equal(guide.images.length, 4);
+    assert.deepEqual(
+      guide.images.map(i => [i.src, i.width, i.height]),
+      [
+        ['/posts/yilan-snacks/01.webp', 1080, 1440],
+        ['/posts/yilan-snacks/02.webp', 1080, 1440],
+        ['/posts/yilan-snacks/03.webp', 1080, 1440],
+        ['/posts/yilan-snacks/04.webp', 1080, 1440],
+      ],
+    );
+    assert.ok(guide.sections.length >= 2);
+    for (const section of guide.sections) {
+      assert.ok(section.heading.trim().length > 0);
+      assert.ok(section.paragraphs.length > 0);
+      if (section.table) {
+        for (const row of section.table.rows) {
+          assert.equal(row.length, section.table.columns.length);
+        }
+      }
+    }
+
+    // Dry run must write ZERO files
+    mkdirSync(repoRoot, { recursive: true });
+    const drySummary = syncOutputToWeb({
+      outputDir: outDir,
+      repoRoot,
+      dryRun: true,
+      skipBuild: true,
+    });
+    assert.equal(drySummary.writtenCount, 0);
+    assert.equal(drySummary.results[0].action, 'dry-run:create');
+    assert.equal(existsSync(join(repoRoot, 'content/travel/yilan-snacks.json')), false);
+    assert.equal(existsSync(join(repoRoot, 'public/posts/yilan-snacks/01.webp')), false);
+
+    // Real write creates JSON and images that pass validatePostImages
+    const writeSummary = syncOutputToWeb({
+      outputDir: outDir,
+      repoRoot,
+      skipBuild: true,
+    });
+    assert.equal(writeSummary.writtenCount, 1);
+    assert.equal(writeSummary.results[0].action, 'create');
+    const writtenGuide = JSON.parse(
+      readFileSync(join(repoRoot, 'content/travel/yilan-snacks.json'), 'utf8'),
+    );
+    assert.doesNotThrow(() => validatePostImages(writtenGuide, repoRoot));
+
+    // Hand-edit JSON and re-run without --force: must idempotently SKIP without clobbering
+    const curatedSentinel = { ...writtenGuide, title: '手寫精修版宜蘭攻略' };
+    writeFileSync(
+      join(repoRoot, 'content/travel/yilan-snacks.json'),
+      JSON.stringify(curatedSentinel, null, 2),
+    );
+    const secondRun = syncOutputToWeb({
+      outputDir: outDir,
+      repoRoot,
+      skipBuild: true,
+    });
+    assert.equal(secondRun.writtenCount, 0);
+    assert.equal(secondRun.results[0].action, 'skip');
+    const stillCurated = JSON.parse(
+      readFileSync(join(repoRoot, 'content/travel/yilan-snacks.json'), 'utf8'),
+    );
+    assert.equal(stillCurated.title, '手寫精修版宜蘭攻略');
+
+    // --force explicitly overwrites
+    const forceRun = syncOutputToWeb({
+      outputDir: outDir,
+      repoRoot,
+      force: true,
+      skipBuild: true,
+    });
+    assert.equal(forceRun.writtenCount, 1);
+    assert.equal(forceRun.results[0].action, 'overwrite');
+
+    // Threads mode validates URL and generates content/threads/<CODE>.json
+    assert.throws(
+      () => buildThreadPostFromPack(packs[0], { threadsUrl: 'https://example.com/post/123' }),
+      /threads-url/,
+    );
+    const threadPost = buildThreadPostFromPack(packs[0], {
+      threadsUrl: 'https://www.threads.com/@savvysave_/post/DgTestCode_1',
+    });
+    assert.equal(threadPost.code, 'DgTestCode_1');
+    assert.equal(threadPost.url, 'https://www.threads.com/@savvysave_/post/DgTestCode_1');
+    assert.ok(threadPost.text.trim().length > 0);
+    assert.doesNotThrow(() => validatePostImages(threadPost, repoRoot));
+
+    const threadSync = syncOutputToWeb({
+      outputDir: outDir,
+      repoRoot,
+      folder: '2026-12-05-yilan-snacks-xhs',
+      kind: 'threads',
+      threadsUrl: 'https://www.threads.com/@savvysave_/post/DgTestCode_1',
+      skipBuild: true,
+    });
+    assert.equal(threadSync.writtenCount, 1);
+    assert.ok(existsSync(join(repoRoot, 'content/threads/DgTestCode_1.json')));
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test('parseArgs validates flags and editorial scripts satisfy guard-build-scripts', () => {
+  assert.throws(() => parseArgs(['--kind', 'unknown']), /Invalid --kind/);
+  assert.throws(() => parseArgs(['--kind', 'threads']), /requires --threads-url/);
+  assert.throws(() => parseArgs(['--not-a-flag']), /Unknown CLI argument/);
+
+  const parsed = parseArgs([
+    '--folder',
+    '2026-12-04-taipei-winter-sweet-soup',
+    '--dry-run',
+    '--open-pr',
+  ]);
+  assert.equal(parsed.folder, '2026-12-04-taipei-winter-sweet-soup');
+  assert.equal(parsed.dryRun, true);
+  assert.equal(parsed.openPr, true);
+
+  const violations = findBuildScriptViolations(process.cwd());
+  assert.deepEqual(violations, []);
+
+  // Gate CLI smoke check via stdin
+  const gateOut = execFileSync(
+    process.execPath,
+    ['scripts/editorial-content-gate.mjs'],
+    {
+      input: 'A\0content/travel/yilan-snacks.json\0A\0public/posts/yilan-snacks/01.webp\0',
+      encoding: 'utf8',
+    },
+  );
+  assert.match(gateOut, /All changed files are editorial content/);
+});
+
+test('resolveStagePaths skips gitignored lib/editorial.public.json and stages it only when tracked', () => {
+  const work = mkdtempSync(join(tmpdir(), 'savvy-stage-paths-'));
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: work });
+    mkdirSync(join(work, 'content/travel'), { recursive: true });
+    mkdirSync(join(work, 'public/posts/yilan-snacks'), { recursive: true });
+    mkdirSync(join(work, 'lib'), { recursive: true });
+    writeFileSync(join(work, 'content/travel/yilan-snacks.json'), '{}\n');
+    writeFileSync(join(work, 'public/posts/yilan-snacks/01.webp'), makeVp8Webp(100, 100));
+    writeFileSync(join(work, 'lib/editorial.public.json'), '{}\n');
+
+    const synced = [
+      {
+        jsonRelPath: 'content/travel/yilan-snacks.json',
+        imageRelPaths: ['public/posts/yilan-snacks/01.webp'],
+      },
+    ];
+
+    // Case 1: /lib/editorial.public.json is ignored (matches repo .gitignore)
+    writeFileSync(join(work, '.gitignore'), '/lib/editorial.public.json\n');
+    const ignoredStage = resolveStagePaths(work, synced);
+    assert.deepEqual(ignoredStage, [
+      'content/travel/yilan-snacks.json',
+      'public/posts/yilan-snacks/01.webp',
+    ]);
+    assert.doesNotThrow(() =>
+      execFileSync('git', ['add', '--', ...ignoredStage], { cwd: work, stdio: 'ignore' }),
+    );
+
+    // Case 2: lib/editorial.public.json is NOT ignored
+    writeFileSync(join(work, '.gitignore'), '');
+    const trackedStage = resolveStagePaths(work, synced);
+    assert.deepEqual(trackedStage, [
+      'content/travel/yilan-snacks.json',
+      'public/posts/yilan-snacks/01.webp',
+      'lib/editorial.public.json',
+    ]);
+    assert.doesNotThrow(() =>
+      execFileSync('git', ['add', '--', ...trackedStage], { cwd: work, stdio: 'ignore' }),
+    );
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
