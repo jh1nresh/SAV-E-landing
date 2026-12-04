@@ -34,13 +34,18 @@ footer.site .editorial-theme {
 }
 
 .top .chip[aria-pressed="true"],
-footer.site .editorial-theme[aria-checked="true"] {
+footer.site .editorial-theme[aria-checked="true"],
+html[lang="en"] .top .chip[data-l="en"] {
   background: var(--sakura-wash);
   border-color: var(--sakura-brand);
   color: var(--sakura-ink);
 }
 
-@media (hover: hover) {
+html[lang="en"] .top .chip[data-l="zh-Hant"] {
+  background: var(--sakura-paper);
+}
+
+@media (hover: hover) and (pointer: fine) {
   .top .chip:hover,
   footer.site .editorial-theme:hover {
     border-color: var(--sakura-brand);
@@ -59,6 +64,7 @@ html[lang="en"] .legal h1.h {
   line-height: 1.24;
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .guide-shell .guide-header,
@@ -129,6 +135,7 @@ html[lang="en"] .legal h1.h {
   font-size: clamp(0.95rem, 1.8vw, 1.06rem);
   line-height: 1.65;
   color: var(--sakura-muted);
+  text-wrap: pretty;
 }
 
 /* Inline Quick-Links inside or beneath Index Headers (Tier 3) */
@@ -157,7 +164,7 @@ html[lang="en"] .legal h1.h {
   transition: background-color 140ms ease, color 140ms ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .guide-shell .guide-related--inline a:hover {
     background: var(--sakura-wash);
     color: var(--sakura-brand);
@@ -171,7 +178,7 @@ html[lang="en"] .legal h1.h {
   border-radius: 16px;
   box-shadow: var(--editorial-elevation);
   overflow-wrap: anywhere;
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  transition: transform 180ms var(--ease-out), box-shadow 180ms ease, border-color 180ms ease;
 }
 
 .guide-shell a.guide-card {
@@ -659,11 +666,11 @@ footer.site .editorial-theme {
 }
 
 :is(nav.top, footer.site, .guide-shell, .legal, .metro-map-page) :is(a, button, .guide-table-scroll):focus-visible {
-  outline: 3px solid var(--sakura-focus);
+  outline: 2.5px solid var(--sakura-focus);
   outline-offset: 3px;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .guide-shell a.guide-card:hover {
     border-color: rgba(90, 79, 216, 0.38);
     box-shadow: var(--editorial-elevation-hover);
@@ -680,13 +687,13 @@ footer.site .editorial-theme {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .guide-shell a.guide-card:hover {
       transform: translateY(-2px);
     }
   }
   .guide-shell a.guide-card:active {
-    transform: translateY(0);
+    transform: scale(0.985);
   }
 }
 
@@ -743,7 +750,7 @@ nav.top .editorial-tabs {
   border-inline-start: 1px solid var(--editorial-hairline-subtle);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .editorial-tabs a:hover {
     background: var(--sakura-paper);
     color: var(--sakura-brand);
@@ -768,7 +775,7 @@ nav.editorial-hubs {
 nav.editorial-hubs a {
   display: inline-flex;
   align-items: center;
-  min-block-size: 32px;
+  min-block-size: 36px;
   padding: 4px 10px;
   border-radius: 8px;
   color: var(--sakura-muted);
@@ -782,7 +789,7 @@ nav.editorial-hubs a[aria-current="page"] {
   text-decoration: none;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   nav.editorial-hubs a:hover {
     background: var(--editorial-tint);
     color: var(--sakura-ink);
@@ -806,17 +813,13 @@ nav.editorial-hubs a[aria-current="page"] {
     display: none;
   }
   nav.top.editorial-nav .mobile-nav {
-    position: relative;
-    display: block;
-    justify-self: end;
     grid-column: 3;
-    grid-row: 1;
   }
   nav.top.editorial-nav .mobile-nav summary {
     display: grid;
     place-items: center;
-    inline-size: 40px;
-    block-size: 40px;
+    inline-size: 44px;
+    block-size: 44px;
     border: 1px solid var(--editorial-hairline);
     border-radius: 10px;
     background: var(--sakura-paper, #fff);
@@ -832,7 +835,7 @@ nav.editorial-hubs a[aria-current="page"] {
 
 @media (max-width: 24rem) {
   nav.top.editorial-nav {
-    padding-inline: 12px;
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
     column-gap: 8px;
   }
   .editorial-nav .brand {
@@ -877,14 +880,16 @@ nav.editorial-hubs a[aria-current="page"] {
 }
 
 :where(.guide-shell, .metro-map-page) :is(input, select):focus-visible {
-  outline: 3px solid var(--sakura-focus);
-  outline-offset: 2px;
+  outline: 2.5px solid var(--sakura-focus);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.guide-button, .test-list-launch, .test-list-actions button[type="submit"], .guide-place-ticket, .guide-table-cta, .mobile-sticky-ticket-bar__cta):active:not(:disabled) {
-    transform: translate(1px, 1px);
-    box-shadow: 1px 2px 0 var(--sakura-shadow);
+  :is(.top .chip, .editorial-theme, .guide-button, .test-list-launch, .test-list-actions button, .guide-place-ticket, .guide-table-cta, .guide-place-link, .mobile-sticky-ticket-bar__cta, .mobile-sticky-ticket-bar__dismiss) {
+    transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  :is(.top .chip, .editorial-theme, .guide-button, .test-list-launch, .test-list-actions button, .guide-place-ticket, .guide-table-cta, .guide-place-link, .mobile-sticky-ticket-bar__cta, .mobile-sticky-ticket-bar__dismiss):active:not(:disabled) {
+    transform: scale(0.97);
   }
 }
 
@@ -909,7 +914,7 @@ nav.editorial-hubs a[aria-current="page"] {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 38px;
+  min-height: 44px;
   padding: 6px 12px;
   border-radius: 999px;
   background: var(--sakura-brand, #5a4fd8);
@@ -922,7 +927,7 @@ nav.editorial-hubs a[aria-current="page"] {
   text-decoration: none;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease;
 }
 
 .guide-shell .guide-table-cta-muted {
@@ -930,7 +935,7 @@ nav.editorial-hubs a[aria-current="page"] {
   font-size: 13px;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .guide-shell .guide-table-cta:hover {
     background: #4b3fc4;
     color: #ffffff;
@@ -965,16 +970,15 @@ nav.editorial-hubs a[aria-current="page"] {
   line-height: 1.3;
   text-decoration: none;
   font-variant-numeric: tabular-nums;
-  transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .guide-shell .guide-place-card .guide-place-ticket:hover {
     background: #4b3fc4;
     color: #ffffff;
     opacity: 1;
     transform: translateY(-1px);
-    box-shadow: 3px 4px 0 var(--sakura-shadow, #b8b3ff);
     text-decoration: none;
   }
 }
@@ -983,7 +987,7 @@ nav.editorial-hubs a[aria-current="page"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 12px;
   border-radius: 999px;
   background: var(--sakura-paper, #fff);
@@ -993,10 +997,10 @@ nav.editorial-hubs a[aria-current="page"] {
   font-weight: 600;
   line-height: 1.3;
   text-decoration: none;
-  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .guide-shell .guide-place-card .guide-place-link:hover {
     border-color: var(--sakura-brand, #5a4fd8);
     color: var(--sakura-ink, #1d1a4a);
@@ -1018,16 +1022,16 @@ nav.editorial-hubs a[aria-current="page"] {
     z-index: 40;
     display: flex;
     justify-content: center;
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 10px max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left));
     background: color-mix(in srgb, var(--sakura-paper, #fff) 96%, transparent);
     border-top: 2px solid var(--sakura-edge, #1d1a4a);
-    box-shadow: 0 -4px 16px rgba(29, 26, 74, 0.14);
+    box-shadow: none;
     font-variant-numeric: tabular-nums;
-    transform: translateY(115%);
+    transform: translateY(100%);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: transform 0.22s ease, opacity 0.18s ease, visibility 0.22s ease;
+    transition: transform 220ms var(--ease-drawer), opacity 180ms ease, visibility 0s linear 220ms;
   }
 
   .mobile-sticky-ticket-bar[data-visible="true"] {
@@ -1035,6 +1039,8 @@ nav.editorial-hubs a[aria-current="page"] {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
+    box-shadow: 0 -4px 16px rgba(29, 26, 74, 0.14);
+    transition: transform 220ms var(--ease-drawer), opacity 180ms ease, visibility 0s linear 0s;
   }
 
   .mobile-sticky-ticket-bar__inner {
@@ -1072,7 +1078,7 @@ nav.editorial-hubs a[aria-current="page"] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 40px;
+    min-height: 44px;
     padding: 7px 13px;
     border-radius: 999px;
     background: var(--sakura-brand, #5a4fd8);
@@ -1089,8 +1095,8 @@ nav.editorial-hubs a[aria-current="page"] {
   .mobile-sticky-ticket-bar__dismiss {
     display: inline-grid;
     place-items: center;
-    inline-size: 36px;
-    block-size: 36px;
+    inline-size: 44px;
+    block-size: 44px;
     padding: 0;
     border-radius: 999px;
     border: 1px solid var(--editorial-hairline);
@@ -1106,41 +1112,55 @@ nav.editorial-hubs a[aria-current="page"] {
 
 /* Dark Mode Overrides for Table CTA, Place Ticket & Mobile Sticky Bar */
 :root[data-theme="dark"] .guide-shell .guide-table-cta,
-html.dark .guide-shell .guide-table-cta,
 :root[data-theme="dark"] .guide-shell .guide-place-card .guide-place-ticket,
-html.dark .guide-shell .guide-place-card .guide-place-ticket,
 :root[data-theme="dark"] .guide-shell .mobile-sticky-ticket-bar__cta,
-html.dark .guide-shell .mobile-sticky-ticket-bar__cta,
-:root[data-theme="dark"] .mobile-sticky-ticket-bar a.mobile-sticky-ticket-bar__cta,
-html.dark .mobile-sticky-ticket-bar a.mobile-sticky-ticket-bar__cta {
+:root[data-theme="dark"] .mobile-sticky-ticket-bar a.mobile-sticky-ticket-bar__cta {
   background: var(--sakura-primary, #a9a0ff);
   border-color: var(--sakura-edge, #a791dc);
   box-shadow: 2px 3px 0 var(--sakura-shadow, #4d3c76);
   color: #181424;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   :root[data-theme="dark"] .guide-shell .guide-table-cta:hover,
-  html.dark .guide-shell .guide-table-cta:hover,
-  :root[data-theme="dark"] .guide-shell .guide-place-card .guide-place-ticket:hover,
-  html.dark .guide-shell .guide-place-card .guide-place-ticket:hover {
+  :root[data-theme="dark"] .guide-shell .guide-place-card .guide-place-ticket:hover {
     background: var(--sakura-brand, #cdc4ff);
     color: #181424;
   }
 }
 
-:root[data-theme="dark"] .mobile-sticky-ticket-bar,
-html.dark .mobile-sticky-ticket-bar {
+:root[data-theme="dark"] .mobile-sticky-ticket-bar {
   background: color-mix(in srgb, var(--sakura-paper, #251f36) 96%, transparent);
   border-top-color: var(--sakura-edge, #a791dc);
+}
+
+:root[data-theme="dark"] .mobile-sticky-ticket-bar[data-visible="true"] {
   box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.45);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .guide-shell a.guide-card,
   .guide-shell .guide-table-cta,
   .guide-shell .guide-place-card .guide-place-ticket,
-  .guide-shell .guide-place-card .guide-place-link,
+  .guide-shell .guide-place-card .guide-place-link {
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
+  }
+
+  .guide-shell a.guide-card:active,
+  .guide-shell .guide-table-cta:hover,
+  .guide-shell .guide-table-cta:active,
+  .guide-shell .guide-place-card .guide-place-ticket:hover,
+  .guide-shell .guide-place-card .guide-place-ticket:active {
+    transform: none;
+  }
+
   .mobile-sticky-ticket-bar {
-    transition: none;
+    transform: none;
+    transition: opacity 150ms ease, visibility 0s linear 150ms;
+  }
+
+  .mobile-sticky-ticket-bar[data-visible="true"] {
+    transform: none;
+    transition: opacity 150ms ease, visibility 0s linear 0s;
   }
 }

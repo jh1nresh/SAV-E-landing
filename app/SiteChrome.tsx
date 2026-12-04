@@ -6,6 +6,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -18,9 +19,11 @@ import {
 
 const LangContext = createContext<{
   lang: SiteLang;
+  hydrated: boolean;
   setLang: (lang: SiteLang) => void;
 }>({
   lang: "zh-Hant",
+  hydrated: false,
   setLang: () => undefined,
 });
 
@@ -31,6 +34,32 @@ export function useSiteLang() {
 export type CityId = "taipei" | "shanghai";
 const CityContext = createContext<{ city: CityId; setCity: (city: CityId) => void }>({ city: "taipei", setCity: () => undefined });
 export function useSiteCity() { return useContext(CityContext); }
+
+function syncThemeColor(theme: "dark" | "light") {
+  const color = theme === "dark" ? "#251f36" : "#ffffff";
+  const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+  if (metas.length === 0) {
+    const meta = document.createElement("meta");
+    meta.name = "theme-color";
+    meta.content = color;
+    document.head.appendChild(meta);
+    return;
+  }
+  metas.forEach((meta) => {
+    meta.content = color;
+  });
+}
+
+function BilingualText({ zh, en }: { zh: string; en: string }) {
+  const { lang, hydrated } = useSiteLang();
+  if (hydrated) return <>{lang === "en" ? en : zh}</>;
+  return (
+    <>
+      <span className="zh">{zh}</span>
+      <span className="en">{en}</span>
+    </>
+  );
+}
 
 function persistLang(lang: SiteLang) {
   document.documentElement.lang = lang;
@@ -63,6 +92,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   }, []);
 
   const [lang, setLangState] = useState<SiteLang>("zh-Hant");
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     const read = (): SiteLang => {
@@ -75,6 +105,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     const sync = () => {
       const next = read();
       setLangState(next);
+      setHydrated(true);
       document.documentElement.lang = next;
     };
     sync();
@@ -111,14 +142,18 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     if (!page.hasAttribute("data-atlas-metro")) return;
     const syncWorkspace = (event: StorageEvent) => {
       if (event.key === "savvy.workspace.locale") setLang(parseSiteLang(event.newValue));
-      if (event.key === "savvy.workspace.theme") page.dataset.theme = event.newValue === "dark" ? "dark" : "light";
+      if (event.key === "savvy.workspace.theme") {
+        const nextTheme = event.newValue === "dark" ? "dark" : "light";
+        page.dataset.theme = nextTheme;
+        syncThemeColor(nextTheme);
+      }
     };
     window.addEventListener("storage", syncWorkspace);
     return () => window.removeEventListener("storage", syncWorkspace);
   }, [setLang]);
 
   return (
-    <LangContext.Provider value={{ lang, setLang }}>
+    <LangContext.Provider value={{ lang, hydrated, setLang }}>
       <CityContext.Provider value={{ city, setCity }}>
         <SiteNav />
         {children}
@@ -131,6 +166,21 @@ export function SiteChrome({ children }: { children: ReactNode }) {
 function SiteNav() {
   const { lang } = useSiteLang();
   const pathname = usePathname();
+  const mobileNavRef = useRef<HTMLDetailsElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      const menu = mobileNavRef.current;
+      if (!menu || !menu.open) return;
+      if (event.target instanceof Node && menu.contains(event.target)) return;
+      menu.open = false;
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [menuOpen]);
+
   const workspace = [
     ["trips", "探索", "Explore"],
     ["atlas", "城市圖鑑", "Atlas"],
@@ -139,7 +189,9 @@ function SiteNav() {
     ["app", "App", "App"],
   ] as const;
   const workspaceLinks = workspace.map(([route, zh, en]) => (
-    <a key={route} href={`${hrefWithLang("/", lang)}#${route}`}>{lang === "en" ? en : zh}</a>
+    <a key={route} href={`${hrefWithLang("/", lang)}#${route}`}>
+      <BilingualText zh={zh} en={en} />
+    </a>
   ));
   const hubs = [
     ["/metro", "台北捷運美食", "Taipei MRT"],
@@ -158,7 +210,7 @@ function SiteNav() {
       (href !== "/metro" && href !== "/shanghai" && pathname.startsWith(`${href}/`));
     return (
       <a key={href} href={href} aria-current={isCurrent ? "page" : undefined}>
-        {lang === "en" ? en : zh}
+        <BilingualText zh={zh} en={en} />
       </a>
     );
   });
@@ -172,13 +224,27 @@ function SiteNav() {
         </a>
         <div className="editorial-tabs">{workspaceLinks}</div>
         <LanguageChips />
-        <details className="mobile-nav" onKeyDown={event => {
-          const menu = event.currentTarget;
-          if (event.key !== "Escape" || !menu.open) return;
-          menu.open = false;
-          menu.querySelector("summary")?.focus();
-        }}>
-          <summary aria-label={lang === "en" ? "Menu" : "選單"} />
+        <details
+          ref={mobileNavRef}
+          className="mobile-nav"
+          onToggle={(event) => setMenuOpen(event.currentTarget.open)}
+          onKeyDown={(event) => {
+            const menu = event.currentTarget;
+            if (event.key !== "Escape" || !menu.open) return;
+            menu.open = false;
+            menu.querySelector("summary")?.focus();
+          }}
+        >
+          <summary aria-label={lang === "en" ? "Menu" : "選單"}>
+            <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true" focusable="false">
+              <path
+                d="M1 1h16M1 7h16M1 13h16"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+          </summary>
           <div className="mobile-nav-links" onClick={event => {
             if (!(event.target instanceof HTMLAnchorElement)) return;
             event.currentTarget.closest("details")?.removeAttribute("open");
@@ -226,7 +292,11 @@ function SiteFooter() {
   const { lang } = useSiteLang();
   const [dark, setDark] = useState(false);
   useEffect(() => {
-    const update = () => setDark(document.documentElement.dataset.theme === "dark");
+    const update = () => {
+      const current = document.documentElement.dataset.theme;
+      setDark(current === "dark");
+      if (current === "dark" || current === "light") syncThemeColor(current);
+    };
     update();
     const observer = new MutationObserver(update);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -236,6 +306,7 @@ function SiteFooter() {
   function toggleTheme() {
     const theme = dark ? "light" : "dark";
     document.documentElement.dataset.theme = theme;
+    syncThemeColor(theme);
     setDark(!dark);
     try { localStorage.setItem("savvy.workspace.theme", theme); } catch {}
   }
@@ -254,7 +325,7 @@ function SiteFooter() {
         <a href={hrefWithLang("/support", lang)}>Savvy Support</a>
       </nav>
       <button type="button" className="chip editorial-theme" role="switch" aria-checked={dark} onClick={toggleTheme}>
-        {lang === "en" ? "Dark mode" : "深色模式"}
+        <BilingualText zh="深色模式" en="Dark mode" />
       </button>
       <a href="/about">About Savvy</a>
       <a href="/contact">Contact</a>

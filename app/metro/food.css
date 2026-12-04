@@ -1,13 +1,19 @@
+.metro-food .guide-title {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
 .metro-food .guide-card {
   background: var(--sakura-paper, var(--paper));
   border: 1px solid color-mix(in srgb, var(--sakura-ink) 14%, transparent);
   border-radius: 16px;
   box-shadow: 0 2px 10px rgba(29, 26, 74, 0.05);
   overflow: hidden;
-  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  overflow-wrap: break-word;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .metro-food a.guide-card:hover {
     border-color: color-mix(in srgb, var(--sakura-ink) 28%, transparent);
     box-shadow: 0 6px 20px rgba(29, 26, 74, 0.08);
@@ -15,14 +21,15 @@
   }
 }
 
-.food-cover {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  border-radius: 10px;
-  margin-bottom: 16px;
+.metro-food time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Unified focus-visible ring across all metro controls and skip/anchor targets */
+.metro-food :is(a, button, summary, input, .guide-table-scroll):focus-visible,
+.food-shops article[tabindex="-1"]:focus-visible {
+  outline: 2.5px solid var(--sakura-focus);
+  outline-offset: 3px;
 }
 
 /* Station detail header enhancements */
@@ -44,6 +51,7 @@
   font-weight: 600;
   color: var(--sakura-brand, var(--forest));
   line-height: 1.55;
+  text-wrap: pretty;
 }
 
 .food-meta-chips {
@@ -62,7 +70,7 @@
   background: var(--sakura-paper, var(--paper));
   color: var(--sakura-ink, var(--ink));
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -71,11 +79,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-block-size: 24px;
   padding: 2px 10px;
   border-radius: 999px;
   font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.45;
+  font-weight: 700;
+  line-height: 1.4;
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
@@ -101,6 +110,8 @@
 }
 
 .food-shops article {
+  display: flex;
+  flex-direction: column;
   scroll-margin-top: 24px;
 }
 
@@ -112,6 +123,10 @@
   display: flex;
   flex-direction: column;
   border-top: 3px solid var(--sakura-brand, var(--forest));
+}
+
+.food-shops:has(.food-shop-photo) article.nophoto {
+  align-self: start;
 }
 
 .food-nophoto-header {
@@ -144,12 +159,14 @@
 .food-exit-pill {
   display: inline-flex;
   align-items: center;
+  min-block-size: 24px;
   padding: 4px 10px;
   border-radius: 8px;
   background: var(--sakura-wash, var(--kraft));
   color: var(--sakura-brand, var(--forest));
   font-size: 0.8rem;
-  font-weight: 500;
+  font-weight: 600;
+  line-height: 1.35;
   max-width: 100%;
 }
 
@@ -194,6 +211,7 @@
 .food-breadcrumbs {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
   margin-bottom: 24px;
   font-size: 13px;
@@ -202,12 +220,17 @@
 }
 
 .food-breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 4px;
   color: var(--forest);
 }
 
 .food-intro {
   max-width: 68ch;
   line-height: 1.85;
+  text-wrap: pretty;
 }
 
 .food-city-index {
@@ -215,6 +238,7 @@
   gap: 8px;
   flex-wrap: wrap;
   margin-top: 20px;
+  font-variant-numeric: tabular-nums;
 }
 
 .food-city-index a,
@@ -234,12 +258,15 @@
   color: var(--sakura-ink, var(--ink));
   text-decoration: none;
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .food-city-index a:hover {
     background: var(--sakura-wash, var(--kraft));
     border-color: color-mix(in srgb, var(--sakura-brand) 36%, transparent);
@@ -263,6 +290,7 @@
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .food-shop-photo {
@@ -289,12 +317,6 @@
   font-weight: 600;
 }
 
-.food-map-link:focus-visible,
-.food-city-index a:focus-visible,
-.food-quick-index a:focus-visible {
-  outline: 3px solid var(--sakura-focus, var(--coral));
-  outline-offset: 2px;
-}
 
 .food-before-going {
   margin-top: 36px;
@@ -371,11 +393,13 @@
   cursor: pointer;
   color: var(--sakura-brand, var(--forest));
   font-weight: 600;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.food-sources summary:focus-visible {
-  outline: 3px solid var(--sakura-focus);
-  outline-offset: 3px;
+.food-sources dd a {
+  overflow-wrap: anywhere;
 }
 
 .food-source-list {
@@ -384,7 +408,14 @@
 }
 
 .food-source-list li {
-  margin: 4px 0;
+  margin: 2px 0;
+}
+
+.food-source-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  overflow-wrap: anywhere;
 }
 
 .food-plan {
@@ -416,18 +447,42 @@
   padding-block-start: 0;
 }
 
+.food-comparison .guide-table-scroll {
+  overscroll-behavior-x: contain;
+}
+
 .food-comparison table {
   min-inline-size: 42rem;
-  table-layout: auto;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+
+.food-comparison table.food-comparison-table--wide {
+  min-inline-size: 48rem;
+}
+
+.food-comparison th,
+.food-comparison td {
+  overflow-wrap: break-word;
 }
 
 .food-comparison th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--sakura-wash, var(--kraft));
   width: auto;
-  min-inline-size: 8rem;
+  min-inline-size: 7.5rem;
+  box-shadow: inset -1px 0 0 var(--line);
+}
+
+.food-comparison thead th:first-child {
+  z-index: 2;
 }
 
 .food-comparison th :any-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   padding: 0.35rem 0;
   min-block-size: 44px;
   text-decoration: underline;
@@ -463,11 +518,13 @@
   font-size: 1.05rem;
   font-weight: 600;
   color: var(--sakura-ink, var(--ink));
+  text-wrap: balance;
 }
 
 .food-faq-item p {
   margin: 0;
   line-height: 1.8;
+  text-wrap: pretty;
 }
 
 /* /metro & /shanghai Hub Search & Line Sections */
@@ -492,47 +549,64 @@
 }
 
 .metro-search-input-wrap {
+  position: relative;
   display: flex;
-  gap: 8px;
   align-items: center;
 }
 
 .metro-search-input-wrap input[type="search"] {
-  flex: 1;
+  width: 100%;
   min-width: 0;
-  min-height: 44px;
-  padding: 10px 14px;
+  min-height: 50px;
+  padding: 10px 74px 10px 14px;
   border: 1px solid color-mix(in srgb, var(--sakura-ink) 18%, transparent);
   border-radius: 10px;
   background: var(--sakura-paper, var(--paper));
   color: var(--sakura-ink, var(--ink));
   font: inherit;
   font-size: 1rem;
+  -webkit-appearance: none;
+  appearance: none;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .metro-search-input-wrap input[type="search"]:focus-visible {
-  outline: 3px solid var(--sakura-focus);
-  outline-offset: 2px;
   border-color: var(--sakura-brand);
 }
 
+.metro-search-input-wrap input[type="search"]::-webkit-search-cancel-button,
+.metro-search-input-wrap input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 .metro-search-clear {
+  position: absolute;
+  inset-inline-end: 3px;
+  inset-block: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
-  padding: 0 16px;
+  min-width: 58px;
+  padding: 0 12px;
   border: 1px solid color-mix(in srgb, var(--sakura-ink) 18%, transparent);
-  border-radius: 10px;
-  background: var(--sakura-paper, var(--paper));
+  border-radius: 7px;
+  background: var(--sakura-wash, var(--kraft));
   color: var(--sakura-ink, var(--ink));
   font: inherit;
+  font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .metro-search-clear:hover {
-    background: var(--sakura-wash);
+    background: var(--sakura-paper, var(--paper));
     border-color: color-mix(in srgb, var(--sakura-ink) 32%, transparent);
   }
 }
@@ -542,13 +616,16 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 16px;
+  font-variant-numeric: tabular-nums;
 }
 
 .metro-line-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  padding: 6px 14px;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
   border: 1px solid color-mix(in srgb, var(--sakura-ink) 14%, transparent);
   border-radius: 10px;
   background: var(--sakura-paper, var(--paper));
@@ -558,10 +635,13 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .metro-line-chip:not([aria-pressed="true"]):hover {
     border-color: color-mix(in srgb, var(--sakura-brand) 36%, transparent);
     color: var(--sakura-brand, var(--forest));
@@ -586,6 +666,10 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--sakura-brand, var(--forest));
+}
+
+.metro-directory-body[hidden] {
+  display: none;
 }
 
 .metro-line-sections {
@@ -614,6 +698,7 @@
   font-weight: 700;
   letter-spacing: -0.015em;
   color: var(--sakura-ink, var(--ink));
+  text-wrap: balance;
 }
 
 .metro-line-count {
@@ -642,10 +727,10 @@
   color: var(--sakura-ink, var(--ink));
   text-decoration: none;
   overflow-wrap: anywhere;
-  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .metro-station-card:hover {
     border-color: color-mix(in srgb, var(--sakura-ink) 28%, transparent);
     box-shadow: 0 6px 20px rgba(29, 26, 74, 0.08);
@@ -653,9 +738,19 @@
   }
 }
 
+.metro-station-card:focus-visible {
+  border-color: var(--sakura-brand);
+}
+
+:root[data-theme="dark"] .metro-station-card,
+:root[data-theme="dark"] .food-faq-item {
+  background: #26203a;
+  border-color: color-mix(in srgb, var(--sakura-edge) 32%, transparent);
+}
+
 .metro-card-top {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -666,18 +761,25 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  min-width: 0;
 }
 
 .metro-exit-tag,
 .metro-soon-tag {
   display: inline-flex;
   align-items: center;
+  min-block-size: 24px;
   padding: 2px 8px;
   border-radius: 8px;
   background: var(--sakura-wash, var(--kraft));
   color: var(--sakura-muted, var(--muted));
   font-size: 0.78rem;
-  font-weight: 500;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.metro-exit-tag {
+  align-self: flex-start;
 }
 
 .metro-price-tag {
@@ -685,6 +787,8 @@
   font-weight: 600;
   color: var(--sakura-brand, var(--forest));
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .metro-station-card h3 {
@@ -703,6 +807,8 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .metro-card-dishes {
@@ -710,6 +816,11 @@
   font-size: 0.9rem;
   color: var(--sakura-ink, var(--ink));
   line-height: 1.55;
+  text-wrap: pretty;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .metro-card-intro {
@@ -717,6 +828,7 @@
   font-size: 0.86rem;
   color: var(--muted);
   line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .metro-card-cta {
@@ -727,6 +839,7 @@
   color: var(--sakura-brand, var(--forest));
   text-decoration: none;
   text-underline-offset: 4px;
+  transition: color 150ms ease;
 }
 
 .metro-station-card:hover .metro-card-cta {
@@ -773,12 +886,15 @@
 .metro-nearest-link {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   font-weight: 600;
   color: var(--sakura-brand, var(--forest));
 }
 
 .metro-explore-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   margin-top: 4px;
   font-size: 0.875rem;
   color: var(--muted);
@@ -791,12 +907,34 @@
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
 }
 
-.metro-station-card:focus-visible,
-.metro-line-chip:focus-visible,
-.metro-search-clear:focus-visible,
-.metro-nearest-link:focus-visible {
-  outline: 3px solid var(--sakura-focus, var(--coral));
-  outline-offset: 2px;
+@media (prefers-reduced-motion: no-preference) {
+  .metro-line-chip,
+  .metro-search-clear,
+  .food-city-index a,
+  .food-map-link,
+  .food-search-link,
+  .metro-nearest-link,
+  .metro-explore-link,
+  .food-sources summary {
+    transition: transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  :is(
+    .metro-line-chip,
+    .metro-search-clear,
+    .food-city-index a,
+    .food-map-link,
+    .food-search-link,
+    .metro-nearest-link,
+    .metro-explore-link,
+    .food-sources summary
+  ):active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .metro-station-card:active {
+    transform: scale(0.985);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -805,11 +943,17 @@
   .food-city-index a,
   .metro-line-chip,
   .metro-search-clear,
-  .metro-search-input-wrap input[type="search"] {
+  .metro-search-input-wrap input[type="search"],
+  .food-map-link,
+  .food-search-link,
+  .metro-nearest-link,
+  .metro-explore-link,
+  .food-sources summary {
     transition: none;
   }
   .metro-food a.guide-card:hover,
-  .metro-station-card:hover {
+  .metro-station-card:hover,
+  .metro-station-card:active {
     transform: none;
   }
 }
@@ -828,7 +972,36 @@
   }
 }
 
+@media (max-width: 640px) {
+  .metro-line-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding-inline-end: 16px;
+    padding-block: 2px;
+    mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
+  }
+
+  .metro-line-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .metro-line-chip {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
 /* Clean minimal chrome when embedded inside /#atlas?view=metro */
+[data-atlas-metro] body {
+  overscroll-behavior: contain;
+}
+
 [data-atlas-metro] .site-chrome,
 [data-atlas-metro] nav.top,
 [data-atlas-metro] nav.editorial-hubs,

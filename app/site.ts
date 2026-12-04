@@ -51,7 +51,14 @@ export const LANG_BOOT_SCRIPT = `(() => {
   const query = new URLSearchParams(location.search);
   root.classList.add("js");
   try {
-    if (localStorage.getItem("savvy.workspace.theme") === "dark") root.dataset.theme = "dark";
+    const savedTheme = localStorage.getItem("savvy.workspace.theme");
+    if (savedTheme === "dark") root.dataset.theme = "dark";
+    if (savedTheme === "dark" || savedTheme === "light") {
+      const themeColor = savedTheme === "dark" ? "#251f36" : "#ffffff";
+      document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+        meta.setAttribute("content", themeColor);
+      });
+    }
   } catch {}
   const pathEn = location.pathname === "/en" || location.pathname.startsWith("/en/");
   root.lang = query.get("lang") === "en" || (pathEn && query.get("lang") !== "zh-Hant") ? "en" : "zh-Hant";

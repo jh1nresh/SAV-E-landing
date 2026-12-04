@@ -133,54 +133,54 @@ export default function ShanghaiPage() {
         cityLabel="上海地鐵"
         placeholder="搜尋上海地鐵站名或料理（例：陸家嘴、靜安寺、小籠包、蟹粉）"
         totalLiveCount={shanghaiStations.length}
-      />
+      >
+        <section id="shanghai" className="metro-line-section" aria-labelledby="shanghai-stations-heading">
+          <div className="metro-line-section-header">
+            <h2 id="shanghai-stations-heading">上海地鐵精選站點一覽</h2>
+            <span className="metro-line-count">{shanghaiStations.length} 站</span>
+          </div>
 
-      <section id="shanghai" className="metro-line-section" aria-labelledby="shanghai-stations-heading">
-        <div className="metro-line-section-header">
-          <h2 id="shanghai-stations-heading">上海地鐵精選站點一覽</h2>
-          <span className="metro-line-count">{shanghaiStations.length} 站</span>
-        </div>
-
-        <div className="metro-card-grid">
-          {shanghaiStations.map((station) => {
-            const badges = stationLineBadges(station);
-            const { label: exitLabel } = extractStationExits(station, 2);
-            const { floorLabel } = extractPriceRange(station);
-            const dishes = topDishesLabel(station);
-            const intro = stationEditorial(station).intro;
-            return (
-              <a
-                className="metro-station-card"
-                href={`/metro/${station.slug}`}
-                key={station.slug}
-              >
-                <div className="metro-card-top">
-                  <div className="metro-card-badges">
-                    {badges.map((badge) => (
-                      <span
-                        key={badge.code}
-                        className="metro-line-badge"
-                        style={{ backgroundColor: badge.color, color: badge.textColor }}
-                      >
-                        {badge.shortName}
-                      </span>
-                    ))}
-                    {exitLabel && <span className="metro-exit-tag">{exitLabel}</span>}
+          <div className="metro-card-grid">
+            {shanghaiStations.map((station) => {
+              const badges = stationLineBadges(station);
+              const { label: exitLabel } = extractStationExits(station, 2);
+              const { floorLabel } = extractPriceRange(station);
+              const dishes = topDishesLabel(station);
+              const intro = stationEditorial(station).intro;
+              return (
+                <a
+                  className="metro-station-card"
+                  href={`/metro/${station.slug}`}
+                  key={station.slug}
+                >
+                  <div className="metro-card-top">
+                    <div className="metro-card-badges">
+                      {badges.map((badge) => (
+                        <span
+                          key={badge.code}
+                          className="metro-line-badge"
+                          style={{ backgroundColor: badge.color, color: badge.textColor }}
+                        >
+                          {badge.shortName}
+                        </span>
+                      ))}
+                    </div>
+                    {floorLabel && <span className="metro-price-tag">{floorLabel}</span>}
                   </div>
-                  {floorLabel && <span className="metro-price-tag">{floorLabel}</span>}
-                </div>
-                <h3>
-                  {guideStationName(station)}
-                  <small>{station.shops.length} 家</small>
-                </h3>
-                {dishes && <p className="metro-card-dishes">{dishes}</p>}
-                {intro && <p className="metro-card-intro">{intro}</p>}
-                <span className="metro-card-cta">看這站美食攻略 →</span>
-              </a>
-            );
-          })}
-        </div>
-      </section>
+                  <h3>
+                    {guideStationName(station)}
+                    <small>{station.shops.length} 家</small>
+                  </h3>
+                  {exitLabel && <span className="metro-exit-tag">{exitLabel}</span>}
+                  {dishes && <p className="metro-card-dishes">{dishes}</p>}
+                  {intro && <p className="metro-card-intro">{intro}</p>}
+                  <span className="metro-card-cta">看這站美食攻略 →</span>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      </MetroGuideDirectory>
     </main>
   );
 }

@@ -37,6 +37,8 @@
   --honey: var(--sakura-petal);
   --radius: 12px;
   --gap: 96px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --editorial-canvas: #faf9fd;
   --editorial-hairline: rgba(29, 26, 74, 0.14);
   --editorial-hairline-subtle: rgba(29, 26, 74, 0.08);
@@ -64,6 +66,12 @@
   }
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 html,
 body {
   min-height: 100%;
@@ -81,14 +89,21 @@ body {
   background-image: none;
 }
 
-body::after {
-  content: "字S";
-  font-family: Iansui, Caveat;
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-  opacity: 0;
+button,
+a,
+summary,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button,
+summary,
+[role="button"],
+.chip,
+.metro-line-chip {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .h {
@@ -129,7 +144,7 @@ nav.top {
   align-items: center;
   max-width: 1240px;
   margin: auto;
-  padding: 12px 40px;
+  padding: 12px max(40px, env(safe-area-inset-right)) 12px max(40px, env(safe-area-inset-left));
 }
 
 nav.top .brand {
@@ -338,7 +353,7 @@ section {
 
 footer.site {
   border-top: 1px solid var(--line);
-  padding: 32px 24px;
+  padding: 32px max(24px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left));
   text-align: center;
   color: var(--muted);
   font-size: 13px;
@@ -350,9 +365,11 @@ footer.site a {
   font-weight: 600;
   margin: 0 12px;
   font-size: 17px;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
-  line-height: 44px;
+  line-height: 1.35;
 }
 
 footer.site p {
@@ -360,12 +377,15 @@ footer.site p {
 }
 
 footer.site p a {
-  display: inline;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   margin: 0;
   max-width: 100%;
   white-space: normal;
-  overflow-wrap: anywhere;
-  line-height: 1.45;
+  overflow-wrap: break-word;
+  line-height: 1.35;
 }
 
 .legal {
@@ -396,31 +416,9 @@ footer.site p a {
     --gap: 64px;
   }
 
-  .mobile-nav {
-    position: relative;
-    display: block;
-    justify-self: end;
-    grid-column: 3;
-    grid-row: 1;
-  }
-
-  .mobile-nav summary {
-    display: grid;
-    place-items: center;
-    inline-size: 44px;
-    block-size: 44px;
-    border: 2px solid var(--sakura-edge, #1d1a4a);
-    border-radius: 9px;
-    list-style: none;
-  }
-
-  .mobile-nav summary::-webkit-details-marker {
-    display: none;
-  }
-
   nav.top {
     grid-template-columns: 1fr auto;
-    padding: 12px 20px;
+    padding: 12px max(20px, env(safe-area-inset-right)) 12px max(20px, env(safe-area-inset-left));
   }
 
   nav.top .brand {
