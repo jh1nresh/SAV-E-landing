@@ -1,0 +1,290 @@
+{
+  "slug": "taichung-local-food-top-6",
+  "title": "台中在地必吃美食 6 家｜炒麵配東泉、第二市場魯肉飯、台中肉員、第五市場蚵仔粥與大麵羹點單攻略",
+  "region": "台灣",
+  "city": "台中",
+  "date": "2026-12-03",
+  "description": "精選 6 家台中高口碑在地老字號：模範街珍品小吃炒麵、第二市場山河魯肉飯、1933 年台中肉員、第五市場樂群街蚵仔粥、逢甲官芝霖大腸包小腸與英才大麵羹，一次拆解「同名不同物」台中點單密碼、參考價位與公休時間。",
+  "images": [
+    {
+      "src": "/posts/taichung-local-food-top-6/01.webp",
+      "alt": "台中反差必吃榜 6 家老店點單密碼 封面圖卡",
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "src": "/posts/taichung-local-food-top-6/02.webp",
+      "alt": "01 珍品小吃｜台中西區模範街 炒麵配豬血湯淋東泉辣椒醬",
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "src": "/posts/taichung-local-food-top-6/03.webp",
+      "alt": "02 山河魯肉飯｜台中第二市場 招牌厚切爌肉飯與肉燥飯",
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "src": "/posts/taichung-local-food-top-6/04.webp",
+      "alt": "03 台中肉員｜1933 年老店 低溫油泡番薯粉 Q 皮肉圓",
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "src": "/posts/taichung-local-food-top-6/05.webp",
+      "alt": "04 樂群街蚵仔粥｜台中第五市場 鮮蚵鹹粥配現炸紅燒肉",
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "src": "/posts/taichung-local-food-top-6/06.webp",
+      "alt": "05 官芝霖大腸包小腸｜逢甲夜市 炭烤糯米腸夾台式香腸",
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "src": "/posts/taichung-local-food-top-6/07.webp",
+      "alt": "06 英才大麵羹｜台中北區英才路 台中限定鹼水粗黃麵",
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "src": "/posts/taichung-local-food-top-6/08.webp",
+      "alt": "台中必吃 6 家老店一屏速查表圖卡",
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "src": "/posts/taichung-local-food-top-6/09.webp",
+      "alt": "台中 6 家在地老店 Savvy 封底圖卡",
+      "width": 1080,
+      "height": 1440
+    }
+  ],
+  "tldr": [
+    "台中老店藏著許多外地人常點錯的「同名不同物」點單密碼：第二市場點「魯肉飯」常端上整塊厚切滷五花（爌肉），想吃碎肉丁要改點「肉燥飯」；「東泉辣椒醬」偏甜不辣帶米醬香。",
+    "第五市場樂群街的台式「鹹粥」是米粒分明的大骨高湯泡飯，必搭的「紅燒肉」則是紅糟現炸酥脆三層肉；1933 年台中肉員採低溫油泡，吃完把冬粉湯或魚丸湯倒進剩醬拌著喝最內行。",
+    "從清晨 05:30 第二市場、06:00 模範街炒麵一路吃到午夜 00:00 逢甲夜市，老攤多收現金且賣完提早收，出發前務必先核對公休日並備妥現金。"
+  ],
+  "places": [
+    {
+      "name": "珍品小吃",
+      "nameEn": "Zhenpin Local Noodles",
+      "localName": "珍品小吃",
+      "localAddress": "台中市西區模範街20-1號",
+      "metro": "台中西區・模範街老店",
+      "metroEn": "West District · Mofan Street",
+      "category": "台中式炒麵早餐",
+      "categoryEn": "Taichung Fried Noodles",
+      "curation": "老台中人清晨六點就開吃的黃油炒麵配清甜豬血湯（炒麵約 35–40 元、豬血湯約 20–40 元），桌上紅蓋東泉辣椒醬其實偏甜不辣帶米醬微香，豪邁淋一圈才是靈魂。營業 06:00–13:00（週日、週一休）。",
+      "curationEn": "Classic Taichung breakfast of yellow fried oil noodles (~NT$35–40) and pig blood soup (~NT$20–40), finished generously with sweet-mild Dongquan chili sauce. Open 06:00–13:00 (closed Sun–Mon).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E4%B8%AD%20%E7%8F%8D%E5%93%81%E5%B0%8F%E5%90%83%20%E6%A8%A1%E7%AF%84%E8%A1%9720-1%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "山河魯肉飯",
+      "nameEn": "Shanhe Braised Pork Rice",
+      "localName": "山河魯肉飯",
+      "localAddress": "台中市中區三民路二段87號（台中第二市場內）",
+      "metro": "台中中區・第二市場",
+      "metroEn": "Central District · Taichung Second Market",
+      "category": "厚切爌肉飯",
+      "categoryEn": "Braised Pork Belly Rice",
+      "curation": "台中第二市場代表名店，在台中點「魯肉飯」（約 65–80 元，視部位而定）端上桌通常是整塊厚切滷三層五花，還能挑偏肥或偏瘦；想吃碎肉丁記得點「肉燥飯」（約 40 元）。營業 05:30–15:00（週三休）。",
+      "curationEn": "Second Market institution where 'Lu Rou Fan' (~NT$65–80) arrives as a thick slab of braised pork belly (choose lean or fatty); order 'Rou Zao Fan' (~NT$40) for minced pork. Open 05:30–15:00 (closed Wed).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E4%B8%AD%20%E5%B1%B1%E6%B2%B3%E9%AD%AF%E8%82%89%E9%A3%AF%20%E4%B8%89%E6%B0%91%E8%B7%AF%E4%BA%8C%E6%AE%B587%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "台中肉員",
+      "nameEn": "Taichung Ba-wan (Est. 1933)",
+      "localName": "台中肉員",
+      "localAddress": "台中市南區復興路三段529號",
+      "metro": "台中南區・近台中火車站後站",
+      "metroEn": "South District · Near Taichung Station Rear Exit",
+      "category": "1933 年老字號肉圓",
+      "categoryEn": "Heritage Ba-wan",
+      "curation": "創立於 1933 年的老店，採傳統低溫油泡而非高溫油炸，半透明番薯粉皮軟 Q 彈牙，包入筍塊與豬後腿肉淋甜白米醬（約 55 元／顆）。內行配冬粉湯或魚丸湯（約 40 元），吃完將熱湯倒進碗底剩醬拌喝。營業 10:30–19:30（週一、週二休，售完提早收）。",
+      "curationEn": "Operating since 1933, serving low-temperature oil-poached translucent sweet-potato-starch ba-wan (~NT$55) filled with pork and bamboo shoots. Pour glass noodle or fishball soup (~NT$40) into the leftover sauce to finish. Open 10:30–19:30 (closed Mon–Tue).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E4%B8%AD%20%E5%8F%B0%E4%B8%AD%E8%82%89%E5%93%A1%20%E5%BE%A9%E8%88%88%E8%B7%AF%E4%B8%89%E6%AE%B5529%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "樂群街蚵仔粥",
+      "nameEn": "Lequn Street Oyster Congee",
+      "localName": "樂群街蚵仔粥",
+      "localAddress": "台中市西區樂群街80號",
+      "metro": "台中西區・第五市場樂群街",
+      "metroEn": "West District · Fifth Market",
+      "category": "台式鹹粥與炸紅燒肉",
+      "categoryEn": "Savory Broth Rice & Fried Pork",
+      "curation": "一家店藏著雙重反差：台式鹹粥（蚵仔粥／綜合粥 70 元）不是熬到綿密的廣東粥，而是米粒分明的大骨高湯泡飯鋪滿鮮蚵、芹菜末與油蔥酥；必配的紅燒肉（小份約 80 元，也可雙拼肉捲／米腸）則是紅糟現炸酥脆三層肉配台式泡菜。營業 10:30–20:30（週一休）。",
+      "curationEn": "Fifth Market favorite serving grain-distinct Taiwanese oyster broth rice (NT$70) alongside crispy red-yeast deep-fried pork belly (~NT$80) and pickled cabbage. Open 10:30–20:30 (closed Mon).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E4%B8%AD%20%E6%A8%82%E7%BE%A4%E8%A1%97%E8%9A%B5%E4%BB%94%E7%B2%A5%20%E6%A8%82%E7%BE%A4%E8%A1%9780%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "官芝霖大腸包小腸",
+      "nameEn": "Guan Zhi Lin Taiwanese Sausage with Sticky Rice",
+      "localName": "官芝霖大腸包小腸",
+      "localAddress": "台中市西屯區逢甲路20號",
+      "metro": "台中西屯區・逢甲大學正門前（逢甲夜市）",
+      "metroEn": "Xitun District · Feng Chia Night Market Entrance",
+      "category": "逢甲夜市招牌",
+      "categoryEn": "Night Market Classic",
+      "curation": "外層烤得微焦的糯米腸切開夾進帶甜香的台式香腸，塞滿酸菜、菜脯與花生粉（約 70 元，原味／蒜味／黑胡椒等口味多選），雙層碳水炭香十足。營業 12:00–00:00。",
+      "curationEn": "Charcoal-grilled glutinous rice sausage split open and stuffed with sweet Taiwanese pork sausage, pickled mustard greens, radish, and peanut powder (~NT$70). Open 12:00–00:00.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E4%B8%AD%20%E5%AE%98%E8%8A%9D%E9%9C%96%E5%A4%A7%E8%85%B8%E5%8C%85%E5%B0%8F%E8%85%B8%20%E9%80%A2%E7%94%B2%E8%B7%AF20%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "英才大麵羹",
+      "nameEn": "Yingcai Da Mian Geng",
+      "localName": "英才大麵羹",
+      "localAddress": "台中市北區英才路215號",
+      "metro": "台中北區・英才路老攤",
+      "metroEn": "North District · Yingcai Road",
+      "category": "台中限定小吃",
+      "categoryEn": "Taichung-Only Noodle Soup",
+      "curation": "幾乎只有台中吃得到、連許多外縣市台灣人也少見的在地味：加了鹼水的粗黃麵慢煮出微稠湯底，鋪上韭菜、油蔥酥與菜脯（約 35 元），配一份炸燒肉（約 50 元）再淋圈東泉辣椒醬超對味。營業 09:00–18:00（售完提早收）。",
+      "curationEn": "A uniquely Taichung specialty rarely found elsewhere: thick alkaline yellow noodles simmered into a light savory broth (~NT$35) topped with chives, fried shallots, and radish, paired with fried pork (~NT$50). Open 09:00–18:00.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E4%B8%AD%20%E8%8B%B1%E6%89%8D%E5%A4%A7%E9%BA%B5%E7%BE%B9%20%E8%8B%B1%E6%89%8D%E8%B7%AF215%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "台中 6 家在地必吃老店速查表（價位・必點・公休）",
+      "paragraphs": [
+        {
+          "text": "這 6 家台中老店從早市覆蓋到宵夜夜市，單品價位落在 35–80 元之間相當親民；出發前先對照下表的必點組合與固定公休日，避免撲空："
+        }
+      ],
+      "table": {
+        "caption": "台中在地必吃 6 家老店點單與營業速查",
+        "columns": [
+          "店名／區域",
+          "招牌必點與參考價位",
+          "在地點單密碼",
+          "營業與公休"
+        ],
+        "rows": [
+          [
+            "珍品小吃（西區模範街）",
+            "炒麵約 35–40 元＋豬血湯約 20–40 元",
+            "東泉辣椒醬偏甜不辣，必淋一圈",
+            "06:00–13:00（週日、週一休）"
+          ],
+          [
+            "山河魯肉飯（中區第二市場）",
+            "招牌魯肉飯約 65–80 元／肉燥飯約 40 元",
+            "魯肉飯是整塊五花，可選偏肥偏瘦",
+            "05:30–15:00（週三休）"
+          ],
+          [
+            "台中肉員（南區火車站後站）",
+            "肉員約 55 元／顆＋冬粉湯或魚丸湯約 40 元",
+            "低溫油泡軟 Q 皮，吃完剩醬拌熱湯喝",
+            "10:30–19:30（週一、週二休）"
+          ],
+          [
+            "樂群街蚵仔粥（西區第五市場）",
+            "蚵仔粥／綜合粥 70 元＋現炸紅燒肉約 80 元",
+            "粥是湯泡飯、紅燒肉是紅糟現炸",
+            "10:30–20:30（週一休）"
+          ],
+          [
+            "官芝霖大腸包小腸（西屯逢甲夜市）",
+            "炭烤大腸包小腸約 70 元（多口味可選）",
+            "糯米腸夾甜香腸＋酸菜、菜脯與花生粉",
+            "12:00–00:00"
+          ],
+          [
+            "英才大麵羹（北區英才路）",
+            "大麵羹約 35 元＋炸燒肉約 50 元",
+            "台中限定鹼水粗黃麵，淋東泉辣椒醬",
+            "09:00–18:00（售完提早收）"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "第一次吃台中老店必懂：6 大點單密碼拆解",
+      "paragraphs": [
+        {
+          "text": "許多外地旅客第一次到台中市場點菜常會愣住一秒：點「魯肉飯」卻來了一大塊滷三層五花，點「紅燒肉」竟然是酥脆現炸的，點「蚵仔粥」米粒像湯泡飯一樣顆顆分明。其實這正是台中飲食最有魅力的在地習慣——想吃碎肉丁滷飯在台中要點「肉燥飯」，而「魯肉飯」多指整塊厚切爌肉，點餐時直接跟老闆說要偏肥、偏瘦或肥瘦適中就能客製。"
+        },
+        {
+          "text": "另外三個老台中靈魂細節也不能錯過：桌上紅蓋「東泉辣椒醬」名字叫辣椒醬但實際偏甜不嗆，淋在黃油炒麵或鹼水大麵羹上最對味；1933 年台中肉員採低溫油泡保留番薯粉皮軟 Q 口感，吃完記得把冬粉湯或魚丸湯倒進碗底剩餘的甜白米醬裡拌著喝光；老攤大多售完提早打烊且偶有臨時店休，市場與夜市多收現金，隨身備點百元鈔與零錢最順手。"
+        }
+      ]
+    },
+    {
+      "heading": "台中順遊交通、高鐵聯票與旅遊上網比較",
+      "paragraphs": [
+        {
+          "text": "規劃台中美食一日或二日遊，可將清晨第二市場／模範街炒麵、午間第五市場／英才大麵羹、下午後站台中肉員與晚上逢甲夜市串成一條線；高鐵國旅聯票、台中景點體驗與海外旅客上網可透過以下平台提前預訂："
+        }
+      ],
+      "table": {
+        "caption": "台中自由行交通票券與旅遊上網管道比較",
+        "columns": [
+          "平台／管道",
+          "主要優勢",
+          "推薦預訂項目",
+          "適合對象"
+        ],
+        "rows": [
+          [
+            "Klook",
+            "高鐵國旅聯票與台灣景點電子票一站式比價",
+            "高鐵台中聯票、台中觀光景點與美食體驗券",
+            "從台北或南部搭高鐵到台中吃美食一日遊者"
+          ],
+          [
+            "KKday",
+            "台中在地體驗、包車與伴手禮選擇多元",
+            "台中市區／高美濕地／日月潭一日遊與餐券",
+            "想把台中老店小吃串聯周邊景點者"
+          ],
+          [
+            "Trip.com eSIM",
+            "台灣 5G 高速旅遊 eSIM，落地掃碼即連",
+            "跨區查第二市場、第五市場與逢甲夜市路線",
+            "海外旅客來台中展開美食巡禮者"
+          ],
+          [
+            "市場與夜市現場",
+            "銅板價現煮現炸、保有最地道市場鍋氣",
+            "6 家老店現場點餐（建議備妥台幣現金零錢）",
+            "深入台中在地早市與夜市的美食旅人"
+          ]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "q": "為什麼在台中山河魯肉飯點「魯肉飯」會送來一整塊五花肉？",
+      "a": "台中許多傳統老店習慣把整塊厚切滷五花（爌肉）稱為「魯肉飯」，而把碎肉丁滷飯稱為「肉燥飯」。點魯肉飯時還能請老闆挑偏肥或偏瘦，想吃碎肉版直接點肉燥飯就不會點錯。"
+    },
+    {
+      "q": "這 6 家台中老店哪些開得最早、哪些適合當宵夜？",
+      "a": "清晨最早開門的是第二市場「山河魯肉飯（05:30 起）」與西區「珍品小吃（06:00 起）」；晚上與宵夜場則推薦逢甲夜市「官芝霖大腸包小腸（營業至 00:00）」與第五市場「樂群街蚵仔粥（營業至 20:30）」。"
+    },
+    {
+      "q": "台中限定「大麵羹」是什麼味道？哪裡吃得到？",
+      "a": "大麵羹是用加了鹼水的粗黃麵慢煮出微稠湯底，鋪上韭菜、油蔥酥與菜脯，口感獨特滑順且幾乎只有台中吃得到。推薦北區「英才大麵羹」（09:00–18:00），配炸燒肉再淋一圈東泉辣椒醬最地道。"
+    },
+    {
+      "q": "逛台中第二市場、第五市場吃小吃需要準備現金嗎？",
+      "a": "建議務必隨身準備台幣現金與零錢。傳統市場與夜市老攤多以現金交易為主，且熱門品項售完會提早收攤，出發前建議先留意店家當天是否臨時店休。"
+    }
+  ]
+}

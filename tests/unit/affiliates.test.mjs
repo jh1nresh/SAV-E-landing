@@ -406,8 +406,8 @@ test("high-intent sightseeing posts have custom POST_SEEDS", () => {
   }
 });
 
-test("all 11 travel guides emit zero unsubscribed tp.media links, exactly 1 primary offer, valid ctaText, and non-duplicate offers", () => {
-  assert.equal(editorial.travel.length, 11);
+test("all 16 travel guides emit zero unsubscribed tp.media links, exactly 1 primary offer, valid ctaText, and non-duplicate offers", () => {
+  assert.equal(editorial.travel.length, 16);
   const inactiveProgramIds = new Set(
     Object.values(TRAVELPAYOUTS_PROGRAMS)
       .filter((p) => !p.active)
@@ -503,6 +503,7 @@ test("Trip.com comparison-table links use attraction/ticket destinations on tick
     "busan-haeundae-capsule-or-beach-train",
     "fukuoka-airport-to-hakata",
     "taipei-zoo-penguin-walk",
+    "shanghai-disneyland-guide",
   ]) {
     const link = getTravelMerchantLink(slug, "Trip.com");
     assert.ok(link, `expected Trip.com table link for ${slug}`);
@@ -681,4 +682,40 @@ test("Cross-strait launch guides materialize direct Trip.com and active Klook CT
     localizeAffiliateTargetUrl("https://www.kkday.com/zh-tw/city/shanghai", "en"),
     "https://www.kkday.com/en/city/shanghai",
   );
+});
+
+test("5 newly synced travel guides obey merchant routing (Trip.com China + Klook/KKday/Trip.com eSIM Taiwan, zero airalo, zero Taipei city=617 on taipei-winter-sweet-soup)", () => {
+  const shanghaiZh = getAffiliatesForPage("travel", "shanghai-disneyland-guide", { locale: "zh-Hant" });
+  const shanghaiEn = getAffiliatesForPage("travel", "shanghai-disneyland-guide", { locale: "en" });
+  assertOfferQualityInvariants(shanghaiZh, "travel/shanghai-disneyland-guide/zh-Hant");
+  assertOfferQualityInvariants(shanghaiEn, "travel/shanghai-disneyland-guide/en");
+  assert.equal(shanghaiZh[0].merchant, "tripcom");
+  assert.equal(new URL(shanghaiZh[0].href).pathname, "/things-to-do/list");
+  assert.equal(new URL(shanghaiEn[0].href).hostname, "www.trip.com");
+  assert.equal(new URL(shanghaiEn[0].href).pathname, "/things-to-do/list");
+
+  const taipeiWinter = getAffiliatesForPage("travel", "taipei-winter-sweet-soup", { locale: "zh-Hant" });
+  assertOfferQualityInvariants(taipeiWinter, "travel/taipei-winter-sweet-soup/zh-Hant");
+  for (const item of taipeiWinter) {
+    assertValidOfferHref(item);
+    assert.equal(
+      new URL(item.href).searchParams.get("city") === "617",
+      false,
+      `taipei-winter-sweet-soup must not emit Taipei hotel city=617: ${item.href}`,
+    );
+  }
+
+  for (const slug of [
+    "taichung-local-food-top-6",
+    "taiwan-daoxiaomian-top-6",
+    "chiayi-turkey-rice-top-6",
+  ]) {
+    for (const locale of ["zh-Hant", "en"]) {
+      const items = getAffiliatesForPage("travel", slug, { locale });
+      assertOfferQualityInvariants(items, `travel/${slug}/${locale}`);
+      assert.ok(items.some((item) => item.merchant === "klook"));
+      assert.ok(items.some((item) => item.merchant === "kkday"));
+      assert.ok(items.some((item) => item.merchant === "tripcom" && item.subId.endsWith("_esim")));
+    }
+  }
 });

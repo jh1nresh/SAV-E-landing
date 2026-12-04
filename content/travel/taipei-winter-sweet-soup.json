@@ -1,0 +1,287 @@
+{
+  "slug": "taipei-winter-sweet-soup",
+  "title": "台北湯圓・熱甜湯必吃 6 家｜冰火湯圓、燒麻糬、酒釀芝麻圓與花生湯泡餅攻略",
+  "region": "台灣",
+  "city": "台北",
+  "date": "2026-12-04",
+  "description": "天冷必存台北 6 家老字號湯圓與熱甜湯清單：通化夜市御品元冰火湯圓、雙連圓仔湯燒麻糬、古亭蔡萬興老店、南機場八棟圓仔湯、華西街阿猜嬤甜湯與信義佳佳甜品，附完整地址、營業時間、公休避坑與宵夜場整理。",
+  "images": [
+    {
+      "src": "/posts/taipei-winter-sweet-soup/01.webp",
+      "alt": "台北湯圓熱甜湯 天冷必吃這 6 家 封面圖卡",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "src": "/posts/taipei-winter-sweet-soup/02.webp",
+      "alt": "01 御品元冰火湯圓｜大安通化夜市 桂花冰火湯圓",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "src": "/posts/taipei-winter-sweet-soup/03.webp",
+      "alt": "02 雙連圓仔湯｜大同雙連站 花生芝麻燒麻糬",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "src": "/posts/taipei-winter-sweet-soup/04.webp",
+      "alt": "03 蔡萬興老店｜中正古亭站 桂花酒釀芝麻圓",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "src": "/posts/taipei-winter-sweet-soup/05.webp",
+      "alt": "04 八棟圓仔湯｜中正南機場夜市 酒釀蛋芝麻圓與花生湯",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "src": "/posts/taipei-winter-sweet-soup/06.webp",
+      "alt": "05 阿猜嬤甜湯｜萬華華西街夜市 花生湯泡餅",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "src": "/posts/taipei-winter-sweet-soup/07.webp",
+      "alt": "06 佳佳甜品｜信義市政府站 芝麻核桃雙拼加湯圓",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "src": "/posts/taipei-winter-sweet-soup/08.webp",
+      "alt": "台北 6 家熱甜湯 Savvy 封底圖卡",
+      "width": 1080,
+      "height": 1350
+    }
+  ],
+  "tldr": [
+    "一次收齊台北 6 家老字號湯圓與熱甜湯（編號非排名），涵蓋大安通化夜市、大同雙連站、中正古亭站、南機場夜市、萬華華西街夜市與信義市政府站，冰火湯圓、燒麻糬、桂花酒釀蛋、花生湯泡餅與港式芝麻糊全都有。",
+    "出門前必對公休日：雙連圓仔湯與蔡萬興老店週一公休；阿猜嬤甜湯週二至週四連休三天（只開週五至週一 14:00–21:00），別白跑一趟。",
+    "想吃宵夜場鎖定三家：御品元冰火湯圓五六日營業到 00:00、南機場八棟圓仔湯每天到 24:00、信義佳佳甜品到 23:00。"
+  ],
+  "places": [
+    {
+      "name": "御品元冰火湯圓",
+      "nameEn": "Yu Pin Yuan Iced & Hot Tangyuan",
+      "localName": "御品元冰火湯圓",
+      "localAddress": "台北市大安區通化街39巷50弄31號",
+      "metro": "大安區・通化夜市（臨江街夜市）",
+      "metroEn": "Da'an · Tonghua Night Market",
+      "category": "桂花冰火湯圓",
+      "categoryEn": "Iced & Hot Tangyuan",
+      "curation": "必比登推介名店，現煮熱手工湯圓鋪在桂花蜜剉冰上呈現冷熱交織口感，天冷也可以改點熱桂花酒釀蛋湯圓。營業時間 18:00–23:30（週五至週日開到 00:00）。",
+      "curationEn": "Bib Gourmand favorite serving steaming handmade tangyuan over osmanthus shaved ice, plus warm osmanthus egg-drop jiuniang soup on cold nights. Open 18:00–23:30 (until 00:00 Fri–Sun).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E5%BE%A1%E5%93%81%E5%85%83%E5%86%B0%E7%81%AB%E6%B9%AF%E5%9C%93%20%E9%80%9A%E5%8C%96%E8%A1%9739%E5%B7%B750%E5%BC%8431%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "雙連圓仔湯",
+      "nameEn": "Shuanglian O-a-thng",
+      "localName": "雙連圓仔湯",
+      "localAddress": "台北市大同區民生西路136號",
+      "metro": "大同區・捷運雙連站周邊",
+      "metroEn": "Datong · Near MRT Shuanglian Station",
+      "category": "花生芝麻燒麻糬",
+      "categoryEn": "Hot Fried Mochi",
+      "curation": "創立於 1951 年的老字號，招牌熱油慢炸燒麻糬外酥內 Q，裹滿花生芝麻粉再配一碗熱紅豆湯最經典。營業時間 11:00–21:00，每週一公休。",
+      "curationEn": "Classic 1951 institution famed for slow oil-poached hot mochi coated in peanut and black sesame powder, paired with warm red bean soup. Open 11:00–21:00 (closed Mon).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E9%9B%99%E9%80%A3%E5%9C%93%E4%BB%94%E6%B9%AF%20%E6%B0%91%E7%94%9F%E8%A5%BF%E8%B7%AF136%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "蔡萬興老店",
+      "nameEn": "Tsai Wan Hsing",
+      "localName": "蔡萬興老店",
+      "localAddress": "台北市中正區和平西路一段118號",
+      "metro": "中正區・捷運古亭站周邊",
+      "metroEn": "Zhongzheng · Near MRT Guting Station",
+      "category": "桂花酒釀芝麻圓",
+      "categoryEn": "Ningbo Tangyuan",
+      "curation": "創立於 1953 年的江浙老店，手工寧波湯圓皮滑餡香，搭溫潤桂花酒釀蛋花一碗暖胃。每週一公休。",
+      "curationEn": "Heritage 1953 Jiangzhe shop renowned for silky handmade Ningbo black sesame tangyuan served in fragrant osmanthus egg-drop jiuniang soup. Closed Mondays.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E8%94%A1%E8%90%AC%E8%88%88%E8%80%81%E5%BA%97%20%E5%92%8C%E5%B9%B3%E8%A5%BF%E8%B7%AF%E4%B8%80%E6%AE%B5118%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "八棟圓仔湯",
+      "nameEn": "Ba Dong Tangyuan",
+      "localName": "八棟圓仔湯",
+      "localAddress": "台北市中正區中華路二段307巷14號",
+      "metro": "中正區・南機場夜市",
+      "metroEn": "Zhongzheng · Nanjichang Night Market",
+      "category": "酒釀蛋芝麻圓・花生湯",
+      "categoryEn": "Peanut Soup & Tangyuan",
+      "curation": "全國湯圓冠軍老店，慢熬 8 小時的花生湯配油條是老饕必點，也能選酒釀蛋芝麻圓；營業 15:00–24:00，開到半夜 12 點是台北宵夜暖胃首選。",
+      "curationEn": "Award-winning night market staple offering 8-hour simmered peanut soup with fried dough sticks and sesame tangyuan in egg-drop jiuniang. Open 15:00–24:00.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E5%85%AB%E6%A3%9F%E5%9C%93%E4%BB%94%E6%B9%AF%20%E4%B8%AD%E8%8F%AF%E8%B7%AF%E4%BA%8C%E6%AE%B5307%E5%B7%B714%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "阿猜嬤甜湯",
+      "nameEn": "A-Cai-Ma Sweet Soup",
+      "localName": "阿猜嬤甜湯",
+      "localAddress": "台北市萬華區華西街3號",
+      "metro": "萬華區・華西街夜市",
+      "metroEn": "Wanhua · Huaxi Street Night Market",
+      "category": "花生湯泡餅",
+      "categoryEn": "Peanut Soup & Puff Pastry",
+      "curation": "五十年古早味老攤，濃醇花生湯浸入膨餅「泡餅」吸滿湯汁最香，加 10 元還能配小湯圓，或點米糕桂圓粥。營業時間 14:00–21:00（週二、週三、週四公休）。",
+      "curationEn": "Fifty-year Wanhua institution known for rich peanut soup soaked with traditional puff pastry (add NT$10 for mini tangyuan) and longan sticky rice porridge. Open Fri–Mon 14:00–21:00.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E9%98%BF%E7%8C%9C%E5%AC%A4%E7%94%9C%E6%B9%AF%20%E8%8F%AF%E8%A5%BF%E8%A1%973%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "佳佳甜品",
+      "nameEn": "Kai Kai Dessert",
+      "localName": "佳佳甜品",
+      "localAddress": "台北市信義區基隆路一段145之2號",
+      "metro": "信義區・捷運市政府站周邊",
+      "metroEn": "Xinyi · Near MRT Taipei City Hall Station",
+      "category": "芝麻核桃雙拼加湯圓",
+      "categoryEn": "Hong Kong Sweet Soup",
+      "curation": "來自香港米其林推介的港式糖水鋪，石磨黑芝麻糊濃香滑順，最推雙拼核桃露再加一份寧波薑汁湯圓。營業時間 12:00–23:00。",
+      "curationEn": "Hong Kong Michelin-recommended sweet soup specialist serving stone-ground black sesame paste paired with walnut cream and ginger Ningbo tangyuan. Open 12:00–23:00.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E4%BD%B3%E4%BD%B3%E7%94%9C%E5%93%81%20%E5%9F%BA%E9%9A%86%E8%B7%AF%E4%B8%80%E6%AE%B5145%E4%B9%8B2%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "台北 6 家湯圓・熱甜湯速查總表（區域・必點・公休）",
+      "paragraphs": [
+        {
+          "text": "氣溫一降就想來碗熱甜湯暖胃，以下 6 家皆為台北長年口碑老字號（編號並非排名），從通化夜市、雙連站、古亭、南機場、華西街一路覆蓋到信義區，出發前建議先對照下表的營業時段與公休日："
+        }
+      ],
+      "table": {
+        "caption": "台北 6 家湯圓與熱甜湯必吃清單總覽",
+        "columns": [
+          "店名",
+          "所在區域",
+          "招牌必點",
+          "營業與公休提醒"
+        ],
+        "rows": [
+          [
+            "御品元冰火湯圓",
+            "大安・通化夜市",
+            "桂花冰火湯圓／熱酒釀蛋湯圓",
+            "18:00–23:30（五六日到 00:00）"
+          ],
+          [
+            "雙連圓仔湯",
+            "大同・雙連站",
+            "花生芝麻燒麻糬＋紅豆湯",
+            "11:00–21:00（週一公休）"
+          ],
+          [
+            "蔡萬興老店",
+            "中正・古亭站",
+            "桂花酒釀芝麻圓（手工寧波湯圓）",
+            "週一公休（出發前留意現場時段）"
+          ],
+          [
+            "八棟圓仔湯",
+            "中正・南機場夜市",
+            "酒釀蛋芝麻圓・慢熬 8 小時花生湯配油條",
+            "15:00–24:00（宵夜場首選）"
+          ],
+          [
+            "阿猜嬤甜湯",
+            "萬華・華西街夜市",
+            "花生湯泡餅（加 10 元配小湯圓）／米糕桂圓粥",
+            "14:00–21:00（週二至週四連休）"
+          ],
+          [
+            "佳佳甜品",
+            "信義・市政府站",
+            "石磨黑芝麻糊雙拼核桃露＋寧波薑汁湯圓",
+            "12:00–23:00"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "內行吃法與 3 大避坑提醒（公休日・配料・宵夜場）",
+      "paragraphs": [
+        {
+          "text": "第一，先對公休別白跑：雙連圓仔湯與蔡萬興老店固定週一休；萬華華西街的阿猜嬤甜湯則是週二、週三、週四連休三天，每週只有週五至週一 14:00–21:00 有開，安排萬華散步或夜市行程記得避開平日中段。"
+        },
+        {
+          "text": "第二，老饕搭配才對味：到南機場八棟圓仔湯點慢熬 8 小時花生湯，一定要搭酥脆油條沾湯吃；到阿猜嬤甜湯則是把古早味膨餅撕開浸入熱花生湯裡做「泡餅」吸滿湯汁，再加 10 元小湯圓更有層次；想喝濃稠系港式糖水則推薦信義區佳佳甜品點芝麻糊雙拼核桃露加薑汁湯圓。"
+        },
+        {
+          "text": "第三，下班晚歸或宵夜時段也不用撲空：御品元冰火湯圓五六日開到午夜 00:00、南機場八棟圓仔湯每天開到 24:00、市政府站旁佳佳甜品則開到 23:00，吃完晚餐散步續攤剛剛好。"
+        }
+      ]
+    },
+    {
+      "heading": "台北冬季美食體驗、特展票券與上網預訂比較",
+      "paragraphs": [
+        {
+          "text": "這 6 家老店現場皆以排隊內用或外帶為主；若計畫趁天冷安排台北週末吃甜湯＋泡湯、看 12 月台北特展，或海外旅客來台北自由行需要行動上網，可依需求透過以下平台提前預訂周邊票券與 eSIM："
+        }
+      ],
+      "table": {
+        "caption": "台北美食體驗、票券與旅遊上網管道比較",
+        "columns": [
+          "平台／管道",
+          "主要優勢",
+          "適合搭配項目",
+          "適合對象"
+        ],
+        "rows": [
+          [
+            "Klook",
+            "繁體中文介面、電子憑證即買即用",
+            "台北 12 月特展早鳥票、北投烏來溫泉券與台北交通票券",
+            "想把台北吃甜湯與看展、泡湯排成週末半日遊者"
+          ],
+          [
+            "KKday",
+            "台灣在地美食餐券與伴手禮選擇齊全",
+            "台北人氣餐券、甜點伴手禮預訂與市區體驗",
+            "想順手加訂台北餐廳優惠券或人氣禮盒者"
+          ],
+          [
+            "Trip.com eSIM",
+            "台灣 5G 旅遊 eSIM 免換實體卡、3 分鐘開通",
+            "落地即時查捷運路線、夜市地圖與公休日",
+            "海外或港澳旅客來台北品嚐冬季熱甜湯者"
+          ],
+          [
+            "老店現場消費",
+            "現煮熱湯與手工湯圓現點現吃最有鍋氣",
+            "6 家老店現場點單（建議備妥零錢現金）",
+            "直接走訪通化、雙連、古亭、南機場、華西街與信義者"
+          ]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "q": "這 6 家台北熱甜湯有哪些固定公休日要注意？",
+      "a": "雙連圓仔湯與蔡萬興老店皆為週一公休；華西街阿猜嬤甜湯為週二至週四連休三天（僅營業週五至週一 14:00–21:00），出發前務必先核對日期。"
+    },
+    {
+      "q": "晚上 10 點以後在台北還吃得到熱湯圓嗎？",
+      "a": "可以。南機場夜市的八棟圓仔湯營業至 24:00、通化夜市御品元冰火湯圓平日到 23:30（五六日延長至 00:00）、信義區佳佳甜品開到 23:00，都是熱門宵夜場選擇。"
+    },
+    {
+      "q": "想吃酒釀芝麻湯圓跟古早味花生湯，各自該挑哪一家？",
+      "a": "偏愛桂花酒釀蛋芝麻圓，首推古亭站 1953 年江浙老店「蔡萬興老店」、南機場「八棟圓仔湯」或通化「御品元冰火湯圓」熱酒釀款；想喝古早味花生湯則推南機場「八棟圓仔湯（配油條）」與華西街「阿猜嬤甜湯（花生湯泡餅）」。"
+    },
+    {
+      "q": "不吃酒釀或想找非湯圓系的冬季甜品有推薦嗎？",
+      "a": "推薦大同區雙連站的「雙連圓仔湯」點熱油慢炸花生芝麻燒麻糬配紅豆湯，或到信義區「佳佳甜品」點石磨黑芝麻糊雙拼核桃露，口感濃香滑順同樣暖胃。"
+    }
+  ]
+}
