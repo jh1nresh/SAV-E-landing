@@ -406,8 +406,8 @@ test("high-intent sightseeing posts have custom POST_SEEDS", () => {
   }
 });
 
-test("all 16 travel guides emit zero unsubscribed tp.media links, exactly 1 primary offer, valid ctaText, and non-duplicate offers", () => {
-  assert.equal(editorial.travel.length, 16);
+test("all published travel guides emit zero unsubscribed tp.media links, exactly 1 primary offer, valid ctaText, and non-duplicate offers", () => {
+  assert.ok(editorial.travel.length >= 16, `expected >= 16 travel guides, got ${editorial.travel.length}`);
   const inactiveProgramIds = new Set(
     Object.values(TRAVELPAYOUTS_PROGRAMS)
       .filter((p) => !p.active)

@@ -561,7 +561,7 @@ const LOCATION_RULES = [
   { pattern: /宜蘭|宜兰|礁溪|羅東/, city: '宜蘭', region: '台灣' },
   { pattern: /花蓮|台東|臺東|新竹|桃園/, city: '台灣', region: '台灣' },
   { pattern: /台灣|臺灣|台湾/, city: '台灣', region: '台灣' },
-  { pattern: /上海|迪士尼|武康路|陸家嘴|豫園/, city: '上海', region: '中國' },
+  { pattern: /上海迪士尼|上海|武康路|陸家嘴|豫園/, city: '上海', region: '中國' },
   { pattern: /北京/, city: '北京', region: '中國' },
   { pattern: /東京|东京/, city: '東京', region: '日本' },
   { pattern: /大阪/, city: '大阪', region: '日本' },
