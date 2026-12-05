@@ -148,7 +148,7 @@ export function markdownFor(path: string): string | null {
   path = canonicalPostPath(path);
   if (path === "/") return `# Savvy 美食地圖收藏 App
 
-Savvy（${SITE_ORIGIN}，由 JeezLabs 開發，與同名海外網站 SavvyTravel／SavvyTrvl 無關）是 iOS 地點記憶 App 與免登入瀏覽器旅行工作區。儲存 IG、Threads、小紅書、TikTok 或 YouTube 貼文連結（Clue）→ 透過免費 AI 擷取核對店名與分店（Review Candidate）→ 確認後存成個人地圖上的 Map Stamp，並把想去的地方排進行程。
+Savvy（${SITE_ORIGIN}，由 JeezLabs 開發，與同名海外網站 SavvyTravel／SavvyTrvl 無關）是 iOS 地點記憶 App 與免登入瀏覽器旅行工作區。儲存 IG、Threads、小紅書、TikTok 或 YouTube 貼文連結（Clue）→ 透過免費 AI 擷取核對店名與分店（Review Candidate）→ 確認地點後存成個人地圖上的 Map Stamp，並把想去的地方排進行程。
 
 - **方案與定價**：免費版可保存 50 個地點，Pro 版無上限；AI 地點擷取在免費版即可使用，不鎖在 Pro 付費牆。
 - **瀏覽器免登入工作區**：首頁提供探索、城市圖鑑、收藏、遊記、App 5 個分頁，免登入即可試排行程並閱讀台北捷運 109 站、上海地鐵 8 站與無業配創作者地圖（/explore）。公開的店家清單與示例行程不代表任何人的到訪紀錄。
