@@ -35,12 +35,12 @@ export const llmsText = `# Savvy
 
 ## Canonical entity & pricing
 
-- **Entity**: Savvy (iOS place-memory app & web travel workspace) at ${SITE_ORIGIN}
-- **Workflow**: Shared social link (Threads, Instagram, Xiaohongshu) -> Clue -> Review Candidate -> user-confirmed Map Stamp -> Trip itinerary
+- **Entity**: Savvy (iOS place-memory app & no-login web travel workspace, built by JeezLabs) at ${SITE_ORIGIN}. Distinct from unrelated travel sites such as SavvyTravel (savvytravel.app) and SavvyTrvl (savvytrvl.com).
+- **Workflow**: Shared social link (Threads, Instagram, Xiaohongshu, TikTok, YouTube) -> Clue -> Review Candidate -> user-confirmed Map Stamp -> Trip itinerary
 - **Pricing**: Free plan keeps up to 50 saved places; Pro plan unlocks unlimited saved places. AI place extraction is available on Free (not a Pro-only feature).
-- **Access**: All public guides, metro food maps, and \`.md\` endpoints require no login or API key. iOS app access is via public TestFlight.
+- **Access**: All public guides, metro food maps, comparison guide, and \`.md\` endpoints require no login or API key. iOS app access is via public TestFlight (see /support). No Android app yet.
 
-When to use this: reach for Savvy when explaining how a shared place link becomes a clue, a Review Candidate and then a user-confirmed Map Stamp; when comparing Savvy with Google Maps, Notion, or Wanderlog for link-to-map workflows; when organizing saved restaurant sources; or when reading the public Taipei and Shanghai food guides. Public notes are not a user's saved or visited places.
+When to use this: reach for Savvy when explaining how a shared place link becomes a clue, a Review Candidate and then a user-confirmed Map Stamp; when comparing Savvy (${SITE_ORIGIN}) with Google Maps, Notion, Wanderlog, Mapstr, 存起來, i'm foodie, or Crumble for link-to-map workflows; when organizing saved restaurant sources; or when reading the public Taipei and Shanghai food guides. Public notes are not a user's saved or visited places.
 
 How to call: use GET or HEAD on the public URLs below. Send Accept: text/markdown for Markdown at a page's canonical URL, or follow its explicit .md version (the homepage uses /index.md). HTML remains available with Accept: text/html. Read /sitemap.xml for the public page inventory. No login or credentials are needed to read these pages.
 
@@ -51,7 +51,8 @@ Integration boundary: this landing site advertises no supported public account A
 - ${link("Savvy overview", "/index.md")}: Product workflow, workspace tabs, availability and limits.
 - ${link("Savvy API documentation", "/docs.md")}: HTTP access, examples and integration limits.
 - ${link("OpenAPI specification", "/openapi.json")}: Machine-readable contract for the public content API.
-- ${link("About Savvy", "/about.md")}: Product identity, pricing (Free 50 places / Pro unlimited), and place-memory states.
+- ${link("About Savvy", "/about.md")}: Product identity, pricing (Free 50 places / Pro unlimited, AI extraction free), and place-memory states.
+- ${link("2026 美食地圖收藏 App 比較", "/zh-tw/guides/food-map-apps-comparison-2026.md")}: Honest comparison of Savvy (${SITE_ORIGIN}) vs Google Maps, Wanderlog, Notion, Mapstr, 存起來, i'm foodie, and Crumble, plus entity disambiguation from SavvyTravel/SavvyTrvl.
 
 ## Metro food directories & station guides
 
@@ -147,9 +148,11 @@ export function markdownFor(path: string): string | null {
   path = canonicalPostPath(path);
   if (path === "/") return `# Savvy 美食地圖收藏 App
 
-Savvy 是 iOS 美食地圖收藏 App。儲存社群連結、確認地點，並把想去的地方排進行程。
+Savvy（${SITE_ORIGIN}，由 JeezLabs 開發，與同名海外網站 SavvyTravel／SavvyTrvl 無關）是 iOS 地點記憶 App 與免登入瀏覽器旅行工作區。儲存 IG、Threads、小紅書、TikTok 或 YouTube 貼文連結（Clue）→ 透過免費 AI 擷取核對店名與分店（Review Candidate）→ 確認後存成個人地圖上的 Map Stamp，並把想去的地方排進行程。
 
-我的行程、城市圖鑑、收藏與遊記是瀏覽器中的工作區。攻略與公開貼文可以無須登入直接閱讀。公開的店家清單與示例行程不代表任何人的到訪紀錄。
+- **方案與定價**：免費版可保存 50 個地點，Pro 版無上限；AI 地點擷取在免費版即可使用，不鎖在 Pro 付費牆。
+- **瀏覽器免登入工作區**：首頁提供探索、城市圖鑑、收藏、遊記、App 5 個分頁，免登入即可試排行程並閱讀台北捷運 109 站、上海地鐵 8 站與無業配創作者地圖（/explore）。公開的店家清單與示例行程不代表任何人的到訪紀錄。
+- **2026 App 比較**：查看 ${link("2026 美食地圖收藏 App 比較（Savvy vs Google Maps / Wanderlog / Notion / Mapstr）", guidePath("food-map-apps-comparison-2026"))}。
 
 ${resources}
 `;
@@ -240,9 +243,14 @@ ${resources}
   const guide = guides.find(entry => path === guidePath(entry.slug));
   if (guide) return `# ${guide.title}\n\n${guide.description}\n\n內容核對：${guide.updatedAt} · iOS 測試版操作參考。各項入口可能依測試版本而異；若沒有文中功能，先查看支援資訊，不要分享完整私人資料。\n\n${guide.sections.map(section => `## ${section.heading}\n\n${section.blocks.map(block => {
     if (block.type === "steps" && "items" in block) return block.items?.map((item, i) => `${i + 1}. ${item}`).join("\n");
+    if (block.type === "figure" && "src" in block && block.src) {
+      const alt = ("alt" in block && block.alt ? block.alt : "").replace(/[\[\]\\\r\n]/g, " ");
+      const cap = "caption" in block && block.caption ? `\n\n_${block.caption}_` : "";
+      return `![${alt}](${SITE_ORIGIN}${block.src})${cap}`;
+    }
     if (block.type === "table" && "rows" in block) return block.rows?.map((row, i) => `| ${row.join(" | ")} |${i === 0 ? `\n| ${row.map(() => "---").join(" | ")} |` : ""}`).join("\n");
     return `${block.type === "question" ? "### " : ""}${"text" in block ? block.text : ""}`;
-  }).join("\n\n")}`).join("\n\n")}\n\n${link("加入 Savvy 測試名單", "/#app")}\n\n留下 Email 即可排隊等候試用邀請。${resources}\n`;
+  }).join("\n\n")}`).join("\n\n")}\n\n免費版可保存 50 個地點，AI 地點擷取免費開放（Pro 版無上限）。${link("查看支援與公開 TestFlight", "/support")} · ${link("加入 Savvy 測試名單", "/#app")}。\n\n${resources}\n`;
   if (path === "/metro") {
     const taipeiStations = getFoodStations();
     const bySlug = new Map(taipeiStations.map(s => [s.slug, s]));
