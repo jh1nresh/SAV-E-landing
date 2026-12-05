@@ -44,16 +44,49 @@ export default async function GuidePage({ params }: Props) {
               const key = `${index}-${blockIndex}`;
               if (block.type === "steps" && "items" in block) return <ol key={key}>{block.items?.map((item, itemIndex) => <li id={`instruction-${index}-${blockIndex}-${itemIndex}`} key={item}>{item}</li>)}</ol>;
               if (block.type === "question" && "text" in block) return <h3 key={key}>{block.text}</h3>;
-              if (block.type === "table" && "rows" in block) return <table key={key}><caption>匯入資料與支援範圍</caption><thead><tr>{block.rows?.[0].map((cell) => <th scope="col" key={cell}>{cell}</th>)}</tr></thead><tbody>{block.rows?.slice(1).map((row) => <tr key={row[0]}><th scope="row">{row[0]}</th><td>{row[1]}</td></tr>)}</tbody></table>;
+              if (block.type === "figure" && "src" in block && block.src) {
+                return (
+                  <figure className="guide-figure" key={key}>
+                    <img
+                      src={block.src}
+                      alt={"alt" in block && block.alt ? block.alt : ""}
+                      width={"width" in block && block.width ? block.width : 851}
+                      height={"height" in block && block.height ? block.height : 1848}
+                      loading="lazy"
+                    />
+                    {"caption" in block && block.caption ? <figcaption>{block.caption}</figcaption> : null}
+                  </figure>
+                );
+              }
+              if (block.type === "table" && "rows" in block && block.rows?.length) {
+                const caption = "caption" in block && block.caption ? block.caption : "匯入資料與支援範圍";
+                const cols = block.rows[0].length;
+                return (
+                  <table className={cols > 2 ? "guide-table--multi" : undefined} key={key}>
+                    <caption>{caption}</caption>
+                    <thead>
+                      <tr>{block.rows[0].map((cell) => <th scope="col" key={cell}>{cell}</th>)}</tr>
+                    </thead>
+                    <tbody>
+                      {block.rows.slice(1).map((row) => (
+                        <tr key={row[0]}>
+                          <th scope="row">{row[0]}</th>
+                          {row.slice(1).map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                );
+              }
               return <p key={key}>{"text" in block ? block.text : ""}</p>;
             })}
           </section>
         ))}
         <aside className="guide-next" aria-label="下一步">
           <h2>從一個小步驟開始</h2>
-          <p>準備好自己的來源連結或地點資料，留下 Email 加入測試名單，開放試用時我們會通知你。</p>
+          <p>Savvy 免費版可保存 50 個地點，AI 地點擷取免費開放（Pro 版解鎖無上限）。想直接體驗 iOS 公開 TestFlight 可前往<a href="/support">支援與測試頁</a>，或先在<a href="/">免登入瀏覽器工作區</a>試排行程，也可留下 Email 接收新版本通知。</p>
           <TestList guideSlug={slug} lang="zh-Hant" />
-          <p className="guide-small">留下 Email 即可排隊等候試用邀請；無須在此上傳私人收藏。</p>
+          <p className="guide-small">不需在網站上傳私人收藏；留下 Email 即可收到新版本與測試更新通知。</p>
         </aside>
       </article>
       <BookingCta surface="guide" slug={slug} variant="card" />

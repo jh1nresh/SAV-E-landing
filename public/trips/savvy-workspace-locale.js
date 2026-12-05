@@ -33,7 +33,9 @@ Savvy 社群|Savvy on social media
 小紅書|RedNote
 加入測試名單|Get early access
 把想去的地方，排進下一趟行程。|Turn places you save into places you go.
-滑到一家想吃的店？把貼文連結分享給 Savvy，確認是哪一家，再存到自己的地圖。出門前，把想去的幾站排成行程。|Found somewhere you want to eat? Share the post with Savvy, confirm the place, and save it to your map. When you’re ready to go, turn a few saved places into a trip.
+滑到一家想吃的店？把貼文連結分享給 Savvy，確認是哪一家，再存到自己的地圖。免費版可保存 50 個地點且 AI 地點擷取免費開放，Pro 版無上限。|Found somewhere you want to eat? Share the post with Savvy, confirm the spot, and save it to your map. Free keeps 50 saved places with free AI place extraction; Pro unlocks unlimited places.
+查看公開 iOS TestFlight 連結|Open public iOS TestFlight link
+2026 美食地圖 App 比較|2026 food-map app comparison
 App 介面示意|App preview
 Savvy 收藏清單：把美食與旅行地點集中收藏。|Savvy Saved: collect your food and travel finds in one place.
 Savvy Pocket City 地圖：在台北城市地圖上探索收藏的地點。|Savvy Pocket City map: explore saved places on a city map of Taipei.
@@ -120,7 +122,7 @@ Savvy Pocket City 地圖：在台北城市地圖上探索收藏的地點。|Savv
 捷運美食地圖快捷入口|Metro food map quick links
 台北捷運|Taipei Metro
 Savvy 簡介與站內規模|About Savvy and library stats
-存下 IG / Threads 美食與特展，直接照捷運站與攻略走。|Save IG & Threads food finds and exhibitions, then follow station maps and guides.
+存下 IG、Threads 與小紅書美食貼文並核對分店；免登入即可在瀏覽器試排行程，免費版可存 50 處地點且 AI 擷取免費不鎖 Pro。|Save IG, Threads & RedNote food links with branch checks; plan in the browser with no login, and save up to 50 places free with free AI extraction.
 全站收錄規模|Site library scale
 捷運站美食|Metro stations
 整理指南|Saving guides
@@ -175,11 +177,12 @@ Savvy 簡介與站內規模|About Savvy and library stats
 沒有符合的內容|No matches found
 瀏覽全部 51 篇城市貼文 →|Browse all 51 city posts →
 全部 11 篇旅行攻略 →|All 11 travel guides →
+2026 美食地圖 App 比較 →|2026 food-map app comparison →
 Google Maps 整理指南 →|Google Maps organizing guides →
 捷運站美食地圖|Metro Station Food Maps
 出站就開吃，點選熱門站點直接看周邊精選店家。|Step out and eat—tap a station for curated nearby restaurants.
 台北捷運美食地圖|Taipei Metro Food Map
-涵蓋板南線、淡水信義線與文湖線 23 個熱門捷運站，每站精選 5 家口碑好店與步行距離。|23 Taipei MRT stations across Blue, Red, and Brown lines with 5 curated eats per stop.
+涵蓋台北捷運紅、藍、綠、橘、文湖五大主線共 109 站周邊口碑好店、出口與步行距離。|109 Taipei MRT stations across all 5 main lines (Red, Blue, Green, Orange, Brown) with curated eats, exits, and walking distances.
 台北捷運熱門站點|Popular Taipei MRT stations
 東門|Dongmen
 雙連|Shuanglian
