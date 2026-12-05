@@ -49,6 +49,20 @@ const nextConfig: NextConfig = {
       { source: "/:path+/", destination: "/:path+", permanent: true },
     ];
   },
+  async rewrites() {
+    const shareOrigin = "https://sav-e-app.vercel.app";
+    return [
+      // Forward SAV-E Universal Link and App Clip share routes while keeping
+      // savvy.jeezlabs.io in the address bar. Segment rules never match /trips.
+      { source: "/p/:path*", destination: `${shareOrigin}/p/:path*` },
+      { source: "/trip", destination: `${shareOrigin}/trip` },
+      { source: "/trip/:path+", destination: `${shareOrigin}/trip/:path+` },
+      { source: "/list", destination: `${shareOrigin}/list` },
+      { source: "/r/:path*", destination: `${shareOrigin}/r/:path*` },
+      { source: "/u/:path*", destination: `${shareOrigin}/u/:path*` },
+      { source: "/my/:path*", destination: `${shareOrigin}/my/:path*` },
+    ];
+  },
   async headers() {
     const publicHtmlHeaders = [
       {
@@ -61,6 +75,13 @@ const nextConfig: NextConfig = {
       },
     ];
     return [
+      {
+        source: "/.well-known/apple-app-site-association",
+        headers: [
+          { key: "Content-Type", value: "application/json" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+        ],
+      },
       { source: "/explore", headers: publicHtmlHeaders },
       { source: "/metro", headers: publicHtmlHeaders },
       { source: "/metro/:path*", headers: publicHtmlHeaders },

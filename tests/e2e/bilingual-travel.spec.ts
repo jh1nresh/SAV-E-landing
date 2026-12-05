@@ -40,7 +40,7 @@ test("public HTML guide routes keep CDN Cache-Control and Vary: Accept, /.well-k
     ).toContain("accept");
   }
 
-  const missingHtml = await request.get("/p/private-fixture", {
+  const missingHtml = await request.get("/__ora-missing-page", {
     headers: { Accept: "text/html" },
   });
   expect(missingHtml.status()).toBe(404);
@@ -49,7 +49,9 @@ test("public HTML guide routes keep CDN Cache-Control and Vary: Accept, /.well-k
   const wellKnown = await request.get("/.well-known/apple-app-site-association", {
     headers: { Accept: "application/json" },
   });
-  expect(wellKnown.status()).toBe(404);
+  expect(wellKnown.status()).toBe(200);
+  expect(wellKnown.headers()["content-type"]).toContain("application/json");
+  expect((await wellKnown.json()).appclips?.apps).toEqual(["JC6858UYM9.com.wanderly.app.Clip"]);
 
   for (const slug of launchSlugs) {
     const zhPath = `/zh-tw/travel/${slug}`;

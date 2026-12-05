@@ -31,6 +31,23 @@ export function isPublicCacheableHtmlPath(path: string): boolean {
   );
 }
 
+export function isAppShareRewritePath(path: string): boolean {
+  return (
+    path === "/p" ||
+    path.startsWith("/p/") ||
+    path === "/trip" ||
+    path.startsWith("/trip/") ||
+    path === "/list" ||
+    path.startsWith("/list/") ||
+    path === "/r" ||
+    path.startsWith("/r/") ||
+    path === "/u" ||
+    path.startsWith("/u/") ||
+    path === "/my" ||
+    path.startsWith("/my/")
+  );
+}
+
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   if (path === "/api/public" || path.startsWith("/api/public/")) {
@@ -56,6 +73,7 @@ export function proxy(request: NextRequest) {
   if (path === "/llms.txt") return respond(llmsText, 200, "text/plain");
   const explicit = path.endsWith(".md");
   const format = explicit ? "markdown" : negotiate(request.headers.get("accept"));
+  if (!explicit && format !== "markdown" && isAppShareRewritePath(path)) return NextResponse.next();
   if (format === null) return respond("Available representations: text/html and text/markdown.\n", 406, "text/plain");
   if (format === "markdown") {
     const canonicalPath = path === "/index.md" ? "/" : explicit ? path.slice(0, -3) : path;
