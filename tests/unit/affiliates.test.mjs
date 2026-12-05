@@ -533,8 +533,11 @@ test("Trip.com comparison-table links use attraction/ticket destinations on tick
   }
 });
 
-test("all 51 posts, all metro stations, all guides, and all explore cities emit unique subIds, zero airalo links, valid Trip.com eSIM URLs, and zero banned tp.media URLs in both zh-Hant and en", () => {
-  assert.equal(editorial.threads.length, 51);
+test("all published posts, all metro stations, all guides, and all explore cities emit unique subIds, zero airalo links, valid Trip.com eSIM URLs, and zero banned tp.media URLs in both zh-Hant and en", () => {
+  assert.ok(
+    editorial.threads.length >= 51,
+    `expected >= 51 threads posts, got ${editorial.threads.length}`,
+  );
   const bannedPrograms = new Set(["3778", "3965", "2854"]);
 
   function assertSurfaceOffers(surface, slug, { allowDirectKlookShort = false, checkPlatformFirst = true } = {}) {

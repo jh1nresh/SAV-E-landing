@@ -27,6 +27,7 @@ import {
   toTraditionalZh,
 } from '../../scripts/sync-output-to-web.mjs';
 import { validatePostImages } from '../../lib/post-images.mjs';
+import { getAffiliatesForPage, getTravelMerchantLink } from '../../lib/affiliates-core.mjs';
 import { findBuildScriptViolations } from '../../scripts/guard-build-scripts.mjs';
 
 function makeVp8Webp(width, height) {
@@ -571,16 +572,52 @@ test('buildTravelGuideFromPack preserves main copy in copy-only packs regardless
         `${tc.name}: expected primary section to contain "${tc.expectedMainSnippet}", got: ${primaryText}`,
       );
 
+      const tipsSections = guide.sections.filter(s => s.heading.includes('避坑'));
       if (tc.expectedTipSnippet) {
-        assert.equal(guide.sections.length, 2, `${tc.name}: expected main + tips sections`);
-        const tipsText = guide.sections[1].paragraphs.map(p => p.text).join('\n');
+        assert.equal(tipsSections.length, 1, `${tc.name}: expected tips section`);
+        const tipsText = tipsSections[0].paragraphs.map(p => p.text).join('\n');
         assert.ok(
           tipsText.includes(tc.expectedTipSnippet),
           `${tc.name}: expected tips section to contain "${tc.expectedTipSnippet}"`,
         );
+        assert.equal(guide.sections.length, 3, `${tc.name}: expected main + tips + comparison sections`);
       } else {
-        assert.equal(guide.sections.length, 1, `${tc.name}: expected only main section`);
+        assert.equal(tipsSections.length, 0, `${tc.name}: expected no tips section`);
+        assert.equal(guide.sections.length, 2, `${tc.name}: expected main + comparison sections`);
       }
+
+      // Generated guides must satisfy affiliate CI checks out-of-the-box with zero code edits
+      for (const locale of ['zh-Hant', 'en']) {
+        const offers = getAffiliatesForPage('travel', guide.slug, { locale });
+        assert.ok(offers.length >= 3, `${tc.name}: expected >= 3 offers (${locale})`);
+      }
+      assert.equal(getTravelMerchantLink(guide.slug, 'Airalo'), null);
+      let linkedMerchantRows = 0;
+      const seenTableSubIds = new Set();
+      for (const section of guide.sections) {
+        if (!section.table) continue;
+        for (const [firstCell] of section.table.rows) {
+          const link = getTravelMerchantLink(guide.slug, firstCell, { locale: 'zh-Hant' });
+          if (['Klook', 'Trip.com', 'Trip.com eSIM', 'KKday'].includes(firstCell)) {
+            assert.ok(link, `${tc.name}: expected table link for ${firstCell}`);
+            assert.equal(seenTableSubIds.has(link.subId), false, `${tc.name}: duplicate subId ${link.subId}`);
+            seenTableSubIds.add(link.subId);
+            if (firstCell === 'Trip.com eSIM') {
+              const url = new URL(link.href);
+              assert.equal(url.hostname, 'tw.trip.com');
+              assert.equal(url.pathname, '/things-to-do/list');
+              assert.match(url.searchParams.get('keyword') ?? '', /eSIM/);
+            }
+            linkedMerchantRows += 1;
+          } else {
+            assert.equal(link, null, `${tc.name}: non-merchant row "${firstCell}" must not link`);
+          }
+        }
+      }
+      assert.ok(
+        linkedMerchantRows >= 3,
+        `${tc.name}: expected >= 3 linked merchant rows for CI parity, got ${linkedMerchantRows}`,
+      );
 
       for (const section of guide.sections) {
         assert.ok(section.paragraphs.length > 0, `${tc.name}: non-empty paragraphs`);

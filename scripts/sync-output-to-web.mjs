@@ -778,6 +778,89 @@ function buildTableFromPack(slides, convertSc, title) {
   return null;
 }
 
+function buildMerchantComparisonSection(city, region, title) {
+  const placeLabel = city || region || title;
+  if (region === '台灣') {
+    return {
+      heading: `${placeLabel}順遊交通票券與旅遊上網比較`,
+      paragraphs: [
+        {
+          text: `規劃${placeLabel}行程時，跨縣市高鐵國旅聯票、在地景點體驗與旅遊行動上網可透過以下平台提前比價預訂，現場老店與市場小吃則建議備妥台幣現金零錢：`,
+        },
+      ],
+      table: {
+        caption: `${placeLabel}自由行票券、交通與上網管道比較`,
+        columns: ['平台／管道', '主要優勢', '推薦預訂項目', '適合對象'],
+        rows: [
+          [
+            'Klook',
+            '高鐵國旅聯票與台灣景點電子票一站式比價，QR 憑證即買即用',
+            `${placeLabel}熱門體驗、美食餐券與高鐵聯票`,
+            '想省交通與門票預算、偏好行動憑證的旅人',
+          ],
+          [
+            'KKday',
+            '繁體中文客服與在地一日遊、包車、伴手禮選項豐富',
+            `${placeLabel}周邊一日遊、接駁交通與特色餐券`,
+            '想把美食清單串聯周邊景點與接送者',
+          ],
+          [
+            'Trip.com eSIM',
+            '台灣 5G 高速旅遊 eSIM，落地掃碼即連免換實體卡',
+            '跨區查地圖導航、排隊叫號與即時公休資訊',
+            '海外旅客或需要穩定行動上網的自由行旅人',
+          ],
+          [
+            '現場走訪與現金準備',
+            '保有最地道現場體驗，老店與夜市攤位多採現點現做',
+            '名單內各店現場點餐與排隊（建議備妥現金零錢）',
+            '深入在地街區與市場探索的美食旅人',
+          ],
+        ],
+      },
+    };
+  }
+
+  return {
+    heading: `${placeLabel}行前訂票、住宿與旅遊上網管道比較`,
+    paragraphs: [
+      {
+        text: `安排${placeLabel}自由行，門票、交通接駁、市中心住宿與免換卡 eSIM 建議提前在常用平台比價預訂，避免現場排隊或臨時客滿：`,
+      },
+    ],
+    table: {
+      caption: `${placeLabel}自由行訂票、住宿與上網平台比較`,
+      columns: ['平台／管道', '主要優勢', '推薦預訂項目', '適合對象'],
+      rows: [
+        [
+          'Trip.com',
+          '機票、市中心飯店與熱門景點門票一站式比價，支援多元付款',
+          `${placeLabel}住宿比價、交通票券與景點門票`,
+          '想一次搞定機酒與行程比價的自由行旅人',
+        ],
+        [
+          'Klook',
+          '海外景點電子票與交通周遊券品項齊全，掃 QR Code 快速入場',
+          `${placeLabel}必玩門票、交通卡與特色體驗`,
+          '想免現場排隊購票、重視即買即用體驗者',
+        ],
+        [
+          'KKday',
+          '繁體中文客服支援，機場專車接送與在地一日遊選擇多元',
+          `${placeLabel}機場接送、市區包車與近郊一日團`,
+          '親子同行或不想煩惱跨區轉乘的旅人',
+        ],
+        [
+          'Trip.com eSIM',
+          '免換實體 SIM 卡，掃碼安裝落地即連高速網路',
+          `${placeLabel}行程導航、即時查排隊與翻譯上網`,
+          '重視落地不斷線與免租借 Wi-Fi 機的旅客',
+        ],
+      ],
+    },
+  };
+}
+
 /**
  * Build a schema-valid `content/travel/<slug>.json` record from an output pack.
  */
@@ -931,6 +1014,8 @@ export function buildTravelGuideFromPack(pack, options = {}) {
       paragraphs: normalizedTips.map(text => ({ text })),
     });
   }
+
+  sections.push(buildMerchantComparisonSection(city, region, title));
 
   const faqs = [];
   if (normalizedTips.length > 0) {
