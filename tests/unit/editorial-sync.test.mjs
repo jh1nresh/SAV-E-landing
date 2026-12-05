@@ -459,3 +459,137 @@ test('resolveStagePaths skips gitignored lib/editorial.public.json and stages it
     rmSync(work, { recursive: true, force: true });
   }
 });
+
+test('buildTravelGuideFromPack preserves main copy in copy-only packs regardless of tips and infers Disney cities accurately', () => {
+  const work = mkdtempSync(join(tmpdir(), 'savvy-copy-only-'));
+  try {
+    const cases = [
+      {
+        name: 'copy-only with separate tips block',
+        folder: '2026-12-06-tainan-beef-soup-threads',
+        copyMd: [
+          '# 台南牛肉湯必吃名單｜Threads 貼文文案',
+          '',
+          '## 一、主貼文',
+          '```text',
+          '整理台南 3 家在地老饕早起也要排的溫體牛肉湯。',
+          '',
+          '01 六千泓佐土產牛肉：清晨五點抽號碼牌，頭湯最鮮甜。',
+          '',
+          '02 文章牛肉湯：安平宵夜與早餐都吃得到，招牌牛腩湯必點。',
+          '```',
+          '## 二、作者第 1 則留言',
+          '```text',
+          '2 個避坑補充：',
+          '・週二多數牛墟休市，出發前先確認公休。',
+          '```',
+        ].join('\n'),
+        slides: null,
+        expectedMainSnippet: '六千泓佐土產牛肉',
+        expectedTipSnippet: '週二多數牛墟休市',
+        expectedCity: '台南',
+        expectedRegion: '台灣',
+      },
+      {
+        name: 'copy-only with inline warning tip only',
+        folder: '2026-12-07-kaohsiung-duck-rice',
+        copyMd: [
+          '# 高雄鴨肉飯精選',
+          '',
+          '```text',
+          '鴨肉珍煙燻香氣足，肉燥淋飯配下水湯最剛好。',
+          '',
+          '⚠️ 鹽埕老店週二固定公休，建議十一點半前抵達。',
+          '```',
+        ].join('\n'),
+        slides: null,
+        expectedMainSnippet: '鴨肉珍煙燻香氣足',
+        expectedTipSnippet: '鹽埕老店週二固定公休',
+        expectedCity: '高雄',
+        expectedRegion: '台灣',
+      },
+      {
+        name: 'copy-only without any tips',
+        folder: '2026-12-08-tokyo-disney-guide',
+        copyMd: [
+          '# 東京迪士尼攻略',
+          '',
+          '```text',
+          '東京迪士尼海洋新園區奇幻泉鄉攻略，建議入園立刻抽 DPA。',
+          '```',
+        ].join('\n'),
+        slides: null,
+        expectedMainSnippet: '奇幻泉鄉攻略',
+        expectedTipSnippet: null,
+        expectedCity: '東京',
+        expectedRegion: '日本',
+      },
+      {
+        name: 'slides.json without items/routes/cheat_sheet still preserves main copy alongside tips',
+        folder: '2026-12-09-hk-disney-guide',
+        copyMd: [
+          '# 香港迪士尼一日攻略｜Threads 貼文文案',
+          '',
+          '```text',
+          '香港迪士尼魔雪奇緣世界排隊動線與夜間煙火卡位整理。',
+          '```',
+          '```text',
+          '・提早入園證建議於開園前一小時進場。',
+          '```',
+        ].join('\n'),
+        slides: {
+          title: '香港迪士尼一日攻略',
+          cover: { stamp: '香港' },
+        },
+        expectedMainSnippet: '魔雪奇緣世界排隊動線',
+        expectedTipSnippet: '提早入園證',
+        expectedCity: '香港',
+        expectedRegion: '香港',
+      },
+    ];
+
+    for (const tc of cases) {
+      const packDir = join(work, tc.folder);
+      mkdirSync(packDir, { recursive: true });
+      writeFileSync(join(packDir, '01.webp'), makeVp8Webp(1080, 1350));
+      writeFileSync(join(packDir, 'threads-copy.md'), tc.copyMd);
+      if (tc.slides) {
+        writeFileSync(join(packDir, 'slides.json'), JSON.stringify(tc.slides));
+      }
+      const [pack] = discoverOutputPacks(work).filter(p => p.folder === tc.folder);
+      assert.ok(pack, `pack discovered for ${tc.name}`);
+      const guide = buildTravelGuideFromPack(pack);
+
+      assert.equal(guide.city, tc.expectedCity, `city mismatch for ${tc.name}`);
+      assert.equal(guide.region, tc.expectedRegion, `region mismatch for ${tc.name}`);
+
+      // Primary content section must always come first and retain mainPost prose
+      assert.ok(guide.sections.length >= 1, `sections non-empty for ${tc.name}`);
+      const primaryText = guide.sections[0].paragraphs.map(p => p.text).join('\n');
+      assert.ok(
+        primaryText.includes(tc.expectedMainSnippet),
+        `${tc.name}: expected primary section to contain "${tc.expectedMainSnippet}", got: ${primaryText}`,
+      );
+
+      if (tc.expectedTipSnippet) {
+        assert.equal(guide.sections.length, 2, `${tc.name}: expected main + tips sections`);
+        const tipsText = guide.sections[1].paragraphs.map(p => p.text).join('\n');
+        assert.ok(
+          tipsText.includes(tc.expectedTipSnippet),
+          `${tc.name}: expected tips section to contain "${tc.expectedTipSnippet}"`,
+        );
+      } else {
+        assert.equal(guide.sections.length, 1, `${tc.name}: expected only main section`);
+      }
+
+      for (const section of guide.sections) {
+        assert.ok(section.paragraphs.length > 0, `${tc.name}: non-empty paragraphs`);
+        for (const p of section.paragraphs) {
+          assert.ok(p.text.trim().length > 0, `${tc.name}: non-empty paragraph text`);
+        }
+      }
+    }
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});

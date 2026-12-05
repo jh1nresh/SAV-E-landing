@@ -910,16 +910,6 @@ export function buildTravelGuideFromPack(pack, options = {}) {
     });
   }
 
-  if (parsedCopy.tips.length > 0) {
-    sections.push({
-      heading: '出發前實用提醒與避坑重點',
-      paragraphs: parsedCopy.tips
-        .map(tip => normalizeInlineText(tip, convertSc))
-        .filter(Boolean)
-        .map(text => ({ text })),
-    });
-  }
-
   if (sections.length === 0) {
     const fallbackParas = parsedCopy.mainPost
       .split(/\n{2,}/)
@@ -932,15 +922,21 @@ export function buildTravelGuideFromPack(pack, options = {}) {
     });
   }
 
+  const normalizedTips = parsedCopy.tips
+    .map(tip => normalizeInlineText(tip, convertSc))
+    .filter(Boolean);
+  if (normalizedTips.length > 0) {
+    sections.push({
+      heading: '出發前實用提醒與避坑重點',
+      paragraphs: normalizedTips.map(text => ({ text })),
+    });
+  }
+
   const faqs = [];
-  if (parsedCopy.tips.length > 0) {
+  if (normalizedTips.length > 0) {
     faqs.push({
       q: `前往${title}名單前有哪些一定要注意的公休或排隊提醒？`,
-      a: parsedCopy.tips
-        .slice(0, 3)
-        .map(t => normalizeInlineText(t, convertSc))
-        .filter(Boolean)
-        .join(' '),
+      a: normalizedTips.slice(0, 3).join(' '),
     });
   }
   if (itemNames.length > 0) {
