@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { copyFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
@@ -69,11 +69,18 @@ function isDirectRun() {
 
 function main() {
   const out = process.argv[2] || "public/og.png";
+  const source = resolve("public/og.png");
+  const target = resolve(out);
   console.log(`make-og: start ${out}`);
-  // Keep the original public URL useful for previously shared links.
-  // New metadata points directly to the versioned Sakura artwork.
-  copyFileSync("public/assets/savvy-share-sakura.png", out);
-  console.log(`Updated ${out} from the Sakura share artwork`);
+  const bytes = readFileSync(source);
+  const pngSig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  if (bytes.length < 24 || !bytes.subarray(0, 8).equals(pngSig)) {
+    throw new Error(`Invalid PNG at ${source}`);
+  }
+  if (target !== source) {
+    copyFileSync(source, target);
+  }
+  console.log(`Verified ${out} (${bytes.readUInt32BE(16)}x${bytes.readUInt32BE(20)}) from brand-g4d OG artwork`);
   // Stop before any statement appended after this call can run.
   process.exit(0);
 }
