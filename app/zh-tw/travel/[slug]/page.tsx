@@ -56,7 +56,7 @@ export default async function TravelGuidePage(props: Props) {
         },
       ]
     : [];
-  const defaultImage = `${SITE_ORIGIN}/assets/savvy-share-sakura.png`;
+  const defaultImage = `${SITE_ORIGIN}/assets/savvy-share-monochrome.png`;
   const relatedGuides = [
     ...travelGuides.filter(
       (entry) =>

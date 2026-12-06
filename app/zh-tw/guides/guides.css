@@ -54,7 +54,7 @@
 .guide-place-metro { margin: 8px 0 12px; font-size: 14px; color: var(--muted); line-height: 1.6; }
 .guide-place-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 12px; }
 .guide-place-link { display: inline-block; font-size: 14px; font-weight: 600; }
-.guide-place-ticket { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px; background: var(--forest); color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; }
+.guide-place-ticket { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border-radius: 999px; background: var(--sakura-primary, #1e1d1b); color: var(--sakura-action-ink, #faf9f4); font-size: 14px; font-weight: 700; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) {
   .guide-place-ticket:hover { opacity: 0.92; text-decoration: none; }
 }

@@ -1,36 +1,39 @@
 :root {
   --sakura-type: "Avenir Next", "Nunito", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
-  --sakura-canvas: #fff;
-  --sakura-paper: #fff;
-  --sakura-ink: #1d1a4a;
-  --sakura-muted: #574e70;
-  --sakura-line: #a49ab8;
-  --sakura-edge: #1d1a4a;
-  --sakura-wash: #eeebff;
-  --sakura-primary: #8f8df7;
-  --sakura-action-ink: #1d1a4a;
-  --sakura-shadow: #b8b3ff;
-  --sakura-petal: #ffe0ed;
-  --sakura-brand: #5a4fd8;
-  --sakura-focus: #6543c5;
+  --sakura-canvas: #faf9f4;
+  --sakura-paper: #ffffff;
+  --sakura-ink: #1e1d1b;
+  --sakura-muted: #5f5b55;
+  --sakura-line: rgba(30, 29, 27, 0.14);
+  --sakura-edge: rgba(30, 29, 27, 0.22);
+  --sakura-wash: #f2efe9;
+  --sakura-primary: #1e1d1b;
+  --sakura-action-ink: #faf9f4;
+  --sakura-shadow: rgba(30, 29, 27, 0.12);
+  --sakura-petal: #efece6;
+  --sakura-brand: #1e1d1b;
+  --sakura-focus: #b8481f;
+  --ink-accent: #b8481f;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --sakura-canvas: #181424;
-  --sakura-paper: #251f36;
-  --sakura-ink: #f6efff;
-  --sakura-muted: #cac1dd;
-  --sakura-line: #736689;
-  --sakura-edge: #a791dc;
-  --sakura-wash: #392c54;
-  --sakura-primary: #a9a0ff;
-  --sakura-shadow: #4d3c76;
-  --sakura-petal: #55324e;
-  --sakura-brand: #cdc4ff;
-  --sakura-focus: #e6acff;
+  --sakura-canvas: #0a0a09;
+  --sakura-paper: #141413;
+  --sakura-ink: #faf9f4;
+  --sakura-muted: #9e9b95;
+  --sakura-line: rgba(255, 255, 255, 0.11);
+  --sakura-edge: rgba(255, 255, 255, 0.18);
+  --sakura-wash: #1d1c1a;
+  --sakura-primary: #faf9f4;
+  --sakura-action-ink: #0a0a09;
+  --sakura-shadow: rgba(0, 0, 0, 0.45);
+  --sakura-petal: #242320;
+  --sakura-brand: #faf9f4;
+  --sakura-focus: #d9693e;
+  --ink-accent: #d9693e;
 }
 
 .mobile-nav { display: none; }

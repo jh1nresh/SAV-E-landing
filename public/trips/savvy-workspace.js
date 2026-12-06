@@ -1030,24 +1030,256 @@
     window.renderSavvyGuide(root, guide, {escape, byId, backLink:back(target, label), stop:query.get('stop')});
   }
   function aboutApp() {
-    root.innerHTML = `<article class="app-intro">
-      <div class="app-intro-copy">
-        <div class="app-intro-brand"><img src="/trips/assets/savvy-sakura-violet.png" width="40" height="40" alt="">Savvy 美食地圖收藏 App</div>
-        <h1>把想去的地方，排進下一趟行程。</h1>
-        <p>滑到一家想吃的店？把貼文連結分享給 Savvy，確認是哪一家，再存到自己的地圖。出門前，把想去的幾站排成行程。</p>
-        <span class="waitlist-trigger">
-          <button class="ws-btn app-intro-join" type="button" data-open-waitlist aria-haspopup="dialog" aria-describedby="app-waitlist-hint">加入測試名單</button>
-          <sakuga-tooltip class="waitlist-tooltip" id="app-waitlist-hint" external text="開放試用時，我們會寄信給你，附上加入方式。"></sakuga-tooltip>
-        </span>
-      </div>
-      <figure class="app-intro-preview">
-        <div class="app-intro-posters">
-          <img src="/trips/assets/savvy-app-saved-zh-Hant.png" data-src-zh="/trips/assets/savvy-app-saved-zh-Hant.png" data-src-en="/trips/assets/savvy-app-saved.png" width="851" height="1848" alt="Savvy 收藏清單：把美食與旅行地點集中收藏。">
-          <img src="/trips/assets/savvy-app-map-zh-Hant.png" data-src-zh="/trips/assets/savvy-app-map-zh-Hant.png" data-src-en="/trips/assets/savvy-app-map.png" width="851" height="1848" alt="Savvy Pocket City 地圖：在台北城市地圖上探索收藏的地點。">
+    const bi = (zh, en) => `<span data-l="zh-Hant" lang="zh-Hant">${zh}</span><span data-l="en" lang="en">${en}</span>`;
+    root.innerHTML = `<article class="app-page">
+      <section class="app-hero">
+        <div class="app-intro-brand"><img src="/icon.png" width="22" height="22" alt="">Savvy 美食地圖收藏 App</div>
+        <h1 class="app-hero-title">
+          <span class="app-tone-primary">${bi('把刷到的好店，', 'Turn saved posts')}</span>
+          <span class="app-tone-muted">${bi('變成真的去過。', 'into places you’ve been.')}</span>
+        </h1>
+        <p class="app-hero-lead">${bi(
+          '貼上 IG、小紅書或 Threads 連結，確認店家並存進口袋地圖，抵達時按「我到了」蓋下一枚印章。',
+          'Share a link from IG, Xiaohongshu, or Threads, confirm the exact venue on your pocket map, and stamp it when you arrive.'
+        )}</p>
+        <div class="app-hero-actions">
+          <span class="waitlist-trigger">
+            <button class="app-pill app-pill--primary app-intro-join" type="button" data-open-waitlist aria-haspopup="dialog" aria-describedby="app-waitlist-hint">加入測試名單</button>
+            <sakuga-tooltip class="waitlist-tooltip" id="app-waitlist-hint" external text="開放試用時，我們會寄信給你，附上加入方式。"></sakuga-tooltip>
+          </span>
         </div>
-        <figcaption>App 介面示意</figcaption>
-      </figure>
+
+        <div class="app-hero-stage" aria-label="Savvy iOS 最新實機畫面預覽">
+          <figure class="app-device app-device--side">
+            <img src="/trips/assets/app/v9-map-pins.webp" width="640" height="1391" alt="Savvy 地圖檢視：在街道地圖上看到收藏店家的圓形實景圖釘與熱度標記" loading="eager">
+          </figure>
+          <figure class="app-device app-device--center">
+            <img src="/trips/assets/app/v9-saved-wall.webp" width="640" height="1391" alt="Savvy 最新黑白照片牆：一目了然區分已收藏與去過的台北好店" fetchpriority="high" loading="eager">
+          </figure>
+          <figure class="app-device app-device--side">
+            <img src="/trips/assets/app/v9-memory-walk.webp" width="640" height="1391" alt="Savvy 你的散步足跡：用相框與日期留住真實去過的每一家店" loading="eager">
+          </figure>
+        </div>
+      </section>
+
+      <section class="app-section app-bento" aria-labelledby="app-bento-heading">
+        <header class="app-section-head">
+          <h2 id="app-bento-heading" class="app-two-tone">
+            <span class="app-tone-primary">${bi('你存過一百篇貼文。', 'You saved a hundred posts.')}</span>
+            <span class="app-tone-muted">${bi('出門前卻一篇都找不到。', 'None of them showed up when you went out.')}</span>
+          </h2>
+        </header>
+
+        <div class="app-bento-grid">
+          <div class="app-bento-card app-bento-card--wide">
+            <div class="app-bento-media app-bento-media--triptych">
+              <img src="/trips/news-assets/taipei-coffee-festival-hero.webp" width="1280" height="720" alt="台北獨立咖啡館精選" loading="lazy">
+              <img src="/trips/news-assets/benbang.webp" width="800" height="600" alt="上海本幫菜實拍" loading="lazy">
+              <img src="/trips/news-assets/discovery-live-tokyo.webp" width="800" height="600" alt="東京街頭探索" loading="lazy">
+            </div>
+            <div class="app-bento-body">
+              <h3>${bi('從任何社群一鍵存下', 'Save from anywhere')}</h3>
+              <p>${bi('貼上 IG、小紅書、Threads 或抖音連結，自動辨識正確店家與分店，並永久保留原始貼文出處。', 'Share links from IG, Xiaohongshu, Threads, or Douyin. Savvy resolves the exact branch and keeps the original post attached.')}</p>
+            </div>
+          </div>
+
+          <div class="app-bento-card app-bento-card--wide">
+            <div class="app-bento-media app-bento-media--duo">
+              <img src="/trips/news-assets/metro-taipei-preview.webp" width="1200" height="750" alt="台北捷運美食地圖預覽" loading="lazy">
+              <img src="/trips/news-assets/discovery-live-taipei.webp" width="800" height="600" alt="台北城市實景" loading="lazy">
+            </div>
+            <div class="app-bento-body">
+              <h3>${bi('附近一眼看出順路好店', 'Nearby places at a glance')}</h3>
+              <p>${bi('不用翻相簿或收藏夾，打開 App 直接按距離排好今天在附近、存過還沒去的好店。', 'Stop digging through screenshots and folders. Open Savvy to see saved places ranked by what is close right now.')}</p>
+            </div>
+          </div>
+
+          <div class="app-bento-card app-bento-card--plain">
+            <h3>${bi('按「我到了」蓋下一枚印泥紅章', 'Tap to stamp on arrival')}</h3>
+            <p>${bi('虛線卡片變成實線「去過」。只在你按下時單次確認抵達，不背景追蹤、不保存座標。', 'Dashed cards turn solid when you arrive. One-shot check-in only, with zero background tracking and no stored coordinates.')}</p>
+          </div>
+
+          <div class="app-bento-card app-bento-card--plain">
+            <h3>${bi('只留真去過的人與原貼文', 'Original creators, zero shills')}</h3>
+            <p>${bi('每個地點都清楚標示來自哪位創作者或朋友分享，不混入業配廣告與灌水星等。', 'Every place stays linked to the creator or friend who shared it, without sponsored rankings or noisy star averages.')}</p>
+          </div>
+
+          <div class="app-bento-card app-bento-card--plain">
+            <h3>${bi('把順路的收藏串成當日行程', 'Turn saves into a walking day')}</h3>
+            <p>${bi('挑幾家想去的店，自動計算步行距離與營業時間，出門前不再臨時開十個分頁。', 'Pick a handful of saved spots to build a walkable route with opening hours before you step outside.')}</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="app-section app-workflow" aria-labelledby="app-workflow-heading">
+        <header class="app-section-head">
+          <h2 id="app-workflow-heading" class="app-two-tone">
+            <span class="app-tone-primary">${bi('三步完成一次踩點。', 'Three steps from scroll to stamp.')}</span>
+            <span class="app-tone-muted">${bi('存、去、蓋章。', 'Save, visit, stamp.')}</span>
+          </h2>
+        </header>
+
+        <div class="app-wf-layout">
+          <div class="app-wf-tabs" role="tablist" aria-label="Savvy 使用步驟">
+            <button type="button" class="app-wf-tab" role="tab" aria-selected="true" data-wf-step="wall">
+              <span class="app-wf-num">1</span>
+              <span class="app-wf-copy">
+                <strong>${bi('收成一張黑白照片牆', 'Collect onto your photo wall')}</strong>
+                <small>${bi('貼上社群連結即可入庫，打勾代表去過、書籤代表還沒去，一眼辨識。', 'Save venues from social posts onto one clean wall, with checkmarks for visited and bookmarks for next.')}</small>
+              </span>
+            </button>
+            <button type="button" class="app-wf-tab" role="tab" aria-selected="false" data-wf-step="detail">
+              <span class="app-wf-num">2</span>
+              <span class="app-wf-copy">
+                <strong>${bi('保留原文與「給司機看」', 'Original posts & taxi card')}</strong>
+                <small>${bi('每家店保留 IG／小紅書原文連結、路線導航與放大地址卡，打車超方便。', 'Keep the original creator post, one-tap directions, and a full-screen address card to show drivers.')}</small>
+              </span>
+            </button>
+            <button type="button" class="app-wf-tab" role="tab" aria-selected="false" data-wf-step="planner">
+              <span class="app-wf-num">3</span>
+              <span class="app-wf-copy">
+                <strong>${bi('一鍵排成 1–3 天順路行程', 'Auto-sort into 1–3 day routes')}</strong>
+                <small>${bi('依生活圈與地理動線自動排序，幫你算好每站距離，還能直接分享給旅伴。', 'Automatically groups your saves by neighborhood and walking distance, ready to share with friends.')}</small>
+              </span>
+            </button>
+            <button type="button" class="app-wf-tab" role="tab" aria-selected="false" data-wf-step="walk">
+              <span class="app-wf-num">4</span>
+              <span class="app-wf-copy">
+                <strong>${bi('把去過的地方變成你的散步', 'Turn visits into your memory walk')}</strong>
+                <small>${bi('紀錄每一次真實造訪的日期與筆記，把城市足跡做成只屬於你的視覺日記。', 'Every real visit becomes a dated frame and note along your personal city memory walk.')}</small>
+              </span>
+            </button>
+          </div>
+
+          <div class="app-wf-stage" role="tabpanel" aria-live="polite" data-wf-stage></div>
+        </div>
+      </section>
+
+      <section class="app-section app-plans" aria-labelledby="app-plans-heading">
+        <header class="app-section-head">
+          <h2 id="app-plans-heading" class="app-two-tone">
+            <span class="app-tone-primary">${bi('從免費開始。', 'Start free.')}</span>
+            <span class="app-tone-muted">${bi('真的愛存再升級。', 'Upgrade when your map grows.')}</span>
+          </h2>
+        </header>
+
+        <div class="app-plan-grid">
+          <div class="app-plan-card">
+            <div class="app-plan-head">
+              <h3>Free</h3>
+              <span class="app-plan-note">${bi('免費使用', 'Free')}</span>
+            </div>
+            <p class="app-plan-desc">${bi('適合剛開始整理私房地圖的日常收藏。', 'Everything you need to start turning posts into real visits.')}</p>
+            <ul class="app-plan-list">
+              <li>${bi('最多收藏 50 個已確認地點', 'Up to 50 confirmed saved places')}</li>
+              <li>${bi('IG / 小紅書 / Threads 連結解析與原始出處', 'Social link parsing with original source attribution')}</li>
+              <li>${bi('完整口袋地圖與「我到了」實地蓋章', 'Full pocket city map and one-tap arrival stamps')}</li>
+              <li>${bi('支援繁體中文與英文介面', 'Traditional Chinese and English interface')}</li>
+            </ul>
+          </div>
+
+          <div class="app-plan-card app-plan-card--pro">
+            <div class="app-plan-head">
+              <h3>Savvy Pro</h3>
+              <span class="app-plan-note">${bi('依 App Store 當地價格', 'Localized App Store pricing')}</span>
+            </div>
+            <p class="app-plan-desc">${bi('給重度探店與跨城市旅行者的無上限地圖護照。', 'Unlimited place memory for frequent explorers and multi-city trips.')}</p>
+            <ul class="app-plan-list">
+              <li>${bi('無上限地點收藏與多城市護照檔案', 'Unlimited saved places and multi-city passport archive')}</li>
+              <li>${bi('多日行程步行路線與營業時間標註', 'Multi-day walking routes with opening-hour checks')}</li>
+              <li>${bi('朋友共享清單與共同排行程', 'Shared friend lists and collaborative trip planning')}</li>
+              <li>${bi('所有未來 Ink Notebook 新功能更新', 'All upcoming Ink Notebook features included')}</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="app-proof-banner">
+          <div class="app-proof-meta">
+            <strong>${bi('目前開放 iOS TestFlight 早期測試', 'iOS TestFlight early access is open')}</strong>
+            <span>${bi('免費存 50 個地點 · 零背景定位追蹤 · 繁體中文與英文', '50 free places · Zero background tracking · Traditional Chinese and English')}</span>
+          </div>
+          <button class="app-pill app-pill--primary" type="button" data-open-waitlist aria-haspopup="dialog">${bi('預約 TestFlight 搶先體驗', 'Reserve TestFlight spot')}</button>
+        </div>
+      </section>
+
+      <section class="app-section app-faq" aria-labelledby="app-faq-heading">
+        <div class="app-faq-intro">
+          <h2 id="app-faq-heading" class="app-two-tone">
+            <span class="app-tone-primary">${bi('常見問題。', 'Questions,')}</span>
+            <span class="app-tone-muted">${bi('一次說清楚。', 'answered.')}</span>
+          </h2>
+          <p>${bi('還有其他想法或測試回饋？歡迎直接寫信給我們。', 'Have another question or TestFlight feedback? Reach out anytime.')}</p>
+          <a class="app-pill app-pill--ghost" href="/contact">${bi('聯絡我們', 'Contact us')}</a>
+        </div>
+
+        <div class="app-faq-list">
+          <details class="app-faq-item" open>
+            <summary>${bi('Savvy 跟 Google Maps 收藏清單有什麼不同？', 'How is Savvy different from Google Maps saved lists?')}</summary>
+            <p>${bi('Google Maps 適合導航，但存了 200 個愛心之後往往忘記當初為什麼存、誰推薦的。Savvy 幫你保留原始貼文出處，用虛線與實線區分還沒去與真的去過，並用實地蓋章記錄你的城市足跡。', 'Google Maps is built for navigation, not memory. Savvy keeps the original post and creator behind every save, separates unvisited clues (dashed) from visited stamps (solid), and records real-world check-ins without clutter.')}</p>
+          </details>
+          <details class="app-faq-item">
+            <summary>${bi('「我到了」蓋章會在背景追蹤我的定位嗎？', 'Does the arrival stamp track my location in the background?')}</summary>
+            <p>${bi('完全不會。Savvy 只在你主動按下「我到了」的那一瞬間做單次距離確認，不會在背景讀取定位，也不會把你的 GPS 座標存到紀錄裡。', 'Never. Savvy only checks your proximity once when you explicitly tap the arrival button. There is zero background location tracking and no coordinates are written to your visit log.')}</p>
+          </details>
+          <details class="app-faq-item">
+            <summary>${bi('支援哪些社群平台的連結？', 'Which social platforms are supported?')}</summary>
+            <p>${bi('支援 Instagram、小紅書、Threads、抖音與一般網頁文章連結；透過 iOS 分享選單即可直接傳進 Savvy，也可以手動貼上連結。', 'Instagram, Xiaohongshu, Threads, Douyin, and standard web links. Send links straight from the iOS Share Sheet or paste them directly inside Savvy.')}</p>
+          </details>
+          <details class="app-faq-item">
+            <summary>${bi('免費版 50 個地點存滿後會刪掉我的資料嗎？', 'What happens when I reach the 50-place Free limit?')}</summary>
+            <p>${bi('不會。所有已收藏的地點、筆記與去過印章都會完整保留，你隨時可以檢視、整理或選擇升級 Pro 解除上限。', 'Your saved places, notes, and visit stamps stay completely intact. You can browse or organize them anytime, or upgrade to Pro whenever you want unlimited capacity.')}</p>
+          </details>
+          <details class="app-faq-item">
+            <summary>${bi('如何加入 iOS TestFlight 早期測試？', 'How do I join iOS TestFlight early access?')}</summary>
+            <p>${bi('點選頁面上的「加入測試名單」留下 Email，開放新一批名額時我們會直接寄送 TestFlight 邀請連結給你。', 'Click Get early access on this page and leave your email. We send TestFlight invitations directly as each new batch opens.')}</p>
+          </details>
+        </div>
+      </section>
     </article>`;
+
+    const stage = root.querySelector('[data-wf-stage]');
+    const wfTabs = [...root.querySelectorAll('[data-wf-step]')];
+    const screens = {
+      wall: {
+        src: '/trips/assets/app/v9-saved-wall.webp',
+        alt: 'Savvy 收藏照片牆實機畫面',
+        captionZh: '美觀園、福州世祖胡椒餅、阜杭豆漿、阿宗麵線一目了然',
+        captionEn: 'Your saved spots organized on a clean photo wall'
+      },
+      detail: {
+        src: '/trips/assets/app/v9-place-detail.webp',
+        alt: 'Savvy 店家詳情、社群原文與給司機看實機畫面',
+        captionZh: '保留社群原文、一鍵導航與「給司機看」放大地址卡',
+        captionEn: 'Original social post, directions, and driver address card'
+      },
+      planner: {
+        src: '/trips/assets/app/v9-trip-planner.webp',
+        alt: 'Savvy 台北 2 天順路行程自動排序實機畫面',
+        captionZh: '依生活圈自動排成 1–3 天順路行程，每站距離清清楚楚',
+        captionEn: 'Auto-sorted 1–3 day itineraries grouped by neighborhood'
+      },
+      walk: {
+        src: '/trips/assets/app/v9-memory-walk.webp',
+        alt: 'Savvy 你的散步視覺足跡實機畫面',
+        captionZh: '用時間軸與相框記錄你真實走過的城市散步記憶',
+        captionEn: 'A visual timeline of the places you actually visited'
+      }
+    };
+    const renderWf = step => {
+      if (!stage) return;
+      wfTabs.forEach(btn => btn.setAttribute('aria-selected', String(btn.dataset.wfStep === step)));
+      const item = screens[step] || screens.wall;
+      stage.innerHTML = `<figure class="app-wf-shot">
+        <div class="app-wf-frame">
+          <img src="${item.src}" width="640" height="1391" alt="${item.alt}">
+        </div>
+        <figcaption>${bi(item.captionZh, item.captionEn)}</figcaption>
+      </figure>`;
+    };
+    renderWf('wall');
+    wfTabs.forEach(btn => {
+      btn.addEventListener('click', () => renderWf(btn.dataset.wfStep));
+    });
   }
   const mobileNav = document.querySelector('.mobile-nav');
   const mobileTrigger = mobileNav.querySelector('summary');

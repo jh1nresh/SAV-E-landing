@@ -72,7 +72,7 @@ function main() {
   console.log(`make-og: start ${out}`);
   // Keep the original public URL useful for previously shared links.
   // New metadata points directly to the versioned Sakura artwork.
-  copyFileSync("public/assets/savvy-share-sakura.png", out);
+  copyFileSync("public/assets/savvy-share-monochrome.png", out);
   console.log(`Updated ${out} from the Sakura share artwork`);
   // Stop before any statement appended after this call can run.
   process.exit(0);

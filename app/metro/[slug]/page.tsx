@@ -66,7 +66,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const description = guideDescription(station);
   const metadata = guideMetadata(title, description, `/metro/${station.slug}`);
   const photo = shopPhoto(station, station.shops[0]);
-  const ogImageUrl = absoluteAssetUrl(photo ?? '/assets/savvy-share-sakura.png');
+  const ogImageUrl = absoluteAssetUrl(photo ?? '/assets/savvy-share-monochrome.png');
   const ogImageAlt = photo && station.shops[0]?.name
     ? `${guideStationName(station)}美食：${station.shops[0].name}`
     : `${guideHeading(station)}｜Savvy`;

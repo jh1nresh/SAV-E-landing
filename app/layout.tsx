@@ -13,8 +13,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#251f36" },
+    { media: "(prefers-color-scheme: light)", color: "#faf9f4" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a09" },
   ],
 };
 
@@ -32,9 +32,9 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/assets/savvy-share-sakura.png",
-        width: 1732,
-        height: 908,
+        url: "/assets/savvy-share-monochrome.png",
+        width: 1200,
+        height: 630,
         alt: "Savvy",
       },
     ],
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE_ZH,
     description: SITE_DESCRIPTION_ZH,
-    images: ["/assets/savvy-share-sakura.png"],
+    images: ["/assets/savvy-share-monochrome.png"],
   },
 };
 

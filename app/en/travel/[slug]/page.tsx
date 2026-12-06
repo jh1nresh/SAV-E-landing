@@ -50,7 +50,7 @@ export default async function EnglishTravelGuidePage(props: Props) {
     guide.slug === "taipei-dec-2026-exhibitions"
       ? "6 exhibitions from NT$280"
       : `${ticketPlaces.length} curated ticketed spots`;
-  const defaultImage = `${SITE_ORIGIN}/assets/savvy-share-sakura.png`;
+  const defaultImage = `${SITE_ORIGIN}/assets/savvy-share-monochrome.png`;
   const relatedGuides = enTravelGuides.filter((entry) => entry.slug !== guide.slug).slice(0, 4);
   const faqNodes = en.faqs?.length
     ? [

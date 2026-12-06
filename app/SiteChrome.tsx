@@ -36,7 +36,7 @@ const CityContext = createContext<{ city: CityId; setCity: (city: CityId) => voi
 export function useSiteCity() { return useContext(CityContext); }
 
 function syncThemeColor(theme: "dark" | "light") {
-  const color = theme === "dark" ? "#251f36" : "#ffffff";
+  const color = theme === "dark" ? "#0a0a09" : "#faf9f4";
   const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
   if (metas.length === 0) {
     const meta = document.createElement("meta");
