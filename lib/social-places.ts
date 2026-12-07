@@ -43,6 +43,7 @@ export interface CityFacet {
 
 const CITY_LABELS: Record<string, { zh: string; en: string }> = {
   taipei: { zh: "台北", en: "Taipei" },
+  new_taipei: { zh: "新北", en: "New Taipei" },
   shanghai: { zh: "上海", en: "Shanghai" },
   beijing: { zh: "北京", en: "Beijing" },
   shenzhen: { zh: "深圳", en: "Shenzhen" },
@@ -61,12 +62,23 @@ const CITY_LABELS: Record<string, { zh: string; en: string }> = {
   yilan: { zh: "宜蘭", en: "Yilan" },
   taoyuan: { zh: "桃園", en: "Taoyuan" },
   hsinchu: { zh: "新竹", en: "Hsinchu" },
+  miaoli: { zh: "苗栗", en: "Miaoli" },
+  changhua: { zh: "彰化", en: "Changhua" },
+  nantou: { zh: "南投", en: "Nantou" },
+  yunlin: { zh: "雲林", en: "Yunlin" },
+  pingtung: { zh: "屏東", en: "Pingtung" },
+  hualien: { zh: "花蓮", en: "Hualien" },
+  taitung: { zh: "台東", en: "Taitung" },
+  penghu: { zh: "澎湖", en: "Penghu" },
+  kinmen: { zh: "金門", en: "Kinmen" },
+  lienchiang: { zh: "馬祖", en: "Matsu" },
   tokyo: { zh: "東京", en: "Tokyo" },
   hongkong: { zh: "香港", en: "Hong Kong" },
 };
 
 const PRIORITY_CITY_ORDER = [
   "taipei",
+  "new_taipei",
   "shanghai",
   "beijing",
   "shenzhen",
@@ -85,6 +97,16 @@ const PRIORITY_CITY_ORDER = [
   "yilan",
   "taoyuan",
   "hsinchu",
+  "miaoli",
+  "changhua",
+  "nantou",
+  "yunlin",
+  "pingtung",
+  "hualien",
+  "taitung",
+  "penghu",
+  "kinmen",
+  "lienchiang",
 ];
 
 let cachedPack: SocialPlacePackPublic | null = null;
@@ -189,10 +211,16 @@ export function getInitialFeaturedSocialPlaces(limit = 28): SocialPlaceWithLinks
   return [...picked.values()];
 }
 
-export function getSocialCreators(): CreatorProfilePublic[] {
+export function getSocialCreators(limit?: number): CreatorProfilePublic[] {
   const pack = getSocialPlacePack();
-  const activeHandles = new Set(pack.social_links.map((link) => link.creator_handle));
-  return pack.creators.filter((creator) => activeHandles.has(creator.creator_handle));
+  const counts = new Map<string, number>();
+  for (const link of pack.social_links) {
+    counts.set(link.creator_handle, (counts.get(link.creator_handle) ?? 0) + 1);
+  }
+  const active = pack.creators
+    .filter((creator) => (counts.get(creator.creator_handle) ?? 0) > 0)
+    .sort((a, b) => (counts.get(b.creator_handle) ?? 0) - (counts.get(a.creator_handle) ?? 0));
+  return typeof limit === "number" ? active.slice(0, limit) : active;
 }
 
 export function getCityDisplayLabel(city: string): { zh: string; en: string } {

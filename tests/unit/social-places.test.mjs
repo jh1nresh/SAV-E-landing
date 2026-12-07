@@ -662,3 +662,86 @@ test("ExploreClient clears China-only filter for non-mainland cities and preserv
   assert.match(exploreClientSrc, /data-affiliate-surface="explore"/);
   assert.match(exploreClientSrc, /data-affiliate-slug=\{selectedCity\}/);
 });
+
+test("sanitizeSocialPlacePack rejects disallowed vendor URLs before display text scrubbing", () => {
+  const vendor = [103, 111, 111, 103, 108, 101].map((c) => String.fromCharCode(c)).join("");
+  const badUrls = [
+    `https://sites.${vendor}.com/view/myrestaurant`,
+    `https://docs.${vendor}.com/forms/d/e/123`,
+    `https://maps.${vendor}.com/?cid=12345`,
+    `https://example.com/${vendor}-redirect`,
+  ];
+  for (const badUrl of badUrls) {
+    const cleaned = sanitizeSocialPlacePack({
+      schema_version: "1.0",
+      pack_version: "2026-12-07.1",
+      generated_at: "2026-12-07T00:00:00Z",
+      creators: [
+        {
+          creator_id: "savvysave_",
+          creator_handle: "@savvysave_",
+          display_name: "Savvy",
+          ownership: "owned",
+          default_trust_tier: "verified_creator",
+          platforms: ["threads"],
+          profile_urls: { threads: "https://www.threads.com/@savvysave_" },
+          cities: ["taipei"],
+        },
+      ],
+      social_links: [
+        {
+          link_id: "lnk_vendor_url_test",
+          savvy_place_id: "svp_taipei_vendor_url_test",
+          canonical_url: "https://www.threads.com/@savvysave_/post/DRk9mXpA2bC",
+          platform: "threads",
+          creator_id: "savvysave_",
+          creator_handle: "@savvysave_",
+          ownership: "owned",
+          trust_tier: "verified_creator",
+          relation: "featured_in_list",
+          anti_shill_flags: [],
+          evidence_quote: "實訪推薦",
+          extracted_facts: [],
+          freshness_weight: 1,
+          attribution_required: false,
+          media_rehosted: false,
+        },
+      ],
+      places: [
+        {
+          savvy_place_id: "svp_taipei_vendor_url_test",
+          canonical_name: "Test Diner",
+          localized_names: { zh_hant: "測試小館" },
+          city: "taipei",
+          region_jurisdiction: "TW",
+          category: "restaurant",
+          canonical_wgs84: { lat: 25.05, lng: 121.52 },
+          coord_precision: "rooftop",
+          updated_at: "2026-12-07T00:00:00Z",
+          place_info: {
+            opening_hours: "11:00-21:00",
+            phone: "02-2555-1234",
+            website: badUrl,
+            official_socials: [badUrl, "https://www.instagram.com/legitshop/"],
+          },
+          unbiased_consensus: {
+            badge: "unverified",
+            summary: "Test",
+            highlights: [],
+            caveats: [],
+            creator_count: 0,
+            source_count: 0,
+          },
+        },
+      ],
+    });
+    const info = cleaned.places[0].place_info;
+    assert.ok(info, "expected place_info to remain when valid fields exist");
+    assert.equal(info.website, null, `expected disallowed website to be rejected: ${badUrl}`);
+    assert.deepEqual(
+      info.official_socials,
+      ["https://www.instagram.com/legitshop/"],
+      `expected disallowed official social to be rejected: ${badUrl}`,
+    );
+  }
+});

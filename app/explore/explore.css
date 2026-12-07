@@ -207,6 +207,56 @@
   box-shadow: 0 4px 16px var(--sakura-shadow, rgba(30, 29, 27, 0.18));
 }
 
+.explore-card__media {
+  margin: -20px -20px 14px;
+  overflow: hidden;
+  border-radius: 14px 14px 0 0;
+  border-bottom: 1px solid var(--sakura-line, rgba(30, 29, 27, 0.1));
+  background: var(--sakura-wash, #f2efe9);
+}
+
+.explore-card__media img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.explore-card__credit {
+  padding: 4px 12px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--sakura-muted, #5f5b55);
+  background: var(--sakura-wash, #f2efe9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.explore-card__official-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.explore-card__official-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--sakura-line, rgba(30, 29, 27, 0.18));
+  background: var(--sakura-wash, #f2efe9);
+  color: var(--sakura-ink, #1e1d1b);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.explore-card__official-pill:hover {
+  border-color: var(--sakura-brand, #1e1d1b);
+}
+
 .explore-card__top {
   display: flex;
   flex-wrap: wrap;

@@ -28,8 +28,11 @@ export const metadata: Metadata = guideMetadata(
 
 export default function ExplorePage() {
   const pack = getSocialPlacePack();
-  const initialPlaces = getInitialFeaturedSocialPlaces(28);
-  const creators = getSocialCreators();
+  const initialPlaces = getInitialFeaturedSocialPlaces(16).map((place) => ({
+    ...place,
+    links: place.links.slice(0, 3),
+  }));
+  const creators = getSocialCreators(24);
   const cities = getSocialCities();
 
   const affiliatesByCity: Record<string, AffiliateItem[]> = {

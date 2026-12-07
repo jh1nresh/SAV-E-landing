@@ -89,6 +89,20 @@ export interface UnbiasedConsensusData {
   freshness_score: number;
 }
 
+export interface CoverImage {
+  url: string;
+  source: "savvy_owned" | "wikimedia_commons";
+  license: string | null;
+  attribution: string | null;
+}
+
+export interface PlaceInfo {
+  opening_hours: string | null;
+  phone: string | null;
+  website: string | null;
+  official_socials: string[];
+}
+
 export interface CanonicalPlacePublic {
   savvy_place_id: string;
   canonical_name: string;
@@ -115,6 +129,8 @@ export interface CanonicalPlacePublic {
     osm_id: string | null;
   };
   inbound_china_kit: InboundChinaKit | null;
+  cover_image?: CoverImage | null;
+  place_info?: PlaceInfo | null;
   unbiased_consensus: UnbiasedConsensusData;
   pack_version: string;
   updated_at: string;
