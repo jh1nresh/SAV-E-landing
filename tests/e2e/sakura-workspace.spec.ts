@@ -159,9 +159,9 @@ test("English signup labels and confirmation use early access", async ({ page })
 test("/earlyaccess deep-links directly into the homepage waitlist modal in zh-Hant and English", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  let requests = 0;
+  const payloads: Array<Record<string, unknown>> = [];
   await page.route("**/api/test-list", async route => {
-    requests++;
+    payloads.push(route.request().postDataJSON());
     await route.fulfill({ json: { state: "confirmed" } });
   });
 
@@ -171,7 +171,7 @@ test("/earlyaccess deep-links directly into the homepage waitlist modal in zh-Ha
   await zhDialog.getByRole("textbox", { name: "Email" }).fill("early@example.com");
   await zhDialog.getByRole("button", { name: "加入測試名單" }).click();
   await expect(zhDialog.getByRole("status")).toContainText("已收到報名");
-  expect(requests).toBe(1);
+  expect(payloads).toEqual([{ email: "early@example.com", guideSlug: "earlyaccess" }]);
   await zhDialog.getByRole("button", { name: "關閉" }).click();
   await expect(zhDialog).toBeHidden();
   await expect(page).toHaveURL(/\/$/);
@@ -179,6 +179,10 @@ test("/earlyaccess deep-links directly into the homepage waitlist modal in zh-Ha
   await page.goto("/earlyaccess?lang=en");
   const enDialog = page.getByRole("dialog", { name: "Savvy early access" });
   await expect(enDialog).toBeVisible();
+  await enDialog.getByRole("textbox", { name: "Email" }).fill("early-en@example.com");
+  await enDialog.getByRole("button", { name: "Get early access" }).click();
+  await expect(enDialog.getByRole("status")).toContainText("We’ll email you when early access opens.");
+  expect(payloads[1]).toEqual({ email: "early-en@example.com", guideSlug: "earlyaccess", lang: "en" });
 });
 
 for (const width of [320, 1280]) {

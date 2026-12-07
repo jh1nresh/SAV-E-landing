@@ -99,10 +99,15 @@
     submit.disabled = true;
     report('submitting');
     try {
+      const payload = { email: new FormData(waitlistForm).get('email') };
+      if (isEarlyAccessEntry()) {
+        payload.guideSlug = 'earlyaccess';
+        if (page.lang === 'en') payload.lang = 'en';
+      }
       const response = await fetch(waitlistForm.action, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: new FormData(waitlistForm).get('email') }),
+        body: JSON.stringify(payload),
         signal: AbortSignal.timeout(30_000)
       });
       const result = await response.json();
