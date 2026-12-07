@@ -43,6 +43,20 @@ const PRECISION_LABELS: Record<string, { zh: string; en: string }> = {
   city_centroid: { zh: "城市參考點", en: "City anchor" },
 };
 
+function formatOfficialSocialLabel(url: string): string {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    if (host.includes("instagram.com")) return "IG 官方 ↗";
+    if (host.includes("threads.com") || host.includes("threads.net")) return "Threads 官方 ↗";
+    if (host.includes("facebook.com") || host.includes("fb.com")) return "FB 粉專 ↗";
+    if (host.includes("youtube.com") || host.includes("youtu.be")) return "YouTube ↗";
+    if (host.includes("line.me") || host.includes("lin.ee")) return "LINE 官方 ↗";
+  } catch {
+    /* ignore */
+  }
+  return "官方社群 ↗";
+}
+
 export interface ExploreClientProps {
   initialPlaces: SocialPlaceWithLinks[];
   creators: CreatorProfilePublic[];
@@ -70,6 +84,103 @@ export default function ExploreClient({
   const [onlyChinaKit, setOnlyChinaKit] = useState<boolean>(false);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
+  const [remoteNextOffset, setRemoteNextOffset] = useState<number | null>(null);
+  const [remoteTotal, setRemoteTotal] = useState<number | null>(null);
+  const [isLoadingRemote, setIsLoadingRemote] = useState<boolean>(false);
+
+  const apiBase = useMemo(() => {
+    const raw = process.env.NEXT_PUBLIC_SAVVY_API_URL?.trim() || "https://save-backend-production.up.railway.app";
+    if (!raw) return null;
+    try {
+      const parsed = new URL(raw);
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+      return parsed.origin + parsed.pathname.replace(/\/+$/, "");
+    } catch {
+      return null;
+    }
+  }, []);
+
+  function mergeRemotePlaces(incoming: unknown[]): void {
+    if (!Array.isArray(incoming) || incoming.length === 0) return;
+    const mapped: SocialPlaceWithLinks[] = [];
+    for (const raw of incoming) {
+      if (!raw || typeof raw !== "object") continue;
+      const obj = raw as Record<string, unknown>;
+      const pid = typeof obj.savvy_place_id === "string" ? obj.savvy_place_id : "";
+      if (!pid) continue;
+      const rawLinks = Array.isArray(obj.social_links) ? obj.social_links : [];
+      mapped.push({
+        ...(obj as unknown as SocialPlaceWithLinks),
+        links: rawLinks as SocialPlaceWithLinks["links"],
+      });
+    }
+    if (mapped.length === 0) return;
+    setPlaces((prev) => {
+      const byId = new Map<string, SocialPlaceWithLinks>();
+      for (const item of prev) byId.set(item.savvy_place_id, item);
+      for (const item of mapped) {
+        const existing = byId.get(item.savvy_place_id);
+        if (!existing || item.links.length > existing.links.length) {
+          byId.set(item.savvy_place_id, item);
+        }
+      }
+      return Array.from(byId.values());
+    });
+  }
+
+  async function fetchRemoteCatalogPage(offset: number, signal?: AbortSignal): Promise<void> {
+    if (!apiBase) return;
+    const trimmedQ = query.trim();
+    if (selectedCity === "all" && trimmedQ.length < 2) return;
+    const params = new URLSearchParams();
+    params.set("limit", "100");
+    params.set("offset", String(offset));
+    if (selectedCity !== "all") params.set("city", selectedCity);
+    if (trimmedQ.length >= 2) params.set("q", trimmedQ);
+    if (selectedCreator !== "all") params.set("creator", selectedCreator);
+
+    setIsLoadingRemote(true);
+    try {
+      const res = await fetch(`${apiBase}/public/v0/places?${params.toString()}`, {
+        headers: { Accept: "application/json" },
+        signal,
+      });
+      if (!res.ok) return;
+      const payload = (await res.json()) as {
+        places?: unknown[];
+        total?: number;
+        has_more?: boolean;
+        next_offset?: number | null;
+      };
+      if (Array.isArray(payload.places)) {
+        mergeRemotePlaces(payload.places);
+      }
+      if (typeof payload.total === "number") setRemoteTotal(payload.total);
+      setRemoteNextOffset(payload.has_more && typeof payload.next_offset === "number" ? payload.next_offset : null);
+    } catch {
+      /* gracefully retain bundled snapshot when backend is unreachable */
+    } finally {
+      setIsLoadingRemote(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!apiBase) return;
+    const trimmedQ = query.trim();
+    if (selectedCity === "all" && trimmedQ.length < 2) {
+      setRemoteNextOffset(null);
+      setRemoteTotal(null);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void fetchRemoteCatalogPage(0, controller.signal);
+    }, trimmedQ ? 280 : 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [apiBase, selectedCity, selectedCreator, query]);
 
   useEffect(() => {
     let active = true;
@@ -505,6 +616,24 @@ export default function ExploreClient({
                 id={place.savvy_place_id}
                 className={`explore-card${highlightedId === place.savvy_place_id ? " explore-card--active" : ""}`}
               >
+                {place.cover_image?.url && (
+                  <figure className="explore-card__media">
+                    <img
+                      src={place.cover_image.url}
+                      alt={displayName}
+                      loading="lazy"
+                      decoding="async"
+                      width={800}
+                      height={450}
+                    />
+                    {place.cover_image.source === "wikimedia_commons" &&
+                      place.cover_image.attribution && (
+                        <figcaption className="explore-card__credit">
+                          {place.cover_image.attribution}
+                        </figcaption>
+                      )}
+                  </figure>
+                )}
                 <div className="explore-card__top">
                   <span className="explore-tag">
                     {isEn ? cityLabel.en : cityLabel.zh}
@@ -541,7 +670,46 @@ export default function ExploreClient({
                       {place.address}
                     </li>
                   )}
+                  {place.place_info?.opening_hours && (
+                    <li>
+                      <strong>{isEn ? "Hours: " : "營業："}</strong>
+                      {place.place_info.opening_hours}
+                    </li>
+                  )}
+                  {place.place_info?.phone && (
+                    <li>
+                      <strong>{isEn ? "Phone: " : "電話："}</strong>
+                      {place.place_info.phone}
+                    </li>
+                  )}
                 </ul>
+
+                {(place.place_info?.website ||
+                  (place.place_info?.official_socials?.length ?? 0) > 0) && (
+                  <div className="explore-card__official-links">
+                    {place.place_info?.website && (
+                      <a
+                        className="explore-card__official-pill"
+                        href={place.place_info.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {isEn ? "Website ↗" : "官網 ↗"}
+                      </a>
+                    )}
+                    {(place.place_info?.official_socials ?? []).slice(0, 3).map((socialUrl) => (
+                      <a
+                        key={socialUrl}
+                        className="explore-card__official-pill"
+                        href={socialUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {formatOfficialSocialLabel(socialUrl)}
+                      </a>
+                    ))}
+                  </div>
+                )}
 
                 {place.region_jurisdiction === "CN_MAINLAND" &&
                   place.inbound_china_kit && (
@@ -594,17 +762,38 @@ export default function ExploreClient({
             );
           })}
           </div>
-          {filteredPlaces.length > visibleCount && (
-            <div style={{ display: "flex", justifyContent: "center", marginTop: "24px" }}>
-              <button
-                type="button"
-                className="explore-pill"
-                onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-              >
-                {isEn
-                  ? `Load more (${filteredPlaces.length - visibleCount} remaining)`
-                  : `載入更多無業配地點（還有 ${filteredPlaces.length - visibleCount} 處）`}
-              </button>
+          {(filteredPlaces.length > visibleCount || remoteNextOffset !== null) && (
+            <div style={{ display: "flex", justifyContent: "center", gap: "12px", marginTop: "24px", flexWrap: "wrap" }}>
+              {filteredPlaces.length > visibleCount && (
+                <button
+                  type="button"
+                  className="explore-pill"
+                  onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                >
+                  {isEn
+                    ? `Load more (${filteredPlaces.length - visibleCount} remaining)`
+                    : `載入更多無業配地點（還有 ${filteredPlaces.length - visibleCount} 處）`}
+                </button>
+              )}
+              {remoteNextOffset !== null && filteredPlaces.length <= visibleCount + PAGE_SIZE && (
+                <button
+                  type="button"
+                  className="explore-pill"
+                  disabled={isLoadingRemote}
+                  onClick={() => {
+                    void fetchRemoteCatalogPage(remoteNextOffset);
+                    setVisibleCount((prev) => prev + PAGE_SIZE);
+                  }}
+                >
+                  {isLoadingRemote
+                    ? isEn
+                      ? "Loading full catalog..."
+                      : "正在載入全台完整店家庫..."
+                    : isEn
+                      ? `Load more from full catalog (${remoteTotal ?? ""} total)`
+                      : `從完整店家庫載入更多（共 ${remoteTotal ?? ""} 處）`}
+                </button>
+              )}
             </div>
           )}
         </>
