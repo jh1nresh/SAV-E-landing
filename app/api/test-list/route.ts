@@ -43,6 +43,7 @@ export function GET(request: Request) {
         instagram: "/assets/social/instagram.png",
         xiaohongshu: "/assets/social/xiaohongshu.png",
       },
+      testflightUrl: process.env.NEXT_PUBLIC_TESTFLIGHT_URL?.trim() || undefined,
     }),
     {
       headers: { ...noStore, "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex" },

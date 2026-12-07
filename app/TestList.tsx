@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
-import { TESTFLIGHT_URL } from "../lib/test-list-email.mjs";
+import { TESTFLIGHT_URL } from "./site";
 import "./test-list.css";
 
 const feedback: Record<string, [string, string]> = {
