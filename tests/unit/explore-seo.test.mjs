@@ -65,24 +65,12 @@ function loadJoinedPack() {
   return { pack, places, byCity, cities };
 }
 
-test("all 30 active cities generate valid AEO/SEO/GEO JSON-LD with GeoCoordinates, FAQPage, and zero forbidden mentions", () => {
+test("all 73 active cities generate valid AEO/SEO/GEO JSON-LD with GeoCoordinates, FAQPage, and zero forbidden mentions", () => {
   const { pack, byCity, cities } = loadJoinedPack();
-  assert.equal(cities.length, 30, `expected 30 active cities, found ${cities.length}`);
+  assert.equal(cities.length, 73, `expected 73 active cities, found ${cities.length}`);
 
-  const mainlandCities = new Set([
-    "shanghai",
-    "beijing",
-    "shenzhen",
-    "chengdu",
-    "guangzhou",
-    "hangzhou",
-    "chongqing",
-    "xian",
-    "suzhou",
-    "xiamen",
-  ]);
-  for (const expectedCity of ["taipei", "tainan", "taichung", "kaohsiung", ...mainlandCities]) {
-    assert.ok(byCity.has(expectedCity), `missing expected city ${expectedCity}`);
+  for (const expected of EXPLORE_CITY_REGISTRY) {
+    assert.ok(byCity.has(expected.id), `missing expected city ${expected.id}`);
   }
 
   for (const city of cities) {
@@ -149,12 +137,16 @@ test("all 30 active cities generate valid AEO/SEO/GEO JSON-LD with GeoCoordinate
       assert.equal(typeof entry.item.geo.latitude, "number");
       assert.equal(typeof entry.item.geo.longitude, "number");
       assert.equal(entry.item.address?.["@type"], "PostalAddress");
-      assert.equal(entry.item.address.addressCountry, mainlandCities.has(city.id) ? "CN" : "TW");
+      assert.equal(
+        entry.item.address.addressCountry,
+        getCityRegistryEntry(city.id)?.countryCode,
+        `${city.id} addressCountry mismatch`,
+      );
       assert.ok(typeof entry.item.description === "string" && entry.item.description.length > 0);
     }
 
     assert.ok(faqPage.mainEntity.length >= 4, `${city.id} expected >= 4 FAQ items`);
-    if (mainlandCities.has(city.id)) {
+    if (city.isMainland) {
       assert.equal(stats.isMainland, true, `${city.id} expected isMainland=true`);
       assert.ok(
         faqPage.mainEntity.some((q) => /Alipay|WeChat Pay/i.test(q.acceptedAnswer.text)),

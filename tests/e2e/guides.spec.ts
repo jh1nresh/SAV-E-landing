@@ -64,9 +64,10 @@ test("guide links, keyboard navigation and sitemap use only public canonical pag
   const metroUrls = urls.filter(url => url === `${origin}/metro` || url.startsWith(`${origin}/metro/`));
   expect(metroUrls).toContain(`${origin}/metro`);
   const exploreCityUrls = urls.filter(url => url.startsWith(`${origin}/explore/`));
-  expect(exploreCityUrls.length).toBeGreaterThanOrEqual(30);
-  expect(exploreCityUrls).toContain(`${origin}/explore/taipei`);
-  expect(exploreCityUrls).toContain(`${origin}/explore/shanghai`);
+  expect(exploreCityUrls.length).toBeGreaterThanOrEqual(73);
+  for (const slug of ["taipei", "shanghai", "tokyo", "seoul", "hong_kong", "sydney", "new_york"]) {
+    expect(exploreCityUrls).toContain(`${origin}/explore/${slug}`);
+  }
   expect(urls.filter(url => !metroUrls.includes(url) && !exploreCityUrls.includes(url) && !/\/(?:zh-tw\/(?:travel|posts)|en\/travel)(?:\/|$)/.test(url))).toEqual([`${origin}/`, `${origin}/shanghai`, ...["about", "contact", "earlyaccess", "explore", "privacy", "support", "docs"].map(path => `${origin}/${path}`), ...paths.map(path => origin + path)].sort());
   expect(urls.some((url) => new URL(url).pathname === "/taipei")).toBe(false);
   expect(urls.some(url => /\?|token|\/p\/|\/trip\/|\/list|\/r\/|\/u\/|\/my\//.test(url))).toBe(false);
