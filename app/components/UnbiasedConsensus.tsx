@@ -65,12 +65,22 @@ export default function UnbiasedConsensus({
 
   if (verifiedLinks.length === 0) return null;
 
+  const summaryText = isEn && consensus.summary_en ? consensus.summary_en : consensus.summary;
+  const sourceHighlights =
+    isEn && consensus.highlights_en && consensus.highlights_en.length > 0
+      ? consensus.highlights_en
+      : consensus.highlights;
+  const sourceCaveats =
+    isEn && consensus.caveats_en && consensus.caveats_en.length > 0
+      ? consensus.caveats_en
+      : consensus.caveats;
   const visibleHighlights = compact
-    ? consensus.highlights.slice(0, 3)
-    : consensus.highlights;
+    ? sourceHighlights.slice(0, 3)
+    : sourceHighlights;
   const visibleCaveats = compact
-    ? consensus.caveats.slice(0, 2)
-    : consensus.caveats;
+    ? sourceCaveats.slice(0, 2)
+    : sourceCaveats;
+  const mustOrder = consensus.must_order ?? [];
 
   return (
     <section
@@ -102,7 +112,38 @@ export default function UnbiasedConsensus({
         </span>
       </div>
 
-      <p className="consensus-box__summary">{consensus.summary}</p>
+      <p className="consensus-box__summary">{summaryText}</p>
+
+      {isEn && consensus.summary_en && (
+        <p className="consensus-box__translated-note">
+          Distilled into English from local 2025–2026 Threads, Xiaohongshu, IG &amp; YouTube reviews — zero paid ads.
+        </p>
+      )}
+
+      {mustOrder.length > 0 && (
+        <div
+          className="consensus-must-order"
+          aria-label={isEn ? "Point and order dishes" : "必點招牌"}
+        >
+          <span className="consensus-must-order__label">
+            {isEn ? "Point & Order" : "必點招牌"}
+          </span>
+          <div className="consensus-must-order__chips">
+            {mustOrder.slice(0, compact ? 3 : 4).map((dish) => (
+              <span className="consensus-must-order__chip" key={`${dish.local}|${dish.en}`}>
+                {isEn ? (
+                  <>
+                    <strong>{dish.en}</strong>
+                    <span className="consensus-must-order__local">{dish.local}</span>
+                  </>
+                ) : (
+                  <strong>{dish.local}</strong>
+                )}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="consensus-box__columns">
         <div className="consensus-box__col consensus-box__col--highlights">
@@ -146,14 +187,7 @@ export default function UnbiasedConsensus({
         <div className="consensus-sources-compact" aria-label={isEn ? "Creator sources" : "來源出處"}>
           {verifiedLinks.map((link) => {
             const platformText = resolvePlatformLabel(link, isEn);
-            const visibleHighlights = compact
-    ? consensus.highlights.slice(0, 3)
-    : consensus.highlights;
-  const visibleCaveats = compact
-    ? consensus.caveats.slice(0, 2)
-    : consensus.caveats;
-
-  return (
+            return (
               <a
                 key={link.link_id || link.canonical_url}
                 className="consensus-source-chip"
@@ -171,14 +205,7 @@ export default function UnbiasedConsensus({
         <div className="consensus-box__sources" aria-label={isEn ? "Creator sources" : "來源出處"}>
           {verifiedLinks.map((link) => {
             const platformText = resolvePlatformLabel(link, isEn);
-            const visibleHighlights = compact
-    ? consensus.highlights.slice(0, 3)
-    : consensus.highlights;
-  const visibleCaveats = compact
-    ? consensus.caveats.slice(0, 2)
-    : consensus.caveats;
-
-  return (
+            return (
               <div className="consensus-source" key={link.link_id || link.canonical_url}>
                 <div className="consensus-source__top">
                   {onSelectCreator ? (

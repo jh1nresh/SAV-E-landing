@@ -374,8 +374,12 @@ export default function ExploreClient({
           place.address ?? "",
           place.nearest_transit ?? "",
           place.unbiased_consensus.summary,
+          place.unbiased_consensus.summary_en ?? "",
           ...place.unbiased_consensus.highlights,
+          ...(place.unbiased_consensus.highlights_en ?? []),
           ...place.unbiased_consensus.caveats,
+          ...(place.unbiased_consensus.caveats_en ?? []),
+          ...(place.unbiased_consensus.must_order ?? []).map((d) => `${d.en} ${d.local}`),
           ...place.links.map((link) => `${link.creator_handle} ${link.creator_display_name ?? ""}`),
         ]
           .join(" ")

@@ -77,10 +77,19 @@ export interface AntiAdBadge {
   verified_source_count: number;
 }
 
+export interface MustOrderDish {
+  en: string;
+  local: string;
+}
+
 export interface UnbiasedConsensusData {
   summary: string;
+  summary_en?: string | null;
   highlights: string[];
+  highlights_en?: string[];
   caveats: string[];
+  caveats_en?: string[];
+  must_order?: MustOrderDish[];
   anti_ad_badge: AntiAdBadge;
   source_count: number;
   creator_count: number;
