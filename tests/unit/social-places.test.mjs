@@ -1287,3 +1287,66 @@ test("property (120 seeded cases): snapshot merge preserves remote-only places, 
     assert.deepEqual(fast, brute, `search index diverged for ${JSON.stringify(filters)}`);
   }
 });
+
+test("property (100 seeded cases): 1:1 savvy_place_id deduplication & global city normalization across multi-pack merges", () => {
+  const rng = createMulberry32(0x5a771e05);
+  const globalCities = [
+    { raw: "hongkong", norm: "hong_kong", jur: "HK_MO" },
+    { raw: "hong_kong", norm: "hong_kong", jur: "HK_MO" },
+    { raw: "tokyo", norm: "tokyo", jur: "GLOBAL" },
+    { raw: "seoul", norm: "seoul", jur: "GLOBAL" },
+    { raw: "sydney", norm: "sydney", jur: "GLOBAL" },
+    { raw: "new_york", norm: "new_york", jur: "GLOBAL" },
+    { raw: "washington_dc", norm: "washington_dc", jur: "GLOBAL" },
+  ];
+
+  for (let i = 0; i < 100; i++) {
+    const spec = globalCities[i % globalCities.length];
+    const pid = `svp_${spec.norm}_dup_${i}`;
+    const olderWithoutEn = {
+      savvy_place_id: pid,
+      canonical_name: `Old Spot ${i}`,
+      city: spec.raw,
+      region_jurisdiction: spec.jur,
+      category: "restaurant",
+      canonical_wgs84: { lat: 35.68, lng: 139.76 },
+      display_gcj02: { lat: 35.68, lng: 139.76 },
+      inbound_china_kit: { zh_taxi_card: "must be stripped" },
+      unbiased_consensus: { summary: "舊摘要" },
+      updated_at: "2026-12-01T00:00:00Z",
+    };
+    const newerWithEn = {
+      ...olderWithoutEn,
+      canonical_name: `Fresh Spot ${i}`,
+      unbiased_consensus: {
+        summary: "新摘要",
+        summary_en: "Fresh English consensus",
+        must_order: [{ en: "Ramen", local: "ラーメン" }],
+      },
+      updated_at: "2026-12-08T00:00:00Z",
+    };
+    const placeRows = rng() > 0.5 ? [olderWithoutEn, newerWithEn] : [newerWithEn, olderWithoutEn];
+    const dupLink = {
+      link_id: `psl_dup${String(i).padStart(9, "0")}`,
+      savvy_place_id: pid,
+      canonical_url: "https://www.threads.com/@savvysave_/post/DRk9mXpA2bC",
+      platform: "threads",
+      creator_handle: "@savvysave_",
+      trust_tier: "verified_creator",
+      evidence_quote: "Real 2026 review",
+    };
+
+    const cleaned = sanitizeSocialPlacePack({
+      places: placeRows,
+      social_links: [dupLink, { ...dupLink, link_id: `psl_dupb${String(i).padStart(8, "0")}` }],
+    });
+
+    assert.equal(cleaned.places.length, 1, "duplicate savvy_place_id must collapse 1:1");
+    assert.equal(cleaned.social_links.length, 1, "duplicate (place_id, canonical_url) must collapse 1:1");
+    const p = cleaned.places[0];
+    assert.equal(p.city, spec.norm, `city ${spec.raw} must normalize to ${spec.norm}`);
+    assert.equal(p.canonical_name, newerWithEn.canonical_name, "dedup must deterministically prefer summary_en / newer row");
+    assert.equal(p.display_gcj02, null, `${spec.jur} must keep display_gcj02 null`);
+    assert.equal(p.inbound_china_kit, null, `${spec.jur} must keep inbound_china_kit null`);
+  }
+});

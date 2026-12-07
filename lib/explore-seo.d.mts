@@ -38,10 +38,12 @@ export interface CityHubMeta {
   h1Zh: string;
   canonicalPath: string;
   canonicalUrl: string;
-  countryCode: "CN" | "TW";
+  regionId: string;
+  countryCode: string;
   countryNameEn: string;
   countryNameZh: string;
   isMainland: boolean;
+  isEnglishSpeaking: boolean;
 }
 
 export interface ExploreFaqItem {

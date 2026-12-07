@@ -1,5 +1,10 @@
 import rawPack from "./social-places.public.json";
 import {
+  getCityRegistryEntry,
+  getExploreCityLabel,
+  normalizeExploreCitySlug,
+} from "./explore-cities.mjs";
+import {
   matchSocialPlaceForShop,
   sanitizeSocialPlacePack,
   type CanonicalPlacePublic,
@@ -40,80 +45,15 @@ export interface CityFacet {
   labelEn: string;
   count: number;
   isMainland: boolean;
+  regionId: string;
+  countryCode: string;
 }
-
-const CITY_LABELS: Record<string, { zh: string; en: string }> = {
-  taipei: { zh: "台北", en: "Taipei" },
-  new_taipei: { zh: "新北", en: "New Taipei" },
-  shanghai: { zh: "上海", en: "Shanghai" },
-  beijing: { zh: "北京", en: "Beijing" },
-  shenzhen: { zh: "深圳", en: "Shenzhen" },
-  chengdu: { zh: "成都", en: "Chengdu" },
-  guangzhou: { zh: "廣州", en: "Guangzhou" },
-  hangzhou: { zh: "杭州", en: "Hangzhou" },
-  chongqing: { zh: "重慶", en: "Chongqing" },
-  xian: { zh: "西安", en: "Xi'an" },
-  suzhou: { zh: "蘇州", en: "Suzhou" },
-  xiamen: { zh: "廈門", en: "Xiamen" },
-  kaohsiung: { zh: "高雄", en: "Kaohsiung" },
-  taichung: { zh: "台中", en: "Taichung" },
-  tainan: { zh: "台南", en: "Tainan" },
-  chiayi: { zh: "嘉義", en: "Chiayi" },
-  keelung: { zh: "基隆", en: "Keelung" },
-  yilan: { zh: "宜蘭", en: "Yilan" },
-  taoyuan: { zh: "桃園", en: "Taoyuan" },
-  hsinchu: { zh: "新竹", en: "Hsinchu" },
-  miaoli: { zh: "苗栗", en: "Miaoli" },
-  changhua: { zh: "彰化", en: "Changhua" },
-  nantou: { zh: "南投", en: "Nantou" },
-  yunlin: { zh: "雲林", en: "Yunlin" },
-  pingtung: { zh: "屏東", en: "Pingtung" },
-  hualien: { zh: "花蓮", en: "Hualien" },
-  taitung: { zh: "台東", en: "Taitung" },
-  penghu: { zh: "澎湖", en: "Penghu" },
-  kinmen: { zh: "金門", en: "Kinmen" },
-  lienchiang: { zh: "馬祖", en: "Matsu" },
-  tokyo: { zh: "東京", en: "Tokyo" },
-  hongkong: { zh: "香港", en: "Hong Kong" },
-};
-
-const PRIORITY_CITY_ORDER = [
-  "taipei",
-  "new_taipei",
-  "shanghai",
-  "beijing",
-  "shenzhen",
-  "chengdu",
-  "guangzhou",
-  "hangzhou",
-  "chongqing",
-  "xian",
-  "suzhou",
-  "xiamen",
-  "tainan",
-  "taichung",
-  "kaohsiung",
-  "chiayi",
-  "keelung",
-  "yilan",
-  "taoyuan",
-  "hsinchu",
-  "miaoli",
-  "changhua",
-  "nantou",
-  "yunlin",
-  "pingtung",
-  "hualien",
-  "taitung",
-  "penghu",
-  "kinmen",
-  "lienchiang",
-];
 
 let cachedPack: SocialPlacePackPublic | null = null;
 let cachedPlacesWithLinks: SocialPlaceWithLinks[] | null = null;
 let cachedPlacesByCity: Map<string, SocialPlaceWithLinks[]> | null = null;
 let cachedCities: CityFacet[] | null = null;
+let cachedCityById: Map<string, CityFacet> | null = null;
 let cachedCreators: CreatorProfilePublic[] | null = null;
 
 export function getSocialPlacePack(): SocialPlacePackPublic {
@@ -200,7 +140,7 @@ export function getVerifiedSocialPlaces(filters?: {
   creator?: string;
 }): SocialPlaceWithLinks[] {
   const { all, byCity } = ensurePlaceIndexes();
-  const city = filters?.city?.trim().toLowerCase();
+  const city = filters?.city ? normalizeExploreCitySlug(filters.city) : "";
   let result = city && city !== "all" ? (byCity.get(city) ?? []) : all;
   const creator = filters?.creator?.trim().toLowerCase();
   if (creator && creator !== "all") {
@@ -228,8 +168,27 @@ export function getInitialFeaturedSocialPlaces(limit = 28): SocialPlaceWithLinks
       picked.set(place.savvy_place_id, place);
     }
   }
-  // 2. Ensure every Mainland China & key Taiwan city has at least 1 SSR card in O(1) per city.
-  for (const city of ["shanghai", "beijing", "shenzhen", "chengdu", "guangzhou", "taipei", "tainan", "keelung", "yilan", "taoyuan"]) {
+  // 2. Ensure flagship Mainland China, Taiwan, APAC/AU & US hubs have SSR representation in O(1).
+  for (const city of [
+    "shanghai",
+    "beijing",
+    "shenzhen",
+    "chengdu",
+    "guangzhou",
+    "taipei",
+    "tainan",
+    "tokyo",
+    "osaka",
+    "seoul",
+    "hong_kong",
+    "sydney",
+    "new_york",
+    "los_angeles",
+    "san_francisco",
+    "keelung",
+    "yilan",
+    "taoyuan",
+  ]) {
     if (picked.size >= limit) break;
     const list = byCity.get(city);
     if (!list) continue;
@@ -268,8 +227,7 @@ export function getSocialCreators(limit?: number): CreatorProfilePublic[] {
 }
 
 export function getCityDisplayLabel(city: string): { zh: string; en: string } {
-  const key = city.toLowerCase();
-  return CITY_LABELS[key] ?? { zh: city, en: city.charAt(0).toUpperCase() + city.slice(1) };
+  return getExploreCityLabel(city);
 }
 
 export function getSocialCities(): CityFacet[] {
@@ -277,31 +235,42 @@ export function getSocialCities(): CityFacet[] {
     const { byCity } = ensurePlaceIndexes();
     cachedCities = [...byCity.entries()]
       .map(([id, list]) => {
-        const labels = getCityDisplayLabel(id);
+        const entry = getCityRegistryEntry(id);
+        const labels = entry
+          ? { zh: entry.labelZh, en: entry.labelEn }
+          : getExploreCityLabel(id);
         let mainlandCount = 0;
         for (const p of list) {
           if (p.region_jurisdiction === "CN_MAINLAND") mainlandCount += 1;
         }
+        const isMainland =
+          entry?.isMainland ?? (mainlandCount > 0 && mainlandCount >= list.length / 2);
         return {
           id,
           labelZh: labels.zh,
           labelEn: labels.en,
           count: list.length,
-          isMainland: mainlandCount > 0 && mainlandCount >= list.length / 2,
+          isMainland,
+          regionId: entry?.regionId ?? (isMainland ? "cn" : "tw"),
+          countryCode: entry?.countryCode ?? (isMainland ? "CN" : "TW"),
         };
       })
       .sort((a, b) => {
-        const idxA = PRIORITY_CITY_ORDER.indexOf(a.id);
-        const idxB = PRIORITY_CITY_ORDER.indexOf(b.id);
-        if (idxA !== -1 || idxB !== -1) {
-          if (idxA === -1) return 1;
-          if (idxB === -1) return -1;
-          return idxA - idxB;
-        }
+        const prioA = getCityRegistryEntry(a.id)?.priority ?? Number.POSITIVE_INFINITY;
+        const prioB = getCityRegistryEntry(b.id)?.priority ?? Number.POSITIVE_INFINITY;
+        if (prioA !== prioB) return prioA - prioB;
         return b.count - a.count;
       });
+    cachedCityById = new Map(cachedCities.map((city) => [city.id, city]));
   }
   return cachedCities;
+}
+
+export function getSocialCityById(city: string): CityFacet | null {
+  if (!cachedCityById) {
+    getSocialCities();
+  }
+  return cachedCityById?.get(normalizeExploreCitySlug(city)) ?? null;
 }
 
 export function findSocialPlaceForMetroShop(

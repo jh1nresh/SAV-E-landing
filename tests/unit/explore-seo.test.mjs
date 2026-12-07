@@ -4,6 +4,16 @@ import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
+  EXPLORE_CITY_BY_ID,
+  EXPLORE_CITY_REGISTRY,
+  EXPLORE_REGIONS,
+  getCityRegistryEntry,
+  getExploreCityLabel,
+  groupCitiesByRegion,
+  normalizeExploreCitySlug,
+} from "../../lib/explore-cities.mjs";
+import { getExploreAffiliatesForCity } from "../../lib/affiliates-core.mjs";
+import {
   CITY_HUB_SSR_LIMIT,
   buildCityHubFaq,
   buildCityHubMarkdown,
@@ -20,39 +30,6 @@ import { hasUnapprovedVendorMention } from "../../scripts/public-guide-copy.mjs"
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const ORIGIN = "https://savvy.jeezlabs.io";
-
-const CITY_LABELS = {
-  taipei: { zh: "台北", en: "Taipei" },
-  new_taipei: { zh: "新北", en: "New Taipei" },
-  shanghai: { zh: "上海", en: "Shanghai" },
-  beijing: { zh: "北京", en: "Beijing" },
-  shenzhen: { zh: "深圳", en: "Shenzhen" },
-  chengdu: { zh: "成都", en: "Chengdu" },
-  guangzhou: { zh: "廣州", en: "Guangzhou" },
-  hangzhou: { zh: "杭州", en: "Hangzhou" },
-  chongqing: { zh: "重慶", en: "Chongqing" },
-  xian: { zh: "西安", en: "Xi'an" },
-  suzhou: { zh: "蘇州", en: "Suzhou" },
-  xiamen: { zh: "廈門", en: "Xiamen" },
-  kaohsiung: { zh: "高雄", en: "Kaohsiung" },
-  taichung: { zh: "台中", en: "Taichung" },
-  tainan: { zh: "台南", en: "Tainan" },
-  chiayi: { zh: "嘉義", en: "Chiayi" },
-  keelung: { zh: "基隆", en: "Keelung" },
-  yilan: { zh: "宜蘭", en: "Yilan" },
-  taoyuan: { zh: "桃園", en: "Taoyuan" },
-  hsinchu: { zh: "新竹", en: "Hsinchu" },
-  miaoli: { zh: "苗栗", en: "Miaoli" },
-  changhua: { zh: "彰化", en: "Changhua" },
-  nantou: { zh: "南投", en: "Nantou" },
-  yunlin: { zh: "雲林", en: "Yunlin" },
-  pingtung: { zh: "屏東", en: "Pingtung" },
-  hualien: { zh: "花蓮", en: "Hualien" },
-  taitung: { zh: "台東", en: "Taitung" },
-  penghu: { zh: "澎湖", en: "Penghu" },
-  kinmen: { zh: "金門", en: "Kinmen" },
-  lienchiang: { zh: "馬祖", en: "Matsu" },
-};
 
 function loadJoinedPack() {
   const raw = JSON.parse(readFileSync(join(repoRoot, "lib/social-places.public.json"), "utf8"));
@@ -72,12 +49,19 @@ function loadJoinedPack() {
     bucket.push(place);
     byCity.set(place.city, bucket);
   }
-  const cities = [...byCity.entries()].map(([id, list]) => ({
-    id,
-    labelZh: CITY_LABELS[id]?.zh ?? id,
-    labelEn: CITY_LABELS[id]?.en ?? id,
-    count: list.length,
-  }));
+  const cities = [...byCity.entries()].map(([id, list]) => {
+    const entry = getCityRegistryEntry(id);
+    const label = getExploreCityLabel(id);
+    return {
+      id,
+      labelZh: label.zh,
+      labelEn: label.en,
+      count: list.length,
+      isMainland: entry?.isMainland ?? false,
+      regionId: entry?.regionId ?? "tw",
+      countryCode: entry?.countryCode ?? "TW",
+    };
+  });
   return { pack, places, byCity, cities };
 }
 
@@ -343,6 +327,7 @@ test("property (100+ seeded cases): safeJsonLd blocks script breakout & GeoCoord
 
 test("Turbopack-safe vendor token invariant: zero literal disallowed vendor words in explore source files", () => {
   const files = [
+    "lib/explore-cities.mjs",
     "lib/social-places-filter.mjs",
     "lib/social-places.ts",
     "lib/explore-seo.mjs",
@@ -356,6 +341,157 @@ test("Turbopack-safe vendor token invariant: zero literal disallowed vendor word
       hasUnapprovedVendorMention(src),
       false,
       `${rel} must never contain literal disallowed vendor mentions`,
+    );
+  }
+});
+
+test("73-city single-source registry: URL validity, zero duplicate labels, exact region counts, and global JSON-LD/FAQ/affiliate parity", () => {
+  assert.equal(EXPLORE_CITY_REGISTRY.length, 73, `expected 73 canonical cities, got ${EXPLORE_CITY_REGISTRY.length}`);
+  assert.equal(EXPLORE_CITY_BY_ID.size, 73);
+  assert.equal(EXPLORE_REGIONS.length, 7);
+  assert.equal(normalizeExploreCitySlug("hongkong"), "hong_kong");
+  assert.equal(getCityRegistryEntry("HONGKONG")?.id, "hong_kong");
+
+  const seenIds = new Set();
+  const seenEn = new Set();
+  const seenZh = new Set();
+  const regionCounts = {};
+
+  for (let i = 0; i < EXPLORE_CITY_REGISTRY.length; i++) {
+    const entry = EXPLORE_CITY_REGISTRY[i];
+    assert.equal(entry.priority, i, `non-contiguous priority for ${entry.id}`);
+    assert.match(entry.id, /^[a-z0-9]+(?:_[a-z0-9]+)*$/, `invalid URL slug ${entry.id}`);
+    assert.equal(seenIds.has(entry.id), false, `duplicate city id ${entry.id}`);
+    assert.equal(seenEn.has(entry.labelEn), false, `duplicate labelEn ${entry.labelEn}`);
+    assert.equal(seenZh.has(entry.labelZh), false, `duplicate labelZh ${entry.labelZh}`);
+    seenIds.add(entry.id);
+    seenEn.add(entry.labelEn);
+    seenZh.add(entry.labelZh);
+    regionCounts[entry.regionId] = (regionCounts[entry.regionId] ?? 0) + 1;
+  }
+
+  assert.deepEqual(regionCounts, {
+    tw: 20,
+    cn: 10,
+    jp: 7,
+    kr: 3,
+    hk_mo: 2,
+    au: 6,
+    us: 25,
+  });
+
+  // Synthetic 73-city full-pack verification (metadata, JSON-LD, region-specific FAQ, Markdown, affiliates)
+  const syntheticCities = EXPLORE_CITY_REGISTRY.map((entry) => ({
+    id: entry.id,
+    labelZh: entry.labelZh,
+    labelEn: entry.labelEn,
+    count: 10,
+    isMainland: entry.isMainland,
+    regionId: entry.regionId,
+    countryCode: entry.countryCode,
+  }));
+  const grouped = groupCitiesByRegion(syntheticCities);
+  assert.equal(grouped.length, 7);
+
+  for (const entry of EXPLORE_CITY_REGISTRY) {
+    const cityFacet = {
+      id: entry.id,
+      labelZh: entry.labelZh,
+      labelEn: entry.labelEn,
+      count: 1,
+      isMainland: entry.isMainland,
+      regionId: entry.regionId,
+      countryCode: entry.countryCode,
+    };
+    const place = {
+      savvy_place_id: `svp_${entry.id}_signature_spot`,
+      canonical_name: `${entry.labelEn} Signature Kitchen`,
+      localized_names: { zh_hant: `${entry.labelZh}名店`, zh_hans: null, en: `${entry.labelEn} Signature Kitchen` },
+      category: "restaurant",
+      city: entry.id,
+      district: "Central",
+      address: `100 Main St, ${entry.labelEn}`,
+      region_jurisdiction: entry.jurisdiction,
+      canonical_wgs84: { lat: 35.0, lng: 135.0 },
+      display_gcj02: entry.isMainland ? { lat: 35.0, lng: 135.0 } : null,
+      inbound_china_kit: entry.isMainland
+        ? {
+            zh_taxi_card: `${entry.labelZh}名店`,
+            nearest_metro_exit: "地铁1号线",
+            payment_support: ["alipay_foreign_card", "wechat_pay_foreign_card"],
+            ordering_mode: "qr_table_order",
+            booking_friction: "walk_in_ok",
+            amap_map_url: "https://uri.amap.com/marker?position=121.47,31.23",
+          }
+        : null,
+      unbiased_consensus: {
+        summary: `${entry.labelZh}在地好評推薦。`,
+        summary_en: `Independent local favorite in ${entry.labelEn} distilled from 2025–2026 organic reviews.`,
+        highlights: ["好評必吃"],
+        highlights_en: ["Loved by locals"],
+        caveats: ["尖峰排隊"],
+        caveats_en: ["Expect queues at dinner"],
+        must_order: [{ en: "House Special", local: "招牌主菜" }],
+        anti_ad_badge: { zero_paid_ads: true, label_zh: "無業配", label_en: "Ad-Free", quarantined_count: 1, verified_source_count: 2 },
+        source_count: 2,
+        creator_count: 2,
+      },
+      links: [{ creator_handle: "@savvysave_", platform: "threads", canonical_url: "https://www.threads.com/@savvysave_/post/DRk9mXpA2bC" }],
+    };
+
+    const stats = computeCityHubStats([place]);
+    const meta = buildCityHubMeta({ origin: ORIGIN, city: cityFacet, topPlaces: [place], stats });
+    const faqs = buildCityHubFaq({ city: cityFacet, topPlaces: [place], stats });
+    const schema = buildCityHubSchema({
+      origin: ORIGIN,
+      city: cityFacet,
+      topPlaces: [place],
+      stats,
+      meta,
+      faqs,
+      generatedAt: "2026-12-08T00:00:00Z",
+    });
+
+    assert.equal(meta.countryCode, entry.countryCode, `${entry.id} countryCode mismatch`);
+    assert.equal(meta.countryNameEn, entry.countryNameEn, `${entry.id} countryNameEn mismatch`);
+    assert.equal(meta.regionId, entry.regionId, `${entry.id} regionId mismatch`);
+
+    const item = schema["@graph"].find((n) => n["@type"] === "ItemList").itemListElement[0].item;
+    assert.equal(item.address.addressCountry, entry.countryCode, `${entry.id} PostalAddress.addressCountry mismatch`);
+
+    const regionFaqText = faqs[3].answer;
+    if (entry.regionId === "cn") assert.match(regionFaqText, /Alipay|WeChat Pay/);
+    if (entry.regionId === "tw") assert.match(regionFaqText, /EasyCard/);
+    if (entry.regionId === "jp") assert.match(regionFaqText, /Suica/);
+    if (entry.regionId === "kr") assert.match(regionFaqText, /T-money/);
+    if (entry.regionId === "hk_mo") assert.match(regionFaqText, /Octopus/);
+    if (entry.regionId === "au" || entry.regionId === "us") {
+      assert.match(regionFaqText, /Apple Pay/);
+      assert.doesNotMatch(regionFaqText, /EasyCard|Taiwan/);
+    }
+
+    const serialized = safeJsonLd(schema);
+    assert.equal(hasUnapprovedVendorMention(serialized), false, `${entry.id} JSON-LD leaked vendor mention`);
+
+    const md = buildCityHubMarkdown({
+      origin: ORIGIN,
+      city: cityFacet,
+      topPlaces: [place],
+      stats,
+      meta,
+      faqs,
+      allCities: syntheticCities,
+      generatedAt: "2026-12-08T00:00:00Z",
+    });
+    assert.match(md, /^# Best /);
+    assert.equal(hasUnapprovedVendorMention(md), false);
+
+    // Every one of the 73 cities resolves valid affiliates with unique subIds
+    const affs = getExploreAffiliatesForCity(entry.id, { locale: "en" });
+    assert.equal(affs.length, 3, `${entry.id} expected 3 explore affiliate offers`);
+    assert.ok(
+      affs.some((a) => a.subId === `explore_${entry.id}_tripcom_esim`),
+      `${entry.id} missing city-specific Trip.com eSIM subId`,
     );
   }
 });
