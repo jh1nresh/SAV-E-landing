@@ -1,7 +1,7 @@
 export const DEFAULT_TESTFLIGHT_URL: string;
 export const TESTFLIGHT_URL: string;
 export const SAVVY_ICON_URL: string;
-export type SavvySocialPlatform = "threads" | "instagram" | "xiaohongshu";
+export type SavvySocialPlatform = "threads" | "instagram" | "xiaohongshu" | "substack";
 export const SAVVY_SOCIAL_LINKS: ReadonlyArray<{
   id: SavvySocialPlatform;
   label: string;
