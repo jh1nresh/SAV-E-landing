@@ -156,6 +156,17 @@ Savvy（${SITE_ORIGIN}，由 JeezLabs 開發，與同名海外網站 SavvyTravel
 
 ${resources}
 `;
+  if (path === "/earlyaccess") {
+    return `# 加入 Savvy iOS Beta 測試 · Early Access
+
+留下 Email 立即取得 Savvy iOS TestFlight 試用邀請連結（免費收藏 100 個口袋地點、每日 10 次 Savvy AI 行程對話）。
+
+- 報名頁：${link("https://savvy.jeezlabs.io/earlyaccess", "/earlyaccess")}
+- iOS TestFlight：[${TESTFLIGHT_URL}](${TESTFLIGHT_URL})
+
+${resources}
+`;
+  }
   if (path === "/discover") return markdownFor("/metro");
   if (path === "/explore") {
     const pack = getSocialPlacePack();

@@ -27,7 +27,7 @@ export function isPublicCacheableHtmlPath(path: string): boolean {
     path.startsWith("/explore/") ||
     path.startsWith("/zh-tw/") ||
     path.startsWith("/en/") ||
-    ["/about", "/docs", "/contact", "/privacy", "/support"].includes(path)
+    ["/about", "/docs", "/contact", "/privacy", "/support", "/earlyaccess"].includes(path)
   );
 }
 
