@@ -102,11 +102,15 @@ test("English launch guide renders without overflow and submits waitlist attribu
     await route.fulfill({ json: { state: "confirmed" } });
   });
 
-  await page.locator(".guide-next").getByRole("button", { name: "Get early access" }).click();
-  const dialog = page.getByRole("dialog", { name: "Savvy early access" });
+  await page.locator(".guide-next").getByRole("button", { name: "Get Savvy iOS Beta" }).click();
+  const dialog = page.getByRole("dialog", { name: "Get Savvy iOS Beta" });
   await dialog.getByRole("textbox", { name: "Email" }).fill("traveler@example.com");
-  await dialog.getByRole("button", { name: "Get early access" }).click();
-  await expect(dialog.getByRole("status")).toContainText("We’ll email you when early access opens.");
+  await dialog.getByRole("button", { name: "Get Savvy iOS Beta" }).click();
+  await expect(dialog.getByRole("status")).toContainText("Your iOS TestFlight invite email is on the way.");
+  await expect(dialog.getByRole("link", { name: /Open TestFlight Download/ })).toHaveAttribute(
+    "href",
+    "https://testflight.apple.com/join/aSVm9hRJ",
+  );
   expect(capturedPayload).toEqual({
     email: "traveler@example.com",
     city: "Shanghai",
