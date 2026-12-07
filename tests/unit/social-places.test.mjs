@@ -12,6 +12,7 @@ import {
 import {
   ALLOWED_FEEDBACK_SIGNALS,
   buildFeedbackPayload,
+  readRecordedSignals,
   scrubFeedbackReason,
   submitPlaceFeedback,
 } from "../../lib/place-feedback.mjs";
@@ -423,6 +424,86 @@ test("place feedback helper enforces zero-PII contract, allowed enum, and gracef
     signalType: "helpful_consensus",
   });
   assert.equal(badRes.ok, false);
+});
+
+test("submitPlaceFeedback only records locally after remote acceptance so failed deliveries can be retried", async () => {
+  const originalWindow = globalThis.window;
+  const originalFetch = globalThis.fetch;
+  const store = new Map();
+  globalThis.window = {
+    localStorage: {
+      getItem: (key) => (store.has(key) ? store.get(key) : null),
+      setItem: (key, val) => store.set(key, String(val)),
+    },
+  };
+
+  const failureModes = [
+    { label: "http 500", impl: async () => new Response("err", { status: 500 }) },
+    { label: "http 503", impl: async () => new Response("unavailable", { status: 503 }) },
+    { label: "http 429", impl: async () => new Response("rate limited", { status: 429 }) },
+    { label: "network timeout", impl: async () => { throw new DOMException("Timed out", "TimeoutError"); } },
+    { label: "explicit accepted:false", impl: async () => Response.json({ accepted: false, deduplicated: false }, { status: 200 }) },
+  ];
+
+  try {
+    for (let i = 0; i < ALLOWED_FEEDBACK_SIGNALS.length; i++) {
+      const signalType = ALLOWED_FEEDBACK_SIGNALS[i];
+      const failure = failureModes[i % failureModes.length];
+      const placeId = `svp_retry_test_${i}`;
+      store.clear();
+
+      let calls = 0;
+      globalThis.fetch = async () => {
+        calls += 1;
+        return failure.impl();
+      };
+
+      const failedRes = await submitPlaceFeedback({
+        savvyPlaceId: placeId,
+        signalType,
+        apiBaseUrl: "https://api.savvy.test",
+      });
+      assert.equal(failedRes.ok, false, `${signalType} (${failure.label}) must report failure`);
+      assert.equal(failedRes.accepted, false, `${signalType} (${failure.label}) must not be accepted`);
+      assert.equal(failedRes.mode, "error", `${signalType} (${failure.label}) must use error mode`);
+      assert.deepEqual(
+        readRecordedSignals(placeId),
+        [],
+        `${signalType} (${failure.label}) must not persist failed signal in localStorage`,
+      );
+      assert.equal(calls, 1);
+
+      // Subsequent retry after recovery must contact the API and persist only upon acceptance
+      globalThis.fetch = async () => {
+        calls += 1;
+        return Response.json({ accepted: true, deduplicated: false }, { status: 200 });
+      };
+      const retryRes = await submitPlaceFeedback({
+        savvyPlaceId: placeId,
+        signalType,
+        apiBaseUrl: "https://api.savvy.test",
+      });
+      assert.deepEqual(retryRes, { ok: true, accepted: true, deduplicated: false, mode: "remote" });
+      assert.deepEqual(readRecordedSignals(placeId), [signalType]);
+      assert.equal(calls, 2);
+
+      // Once accepted and recorded, a third attempt deduplicates locally without another fetch
+      const dupRes = await submitPlaceFeedback({
+        savvyPlaceId: placeId,
+        signalType,
+        apiBaseUrl: "https://api.savvy.test",
+      });
+      assert.deepEqual(dupRes, { ok: true, accepted: true, deduplicated: true, mode: "local" });
+      assert.equal(calls, 2);
+    }
+  } finally {
+    if (originalWindow === undefined) {
+      delete globalThis.window;
+    } else {
+      globalThis.window = originalWindow;
+    }
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("permalink validator rejects placeholder URLs and keeps real creator permalinks", () => {
