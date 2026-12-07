@@ -172,6 +172,10 @@
   border-color: #111111;
 }
 
+.test-list-card {
+  padding: 0;
+}
+
 .test-list-card .test-list-actions {
   justify-content: stretch;
 }

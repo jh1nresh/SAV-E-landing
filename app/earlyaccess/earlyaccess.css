@@ -18,7 +18,11 @@
   box-shadow: 0 12px 36px rgba(17, 17, 17, 0.05), 0 2px 6px rgba(17, 17, 17, 0.03);
 }
 
-.earlyaccess-steps {
+.earlyaccess-card .test-list-card {
+  padding: 0;
+}
+
+.earlyaccess-card .earlyaccess-steps {
   margin-block-start: 1.5rem;
   padding: 1.125rem 1.25rem;
   background: #f7f7f5;
@@ -62,9 +66,9 @@
   color: #6e6d6a;
 }
 
-.earlyaccess-social {
+.earlyaccess-card .earlyaccess-social {
   margin-block-start: 1.5rem;
-  padding-block-start: 1.25rem;
+  padding: 1.25rem 0 0;
   border-top: 1px solid #e6e5e2;
 }
 

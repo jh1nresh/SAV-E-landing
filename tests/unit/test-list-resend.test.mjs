@@ -239,4 +239,6 @@ test("/earlyaccess standalone signup page is wired for sharing, caching, and inl
   assert.ok(readFileSync(join(process.cwd(), "proxy.ts"), "utf8").includes('"/earlyaccess"'));
   assert.ok(readFileSync(join(process.cwd(), "vercel.json"), "utf8").includes("earlyaccess"));
   assert.ok(readFileSync(join(process.cwd(), "app", "sitemap.ts"), "utf8").includes('"earlyaccess"'));
+  assert.match(readFileSync(join(process.cwd(), "app", "test-list.css"), "utf8"), /\.test-list-card\s*\{\s*padding:\s*0;/);
+  assert.match(readFileSync(join(process.cwd(), "app", "earlyaccess", "earlyaccess.css"), "utf8"), /\.earlyaccess-social\s*\{[^}]*padding:\s*1\.25rem 0 0;/);
 });
