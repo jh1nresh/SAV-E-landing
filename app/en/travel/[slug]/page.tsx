@@ -46,10 +46,18 @@ export default async function EnglishTravelGuidePage(props: Props) {
   const { en } = guide;
   const canonical = SITE_ORIGIN + enTravelPath(guide.slug);
   const ticketPlaces = guide.places?.filter((place) => Boolean(place.ticketHref)) ?? [];
+  const isHotelBookingGuide =
+    ticketPlaces.length > 0 &&
+    ticketPlaces.every((place) => place.ticketHref?.includes("trip.com/hotels"));
   const stickyHookText =
     guide.slug === "taipei-dec-2026-exhibitions"
       ? "6 exhibitions from NT$280"
-      : `${ticketPlaces.length} curated ticketed spots`;
+      : guide.slug === "shanghai-disney-hotels"
+        ? "6 Disney hotels from ¥300/night"
+        : isHotelBookingGuide
+          ? `${ticketPlaces.length} curated hotels`
+          : `${ticketPlaces.length} curated ticketed spots`;
+  const stickyCtaLabel = isHotelBookingGuide ? "Compare hotels ↓" : "Pick exhibition ↓";
   const defaultImage = `${SITE_ORIGIN}/assets/savvy-share-sakura.png`;
   const relatedGuides = enTravelGuides.filter((entry) => entry.slug !== guide.slug).slice(0, 4);
   const faqNodes = en.faqs?.length
@@ -177,23 +185,30 @@ export default async function EnglishTravelGuidePage(props: Props) {
                   </p>
                   {place.metroEn ? <p className="guide-place-metro">Transit: {place.metroEn}</p> : null}
                   <div className="guide-place-actions">
-                    {place.ticketHref && place.ticketLabelEn ? (
-                      <a
-                        className="guide-place-ticket"
-                        href={place.ticketHref}
-                        target="_blank"
-                        rel="sponsored nofollow noopener noreferrer"
-                        data-affiliate-subid={`travel_${guide.slug}_place_${index + 1}_klook`}
-                        data-affiliate-merchant="klook"
-                        data-affiliate-surface="travel"
-                        data-affiliate-slug={guide.slug}
-                        data-affiliate-variant="place_ticket"
-                        data-affiliate-position={index}
-                        data-affiliate-label={place.ticketLabelEn}
-                      >
-                        {place.ticketLabelEn} <span aria-hidden="true">↗</span>
-                      </a>
-                    ) : null}
+                    {place.ticketHref && place.ticketLabelEn ? (() => {
+                      const parsedHref = new URL(place.ticketHref);
+                      const placeMerchant = parsedHref.hostname.endsWith("trip.com") ? "tripcom" : "klook";
+                      const localizedHref = place.ticketHref.startsWith("https://tw.trip.com")
+                        ? "https://www.trip.com" + place.ticketHref.slice("https://tw.trip.com".length)
+                        : place.ticketHref;
+                      return (
+                        <a
+                          className="guide-place-ticket"
+                          href={localizedHref}
+                          target="_blank"
+                          rel="sponsored nofollow noopener noreferrer"
+                          data-affiliate-subid={`travel_${guide.slug}_place_${index + 1}_${placeMerchant}`}
+                          data-affiliate-merchant={placeMerchant}
+                          data-affiliate-surface="travel"
+                          data-affiliate-slug={guide.slug}
+                          data-affiliate-variant="place_ticket"
+                          data-affiliate-position={index}
+                          data-affiliate-label={place.ticketLabelEn}
+                        >
+                          {place.ticketLabelEn} <span aria-hidden="true">↗</span>
+                        </a>
+                      );
+                    })() : null}
                     <a
                       className="guide-place-link"
                       href={place.mapHref}
@@ -349,7 +364,7 @@ export default async function EnglishTravelGuidePage(props: Props) {
         <MobileStickyTicketBar
           locale="en"
           hookText={stickyHookText}
-          ctaLabel="Pick exhibition ↓"
+          ctaLabel={stickyCtaLabel}
           targetId="places"
         />
       ) : null}

@@ -37,10 +37,18 @@ export default async function TravelGuidePage(props: Props) {
   const guide = await findGuide(props);
   const canonical = SITE_ORIGIN + travelPath(guide.slug);
   const ticketPlaces = guide.places?.filter((place) => Boolean(place.ticketHref)) ?? [];
+  const isHotelBookingGuide =
+    ticketPlaces.length > 0 &&
+    ticketPlaces.every((place) => place.ticketHref?.includes("trip.com/hotels"));
   const stickyHookText =
     guide.slug === "taipei-dec-2026-exhibitions"
       ? "6 檔特展早鳥票 $280 起"
-      : `${ticketPlaces.length} 處精選早鳥票線上預訂`;
+      : guide.slug === "shanghai-disney-hotels"
+        ? "6 間住宿 NT$1,350 起即時查價"
+        : isHotelBookingGuide
+          ? `${ticketPlaces.length} 間精選住宿即時查價`
+          : `${ticketPlaces.length} 處精選早鳥票線上預訂`;
+  const stickyCtaLabel = isHotelBookingGuide ? "挑飯店快速查價 ↓" : "選展快速購票 ↓";
   const faqNodes = guide.faqs?.length
     ? [
         {
@@ -178,23 +186,26 @@ export default async function TravelGuidePage(props: Props) {
                   </p>
                   {place.metro ? <p className="guide-place-metro">交通：{place.metro}</p> : null}
                   <div className="guide-place-actions">
-                    {place.ticketHref && place.ticketLabel ? (
-                      <a
-                        className="guide-place-ticket"
-                        href={place.ticketHref}
-                        target="_blank"
-                        rel="sponsored nofollow noopener noreferrer"
-                        data-affiliate-subid={`travel_${guide.slug}_place_${index + 1}_klook`}
-                        data-affiliate-merchant="klook"
-                        data-affiliate-surface="travel"
-                        data-affiliate-slug={guide.slug}
-                        data-affiliate-variant="place_ticket"
-                        data-affiliate-position={index}
-                        data-affiliate-label={place.ticketLabel}
-                      >
-                        {place.ticketLabel} <span aria-hidden="true">↗</span>
-                      </a>
-                    ) : null}
+                    {place.ticketHref && place.ticketLabel ? (() => {
+                      const placeMerchant = new URL(place.ticketHref).hostname.endsWith("trip.com") ? "tripcom" : "klook";
+                      return (
+                        <a
+                          className="guide-place-ticket"
+                          href={place.ticketHref}
+                          target="_blank"
+                          rel="sponsored nofollow noopener noreferrer"
+                          data-affiliate-subid={`travel_${guide.slug}_place_${index + 1}_${placeMerchant}`}
+                          data-affiliate-merchant={placeMerchant}
+                          data-affiliate-surface="travel"
+                          data-affiliate-slug={guide.slug}
+                          data-affiliate-variant="place_ticket"
+                          data-affiliate-position={index}
+                          data-affiliate-label={place.ticketLabel}
+                        >
+                          {place.ticketLabel} <span aria-hidden="true">↗</span>
+                        </a>
+                      );
+                    })() : null}
                     <a
                       className="guide-place-link"
                       href={place.mapHref}
@@ -328,7 +339,7 @@ export default async function TravelGuidePage(props: Props) {
         <MobileStickyTicketBar
           locale="zh-Hant"
           hookText={stickyHookText}
-          ctaLabel="選展快速購票 ↓"
+          ctaLabel={stickyCtaLabel}
           targetId="places"
         />
       ) : null}
