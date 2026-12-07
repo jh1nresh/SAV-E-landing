@@ -51,7 +51,9 @@ function fakeResend({ existing = false, emailStatus = 200, writeStatus = 200 } =
       for (const social of SAVVY_SOCIAL_LINKS) {
         assert.ok(body.text.includes(social.url), `plain text must include ${social.url}`);
         assert.ok(body.html.includes(social.url), `HTML must include ${social.url}`);
+        assert.ok(body.html.includes(social.iconUrl), `HTML must include PNG icon ${social.iconUrl}`);
       }
+      assert.doesNotMatch(body.html, /<svg\b/i, "HTML email must use PNG icons, never raw <svg>");
       assert.doesNotMatch(body.html, /cid:savvy-sakura|#f4f1ff|#5141ba|#211744/i);
       assert.equal(body.attachments, undefined);
       return Response.json({ id: "accepted-message" }, { status: emailStatus });

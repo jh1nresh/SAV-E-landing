@@ -36,9 +36,18 @@ export function GET(request: Request) {
   if (!preview() || new URL(request.url).searchParams.get("preview") !== "email") {
     return new Response(null, { status: 405, headers: { ...noStore, Allow: "POST" } });
   }
-  return new Response(confirmationHtml("/assets/icon.png"), {
-    headers: { ...noStore, "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex" },
-  });
+  return new Response(
+    confirmationHtml("/assets/icon.png", {
+      socialIconUrls: {
+        threads: "/assets/social/threads.png",
+        instagram: "/assets/social/instagram.png",
+        xiaohongshu: "/assets/social/xiaohongshu.png",
+      },
+    }),
+    {
+      headers: { ...noStore, "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex" },
+    },
+  );
 }
 
 export async function POST(request: Request) {
