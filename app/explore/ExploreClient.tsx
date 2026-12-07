@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AffiliateItem } from "../../lib/affiliates";
 import type {
   CityFacet,
@@ -63,6 +63,7 @@ export interface ExploreClientProps {
   cities: CityFacet[];
   summary: SocialPlacePackPublic["summary"];
   affiliatesByCity: Record<string, AffiliateItem[]>;
+  children?: ReactNode;
 }
 
 const PAGE_SIZE = 24;
@@ -73,6 +74,7 @@ export default function ExploreClient({
   cities,
   summary,
   affiliatesByCity,
+  children,
 }: ExploreClientProps) {
   const { lang } = useSiteLang();
   const isEn = lang === "en";
@@ -995,6 +997,8 @@ export default function ExploreClient({
           </a>
         </div>
       </section>
+
+      {children}
 
       <nav className="guide-related" aria-label={isEn ? "More Savvy guides" : "更多 Savvy 攻略"}>
         <h2>{isEn ? "Explore more guides" : "延伸探索"}</h2>

@@ -83,6 +83,7 @@ const nextConfig: NextConfig = {
         ],
       },
       { source: "/explore", headers: publicHtmlHeaders },
+      { source: "/explore/:path*", headers: publicHtmlHeaders },
       { source: "/metro", headers: publicHtmlHeaders },
       { source: "/metro/:path*", headers: publicHtmlHeaders },
       { source: "/shanghai", headers: publicHtmlHeaders },

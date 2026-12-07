@@ -17,7 +17,15 @@ import { relatedStations, shuanglianComparison, shuanglianComparisonHeaders, shu
 import { FOOD_DISCLAIMER, foodShopRows } from "./metro-logic.mjs";
 import { METRO_MAP_COPY, TESTFLIGHT_URL } from "../app/site";
 import { infoPages, privacyGuidance, SITE_ORIGIN } from "./site-content";
-import { getSocialCreators, getSocialPlacePack, getVerifiedSocialPlaces } from "./social-places";
+import { getSocialCities, getSocialCreators, getSocialPlacePack, getVerifiedSocialPlaces } from "./social-places";
+import {
+  CITY_HUB_SSR_LIMIT,
+  buildCityHubFaq,
+  buildCityHubMarkdown,
+  buildCityHubMeta,
+  buildExploreIndexFaq,
+  computeCityHubStats,
+} from "./explore-seo.mjs";
 
 const link = (name: string, path: string) => `[${name}](${SITE_ORIGIN}${path})`;
 const sections = (items: readonly { heading: string; text: string }[]) => items.map(item => `## ${item.heading}\n\n${item.text}`).join("\n\n");
@@ -56,7 +64,8 @@ Integration boundary: this landing site advertises no supported public account A
 
 ## Metro food directories & station guides
 
-- ${link("Unbiased Social Map (無業配創作者地圖)", "/explore.md")}: Ad-free multi-creator Taipei, Shanghai, Beijing, Shenzhen, Chengdu & Guangzhou consensus (highlights, caveats, Mainland China survival kit).
+- ${link(`Unbiased Social Map (無業配創作者地圖 — ${getSocialPlacePack().summary.total_places} places across ${getSocialCities().length} cities)`, "/explore.md")}: Ad-free multi-creator Taiwan & Mainland China consensus with English summaries, Point & Order dishes, honest caveats, and Mainland China survival kits.
+${getSocialCities().map((city) => `- ${link(`Best ${city.labelEn} Food & Local Reviews (${city.labelZh}無業配美食 — ${city.count} places)`, `/explore/${city.id}.md`)}: Ad-free ${city.labelEn} consensus, Point & Order dishes, and verified coordinates.`).join("\n")}
 - ${link(`Taipei MRT food directory (${getFoodStations().length} stations across all 5 main lines: R/BL/G/O/BR)`, "/metro.md")}: Full line-by-line Taipei MRT station food index with exits, reference prices, and sources.
 - ${link(`Shanghai metro food directory (${getShanghaiFoodStations().length} stations)`, "/shanghai.md")}: Shanghai metro station food guides (prices in CNY).
 ${getFoodStations().slice(0, 10).map(s => `- ${link(guideHeading(s), `/metro/${s.slug}.md`)}: ${guideDescription(s)}`).join("\n")}
@@ -171,24 +180,57 @@ ${resources}
   if (path === "/explore") {
     const pack = getSocialPlacePack();
     const places = getVerifiedSocialPlaces();
-    const creators = getSocialCreators();
+    const creators = getSocialCreators(24);
+    const cities = getSocialCities();
+    const faqs = buildExploreIndexFaq({ summary: pack.summary, cities });
     return [
       "# 無業配創作者美食地圖｜Savvy",
-      `過濾業配與公關文的公開口碑地圖。已核實 ${pack.summary.total_places} 處地點、${pack.summary.total_verified_links} 則無業配來源、攔截 ${pack.summary.total_quarantined_links} 則疑似業配。`,
-      `收錄創作者：${creators.map((c) => `${c.creator_handle}（${c.display_name}）`).join("、")}`,
+      `過濾業配與公關文的公開口碑地圖。已核實 ${pack.summary.total_places} 處地點、${pack.summary.total_verified_links} 則無業配來源、攔截 ${pack.summary.total_quarantined_links} 則疑似業配，涵蓋台灣與中國大陸 ${cities.length} 座城市。`,
+      `收錄創作者（前 ${creators.length} 位）：${creators.map((c) => `${c.creator_handle}（${c.display_name}）`).join("、")}`,
+      `## City Guides (${cities.length} Cities)\n\n${cities.map((city) => `- ${link(`${city.labelEn} (${city.labelZh}) — ${city.count} places`, `/explore/${city.id}`)}`).join("\n")}`,
       ...places.slice(0, 30).map((place) => [
         `## ${place.canonical_name}（${place.city}）`,
-        place.unbiased_consensus.summary,
+        place.unbiased_consensus.summary_en || place.unbiased_consensus.summary,
         place.unbiased_consensus.highlights.length
           ? `- 好評亮點：${place.unbiased_consensus.highlights.join("；")}`
           : null,
         place.unbiased_consensus.caveats.length
           ? `- 老實說注意：${place.unbiased_consensus.caveats.join("；")}`
           : null,
-        `- 來源：${place.links.map((l) => `[${l.creator_handle} (${l.platform})](${l.canonical_url})`).join(" · ")}`,
+        `- 來源：${place.links.slice(0, 3).map((l) => `[${l.creator_handle} (${l.platform})](${l.canonical_url})`).join(" · ")}`,
       ].filter(Boolean).join("\n")),
+      `## Frequently Asked Questions\n\n${faqs.map((faq) => `### ${faq.question}\n\n${faq.answer}`).join("\n\n")}`,
       resources,
     ].join("\n\n") + "\n";
+  }
+  if (path.startsWith("/explore/")) {
+    const citySlug = path.slice("/explore/".length);
+    if (!citySlug || citySlug.includes("/")) return null;
+    const allCities = getSocialCities();
+    const city = allCities.find((entry) => entry.id === citySlug);
+    if (!city) return null;
+    const pack = getSocialPlacePack();
+    const cityPlaces = getVerifiedSocialPlaces({ city: city.id });
+    const topPlaces = cityPlaces.slice(0, CITY_HUB_SSR_LIMIT);
+    const stats = computeCityHubStats(cityPlaces);
+    const meta = buildCityHubMeta({
+      origin: SITE_ORIGIN,
+      city,
+      topPlaces,
+      stats,
+    });
+    const faqs = buildCityHubFaq({ city, topPlaces, stats });
+    return buildCityHubMarkdown({
+      origin: SITE_ORIGIN,
+      city,
+      topPlaces,
+      stats,
+      meta,
+      faqs,
+      allCities,
+      generatedAt: pack.generated_at,
+      resourcesBlock: resources,
+    });
   }
   if (path === "/shanghai") return metroMapMarkdown("shanghai");
   if (path === EN_TRAVEL_ROOT) {
