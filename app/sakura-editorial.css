@@ -750,6 +750,11 @@ nav.top .editorial-tabs {
   border-inline-start: 1px solid var(--editorial-hairline-subtle);
 }
 
+.editorial-tabs a[aria-current="page"] {
+  background: var(--sakura-paper);
+  color: var(--sakura-brand);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .editorial-tabs a:hover {
     background: var(--sakura-paper);

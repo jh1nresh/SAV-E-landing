@@ -1,3 +1,5 @@
+"use client";
+
 import type {
   PlaceSocialLinkPublic,
   RegionJurisdiction,
@@ -5,6 +7,7 @@ import type {
   UnbiasedConsensusData,
 } from "../../lib/social-places";
 import type { SiteLang } from "../site";
+import { useSiteLang } from "../SiteChrome";
 import PlaceFeedbackStrip from "./PlaceFeedbackStrip";
 import "./unbiased-consensus.css";
 
@@ -50,11 +53,13 @@ export default function UnbiasedConsensus({
   regionJurisdiction,
   consensus,
   links,
-  lang = "zh-Hant",
+  lang,
   compact = false,
   onSelectCreator,
 }: UnbiasedConsensusProps) {
-  const isEn = lang === "en";
+  const { lang: siteLang } = useSiteLang();
+  const activeLang: SiteLang = lang ?? siteLang;
+  const isEn = activeLang === "en";
   const badge = consensus.anti_ad_badge;
   const badgeLabel = isEn ? badge.label_en : badge.label_zh;
   const verifiedLinks = links.filter(
@@ -230,7 +235,7 @@ export default function UnbiasedConsensus({
                     </span>
                   )}
                   <span className="consensus-source__pill">{platformText}</span>
-                  <span className="consensus-source__tier">{tierLabel(link, lang)}</span>
+                  <span className="consensus-source__tier">{tierLabel(link, activeLang)}</span>
                 </div>
                 <p className="consensus-source__quote">「{link.evidence_quote}」</p>
                 <a
@@ -254,7 +259,7 @@ export default function UnbiasedConsensus({
           savvyPlaceId={savvyPlaceId}
           regionJurisdiction={regionJurisdiction}
           primaryLinkId={verifiedLinks[0]?.link_id ?? null}
-          lang={lang}
+          lang={activeLang}
         />
       )}
     </section>

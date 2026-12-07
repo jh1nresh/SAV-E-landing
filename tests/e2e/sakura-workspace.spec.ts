@@ -36,17 +36,24 @@ test("home opens collections and Atlas, and Shanghai links to the Lan Xin guide"
   await expect(page.locator(".appbar .mobile-nav")).toBeHidden();
 
   await expect(main.getByRole("heading", { name: "我的行程", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "收藏", exact: true }).click();
+  // Top navbar exposes direct links to /explore, /metro, /zh-tw/travel, /zh-tw/posts, and #app
+  await expect(page.locator('.workspace-tabs a[href="/explore"]')).toHaveText("探索");
+  await expect(page.locator('.workspace-tabs a[href="/metro"]')).toHaveText("捷運美食");
+  await expect(page.locator('.workspace-tabs a[href="/zh-tw/travel"]')).toHaveText("旅行攻略");
+  await expect(page.locator('.workspace-tabs a[href="/zh-tw/posts"]')).toHaveText("城市貼文");
+  await expect(page.locator('.workspace-tabs a[href="#app"]')).toHaveText("App");
+  // Legacy workspace hash deep-links remain functional
+  await page.goto("/#collection");
   await expect(main.getByRole("heading", { name: "攻略與原文" })).toBeVisible();
   await main.getByRole("combobox", { name: "依內容類型篩選" }).selectOption("post");
   await expect(main.locator('.col-ws-publications a[href^="https://www.threads.com/"]').first()).toBeVisible();
-  await page.getByRole("link", { name: "城市圖鑑", exact: true }).click();
+  await page.goto("/#atlas");
   await expect(main.locator(".atlas-ws-stat strong")).toHaveText("0 / 9");
   await main.getByRole("button", { name: "我去過上海" }).click();
   await expect(main.locator(".atlas-ws-stat strong")).toHaveText("1 / 9");
-  await page.getByRole("link", { name: "遊記", exact: true }).click();
+  await page.goto("/#journey");
   await expect(main.getByRole("heading", { name: "遊記", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "探索", exact: true }).click();
+  await page.goto("/#trips");
   await main.locator('a[href^="#trip/shanghai-walk"]').first().click();
   await main.getByRole("link", { name: "蘭心", exact: true }).press("Enter");
   await expect(page).toHaveURL(/#guide\/shanghai.*stop=lan-xin/);
@@ -56,28 +63,28 @@ test("home opens collections and Atlas, and Shanghai links to the Lan Xin guide"
 test("the phone menu opens with a keyboard and closes after choosing a workspace tab", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#atlas");
+  await page.goto("/#trips");
   const menu = page.locator(".appbar .mobile-nav");
   const trigger = menu.locator("summary");
   await expect(trigger).toHaveAccessibleName("選單");
   await expect(page.locator(".appnav")).toBeHidden();
-  await expect(menu.getByRole("link", { name: "收藏", exact: true })).toBeHidden();
+  await expect(menu.getByRole("link", { name: "App", exact: true })).toBeHidden();
 
   await trigger.press("Enter");
-  await expect(menu.getByRole("link", { name: "城市圖鑑" })).toHaveAttribute("aria-current", "page");
-  const collection = menu.getByRole("link", { name: "收藏", exact: true });
-  await collection.focus();
-  await collection.press("Escape");
+  await expect(menu.getByRole("link", { name: "探索", exact: true })).toHaveAttribute("href", "/explore");
+  const appTab = menu.getByRole("link", { name: "App", exact: true });
+  await appTab.focus();
+  await appTab.press("Escape");
   await expect(trigger).toBeFocused();
-  await expect(collection).toBeHidden();
+  await expect(appTab).toBeHidden();
 
   await trigger.click();
-  await collection.press("Enter");
-  await expect(page).toHaveURL(/#collection$/);
+  await appTab.press("Enter");
+  await expect(page).toHaveURL(/#app$/);
   await expect(page.locator("#workspace")).toBeFocused();
-  await expect(collection).toBeHidden();
+  await expect(appTab).toBeHidden();
   await trigger.click();
-  await expect(collection).toHaveAttribute("aria-current", "page");
+  await expect(appTab).toHaveAttribute("aria-current", "page");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
@@ -230,8 +237,8 @@ for (const width of [320, 1280]) {
     await expect(frame.locator("#shanghai")).toBeVisible();
     await expect(frame.locator("html")).toHaveAttribute("lang", "en");
     await expect(frame.locator("nav.top")).toBeHidden();
-    await frame.locator('#shanghai a.metro-station-card[href="/metro/shanghai-yuyuan"]').click();
-    await expect(page).toHaveURL(/\/metro\/shanghai-yuyuan$/);
+    await frame.locator('#shanghai a.metro-station-card[href="/metro/shanghai-yuyuan?lang=en"]').click();
+    await expect(page).toHaveURL(/\/metro\/shanghai-yuyuan\?lang=en$/);
     await page.goBack();
     await expect(page).toHaveURL(/#atlas\?view=metro$/);
     await expect(page.locator(".atlas-ws-metro-frame")).toBeVisible();

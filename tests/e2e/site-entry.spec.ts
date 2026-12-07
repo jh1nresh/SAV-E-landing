@@ -17,13 +17,17 @@ for (const width of [320, 1280]) {
     await expect(page.locator("a.download-entry, .hero-stk")).toHaveCount(0);
     await expect(page.locator("nav.top")).toHaveCount(1);
     await expect(page.locator("footer.site")).toHaveCount(1);
+    await expect(page.locator('nav.editorial-hubs a[href="/explore"]')).toHaveText("創作者地圖");
     await expect(page.locator('nav.editorial-hubs a[href="/metro"]')).toHaveAttribute("aria-current", "page");
     await expect(page.locator('a.metro-city-switch-link[href="/shanghai"]')).toBeVisible();
     const english = page.getByRole("button", { name: "EN", exact: true });
     await english.press("Enter");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.locator('nav.editorial-hubs a[href="/metro"]')).toHaveText("Taipei MRT");
-    await expect(page.locator('nav.editorial-hubs a[href="/shanghai"]')).toHaveText("Shanghai Metro");
+    await expect(page.locator('nav.editorial-hubs a[href="/explore?lang=en"]')).toHaveText("Creator Map");
+    await expect(page.locator('nav.editorial-hubs a[href="/metro?lang=en"]')).toHaveText("Taipei MRT");
+    await expect(page.locator('nav.editorial-hubs a[href="/shanghai?lang=en"]')).toHaveText("Shanghai Metro");
+    await expect(page.locator('nav.editorial-hubs a[href="/en/travel"]')).toHaveText("Travel");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Taipei MRT Food Guide: Local Eats by Line & Exit (2026)");
     await noHorizontalOverflow(page);
   });
 }

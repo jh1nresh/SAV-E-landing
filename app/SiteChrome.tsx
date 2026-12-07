@@ -30,10 +30,6 @@ export function useSiteLang() {
   return useContext(LangContext);
 }
 
-export type CityId = "taipei" | "shanghai";
-const CityContext = createContext<{ city: CityId; setCity: (city: CityId) => void }>({ city: "taipei", setCity: () => undefined });
-export function useSiteCity() { return useContext(CityContext); }
-
 function syncThemeColor(theme: "dark" | "light") {
   const color = theme === "dark" ? "#0a0a09" : "#faf9f4";
   const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
@@ -49,7 +45,7 @@ function syncThemeColor(theme: "dark" | "light") {
   });
 }
 
-function BilingualText({ zh, en }: { zh: string; en: string }) {
+export function BilingualText({ zh, en }: { zh: string; en: string }) {
   const { lang, hydrated } = useSiteLang();
   if (hydrated) return <>{lang === "en" ? en : zh}</>;
   return (
@@ -58,6 +54,19 @@ function BilingualText({ zh, en }: { zh: string; en: string }) {
       <span className="en">{en}</span>
     </>
   );
+}
+
+export function LocalizedText({ zh, en }: { zh: string; en: string }) {
+  const { lang } = useSiteLang();
+  return <>{lang === "en" ? en : zh}</>;
+}
+
+export function DocumentTitleSync({ zh, en }: { zh: string; en: string }) {
+  const { lang } = useSiteLang();
+  useEffect(() => {
+    document.title = lang === "en" ? en : zh;
+  }, [lang, zh, en]);
+  return null;
 }
 
 function persistLang(lang: SiteLang) {
@@ -70,26 +79,6 @@ function persistLang(lang: SiteLang) {
 
 export function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [city, setCityState] = useState<CityId>(pathname === "/shanghai" ? "shanghai" : "taipei");
-  useEffect(() => {
-    const readCity = () => {
-      const query = new URLSearchParams(window.location.search).get("city");
-      setCityState(query === "shanghai" || (!query && window.location.pathname === "/shanghai") ? "shanghai" : "taipei");
-    };
-    readCity();
-    window.addEventListener("popstate", readCity);
-    return () => window.removeEventListener("popstate", readCity);
-  }, [pathname]);
-
-  const setCity = useCallback((next: CityId) => {
-    const target = next === "shanghai" ? "/shanghai" : "/metro";
-    if (window.location.pathname !== target) {
-      window.location.assign(target);
-      return;
-    }
-    setCityState(next);
-  }, []);
-
   const [lang, setLangState] = useState<SiteLang>("zh-Hant");
   const [hydrated, setHydrated] = useState(false);
 
@@ -153,11 +142,9 @@ export function SiteChrome({ children }: { children: ReactNode }) {
 
   return (
     <LangContext.Provider value={{ lang, hydrated, setLang }}>
-      <CityContext.Provider value={{ city, setCity }}>
-        <SiteNav />
-        {children}
-        <SiteFooter />
-      </CityContext.Provider>
+      <SiteNav />
+      {children}
+      <SiteFooter />
     </LangContext.Provider>
   );
 }
@@ -180,19 +167,41 @@ function SiteNav() {
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [menuOpen]);
 
-  const workspace = [
-    ["trips", "探索", "Explore"],
-    ["atlas", "城市圖鑑", "Atlas"],
-    ["collection", "收藏", "Collections"],
-    ["journey", "遊記", "Journey"],
-    ["app", "App", "App"],
+  const primaryNav = [
+    { key: "explore", href: "/explore", zh: "探索", en: "Explore" },
+    { key: "metro", href: "/metro", zh: "捷運美食", en: "Metro" },
+    { key: "travel", href: "/zh-tw/travel", enHref: "/en/travel", zh: "旅行攻略", en: "Travel" },
+    { key: "posts", href: "/zh-tw/posts", zh: "城市貼文", en: "Posts" },
+    { key: "app", href: "/#app", zh: "App", en: "App" },
   ] as const;
-  const workspaceLinks = workspace.map(([route, zh, en]) => (
-    <a key={route} href={`${hrefWithLang("/", lang)}#${route}`}>
-      <BilingualText zh={zh} en={en} />
-    </a>
-  ));
+  const primaryLinks = primaryNav.map((item) => {
+    const isCurrent =
+      (item.key === "explore" && (pathname === "/explore" || pathname.startsWith("/explore/"))) ||
+      (item.key === "metro" &&
+        (pathname === "/metro" ||
+          pathname.startsWith("/metro/") ||
+          pathname === "/shanghai" ||
+          pathname.startsWith("/shanghai/"))) ||
+      (item.key === "travel" &&
+        (pathname === "/zh-tw/travel" ||
+          pathname.startsWith("/zh-tw/travel/") ||
+          pathname === "/en/travel" ||
+          pathname.startsWith("/en/travel/"))) ||
+      (item.key === "posts" && (pathname === "/zh-tw/posts" || pathname.startsWith("/zh-tw/posts/")));
+    const resolvedHref =
+      "enHref" in item && lang === "en"
+        ? item.enHref
+        : item.key === "explore" || item.key === "metro" || item.key === "app"
+          ? hrefWithLang(item.href, lang)
+          : item.href;
+    return (
+      <a key={item.key} href={resolvedHref} aria-current={isCurrent ? "page" : undefined}>
+        <BilingualText zh={item.zh} en={item.en} />
+      </a>
+    );
+  });
   const hubs = [
+    ["/explore", "創作者地圖", "Creator Map"],
     ["/metro", "台北捷運美食", "Taipei MRT"],
     ["/shanghai", "上海地鐵美食", "Shanghai Metro"],
     ["/zh-tw/travel", "旅行攻略", "Travel"],
@@ -207,8 +216,16 @@ function SiteNav() {
           pathname === "/en/travel" ||
           pathname.startsWith("/en/travel/"))) ||
       (href !== "/metro" && href !== "/shanghai" && pathname.startsWith(`${href}/`));
+    const resolvedHref =
+      href === "/zh-tw/travel"
+        ? lang === "en"
+          ? "/en/travel"
+          : "/zh-tw/travel"
+        : href === "/explore" || href === "/metro" || href === "/shanghai"
+          ? hrefWithLang(href, lang)
+          : href;
     return (
-      <a key={href} href={href} aria-current={isCurrent ? "page" : undefined}>
+      <a key={href} href={resolvedHref} aria-current={isCurrent ? "page" : undefined}>
         <BilingualText zh={zh} en={en} />
       </a>
     );
@@ -221,7 +238,7 @@ function SiteNav() {
           <img src="/icon.png" alt="" width={28} height={28} />
           Savvy
         </a>
-        <div className="editorial-tabs">{workspaceLinks}</div>
+        <div className="editorial-tabs">{primaryLinks}</div>
         <LanguageChips />
         <details
           ref={mobileNavRef}
@@ -248,7 +265,7 @@ function SiteNav() {
             if (!(event.target instanceof HTMLAnchorElement)) return;
             event.currentTarget.closest("details")?.removeAttribute("open");
           }}>
-            {workspaceLinks}
+            {primaryLinks}
             <hr className="mobile-nav-divider" />
             {hubLinks}
           </div>
@@ -313,13 +330,19 @@ function SiteFooter() {
   return (
     <footer className="site">
       <nav className="editorial-links" aria-label={lang === "en" ? "Savvy resources" : "Savvy 資源"}>
-        <a href="/explore" lang="zh-Hant">無業配創作者地圖</a>
+        <a href={hrefWithLang("/explore", lang)}>
+          <BilingualText zh="無業配創作者地圖" en="Creator Map" />
+        </a>
         <a href="/zh-tw/travel" lang="zh-Hant">旅行攻略</a>
         <a href="/en/travel" lang="en">Travel Guides</a>
         <a href="/zh-tw/posts" lang="zh-Hant">城市貼文</a>
         <a href="/zh-tw/guides" lang="zh-Hant">收藏整理指南（繁體中文）</a>
-        <a href="/metro" lang="zh-Hant">台北捷運美食</a>
-        <a href="/shanghai" lang="zh-Hant">上海地鐵美食</a>
+        <a href={hrefWithLang("/metro", lang)}>
+          <BilingualText zh="台北捷運美食" en="Taipei MRT Food" />
+        </a>
+        <a href={hrefWithLang("/shanghai", lang)}>
+          <BilingualText zh="上海地鐵美食" en="Shanghai Metro Food" />
+        </a>
         <a href={hrefWithLang("/privacy", lang)}>Savvy Privacy Policy</a>
         <a href={hrefWithLang("/support", lang)}>Savvy Support</a>
       </nav>

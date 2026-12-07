@@ -31,8 +31,6 @@ export const METRO_MAP_COPY = {
   },
 } as const;
 
-export const isMetroMapPath = (path: string) => path === "/metro" || path === "/shanghai";
-
 export type SiteLang = "zh-Hant" | "en";
 
 export function parseSiteLang(value: string | null | undefined): SiteLang {
@@ -40,10 +38,24 @@ export function parseSiteLang(value: string | null | undefined): SiteLang {
 }
 
 export function hrefWithLang(path: string, lang: SiteLang): string {
-  if (path.startsWith("mailto:") || path.startsWith("http") || lang !== "en") return path;
-  const [withoutHash, hash = ""] = path.split("#");
-  const sep = withoutHash.includes("?") ? "&" : "?";
-  return `${withoutHash}${sep}lang=en${hash ? `#${hash}` : ""}`;
+  if (
+    lang !== "en" ||
+    !path ||
+    path.startsWith("mailto:") ||
+    path.startsWith("tel:") ||
+    path.startsWith("//") ||
+    /^[a-z][a-z0-9+.-]*:/i.test(path)
+  ) {
+    return path;
+  }
+  const hashIndex = path.indexOf("#");
+  const withoutHash = hashIndex >= 0 ? path.slice(0, hashIndex) : path;
+  const hash = hashIndex >= 0 ? path.slice(hashIndex) : "";
+  const qIndex = withoutHash.indexOf("?");
+  const pathname = qIndex >= 0 ? withoutHash.slice(0, qIndex) : withoutHash;
+  const params = new URLSearchParams(qIndex >= 0 ? withoutHash.slice(qIndex + 1) : "");
+  params.set("lang", "en");
+  return `${pathname}?${params.toString()}${hash}`;
 }
 
 export const LANG_BOOT_SCRIPT = `(() => {

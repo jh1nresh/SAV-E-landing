@@ -18,14 +18,14 @@ test("all six homepage resources use the Sakura reading layout, including articl
       await expect(page.locator("main h1:visible"), path).toHaveCount(1);
       await expect(page.locator("nav.top .brand img")).toHaveAttribute("src", "/icon.png");
       const menu = page.locator("nav.top .mobile-nav");
-      const collection = menu.getByRole("link", { name: "收藏", exact: true });
+      const exploreLink = menu.getByRole("link", { name: "探索", exact: true });
       await expect(page.locator("nav.top .editorial-tabs")).toBeHidden();
-      await expect(collection).toBeHidden();
+      await expect(exploreLink).toBeHidden();
       await menu.locator("summary").press("Enter");
-      await expect(collection).toHaveAttribute("href", "/#collection");
-      await expect(collection).toBeVisible();
+      await expect(exploreLink).toHaveAttribute("href", "/explore");
+      await expect(exploreLink).toBeVisible();
       await menu.locator("summary").press("Enter");
-      await expect(collection).toBeHidden();
+      await expect(exploreLink).toBeHidden();
       await expect(page.locator("body"), path).toHaveCSS("background-color", "rgb(250, 249, 244)");
       await expect(page.locator("main :is(.guide-header,h1.h):visible").first(), path).toHaveCSS("background-color", "rgb(255, 255, 255)");
       expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
@@ -124,13 +124,13 @@ test("Chinese and English editorial tabs keep the same dimensions without clippi
   for (const width of [801, 1024, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await page.getByRole("button", { name: "中文", exact: true }).click();
-    await expect(tabs.getByRole("link", { name: "收藏", exact: true })).toBeVisible();
+    await expect(tabs.getByRole("link", { name: "捷運美食", exact: true })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const chinese = await dimensions();
     expect(chinese.cells).toHaveLength(5);
     expect(chinese.cells.every(cell => cell.fits)).toBe(true);
     await page.getByRole("button", { name: "EN", exact: true }).click();
-    await expect(tabs.getByRole("link", { name: "Collections", exact: true })).toBeVisible();
+    await expect(tabs.getByRole("link", { name: "Metro", exact: true })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     expect(await dimensions()).toEqual(chinese);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

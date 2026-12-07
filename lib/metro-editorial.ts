@@ -1,4 +1,5 @@
 import type { FoodStation } from "./metro";
+import { findSocialPlaceForMetroShop } from "./social-places";
 import {
   TAIPEI_LINE_BY_CODE,
   getRelatedStationSlugs,
@@ -42,7 +43,9 @@ export function isTouristHub(station: FoodStation): boolean {
 export type StationLineBadge = {
   code: string;
   name: string;
+  nameEn: string;
   shortName: string;
+  shortNameEn: string;
   color: string;
   textColor: string;
 };
@@ -67,7 +70,9 @@ export function stationLineBadges(station: FoodStation): StationLineBadge[] {
       return {
         code,
         name: `上海 ${code} 號線`,
+        nameEn: `Shanghai Line ${code}`,
         shortName: `${code}號線`,
+        shortNameEn: `Line ${code}`,
         color: palette.color,
         textColor: palette.textColor,
       };
@@ -82,7 +87,9 @@ export function stationLineBadges(station: FoodStation): StationLineBadge[] {
     return {
       code: info.code,
       name: info.name,
+      nameEn: info.nameEn,
       shortName: info.shortName,
+      shortNameEn: info.shortNameEn,
       color: info.color,
       textColor: info.textColor,
     };
@@ -162,6 +169,70 @@ const choices: Record<string, { intro: string; meals?: string[]; scenes?: string
 
 export function stationEditorial(station: FoodStation) {
   return choices[station.slug] ?? { intro: guideDescription(station) };
+}
+
+const FALLBACK_EN_DISHES: Record<string, string> = {
+  nangang: "Braised Beef Brisket Noodles · Smoked Brisket Burger · Giant Dumplings",
+  "taipei-101-world-trade-center": "Stir-Fried Noodles · Chili Oil Century Egg Noodles · Poached Chicken Rice",
+  "taipei-main-station": "Braised Beef Noodles · Stuffed Rice Ball · Thick-Cut Pork Katsu Rice",
+  xiangshan: "Chicken-Pork Paitan Ramen · Fried Chicken & Waffles · Sichuan Cold Noodles",
+  "taipei-zoo": "Panda Theme Pasta & Coffee · Zoo Park Snacks & Drinks",
+};
+
+const SHANGHAI_EN_INTROS: Record<string, string> = {
+  "shanghai-yuyuan": "After Yuyuan Garden, grab pork xiaolongbao, red-braised noodles, or sesame tangyuan — or share Eight-Treasure Duck and river shrimp with a group.",
+  "shanghai-jingan-temple": "For a quick noodle stop, choose eel noodles, stir-fried pork liver noodles, or scallion oil noodles; for snacks, go for pan-fried dumplings or crab roe soup buns.",
+  "shanghai-south-huangpi-road": "Keep it light around South Huangpi Rd with sesame noodles or pan-fried beef buns, or sit down for drunken chicken and mapo tofu plus fresh pork mooncakes.",
+  "shanghai-jiaotong-university": "Grab classic scallion oil noodles solo, or share crab roe rice sheets, braised pork belly with mushrooms, and squirrel-shaped mandarin fish.",
+  "shanghai-dapuqiao": "After Tianzifang, start with crab roe noodles or rice — or gather around a table for braised pork belly, steamed sea bass, or yak beef hotpot.",
+  "shanghai-nanjing-west-road": "Try scallion oil eel claypot rice for one, or share braised prawns, braised pork belly with preserved greens, and steamed white fish.",
+  "shanghai-lujiazui": "Mix regional flavors for a group — Huaiyang shredded tofu, crispy roast duck, Anhui mandarin fish, or classic Shanghainese braised pork belly.",
+  "shanghai-xujiahui": "Stop in for yellow croaker wontons solo, or share Shanghainese braised pork, Sichuan mapo tofu, and Cantonese claypot dishes.",
+};
+
+export function stationIntroEn(station: FoodStation): string {
+  return SHANGHAI_EN_INTROS[station.slug] ?? "";
+}
+
+export function topDishesLabel(station: FoodStation): string {
+  return station.shops
+    .map((shop) => sanitizeDishForDescription(shop.dish) || shop.name?.trim())
+    .filter(Boolean)
+    .slice(0, 3)
+    .join(" · ");
+}
+
+export function extraSearchTerms(station: FoodStation, preview: string): string {
+  const seen = new Set(preview.split(" · ").filter(Boolean));
+  const terms: string[] = [];
+  for (const shop of station.shops) {
+    for (const candidate of [sanitizeDishForDescription(shop.dish), shop.dish?.trim(), shop.name?.trim()]) {
+      if (candidate && !seen.has(candidate)) {
+        seen.add(candidate);
+        terms.push(candidate);
+      }
+    }
+  }
+  return terms.join(" ");
+}
+
+export function topDishesEn(station: FoodStation): string {
+  const seen = new Set<string>();
+  const dishes: string[] = [];
+  for (const shop of station.shops) {
+    const matched = findSocialPlaceForMetroShop(station.city, {
+      name: shop.name,
+      address: shop.address,
+    });
+    const firstDish = matched?.unbiased_consensus?.must_order?.[0]?.en?.trim();
+    if (firstDish && !seen.has(firstDish.toLowerCase())) {
+      seen.add(firstDish.toLowerCase());
+      dishes.push(firstDish);
+      if (dishes.length >= 3) break;
+    }
+  }
+  if (dishes.length > 0) return dishes.join(" · ");
+  return FALLBACK_EN_DISHES[station.slug] ?? "";
 }
 
 export const stationComparisonHeaders = ["店家", "招牌必點", "參考價", "出口步行", "營業速覽"];

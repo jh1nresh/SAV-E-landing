@@ -22,7 +22,9 @@ const LEGACY_SLUGS = [
 ] as const;
 
 const TAIPEI_HUB_H1 = "台北捷運美食攻略：依路線與出口找在地餐廳（2026）";
+const TAIPEI_HUB_H1_EN = "Taipei MRT Food Guide: Local Eats by Line & Exit (2026)";
 const SHANGHAI_HUB_H1 = "上海地鐵美食攻略（2026）";
+const SHANGHAI_HUB_H1_EN = "Shanghai Metro Food Guide (2026)";
 
 test("metro hub defaults to Taipei, links to Shanghai, and supports instant search with zero-dead-end fallback", async ({ context }) => {
   for (const width of [390, 1280]) {
@@ -108,8 +110,19 @@ test("/taipei permanently redirects to /metro and keeps the query string", async
   expect(new URL(page.url()).searchParams.get("lang")).toBe("en");
   expect(new URL(page.url()).hash).toBe("#x");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https:\/\/savvy\.jeezlabs\.io\/metro$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(TAIPEI_HUB_H1);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(TAIPEI_HUB_H1_EN);
   await expect(page.locator(".metro-search-panel")).toBeVisible();
+  await expect(page.locator("#line-heading-R")).toHaveText("Tamsui-Xinyi Line (Red) Food Guide");
+  await expect(page.locator('#taipei a.metro-station-card[href="/metro/xiaojudan?lang=en"] h3')).toContainText("Taipei Arena");
+  await expect(page.locator('#taipei a.metro-station-card[href="/metro/xiaojudan?lang=en"] .metro-card-cta')).toHaveText("View station guide →");
+
+  await page.goto("/shanghai?lang=en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(SHANGHAI_HUB_H1_EN);
+  await expect(page.locator('#shanghai a.metro-station-card[href="/metro/shanghai-yuyuan?lang=en"] h3')).toContainText("Yuyuan");
+
+  await page.goto("/metro/xiaojudan?lang=en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Taipei Arena Station Food Guide");
+  await expect(page.locator(".guide-back")).toHaveAttribute("href", "/metro?lang=en");
 });
 
 test("legacy Taipei station URLs stay intact, hubs cover all 109 Taipei and 8 Shanghai stations, and /metro defaults to Taipei", async ({ request }) => {

@@ -35,3 +35,7 @@ export function metroHubSchema(input: {
   breadcrumbs: readonly { name: string; path: string }[];
 }): Record<string, unknown>;
 export function safeJsonLd(value: unknown): string;
+export function stationNameEn(slug: string, explicitEn?: string | null): string;
+export function formatExitsEn(zhExitLabel?: string | null): string;
+export function formatPriceEn(zhPriceLabel?: string | null): string;
+export function guideHeadingEn(station: FoodStation): string;

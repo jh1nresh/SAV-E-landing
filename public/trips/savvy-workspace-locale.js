@@ -4,6 +4,8 @@
   const roots = ['title', '.skip', '.appbar', '#workspace', '.shellfoot', '.waitlist-dialog'].map(selector => document.querySelector(selector));
   const copy = new Map(`
 指南與支援|Guides and support
+創作者地圖|Creator map
+無業配創作者地圖 →|Ad-free creator map →
 旅行攻略|Travel guides
 城市貼文|City posts
 收藏整理|Saving places
@@ -405,6 +407,15 @@ Google Maps 整理指南 →|Google Maps organizing guides →
     if (node.matches('img[data-src-zh][data-src-en]')) {
       const source = language === 'en' ? node.dataset.srcEn : node.dataset.srcZh;
       if (node.getAttribute('src') !== source) node.setAttribute('src', source);
+    }
+    if (node.matches('a[data-href-zh][data-href-en]')) {
+      const href = language === 'en' ? node.dataset.hrefEn : node.dataset.hrefZh;
+      if (node.getAttribute('href') !== href) node.setAttribute('href', href);
+    }
+    if (node.matches('[data-label-zh][data-label-en]')) {
+      const label = language === 'en' ? node.dataset.labelEn : node.dataset.labelZh;
+      if (node.textContent !== label) node.textContent = label;
+      return;
     }
     for (const attribute of attributes) {
       const value = node.getAttribute(attribute);

@@ -3,7 +3,9 @@ export type TaipeiLineCode = "R" | "BL" | "G" | "O" | "BR" | "Y";
 export type TaipeiLine = {
   readonly code: TaipeiLineCode;
   readonly name: string;
+  readonly nameEn: string;
   readonly shortName: string;
+  readonly shortNameEn: string;
   readonly color: string;
   readonly textColor: string;
 };

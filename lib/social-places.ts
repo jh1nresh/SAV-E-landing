@@ -202,7 +202,6 @@ export function getVerifiedSocialPlaces(filters?: {
   const { all, byCity } = ensurePlaceIndexes();
   const city = filters?.city?.trim().toLowerCase();
   let result = city && city !== "all" ? (byCity.get(city) ?? []) : all;
-
   const creator = filters?.creator?.trim().toLowerCase();
   if (creator && creator !== "all") {
     const bare = creator.replace(/^@/, "").replace(/_+$/, "");

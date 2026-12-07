@@ -37,5 +37,6 @@ export function isFresh(store: NewStore | null | undefined): boolean;
 export function isNewStore(store: NewStore, todayYmd: string): boolean;
 export function stationIsNew(stores: ReadonlyArray<NewStore>, todayYmd: string): boolean;
 export const FOOD_DISCLAIMER: string;
+export const FOOD_DISCLAIMER_EN: string;
 export const PRICE_PENDING: '價格待確認';
 export function foodShopRows(shop: import('./metro').FoodShop, city?: import('./metro').FoodStation['city']): [string, string][];
