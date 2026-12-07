@@ -211,10 +211,16 @@ export function getInitialFeaturedSocialPlaces(limit = 28): SocialPlaceWithLinks
   return [...picked.values()];
 }
 
-export function getSocialCreators(): CreatorProfilePublic[] {
+export function getSocialCreators(limit?: number): CreatorProfilePublic[] {
   const pack = getSocialPlacePack();
-  const activeHandles = new Set(pack.social_links.map((link) => link.creator_handle));
-  return pack.creators.filter((creator) => activeHandles.has(creator.creator_handle));
+  const counts = new Map<string, number>();
+  for (const link of pack.social_links) {
+    counts.set(link.creator_handle, (counts.get(link.creator_handle) ?? 0) + 1);
+  }
+  const active = pack.creators
+    .filter((creator) => (counts.get(creator.creator_handle) ?? 0) > 0)
+    .sort((a, b) => (counts.get(b.creator_handle) ?? 0) - (counts.get(a.creator_handle) ?? 0));
+  return typeof limit === "number" ? active.slice(0, limit) : active;
 }
 
 export function getCityDisplayLabel(city: string): { zh: string; en: string } {
