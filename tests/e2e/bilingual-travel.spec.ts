@@ -69,7 +69,7 @@ test("public HTML guide routes keep CDN Cache-Control and Vary: Accept, /.well-k
     expect(enHtml).toMatch(new RegExp(`hreflang="en" href="${origin}${enPath}"`, "i"));
     expect(enHtml).toContain("www.trip.com");
     expect(enHtml).toContain("Show driver / Amap:");
-    expect(enHtml).toContain("Get early access");
+    expect(enHtml).toContain("Get Savvy iOS Beta");
 
     const enMd = await request.get(`${enPath}.md`);
     expect(enMd.status()).toBe(200);
