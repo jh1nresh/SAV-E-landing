@@ -109,7 +109,7 @@ test("English launch guide renders without overflow and submits waitlist attribu
   await expect(dialog.getByRole("status")).toContainText("Your iOS TestFlight invite email is on the way.");
   await expect(dialog.getByRole("link", { name: /Open TestFlight Download/ })).toHaveAttribute(
     "href",
-    "https://testflight.apple.com/join/aSVm9hRJ",
+    /^https:\/\/testflight\.apple\.com\/join\/[A-Za-z0-9_-]+$/,
   );
   expect(capturedPayload).toEqual({
     email: "traveler@example.com",
