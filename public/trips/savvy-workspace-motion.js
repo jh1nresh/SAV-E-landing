@@ -41,12 +41,27 @@
     const canvas = document.querySelector('canvas.sakuga-fx');
     if (canvas && canvas.parentNode !== target) target.append(canvas);
   }
-  document.addEventListener('click', event => {
-    if (!event.target.closest('[data-open-waitlist]')) return;
-    waitlist.showModal();
+  function isEarlyAccessEntry() {
+    return location.pathname.replace(/\/+$/, '') === '/earlyaccess' || location.hash === '#earlyaccess';
+  }
+  function openWaitlist() {
+    if (!waitlist.open) waitlist.showModal();
     email.focus();
     placeEffects(waitlist);
+  }
+  document.addEventListener('click', event => {
+    if (!event.target.closest('[data-open-waitlist]')) return;
+    openWaitlist();
   });
+  function syncEarlyAccessModal() {
+    if (isEarlyAccessEntry()) openWaitlist();
+  }
+  if (document.readyState === 'complete') {
+    syncEarlyAccessModal();
+  } else {
+    document.addEventListener('DOMContentLoaded', syncEarlyAccessModal, { once: true });
+  }
+  window.addEventListener('hashchange', syncEarlyAccessModal);
   // Keep native buttons if the optional effects script fails to load.
   function enhanceButton(button, variant) {
     if (!customElements.get('sakuga-button')) return button;
@@ -106,6 +121,10 @@
   waitlist.addEventListener('close', () => {
     clearTimeout(closeTimer);
     placeEffects(document.body);
+    if (isEarlyAccessEntry()) {
+      const nextHash = location.hash === '#earlyaccess' ? '' : location.hash;
+      history.replaceState(null, '', '/' + location.search + nextHash);
+    }
     if (!submit.disabled) {
       waitlistForm.reset();
       waitlistStatus.textContent = '';

@@ -230,15 +230,15 @@ test("signup rate limiter evicts oldest IP when full instead of locking out all 
   assert.equal(allow("4.4.4.4", t0), true);
 });
 
-test("/earlyaccess standalone signup page is wired for sharing, caching, and inline TestList submission", () => {
-  const pagePath = join(process.cwd(), "app", "earlyaccess", "page.tsx");
-  assert.ok(existsSync(pagePath), "app/earlyaccess/page.tsx must exist");
-  const pageSource = readFileSync(pagePath, "utf8");
-  assert.match(pageSource, /<TestList\s+inline\s+guideSlug="earlyaccess"\s*\/>/);
-  assert.ok(pageSource.includes("/earlyaccess"));
+test("/earlyaccess deep-links directly into the homepage waitlist modal with caching and sitemap wiring", () => {
+  const routePath = join(process.cwd(), "app", "earlyaccess", "route.ts");
+  assert.ok(existsSync(routePath), "app/earlyaccess/route.ts must exist");
+  const routeSource = readFileSync(routePath, "utf8");
+  assert.ok(routeSource.includes("public/trips/index.html"));
+  assert.ok(routeSource.includes("https://savvy.jeezlabs.io/earlyaccess"));
+  const motionSource = readFileSync(join(process.cwd(), "public", "trips", "savvy-workspace-motion.js"), "utf8");
+  assert.ok(motionSource.includes("'/earlyaccess'"));
   assert.ok(readFileSync(join(process.cwd(), "proxy.ts"), "utf8").includes('"/earlyaccess"'));
   assert.ok(readFileSync(join(process.cwd(), "vercel.json"), "utf8").includes("earlyaccess"));
   assert.ok(readFileSync(join(process.cwd(), "app", "sitemap.ts"), "utf8").includes('"earlyaccess"'));
-  assert.match(readFileSync(join(process.cwd(), "app", "test-list.css"), "utf8"), /\.test-list-card\s*\{\s*padding:\s*0;/);
-  assert.match(readFileSync(join(process.cwd(), "app", "earlyaccess", "earlyaccess.css"), "utf8"), /\.earlyaccess-social\s*\{[^}]*padding:\s*1\.25rem 0 0;/);
 });
