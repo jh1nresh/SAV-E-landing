@@ -5,7 +5,6 @@ import {
   registerForTesting,
   testListConfig,
 } from "../../../lib/test-list-resend.mjs";
-import sakura from "../../../lib/test-list-sakura.json";
 
 const preview = () => process.env.NODE_ENV === "development" && process.env.SAVVY_TEST_LIST_PREVIEW === "1";
 const noStore = { "Cache-Control": "private, no-store" };
@@ -37,9 +36,19 @@ export function GET(request: Request) {
   if (!preview() || new URL(request.url).searchParams.get("preview") !== "email") {
     return new Response(null, { status: 405, headers: { ...noStore, Allow: "POST" } });
   }
-  return new Response(confirmationHtml(`data:image/gif;base64,${sakura}`), {
-    headers: { ...noStore, "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex" },
-  });
+  return new Response(
+    confirmationHtml("/assets/icon.png", {
+      socialIconUrls: {
+        threads: "/assets/social/threads.png",
+        instagram: "/assets/social/instagram.png",
+        xiaohongshu: "/assets/social/xiaohongshu.png",
+      },
+      testflightUrl: process.env.NEXT_PUBLIC_TESTFLIGHT_URL?.trim() || undefined,
+    }),
+    {
+      headers: { ...noStore, "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex" },
+    },
+  );
 }
 
 export async function POST(request: Request) {

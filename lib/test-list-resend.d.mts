@@ -1,4 +1,10 @@
-export type TestListConfig = { apiKey: string; from: string; segment: string };
+export type TestListConfig = {
+  apiKey: string;
+  from: string;
+  segment: string;
+  replyTo?: string;
+  testflightUrl?: string;
+};
 
 export type SignupAttribution = {
   city?: string;

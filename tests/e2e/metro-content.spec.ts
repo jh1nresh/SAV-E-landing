@@ -122,7 +122,7 @@ test('Shuanglian offers weekday and weekend picks, comparison table, FAQ, and ex
     await shop.locator('summary').press('Enter');
     await expect(shop.getByText('價格出處')).toBeVisible();
     await expect(page.getByRole('link', { name: '了解 Savvy App 功能 →' })).toHaveAttribute('href', '/#app');
-    await expect(page.locator('.food-plan').last().getByRole('button', { name: '加入測試名單' })).toBeVisible();
+    await expect(page.locator('.food-plan').last().getByRole('button', { name: '加入 Savvy 測試' })).toBeVisible();
     await expect(page.locator('a[href*="testflight.apple.com"]')).toHaveCount(1);
     const related = page.getByRole('navigation', { name: '同線與轉乘站延伸推薦' });
     await expect(related.getByRole('link', { name: '中山站美食 →' })).toHaveAttribute('href', '/metro/zhongshan');
