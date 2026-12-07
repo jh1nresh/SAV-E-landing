@@ -745,3 +745,79 @@ test("sanitizeSocialPlacePack rejects disallowed vendor URLs before display text
     );
   }
 });
+
+test("sanitizeSocialPlacePack preserves English consensus on clean places and clears it when any shill link is dropped", () => {
+  const basePlace = {
+    savvy_place_id: "svp_taipei_en_consensus_guard",
+    canonical_name: "勝王拉麵",
+    localized_names: { zh_hant: "勝王拉麵", en: "Katsuo Ramen" },
+    city: "taipei",
+    region_jurisdiction: "TW",
+    category: "restaurant",
+    canonical_wgs84: { lat: 25.05, lng: 121.52 },
+    coord_precision: "rooftop",
+    updated_at: "2026-12-07T00:00:00Z",
+    unbiased_consensus: {
+      summary: "濃郁雞白湯拉麵",
+      summary_en: "Rich chicken paitan ramen loved by Taipei locals.",
+      highlights: ["雞白湯濃郁"],
+      highlights_en: ["Creamy chicken broth"],
+      caveats: ["尖峰排隊"],
+      caveats_en: ["Expect a 40-min queue"],
+      must_order: [{ en: "Chicken paitan ramen", local: "雞白湯拉麵" }],
+      creator_count: 1,
+      source_count: 1,
+    },
+  };
+  const validLink = {
+    link_id: "psl_1111222233334444",
+    savvy_place_id: "svp_taipei_en_consensus_guard",
+    canonical_url: "https://www.threads.com/@savvysave_/post/DRk9mXpA2bC",
+    platform: "threads",
+    creator_id: "savvysave_",
+    creator_handle: "@savvysave_",
+    ownership: "owned",
+    trust_tier: "verified_creator",
+    relation: "mentions_place",
+    anti_shill_flags: [],
+    evidence_quote: "實訪推薦雞白湯拉麵",
+    extracted_facts: { signature_items: ["雞白湯拉麵"], caveat_notes: ["尖峰排隊"] },
+    freshness_weight: 1,
+    attribution_required: false,
+    media_rehosted: false,
+  };
+  const shillLink = {
+    ...validLink,
+    link_id: "psl_5555666677778888",
+    canonical_url: "https://www.threads.com/@adbot/post/DRx9yZpQ2bD",
+    creator_id: "adbot",
+    creator_handle: "@adbot",
+    ownership: "external_viral",
+    trust_tier: "quarantine",
+    anti_shill_flags: ["sponsored_hashtag"],
+  };
+
+  const cleanPack = sanitizeSocialPlacePack({
+    schema_version: "1.0",
+    pack_version: "2026-12-07.3",
+    generated_at: "2026-12-07T00:00:00Z",
+    creators: [],
+    places: [basePlace],
+    social_links: [validLink],
+  });
+  assert.equal(cleanPack.places[0].unbiased_consensus.summary_en, "Rich chicken paitan ramen loved by Taipei locals.");
+  assert.deepEqual(cleanPack.places[0].unbiased_consensus.must_order, [{ en: "Chicken paitan ramen", local: "雞白湯拉麵" }]);
+
+  const taintedPack = sanitizeSocialPlacePack({
+    schema_version: "1.0",
+    pack_version: "2026-12-07.3",
+    generated_at: "2026-12-07T00:00:00Z",
+    creators: [],
+    places: [basePlace],
+    social_links: [validLink, shillLink],
+  });
+  assert.equal(taintedPack.places[0].unbiased_consensus.summary_en, undefined);
+  assert.equal(taintedPack.places[0].unbiased_consensus.highlights_en, undefined);
+  assert.equal(taintedPack.places[0].unbiased_consensus.caveats_en, undefined);
+  assert.equal(taintedPack.places[0].unbiased_consensus.must_order, undefined);
+});
