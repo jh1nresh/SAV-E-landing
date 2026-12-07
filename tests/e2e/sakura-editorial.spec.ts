@@ -27,7 +27,7 @@ test("all six homepage resources use the Sakura reading layout, including articl
       await menu.locator("summary").press("Enter");
       await expect(collection).toBeHidden();
       await expect(page.locator("body"), path).toHaveCSS("background-color", "rgb(250, 249, 244)");
-      await expect(page.locator("main :is(.guide-header,h1.h):visible").first(), path).toHaveCSS("background-color", "rgb(242, 239, 233)");
+      await expect(page.locator("main :is(.guide-header,h1.h):visible").first(), path).toHaveCSS("background-color", "rgb(255, 255, 255)");
       expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
       if (path === "/zh-tw/travel/paris-eiffel-tower-tickets") {
         const table = page.locator(".guide-table-scroll").first();
