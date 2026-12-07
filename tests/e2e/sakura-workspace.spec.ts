@@ -191,7 +191,7 @@ for (const width of [320, 1280]) {
     await expect(frame.locator("html")).toHaveAttribute("lang", "en");
     await expect(views.getByRole("link", { name: "Metro food" })).toBeVisible();
     await page.locator("sakuga-toggle.theme-switch").getByRole("switch").click();
-    await expect(frame.locator("body")).toHaveCSS("background-color", "rgb(24, 20, 36)");
+    await expect(frame.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 9)");
     await page.locator(".atlas-ws-index").getByRole("button", { name: "Tokyo", exact: true }).click();
     await expect(page.getByText("There are no metro food guides for this city yet.")).toBeVisible();
     await expect(page.locator(".atlas-ws-metro-frame")).toHaveCount(0);

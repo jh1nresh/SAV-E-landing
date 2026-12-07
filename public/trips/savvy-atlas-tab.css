@@ -90,7 +90,7 @@
   inline-size: 11rem;
   --workspace-tab-columns: repeat(2, minmax(0, 1fr));
   --sk-card: var(--sakura-paper);
-  --sk-ink: var(--sakura-edge);
+  --sk-ink: var(--sakura-ink);
   --sk-bw: 2px;
   --sk-sh: 2px 3px 0 var(--sakura-shadow);
 }

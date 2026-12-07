@@ -26,8 +26,8 @@ test("all six homepage resources use the Sakura reading layout, including articl
       await expect(collection).toBeVisible();
       await menu.locator("summary").press("Enter");
       await expect(collection).toBeHidden();
-      await expect(page.locator("body"), path).toHaveCSS("background-color", "rgb(255, 255, 255)");
-      await expect(page.locator("main :is(.guide-header,h1.h):visible").first(), path).toHaveCSS("background-color", "rgb(238, 235, 255)");
+      await expect(page.locator("body"), path).toHaveCSS("background-color", "rgb(250, 249, 244)");
+      await expect(page.locator("main :is(.guide-header,h1.h):visible").first(), path).toHaveCSS("background-color", "rgb(242, 239, 233)");
       expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
       if (path === "/zh-tw/travel/paris-eiffel-tower-tickets") {
         const table = page.locator(".guide-table-scroll").first();
@@ -47,7 +47,7 @@ test("Sakura dark mode carries between the workspace and travel guides", async (
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/zh-tw/travel");
   await page.getByRole("switch", { name: "深色模式" }).click();
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(24, 20, 36)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 9)");
   await page.locator('nav.top a[href="/"]').click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator(".theme-switch").getByRole("switch")).toHaveAttribute("aria-checked", "true");
@@ -60,7 +60,7 @@ test("both city metro hubs keep Sakura controls and dark mode on mobile", async 
     ["/shanghai", "/metro"],
   ] as const) {
     await page.goto(path);
-    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(250, 249, 244)");
     await expect(page.locator("nav.top .mobile-nav")).toBeVisible();
     await expect(page.locator(`nav.editorial-hubs a[href="${path}"]`)).toHaveAttribute("aria-current", "page");
     await expect(page.locator(`a.metro-city-switch-link[href="${sibling}"]`)).toBeVisible();
@@ -70,14 +70,14 @@ test("both city metro hubs keep Sakura controls and dark mode on mobile", async 
   await page.goto("/zh-tw/travel");
   await page.getByRole("switch", { name: "深色模式" }).click();
   await page.goto("/metro");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(24, 20, 36)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 9)");
   await page.goto("/shanghai");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(24, 20, 36)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 9)");
   await page.goto("/trips/pocket-city/Taipei/index.html", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(24, 20, 36)");
-  await expect(page.locator(".top")).toHaveCSS("background-color", "rgb(37, 31, 54)");
-  await expect(page.locator(".tools")).toHaveCSS("background-color", "rgb(37, 31, 54)");
-  await expect(page.locator(".tools .tool").last()).toHaveCSS("color", "rgb(246, 239, 255)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 9)");
+  await expect(page.locator(".top")).toHaveCSS("background-color", "rgb(20, 20, 19)");
+  await expect(page.locator(".tools")).toHaveCSS("background-color", "rgb(20, 20, 19)");
+  await expect(page.locator(".tools .tool").last()).toHaveCSS("color", "rgb(250, 249, 244)");
 });
 
 test("Sakuga effects enhance native controls and respect reduced motion", async ({ page }) => {
@@ -97,7 +97,7 @@ test("Sakuga effects enhance native controls and respect reduced motion", async 
 
 test("Sakura styles the credits and the missing-page screen", async ({ page }) => {
   await page.goto("/trips/savvy-media-credits.html");
-  await expect(page.locator("h1")).toHaveCSS("background-color", "rgb(238, 235, 255)");
+  await expect(page.locator("h1")).toHaveCSS("background-color", "rgb(242, 239, 233)");
   const missing = await page.goto("/not-a-savvy-page");
   expect(missing?.status()).toBe(404);
   await expect(page.locator("h1")).toHaveText("找不到這個頁面");

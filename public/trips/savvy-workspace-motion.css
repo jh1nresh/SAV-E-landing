@@ -16,7 +16,7 @@
   --sk-progress-width: min(17.5rem, 64vw);
   --sk-fill: var(--comic-brand);
   --sk-card: var(--paper);
-  --sk-ink: var(--comic-edge);
+  --sk-ink: var(--ink);
 }
 .savvy-opening .opening-screen { display: grid; }
 .savvy-opening :is(.skip, .appbar, .workspace, .shellfoot) { visibility: hidden; }
@@ -39,7 +39,7 @@
   z-index: 60;
   pointer-events: none;
   --sk-card: var(--paper);
-  --sk-ink: var(--comic-edge);
+  --sk-ink: var(--ink);
   --sk-pri: var(--comic-brand);
   --sk-sh: var(--comic-press-shadow);
 }
@@ -228,7 +228,7 @@ body:has(.trip-dashboard) .shellbar, .shellbar { min-height: 5.2rem; }
 .workspace-tabs {
   width: clamp(21rem, 36vw, 25rem);
   --sk-card: var(--paper);
-  --sk-ink: var(--comic-edge);
+  --sk-ink: var(--ink);
   --sk-bw: 2px;
   --sk-sh: 3px 4px 0 var(--comic-petal);
   --workspace-tab-columns: minmax(0,1fr) minmax(0,.8fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,.8fr);
@@ -806,7 +806,7 @@ html[lang="en"] .app-page [data-l="en"] { display: inline; }
 .atlas-ws-sakuga-progress {
   flex: none;
   --sk-progress-width: clamp(3.6rem, 8vw, 5.4rem);
-  --sk-ink: var(--comic-edge);
+  --sk-ink: var(--ink);
   --sk-card: var(--paper);
   --sk-fill: var(--comic-brand);
 }
@@ -951,7 +951,7 @@ html[lang="en"] .app-page [data-l="en"] { display: inline; }
   z-index: 90;
   pointer-events: none;
   --sk-bw: 2px;
-  --sk-ink: var(--comic-edge);
+  --sk-ink: var(--ink);
   --sk-card: var(--comic-wash);
   --sk-sh: var(--comic-press-shadow);
 }
