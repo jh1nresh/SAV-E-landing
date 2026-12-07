@@ -18,6 +18,13 @@ const PLATFORM_LABELS: Record<SocialPlatform, { zh: string; en: string }> = {
   other: { zh: "公開來源", en: "Public source" },
 };
 
+function resolvePlatformLabel(link: PlaceSocialLinkPublic, isEn: boolean): string {
+  if (link.canonical_url.startsWith("https://www.ptt.cc/")) {
+    return isEn ? "PTT Food" : "PTT 食記";
+  }
+  return PLATFORM_LABELS[link.platform]?.[isEn ? "en" : "zh"] ?? link.platform;
+}
+
 function tierLabel(link: PlaceSocialLinkPublic, lang: SiteLang): string {
   if (link.ownership === "owned") {
     return lang === "en" ? "Savvy Editorial" : "Savvy 精選";
@@ -138,7 +145,7 @@ export default function UnbiasedConsensus({
       {compact ? (
         <div className="consensus-sources-compact" aria-label={isEn ? "Creator sources" : "來源出處"}>
           {verifiedLinks.map((link) => {
-            const platformText = PLATFORM_LABELS[link.platform]?.[isEn ? "en" : "zh"] ?? link.platform;
+            const platformText = resolvePlatformLabel(link, isEn);
             const visibleHighlights = compact
     ? consensus.highlights.slice(0, 3)
     : consensus.highlights;
@@ -163,7 +170,7 @@ export default function UnbiasedConsensus({
       ) : (
         <div className="consensus-box__sources" aria-label={isEn ? "Creator sources" : "來源出處"}>
           {verifiedLinks.map((link) => {
-            const platformText = PLATFORM_LABELS[link.platform]?.[isEn ? "en" : "zh"] ?? link.platform;
+            const platformText = resolvePlatformLabel(link, isEn);
             const visibleHighlights = compact
     ? consensus.highlights.slice(0, 3)
     : consensus.highlights;
