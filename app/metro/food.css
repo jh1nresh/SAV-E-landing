@@ -54,6 +54,10 @@
   text-wrap: pretty;
 }
 
+.food-intro:empty {
+  display: none;
+}
+
 .food-meta-chips {
   display: flex;
   flex-wrap: wrap;

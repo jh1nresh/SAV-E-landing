@@ -231,7 +231,7 @@ body:has(.trip-dashboard) .shellbar, .shellbar { min-height: 5.2rem; }
   --sk-ink: var(--ink);
   --sk-bw: 2px;
   --sk-sh: 3px 4px 0 var(--comic-petal);
-  --workspace-tab-columns: minmax(0,1fr) minmax(0,.8fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,.8fr);
+  --workspace-tab-columns: repeat(5, minmax(0, 1fr));
 }
 :root[lang="zh-Hant"] .workspace-tabs {
   --workspace-tab-columns: repeat(5, minmax(0, 1fr));

@@ -6,7 +6,9 @@ import { tmpdir } from 'node:os';
 import { buildFoodStations, mergeFoodStations, stripInternal, loadDesignStations, loadDailyStations, loadPerStationFiles, applyDesignMaps, resolvePhotoList, resolveSlideList, readWgs84, stationGeoPin, localeForCity, publicShanghaiMapPins } from '../../scripts/metro-content.mjs';
 import { SHANGHAI_LINE_PATHS, snapToLine } from '../../scripts/metro-lines.mjs';
 import { contentOnly, contentOnlyFromNameStatus, isAllowedMetroContentPath } from '../../scripts/metro-content-gate.mjs';
-import { foodShopRows, FOOD_DISCLAIMER } from '../../lib/metro-logic.mjs';
+import { foodShopRows, FOOD_DISCLAIMER, FOOD_DISCLAIMER_EN } from '../../lib/metro-logic.mjs';
+import { formatExitsEn, formatPriceEn, guideHeadingEn, stationNameEn } from '../../lib/metro-guide.mjs';
+import { TAIPEI_LINES, TAIPEI_NETWORK_STATIONS } from '../../lib/metro-lines-network.mjs';
 import { heroMapPins, mapOnlyIn, publicationSets, publishedIn, schematicMapPin } from '../metro-publication.mjs';
 const base = JSON.parse(readFileSync('content/metro/stations.json', 'utf8'));
 const designCatalog = loadDesignStations(resolve('content/metro'));
@@ -593,4 +595,48 @@ test('F-6: daily web.json carrying map or map_id fails validation instead of bei
     writeFileSync(join(root, 'content/metro/daily/2099-01-01/web.json'), JSON.stringify({ ...clean, map: base[0].map }));
     assert.throws(() => buildFoodStations(root), /content\/metro\/daily\/2099-01-01\/web\.json \(station 1\) must not include map/);
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('English metro localization helpers cover all Taipei and Shanghai stations without duplication or CJK leaks', () => {
+  assert.ok(FOOD_DISCLAIMER_EN.length > 0 && !/[\u4e00-\u9fff]/.test(FOOD_DISCLAIMER_EN));
+  for (const line of TAIPEI_LINES) {
+    assert.ok(line.nameEn && !/[\u4e00-\u9fff]/.test(line.nameEn), line.code);
+    assert.ok(line.shortNameEn && !/[\u4e00-\u9fff]/.test(line.shortNameEn), line.code);
+  }
+  const allTaipei = buildFoodStations(resolve('.'), { city: 'taipei' });
+  const allShanghai = buildFoodStations(resolve('.'), { city: 'shanghai' });
+  for (const net of TAIPEI_NETWORK_STATIONS) {
+    const en = stationNameEn(net.slug);
+    assert.ok(en.length > 0 && !/[\u4e00-\u9fff]/.test(en), `bad Taipei English name for ${net.slug}: ${en}`);
+  }
+  assert.equal(stationNameEn('xiaojudan'), 'Taipei Arena');
+  assert.equal(stationNameEn('raohe-songshan'), 'Songshan (Raohe)');
+  assert.equal(stationNameEn('shanghai-nanjing-west-road'), 'Nanjing West Road');
+  for (const station of [...allTaipei, ...allShanghai]) {
+    const heading = guideHeadingEn(station);
+    assert.ok(!/[\u4e00-\u9fff]/.test(heading), `CJK leak in heading: ${heading}`);
+    assert.ok(!/\bTaipei\s+Taipei\b/i.test(heading), `duplicated Taipei in heading: ${heading}`);
+    assert.ok(!/\bShanghai\s+Shanghai\b/i.test(heading), `duplicated Shanghai in heading: ${heading}`);
+    assert.ok(!/\bStation\s+Station\b/i.test(heading), `duplicated Station in heading: ${heading}`);
+  }
+  for (const [input, expectedOut] of [
+    ['1號出口', 'Exit 1'],
+    ['1・4號出口', 'Exits 1 & 4'],
+    ['1・2・3號出口', 'Exits 1, 2 & 3'],
+    ['M8・Z6出口', 'Exits M8 & Z6'],
+    ['3・7號口', 'Exits 3 & 7'],
+    ['', ''],
+    [null, ''],
+  ]) {
+    assert.equal(formatExitsEn(input), expectedOut);
+  }
+  for (const [input, expectedOut] of [
+    ['NT$40起', 'From NT$40'],
+    ['¥35起', 'From ¥35'],
+    ['NT$40–NT$180', 'NT$40–NT$180'],
+    ['', ''],
+    [null, ''],
+  ]) {
+    assert.equal(formatPriceEn(input), expectedOut);
+  }
 });
