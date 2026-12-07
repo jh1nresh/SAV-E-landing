@@ -266,3 +266,96 @@ test("wiring check: sitemap, city hub route, explore page, markdown/llms.txt, an
   assert.match(markdownSrc, /\/explore\/\$\{city\.id\}\.md/);
   assert.match(nextConfigSrc, /source:\s*"\/explore\/:path\*"/);
 });
+
+test("property (100+ seeded cases): safeJsonLd blocks script breakout & GeoCoordinates rejects NaN/out-of-range coords", () => {
+  const xssPayloads = [
+    "</script><script>alert(1)</script>",
+    "</SCRIPT><img src=x onerror=alert(1)>",
+    "<!-- </script> -->",
+    "Best <ramen> & </script> Spot 🍜",
+  ];
+  const badCoords = [
+    { lat: Number.NaN, lng: 121.5 },
+    { lat: 25.0, lng: Number.POSITIVE_INFINITY },
+    { lat: 95, lng: 121.5 },
+    { lat: -95, lng: 121.5 },
+    { lat: 25.0, lng: 185 },
+    { lat: 25.0, lng: -185 },
+  ];
+  const city = { id: "taipei", labelZh: "台北", labelEn: "Taipei", count: 1, isMainland: false };
+
+  for (let i = 0; i < 100; i++) {
+    const payload = xssPayloads[i % xssPayloads.length];
+    const useBadCoord = i % 2 === 0;
+    const coord = useBadCoord ? badCoords[i % badCoords.length] : { lat: 25.04 + (i % 10) * 0.001, lng: 121.52 };
+    const place = {
+      savvy_place_id: `svp_taipei_xss_${i}`,
+      canonical_name: `${payload} #${i}`,
+      localized_names: { zh_hant: payload, zh_hans: null, en: `En ${payload}` },
+      category: "restaurant",
+      city: "taipei",
+      district: "大安區",
+      address: `台北市 ${payload}`,
+      region_jurisdiction: "TW",
+      canonical_wgs84: coord,
+      unbiased_consensus: {
+        summary: payload,
+        summary_en: `${"🍜".repeat(90)}${payload}`,
+        highlights: [payload],
+        caveats: [payload],
+        must_order: [{ en: `Dish ${payload}`, local: "招牌麵" }],
+        anti_ad_badge: { quarantined_count: 1, verified_source_count: 1, zero_paid_ads: true, label_zh: "無業配", label_en: "Ad-Free" },
+        source_count: 1,
+        creator_count: 1,
+      },
+      links: [{ creator_handle: "@savvysave_", platform: "threads", canonical_url: "https://www.threads.com/@savvysave_/post/DRk9mXpA2bC" }],
+    };
+
+    const stats = computeCityHubStats([place]);
+    const meta = buildCityHubMeta({ origin: ORIGIN, city, topPlaces: [place], stats });
+    const faqs = buildCityHubFaq({ city, topPlaces: [place], stats });
+    const schema = buildCityHubSchema({
+      origin: ORIGIN,
+      city,
+      topPlaces: [place],
+      stats,
+      meta,
+      faqs,
+      generatedAt: "2026-12-07T00:00:00Z",
+    });
+
+    const item = schema["@graph"].find((n) => n["@type"] === "ItemList").itemListElement[0].item;
+    if (useBadCoord) {
+      assert.equal(item.geo, undefined, `invalid coord ${JSON.stringify(coord)} must NOT emit GeoCoordinates`);
+    } else {
+      assert.equal(item.geo["@type"], "GeoCoordinates");
+      assert.ok(item.geo.latitude >= -90 && item.geo.latitude <= 90);
+      assert.ok(item.geo.longitude >= -180 && item.geo.longitude <= 180);
+    }
+
+    const serialized = safeJsonLd(schema);
+    assert.equal(/<\/script/i.test(serialized), false, "safeJsonLd must never contain raw </script");
+    assert.equal(serialized.includes("<"), false, "safeJsonLd must escape every < character");
+    assert.doesNotThrow(() => JSON.parse(serialized), "safeJsonLd output must remain valid JSON");
+    assert.equal(hasUnapprovedVendorMention(serialized), false);
+  }
+});
+
+test("Turbopack-safe vendor token invariant: zero literal disallowed vendor words in explore source files", () => {
+  const files = [
+    "lib/social-places-filter.mjs",
+    "lib/social-places.ts",
+    "lib/explore-seo.mjs",
+    "app/explore/page.tsx",
+    "app/explore/ExploreClient.tsx",
+    "app/explore/[city]/page.tsx",
+  ];
+  for (const rel of files) {
+    const src = readFileSync(join(repoRoot, rel), "utf8");
+    assert.equal(
+      hasUnapprovedVendorMention(src),
+      false,
+      `${rel} must never contain literal disallowed vendor mentions`,
+    );
+  }
+});

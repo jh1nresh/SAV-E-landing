@@ -39,6 +39,7 @@ export interface CityFacet {
   labelZh: string;
   labelEn: string;
   count: number;
+  isMainland: boolean;
 }
 
 const CITY_LABELS: Record<string, { zh: string; en: string }> = {
@@ -111,6 +112,9 @@ const PRIORITY_CITY_ORDER = [
 
 let cachedPack: SocialPlacePackPublic | null = null;
 let cachedPlacesWithLinks: SocialPlaceWithLinks[] | null = null;
+let cachedPlacesByCity: Map<string, SocialPlaceWithLinks[]> | null = null;
+let cachedCities: CityFacet[] | null = null;
+let cachedCreators: CreatorProfilePublic[] | null = null;
 
 export function getSocialPlacePack(): SocialPlacePackPublic {
   if (!cachedPack) {
@@ -124,44 +128,81 @@ export function joinPlacesWithLinks(
 ): SocialPlaceWithLinks[] {
   const linksByPlace = new Map<string, PlaceSocialLinkPublic[]>();
   for (const link of pack.social_links) {
-    const bucket = linksByPlace.get(link.savvy_place_id) ?? [];
+    let bucket = linksByPlace.get(link.savvy_place_id);
+    if (!bucket) {
+      bucket = [];
+      linksByPlace.set(link.savvy_place_id, bucket);
+    }
     bucket.push(link);
-    linksByPlace.set(link.savvy_place_id, bucket);
   }
-  return pack.places
-    .map((place) => ({
-      ...place,
-      links: linksByPlace.get(place.savvy_place_id) ?? [],
-    }))
-    .filter((place) => place.links.length > 0)
-    .sort((a, b) => {
-      const byCreators = b.unbiased_consensus.creator_count - a.unbiased_consensus.creator_count;
-      if (byCreators !== 0) return byCreators;
-      const bySources = b.unbiased_consensus.source_count - a.unbiased_consensus.source_count;
-      if (bySources !== 0) return bySources;
-      const aExternal = a.links.some((l) => l.ownership !== "owned") ? 1 : 0;
-      const bExternal = b.links.some((l) => l.ownership !== "owned") ? 1 : 0;
-      if (bExternal !== aExternal) return bExternal - aExternal;
-      const aRooftop = a.coord_precision === "rooftop" ? 1 : 0;
-      const bRooftop = b.coord_precision === "rooftop" ? 1 : 0;
-      if (bRooftop !== aRooftop) return bRooftop - aRooftop;
-      return b.updated_at.localeCompare(a.updated_at);
+  const decorated: Array<{
+    place: SocialPlaceWithLinks;
+    hasExternal: number;
+    isRooftop: number;
+  }> = [];
+  for (const place of pack.places) {
+    const links = linksByPlace.get(place.savvy_place_id);
+    if (!links || links.length === 0) continue;
+    let hasExternal = 0;
+    for (const l of links) {
+      if (l.ownership !== "owned") {
+        hasExternal = 1;
+        break;
+      }
+    }
+    decorated.push({
+      place: { ...place, links },
+      hasExternal,
+      isRooftop: place.coord_precision === "rooftop" ? 1 : 0,
     });
+  }
+  decorated.sort((a, b) => {
+    const byCreators =
+      b.place.unbiased_consensus.creator_count -
+      a.place.unbiased_consensus.creator_count;
+    if (byCreators !== 0) return byCreators;
+    const bySources =
+      b.place.unbiased_consensus.source_count -
+      a.place.unbiased_consensus.source_count;
+    if (bySources !== 0) return bySources;
+    if (b.hasExternal !== a.hasExternal) return b.hasExternal - a.hasExternal;
+    if (b.isRooftop !== a.isRooftop) return b.isRooftop - a.isRooftop;
+    const ua = a.place.updated_at;
+    const ub = b.place.updated_at;
+    return ua < ub ? 1 : ua > ub ? -1 : 0;
+  });
+  return decorated.map((d) => d.place);
+}
+
+function ensurePlaceIndexes(): {
+  all: SocialPlaceWithLinks[];
+  byCity: Map<string, SocialPlaceWithLinks[]>;
+} {
+  if (!cachedPlacesWithLinks || !cachedPlacesByCity) {
+    const all = joinPlacesWithLinks(getSocialPlacePack());
+    const byCity = new Map<string, SocialPlaceWithLinks[]>();
+    for (const place of all) {
+      let bucket = byCity.get(place.city);
+      if (!bucket) {
+        bucket = [];
+        byCity.set(place.city, bucket);
+      }
+      bucket.push(place);
+    }
+    cachedPlacesWithLinks = all;
+    cachedPlacesByCity = byCity;
+  }
+  return { all: cachedPlacesWithLinks, byCity: cachedPlacesByCity };
 }
 
 export function getVerifiedSocialPlaces(filters?: {
   city?: string;
   creator?: string;
 }): SocialPlaceWithLinks[] {
-  if (!cachedPlacesWithLinks) {
-    cachedPlacesWithLinks = joinPlacesWithLinks(getSocialPlacePack());
-  }
-
-  let result = cachedPlacesWithLinks;
+  const { all, byCity } = ensurePlaceIndexes();
   const city = filters?.city?.trim().toLowerCase();
-  if (city && city !== "all") {
-    result = result.filter((place) => place.city === city);
-  }
+  let result = city && city !== "all" ? (byCity.get(city) ?? []) : all;
+
   const creator = filters?.creator?.trim().toLowerCase();
   if (creator && creator !== "all") {
     const bare = creator.replace(/^@/, "").replace(/_+$/, "");
@@ -177,7 +218,7 @@ export function getVerifiedSocialPlaces(filters?: {
 }
 
 export function getInitialFeaturedSocialPlaces(limit = 28): SocialPlaceWithLinks[] {
-  const all = getVerifiedSocialPlaces();
+  const { all, byCity } = ensurePlaceIndexes();
   if (all.length <= limit) return all;
 
   const picked = new Map<string, SocialPlaceWithLinks>();
@@ -188,10 +229,12 @@ export function getInitialFeaturedSocialPlaces(limit = 28): SocialPlaceWithLinks
       picked.set(place.savvy_place_id, place);
     }
   }
-  // 2. Ensure every Mainland China & newly added Taiwan city has at least 1 SSR card.
+  // 2. Ensure every Mainland China & key Taiwan city has at least 1 SSR card in O(1) per city.
   for (const city of ["shanghai", "beijing", "shenzhen", "chengdu", "guangzhou", "taipei", "tainan", "keelung", "yilan", "taoyuan"]) {
     if (picked.size >= limit) break;
-    const candidate = all.find((p) => p.city === city && !picked.has(p.savvy_place_id));
+    const list = byCity.get(city);
+    if (!list) continue;
+    const candidate = list.find((p) => !picked.has(p.savvy_place_id));
     if (candidate) picked.set(candidate.savvy_place_id, candidate);
   }
   // 3. Ensure @zeke_6973 and other external creators remain well-represented within limit.
@@ -212,15 +255,17 @@ export function getInitialFeaturedSocialPlaces(limit = 28): SocialPlaceWithLinks
 }
 
 export function getSocialCreators(limit?: number): CreatorProfilePublic[] {
-  const pack = getSocialPlacePack();
-  const counts = new Map<string, number>();
-  for (const link of pack.social_links) {
-    counts.set(link.creator_handle, (counts.get(link.creator_handle) ?? 0) + 1);
+  if (!cachedCreators) {
+    const pack = getSocialPlacePack();
+    const counts = new Map<string, number>();
+    for (const link of pack.social_links) {
+      counts.set(link.creator_handle, (counts.get(link.creator_handle) ?? 0) + 1);
+    }
+    cachedCreators = pack.creators
+      .filter((creator) => (counts.get(creator.creator_handle) ?? 0) > 0)
+      .sort((a, b) => (counts.get(b.creator_handle) ?? 0) - (counts.get(a.creator_handle) ?? 0));
   }
-  const active = pack.creators
-    .filter((creator) => (counts.get(creator.creator_handle) ?? 0) > 0)
-    .sort((a, b) => (counts.get(b.creator_handle) ?? 0) - (counts.get(a.creator_handle) ?? 0));
-  return typeof limit === "number" ? active.slice(0, limit) : active;
+  return typeof limit === "number" ? cachedCreators.slice(0, limit) : cachedCreators;
 }
 
 export function getCityDisplayLabel(city: string): { zh: string; en: string } {
@@ -229,26 +274,35 @@ export function getCityDisplayLabel(city: string): { zh: string; en: string } {
 }
 
 export function getSocialCities(): CityFacet[] {
-  const places = getVerifiedSocialPlaces();
-  const counts = new Map<string, number>();
-  for (const place of places) {
-    counts.set(place.city, (counts.get(place.city) ?? 0) + 1);
+  if (!cachedCities) {
+    const { byCity } = ensurePlaceIndexes();
+    cachedCities = [...byCity.entries()]
+      .map(([id, list]) => {
+        const labels = getCityDisplayLabel(id);
+        let mainlandCount = 0;
+        for (const p of list) {
+          if (p.region_jurisdiction === "CN_MAINLAND") mainlandCount += 1;
+        }
+        return {
+          id,
+          labelZh: labels.zh,
+          labelEn: labels.en,
+          count: list.length,
+          isMainland: mainlandCount > 0 && mainlandCount >= list.length / 2,
+        };
+      })
+      .sort((a, b) => {
+        const idxA = PRIORITY_CITY_ORDER.indexOf(a.id);
+        const idxB = PRIORITY_CITY_ORDER.indexOf(b.id);
+        if (idxA !== -1 || idxB !== -1) {
+          if (idxA === -1) return 1;
+          if (idxB === -1) return -1;
+          return idxA - idxB;
+        }
+        return b.count - a.count;
+      });
   }
-  return [...counts.entries()]
-    .map(([id, count]) => {
-      const labels = getCityDisplayLabel(id);
-      return { id, labelZh: labels.zh, labelEn: labels.en, count };
-    })
-    .sort((a, b) => {
-      const idxA = PRIORITY_CITY_ORDER.indexOf(a.id);
-      const idxB = PRIORITY_CITY_ORDER.indexOf(b.id);
-      if (idxA !== -1 || idxB !== -1) {
-        if (idxA === -1) return 1;
-        if (idxB === -1) return -1;
-        return idxA - idxB;
-      }
-      return b.count - a.count;
-    });
+  return cachedCities;
 }
 
 export function findSocialPlaceForMetroShop(

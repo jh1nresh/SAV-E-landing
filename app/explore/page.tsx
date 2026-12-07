@@ -46,14 +46,8 @@ export default function ExplorePage() {
     affiliatesByCity[city.id] = getExploreAffiliatesForCity(city.id);
   }
 
-  const mainlandCityIds = new Set<string>();
-  for (const place of pack.places) {
-    if (place.region_jurisdiction === "CN_MAINLAND") {
-      mainlandCityIds.add(place.city);
-    }
-  }
-  const taiwanCities = cities.filter((city) => !mainlandCityIds.has(city.id));
-  const mainlandCities = cities.filter((city) => mainlandCityIds.has(city.id));
+  const taiwanCities = cities.filter((city) => !city.isMainland);
+  const mainlandCities = cities.filter((city) => city.isMainland);
 
   const cityLabelsById: Record<string, { labelEn: string }> = {};
   for (const city of cities) {

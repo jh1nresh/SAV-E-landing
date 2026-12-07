@@ -4,9 +4,14 @@ import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
+  buildPlaceSearchIndex,
+  filterSocialPlaces,
   isVerifiedPublicLink,
   isVerifiedSourcePermalink,
   matchSocialPlaceForShop,
+  mergeSocialPlacesList,
+  resolveCreatorParam,
+  safeTruncate,
   sanitizeSocialPlacePack,
 } from "../../lib/social-places-filter.mjs";
 import {
@@ -820,4 +825,465 @@ test("sanitizeSocialPlacePack preserves English consensus on clean places and cl
   assert.equal(taintedPack.places[0].unbiased_consensus.highlights_en, undefined);
   assert.equal(taintedPack.places[0].unbiased_consensus.caveats_en, undefined);
   assert.equal(taintedPack.places[0].unbiased_consensus.must_order, undefined);
+});
+
+function createMulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hasLoneSurrogate(str) {
+  for (let i = 0; i < str.length; i++) {
+    const code = str.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = i + 1 < str.length ? str.charCodeAt(i + 1) : 0;
+      if (next < 0xdc00 || next > 0xdfff) return true;
+      i += 1;
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      return true;
+    }
+  }
+  return false;
+}
+
+test("property (150 seeded cases): disallowed vendor URLs are rejected BEFORE text scrubbing across every URL slot", () => {
+  const rng = createMulberry32(0x5a771e01);
+  const vendor = [103, 111, 111, 103, 108, 101].map((c) => String.fromCharCode(c)).join("");
+  const staticTok = [103, 115, 116, 97, 116, 105, 99].map((c) => String.fromCharCode(c)).join("");
+  const hosts = ["sites", "docs", "maps", "www", "lh3", "forms", "drive", "play"];
+  const schemes = ["https://", "http://", "  https://", "HTTPS://"];
+
+  function randCase(word) {
+    return [...word].map((ch) => (rng() > 0.5 ? ch.toUpperCase() : ch)).join("");
+  }
+
+  for (let i = 0; i < 150; i++) {
+    const token = rng() > 0.25 ? randCase(vendor) : randCase(staticTok);
+    const sub = hosts[Math.floor(rng() * hosts.length)];
+    const scheme = schemes[Math.floor(rng() * schemes.length)];
+    const suffix = rng() > 0.5 ? `?ref=${token}&id=${i}` : `/view/shop-${i}`;
+    const badUrl =
+      i % 3 === 0
+        ? `${scheme}${sub}.${token}.com${suffix}`
+        : i % 3 === 1
+          ? `${scheme}example.org/${token}/place-${i}${suffix}`
+          : `${scheme}cdn.${token}.net/img/${i}.jpg`;
+
+    assert.equal(
+      isVerifiedSourcePermalink(badUrl, "blog"),
+      false,
+      `blog permalink must reject vendor URL: ${badUrl}`,
+    );
+
+    const cleaned = sanitizeSocialPlacePack({
+      schema_version: "1.0",
+      pack_version: "2026-12-07.4",
+      generated_at: "2026-12-07T00:00:00Z",
+      creators: [
+        {
+          creator_id: "savvysave_",
+          creator_handle: "@savvysave_",
+          display_name: "Savvy",
+          ownership: "owned",
+          default_trust_tier: "verified_creator",
+          platforms: ["threads"],
+          profile_urls: {
+            threads: "https://www.threads.com/@savvysave_",
+            bad: badUrl,
+          },
+          cities: ["shanghai"],
+        },
+      ],
+      social_links: [
+        {
+          link_id: `psl_valid${String(i).padStart(8, "0")}`,
+          savvy_place_id: `svp_shanghai_prop_${i}`,
+          canonical_url: "https://www.threads.com/@savvysave_/post/DRk9mXpA2bC",
+          platform: "threads",
+          creator_id: "savvysave_",
+          creator_handle: "@savvysave_",
+          ownership: "owned",
+          trust_tier: "verified_creator",
+          relation: "mentions_place",
+          anti_shill_flags: [],
+          evidence_quote: "實訪推薦小籠包",
+          freshness_weight: 1,
+          attribution_required: false,
+          media_rehosted: false,
+        },
+        {
+          link_id: `psl_badurl${String(i).padStart(7, "0")}`,
+          savvy_place_id: `svp_shanghai_prop_${i}`,
+          canonical_url: badUrl,
+          platform: "blog",
+          creator_id: "blog_author",
+          creator_handle: "@blog_author",
+          ownership: "external_public",
+          trust_tier: "verified_creator",
+          relation: "mentions_place",
+          anti_shill_flags: [],
+          evidence_quote: "Blog post",
+          freshness_weight: 1,
+          attribution_required: true,
+          media_rehosted: false,
+        },
+      ],
+      places: [
+        {
+          savvy_place_id: `svp_shanghai_prop_${i}`,
+          canonical_name: `測試名店 ${i}`,
+          city: "shanghai",
+          region_jurisdiction: "CN_MAINLAND",
+          category: "restaurant",
+          canonical_wgs84: { lat: 31.23, lng: 121.47 },
+          display_gcj02: { lat: 31.228, lng: 121.474 },
+          coord_precision: "rooftop",
+          inbound_china_kit: {
+            zh_taxi_card: "测试名店",
+            nearest_metro_exit: "地铁2号线",
+            payment_support: ["alipay_foreign_card"],
+            ordering_mode: "qr_table_order",
+            booking_friction: "walk_in_ok",
+            amap_map_url: badUrl,
+          },
+          place_info: {
+            opening_hours: "11:00-21:00",
+            phone: null,
+            website: badUrl,
+            official_socials: [badUrl, "https://www.instagram.com/legitshop/"],
+          },
+          unbiased_consensus: {
+            summary: "在地人推薦",
+            highlights: ["湯汁飽滿"],
+            caveats: ["尖峰排隊"],
+          },
+          updated_at: "2026-12-07T00:00:00Z",
+        },
+      ],
+    });
+
+    const place = cleaned.places[0];
+    assert.ok(place, `place ${i} should survive via valid Threads link`);
+    assert.equal(cleaned.social_links.length, 1, `bad vendor blog link must be dropped (${badUrl})`);
+    assert.equal(place.place_info?.website, null, `website must be null, never scrubbed hostname (${badUrl})`);
+    assert.deepEqual(place.place_info?.official_socials, ["https://www.instagram.com/legitshop/"]);
+    assert.equal(place.inbound_china_kit?.amap_map_url, null, `amap_map_url must reject vendor URL (${badUrl})`);
+    assert.equal(cleaned.creators[0].profile_urls.bad, undefined, `creator profile_urls must reject vendor URL (${badUrl})`);
+    assert.equal(hasUnapprovedVendorMention(JSON.stringify(cleaned)), false);
+  }
+});
+
+test("property (120 seeded cases): shill/quarantine link drop ALWAYS clears pre-computed English consensus & never leaks quarantined links", () => {
+  const rng = createMulberry32(0x5a771e02);
+  const shillFlags = [
+    ["sponsored_hashtag"],
+    ["promo_code_or_affiliate_shill"],
+    ["paid_partnership"],
+    ["sponsored_hashtag", "promo_code_or_affiliate_shill"],
+  ];
+  const badTiers = ["quarantine", "unverified", "rejected", ""];
+
+  for (let i = 0; i < 120; i++) {
+    const validCount = 1 + Math.floor(rng() * 3);
+    const shillCount = 1 + Math.floor(rng() * 3);
+    const links = [];
+    for (let v = 0; v < validCount; v++) {
+      links.push({
+        link_id: `psl_v${i}_${v}_abcdef12`,
+        savvy_place_id: `svp_taipei_shill_prop_${i}`,
+        canonical_url: `https://www.threads.com/@creator${v}/post/DRk9mXpA2b${v}`,
+        platform: "threads",
+        creator_id: `creator${v}`,
+        creator_handle: `@creator${v}`,
+        ownership: v === 0 ? "owned" : "external_public",
+        trust_tier: "verified_creator",
+        relation: "mentions_place",
+        anti_shill_flags: [],
+        evidence_quote: `真實實訪推薦招牌料理 ${v}`,
+        extracted_facts: { signature_items: ["招牌牛肉麵"], caveat_notes: ["排隊久"] },
+        freshness_weight: 1,
+      });
+    }
+    for (let s = 0; s < shillCount; s++) {
+      const useBadTier = rng() > 0.5;
+      links.push({
+        link_id: `psl_s${i}_${s}_99999999`,
+        savvy_place_id: `svp_taipei_shill_prop_${i}`,
+        canonical_url: `https://www.threads.com/@adshill${s}/post/DRx9yZpQ2b${s}`,
+        platform: "threads",
+        creator_id: `adshill${s}`,
+        creator_handle: `@adshill${s}`,
+        ownership: "external_viral",
+        trust_tier: useBadTier ? badTiers[Math.floor(rng() * badTiers.length)] : "verified_viral",
+        relation: "mentions_place",
+        anti_shill_flags: useBadTier ? [] : shillFlags[Math.floor(rng() * shillFlags.length)],
+        evidence_quote: "#業配 輸入折扣碼享優惠",
+        freshness_weight: 1,
+      });
+    }
+    // Shuffle links deterministically
+    for (let j = links.length - 1; j > 0; j--) {
+      const k = Math.floor(rng() * (j + 1));
+      [links[j], links[k]] = [links[k], links[j]];
+    }
+
+    const cleaned = sanitizeSocialPlacePack({
+      schema_version: "1.0",
+      pack_version: "2026-12-07.4",
+      generated_at: "2026-12-07T00:00:00Z",
+      creators: [],
+      social_links: links,
+      places: [
+        {
+          savvy_place_id: `svp_taipei_shill_prop_${i}`,
+          canonical_name: `無業配測試店 ${i}`,
+          city: "taipei",
+          region_jurisdiction: "TW",
+          category: "restaurant",
+          canonical_wgs84: { lat: 25.04, lng: 121.53 },
+          coord_precision: "rooftop",
+          unbiased_consensus: {
+            summary: "Precomputed summary",
+            summary_en: "Tainted English summary that MUST be cleared",
+            highlights: ["Old highlight"],
+            highlights_en: ["Tainted highlight"],
+            caveats: ["Old caveat"],
+            caveats_en: ["Tainted caveat"],
+            must_order: [{ en: "Tainted Dish", local: "業配料理" }],
+          },
+          updated_at: "2026-12-07T00:00:00Z",
+        },
+      ],
+    });
+
+    assert.equal(cleaned.social_links.length, validCount);
+    assert.ok(cleaned.social_links.every((l) => !l.creator_handle.startsWith("@adshill")));
+    const c = cleaned.places[0].unbiased_consensus;
+    assert.equal(c.summary_en, undefined);
+    assert.equal(c.highlights_en, undefined);
+    assert.equal(c.caveats_en, undefined);
+    assert.equal(c.must_order, undefined);
+    assert.equal(c.anti_ad_badge.quarantined_count, shillCount);
+  }
+});
+
+test("invariant counterexamples: UTF-16 emoji truncation never creates lone surrogates, non-finite numbers never leak, and non-mainland isolation holds (120 seeded cases)", () => {
+  const rng = createMulberry32(0x5a771e03);
+  const emojis = ["🍜", "🧋", "🔥", "🥟", "🌶️", "🇹🇼", "🥢", "🍰"];
+
+  // 1. Surrogate-pair truncation counterexample across exact boundary offsets
+  for (let i = 0; i < 120; i++) {
+    const prefixLen = 1 + (i % 15);
+    const maxLen = prefixLen + 1 + (i % 6);
+    const em = emojis[Math.floor(rng() * emojis.length)];
+    const rawStr = `${"a".repeat(prefixLen)}${em}${"b".repeat(10)}${em}`;
+    const cut = safeTruncate(rawStr, maxLen);
+    assert.ok(cut.length <= maxLen, `truncated length ${cut.length} exceeded ${maxLen}`);
+    assert.equal(hasLoneSurrogate(cut), false, `lone UTF-16 surrogate in safeTruncate(${rawStr}, ${maxLen})`);
+
+    const cutNoSuffix = safeTruncate(rawStr, maxLen, "");
+    assert.ok(cutNoSuffix.length <= maxLen);
+    assert.equal(hasLoneSurrogate(cutNoSuffix), false);
+  }
+
+  // 2. Non-finite numbers, invalid coordinates, and CN_MAINLAND vs non-mainland isolation
+  const badCoords = [
+    { lat: Number.NaN, lng: 121.5 },
+    { lat: 25.0, lng: Number.POSITIVE_INFINITY },
+    { lat: 90.001, lng: 121.5 },
+    { lat: -91, lng: 121.5 },
+    { lat: 25.0, lng: 180.5 },
+    { lat: 25.0, lng: -181 },
+  ];
+  for (const coord of badCoords) {
+    const out = sanitizeSocialPlacePack({
+      places: [
+        {
+          savvy_place_id: "svp_taipei_bad_coord",
+          canonical_name: "Bad Coord",
+          city: "taipei",
+          region_jurisdiction: "TW",
+          canonical_wgs84: coord,
+        },
+      ],
+      social_links: [
+        {
+          link_id: "psl_badcoord1234",
+          savvy_place_id: "svp_taipei_bad_coord",
+          canonical_url: "https://www.threads.com/@savvysave_/post/DRk9mXpA2bC",
+          platform: "threads",
+          creator_handle: "@savvysave_",
+          trust_tier: "verified_creator",
+          evidence_quote: "test",
+        },
+      ],
+    });
+    assert.equal(out.places.length, 0, `invalid coord ${JSON.stringify(coord)} must be rejected`);
+  }
+
+  const nonMainlandJurisdictions = ["TW", "HK_MO", "GLOBAL"];
+  for (const jur of nonMainlandJurisdictions) {
+    const longEmojiQuote = `${"🍜".repeat(120)}台北必吃`;
+    const out = sanitizeSocialPlacePack({
+      summary: { total_quarantined_links: Number.POSITIVE_INFINITY },
+      places: [
+        {
+          savvy_place_id: `svp_iso_${jur.toLowerCase()}`,
+          canonical_name: "隔離測試店",
+          city: "taipei",
+          region_jurisdiction: jur,
+          amap_type_code: "050000",
+          canonical_wgs84: { lat: 25.05, lng: 121.52 },
+          display_gcj02: { lat: 25.04, lng: 121.51 },
+          inbound_china_kit: { zh_taxi_card: "must be stripped" },
+          unbiased_consensus: {
+            summary: "ok",
+            must_order: [{ en: `${"🍜".repeat(50)}Beef Noodle`, local: `${"🍜".repeat(40)}牛肉麵` }],
+            freshness_score: Number.NaN,
+            anti_ad_badge: { quarantined_count: Number.POSITIVE_INFINITY },
+          },
+        },
+      ],
+      social_links: [
+        {
+          link_id: "psl_iso123456789",
+          savvy_place_id: `svp_iso_${jur.toLowerCase()}`,
+          canonical_url: "  https://www.threads.com/@savvysave_/post/DRk9mXpA2bC  ",
+          platform: "threads",
+          creator_handle: "@savvysave_",
+          ownership: "external_public",
+          trust_tier: "verified_creator",
+          evidence_quote: longEmojiQuote,
+          virality_signals: { likes: Number.NaN, views: Number.POSITIVE_INFINITY, saves: -5 },
+          freshness_weight: Number.NEGATIVE_INFINITY,
+        },
+      ],
+    });
+    const p = out.places[0];
+    const l = out.social_links[0];
+    assert.equal(p.display_gcj02, null, `${jur} must strip display_gcj02`);
+    assert.equal(p.inbound_china_kit, null, `${jur} must strip inbound_china_kit`);
+    assert.equal(p.amap_type_code, null, `${jur} must strip amap_type_code`);
+    assert.equal(Number.isFinite(p.unbiased_consensus.freshness_score), true);
+    assert.equal(p.unbiased_consensus.anti_ad_badge.quarantined_count, 0);
+    assert.equal(Number.isFinite(out.summary.total_quarantined_links), true);
+    assert.equal(l.canonical_url, "https://www.threads.com/@savvysave_/post/DRk9mXpA2bC");
+    assert.equal(l.virality_signals.likes, null);
+    assert.equal(l.virality_signals.views, null);
+    assert.equal(l.freshness_weight, 1);
+    assert.equal(hasLoneSurrogate(l.evidence_quote), false);
+    assert.equal(hasLoneSurrogate(p.unbiased_consensus.must_order[0].en), false);
+    assert.equal(hasLoneSurrogate(p.unbiased_consensus.must_order[0].local), false);
+  }
+});
+
+test("property (120 seeded cases): snapshot merge preserves remote-only places, deep-link creator resolves outside top 24, and indexed search matches brute force 100%", () => {
+  const rng = createMulberry32(0x5a771e04);
+
+  // 1. Snapshot merge preserves remote-only places & upgrades richer link lists
+  for (let trial = 0; trial < 40; trial++) {
+    const remoteOnly = {
+      savvy_place_id: `svp_remote_only_${trial}`,
+      canonical_name: `Remote Spot ${trial}`,
+      city: "taipei",
+      region_jurisdiction: "TW",
+      links: [{ link_id: "l1", creator_handle: "@remote_creator" }],
+    };
+    const sharedOld = {
+      savvy_place_id: `svp_shared_${trial}`,
+      canonical_name: `Shared Old ${trial}`,
+      city: "shanghai",
+      region_jurisdiction: "CN_MAINLAND",
+      links: [{ link_id: "l1", creator_handle: "@a" }],
+    };
+    const sharedRicher = {
+      ...sharedOld,
+      canonical_name: `Shared Richer ${trial}`,
+      links: [
+        { link_id: "l1", creator_handle: "@a" },
+        { link_id: "l2", creator_handle: "@b" },
+      ],
+    };
+    const snapshotOnly = {
+      savvy_place_id: `svp_snap_${trial}`,
+      canonical_name: `Snap Spot ${trial}`,
+      city: "chengdu",
+      region_jurisdiction: "CN_MAINLAND",
+      links: [{ link_id: "l3", creator_handle: "@c" }],
+    };
+
+    const merged = mergeSocialPlacesList([remoteOnly, sharedOld], [sharedRicher, snapshotOnly], false);
+    const byId = new Map(merged.map((p) => [p.savvy_place_id, p]));
+    assert.equal(byId.size, 3);
+    assert.ok(byId.has(remoteOnly.savvy_place_id), "merge must never discard remote-only place");
+    assert.equal(byId.get(sharedOld.savvy_place_id).canonical_name, sharedRicher.canonical_name);
+
+    // Overwrite mode replaces even when incoming has fewer links
+    const overwritten = mergeSocialPlacesList(merged, [sharedOld], true);
+    assert.equal(
+      overwritten.find((p) => p.savvy_place_id === sharedOld.savvy_place_id).canonical_name,
+      sharedOld.canonical_name,
+    );
+  }
+
+  // 2. Deep-link creator resolution works for creators outside top 24 (e.g. indices 24..79)
+  const directory = Array.from({ length: 80 }, (_, idx) => ({
+    creator_id: `foodie_${idx}_tw`,
+    creator_handle: `@Foodie_${idx}_TW_`,
+    display_name: `Foodie ${idx}`,
+    ownership: "external_public",
+    default_trust_tier: "verified_creator",
+    platforms: ["threads"],
+    profile_urls: {},
+    cities: ["taipei"],
+  }));
+  for (let idx = 24; idx < 80; idx++) {
+    assert.equal(
+      resolveCreatorParam(`foodie_${idx}_tw`, directory),
+      `@Foodie_${idx}_TW_`,
+    );
+    assert.equal(
+      resolveCreatorParam(`@FOODIE_${idx}_TW___`, directory),
+      `@Foodie_${idx}_TW_`,
+    );
+  }
+  assert.equal(resolveCreatorParam("all", directory), null);
+  assert.equal(resolveCreatorParam("nonexistent_creator_999", directory), null);
+
+  // 3. Indexed search parity vs brute force across 150 seeded filter combinations on real bundled dataset
+  const raw = JSON.parse(readFileSync(join(repoRoot, "lib/social-places.public.json"), "utf8"));
+  const pack = sanitizeSocialPlacePack(raw);
+  const linksByPlace = new Map();
+  for (const l of pack.social_links) {
+    let b = linksByPlace.get(l.savvy_place_id);
+    if (!b) {
+      b = [];
+      linksByPlace.set(l.savvy_place_id, b);
+    }
+    b.push(l);
+  }
+  const places = pack.places
+    .map((p) => ({ ...p, links: linksByPlace.get(p.savvy_place_id) ?? [] }))
+    .filter((p) => p.links.length > 0);
+  const index = buildPlaceSearchIndex(places);
+  const cities = ["all", "taipei", "shanghai", "beijing", "tainan", "chengdu", "unknown_city"];
+  const queries = ["", " ", "ramen", "RAMEN", "紅燒肉", "雙連", "queue", "Alipay", "savvysave", "拉", "xyz_no_match_999"];
+  const creators = ["all", "@savvysave_", "@zeke_6973"];
+
+  for (let i = 0; i < 150; i++) {
+    const filters = {
+      city: cities[Math.floor(rng() * cities.length)],
+      creator: creators[Math.floor(rng() * creators.length)],
+      onlyChinaKit: rng() > 0.7,
+      query: queries[Math.floor(rng() * queries.length)],
+    };
+    const fast = filterSocialPlaces(places, filters, index).map((p) => p.savvy_place_id);
+    const brute = filterSocialPlaces(places, filters, null).map((p) => p.savvy_place_id);
+    assert.deepEqual(fast, brute, `search index diverged for ${JSON.stringify(filters)}`);
+  }
 });

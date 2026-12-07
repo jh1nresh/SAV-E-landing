@@ -26,7 +26,6 @@ export interface CityHubStats {
   withEnglishConsensus: number;
   withMustOrder: number;
   withChinaKit: number;
-  foreignCardSupportCount: number;
   isMainland: boolean;
   topDishes: CityHubDishHighlight[];
   topDistricts: string[];

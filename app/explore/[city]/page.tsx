@@ -129,14 +129,11 @@ export default async function ExploreCityHubPage({
   });
   const affiliates = getExploreAffiliatesForCity(city.id);
 
-  const sameRegionCities = allCities.filter((other) => {
-    if (other.id === city.id) return false;
-    const otherPlaces = getVerifiedSocialPlaces({ city: other.id });
-    const otherIsMainland = otherPlaces[0]?.region_jurisdiction === "CN_MAINLAND";
-    return otherIsMainland === stats.isMainland;
-  });
+  const sameRegionCities = allCities.filter(
+    (other) => other.id !== city.id && other.isMainland === stats.isMainland,
+  );
   const otherRegionCities = allCities.filter(
-    (other) => other.id !== city.id && !sameRegionCities.some((s) => s.id === other.id),
+    (other) => other.id !== city.id && other.isMainland !== stats.isMainland,
   );
 
   return (
