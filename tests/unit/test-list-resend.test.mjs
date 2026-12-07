@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import {
   SAVVY_ICON_URL,
@@ -52,7 +54,18 @@ function fakeResend({ existing = false, emailStatus = 200, writeStatus = 200, ex
         assert.ok(body.text.includes(social.url), `plain text must include ${social.url}`);
         assert.ok(body.html.includes(social.url), `HTML must include ${social.url}`);
         assert.ok(body.html.includes(social.iconUrl), `HTML must include PNG icon ${social.iconUrl}`);
+        const assetPath = join(process.cwd(), "public", new URL(social.iconUrl).pathname);
+        assert.ok(existsSync(assetPath), `public PNG asset must exist on disk: ${assetPath}`);
       }
+      // Guard Resend / strict email sanitizer invariants:
+      // 1) Primary CTA carries inline background-color:#111111 on both <td> and <a> (never bgcolor-only white-on-white).
+      assert.match(body.html, /<td[^>]*style="[^"]*background-color:#111111[^"]*"[^>]*>\s*<a[^>]*style="[^"]*background-color:#111111[^"]*color:#FFFFFF[^"]*"/i);
+      // 2) Social pills render via inline-table rows so editors never split icon and text onto separate blocks.
+      assert.equal(
+        (body.html.match(/display:inline-table/g) ?? []).length,
+        SAVVY_SOCIAL_LINKS.length,
+        "every social pill must use an inline-table wrapper",
+      );
       assert.doesNotMatch(body.html, /<svg\b/i, "HTML email must use PNG icons, never raw <svg>");
       assert.doesNotMatch(body.html, /cid:savvy-sakura|#f4f1ff|#5141ba|#211744/i);
       assert.equal(body.attachments, undefined);

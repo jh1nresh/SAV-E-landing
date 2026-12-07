@@ -42,6 +42,7 @@ export function GET(request: Request) {
         threads: "/assets/social/threads.png",
         instagram: "/assets/social/instagram.png",
         xiaohongshu: "/assets/social/xiaohongshu.png",
+        substack: "/assets/social/substack.png",
       },
       testflightUrl: process.env.NEXT_PUBLIC_TESTFLIGHT_URL?.trim() || undefined,
     }),
