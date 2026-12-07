@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   SAVVY_ICON_URL,
+  SAVVY_SOCIAL_LINKS,
   TESTFLIGHT_URL,
   confirmationHtml,
   confirmationSubject,
@@ -47,6 +48,10 @@ function fakeResend({ existing = false, emailStatus = 200, writeStatus = 200 } =
       assert.ok(body.text.includes(TESTFLIGHT_URL));
       assert.ok(body.html.includes(TESTFLIGHT_URL));
       assert.ok(body.html.includes(SAVVY_ICON_URL));
+      for (const social of SAVVY_SOCIAL_LINKS) {
+        assert.ok(body.text.includes(social.url), `plain text must include ${social.url}`);
+        assert.ok(body.html.includes(social.url), `HTML must include ${social.url}`);
+      }
       assert.doesNotMatch(body.html, /cid:savvy-sakura|#f4f1ff|#5141ba|#211744/i);
       assert.equal(body.attachments, undefined);
       return Response.json({ id: "accepted-message" }, { status: emailStatus });
