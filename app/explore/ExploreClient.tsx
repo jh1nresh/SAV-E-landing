@@ -88,6 +88,8 @@ export default function ExploreClient({
   const [remoteNextOffset, setRemoteNextOffset] = useState<number | null>(null);
   const [remoteTotal, setRemoteTotal] = useState<number | null>(null);
   const [isLoadingRemote, setIsLoadingRemote] = useState<boolean>(false);
+  const [refreshingIds, setRefreshingIds] = useState<Record<string, boolean>>({});
+  const [refreshStatusById, setRefreshStatusById] = useState<Record<string, string>>({});
   const remoteFilterGenRef = useRef<number>(0);
   const remoteAbortRef = useRef<AbortController | null>(null);
 
@@ -103,14 +105,14 @@ export default function ExploreClient({
     }
   }, []);
 
-  function mergePlacesList(incoming: SocialPlaceWithLinks[]): void {
+  function mergePlacesList(incoming: SocialPlaceWithLinks[], overwrite = false): void {
     if (incoming.length === 0) return;
     setPlaces((prev) => {
       const byId = new Map<string, SocialPlaceWithLinks>();
       for (const item of prev) byId.set(item.savvy_place_id, item);
       for (const item of incoming) {
         const existing = byId.get(item.savvy_place_id);
-        if (!existing || item.links.length > existing.links.length) {
+        if (overwrite || !existing || item.links.length > existing.links.length) {
           byId.set(item.savvy_place_id, item);
         }
       }
@@ -118,7 +120,7 @@ export default function ExploreClient({
     });
   }
 
-  function mergeRemotePlaces(incoming: unknown[]): void {
+  function mergeRemotePlaces(incoming: unknown[], overwrite = false): void {
     if (!Array.isArray(incoming) || incoming.length === 0) return;
     const mapped: SocialPlaceWithLinks[] = [];
     for (const raw of incoming) {
@@ -132,7 +134,66 @@ export default function ExploreClient({
         links: rawLinks as SocialPlaceWithLinks["links"],
       });
     }
-    mergePlacesList(mapped);
+    mergePlacesList(mapped, overwrite);
+  }
+
+  async function handleRefreshPlaceReviews(placeId: string): Promise<void> {
+    if (!apiBase || refreshingIds[placeId]) return;
+    setRefreshingIds((prev) => ({ ...prev, [placeId]: true }));
+    try {
+      const res = await fetch(
+        `${apiBase}/public/v0/places/${encodeURIComponent(placeId)}/reviews/refresh`,
+        {
+          method: "POST",
+          headers: { Accept: "application/json" },
+        },
+      );
+      if (res.status === 429) {
+        setRefreshStatusById((prev) => ({
+          ...prev,
+          [placeId]: isEn ? "Rate limit reached — retry soon" : "查詢過頻，請稍後再試",
+        }));
+        return;
+      }
+      if (!res.ok) {
+        setRefreshStatusById((prev) => ({
+          ...prev,
+          [placeId]: isEn ? "Could not fetch right now" : "暫時無法連線查詢",
+        }));
+        return;
+      }
+      const payload = (await res.json()) as {
+        added_links?: number;
+        cached?: boolean;
+        place?: unknown;
+      };
+      if (payload.place) {
+        mergeRemotePlaces([payload.place], true);
+      }
+      const added = typeof payload.added_links === "number" ? payload.added_links : 0;
+      setRefreshStatusById((prev) => ({
+        ...prev,
+        [placeId]:
+          added > 0
+            ? isEn
+              ? `Updated (+${added} recent reviews)`
+              : `已補入 ${added} 則近兩年口碑`
+            : payload.cached
+              ? isEn
+                ? "Recently checked (24h cache)"
+                : "近 24 小時內已查過最新口碑"
+              : isEn
+                ? "No new 2025-2026 posts found"
+                : "目前無新增 2025–2026 公開貼文",
+      }));
+    } catch {
+      setRefreshStatusById((prev) => ({
+        ...prev,
+        [placeId]: isEn ? "Could not fetch right now" : "暫時無法連線查詢",
+      }));
+    } finally {
+      setRefreshingIds((prev) => ({ ...prev, [placeId]: false }));
+    }
   }
 
   async function fetchRemoteCatalogPage(offset: number, generation: number): Promise<void> {
@@ -764,6 +825,24 @@ export default function ExploreClient({
                 />
 
                 <div className="explore-card__actions">
+                  {apiBase && (
+                    <button
+                      type="button"
+                      className="explore-card__action-link"
+                      disabled={Boolean(refreshingIds[place.savvy_place_id])}
+                      onClick={() => void handleRefreshPlaceReviews(place.savvy_place_id)}
+                    >
+                      {refreshingIds[place.savvy_place_id]
+                        ? isEn
+                          ? "Checking 2025–2026 reviews..."
+                          : "搜尋近兩年口碑中…"
+                        : refreshStatusById[place.savvy_place_id]
+                          ? refreshStatusById[place.savvy_place_id]
+                          : isEn
+                            ? "Fetch 2025–2026 reviews"
+                            : "即時查 2025–2026 大家怎麼說"}
+                    </button>
+                  )}
                   <a
                     className="explore-card__action-link"
                     href={buildAppleMapsLink(place)}
