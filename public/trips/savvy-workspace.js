@@ -532,20 +532,20 @@
       ).join('') +
       '</div></section>' +
       '<section class="home-metro-quick" aria-label="捷運美食地圖快捷入口">' +
-      '<div class="home-metro-quick-head"><h2>捷運美食地圖</h2><span>31 站精選</span></div>' +
+      '<div class="home-metro-quick-head"><h2>捷運美食地圖</h2><span>117 站收錄</span></div>' +
       '<div class="home-metro-quick-links">' +
-      '<a class="home-metro-quick-btn" href="/metro"><strong>台北捷運</strong><small>23 站 →</small></a>' +
+      '<a class="home-metro-quick-btn" href="/metro"><strong>台北捷運</strong><small>109 站 →</small></a>' +
       '<a class="home-metro-quick-btn" href="/metro?city=shanghai"><strong>上海地鐵</strong><small>8 站 →</small></a>' +
       '</div></section></aside>';
 
     const valueBanner = '<section class="home-value-banner" aria-label="Savvy 簡介與站內規模">' +
       '<div class="home-value-copy"><h1>Savvy 美食地圖收藏 App</h1>' +
-      '<p class="home-value-pitch">存下 IG / Threads 美食與特展，直接照捷運站與攻略走。</p></div>' +
+      '<p class="home-value-pitch">存下 IG、Threads 與小紅書美食貼文並核對分店；免登入即可在瀏覽器試排行程，免費版可存 50 處地點且 AI 擷取免費不鎖 Pro。</p></div>' +
       '<nav class="home-value-metrics" aria-label="全站收錄規模">' +
       '<a class="home-metric" href="/zh-tw/posts"><strong>51</strong><span>城市貼文</span></a>' +
-      '<a class="home-metric" href="/metro"><strong>31</strong><span>捷運站美食</span></a>' +
+      '<a class="home-metric" href="/metro"><strong>117</strong><span>捷運站美食</span></a>' +
       '<a class="home-metric" href="/zh-tw/travel"><strong>11</strong><span>旅行攻略</span></a>' +
-      '<a class="home-metric" href="/zh-tw/guides"><strong>7</strong><span>整理指南</span></a>' +
+      '<a class="home-metric" href="/zh-tw/guides"><strong>8</strong><span>整理指南</span></a>' +
       '</nav></section>';
 
     const exploreCardHtml = card => {
@@ -580,6 +580,7 @@
       '<div class="home-explore-more">' +
       '<a class="home-cta-pill home-cta-pill--primary" href="/zh-tw/posts">瀏覽全部 51 篇城市貼文 →</a>' +
       '<a class="home-cta-pill" href="/zh-tw/travel">全部 11 篇旅行攻略 →</a>' +
+      '<a class="home-cta-pill" href="/zh-tw/guides/food-map-apps-comparison-2026">2026 美食地圖 App 比較 →</a>' +
       '<a class="home-cta-pill" href="/zh-tw/guides">Google Maps 整理指南 →</a>' +
       '</div></section>';
 
@@ -589,9 +590,9 @@
       '<article class="home-metro-card">' +
       '<a class="home-metro-visual" href="/metro">' +
       '<img src="/trips/news-assets/metro-taipei-preview.webp" width="960" height="540" alt="台北捷運美食地圖" loading="lazy" style="object-position:50% 50%">' +
-      '<span class="home-metro-badge">台北 · 23 站攻略</span>' +
+      '<span class="home-metro-badge">台北 · 109 站攻略</span>' +
       '<div class="home-metro-visual-copy"><h3>台北捷運美食地圖</h3></div></a>' +
-      '<div class="home-metro-body"><p>涵蓋板南線、淡水信義線與文湖線 23 個熱門捷運站，每站精選 5 家口碑好店與步行距離。</p>' +
+      '<div class="home-metro-body"><p>涵蓋台北捷運紅、藍、綠、橘、文湖五大主線共 109 站周邊口碑好店、出口與步行距離。</p>' +
       '<div class="home-metro-stations" aria-label="台北捷運熱門站點">' +
       '<a class="home-station-pill" href="/metro/dongmen">東門</a>' +
       '<a class="home-station-pill" href="/metro/shuanglian">雙連</a>' +
@@ -1047,6 +1048,8 @@
             <button class="app-pill app-pill--primary app-intro-join" type="button" data-open-waitlist aria-haspopup="dialog" aria-describedby="app-waitlist-hint">加入測試名單</button>
             <sakuga-tooltip class="waitlist-tooltip" id="app-waitlist-hint" external text="開放試用時，我們會寄信給你，附上加入方式。"></sakuga-tooltip>
           </span>
+          <a class="app-pill app-pill--ghost" href="/support">${bi('公開 iOS TestFlight 連結', 'Public iOS TestFlight link')}</a>
+          <a class="app-pill app-pill--ghost" href="/zh-tw/guides/food-map-apps-comparison-2026">${bi('2026 美食地圖 App 比較', '2026 Food Map App Comparison')}</a>
         </div>
 
         <div class="app-hero-stage" aria-label="Savvy iOS 最新實機畫面預覽">

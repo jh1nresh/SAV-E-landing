@@ -30,7 +30,7 @@ for (const width of [390, 1280]) {
           const guide = guides[index - 1];
           await expect(page).toHaveTitle(guide.title);
           for (const section of guide.sections) await expect(page.getByRole("heading", { name: section.heading, exact: true })).toBeVisible();
-          await expect(page.locator(".guide-next").getByRole("button", { name: "加入測試名單" })).toBeVisible();
+          await expect(page.locator(".guide-next").getByRole("button", { name: "加入 Savvy 測試" })).toBeVisible();
           await expect(page.locator('a[href*="testflight.apple.com"]')).toHaveCount(0);
           await expect(page.locator("article")).toContainText("測試版操作參考");
           await expect(page.locator("article")).toContainText("Map Stamp");
@@ -63,15 +63,21 @@ test("guide links, keyboard navigation and sitemap use only public canonical pag
   const urls = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]).sort();
   const metroUrls = urls.filter(url => url === `${origin}/metro` || url.startsWith(`${origin}/metro/`));
   expect(metroUrls).toContain(`${origin}/metro`);
-  expect(urls.filter(url => !metroUrls.includes(url) && !/\/(?:zh-tw\/(?:travel|posts)|en\/travel)(?:\/|$)/.test(url))).toEqual([`${origin}/`, `${origin}/shanghai`, ...["about", "contact", "explore", "privacy", "support", "docs"].map(path => `${origin}/${path}`), ...paths.map(path => origin + path)].sort());
+  expect(urls.filter(url => !metroUrls.includes(url) && !/\/(?:zh-tw\/(?:travel|posts)|en\/travel)(?:\/|$)/.test(url))).toEqual([`${origin}/`, `${origin}/shanghai`, ...["about", "contact", "earlyaccess", "explore", "privacy", "support", "docs"].map(path => `${origin}/${path}`), ...paths.map(path => origin + path)].sort());
   expect(urls.some((url) => new URL(url).pathname === "/taipei")).toBe(false);
   expect(urls.some(url => /\?|token|\/p\/|\/trip\/|\/list|\/r\/|\/u\/|\/my\//.test(url))).toBe(false);
   const robots = await request.get("/robots.txt");
   expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap.xml`);
-  for (const path of [`${root}/not-a-guide`, "/does-not-exist", "/p/private-fixture", "/trip/private-fixture", "/.well-known/apple-app-site-association"]) {
+  for (const path of [`${root}/not-a-guide`, "/does-not-exist", "/.well-known/missing-fixture"]) {
     const response = await request.get(path);
     expect(response.status()).toBe(404);
   }
+  const aasa = await request.get("/.well-known/apple-app-site-association");
+  expect(aasa.status()).toBe(200);
+  expect(aasa.headers()["content-type"]).toContain("application/json");
+  const aasaBody = await aasa.json();
+  expect(aasaBody.applinks?.details?.[0]?.appIDs).toEqual(["JC6858UYM9.com.wanderly.app"]);
+  expect(aasaBody.appclips?.apps).toEqual(["JC6858UYM9.com.wanderly.app.Clip"]);
 });
 
 // Reusing one WebKit page for another guide load stalled in Linux CI at page.goto().

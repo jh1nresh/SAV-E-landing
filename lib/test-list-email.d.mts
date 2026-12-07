@@ -1,3 +1,21 @@
+export const DEFAULT_TESTFLIGHT_URL: string;
+export const TESTFLIGHT_URL: string;
+export const SAVVY_ICON_URL: string;
+export type SavvySocialPlatform = "threads" | "instagram" | "xiaohongshu" | "substack";
+export const SAVVY_SOCIAL_LINKS: ReadonlyArray<{
+  id: SavvySocialPlatform;
+  label: string;
+  url: string;
+  iconUrl: string;
+}>;
 export const confirmationSubject: string;
 export const confirmationText: string;
-export function confirmationHtml(image?: string): string;
+export function confirmationTextFor(testflightUrl?: string): string;
+export function confirmationHtml(
+  iconUrl?: string,
+  options?: {
+    unsubscribeUrl?: string;
+    socialIconUrls?: Partial<Record<SavvySocialPlatform, string>>;
+    testflightUrl?: string;
+  },
+): string;

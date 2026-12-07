@@ -11,7 +11,6 @@ import {
   type ReactNode,
 } from "react";
 import {
-  SUPPORT_EMAIL,
   hrefWithLang,
   parseSiteLang,
   type SiteLang,
@@ -331,7 +330,7 @@ function SiteFooter() {
       <a href="/contact">Contact</a>
       <a href="/docs">Savvy API documentation</a>
       <a href="https://github.com/jh1nresh/SAV-E-landing">GitHub</a>
-      <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+      <span>Savvy (savvy.jeezlabs.io) · JeezLabs</span>
       <p>
         <a
           href="https://www.openstreetmap.org/copyright"

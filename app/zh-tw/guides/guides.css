@@ -29,6 +29,10 @@
 .guide-section th, .guide-section td { border: 1px solid var(--editorial-hairline); padding: 12px 16px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 .guide-section th { background: var(--editorial-tint); font-weight: 600; }
 .guide-section th:first-child { width: 32%; }
+.guide-section table.guide-table--multi th:first-child { width: 22%; }
+.guide-figure { margin: 20px 0; padding: 16px; background: var(--paper); border: 1px solid var(--editorial-hairline); border-radius: 16px; text-align: center; }
+.guide-figure img { display: block; margin: 0 auto; width: 100%; max-width: 280px; height: auto; border-radius: 12px; border: 1px solid var(--editorial-hairline); }
+.guide-figure figcaption { margin-top: 10px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 .guide-next { margin: 40px 0; padding: 24px; background: var(--paper); border: 1px solid var(--editorial-hairline); border-radius: 16px; }
 .guide-shell .guide-button { display: inline-flex; align-items: center; justify-content: center; min-block-size: 48px; background: var(--forest); color: var(--paper); padding: 10px 18px; border-radius: 10px; text-decoration: none; font-weight: 700; }
 .guide-related { border-top: 1px solid var(--editorial-hairline); padding-top: 20px; }
@@ -67,4 +71,5 @@
   .guide-toc { padding: 16px; }
   .guide-toc ol, .guide-section ol { padding-left: 24px; }
   .guide-section td, .guide-section th { padding: 10px; font-size: 14.5px; }
+  .guide-section table.guide-table--multi td, .guide-section table.guide-table--multi th { padding: 8px 6px; font-size: 13px; line-height: 1.5; }
 }

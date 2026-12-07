@@ -1,5 +1,15 @@
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
+import {
+  SAVVY_ICON_URL,
+  SAVVY_SOCIAL_LINKS,
+  TESTFLIGHT_URL,
+  confirmationHtml,
+  confirmationSubject,
+  confirmationText,
+} from "../../lib/test-list-email.mjs";
 import {
   createSignupRateLimiter,
   normalizeSignupAttribution,
@@ -10,7 +20,7 @@ import {
 const config = { apiKey: "test-key", from: "Savvy <onboarding@resend.dev>", segment: "savvy-beta-fixture" };
 const email = "test+beta@example.com";
 
-function fakeResend({ existing = false, emailStatus = 200, writeStatus = 200 } = {}) {
+function fakeResend({ existing = false, emailStatus = 200, writeStatus = 200, expectedTestflightUrl = TESTFLIGHT_URL } = {}) {
   let contact = existing, member = false, marker;
   const calls = [];
   const request = async (url, options) => {
@@ -36,10 +46,29 @@ function fakeResend({ existing = false, emailStatus = 200, writeStatus = 200 } =
       assert.ok(member && marker?.startsWith("pending/"), "save the signup and retry window before requesting confirmation");
       assert.equal(body.from, config.from);
       assert.deepEqual(body.to, [email]);
-      assert.match(body.text, /開放試用時/);
-      assert.match(body.html, /cid:savvy-sakura/);
-      assert.equal(body.attachments[0].content_id, "savvy-sakura");
-      assert.equal(Buffer.from(body.attachments[0].content, "base64").subarray(0, 6).toString(), "GIF89a");
+      assert.equal(body.subject, confirmationSubject);
+      assert.ok(body.text.includes(expectedTestflightUrl));
+      assert.ok(body.html.includes(expectedTestflightUrl));
+      assert.ok(body.html.includes(SAVVY_ICON_URL));
+      for (const social of SAVVY_SOCIAL_LINKS) {
+        assert.ok(body.text.includes(social.url), `plain text must include ${social.url}`);
+        assert.ok(body.html.includes(social.url), `HTML must include ${social.url}`);
+        assert.ok(body.html.includes(social.iconUrl), `HTML must include PNG icon ${social.iconUrl}`);
+        const assetPath = join(process.cwd(), "public", new URL(social.iconUrl).pathname);
+        assert.ok(existsSync(assetPath), `public PNG asset must exist on disk: ${assetPath}`);
+      }
+      // Guard Resend / strict email sanitizer invariants:
+      // 1) Primary CTA carries inline background-color:#111111 on both <td> and <a> (never bgcolor-only white-on-white).
+      assert.match(body.html, /<td[^>]*style="[^"]*background-color:#111111[^"]*"[^>]*>\s*<a[^>]*style="[^"]*background-color:#111111[^"]*color:#FFFFFF[^"]*"/i);
+      // 2) Social pills render via inline-table rows so editors never split icon and text onto separate blocks.
+      assert.equal(
+        (body.html.match(/display:inline-table/g) ?? []).length,
+        SAVVY_SOCIAL_LINKS.length,
+        "every social pill must use an inline-table wrapper",
+      );
+      assert.doesNotMatch(body.html, /<svg\b/i, "HTML email must use PNG icons, never raw <svg>");
+      assert.doesNotMatch(body.html, /cid:savvy-sakura|#f4f1ff|#5141ba|#211744/i);
+      assert.equal(body.attachments, undefined);
       return Response.json({ id: "accepted-message" }, { status: emailStatus });
     }
     assert.equal(options.method, "PATCH");
@@ -52,11 +81,55 @@ function fakeResend({ existing = false, emailStatus = 200, writeStatus = 200 } =
   return { request, calls, removeFromSegment: () => { member = false; }, isMember: () => member };
 }
 
-test("missing configuration leaves sending unavailable", () => {
+test("missing configuration leaves sending unavailable and optional SAVVY_TEST_LIST_REPLY_TO is wired", async () => {
   assert.equal(testListConfig({ RESEND_API_KEY: "test" }), null);
+  assert.deepEqual(
+    testListConfig({
+      RESEND_API_KEY: "test-key",
+      SAVVY_TEST_LIST_FROM: "Savvy <hello@savvy.jeezlabs.io>",
+      SAVVY_TEST_LIST_SEGMENT: "seg-1",
+    }),
+    { apiKey: "test-key", from: "Savvy <hello@savvy.jeezlabs.io>", segment: "seg-1" },
+  );
+  const customTestflightUrl = "https://testflight.apple.com/join/CustomBeta99";
+  const withReplyToAndTestflight = testListConfig({
+    RESEND_API_KEY: "test-key",
+    SAVVY_TEST_LIST_FROM: "Savvy <hello@savvy.jeezlabs.io>",
+    SAVVY_TEST_LIST_SEGMENT: "seg-1",
+    SAVVY_TEST_LIST_REPLY_TO: "  founder@savvy.jeezlabs.io  ",
+    NEXT_PUBLIC_TESTFLIGHT_URL: `  ${customTestflightUrl}  `,
+  });
+  assert.deepEqual(withReplyToAndTestflight, {
+    apiKey: "test-key",
+    from: "Savvy <hello@savvy.jeezlabs.io>",
+    segment: "seg-1",
+    replyTo: "founder@savvy.jeezlabs.io",
+    testflightUrl: customTestflightUrl,
+  });
+
+  const { request, calls } = fakeResend({ expectedTestflightUrl: customTestflightUrl });
+  assert.equal(
+    await registerForTesting(
+      email,
+      { ...config, replyTo: "founder@savvy.jeezlabs.io", testflightUrl: customTestflightUrl },
+      request,
+    ),
+    "confirmed",
+  );
+  const emailCall = calls.find((call) => call.path === "/emails");
+  assert.equal(emailCall?.body?.reply_to, "founder@savvy.jeezlabs.io");
+  assert.ok(emailCall?.body?.html.includes(customTestflightUrl));
+  assert.ok(emailCall?.body?.text.includes(customTestflightUrl));
+
+  // Broadcast HTML option cleanly injects unsubscribe link when provided.
+  const broadcastHtml = confirmationHtml(SAVVY_ICON_URL, {
+    unsubscribeUrl: "{{{RESEND_UNSUBSCRIBE_URL}}}",
+  });
+  assert.ok(broadcastHtml.includes("{{{RESEND_UNSUBSCRIBE_URL}}}"));
+  assert.ok(confirmationText.includes(TESTFLIGHT_URL));
 });
 
-test("stores a new signup, sends the Sakura confirmation, and skips a recorded duplicate", async () => {
+test("stores a new signup, sends the monochrome TestFlight invite, and skips a recorded duplicate", async () => {
   const { request, calls } = fakeResend();
   assert.equal(await registerForTesting(email, config, request), "confirmed");
   assert.equal(await registerForTesting(email, config, request), "confirmed");
@@ -155,4 +228,17 @@ test("signup rate limiter evicts oldest IP when full instead of locking out all 
   assert.equal(allow("3.3.3.3", t0), true);
   // 4th unique IP evicts 1.1.1.1 instead of returning false globally.
   assert.equal(allow("4.4.4.4", t0), true);
+});
+
+test("/earlyaccess standalone signup page is wired for sharing, caching, and inline TestList submission", () => {
+  const pagePath = join(process.cwd(), "app", "earlyaccess", "page.tsx");
+  assert.ok(existsSync(pagePath), "app/earlyaccess/page.tsx must exist");
+  const pageSource = readFileSync(pagePath, "utf8");
+  assert.match(pageSource, /<TestList\s+inline\s+guideSlug="earlyaccess"\s*\/>/);
+  assert.ok(pageSource.includes("/earlyaccess"));
+  assert.ok(readFileSync(join(process.cwd(), "proxy.ts"), "utf8").includes('"/earlyaccess"'));
+  assert.ok(readFileSync(join(process.cwd(), "vercel.json"), "utf8").includes("earlyaccess"));
+  assert.ok(readFileSync(join(process.cwd(), "app", "sitemap.ts"), "utf8").includes('"earlyaccess"'));
+  assert.match(readFileSync(join(process.cwd(), "app", "test-list.css"), "utf8"), /\.test-list-card\s*\{\s*padding:\s*0;/);
+  assert.match(readFileSync(join(process.cwd(), "app", "earlyaccess", "earlyaccess.css"), "utf8"), /\.earlyaccess-social\s*\{[^}]*padding:\s*1\.25rem 0 0;/);
 });

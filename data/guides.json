@@ -2,20 +2,28 @@
   {
     "slug": "instagram-restaurants-to-map",
     "label": "整理 IG 餐廳收藏",
-    "title": "IG 收藏餐廳怎麼整理成地圖？從一則貼文開始｜Savvy",
-    "description": "把 IG 餐廳收藏整理成可找回的地點：保留貼文來源、檢查店名與分店，缺少地址時先留線索，確認後再放進自己的地圖。",
-    "updatedAt": "2026-10-28",
+    "title": "IG 收藏餐廳怎麼整理成地圖？保留原始貼文與分店教學｜Savvy",
+    "description": "把 IG Reels 與貼文餐廳收藏整理成個人地圖：完整保留原始貼文連結與推薦理由、核對同名分店地址，免費版可存 50 處地點且 AI 擷取免費開放。",
+    "updatedAt": "2026-12-05",
     "sections": [
       {
         "heading": "IG 存了很多餐廳，想吃的時候卻找不到？",
         "blocks": [
           {
             "type": "paragraph",
-            "text": "先從一則真的想去的貼文開始：保留連結，找出店名和分店，確認地圖位置，再把它存進自己的地圖。貼文收藏留住的是內容；要在附近找到那家店，還需要知道它是哪個地點。"
+            "text": "滑 IG 看到想吃的店順手按珍藏，結果過兩週走到附近完全想不起來存過哪一家，甚至只存了店名卻忘記當初被哪道菜燒到——這是把「地點資料」留在「時間軸收藏夾」的典型問題。"
           },
           {
             "type": "paragraph",
-            "text": "Savvy 用三個狀態協助整理：只有貼文時是「來源線索」；找到可能的地點時是「待確認地點」；確認並儲存後，才是你地圖上的 Map Stamp。"
+            "text": "先從一則真的想去的貼文開始：保留原始貼文連結，找出店名和分店，確認地圖位置，再把它存進自己的地圖。Savvy 用三個狀態協助整理：只有貼文時是「來源線索（Clue）」；找到可能的地點時是「待確認地點（Review Candidate）」；由你確認並儲存後，才是你地圖上的 Map Stamp，點開圖釘就能隨時回看原貼文出處。"
+          },
+          {
+            "type": "figure",
+            "src": "/trips/assets/savvy-app-saved-zh-Hant.png",
+            "alt": "Savvy iOS 收藏清單畫面：集中管理已儲存的餐廳與旅行地點並保留來源脈絡",
+            "caption": "Savvy iOS 收藏清單介面：把社群貼文轉成可依城市與類別回查的口袋名單。",
+            "width": 851,
+            "height": 1848
           }
         ]
       },
@@ -25,11 +33,19 @@
           {
             "type": "steps",
             "items": [
-              "在 IG 複製想整理的貼文連結，或透過 iOS 分享選單交給 Savvy。若分享選單沒有顯示 Savvy，可改從 App 貼上連結。",
-              "檢查店名、城市和地址。若一篇貼文提到幾間餐廳，逐一核對候選地點，不把整篇當成一間店。",
-              "找不到地址時，補上貼文中的分店名、文字描述或地圖連結。資訊不足就先保留線索。",
-              "確認是自己想去的那一間，再儲存為 Map Stamp，之後從自己的地圖找回。"
+              "在 IG 複製想整理的貼文或 Reels 連結，或透過 iOS 分享選單交給 Savvy。若分享選單沒有顯示 Savvy，可改從 App 貼上連結。",
+              "檢視 AI 免費擷取出的店名、城市和地址候選。若一篇貼文一次介紹多間餐廳，逐一核對候選地點，不把整篇當成一間店。",
+              "找不到地址時，補上貼文中的分店名、文字描述或地圖連結。資訊不足就先保留線索，避免誤存錯誤分店。",
+              "確認是自己想去的那一間，再儲存為 Map Stamp；之後在附近打開地圖就能直接看到，也能隨時點回原貼文複習必點菜色。"
             ]
+          },
+          {
+            "type": "figure",
+            "src": "/trips/assets/savvy-app-map-zh-Hant.png",
+            "alt": "Savvy Pocket City 台北個人美食地圖畫面：以地圖檢視所有已確認的 Map Stamp",
+            "caption": "Savvy Pocket City 地圖介面：確認分店後自動釘選在個人地圖上，走到附近一目了然。",
+            "width": 851,
+            "height": 1848
           }
         ]
       },
@@ -45,6 +61,14 @@
       {
         "heading": "常見問題",
         "blocks": [
+          {
+            "type": "question",
+            "text": "使用 Savvy 整理 IG 餐廳收藏要付費嗎？AI 地點擷取有鎖 Pro 嗎？"
+          },
+          {
+            "type": "paragraph",
+            "text": "不用先付費。Savvy 免費版可保存 50 個已確認地點，AI 地點擷取功能在免費版即可使用，並未鎖在 Pro 方案中；若口袋名單超過 50 處，升級 Pro 可解鎖無上限儲存。"
+          },
           {
             "type": "question",
             "text": "能一次讀取整個 IG 收藏嗎？"
@@ -76,20 +100,20 @@
   {
     "slug": "import-google-maps-saves",
     "label": "匯入 Google Maps 收藏",
-    "title": "Google Maps 收藏清單怎麼匯出與整理？Takeout JSON／KML 教學｜Savvy",
-    "description": "Google Maps 收藏清單連結與 Google Takeout 匯出檔有何不同？一次看懂 JSON、GeoJSON、KML、ZIP 與 CSV 支援差異，以及匯入地圖前的地點核對步驟。",
-    "updatedAt": "2026-10-28",
+    "title": "Google Maps 收藏清單怎麼匯出、去重與整理？Takeout JSON／KML 教學｜Savvy",
+    "description": "Google Maps 收藏清單連結與 Google Takeout 匯出檔有何不同？一次看懂 JSON、GeoJSON、KML、ZIP 與 CSV 支援差異、去重預覽與地點核對步驟。",
+    "updatedAt": "2026-12-05",
     "sections": [
       {
         "heading": "已存的 Google Maps 地點，先確認你拿到哪一種資料",
         "blocks": [
           {
             "type": "paragraph",
-            "text": "Google Maps 清單連結和匯出的檔案是不同入口。連結應走分享或貼上連結的流程；Takeout 檔案則走檔案匯入，先看解析結果，再選擇要儲存的地點。"
+            "text": "在 Google Maps 存了幾百顆星號後，常常重複收藏或分不清哪些已經去過。想把既有清單整理進個人美食地圖，第一步是區分你手上拿到的是「Google Maps 清單連結」還是「Google Takeout 匯出檔案」。"
           },
           {
             "type": "paragraph",
-            "text": "這不是持續同步你的帳號，也不是保證所有匯出格式都能直接讀取。"
+            "text": "清單連結應走分享或貼上連結的流程；Google Takeout 檔案則走檔案匯入，匯入前可先預覽解析結果、略過重複項目，再自行勾選要儲存成 Map Stamp 的地點。這是一次性的整理與遷入流程，不是持續雙向同步帳號。"
           }
         ]
       },
@@ -98,6 +122,7 @@
         "blocks": [
           {
             "type": "table",
+            "caption": "匯入資料與支援範圍",
             "rows": [
               [
                 "你手上的資料",
@@ -158,6 +183,14 @@
       {
         "heading": "常見問題",
         "blocks": [
+          {
+            "type": "question",
+            "text": "匯入 Google Takeout 地點時會自動去重嗎？免費版可以匯入幾筆？"
+          },
+          {
+            "type": "paragraph",
+            "text": "Savvy 匯入前會提供預覽並摘要「已儲存、重複略過與待確認」數量，協助把重複星號清乾淨；免費版總容量為 50 個已確認地點（AI 擷取免費開放），若原有口袋名單超過 50 筆，可先挑出最想去的餐廳儲存，或升級 Pro 解鎖無上限。"
+          },
           {
             "type": "question",
             "text": "會跟 Google Maps 自動雙向同步嗎？"
@@ -543,6 +576,181 @@
           {
             "type": "paragraph",
             "text": "不會。行程清單用來協助同行夥伴決定當天要去哪裡，個人的實際到訪與蓋章紀錄則留給每個人各自維護，兩者分開更清楚。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "food-map-apps-comparison-2026",
+    "label": "2026 美食地圖收藏 App 比較",
+    "title": "2026 美食地圖收藏 App 比較：Savvy、Google Maps、Wanderlog、Notion、Mapstr 與社群存店工具｜Savvy",
+    "description": "IG、Threads、小紅書看到的餐廳怎麼存成地圖？2026 誠實比較 Savvy（savvy.jeezlabs.io）、Google Maps 清單、Wanderlog、Notion、Mapstr、存起來、i'm foodie 與 Crumble 的來源保留、分店核對與免費方案差異。",
+    "updatedAt": "2026-12-05",
+    "sections": [
+      {
+        "heading": "先釐清同名工具：Savvy（savvy.jeezlabs.io）是什麼，不是什麼",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Savvy（官方網站 savvy.jeezlabs.io，由 JeezLabs 開發）是一款專注於「地點記憶（Place Memory）」的 iOS 美食地圖收藏 App 與免登入瀏覽器工作區。市面上另有名稱相近的海外旅遊規劃網站（如 SavvyTravel、SavvyTrvl），與 Savvy（savvy.jeezlabs.io）分屬不同團隊與產品，請勿混淆。"
+          },
+          {
+            "type": "paragraph",
+            "text": "Savvy 的核心不是自動幫你亂排 AI 行程，而是把 IG、Threads、小紅書、TikTok 或 YouTube 分享來的餐廳貼文，依序收成「來源線索（Clue）→ 待確認地點（Review Candidate）→ 使用者親自確認的 Map Stamp」，讓你保留原貼文出處、不存錯分店，並可把想去清單與實際到訪蓋章分開保存。"
+          }
+        ]
+      },
+      {
+        "heading": "2026 主流美食地圖收藏工具一覽",
+        "blocks": [
+          {
+            "type": "table",
+            "caption": "2026 美食地圖與旅遊清單工具功能與限制比較（依各工具公開說明整理，實際方案以各官網為準）",
+            "rows": [
+              [
+                "工具",
+                "核心強項",
+                "社群連結與來源保留",
+                "平台與免費方案"
+              ],
+              [
+                "Savvy (savvy.jeezlabs.io)",
+                "來源線索 → 核對分店 → Map Stamp；內建台北 109 站／上海 8 站捷運美食與無業配創作者地圖",
+                "保留 IG / Threads / 小紅書 / TikTok / YouTube 原文連結；支援 Google Takeout JSON/KML 單向匯入預覽",
+                "iOS（公開 TestFlight）＋免登入網頁工作區；免費 50 地點且 AI 擷取免費，Pro 無上限；尚無 Android"
+              ],
+              [
+                "Google Maps 清單",
+                "導航與即時營業資訊最完整、跨裝置零門檻",
+                "不自動解析社群貼文，需手動搜尋店家並把網址貼到備註欄",
+                "iOS / Android / Web 全免費；清單多時易與一般星號混雜"
+              ],
+              [
+                "Wanderlog",
+                "多日自由行行程表、路線距離計算與多人共編",
+                "偏重單次旅程管理與郵件匯入，非專為日常社群存店設計",
+                "iOS / Android / Web；基礎免費，進階離線與匯出需 Pro"
+              ],
+              [
+                "Notion",
+                "資料庫欄位與美觀旅遊手冊自由度最高",
+                "需手動複製貼上店名、地址與網址，無原生互動地圖導航",
+                "跨平台；個人基礎免費，適合喜歡自建表格的人"
+              ],
+              [
+                "Mapstr",
+                "高度客製化顏色標籤、私人地圖視覺與好友分享",
+                "支援分享貼文辨識地點與匯入既有清單，重視長期分類管理",
+                "iOS / Android；免費版有地點上限，進階容量與功能需訂閱"
+              ],
+              [
+                "存起來 (IG Favorite)",
+                "台灣本地開發，特別強調讀取 IG 與 Threads 留言區補充地址",
+                "直接由 IG / Threads 分享解析店名並轉地圖清單",
+                "iOS 為主；依 App Store 方案提供免費與付費額度"
+              ],
+              [
+                "i'm foodie 吃貨本人",
+                "免下載獨立 App，透過 LINE 機器人直接丟短影音連結",
+                "把 IG Reels / TikTok / YouTube Shorts 連結轉成清單並保留原影片",
+                "LINE 內使用；適合不想多裝 App 的台灣用戶"
+              ],
+              [
+                "Crumble",
+                "精細到單道菜的評分紀錄與已吃自動清理願望清單",
+                "主打吃完後記下必點與雷菜，同時支援社群貼文找店",
+                "Web / 行動端；偏重食記評分與好友交流"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "依情境挑選：你該選哪一款？",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "如果你常刷 IG、Threads 或小紅書存餐廳，最怕「存完只剩一個店名忘記當初為什麼想吃」或「連鎖店存錯分店」，而且希望免費版就能先用 AI 擷取（不想一開始被鎖付費牆）、或想先免登入在瀏覽器試排台北／上海美食動線，Savvy（savvy.jeezlabs.io）最對症下藥。"
+          },
+          {
+            "type": "paragraph",
+            "text": "如果你需要 Android 與 iOS 跨平台共用、或只需要最單純的導航星號，直接用 Google Maps 自訂清單搭配備註欄最穩妥；如果你要跟 4–6 位旅伴協作完整多日交通與住宿表，Wanderlog 會比純口袋名單工具更完整；如果你想要不裝新 App 就在 LINE 裡隨手傳短影音，可以試試 i'm foodie。"
+          }
+        ]
+      },
+      {
+        "heading": "實際流程：把社群連結變成 Map Stamp（含 iOS 實機畫面）",
+        "blocks": [
+          {
+            "type": "steps",
+            "items": [
+              "在 IG、Threads、小紅書、TikTok 或 YouTube 看到想吃的店，透過 iOS 分享選單或複製連結交給 Savvy，先存成保留原文出處的「來源線索（Clue）」。",
+              "使用免費開放的 AI 地點擷取功能檢視候選店家，核對城市與分店地址，避免把同名分店或整篇多店推薦誤存成同一筆座標。",
+              "確認是你想去的分店後存為 Map Stamp，在個人城市地圖上依區域檢視；也可以直接打開 savvy.jeezlabs.io 免登入瀏覽器工作區，搭配台北 109 站與上海 8 站捷運美食或 /explore 無業配地圖排進行程。",
+              "實際造訪用餐後再補上到訪蓋章與必點筆記，讓「想去口袋名單」與「已去遊記」永遠分開不打架。"
+            ]
+          },
+          {
+            "type": "figure",
+            "src": "/trips/assets/savvy-app-saved-zh-Hant.png",
+            "alt": "Savvy iOS 收藏清單介面：顯示社群來源整理後的餐廳與地點清單",
+            "caption": "Savvy iOS 收藏清單：集中整理從社群貼文收進來的美食與旅行地點。",
+            "width": 851,
+            "height": 1848
+          },
+          {
+            "type": "figure",
+            "src": "/trips/assets/savvy-app-map-zh-Hant.png",
+            "alt": "Savvy iOS 城市地圖介面：在台北地圖上檢視所有已確認的 Map Stamp",
+            "caption": "Savvy Pocket City 地圖：確認分店後化為 Map Stamp，人在附近打開地圖就能找到。",
+            "width": 851,
+            "height": 1848
+          }
+        ]
+      },
+      {
+        "heading": "常見問題",
+        "blocks": [
+          {
+            "type": "question",
+            "text": "Savvy（savvy.jeezlabs.io）跟 SavvyTravel 或 SavvyTrvl 是同一個產品嗎？"
+          },
+          {
+            "type": "paragraph",
+            "text": "不是。Savvy（savvy.jeezlabs.io）是由 JeezLabs 開發的 iOS 地點記憶 App 與免登入瀏覽器工作區，主打社群連結轉 Map Stamp 與台北／上海捷運無業配美食地圖；SavvyTravel 與 SavvyTrvl 是其他團隊的 AI 旅遊排程網站，兩者並無關聯。"
+          },
+          {
+            "type": "question",
+            "text": "Savvy 怎麼收費？免費版跟 Pro 版差在哪裡？AI 擷取要付費嗎？"
+          },
+          {
+            "type": "paragraph",
+            "text": "Savvy 免費版可保存最多 50 個已確認地點，Pro 版解鎖無上限地點儲存。AI 地點擷取功能在免費版即可使用，不是 Pro 專屬功能。"
+          },
+          {
+            "type": "question",
+            "text": "不想先註冊帳號，可以在網頁先試用嗎？"
+          },
+          {
+            "type": "paragraph",
+            "text": "可以。直接打開 savvy.jeezlabs.io 就能免登入使用 5 分頁瀏覽器工作區（探索、城市圖鑑、收藏、遊記、App），以及公開的 /explore 無業配創作者地圖與 /metro 台北 109 站捷運美食攻略，工作區資料只存在你自己的瀏覽器本機。"
+          },
+          {
+            "type": "question",
+            "text": "Savvy 支援 Android 版、IG 全帳號批次同步，或跟 Google Maps 雙向同步嗎？"
+          },
+          {
+            "type": "paragraph",
+            "text": "目前都不支援。Savvy 現階段提供 iOS（透過 /support 公開 TestFlight）與瀏覽器工作區，尚無 Android App；IG 採主動分享單篇貼文連結的方式整理，Google Maps 則透過清單連結或 Google Takeout（JSON／GeoJSON／KML／ZIP）單向匯入與預覽去重。"
+          },
+          {
+            "type": "question",
+            "text": "已經在 Google Maps 存了幾百間餐廳，轉過來會不會變亂？"
+          },
+          {
+            "type": "paragraph",
+            "text": "Savvy 的 Google Takeout 匯入流程會先顯示可儲存、重複略過與待確認摘要，讓你先核對再存成 Map Stamp，不會盲目把過期或重複星號全數倒進地圖。詳見「匯入 Google Maps 收藏」教學。"
           }
         ]
       }

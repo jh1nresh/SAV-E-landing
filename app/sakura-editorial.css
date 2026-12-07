@@ -857,21 +857,12 @@ nav.editorial-hubs a[aria-current="page"] {
   }
 }
 
-.guide-shell .guide-button,
-.test-list-actions button[type="submit"] {
+.guide-shell .guide-button {
   background: var(--sakura-primary);
   color: var(--sakura-action-ink);
   border: 2px solid var(--sakura-edge);
   box-shadow: 3px 4px 0 var(--sakura-shadow);
   font-weight: 700;
-}
-
-.test-list-actions button[type="button"] {
-  background: var(--sakura-paper);
-  color: var(--sakura-ink);
-  border: 1px solid var(--editorial-hairline);
-  border-radius: 10px;
-  font: inherit;
 }
 
 .test-list-dialog .test-list-feedback {
