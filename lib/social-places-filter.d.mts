@@ -221,6 +221,7 @@ export interface ShopIdentityInput {
   savvy_place_id?: string | null;
 }
 
+export function safeTruncate(value: string, maxLen: number, suffix?: string): string;
 export function isVerifiedSourcePermalink(value: unknown, platform?: string): boolean;
 export function isVerifiedPublicLink(link: unknown): boolean;
 export function sanitizeSocialPlacePack(raw: unknown): SocialPlacePackPublic;
@@ -228,3 +229,33 @@ export function matchSocialPlaceForShop<T extends CanonicalPlacePublic>(
   candidates: readonly T[],
   shopInput: string | ShopIdentityInput | null | undefined,
 ): T | null;
+export function buildPlaceSearchHaystack(
+  place: CanonicalPlacePublic & { links?: readonly PlaceSocialLinkPublic[] },
+): string;
+export function mergeSocialPlacesList<
+  T extends CanonicalPlacePublic & { links: readonly PlaceSocialLinkPublic[] },
+>(prev: readonly T[], incoming: readonly T[], overwrite?: boolean): T[];
+export function resolveCreatorParam(
+  creatorParam: string | null | undefined,
+  creatorDirectory: readonly CreatorProfilePublic[],
+): string | null;
+export interface PlaceSearchIndex {
+  haystacks: string[];
+  byCity: Map<string, number[]>;
+}
+
+export function buildPlaceSearchIndex(
+  places: readonly (CanonicalPlacePublic & { links?: readonly PlaceSocialLinkPublic[] })[],
+): PlaceSearchIndex;
+export function filterSocialPlaces<
+  T extends CanonicalPlacePublic & { links: readonly PlaceSocialLinkPublic[] },
+>(
+  places: readonly T[],
+  filters?: {
+    city?: string;
+    creator?: string;
+    onlyChinaKit?: boolean;
+    query?: string;
+  },
+  searchIndex?: PlaceSearchIndex | null,
+): T[];

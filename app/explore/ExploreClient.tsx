@@ -1,15 +1,24 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AffiliateItem } from "../../lib/affiliates";
 import type {
   CityFacet,
   CreatorProfilePublic,
-  PlaceCategory,
   SocialPlacePackPublic,
   SocialPlaceWithLinks,
 } from "../../lib/social-places";
-import { sanitizeSocialPlacePack } from "../../lib/social-places-filter.mjs";
+import {
+  EXPLORE_CATEGORY_LABELS,
+  EXPLORE_PRECISION_LABELS,
+} from "../../lib/explore-seo.mjs";
+import {
+  buildPlaceSearchIndex,
+  filterSocialPlaces,
+  mergeSocialPlacesList,
+  resolveCreatorParam,
+  sanitizeSocialPlacePack,
+} from "../../lib/social-places-filter.mjs";
 import {
   buildAppleMapsLink,
   getCityDisplayLabel,
@@ -22,26 +31,6 @@ import AffiliateClickTracker from "../components/AffiliateClickTracker";
 import ChinaSurvivalKit from "../components/ChinaSurvivalKit";
 import UnbiasedConsensus from "../components/UnbiasedConsensus";
 import "../components/booking-cta.css";
-
-const CATEGORY_LABELS: Record<PlaceCategory, { zh: string; en: string }> = {
-  restaurant: { zh: "餐廳", en: "Restaurant" },
-  cafe: { zh: "咖啡", en: "Cafe" },
-  dessert: { zh: "甜點", en: "Dessert" },
-  bar: { zh: "酒吧", en: "Bar" },
-  night_market: { zh: "夜市", en: "Night Market" },
-  attraction: { zh: "景點", en: "Attraction" },
-  hotel: { zh: "住宿", en: "Hotel" },
-  shopping: { zh: "逛街", en: "Shopping" },
-  street_walk: { zh: "散步", en: "Street Walk" },
-  other: { zh: "地點", en: "Place" },
-};
-
-const PRECISION_LABELS: Record<string, { zh: string; en: string }> = {
-  rooftop: { zh: "精準座標", en: "Rooftop pin" },
-  street: { zh: "街道座標", en: "Street pin" },
-  station_anchor: { zh: "地鐵站周邊座標", en: "Transit-area pin" },
-  city_centroid: { zh: "城市參考點", en: "City anchor" },
-};
 
 function formatOfficialSocialLabel(url: string): string {
   try {
@@ -63,6 +52,7 @@ export interface ExploreClientProps {
   cities: CityFacet[];
   summary: SocialPlacePackPublic["summary"];
   affiliatesByCity: Record<string, AffiliateItem[]>;
+  children?: ReactNode;
 }
 
 const PAGE_SIZE = 24;
@@ -73,6 +63,7 @@ export default function ExploreClient({
   cities,
   summary,
   affiliatesByCity,
+  children,
 }: ExploreClientProps) {
   const { lang } = useSiteLang();
   const isEn = lang === "en";
@@ -107,17 +98,7 @@ export default function ExploreClient({
 
   function mergePlacesList(incoming: SocialPlaceWithLinks[], overwrite = false): void {
     if (incoming.length === 0) return;
-    setPlaces((prev) => {
-      const byId = new Map<string, SocialPlaceWithLinks>();
-      for (const item of prev) byId.set(item.savvy_place_id, item);
-      for (const item of incoming) {
-        const existing = byId.get(item.savvy_place_id);
-        if (overwrite || !existing || item.links.length > existing.links.length) {
-          byId.set(item.savvy_place_id, item);
-        }
-      }
-      return Array.from(byId.values());
-    });
+    setPlaces((prev) => mergeSocialPlacesList(prev, incoming, overwrite));
   }
 
   function mergeRemotePlaces(incoming: unknown[], overwrite = false): void {
@@ -291,14 +272,9 @@ export default function ExploreClient({
     if (cityParam && (cityParam === "all" || cities.some((c) => c.id === cityParam))) {
       setSelectedCity(cityParam);
     }
-    if (creatorParam && creatorParam !== "all") {
-      const bare = creatorParam.replace(/^@/, "").replace(/_+$/, "");
-      const match = creatorDirectory.find((c) => {
-        const hBare = c.creator_handle.toLowerCase().replace(/^@/, "").replace(/_+$/, "");
-        const iBare = c.creator_id.toLowerCase().replace(/^@/, "").replace(/_+$/, "");
-        return hBare === bare || iBare === bare;
-      });
-      if (match) setSelectedCreator(match.creator_handle);
+    const resolvedCreator = resolveCreatorParam(creatorParam, creatorDirectory);
+    if (resolvedCreator) {
+      setSelectedCreator(resolvedCreator);
     }
   }, [cities, creatorDirectory]);
 
@@ -351,44 +327,22 @@ export default function ExploreClient({
     return counts;
   }, [places, selectedCity]);
 
-  const filteredPlaces = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return places.filter((place) => {
-      if (selectedCity !== "all" && place.city !== selectedCity) return false;
-      if (
-        selectedCreator !== "all" &&
-        !place.links.some((link) => link.creator_handle === selectedCreator)
-      ) {
-        return false;
-      }
-      if (onlyChinaKit && place.region_jurisdiction !== "CN_MAINLAND") {
-        return false;
-      }
-      if (q) {
-        const haystack = [
-          place.canonical_name,
-          place.localized_names.zh_hant ?? "",
-          place.localized_names.zh_hans ?? "",
-          place.localized_names.en ?? "",
-          place.district ?? "",
-          place.address ?? "",
-          place.nearest_transit ?? "",
-          place.unbiased_consensus.summary,
-          place.unbiased_consensus.summary_en ?? "",
-          ...place.unbiased_consensus.highlights,
-          ...(place.unbiased_consensus.highlights_en ?? []),
-          ...place.unbiased_consensus.caveats,
-          ...(place.unbiased_consensus.caveats_en ?? []),
-          ...(place.unbiased_consensus.must_order ?? []).map((d) => `${d.en} ${d.local}`),
-          ...place.links.map((link) => `${link.creator_handle} ${link.creator_display_name ?? ""}`),
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (!haystack.includes(q)) return false;
-      }
-      return true;
-    });
-  }, [places, selectedCity, selectedCreator, onlyChinaKit, query]);
+  const searchIndex = useMemo(() => buildPlaceSearchIndex(places), [places]);
+
+  const filteredPlaces = useMemo(
+    () =>
+      filterSocialPlaces(
+        places,
+        {
+          city: selectedCity,
+          creator: selectedCreator,
+          onlyChinaKit,
+          query,
+        },
+        searchIndex,
+      ),
+    [places, selectedCity, selectedCreator, onlyChinaKit, query, searchIndex],
+  );
 
   const mapPins = useMemo(() => {
     if (selectedCity === "all" || filteredPlaces.length === 0) return [];
@@ -576,7 +530,10 @@ export default function ExploreClient({
             type="search"
             className="explore-search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setVisibleCount(PAGE_SIZE);
+            }}
             placeholder={
               isEn
                 ? "Search place, district, signature dish, or caveat..."
@@ -678,6 +635,7 @@ export default function ExploreClient({
               setSelectedCreator("all");
               setQuery("");
               setOnlyChinaKit(false);
+              setVisibleCount(PAGE_SIZE);
               syncUrl("all", "all");
             }}
           >
@@ -699,9 +657,11 @@ export default function ExploreClient({
           <div className="explore-grid">
             {filteredPlaces.slice(0, visibleCount).map((place) => {
             const cityLabel = getCityDisplayLabel(place.city);
-            const categoryLabel = CATEGORY_LABELS[place.category] ?? CATEGORY_LABELS.other;
+            const categoryLabel =
+              EXPLORE_CATEGORY_LABELS[place.category] ?? EXPLORE_CATEGORY_LABELS.other;
             const precisionLabel =
-              PRECISION_LABELS[place.coord_precision] ?? PRECISION_LABELS.city_centroid;
+              EXPLORE_PRECISION_LABELS[place.coord_precision] ??
+              EXPLORE_PRECISION_LABELS.city_centroid;
             const secondaryName = isEn
               ? place.localized_names.zh_hant ?? place.localized_names.zh_hans
               : place.localized_names.en;
@@ -995,6 +955,8 @@ export default function ExploreClient({
           </a>
         </div>
       </section>
+
+      {children}
 
       <nav className="guide-related" aria-label={isEn ? "More Savvy guides" : "更多 Savvy 攻略"}>
         <h2>{isEn ? "Explore more guides" : "延伸探索"}</h2>
