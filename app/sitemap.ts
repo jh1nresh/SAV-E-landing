@@ -41,7 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_ORIGIN}/`, lastModified: homeLastMod },
     { url: `${SITE_ORIGIN}/explore`, lastModified: exploreLastMod },
     { url: `${SITE_ORIGIN}/shanghai`, lastModified: shanghaiLastMod },
-    ...["about", "contact", "privacy", "support", "docs"].map(path => ({ url: `${SITE_ORIGIN}/${path}` })),
+    ...["about", "contact", "privacy", "support", "docs", "earlyaccess"].map(path => ({ url: `${SITE_ORIGIN}/${path}` })),
     { url: `${SITE_ORIGIN}/metro`, lastModified: metroLastMod },
     ...allStations.map(s => ({ url: `${SITE_ORIGIN}/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
     { url: `${SITE_ORIGIN}${TRAVEL_ROOT}`, lastModified: travelLastMod },

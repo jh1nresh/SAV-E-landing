@@ -33,7 +33,8 @@
 }
 
 .test-list-launch:focus-visible,
-.test-list-dialog :focus-visible {
+.test-list-dialog :focus-visible,
+.test-list-card :focus-visible {
   outline: 2px solid #111111;
   outline-offset: 3px;
 }
@@ -106,7 +107,9 @@
   color: #6e6d6a;
 }
 
-.test-list-dialog h2 {
+.test-list-dialog h2,
+.test-list-card h1,
+.test-list-card h2 {
   margin: 0 0 0.55rem;
   font-size: 1.45rem;
   line-height: 1.25;
@@ -116,6 +119,10 @@
   text-wrap: balance;
 }
 
+.test-list-card h1 {
+  font-size: clamp(1.55rem, 3.6vw, 1.8rem);
+}
+
 .test-list-subcopy {
   margin: 0 0 1.25rem;
   font-size: 0.9375rem;
@@ -123,13 +130,15 @@
   color: #6e6d6a;
 }
 
-.test-list-dialog a {
+.test-list-dialog a,
+.test-list-card a {
   color: #111111;
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
 
-.test-list-dialog label {
+.test-list-dialog label,
+.test-list-card label {
   display: block;
   margin-block-end: 0.4rem;
   font-size: 0.875rem;
@@ -137,7 +146,8 @@
   color: #111111;
 }
 
-.test-list-dialog input {
+.test-list-dialog input,
+.test-list-card input {
   box-sizing: border-box;
   width: 100%;
   min-block-size: 3rem;
@@ -151,13 +161,27 @@
   transition: border-color 150ms ease, background-color 150ms ease;
 }
 
-.test-list-dialog input::placeholder {
+.test-list-dialog input::placeholder,
+.test-list-card input::placeholder {
   color: #8f8e8a;
 }
 
-.test-list-dialog input:focus {
+.test-list-dialog input:focus,
+.test-list-card input:focus {
   background: #ffffff;
   border-color: #111111;
+}
+
+.test-list-card {
+  padding: 0;
+}
+
+.test-list-card .test-list-actions {
+  justify-content: stretch;
+}
+
+.test-list-card .test-list-submit {
+  width: 100%;
 }
 
 .test-list-actions {
@@ -201,7 +225,8 @@
   color: #474643;
 }
 
-.test-list-dialog a.test-list-download {
+.test-list-dialog a.test-list-download,
+.test-list-card a.test-list-download {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -216,12 +241,14 @@
   text-decoration: none;
 }
 
-.test-list-dialog a.test-list-download:hover {
+.test-list-dialog a.test-list-download:hover,
+.test-list-card a.test-list-download:hover {
   background: #262626;
   border-color: #262626;
 }
 
-.test-list-dialog a.test-list-aux-link {
+.test-list-dialog a.test-list-aux-link,
+.test-list-card a.test-list-aux-link {
   font-size: 0.875rem;
   color: #6e6d6a;
 }
