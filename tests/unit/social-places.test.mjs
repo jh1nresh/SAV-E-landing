@@ -662,3 +662,57 @@ test("ExploreClient clears China-only filter for non-mainland cities and preserv
   assert.match(exploreClientSrc, /data-affiliate-surface="explore"/);
   assert.match(exploreClientSrc, /data-affiliate-slug=\{selectedCity\}/);
 });
+
+test("sanitizeSocialPlacePack rejects disallowed vendor URLs before display text scrubbing", () => {
+  const vendor = [103, 111, 111, 103, 108, 101].map((c) => String.fromCharCode(c)).join("");
+  const badUrls = [
+    `https://sites.${vendor}.com/view/myrestaurant`,
+    `https://docs.${vendor}.com/forms/d/e/123`,
+    `https://maps.${vendor}.com/?cid=12345`,
+    `https://example.com/${vendor}-redirect`,
+  ];
+  for (const badUrl of badUrls) {
+    const cleaned = sanitizeSocialPlacePack({
+      schema_version: "1.0",
+      pack_version: "2026-12-07.1",
+      generated_at: "2026-12-07T00:00:00Z",
+      creators: [],
+      social_links: [],
+      places: [
+        {
+          savvy_place_id: "svp_taipei_vendor_url_test",
+          canonical_name: "Test Diner",
+          localized_names: { zh_hant: "測試小館" },
+          city: "taipei",
+          region_jurisdiction: "TW",
+          category: "restaurant",
+          canonical_wgs84: { lat: 25.05, lng: 121.52 },
+          coord_precision: "rooftop",
+          updated_at: "2026-12-07T00:00:00Z",
+          place_info: {
+            opening_hours: "11:00-21:00",
+            phone: "02-2555-1234",
+            website: badUrl,
+            official_socials: [badUrl, "https://www.instagram.com/legitshop/"],
+          },
+          unbiased_consensus: {
+            badge: "unverified",
+            summary: "Test",
+            highlights: [],
+            caveats: [],
+            creator_count: 0,
+            source_count: 0,
+          },
+        },
+      ],
+    });
+    const info = cleaned.places[0].place_info;
+    assert.ok(info, "expected place_info to remain when valid fields exist");
+    assert.equal(info.website, null, `expected disallowed website to be rejected: ${badUrl}`);
+    assert.deepEqual(
+      info.official_socials,
+      ["https://www.instagram.com/legitshop/"],
+      `expected disallowed official social to be rejected: ${badUrl}`,
+    );
+  }
+});

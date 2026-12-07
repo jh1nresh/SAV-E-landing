@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { AffiliateItem } from "../../lib/affiliates";
 import type {
   CityFacet,
@@ -78,6 +78,7 @@ export default function ExploreClient({
   const isEn = lang === "en";
 
   const [places, setPlaces] = useState<SocialPlaceWithLinks[]>(initialPlaces);
+  const [creatorDirectory, setCreatorDirectory] = useState<CreatorProfilePublic[]>(creators);
   const [selectedCity, setSelectedCity] = useState<string>("all");
   const [selectedCreator, setSelectedCreator] = useState<string>("all");
   const [query, setQuery] = useState<string>("");
@@ -87,6 +88,8 @@ export default function ExploreClient({
   const [remoteNextOffset, setRemoteNextOffset] = useState<number | null>(null);
   const [remoteTotal, setRemoteTotal] = useState<number | null>(null);
   const [isLoadingRemote, setIsLoadingRemote] = useState<boolean>(false);
+  const remoteFilterGenRef = useRef<number>(0);
+  const remoteAbortRef = useRef<AbortController | null>(null);
 
   const apiBase = useMemo(() => {
     const raw = process.env.NEXT_PUBLIC_SAVVY_API_URL?.trim() || "https://save-backend-production.up.railway.app";
@@ -99,6 +102,21 @@ export default function ExploreClient({
       return null;
     }
   }, []);
+
+  function mergePlacesList(incoming: SocialPlaceWithLinks[]): void {
+    if (incoming.length === 0) return;
+    setPlaces((prev) => {
+      const byId = new Map<string, SocialPlaceWithLinks>();
+      for (const item of prev) byId.set(item.savvy_place_id, item);
+      for (const item of incoming) {
+        const existing = byId.get(item.savvy_place_id);
+        if (!existing || item.links.length > existing.links.length) {
+          byId.set(item.savvy_place_id, item);
+        }
+      }
+      return Array.from(byId.values());
+    });
+  }
 
   function mergeRemotePlaces(incoming: unknown[]): void {
     if (!Array.isArray(incoming) || incoming.length === 0) return;
@@ -114,21 +132,10 @@ export default function ExploreClient({
         links: rawLinks as SocialPlaceWithLinks["links"],
       });
     }
-    if (mapped.length === 0) return;
-    setPlaces((prev) => {
-      const byId = new Map<string, SocialPlaceWithLinks>();
-      for (const item of prev) byId.set(item.savvy_place_id, item);
-      for (const item of mapped) {
-        const existing = byId.get(item.savvy_place_id);
-        if (!existing || item.links.length > existing.links.length) {
-          byId.set(item.savvy_place_id, item);
-        }
-      }
-      return Array.from(byId.values());
-    });
+    mergePlacesList(mapped);
   }
 
-  async function fetchRemoteCatalogPage(offset: number, signal?: AbortSignal): Promise<void> {
+  async function fetchRemoteCatalogPage(offset: number, generation: number): Promise<void> {
     if (!apiBase) return;
     const trimmedQ = query.trim();
     if (selectedCity === "all" && trimmedQ.length < 2) return;
@@ -139,46 +146,57 @@ export default function ExploreClient({
     if (trimmedQ.length >= 2) params.set("q", trimmedQ);
     if (selectedCreator !== "all") params.set("creator", selectedCreator);
 
+    remoteAbortRef.current?.abort();
+    const controller = new AbortController();
+    remoteAbortRef.current = controller;
+
     setIsLoadingRemote(true);
     try {
       const res = await fetch(`${apiBase}/public/v0/places?${params.toString()}`, {
         headers: { Accept: "application/json" },
-        signal,
+        signal: controller.signal,
       });
-      if (!res.ok) return;
+      if (!res.ok || generation !== remoteFilterGenRef.current) return;
       const payload = (await res.json()) as {
         places?: unknown[];
         total?: number;
         has_more?: boolean;
         next_offset?: number | null;
       };
+      if (generation !== remoteFilterGenRef.current) return;
       if (Array.isArray(payload.places)) {
         mergeRemotePlaces(payload.places);
       }
       if (typeof payload.total === "number") setRemoteTotal(payload.total);
       setRemoteNextOffset(payload.has_more && typeof payload.next_offset === "number" ? payload.next_offset : null);
     } catch {
-      /* gracefully retain bundled snapshot when backend is unreachable */
+      /* gracefully retain bundled snapshot when backend is unreachable or aborted */
     } finally {
-      setIsLoadingRemote(false);
+      if (generation === remoteFilterGenRef.current) {
+        setIsLoadingRemote(false);
+      }
     }
   }
 
   useEffect(() => {
+    const generation = ++remoteFilterGenRef.current;
+    remoteAbortRef.current?.abort();
+    remoteAbortRef.current = null;
     if (!apiBase) return;
     const trimmedQ = query.trim();
     if (selectedCity === "all" && trimmedQ.length < 2) {
       setRemoteNextOffset(null);
       setRemoteTotal(null);
+      setIsLoadingRemote(false);
       return;
     }
-    const controller = new AbortController();
+    setRemoteNextOffset(null);
     const timer = window.setTimeout(() => {
-      void fetchRemoteCatalogPage(0, controller.signal);
+      void fetchRemoteCatalogPage(0, generation);
     }, trimmedQ ? 280 : 0);
     return () => {
       window.clearTimeout(timer);
-      controller.abort();
+      remoteAbortRef.current?.abort();
     };
   }, [apiBase, selectedCity, selectedCreator, query]);
 
@@ -189,9 +207,12 @@ export default function ExploreClient({
       .then((raw) => {
         if (!active || !raw) return;
         const clean = sanitizeSocialPlacePack(raw);
+        if (clean.creators.length > creators.length) {
+          setCreatorDirectory(clean.creators);
+        }
         const joined = joinPlacesWithLinks(clean);
-        if (joined.length > initialPlaces.length) {
-          setPlaces(joined);
+        if (joined.length > 0) {
+          mergePlacesList(joined);
         }
       })
       .catch(() => {
@@ -200,7 +221,7 @@ export default function ExploreClient({
     return () => {
       active = false;
     };
-  }, [initialPlaces.length]);
+  }, [creators.length]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -211,14 +232,14 @@ export default function ExploreClient({
     }
     if (creatorParam && creatorParam !== "all") {
       const bare = creatorParam.replace(/^@/, "").replace(/_+$/, "");
-      const match = creators.find((c) => {
+      const match = creatorDirectory.find((c) => {
         const hBare = c.creator_handle.toLowerCase().replace(/^@/, "").replace(/_+$/, "");
         const iBare = c.creator_id.toLowerCase().replace(/^@/, "").replace(/_+$/, "");
         return hBare === bare || iBare === bare;
       });
       if (match) setSelectedCreator(match.creator_handle);
     }
-  }, [cities, creators]);
+  }, [cities, creatorDirectory]);
 
   function syncUrl(nextCity: string, nextCreator: string) {
     try {
@@ -327,6 +348,19 @@ export default function ExploreClient({
       };
     });
   }, [filteredPlaces, selectedCity]);
+
+  const visibleCreators = useMemo(() => {
+    if (
+      selectedCreator === "all" ||
+      creators.some((c) => c.creator_handle === selectedCreator)
+    ) {
+      return creators;
+    }
+    const activeCreator = creatorDirectory.find(
+      (c) => c.creator_handle === selectedCreator,
+    );
+    return activeCreator ? [activeCreator, ...creators] : creators;
+  }, [creators, creatorDirectory, selectedCreator]);
 
   const activeAffiliates =
     affiliatesByCity[selectedCity] ?? affiliatesByCity.all ?? [];
@@ -449,7 +483,7 @@ export default function ExploreClient({
             >
               <span>{isEn ? "All Creators" : "全部創作者"}</span>
             </button>
-            {creators.map((creator) => {
+            {visibleCreators.map((creator) => {
               const count = creatorCounts.get(creator.creator_handle) ?? 0;
               return (
                 <button
@@ -781,7 +815,10 @@ export default function ExploreClient({
                   className="explore-pill"
                   disabled={isLoadingRemote}
                   onClick={() => {
-                    void fetchRemoteCatalogPage(remoteNextOffset);
+                    void fetchRemoteCatalogPage(
+                      remoteNextOffset,
+                      remoteFilterGenRef.current,
+                    );
                     setVisibleCount((prev) => prev + PAGE_SIZE);
                   }}
                 >
