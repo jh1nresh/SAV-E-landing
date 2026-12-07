@@ -31,7 +31,6 @@ export type TestListProps = {
   city?: string;
   guideSlug?: string;
   lang?: "zh-Hant" | "en";
-  inline?: boolean;
 };
 
 function Copy({
@@ -52,7 +51,7 @@ function Copy({
   );
 }
 
-export default function TestList({ city, guideSlug, lang, inline = false }: TestListProps = {}) {
+export default function TestList({ city, guideSlug, lang }: TestListProps = {}) {
   const id = useId();
   const titleId = `${id}-test-list-title`;
   const aboutId = `${id}-test-list-about`;
@@ -94,18 +93,17 @@ export default function TestList({ city, guideSlug, lang, inline = false }: Test
     }
   }
 
-  const cardContent = (
-    <>
+  return <>
+    <button className="test-list-launch" type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+      <Copy zh="加入 Savvy 測試" en="Get Savvy iOS Beta" locale={lang} />
+    </button>
+    <dialog ref={dialog} className="test-list-dialog" aria-labelledby={titleId}>
       <div className="test-list-brand">
         <img src="/assets/icon.png" width={36} height={36} alt="" className="test-list-icon" />
         <span className="test-list-brand-name">Savvy</span>
-        <span className="test-list-badge">iOS BETA 1.0</span>
+        <span className="test-list-badge">iOS Beta</span>
       </div>
-      {inline ? (
-        <h1 id={titleId}><Copy zh="加入 Savvy 測試" en="Get Savvy iOS Beta" locale={lang} /></h1>
-      ) : (
-        <h2 id={titleId}><Copy zh="加入 Savvy 測試" en="Get Savvy iOS Beta" locale={lang} /></h2>
-      )}
+      <h2 id={titleId}><Copy zh="加入 Savvy 測試" en="Get Savvy iOS Beta" locale={lang} /></h2>
       <p id={aboutId} className="test-list-subcopy">
         <Copy
           zh="留下 Email，立即取得 iOS TestFlight 試用邀請連結（免費 100 個地點・每日 10 次 AI）。"
@@ -135,11 +133,9 @@ export default function TestList({ city, guideSlug, lang, inline = false }: Test
           onInput={() => { if (!busy && state) setState(""); }}
         />
         <div className="test-list-actions">
-          {!inline && (
-            <button type="button" className="test-list-close" onClick={() => dialog.current?.close()}>
-              <Copy zh="關閉" en="Close" locale={lang} />
-            </button>
-          )}
+          <button type="button" className="test-list-close" onClick={() => dialog.current?.close()}>
+            <Copy zh="關閉" en="Close" locale={lang} />
+          </button>
           <button
             className="test-list-launch test-list-submit"
             type="submit"
@@ -172,23 +168,6 @@ export default function TestList({ city, guideSlug, lang, inline = false }: Test
           </a>
         )}
       </div>
-    </>
-  );
-
-  if (inline) {
-    return (
-      <section className="test-list-card" aria-labelledby={titleId}>
-        {cardContent}
-      </section>
-    );
-  }
-
-  return <>
-    <button className="test-list-launch" type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
-      <Copy zh="加入 Savvy 測試" en="Get Savvy iOS Beta" locale={lang} />
-    </button>
-    <dialog ref={dialog} className="test-list-dialog" aria-labelledby={titleId}>
-      {cardContent}
     </dialog>
   </>;
 }
