@@ -68,13 +68,13 @@ export function postMetadata(title: string, description: string, path: string): 
       url,
       type: path === POSTS_ROOT ? "website" : "article",
       locale: "zh_TW",
-      images: ["/assets/savvy-share-sakura.png"],
+      images: ["/assets/savvy-share-monochrome.png"],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ["/assets/savvy-share-sakura.png"],
+      images: ["/assets/savvy-share-monochrome.png"],
     },
   };
 }

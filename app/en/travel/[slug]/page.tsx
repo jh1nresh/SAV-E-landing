@@ -58,7 +58,7 @@ export default async function EnglishTravelGuidePage(props: Props) {
           ? `${ticketPlaces.length} curated hotels`
           : `${ticketPlaces.length} curated ticketed spots`;
   const stickyCtaLabel = isHotelBookingGuide ? "Compare hotels ↓" : "Pick exhibition ↓";
-  const defaultImage = `${SITE_ORIGIN}/assets/savvy-share-sakura.png`;
+  const defaultImage = `${SITE_ORIGIN}/assets/savvy-share-monochrome.png`;
   const relatedGuides = enTravelGuides.filter((entry) => entry.slug !== guide.slug).slice(0, 4);
   const faqNodes = en.faqs?.length
     ? [

@@ -7,7 +7,7 @@
   background: var(--sakura-paper, var(--paper));
   border: 1px solid color-mix(in srgb, var(--sakura-ink) 14%, transparent);
   border-radius: 16px;
-  box-shadow: 0 2px 10px rgba(29, 26, 74, 0.05);
+  box-shadow: 0 2px 10px rgba(30, 29, 27, 0.05);
   overflow: hidden;
   overflow-wrap: break-word;
   transition: border-color 150ms ease, box-shadow 150ms ease, transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
@@ -16,7 +16,7 @@
 @media (hover: hover) and (pointer: fine) {
   .metro-food a.guide-card:hover {
     border-color: color-mix(in srgb, var(--sakura-ink) 28%, transparent);
-    box-shadow: 0 6px 20px rgba(29, 26, 74, 0.08);
+    box-shadow: 0 6px 20px rgba(30, 29, 27, 0.08);
     transform: translateY(-2px);
   }
 }
@@ -510,7 +510,7 @@
   border: 1px solid color-mix(in srgb, var(--sakura-ink) 14%, transparent);
   border-radius: 14px;
   background: var(--sakura-paper, var(--paper));
-  box-shadow: 0 1px 4px rgba(29, 26, 74, 0.04);
+  box-shadow: 0 1px 4px rgba(30, 29, 27, 0.04);
 }
 
 .food-faq-item h3 {
@@ -534,7 +534,7 @@
   border: 1px solid color-mix(in srgb, var(--sakura-ink) 14%, transparent);
   border-radius: 16px;
   background: var(--sakura-wash);
-  box-shadow: 0 2px 10px rgba(29, 26, 74, 0.05);
+  box-shadow: 0 2px 10px rgba(30, 29, 27, 0.05);
 }
 
 .metro-search-row {
@@ -649,9 +649,9 @@
 }
 
 .metro-line-chip[aria-pressed="true"] {
-  background: var(--sakura-edge);
-  border-color: var(--sakura-edge);
-  color: var(--sakura-paper, #ffffff);
+  background: var(--sakura-primary, #1e1d1b);
+  border-color: var(--sakura-primary, #1e1d1b);
+  color: var(--sakura-action-ink, #faf9f4);
   font-weight: 600;
 }
 
@@ -723,7 +723,7 @@
   background: var(--sakura-paper, var(--paper));
   border: 1px solid color-mix(in srgb, var(--sakura-ink) 14%, transparent);
   border-radius: 16px;
-  box-shadow: 0 2px 10px rgba(29, 26, 74, 0.05);
+  box-shadow: 0 2px 10px rgba(30, 29, 27, 0.05);
   color: var(--sakura-ink, var(--ink));
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -733,7 +733,7 @@
 @media (hover: hover) and (pointer: fine) {
   .metro-station-card:hover {
     border-color: color-mix(in srgb, var(--sakura-ink) 28%, transparent);
-    box-shadow: 0 6px 20px rgba(29, 26, 74, 0.08);
+    box-shadow: 0 6px 20px rgba(30, 29, 27, 0.08);
     transform: translateY(-2px);
   }
 }
@@ -744,8 +744,8 @@
 
 :root[data-theme="dark"] .metro-station-card,
 :root[data-theme="dark"] .food-faq-item {
-  background: #26203a;
-  border-color: color-mix(in srgb, var(--sakura-edge) 32%, transparent);
+  background: var(--sakura-paper, #141413);
+  border-color: var(--sakura-line, rgba(255, 255, 255, 0.14));
 }
 
 .metro-card-top {

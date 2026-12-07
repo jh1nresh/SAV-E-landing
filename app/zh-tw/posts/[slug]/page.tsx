@@ -38,7 +38,7 @@ export async function generateMetadata(props: Props) {
 export default async function PostPage(props: Props) {
   const post = await getPost(props);
   const canonical = SITE_ORIGIN + postPath(post);
-  const defaultImage = `${SITE_ORIGIN}/assets/savvy-share-sakura.png`;
+  const defaultImage = `${SITE_ORIGIN}/assets/savvy-share-monochrome.png`;
   const description = post.text.replace(/\s+/g, " ").trim().slice(0, 145);
   const allStations = [...getFoodStations(), ...getShanghaiFoodStations()];
   const matchedStation = allStations.find(station => {

@@ -14,7 +14,7 @@ nav.top .brand img {
   height: 28px;
   border: 0;
   border-radius: 7px;
-  box-shadow: 0 1px 3px rgba(29, 26, 74, 0.14);
+  box-shadow: 0 1px 3px rgba(30, 29, 27, 0.14);
 }
 
 nav.top {
@@ -71,10 +71,10 @@ html[lang="en"] .legal h1.h {
 .legal h1 {
   margin-block: 0 24px;
   padding: clamp(20px, 2.8vw, 28px);
-  background: var(--sakura-wash);
-  border: 2px solid var(--sakura-edge);
+  background: var(--sakura-paper);
+  border: 1px solid var(--editorial-hairline);
   border-radius: 16px;
-  box-shadow: 4px 4px 0 var(--sakura-shadow);
+  box-shadow: var(--editorial-elevation);
 }
 
 .guide-shell .guide-header--index {
@@ -233,17 +233,17 @@ html[lang="en"] .legal h1.h {
   padding: 4px 10px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(29, 26, 74, 0.1);
-  color: #1d1a4a;
+  border: 1px solid rgba(30, 29, 27, 0.1);
+  color: #1e1d1b;
   font-size: 12px;
   font-weight: 600;
   line-height: 1.3;
 }
 
 :root[data-theme="dark"] .guide-shell .guide-card-tag {
-  background: rgba(24, 20, 36, 0.9);
-  border-color: rgba(167, 145, 220, 0.24);
-  color: #f6efff;
+  background: rgba(20, 20, 19, 0.9);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #faf9f4;
 }
 
 /* Designed Editorial Monogram Plate (when no authentic city photo exists on disk) */
@@ -257,8 +257,8 @@ html[lang="en"] .legal h1.h {
   flex-direction: column;
   justify-content: flex-end;
   padding: 16px 20px;
-  background: var(--plate-bg, #f0eef9);
-  color: var(--plate-ink, #1d1a4a);
+  background: var(--plate-bg, #f2efe9);
+  color: var(--plate-ink, #1e1d1b);
   border-bottom: 1px solid var(--editorial-hairline-subtle);
 }
 
@@ -266,7 +266,7 @@ html[lang="en"] .legal h1.h {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(var(--plate-dot, rgba(29, 26, 74, 0.1)) 1px, transparent 1px);
+  background-image: radial-gradient(var(--plate-dot, rgba(30, 29, 27, 0.1)) 1px, transparent 1px);
   background-size: 16px 16px;
   opacity: 0.65;
   pointer-events: none;
@@ -280,7 +280,7 @@ html[lang="en"] .legal h1.h {
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.04em;
-  color: var(--plate-accent, #5a4fd8);
+  color: var(--plate-accent, #1e1d1b);
   opacity: 0.92;
   font-variant-numeric: tabular-nums;
 }
@@ -291,77 +291,77 @@ html[lang="en"] .legal h1.h {
   margin-top: 6px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--plate-ink, #1d1a4a);
+  color: var(--plate-ink, #1e1d1b);
   opacity: 0.8;
 }
 
 .guide-shell .guide-card-plate[data-tone="coastal"] {
-  --plate-bg: #eef4f8;
-  --plate-accent: #2f5d8a;
-  --plate-ink: #1d2f44;
-  --plate-dot: rgba(47, 93, 138, 0.14);
+  --plate-bg: #f0eee9;
+  --plate-accent: #1e1d1b;
+  --plate-ink: #1e1d1b;
+  --plate-dot: rgba(30, 29, 27, 0.12);
 }
 
 .guide-shell .guide-card-plate[data-tone="reef"] {
-  --plate-bg: #edf6f4;
-  --plate-accent: #226c66;
-  --plate-ink: #183a38;
-  --plate-dot: rgba(34, 108, 102, 0.14);
+  --plate-bg: #f2efe9;
+  --plate-accent: #1e1d1b;
+  --plate-ink: #1e1d1b;
+  --plate-dot: rgba(30, 29, 27, 0.12);
 }
 
 .guide-shell .guide-card-plate[data-tone="clay"] {
-  --plate-bg: #f8f2ed;
-  --plate-accent: #9a5136;
-  --plate-ink: #3c261d;
-  --plate-dot: rgba(154, 81, 54, 0.14);
+  --plate-bg: #f5f2ec;
+  --plate-accent: #1e1d1b;
+  --plate-ink: #1e1d1b;
+  --plate-dot: rgba(30, 29, 27, 0.12);
 }
 
 .guide-shell .guide-card-plate[data-tone="slate"] {
-  --plate-bg: #f1f2f7;
-  --plate-accent: #42497a;
-  --plate-ink: #1e223d;
-  --plate-dot: rgba(66, 73, 122, 0.14);
+  --plate-bg: #eeece7;
+  --plate-accent: #1e1d1b;
+  --plate-ink: #1e1d1b;
+  --plate-dot: rgba(30, 29, 27, 0.12);
 }
 
 .guide-shell .guide-card-plate[data-tone="botanical"] {
-  --plate-bg: #eff5f0;
-  --plate-accent: #2f6b47;
-  --plate-ink: #1c3626;
-  --plate-dot: rgba(47, 107, 71, 0.14);
+  --plate-bg: #f1efe9;
+  --plate-accent: #1e1d1b;
+  --plate-ink: #1e1d1b;
+  --plate-dot: rgba(30, 29, 27, 0.12);
 }
 
 .guide-shell .guide-card-plate[data-tone="sakura"] {
-  --plate-bg: #f4f0fb;
-  --plate-accent: #5a4fd8;
-  --plate-ink: #1d1a4a;
-  --plate-dot: rgba(90, 79, 216, 0.14);
+  --plate-bg: #f2efe9;
+  --plate-accent: #1e1d1b;
+  --plate-ink: #1e1d1b;
+  --plate-dot: rgba(30, 29, 27, 0.12);
 }
 
 :root[data-theme="dark"] .guide-shell .guide-card-plate {
-  --plate-bg: #2c2540;
-  --plate-accent: #cdc4ff;
-  --plate-ink: #f6efff;
-  --plate-dot: rgba(205, 196, 255, 0.14);
+  --plate-bg: #1d1c1a;
+  --plate-accent: #faf9f4;
+  --plate-ink: #faf9f4;
+  --plate-dot: rgba(255, 255, 255, 0.12);
 }
 
 :root[data-theme="dark"] .guide-shell .guide-card-plate[data-tone="coastal"] {
-  --plate-bg: #1e2b3c;
-  --plate-accent: #9cc7f0;
+  --plate-bg: #191917;
+  --plate-accent: #faf9f4;
 }
 
 :root[data-theme="dark"] .guide-shell .guide-card-plate[data-tone="reef"] {
-  --plate-bg: #1a3030;
-  --plate-accent: #8ad6cd;
+  --plate-bg: #1c1b19;
+  --plate-accent: #faf9f4;
 }
 
 :root[data-theme="dark"] .guide-shell .guide-card-plate[data-tone="clay"] {
-  --plate-bg: #322422;
-  --plate-accent: #f0b197;
+  --plate-bg: #201f1c;
+  --plate-accent: #faf9f4;
 }
 
 :root[data-theme="dark"] .guide-shell .guide-card-plate[data-tone="botanical"] {
-  --plate-bg: #1e2f26;
-  --plate-accent: #9cd4af;
+  --plate-bg: #1b1a18;
+  --plate-accent: #faf9f4;
 }
 
 .guide-shell .guide-card-body {
@@ -672,7 +672,7 @@ footer.site .editorial-theme {
 
 @media (hover: hover) and (pointer: fine) {
   .guide-shell a.guide-card:hover {
-    border-color: rgba(90, 79, 216, 0.38);
+    border-color: var(--sakura-edge);
     box-shadow: var(--editorial-elevation-hover);
   }
   .guide-shell a.guide-card:hover h2 {
@@ -824,7 +824,7 @@ nav.editorial-hubs a[aria-current="page"] {
     border-radius: 10px;
     background: var(--sakura-paper, #fff);
     box-shadow: none;
-    color: var(--sakura-ink, #1d1a4a);
+    color: var(--sakura-ink, #1e1d1b);
     cursor: pointer;
     list-style: none;
   }
@@ -908,10 +908,10 @@ nav.editorial-hubs a[aria-current="page"] {
   min-height: 44px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: var(--sakura-brand, #5a4fd8);
-  border: 2px solid var(--sakura-edge, #1d1a4a);
-  box-shadow: 2px 2px 0 var(--sakura-shadow, #b8b3ff);
-  color: #ffffff;
+  background: var(--sakura-primary, #1e1d1b);
+  border: 1px solid var(--sakura-primary, #1e1d1b);
+  box-shadow: 0 2px 6px var(--sakura-shadow, rgba(30, 29, 27, 0.12));
+  color: var(--sakura-action-ink, #faf9f4);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.25;
@@ -922,14 +922,14 @@ nav.editorial-hubs a[aria-current="page"] {
 }
 
 .guide-shell .guide-table-cta-muted {
-  color: var(--sakura-muted, #574e70);
+  color: var(--sakura-muted, #5f5b55);
   font-size: 13px;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .guide-shell .guide-table-cta:hover {
-    background: #4b3fc4;
-    color: #ffffff;
+    background: #33312d;
+    color: var(--sakura-action-ink, #faf9f4);
     transform: translateY(-1px);
     text-decoration: none;
   }
@@ -952,10 +952,10 @@ nav.editorial-hubs a[aria-current="page"] {
   min-height: 44px;
   padding: 8px 16px;
   border-radius: 999px;
-  background: var(--sakura-brand, #5a4fd8);
-  border: 2px solid var(--sakura-edge, #1d1a4a);
-  box-shadow: 2px 3px 0 var(--sakura-shadow, #b8b3ff);
-  color: #ffffff;
+  background: var(--sakura-primary, #1e1d1b);
+  border: 1px solid var(--sakura-primary, #1e1d1b);
+  box-shadow: 0 2px 6px var(--sakura-shadow, rgba(30, 29, 27, 0.12));
+  color: var(--sakura-action-ink, #faf9f4);
   font-size: 14.5px;
   font-weight: 700;
   line-height: 1.3;
@@ -966,8 +966,8 @@ nav.editorial-hubs a[aria-current="page"] {
 
 @media (hover: hover) and (pointer: fine) {
   .guide-shell .guide-place-card .guide-place-ticket:hover {
-    background: #4b3fc4;
-    color: #ffffff;
+    background: #33312d;
+    color: var(--sakura-action-ink, #faf9f4);
     opacity: 1;
     transform: translateY(-1px);
     text-decoration: none;
@@ -983,7 +983,7 @@ nav.editorial-hubs a[aria-current="page"] {
   border-radius: 999px;
   background: var(--sakura-paper, #fff);
   border: 1px solid var(--editorial-hairline);
-  color: var(--sakura-muted, #574e70);
+  color: var(--sakura-muted, #5f5b55);
   font-size: 13.5px;
   font-weight: 600;
   line-height: 1.3;
@@ -993,9 +993,9 @@ nav.editorial-hubs a[aria-current="page"] {
 
 @media (hover: hover) and (pointer: fine) {
   .guide-shell .guide-place-card .guide-place-link:hover {
-    border-color: var(--sakura-brand, #5a4fd8);
-    color: var(--sakura-ink, #1d1a4a);
-    background: var(--sakura-wash, #eeebff);
+    border-color: var(--sakura-brand, #1e1d1b);
+    color: var(--sakura-ink, #1e1d1b);
+    background: var(--sakura-wash, #f2efe9);
     text-decoration: none;
   }
 }
@@ -1015,7 +1015,7 @@ nav.editorial-hubs a[aria-current="page"] {
     justify-content: center;
     padding: 10px max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left));
     background: color-mix(in srgb, var(--sakura-paper, #fff) 96%, transparent);
-    border-top: 2px solid var(--sakura-edge, #1d1a4a);
+    border-top: 2px solid var(--sakura-edge, #1e1d1b);
     box-shadow: none;
     font-variant-numeric: tabular-nums;
     transform: translateY(100%);
@@ -1030,7 +1030,7 @@ nav.editorial-hubs a[aria-current="page"] {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    box-shadow: 0 -4px 16px rgba(29, 26, 74, 0.14);
+    box-shadow: 0 -4px 16px rgba(30, 29, 27, 0.14);
     transition: transform 220ms var(--ease-drawer), opacity 180ms ease, visibility 0s linear 0s;
   }
 
@@ -1048,7 +1048,7 @@ nav.editorial-hubs a[aria-current="page"] {
     margin: 0;
     min-width: 0;
     flex: 1 1 auto;
-    color: var(--sakura-ink, #1d1a4a);
+    color: var(--sakura-ink, #1e1d1b);
     font-size: 13.5px;
     font-weight: 700;
     line-height: 1.3;
@@ -1072,10 +1072,10 @@ nav.editorial-hubs a[aria-current="page"] {
     min-height: 44px;
     padding: 7px 13px;
     border-radius: 999px;
-    background: var(--sakura-brand, #5a4fd8);
-    border: 2px solid var(--sakura-edge, #1d1a4a);
-    box-shadow: 2px 2px 0 var(--sakura-shadow, #b8b3ff);
-    color: #ffffff;
+    background: var(--sakura-primary, #1e1d1b);
+    border: 1px solid var(--sakura-primary, #1e1d1b);
+    box-shadow: 0 2px 6px var(--sakura-shadow, rgba(30, 29, 27, 0.12));
+    color: var(--sakura-action-ink, #faf9f4);
     font-size: 13px;
     font-weight: 700;
     line-height: 1.2;
@@ -1092,7 +1092,7 @@ nav.editorial-hubs a[aria-current="page"] {
     border-radius: 999px;
     border: 1px solid var(--editorial-hairline);
     background: var(--sakura-paper, #fff);
-    color: var(--sakura-muted, #574e70);
+    color: var(--sakura-muted, #5f5b55);
     font-size: 18px;
     font-weight: 600;
     line-height: 1;
@@ -1106,23 +1106,23 @@ nav.editorial-hubs a[aria-current="page"] {
 :root[data-theme="dark"] .guide-shell .guide-place-card .guide-place-ticket,
 :root[data-theme="dark"] .guide-shell .mobile-sticky-ticket-bar__cta,
 :root[data-theme="dark"] .mobile-sticky-ticket-bar a.mobile-sticky-ticket-bar__cta {
-  background: var(--sakura-primary, #a9a0ff);
-  border-color: var(--sakura-edge, #a791dc);
-  box-shadow: 2px 3px 0 var(--sakura-shadow, #4d3c76);
-  color: #181424;
+  background: var(--sakura-primary, #faf9f4);
+  border-color: var(--sakura-primary, #faf9f4);
+  box-shadow: 0 2px 8px var(--sakura-shadow, rgba(0, 0, 0, 0.45));
+  color: var(--sakura-action-ink, #0a0a09);
 }
 
 @media (hover: hover) and (pointer: fine) {
   :root[data-theme="dark"] .guide-shell .guide-table-cta:hover,
   :root[data-theme="dark"] .guide-shell .guide-place-card .guide-place-ticket:hover {
-    background: var(--sakura-brand, #cdc4ff);
-    color: #181424;
+    background: #e8e5dc;
+    color: #0a0a09;
   }
 }
 
 :root[data-theme="dark"] .mobile-sticky-ticket-bar {
-  background: color-mix(in srgb, var(--sakura-paper, #251f36) 96%, transparent);
-  border-top-color: var(--sakura-edge, #a791dc);
+  background: color-mix(in srgb, var(--sakura-paper, #141413) 96%, transparent);
+  border-top-color: var(--sakura-line, rgba(255, 255, 255, 0.14));
 }
 
 :root[data-theme="dark"] .mobile-sticky-ticket-bar[data-visible="true"] {

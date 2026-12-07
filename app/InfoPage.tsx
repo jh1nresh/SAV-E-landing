@@ -73,7 +73,7 @@ export function infoMetadata(key: keyof typeof infoPages) {
       description,
       url: `${SITE_ORIGIN}/${key}`,
       type: "website",
-      images: [{ url: "/assets/savvy-share-sakura.png", width: 1732, height: 908, alt: "Savvy" }],
+      images: [{ url: "/assets/savvy-share-monochrome.png", width: 1200, height: 630, alt: "Savvy" }],
     },
   };
 }

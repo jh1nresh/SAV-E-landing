@@ -111,13 +111,13 @@ export function travelMetadata(
       type: isIndex ? "website" : "article",
       images: options?.cover && coverUrl
         ? [{ ...options.cover, url: coverUrl }]
-        : ["/assets/savvy-share-sakura.png"],
+        : ["/assets/savvy-share-monochrome.png"],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [coverUrl ?? "/assets/savvy-share-sakura.png"],
+      images: [coverUrl ?? "/assets/savvy-share-monochrome.png"],
     },
   };
 }

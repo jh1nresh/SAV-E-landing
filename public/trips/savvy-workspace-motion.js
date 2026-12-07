@@ -2,17 +2,24 @@
   const page = document.documentElement;
   const themeSwitch = document.querySelector('.theme-switch');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let lastDust = -Infinity;
 
   function syncThemeSwitch() {
     if (customElements.get('sakuga-toggle')) {
       themeSwitch.checked = page.dataset.theme === 'dark';
     }
   }
+  function syncThemeMeta(theme) {
+    const color = theme === 'dark' ? '#0a0a09' : '#faf9f4';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+      meta.setAttribute('content', color);
+    });
+  }
   syncThemeSwitch();
+  syncThemeMeta(page.dataset.theme);
   customElements.whenDefined?.('sakuga-toggle').then(syncThemeSwitch);
   themeSwitch.addEventListener('change', () => {
     page.dataset.theme = themeSwitch.checked ? 'dark' : 'light';
+    syncThemeMeta(page.dataset.theme);
     try {
       localStorage.setItem('savvy.workspace.theme', page.dataset.theme);
     } catch {}
@@ -20,6 +27,7 @@
   window.addEventListener('storage', event => {
     if (event.key !== 'savvy.workspace.theme') return;
     page.dataset.theme = event.newValue === 'dark' ? 'dark' : 'light';
+    syncThemeMeta(page.dataset.theme);
     if (customElements.get('sakuga-toggle')) themeSwitch.checked = page.dataset.theme === 'dark';
   });
 
@@ -158,33 +166,29 @@
     link.addEventListener('pointerenter', event => {
       if (event.pointerType !== 'mouse' || reduced.matches) return;
       const { x, y } = fx.at(link, .73, .28);
-      fx.kira(x, y, { r: 7, life: .38, col: '#ffe0ed' });
-      fx.ticks(x + 5, y - 5, { n: 2, r: 4, len: 6, dir: -.8, life: .25 });
+      fx.kira(x, y, { r: 6, life: .28 });
     });
   });
 
-  // Use the Sakuga primary button's impact on existing links and controls.
+  // Refined Monochrome Ink ripple + subtle stamp pulse on control interactions.
   function primaryImpact({x, y}, large = false) {
     if (reduced.matches) return;
-    const edge = large ? 44 : 28;
+    const edge = large ? 32 : 20;
     x = fx.clamp(x - scrollX, edge, Math.max(edge, innerWidth - edge)) + scrollX;
     y = fx.clamp(y - scrollY, 18, Math.max(18, innerHeight - 24)) + scrollY;
-    const letteringGap = large ? 36 : 26;
-    const letteringY = y - scrollY < letteringGap + 25 ? y + letteringGap : y - letteringGap;
-    fx.burst(x, y, { r: large ? 29 : 20, spikes: 11, life: .33 });
-    fx.shards(x, y, { n: large ? 8 : 5, size: 4, speed: 138, life: .48, arc: Math.PI * 2, grav: 250 });
-    fx.puff(x - 13, y + 7, { n: 4, size: 7, vx: -32, vy: -10, life: .48 });
-    fx.puff(x + 13, y + 5, { n: 4, size: 6, vx: 31, vy: -12, life: .45 });
-    fx.sfx('don', x, letteringY, { size: large ? 84 : 52, life: .6 });
+    fx.ring(x, y, { rx: large ? 26 : 18, ry: large ? 26 : 18, life: large ? .3 : .24, w: large ? 1.6 : 1.3 });
+    fx.burst(x, y, { r: large ? 18 : 12, life: large ? .28 : .22 });
+    if (large) {
+      fx.ticks(x + 8, y - 8, { n: 2, r: 6, len: 7, dir: -.8, life: .22 });
+    }
   }
   window.savvyPrimaryImpact = primaryImpact;
 
   const languageSelect = document.querySelector('#workspace-language');
   languageSelect.addEventListener('pointerdown', () => {
     if (reduced.matches) return;
-    const {x, y} = fx.at(languageSelect, .88, .08);
-    fx.ticks(x, y - 3, { n: 3, r: 8, len: 9, life: .27 });
-    fx.kira(x - 9, y - 5, { r: 6, life: .34 });
+    const {x, y} = fx.at(languageSelect, .88, .12);
+    fx.ticks(x, y - 2, { n: 2, r: 6, len: 7, life: .22 });
   });
 
   const actionSelector = '.shellbar, #workspace, .shellfoot, .waitlist-dialog';
@@ -207,8 +211,8 @@
     if (bounds.width < 220 && bounds.height < 90 && control.animate && getComputedStyle(control).display !== 'inline') {
       pressAnimations.get(control)?.cancel();
       pressAnimations.set(control, control.animate([
-        { scale: '1.04 .84' }, { scale: '1.02 1.09', offset: .55 }, { scale: '1' }
-      ], { duration: 240, easing: 'cubic-bezier(.23, 1, .32, 1)' }));
+        { scale: '0.97' }, { scale: '1' }
+      ], { duration: 150, easing: 'cubic-bezier(.23, 1, .32, 1)' }));
     }
 
     const href = control.getAttribute('href');
@@ -234,9 +238,9 @@
     if (!link?.closest(actionSelector) || link.closest('.workspace-tabs:defined') ||
         (link.target && link.target !== '_self') || link.getAttribute('href').startsWith('#') ||
         !['https:', 'http:'].includes(link.protocol)) return;
-    // Keep the impact visible before a same-tab document navigation.
+    // Keep the subtle ink ripple visible before a same-tab document navigation.
     event.preventDefault();
-    linkNavigationTimer = setTimeout(() => location.assign(link.href), 280);
+    linkNavigationTimer = setTimeout(() => location.assign(link.href), 140);
   });
 
   const notices = '.col-ws-status, .journey-ws-hint[role="status"]';
@@ -247,20 +251,11 @@
       .find(target => target?.matches(notices) && target.textContent.trim());
     if (!notice) return;
     const { x, y } = fx.at(notice, .08, .4);
-    fx.lines(x - 8, y, { n: 4, len: 20, spread: 7, life: .26 });
-    fx.puff(x, y + 8, { n: 3, size: 5, vx: -10, life: .36 });
+    fx.ticks(x - 6, y, { n: 2, r: 4, len: 8, dir: Math.PI, life: .22 });
   }).observe(document.querySelector('#workspace'), { subtree: true, childList: true, characterData: true });
 
   document.addEventListener('change', event => {
     if (reduced.matches || !event.target.matches('#workspace :is(select, input[type="checkbox"], input[type="radio"], input[type="range"]), #workspace-language')) return;
     primaryImpact(fx.at(event.target, .85, .45));
-  }, { capture: true });
-
-  document.addEventListener('input', event => {
-    if (reduced.matches || event.isComposing || performance.now() - lastDust < 150 ||
-        !event.target.matches('#workspace :is(textarea, input:not([type]), input:is([type="text"], [type="number"], [type="search"], [type="url"]))')) return;
-    lastDust = performance.now();
-    const { x, y } = fx.at(event.target, 1, .33);
-    fx.puff(x - 6, y, { n: 3, size: 3, vx: 9, vy: -13, life: .3 });
   }, { capture: true });
 })();

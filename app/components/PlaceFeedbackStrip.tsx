@@ -73,9 +73,11 @@ export default function PlaceFeedbackStrip({
       socialLinkId: primaryLinkId,
     });
     setBusySignal(null);
-    if (result.ok) {
+    if (result.ok && result.accepted) {
       setRecorded((prev) => (prev.includes(signal) ? prev : [...prev, signal]));
       setStatusMessage(isEn ? "Recorded ✓" : "已記錄 ✓");
+    } else {
+      setStatusMessage(isEn ? "Failed to send — tap again to retry" : "送出失敗，請再點一次重試");
     }
   }
 

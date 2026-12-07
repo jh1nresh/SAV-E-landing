@@ -112,8 +112,8 @@
 .home-news-card--featured {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--sakura-petal, #ffe0ed) 28%, var(--sakura-paper, #fff)) 0%,
-    var(--sakura-paper, #fff) 62%
+    color-mix(in srgb, var(--sakura-petal, #efece6) 28%, var(--sakura-paper, #ffffff)) 0%,
+    var(--sakura-paper, #ffffff) 62%
   );
 }
 
@@ -340,8 +340,8 @@
 [data-theme="dark"] .home-news-card--featured {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--sakura-petal, #55324e) 48%, var(--sakura-paper, #251f36)) 0%,
-    var(--sakura-paper, #251f36) 62%
+    color-mix(in srgb, var(--sakura-petal, #242320) 48%, var(--sakura-paper, #141413)) 0%,
+    var(--sakura-paper, #141413) 62%
   );
 }
 

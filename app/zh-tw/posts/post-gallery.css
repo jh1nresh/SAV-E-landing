@@ -150,7 +150,7 @@ section.post-gallery,
 }
 
 .post-gallery a:hover {
-  border-color: var(--forest, #1d4a3a);
+  border-color: var(--sakura-brand, #1e1d1b);
 }
 
 .post-gallery img {

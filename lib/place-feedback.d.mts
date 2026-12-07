@@ -18,7 +18,7 @@ export interface PlaceFeedbackResult {
   ok: boolean;
   accepted: boolean;
   deduplicated: boolean;
-  mode: "remote" | "local" | "invalid";
+  mode: "remote" | "local" | "invalid" | "error";
 }
 
 export const ALLOWED_FEEDBACK_SIGNALS: readonly PlaceFeedbackSignalType[];

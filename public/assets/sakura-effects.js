@@ -5,7 +5,7 @@
     const themeKey = "savvy.workspace.theme";
     const applyTheme = theme => {
       root.dataset.theme = theme === "dark" ? "dark" : "light";
-      const color = theme === "dark" ? "#251f36" : "#ffffff";
+      const color = theme === "dark" ? "#0a0a09" : "#faf9f4";
       document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
         meta.setAttribute("content", color);
       });
@@ -37,10 +37,10 @@
     const control = sourceToggle || cta;
     if (!control || control.matches(":disabled")) return;
     const point = fx.at(control, 0.8, 0);
-    fx.ticks(point.x - 6, point.y - 4, { dir: -1.05, n: 3, r: 5, len: 14, fan: 0.36, life: 0.22 });
+    fx.ticks(point.x - 6, point.y - 4, { dir: -1.05, n: 3, r: 5, len: 9, fan: 0.36, life: 0.22 });
     if (cta && cta.matches(".guide-button, .test-list-launch")) {
       const center = fx.at(cta);
-      fx.ring(center.x, center.y, { rx: 24, ry: 10, life: 0.24 });
+      fx.ring(center.x, center.y, { rx: 22, ry: 22, life: 0.26, w: 1.5 });
     }
   }, { capture: true, passive: true });
 })();
