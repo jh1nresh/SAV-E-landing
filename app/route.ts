@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { applyWorkspaceDownloadUrls } from "./site";
 
-const workspace = readFileSync(join(process.cwd(), "public/trips/index.html"), "utf8");
+const workspace = applyWorkspaceDownloadUrls(
+  readFileSync(join(process.cwd(), "public/trips/index.html"), "utf8"),
+);
 
 // Serve the workspace HTML with CDN caching; Markdown responses are handled
 // separately in proxy.ts with private, no-store.

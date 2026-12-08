@@ -36,6 +36,51 @@ export const TESTFLIGHT_URL = resolveHttpsUrl(
   DEFAULT_TESTFLIGHT_URL,
 );
 
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function jsonStringLiteral(value: string): string {
+  return JSON.stringify(value).replaceAll("<", "\\u003c");
+}
+
+/**
+ * Rewrites default App Store / TestFlight URLs inside static workspace HTML
+ * (both JSON-LD and HTML attributes) to match the configured environment URLs.
+ */
+export function applyWorkspaceDownloadUrls(
+  html: string,
+  {
+    appStoreUrl = APP_STORE_URL,
+    testflightUrl = TESTFLIGHT_URL,
+  }: { appStoreUrl?: string; testflightUrl?: string } = {},
+): string {
+  const safeAppStore = resolveHttpsUrl(appStoreUrl, DEFAULT_APP_STORE_URL);
+  const safeTestFlight = resolveHttpsUrl(testflightUrl, DEFAULT_TESTFLIGHT_URL);
+  let out = html;
+  if (safeAppStore !== DEFAULT_APP_STORE_URL) {
+    out = out.replaceAll(
+      `"downloadUrl":"${DEFAULT_APP_STORE_URL}","installUrl":"${DEFAULT_APP_STORE_URL}"`,
+      `"downloadUrl":${jsonStringLiteral(safeAppStore)},"installUrl":${jsonStringLiteral(safeAppStore)}`,
+    );
+    out = out.replaceAll(
+      `href="${DEFAULT_APP_STORE_URL}"`,
+      `href="${escapeHtmlAttr(safeAppStore)}"`,
+    );
+  }
+  if (safeTestFlight !== DEFAULT_TESTFLIGHT_URL) {
+    out = out.replaceAll(
+      `href="${DEFAULT_TESTFLIGHT_URL}"`,
+      `href="${escapeHtmlAttr(safeTestFlight)}"`,
+    );
+  }
+  return out;
+}
+
 export const SUPPORT_EMAIL = "support@sav-e.app";
 
 export const SITE_TITLE_ZH = "Savvy：把連結存成地圖上的點";

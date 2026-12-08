@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { applyWorkspaceDownloadUrls } from "../site";
 
-const rawWorkspace = readFileSync(join(process.cwd(), "public/trips/index.html"), "utf8");
+const rawWorkspace = applyWorkspaceDownloadUrls(
+  readFileSync(join(process.cwd(), "public/trips/index.html"), "utf8"),
+);
 
 const earlyAccessHtml = rawWorkspace
   .replace(

@@ -20,7 +20,7 @@ import {
   editorialContentOnlyFromNameStatus,
   parseNameStatus as parseEditorialNameStatus,
 } from "../../scripts/editorial-content-gate.mjs";
-import { APP_STORE_ID, APP_STORE_URL, LANG_BOOT_SCRIPT, TESTFLIGHT_URL } from "../../app/site.ts";
+import { APP_STORE_ID, APP_STORE_URL, LANG_BOOT_SCRIPT, TESTFLIGHT_URL, applyWorkspaceDownloadUrls } from "../../app/site.ts";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -312,6 +312,29 @@ test("Suite C (C16 + C7 + /earlyaccess): theme-color parity across site.ts, layo
     homeHtml.includes(`<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}">`),
     "public/trips/index.html must include Apple Smart App Banner meta tag",
   );
+
+  // applyWorkspaceDownloadUrls substitutes custom campaign URLs in both JSON-LD and HTML attributes
+  const campaignStore = "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556?pt=123&ct=web&mt=8";
+  const customTf = "https://testflight.apple.com/join/CustomBeta99";
+  const rewritten = applyWorkspaceDownloadUrls(homeHtml, {
+    appStoreUrl: campaignStore,
+    testflightUrl: customTf,
+  });
+  const jsonLdMatch = rewritten.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(jsonLdMatch, "workspace HTML must contain JSON-LD script");
+  const parsedLd = JSON.parse(jsonLdMatch[1]);
+  const appNode = parsedLd["@graph"].find((n) => n["@type"] === "SoftwareApplication");
+  assert.equal(appNode.downloadUrl, campaignStore);
+  assert.equal(appNode.installUrl, campaignStore);
+  assert.ok(rewritten.includes(`href="${campaignStore.replaceAll("&", "&amp;")}"`));
+  assert.ok(rewritten.includes(`href="${customTf}"`));
+  // Invalid schemes safely fall back to defaults
+  const rejected = applyWorkspaceDownloadUrls(homeHtml, {
+    appStoreUrl: "javascript:alert(1)",
+    testflightUrl: "http://evil.example/tf",
+  });
+  assert.equal(rejected.includes("javascript:"), false);
+  assert.equal(rejected.includes("evil.example"), false);
 
   // /earlyaccess has publicHtmlHeaders parity in next.config.ts
   assert.match(nextConfigSrc, /source:\s*["']\/earlyaccess["']\s*,\s*headers:\s*publicHtmlHeaders/);
