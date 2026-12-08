@@ -1,5 +1,6 @@
 import { safeJsonLd } from "../lib/metro-guide.mjs";
 import { infoPages, SITE_ORIGIN } from "../lib/site-content";
+import { InfoPageClient } from "./InfoPageClient";
 
 const ORG_SAME_AS = [
   "https://www.threads.com/@savvysave_",
@@ -79,18 +80,13 @@ export function infoMetadata(key: keyof typeof infoPages) {
 }
 
 export function InfoPage({ name }: { name: keyof typeof infoPages }) {
-  const page = infoPages[name];
-  return <main className="legal" lang="en">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(infoStructuredData(name)) }} />
-    <h1 className="h">{page.title}</h1>
-    {page.sections.map(section => <div key={section.heading}>
-      <h2>{section.heading}</h2><p>{section.text}</p>
-    </div>)}
-    <p><a href="/support">Savvy Support</a> · <a href="/privacy">Privacy</a> · <a href="/zh-tw/guides">繁體中文指南</a> · <a href="/llms.txt">Agent instructions</a></p>
-    {name === "docs" && <>
-      <p><a href="/openapi.json">Savvy Public Content API OpenAPI specification</a> · <a href="/trips/library.json">Public guide catalog (JSON)</a></p>
-      <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}><code>{`curl -i -H 'Accept: text/markdown' ${SITE_ORIGIN}/`}</code></pre>
-      <p><a href="https://github.com/jh1nresh/SAV-E-landing">SAV-E-landing on GitHub</a></p>
-    </>}
-  </main>;
+  return (
+    <main className="legal">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(infoStructuredData(name)) }}
+      />
+      <InfoPageClient name={name} />
+    </main>
+  );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { pickLang, type SiteLang } from "../site";
 
 export type PostGalleryImage = {
   src: string;
@@ -15,8 +16,39 @@ export type PostGalleryProps = {
   heading: string;
   subtitle: string;
   regionLabel: string;
-  locale?: "zh-Hant" | "en";
+  locale?: SiteLang;
 };
+
+const PREV_LABEL = {
+  "zh-Hant": "上一組圖卡",
+  "zh-Hans": "上一组图卡",
+  en: "Previous cards",
+  ja: "前のカード",
+  ko: "이전 카드",
+} as const;
+
+const NEXT_LABEL = {
+  "zh-Hant": "下一組圖卡",
+  "zh-Hans": "下一组图卡",
+  en: "Next cards",
+  ja: "次のカード",
+  ko: "다음 카드",
+} as const;
+
+function enlargeLabel(locale: SiteLang, num: number, alt: string): string {
+  switch (locale) {
+    case "en":
+      return `Enlarge card ${num}: ${alt}`;
+    case "zh-Hans":
+      return `放大第 ${num} 张：${alt}`;
+    case "ja":
+      return `${num}枚目のカードを拡大：${alt}`;
+    case "ko":
+      return `${num}번 카드 확대: ${alt}`;
+    default:
+      return `放大第 ${num} 張：${alt}`;
+  }
+}
 
 function formatIndex(value: number, total: number): string {
   const digits = Math.max(2, String(total).length);
@@ -36,7 +68,6 @@ export default function PostGallery({
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(images.length > 1);
 
-  const isEn = locale === "en";
   const isSingle = images.length <= 1;
 
   const syncScrollState = useCallback(() => {
@@ -152,7 +183,7 @@ export default function PostGallery({
                 className="post-gallery-btn"
                 onClick={() => stepBy(-1)}
                 disabled={!canPrev}
-                aria-label={isEn ? "Previous cards" : "上一組圖卡"}
+                aria-label={pickLang(PREV_LABEL, locale)}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path
@@ -169,7 +200,7 @@ export default function PostGallery({
                 className="post-gallery-btn"
                 onClick={() => stepBy(1)}
                 disabled={!canNext}
-                aria-label={isEn ? "Next cards" : "下一組圖卡"}
+                aria-label={pickLang(NEXT_LABEL, locale)}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path
@@ -198,11 +229,7 @@ export default function PostGallery({
               <figure>
                 <a
                   href={image.src}
-                  aria-label={
-                    isEn
-                      ? `Enlarge card ${index + 1}: ${image.alt}`
-                      : `放大第 ${index + 1} 張：${image.alt}`
-                  }
+                  aria-label={enlargeLabel(locale, index + 1, image.alt)}
                 >
                   <img
                     src={image.src}

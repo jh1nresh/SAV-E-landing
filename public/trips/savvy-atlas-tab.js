@@ -103,7 +103,8 @@
     const frame = element("iframe", "atlas-ws-metro-frame");
     frame.title = isShanghai ? "上海地鐵美食站點目錄" : "台北捷運美食站點目錄";
     const query = new URLSearchParams({ embed: "atlas" });
-    if (document.documentElement.lang === "en") query.set("lang", "en");
+    const activeLang = document.documentElement.lang;
+    if (["en", "zh-Hans", "ja", "ko"].includes(activeLang)) query.set("lang", activeLang);
     frame.src = (isShanghai ? "/shanghai" : "/metro") + "?" + query.toString();
     fragment.append(frame);
     return fragment;

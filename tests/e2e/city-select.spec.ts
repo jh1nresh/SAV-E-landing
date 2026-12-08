@@ -38,7 +38,7 @@ test("metro hub defaults to Taipei, links to Shanghai, and supports instant sear
     await expect(page.locator(".map-stage")).toHaveCount(0);
     await expect(page.locator("#taipei .metro-line-section")).toHaveCount(6);
     await expect(page.locator('#taipei a.metro-station-card[href="/metro/xiaojudan"]').first()).toBeVisible();
-    await expect(page.locator('nav.editorial-hubs a[href="/metro"]')).toHaveAttribute("aria-current", "page");
+    await expect(page.locator('nav.top .editorial-tabs a[href="/metro"]')).toHaveAttribute("aria-current", "page");
     const shanghaiLink = page.locator('a.metro-city-switch-link[href="/shanghai"]');
     await expect(shanghaiLink).toBeVisible();
     await expect(shanghaiLink).toContainText("上海地鐵美食攻略");

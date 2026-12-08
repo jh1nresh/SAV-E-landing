@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { hrefWithLang } from "../site";
+import { hrefWithLang, pickLang, type SiteLang } from "../site";
 import { useSiteLang } from "../SiteChrome";
 
 export type MetroLineMeta = {
@@ -64,31 +64,172 @@ export type MetroSearchItem = {
   near?: NearestStationRef[];
 };
 
+const DIR_COPY = {
+  viewStation: {
+    "zh-Hant": "看這站美食攻略 →",
+    "zh-Hans": "看这站美食攻略 →",
+    en: "View station guide →",
+    ja: "この駅のグルメを見る →",
+    ko: "이 역 맛집 보기 →",
+  },
+  searchLabel: {
+    "zh-Hant": "快速找站點或必吃料理",
+    "zh-Hans": "快速找站点或必吃料理",
+    en: "Quickly find a station or signature dish",
+    ja: "駅名や料理名ですばやく検索",
+    ko: "역 이름이나 대표 메뉴로 빠르게 검색",
+  },
+  clear: {
+    "zh-Hant": "清除",
+    "zh-Hans": "清除",
+    en: "Clear",
+    ja: "クリア",
+    ko: "초기화",
+  },
+  filterByLine: {
+    "zh-Hant": "依路線篩選",
+    "zh-Hans": "按线路筛选",
+    en: "Filter by metro line",
+    ja: "路線で絞り込む",
+    ko: "노선별 필터",
+  },
+  noMatch: {
+    "zh-Hant": "找不到完全符合的站點或料理，試試看站名關鍵字或點「清除」瀏覽全部站點。",
+    "zh-Hans": "找不到完全符合的站点或料理，试试站名关键词或点「清除」浏览全部站点。",
+    en: 'No exact match found. Try another station or dish keyword, or click "Clear" to browse all stations.',
+    ja: "一致する駅や料理が見つかりませんでした。別のキーワードを試すか「クリア」で全駅をご覧ください。",
+    ko: "일치하는 역이나 메뉴가 없습니다. 다른 키워드를 입력하거나 '초기화'를 눌러 전체 역을 확인해 주세요.",
+  },
+  guideInProgress: {
+    "zh-Hant": "攻略整理中",
+    "zh-Hans": "攻略整理中",
+    en: "Guide in progress",
+    ja: "ガイド準備中",
+    ko: "가이드 준비 중",
+  },
+  nearestLive: {
+    "zh-Hant": "同線最近已上線美食攻略：",
+    "zh-Hans": "同线最近已上线美食攻略：",
+    en: "Nearest live food guides on the same line:",
+    ja: "同じ路線で近くの公開済みグルメガイド：",
+    ko: "같은 노선의 가까운 맛집 가이드:",
+  },
+  clearToBrowse: {
+    "zh-Hant": "可以先點「清除」逛全部熱門捷運美食站點。",
+    "zh-Hans": "可以先点「清除」逛全部热门地铁美食站点。",
+    en: 'Click "Clear" to browse all popular metro food stations.',
+    ja: "「クリア」を押して人気の駅グルメ一覧をご覧ください。",
+    ko: "'초기화'를 눌러 모든 인기 역 맛집을 둘러보세요.",
+  },
+  exploreCreatorMap: {
+    "zh-Hant": "到創作者地圖找更多美食 →",
+    "zh-Hans": "到创作者地图找更多美食 →",
+    en: "Explore more eats on the Creator Map →",
+    ja: "広告なしマップでさらに探す →",
+    ko: "크리에이터 지도에서 더 찾아보기 →",
+  },
+} as const;
+
+function formatSpotCount(count: number, lang: SiteLang): string {
+  switch (lang) {
+    case "en":
+      return `${count} ${count === 1 ? "spot" : "spots"}`;
+    case "zh-Hans":
+      return `${count} 家`;
+    case "ja":
+      return `${count}件`;
+    case "ko":
+      return `${count}곳`;
+    default:
+      return `${count} 家`;
+  }
+}
+
+function formatStationCount(count: number, lang: SiteLang): string {
+  switch (lang) {
+    case "en":
+      return `${count} ${count === 1 ? "station" : "stations"}`;
+    case "zh-Hans":
+      return `${count} 站`;
+    case "ja":
+      return `${count}駅`;
+    case "ko":
+      return `${count}개 역`;
+    default:
+      return `${count} 站`;
+  }
+}
+
+function formatAllChip(total: number, lang: SiteLang): string {
+  switch (lang) {
+    case "en":
+      return `All (${total} stations)`;
+    case "zh-Hans":
+      return `全部（${total} 站）`;
+    case "ja":
+      return `すべて（${total}駅）`;
+    case "ko":
+      return `전체 (${total}개 역)`;
+    default:
+      return `全部（${total} 站）`;
+  }
+}
+
+function formatFoundCovered(count: number, lang: SiteLang): string {
+  switch (lang) {
+    case "en":
+      return `Found ${count} live station ${count === 1 ? "guide" : "guides"}`;
+    case "zh-Hans":
+      return `找到 ${count} 个已上线美食攻略站点`;
+    case "ja":
+      return `${count}駅の公開グルメガイドが見つかりました`;
+    case "ko":
+      return `공개된 맛집 역 가이드 ${count}곳을 찾았습니다`;
+    default:
+      return `找到 ${count} 個已上線美食攻略站點`;
+  }
+}
+
+function formatFoundUncovered(count: number, lang: SiteLang): string {
+  switch (lang) {
+    case "en":
+      return `${count} nearby ${count === 1 ? "station" : "stations"} with recommendations`;
+    case "zh-Hans":
+      return `${count} 个邻近推荐站点`;
+    case "ja":
+      return `周辺おすすめ駅 ${count}件`;
+    case "ko":
+      return `인근 추천 역 ${count}곳`;
+    default:
+      return `${count} 個鄰近推薦站點`;
+  }
+}
+
 function StationCard({
   station,
   lineByCode,
-  isEn,
   lang,
 }: {
   station: MetroSearchItem;
   lineByCode: Map<string, MetroLineMeta>;
-  isEn: boolean;
-  lang: "zh-Hant" | "en";
+  lang: SiteLang;
 }) {
-  const priceTag = isEn ? station.pe ?? station.p : station.p;
-  const exitTag = isEn ? station.ee ?? station.e : station.e;
-  const dishes = isEn ? station.de || station.d : station.d;
-  const intro = isEn ? station.ie || station.i : station.i;
-  const stationTitle = isEn
-    ? station.ne
-    : station.n.endsWith("站")
-      ? station.n
-      : `${station.n}站`;
-  const countText = station.k
-    ? isEn
-      ? `${station.k} ${station.k === 1 ? "spot" : "spots"}`
-      : `${station.k} 家`
-    : null;
+  const preferEn = lang === "en" || lang === "ja" || lang === "ko";
+  const priceTag = preferEn ? station.pe ?? station.p : station.p;
+  const exitTag = preferEn ? station.ee ?? station.e : station.e;
+  const dishes = preferEn ? station.de || station.d : station.d;
+  const intro = preferEn ? station.ie || station.i : station.i;
+  const stationTitle =
+    lang === "en"
+      ? station.ne
+      : lang === "ja"
+        ? `${station.n}駅 (${station.ne})`
+        : lang === "ko"
+          ? `${station.ne} (${station.n})`
+          : station.n.endsWith("站")
+            ? station.n
+            : `${station.n}站`;
+  const countText = station.k ? formatSpotCount(station.k, lang) : null;
 
   return (
     <a className="metro-station-card" href={hrefWithLang(`/metro/${station.s}`, lang)}>
@@ -105,7 +246,7 @@ function StationCard({
                   color: info?.textColor ?? "#ffffff",
                 }}
               >
-                {isEn ? info?.shortNameEn ?? code : info?.shortName ?? code}
+                {preferEn ? info?.shortNameEn ?? code : info?.shortName ?? code}
               </span>
             );
           })}
@@ -119,9 +260,7 @@ function StationCard({
       {exitTag && <span className="metro-exit-tag">{exitTag}</span>}
       {dishes && <p className="metro-card-dishes">{dishes}</p>}
       {intro && <p className="metro-card-intro">{intro}</p>}
-      <span className="metro-card-cta">
-        {isEn ? "View station guide →" : "看這站美食攻略 →"}
-      </span>
+      <span className="metro-card-cta">{pickLang(DIR_COPY.viewStation, lang)}</span>
     </a>
   );
 }
@@ -132,13 +271,25 @@ export default function MetroGuideDirectory({
   lineSections,
   sectionId,
   sectionHeadingZh,
+  sectionHeadingZhHans,
   sectionHeadingEn,
+  sectionHeadingJa,
+  sectionHeadingKo,
   titleZh,
+  titleZhHans,
   titleEn,
+  titleJa,
+  titleKo,
   placeholder = "搜尋捷運站名、菜色或區域（例：士林、牛肉麵、板橋、永康）",
+  placeholderZhHans = "搜索捷运站名、菜色或区域（例：士林、牛肉面、板桥、永康）",
   placeholderEn = "Search MRT station, dish, or area (e.g., Shilin, beef noodles, Banqiao, Yongkang)",
+  placeholderJa = "駅名・料理名・エリアで検索（例：士林、牛肉麺、板橋、永康）",
+  placeholderKo = "역 이름, 메뉴, 지역 검색 (예: 스린, 우육면, 반차오, 융캉)",
   cityLabel = "台北捷運",
+  cityLabelZhHans = "台北捷运",
   cityLabelEn = "Taipei MRT",
+  cityLabelJa = "台北MRT",
+  cityLabelKo = "타이베이 MRT",
   totalLiveCount,
   children,
 }: {
@@ -147,18 +298,30 @@ export default function MetroGuideDirectory({
   lineSections?: MetroLineSectionGroup[];
   sectionId?: string;
   sectionHeadingZh?: string;
+  sectionHeadingZhHans?: string;
   sectionHeadingEn?: string;
+  sectionHeadingJa?: string;
+  sectionHeadingKo?: string;
   titleZh?: string;
+  titleZhHans?: string;
   titleEn?: string;
+  titleJa?: string;
+  titleKo?: string;
   placeholder?: string;
+  placeholderZhHans?: string;
   placeholderEn?: string;
+  placeholderJa?: string;
+  placeholderKo?: string;
   cityLabel?: string;
+  cityLabelZhHans?: string;
   cityLabelEn?: string;
+  cityLabelJa?: string;
+  cityLabelKo?: string;
   totalLiveCount: number;
   children?: ReactNode;
 }) {
   const { lang } = useSiteLang();
-  const isEn = lang === "en";
+  const preferEn = lang === "en" || lang === "ja" || lang === "ko";
   const [query, setQuery] = useState("");
   const [activeLine, setActiveLine] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -172,8 +335,17 @@ export default function MetroGuideDirectory({
 
   useEffect(() => {
     if (!titleZh || !titleEn) return;
-    document.title = isEn ? titleEn : titleZh;
-  }, [isEn, titleZh, titleEn]);
+    document.title = pickLang(
+      {
+        "zh-Hant": titleZh,
+        "zh-Hans": titleZhHans ?? titleZh,
+        en: titleEn,
+        ja: titleJa ?? titleEn,
+        ko: titleKo ?? titleEn,
+      },
+      lang,
+    );
+  }, [lang, titleZh, titleZhHans, titleEn, titleJa, titleKo]);
 
   const lineByCode = useMemo(
     () => new Map(lines.map((line) => [line.code, line])),
@@ -245,14 +417,40 @@ export default function MetroGuideDirectory({
   const uncoveredMatches = matches.filter((m) => !m.c);
   const coveredItems = useMemo(() => items.filter((item) => item.c), [items]);
 
-  const activeCityLabel = isEn ? cityLabelEn : cityLabel;
+  const activeCityLabel = pickLang(
+    {
+      "zh-Hant": cityLabel,
+      "zh-Hans": cityLabelZhHans,
+      en: cityLabelEn,
+      ja: cityLabelJa,
+      ko: cityLabelKo,
+    },
+    lang,
+  );
+  const activePlaceholder = pickLang(
+    {
+      "zh-Hant": placeholder,
+      "zh-Hans": placeholderZhHans,
+      en: placeholderEn,
+      ja: placeholderJa,
+      ko: placeholderKo,
+    },
+    lang,
+  );
+  const searchPanelAria = pickLang(
+    {
+      "zh-Hant": `搜尋${activeCityLabel}美食攻略`,
+      "zh-Hans": `搜索${activeCityLabel}美食攻略`,
+      en: `Search ${activeCityLabel} food guides`,
+      ja: `${activeCityLabel}グルメガイドを検索`,
+      ko: `${activeCityLabel} 맛집 가이드 검색`,
+    },
+    lang,
+  );
 
   return (
     <>
-      <section
-        className="metro-search-panel"
-        aria-label={isEn ? `Search ${activeCityLabel} food guides` : `搜尋${activeCityLabel}美食攻略`}
-      >
+      <section className="metro-search-panel" aria-label={searchPanelAria}>
         <form
           className="metro-search-row"
           onSubmit={(event) => {
@@ -261,7 +459,7 @@ export default function MetroGuideDirectory({
           }}
         >
           <label className="metro-search-label" htmlFor="metro-station-search">
-            {isEn ? "Quickly find a station or signature dish" : "快速找站點或必吃料理"}
+            {pickLang(DIR_COPY.searchLabel, lang)}
           </label>
           <div className="metro-search-input-wrap">
             <input
@@ -270,7 +468,7 @@ export default function MetroGuideDirectory({
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={isEn ? placeholderEn : placeholder}
+              placeholder={activePlaceholder}
               enterKeyHint="search"
               autoComplete="off"
               autoCorrect="off"
@@ -286,7 +484,7 @@ export default function MetroGuideDirectory({
                   setActiveLine("");
                 }}
               >
-                {isEn ? "Clear" : "清除"}
+                {pickLang(DIR_COPY.clear, lang)}
               </button>
             )}
           </div>
@@ -296,7 +494,7 @@ export default function MetroGuideDirectory({
           <div
             className="metro-line-chips"
             role="group"
-            aria-label={isEn ? "Filter by metro line" : "依路線篩選"}
+            aria-label={pickLang(DIR_COPY.filterByLine, lang)}
           >
             <button
               type="button"
@@ -304,7 +502,7 @@ export default function MetroGuideDirectory({
               aria-pressed={activeLine === ""}
               onClick={() => setActiveLine("")}
             >
-              {isEn ? `All (${totalLiveCount} stations)` : `全部（${totalLiveCount} 站）`}
+              {formatAllChip(totalLiveCount, lang)}
             </button>
             {lines.map((line) => (
               <button
@@ -319,7 +517,7 @@ export default function MetroGuideDirectory({
                   style={{ backgroundColor: line.color }}
                   aria-hidden="true"
                 />
-                {isEn ? line.shortNameEn : line.shortName}
+                {preferEn ? line.shortNameEn : line.shortName}
               </button>
             ))}
           </div>
@@ -328,19 +526,10 @@ export default function MetroGuideDirectory({
         {isSearching && (
           <div className="metro-search-results" role="region" aria-live="polite">
             <p className="metro-search-status">
-              {coveredMatches.length > 0 &&
-                (isEn
-                  ? `Found ${coveredMatches.length} live station ${coveredMatches.length === 1 ? "guide" : "guides"}`
-                  : `找到 ${coveredMatches.length} 個已上線美食攻略站點`)}
+              {coveredMatches.length > 0 && formatFoundCovered(coveredMatches.length, lang)}
               {coveredMatches.length > 0 && uncoveredMatches.length > 0 && " · "}
-              {uncoveredMatches.length > 0 &&
-                (isEn
-                  ? `${uncoveredMatches.length} nearby ${uncoveredMatches.length === 1 ? "station" : "stations"} with recommendations`
-                  : `${uncoveredMatches.length} 個鄰近推薦站點`)}
-              {matches.length === 0 &&
-                (isEn
-                  ? 'No exact match found. Try another station or dish keyword, or click "Clear" to browse all stations.'
-                  : "找不到完全符合的站點或料理，試試看站名關鍵字或點「清除」瀏覽全部站點。")}
+              {uncoveredMatches.length > 0 && formatFoundUncovered(uncoveredMatches.length, lang)}
+              {matches.length === 0 && pickLang(DIR_COPY.noMatch, lang)}
             </p>
 
             {coveredMatches.length > 0 && (
@@ -350,7 +539,6 @@ export default function MetroGuideDirectory({
                     key={station.s}
                     station={station}
                     lineByCode={lineByCode}
-                    isEn={isEn}
                     lang={lang}
                   />
                 ))}
@@ -373,28 +561,28 @@ export default function MetroGuideDirectory({
                               color: info?.textColor ?? "#ffffff",
                             }}
                           >
-                            {isEn ? info?.shortNameEn ?? code : info?.shortName ?? code}
+                            {preferEn ? info?.shortNameEn ?? code : info?.shortName ?? code}
                           </span>
                         );
                       })}
                       <span className="metro-soon-tag">
-                        {isEn ? "Guide in progress" : "攻略整理中"}
+                        {pickLang(DIR_COPY.guideInProgress, lang)}
                       </span>
                     </div>
                     <h3>
-                      {isEn
+                      {lang === "en"
                         ? station.ne
-                        : station.n.endsWith("站")
-                          ? station.n
-                          : `${station.n}站`}
+                        : lang === "ja"
+                          ? `${station.n}駅 (${station.ne})`
+                          : lang === "ko"
+                            ? `${station.ne} (${station.n})`
+                            : station.n.endsWith("站")
+                              ? station.n
+                              : `${station.n}站`}
                     </h3>
                     {station.near && station.near.length > 0 ? (
                       <div className="metro-nearest-links">
-                        <p>
-                          {isEn
-                            ? "Nearest live food guides on the same line:"
-                            : "同線最近已上線美食攻略："}
-                        </p>
+                        <p>{pickLang(DIR_COPY.nearestLive, lang)}</p>
                         {station.near.map((near) => {
                           const nearLine = lineByCode.get(near.l);
                           return (
@@ -403,24 +591,24 @@ export default function MetroGuideDirectory({
                               className="metro-nearest-link"
                               href={hrefWithLang(`/metro/${near.s}`, lang)}
                             >
-                              {isEn
+                              {lang === "en"
                                 ? `${near.ne} Food Guide (${nearLine?.shortNameEn ?? near.l} · ${near.st} ${near.st === 1 ? "stop" : "stops"} away) →`
-                                : `${near.n.endsWith("站") ? near.n : `${near.n}站`}美食（${nearLine?.shortName ?? near.l}・隔 ${near.st} 站）→`}
+                                : lang === "ja"
+                                  ? `${near.n}駅グルメ（${nearLine?.shortNameEn ?? near.l}・${near.st}駅先）→`
+                                  : lang === "ko"
+                                    ? `${near.ne} 맛집 (${nearLine?.shortNameEn ?? near.l} · ${near.st}정거장) →`
+                                    : lang === "zh-Hans"
+                                      ? `${near.n.endsWith("站") ? near.n : `${near.n}站`}美食（${nearLine?.shortName ?? near.l} · 隔 ${near.st} 站）→`
+                                      : `${near.n.endsWith("站") ? near.n : `${near.n}站`}美食（${nearLine?.shortName ?? near.l}・隔 ${near.st} 站）→`}
                             </a>
                           );
                         })}
                       </div>
                     ) : (
-                      <p className="guide-small">
-                        {isEn
-                          ? 'Click "Clear" to browse all popular metro food stations.'
-                          : "可以先點「清除」逛全部熱門捷運美食站點。"}
-                      </p>
+                      <p className="guide-small">{pickLang(DIR_COPY.clearToBrowse, lang)}</p>
                     )}
                     <a className="metro-explore-link" href={hrefWithLang("/explore", lang)}>
-                      {isEn
-                        ? "Explore more eats on the Creator Map →"
-                        : "到創作者地圖找更多美食 →"}
+                      {pickLang(DIR_COPY.exploreCreatorMap, lang)}
                     </a>
                   </div>
                 ))}
@@ -455,14 +643,16 @@ export default function MetroGuideDirectory({
                       {line.code}
                     </span>
                     <h2 id={`line-heading-${line.code}`}>
-                      {isEn
+                      {lang === "en"
                         ? `${line.nameEn} (${line.shortNameEn}) Food Guide`
-                        : `${line.name}（${line.shortName}）美食攻略`}
+                        : lang === "ja"
+                          ? `${line.name}（${line.shortNameEn}）グルメガイド`
+                          : lang === "ko"
+                            ? `${line.nameEn} (${line.shortNameEn}) 맛집 가이드`
+                            : `${line.name}（${line.shortName}）美食攻略`}
                     </h2>
                     <span className="metro-line-count">
-                      {isEn
-                        ? `${stations.length} ${stations.length === 1 ? "station" : "stations"}`
-                        : `${stations.length} 站`}
+                      {formatStationCount(stations.length, lang)}
                     </span>
                   </div>
 
@@ -472,7 +662,6 @@ export default function MetroGuideDirectory({
                         key={`${line.code}-${station.s}`}
                         station={station}
                         lineByCode={lineByCode}
-                        isEn={isEn}
                         lang={lang}
                       />
                     ))}
@@ -489,14 +678,19 @@ export default function MetroGuideDirectory({
           >
             <div className="metro-line-section-header">
               <h2 id={`${sectionId}-stations-heading`}>
-                {isEn
-                  ? sectionHeadingEn ?? `${cityLabelEn} Stations`
-                  : sectionHeadingZh ?? `${cityLabel}精選站點一覽`}
+                {pickLang(
+                  {
+                    "zh-Hant": sectionHeadingZh ?? `${cityLabel}精選站點一覽`,
+                    "zh-Hans": sectionHeadingZhHans ?? sectionHeadingZh ?? `${cityLabelZhHans}精选站点一览`,
+                    en: sectionHeadingEn ?? `${cityLabelEn} Stations`,
+                    ja: sectionHeadingJa ?? `${cityLabelJa}おすすめ駅一覧`,
+                    ko: sectionHeadingKo ?? `${cityLabelKo} 주요 역 목록`,
+                  },
+                  lang,
+                )}
               </h2>
               <span className="metro-line-count">
-                {isEn
-                  ? `${coveredItems.length} ${coveredItems.length === 1 ? "station" : "stations"}`
-                  : `${coveredItems.length} 站`}
+                {formatStationCount(coveredItems.length, lang)}
               </span>
             </div>
 
@@ -506,7 +700,6 @@ export default function MetroGuideDirectory({
                   key={station.s}
                   station={station}
                   lineByCode={lineByCode}
-                  isEn={isEn}
                   lang={lang}
                 />
               ))}

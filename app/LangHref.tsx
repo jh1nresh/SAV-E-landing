@@ -18,7 +18,13 @@ export function LangHref({
   children: ReactNode;
 }) {
   const { lang } = useSiteLang();
-  const target = lang === "en" && enHref ? enHref : hrefWithLang(href, lang);
+  const target = enHref
+    ? lang === "en"
+      ? enHref
+      : lang === "ja" || lang === "ko"
+        ? hrefWithLang(enHref, lang)
+        : hrefWithLang(href, lang)
+    : hrefWithLang(href, lang);
   return (
     <a className={className} data-testid={testId} href={target}>
       {children}

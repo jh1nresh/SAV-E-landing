@@ -32,12 +32,15 @@ test("home opens collections and Atlas, and Shanghai links to the Lan Xin guide"
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const main = page.locator("#workspace");
-  await expect(page.locator(".workspace-tabs .seams span")).toHaveCount(5);
+  await expect(page.locator(".workspace-tabs .seams span")).toHaveCount(6);
   await expect(page.locator(".appbar .mobile-nav")).toBeHidden();
 
   await expect(main.getByRole("heading", { name: "我的行程", exact: true })).toBeVisible();
-  // Top navbar exposes direct links to /explore, /metro, /zh-tw/travel, /zh-tw/posts, and #app
+  // Top navbar exposes direct links to Home (#trips), /explore, /metro, /zh-tw/travel, /zh-tw/posts, and #app
+  await expect(page.locator('.workspace-tabs a[href="#trips"]')).toHaveText("Home");
+  await expect(page.locator('.workspace-tabs a[href="#trips"]')).toHaveAttribute("aria-current", "page");
   await expect(page.locator('.workspace-tabs a[href="/explore"]')).toHaveText("探索");
+  await expect(page.locator('.workspace-tabs a[href="/explore"]')).not.toHaveAttribute("aria-current", "page");
   await expect(page.locator('.workspace-tabs a[href="/metro"]')).toHaveText("捷運美食");
   await expect(page.locator('.workspace-tabs a[href="/zh-tw/travel"]')).toHaveText("旅行攻略");
   await expect(page.locator('.workspace-tabs a[href="/zh-tw/posts"]')).toHaveText("城市貼文");
@@ -92,8 +95,8 @@ test("the brand, language or beta controls, and hamburger fit at 320px in both l
   await page.setViewportSize({ width: 320, height: 700 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [path, header, controls] of [
-    ["/", ".shellbar", ".shell-actions"],
-    ["/zh-tw/travel", "nav.top", ".chips"],
+    ["/", ".shellbar", ".header-actions"],
+    ["/zh-tw/travel", "nav.top", ".header-actions"],
   ]) {
     for (const lang of ["zh-Hant", "en"]) {
       await page.goto(lang === "en" ? `${path}?lang=en` : path);
@@ -226,7 +229,13 @@ for (const width of [320, 1280]) {
     await page.locator("#workspace-language").selectOption("en");
     await expect(frame.locator("html")).toHaveAttribute("lang", "en");
     await expect(views.getByRole("link", { name: "Metro food" })).toBeVisible();
-    await page.locator("sakuga-toggle.theme-switch").getByRole("switch").click();
+    if (width <= 480) {
+      await page.locator(".appbar .mobile-nav summary").click();
+      await page.locator(".appbar .mobile-nav-theme").click();
+      await page.locator(".appbar .mobile-nav summary").click();
+    } else {
+      await page.locator(".appbar .theme-switch").click();
+    }
     await expect(frame.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 9)");
     await page.locator(".atlas-ws-index").getByRole("button", { name: "Tokyo", exact: true }).click();
     await expect(page.getByText("There are no metro food guides for this city yet.")).toBeVisible();

@@ -9,7 +9,7 @@ export type TestListConfig = {
 export type SignupAttribution = {
   city?: string;
   guideSlug?: string;
-  lang?: "zh-Hant" | "en";
+  lang?: "zh-Hant" | "zh-Hans" | "en" | "ja" | "ko";
 };
 
 export function normalizeSignupAttribution(input: unknown): SignupAttribution | null;

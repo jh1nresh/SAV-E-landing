@@ -15,7 +15,6 @@ body {background:var(--reader-paper)}
 .shellbar .appnav a,body:has(.trip-dashboard) .shellbar .appnav a{padding:.4rem .95rem;min-height:2rem;border-radius:2rem;font-size:.82rem}
 .shellbar .appnav a[aria-current],body:has(.trip-dashboard) .appnav a[aria-current]{background:#ffffff;box-shadow:0 1px 4px rgba(30,29,27,.12);color:var(--reader-ink)}
 .shellbar .appnav a[aria-current]:after{display:none}
-.shellbar .app-download{background:transparent;border-color:var(--reader-rule)}
 body:has(.reader) .workspace{width:min(96%,105rem);padding:0;min-height:70vh}
 body:has(.reader) .shellfoot{width:min(96%,105rem);margin-top:2rem}
 .reader{color:var(--reader-ink);padding-block:clamp(.85rem,1.6vw,1.5rem)}

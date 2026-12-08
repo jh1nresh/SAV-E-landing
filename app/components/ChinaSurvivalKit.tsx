@@ -7,35 +7,253 @@ import type {
   OrderingMode,
   PaymentSupportMethod,
 } from "../../lib/social-places";
-import type { SiteLang } from "../site";
+import { pickLang, type SiteLang } from "../site";
 import "./china-survival-kit.css";
 
-const PAYMENT_LABELS: Record<PaymentSupportMethod, { zh: string; en: string }> = {
-  alipay_foreign_card: { zh: "Alipay 海外卡", en: "Alipay (Foreign Card)" },
-  wechat_pay_foreign_card: { zh: "WeChat Pay 海外卡", en: "WeChat Pay (Foreign Card)" },
-  cash_cny: { zh: "現金 RMB", en: "Cash CNY" },
-  unionpay: { zh: "銀聯卡", en: "UnionPay" },
-  visa_mastercard: { zh: "Visa / Mastercard", en: "Visa / Mastercard" },
-  unknown: { zh: "支付方式待核對", en: "Payment unverified" },
+type LangMap = Record<SiteLang, string>;
+
+const PAYMENT_LABELS: Record<PaymentSupportMethod, LangMap> = {
+  alipay_foreign_card: {
+    "zh-Hant": "Alipay 海外卡",
+    "zh-Hans": "支付宝海外卡",
+    en: "Alipay (Foreign Card)",
+    ja: "Alipay（海外カード対応）",
+    ko: "Alipay (해외 카드)",
+  },
+  wechat_pay_foreign_card: {
+    "zh-Hant": "WeChat Pay 海外卡",
+    "zh-Hans": "微信支付海外卡",
+    en: "WeChat Pay (Foreign Card)",
+    ja: "WeChat Pay（海外カード対応）",
+    ko: "WeChat Pay (해외 카드)",
+  },
+  cash_cny: {
+    "zh-Hant": "現金 RMB",
+    "zh-Hans": "现金人民币",
+    en: "Cash CNY",
+    ja: "現金（人民元）",
+    ko: "현금 (위안화)",
+  },
+  unionpay: {
+    "zh-Hant": "銀聯卡",
+    "zh-Hans": "银联卡",
+    en: "UnionPay",
+    ja: "銀聯カード",
+    ko: "은련 카드",
+  },
+  visa_mastercard: {
+    "zh-Hant": "Visa / Mastercard",
+    "zh-Hans": "Visa / Mastercard",
+    en: "Visa / Mastercard",
+    ja: "Visa / Mastercard",
+    ko: "Visa / Mastercard",
+  },
+  unknown: {
+    "zh-Hant": "支付方式待核對",
+    "zh-Hans": "支付方式待核实",
+    en: "Payment unverified",
+    ja: "決済方法未確認",
+    ko: "결제 수단 미확인",
+  },
 };
 
-const ORDERING_LABELS: Record<OrderingMode, { zh: string; en: string }> = {
-  wechat_mini_program: { zh: "微信小程式點餐", en: "WeChat Mini-Program" },
-  alipay_mini_program: { zh: "支付寶小程式點餐", en: "Alipay Mini-Program" },
-  qr_table_order: { zh: "桌邊掃碼點餐", en: "Table QR Order" },
-  counter_verbal: { zh: "櫃檯直接點餐", en: "Counter Order" },
-  paper_menu: { zh: "紙本菜單點餐", en: "Paper Menu" },
-  unknown: { zh: "點餐方式待核對", en: "Ordering unverified" },
+const ORDERING_LABELS: Record<OrderingMode, LangMap> = {
+  wechat_mini_program: {
+    "zh-Hant": "微信小程式點餐",
+    "zh-Hans": "微信小程序点餐",
+    en: "WeChat Mini-Program",
+    ja: "WeChatミニプログラム注文",
+    ko: "위챗 미니프로그램 주문",
+  },
+  alipay_mini_program: {
+    "zh-Hant": "支付寶小程式點餐",
+    "zh-Hans": "支付宝小程序点餐",
+    en: "Alipay Mini-Program",
+    ja: "Alipayミニプログラム注文",
+    ko: "알리페이 미니프로그램 주문",
+  },
+  qr_table_order: {
+    "zh-Hant": "桌邊掃碼點餐",
+    "zh-Hans": "桌边扫码点餐",
+    en: "Table QR Order",
+    ja: "テーブルQR注文",
+    ko: "테이블 QR 주문",
+  },
+  counter_verbal: {
+    "zh-Hant": "櫃檯直接點餐",
+    "zh-Hans": "柜台直接点餐",
+    en: "Counter Order",
+    ja: "カウンター注文",
+    ko: "카운터 주문",
+  },
+  paper_menu: {
+    "zh-Hant": "紙本菜單點餐",
+    "zh-Hans": "纸质菜单点餐",
+    en: "Paper Menu",
+    ja: "紙メニュー注文",
+    ko: "종이 메뉴 주문",
+  },
+  unknown: {
+    "zh-Hant": "點餐方式待核對",
+    "zh-Hans": "点餐方式待核实",
+    en: "Ordering unverified",
+    ja: "注文方法未確認",
+    ko: "주문 방식 미확인",
+  },
 };
 
-const BOOKING_LABELS: Record<BookingFriction, { zh: string; en: string }> = {
-  walk_in_ok: { zh: "現場直接入座", en: "Walk-in OK" },
-  queue_number_on_site: { zh: "現場抽號碼牌", en: "On-site Queue Ticket" },
-  wechat_queue_needed: { zh: "建議先用微信取號", en: "WeChat Queue Recommended" },
-  china_phone_required: { zh: "可能需大陸手機門號", en: "China Phone May Be Required" },
-  passport_online_booking: { zh: "需護照實名線上預約", en: "Passport Online Booking" },
-  unknown: { zh: "候位規則待核對", en: "Booking friction unverified" },
+const BOOKING_LABELS: Record<BookingFriction, LangMap> = {
+  walk_in_ok: {
+    "zh-Hant": "現場直接入座",
+    "zh-Hans": "现场直接入座",
+    en: "Walk-in OK",
+    ja: "予約不要・直接入店可",
+    ko: "예약 없이 방문 가능",
+  },
+  queue_number_on_site: {
+    "zh-Hant": "現場抽號碼牌",
+    "zh-Hans": "现场取号排队",
+    en: "On-site Queue Ticket",
+    ja: "店頭で整理券発券",
+    ko: "현장 번호표 대기",
+  },
+  wechat_queue_needed: {
+    "zh-Hant": "建議先用微信取號",
+    "zh-Hans": "建议先用微信取号",
+    en: "WeChat Queue Recommended",
+    ja: "WeChatでの事前順番待ち推奨",
+    ko: "위챗 사전 대기 권장",
+  },
+  china_phone_required: {
+    "zh-Hant": "可能需大陸手機門號",
+    "zh-Hans": "可能需要大陆手机号",
+    en: "China Phone May Be Required",
+    ja: "中国携帯番号が必要な場合あり",
+    ko: "중국 휴대폰 번호 필요 가능",
+  },
+  passport_online_booking: {
+    "zh-Hant": "需護照實名線上預約",
+    "zh-Hans": "需护照实名线上预约",
+    en: "Passport Online Booking",
+    ja: "パスポート実名オンライン予約必須",
+    ko: "여권 실명 온라인 예약 필요",
+  },
+  unknown: {
+    "zh-Hant": "候位規則待核對",
+    "zh-Hans": "候位规则待核实",
+    en: "Booking friction unverified",
+    ja: "待ち状況・予約ルール未確認",
+    ko: "웨이팅·예약 규칙 미확인",
+  },
 };
+
+const UI_COPY = {
+  aria: {
+    "zh-Hant": "進大陸安心條",
+    "zh-Hans": "内地出行实用贴士",
+    en: "Mainland China travel survival tips",
+    ja: "中国本土お役立ちガイド",
+    ko: "중국 본토 여행 실용 가이드",
+  },
+  eyebrow: {
+    "zh-Hant": "進大陸安心條",
+    "zh-Hans": "内地出行实用贴士",
+    en: "MAINLAND CHINA SURVIVAL KIT",
+    ja: "中国本土お役立ちキット",
+    ko: "중국 본토 여행 키트",
+  },
+  amap: {
+    "zh-Hant": "高德地圖開啟 ↗",
+    "zh-Hans": "高德地图打开 ↗",
+    en: "Open in Amap ↗",
+    ja: "高徳地図（Amap）で開く ↗",
+    ko: "고덕지도(Amap)로 열기 ↗",
+  },
+  taxiCard: {
+    "zh-Hant": "中文打車卡",
+    "zh-Hans": "中文打车卡",
+    en: "Taxi Card",
+    ja: "タクシー見せるカード",
+    ko: "택시 기사님용 카드",
+  },
+  showDriver: {
+    "zh-Hant": "放大給司機看",
+    "zh-Hans": "放大给司机看",
+    en: "Show Driver",
+    ja: "運転手に見せる",
+    ko: "기사님께 크게 보여주기",
+  },
+  copied: {
+    "zh-Hant": "已複製",
+    "zh-Hans": "已复制",
+    en: "Copied",
+    ja: "コピー済み",
+    ko: "복사됨",
+  },
+  copy: {
+    "zh-Hant": "複製地址",
+    "zh-Hans": "复制地址",
+    en: "Copy",
+    ja: "住所をコピー",
+    ko: "주소 복사",
+  },
+  copyText: {
+    "zh-Hant": "複製地址",
+    "zh-Hans": "复制地址",
+    en: "Copy text",
+    ja: "テキストをコピー",
+    ko: "텍스트 복사",
+  },
+  addrUnknown: {
+    "zh-Hant": "詳細地址待核對（未編造）",
+    "zh-Hans": "详细地址待核实（未编造）",
+    en: "Address unverified (not invented)",
+    ja: "詳細住所は未確認",
+    ko: "상세 주소 미확인",
+  },
+  nearestMetro: {
+    "zh-Hant": "最近地鐵出口",
+    "zh-Hans": "最近地铁出口",
+    en: "Nearest Metro Exit",
+    ja: "最寄り地下鉄出口",
+    ko: "가장 가까운 지하철 출구",
+  },
+  metroUnknown: {
+    "zh-Hant": "地鐵出口待核對",
+    "zh-Hans": "地铁出口待核实",
+    en: "Metro exit unverified",
+    ja: "地下鉄出口は未確認",
+    ko: "지하철 출구 미확인",
+  },
+  paymentOrdering: {
+    "zh-Hant": "支付與點餐",
+    "zh-Hans": "支付与点餐",
+    en: "Payment & Ordering",
+    ja: "決済・注文方法",
+    ko: "결제 및 주문",
+  },
+  showDriverPrompt: {
+    "zh-Hant": "直接出示此畫面給計程車司機",
+    "zh-Hans": "直接出示此画面给出租车司机",
+    en: "Show this screen to your taxi driver",
+    ja: "この画面をタクシー運転手に見せてください",
+    ko: "이 화면을 택시 기사님께 보여주세요",
+  },
+  nearestMetroPrefix: {
+    "zh-Hant": "最近地鐵：",
+    "zh-Hans": "最近地铁：",
+    en: "Nearest metro: ",
+    ja: "最寄り駅：",
+    ko: "가까운 지하철역: ",
+  },
+  close: {
+    "zh-Hant": "關閉",
+    "zh-Hans": "关闭",
+    en: "Close",
+    ja: "閉じる",
+    ko: "닫기",
+  },
+} as const;
 
 export interface ChinaSurvivalKitProps {
   kit: InboundChinaKit;
@@ -48,7 +266,6 @@ export default function ChinaSurvivalKit({
   placeName,
   lang = "zh-Hant",
 }: ChinaSurvivalKitProps) {
-  const isEn = lang === "en";
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [copied, setCopied] = useState(false);
 
@@ -67,14 +284,9 @@ export default function ChinaSurvivalKit({
   }
 
   return (
-    <section
-      className="cn-kit"
-      aria-label={isEn ? "Mainland China travel survival tips" : "進大陸安心條"}
-    >
+    <section className="cn-kit" aria-label={pickLang(UI_COPY.aria, lang)}>
       <div className="cn-kit__head">
-        <span className="cn-kit__eyebrow">
-          {isEn ? "MAINLAND CHINA SURVIVAL KIT" : "進大陸安心條"}
-        </span>
+        <span className="cn-kit__eyebrow">{pickLang(UI_COPY.eyebrow, lang)}</span>
         {kit.amap_map_url && (
           <a
             className="cn-kit__amap"
@@ -82,14 +294,14 @@ export default function ChinaSurvivalKit({
             target="_blank"
             rel="noopener noreferrer"
           >
-            {isEn ? "Open in Amap ↗" : "高德地圖開啟 ↗"}
+            {pickLang(UI_COPY.amap, lang)}
           </a>
         )}
       </div>
 
       <dl className="cn-kit__grid">
         <div className="cn-kit__row">
-          <dt>{isEn ? "Taxi Card" : "中文打車卡"}</dt>
+          <dt>{pickLang(UI_COPY.taxiCard, lang)}</dt>
           <dd>
             {hasTaxiCard ? (
               <div className="cn-kit__taxi">
@@ -102,64 +314,58 @@ export default function ChinaSurvivalKit({
                     className="cn-kit__btn"
                     onClick={() => dialogRef.current?.showModal()}
                   >
-                    {isEn ? "Show Driver" : "放大給司機看"}
+                    {pickLang(UI_COPY.showDriver, lang)}
                   </button>
                   <button
                     type="button"
                     className="cn-kit__btn cn-kit__btn--ghost"
                     onClick={copyTaxiCard}
                   >
-                    {copied
-                      ? isEn
-                        ? "Copied"
-                        : "已複製"
-                      : isEn
-                        ? "Copy"
-                        : "複製地址"}
+                    {copied ? pickLang(UI_COPY.copied, lang) : pickLang(UI_COPY.copy, lang)}
                   </button>
                 </div>
               </div>
             ) : (
-              <span className="cn-kit__unknown">
-                {isEn ? "Address unverified (not invented)" : "詳細地址待核對（未編造）"}
-              </span>
+              <span className="cn-kit__unknown">{pickLang(UI_COPY.addrUnknown, lang)}</span>
             )}
           </dd>
         </div>
 
         <div className="cn-kit__row">
-          <dt>{isEn ? "Nearest Metro Exit" : "最近地鐵出口"}</dt>
+          <dt>{pickLang(UI_COPY.nearestMetro, lang)}</dt>
           <dd>
             {hasMetroExit ? (
               <span>{kit.nearest_metro_exit}</span>
             ) : (
-              <span className="cn-kit__unknown">
-                {isEn ? "Metro exit unverified" : "地鐵出口待核對"}
-              </span>
+              <span className="cn-kit__unknown">{pickLang(UI_COPY.metroUnknown, lang)}</span>
             )}
           </dd>
         </div>
 
         <div className="cn-kit__row">
-          <dt>{isEn ? "Payment & Ordering" : "支付與點餐"}</dt>
+          <dt>{pickLang(UI_COPY.paymentOrdering, lang)}</dt>
           <dd className="cn-kit__pills">
             {kit.payment_support.map((method) => (
               <span
                 key={method}
                 className={`cn-kit__pill${method === "unknown" ? " cn-kit__pill--muted" : ""}`}
               >
-                {PAYMENT_LABELS[method]?.[isEn ? "en" : "zh"] ?? method}
+                {PAYMENT_LABELS[method] ? pickLang(PAYMENT_LABELS[method], lang) : method}
               </span>
             ))}
             <span
               className={`cn-kit__pill${kit.ordering_mode === "unknown" ? " cn-kit__pill--muted" : ""}`}
             >
-              {ORDERING_LABELS[kit.ordering_mode]?.[isEn ? "en" : "zh"] ?? kit.ordering_mode}
+              {ORDERING_LABELS[kit.ordering_mode]
+                ? pickLang(ORDERING_LABELS[kit.ordering_mode], lang)
+                : kit.ordering_mode}
             </span>
             <span
               className={`cn-kit__pill${kit.booking_friction === "unknown" ? " cn-kit__pill--muted" : ""}`}
             >
-              {BOOKING_LABELS[kit.booking_friction]?.[isEn ? "en" : "zh"] ?? kit.booking_friction}
+              {BOOKING_LABELS[kit.booking_friction]
+                ? pickLang(BOOKING_LABELS[kit.booking_friction], lang)
+                : kit.booking_friction}
             </span>
           </dd>
         </div>
@@ -169,13 +375,11 @@ export default function ChinaSurvivalKit({
         <dialog
           ref={dialogRef}
           className="cn-kit__dialog"
-          aria-label={isEn ? `Taxi card for ${placeName}` : `${placeName} 中文打車卡`}
+          aria-label={`${placeName} ${pickLang(UI_COPY.taxiCard, lang)}`}
         >
           <p className="cn-kit__dialog-prompt">
             {kit.zh_taxi_card.startsWith("师傅")
-              ? isEn
-                ? "Show this screen to your taxi driver"
-                : "直接出示此畫面給計程車司機"
+              ? pickLang(UI_COPY.showDriverPrompt, lang)
               : "师傅您好，请带我去这里："}
           </p>
           <p className="cn-kit__dialog-card" lang="zh-Hans">
@@ -183,24 +387,20 @@ export default function ChinaSurvivalKit({
           </p>
           {hasMetroExit && (
             <p className="cn-kit__dialog-sub">
-              {isEn ? "Nearest metro: " : "最近地鐵："}
+              {pickLang(UI_COPY.nearestMetroPrefix, lang)}
               {kit.nearest_metro_exit}
             </p>
           )}
           <div className="cn-kit__dialog-actions">
-            <button
-              type="button"
-              className="cn-kit__btn"
-              onClick={copyTaxiCard}
-            >
-              {copied ? (isEn ? "Copied" : "已複製") : isEn ? "Copy text" : "複製地址"}
+            <button type="button" className="cn-kit__btn" onClick={copyTaxiCard}>
+              {copied ? pickLang(UI_COPY.copied, lang) : pickLang(UI_COPY.copyText, lang)}
             </button>
             <button
               type="button"
               className="cn-kit__btn cn-kit__btn--ghost"
               onClick={() => dialogRef.current?.close()}
             >
-              {isEn ? "Close" : "關閉"}
+              {pickLang(UI_COPY.close, lang)}
             </button>
           </div>
         </dialog>

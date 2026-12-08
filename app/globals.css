@@ -102,8 +102,11 @@ html[lang="en"] .h {
   text-wrap: balance;
 }
 
-html[lang="en"] .zh,
-html[lang="zh-Hant"] .en {
+html[lang="zh-Hant"] :is(.en, .zh-hans, .ja, .ko),
+html[lang="zh-Hans"] :is(.zh, .en, .ja, .ko),
+html[lang="en"] :is(.zh, .zh-hans, .ja, .ko),
+html[lang="ja"] :is(.zh, .zh-hans, .en, .ko),
+html[lang="ko"] :is(.zh, .zh-hans, .en, .ja) {
   display: none !important;
 }
 
@@ -116,11 +119,13 @@ html[lang="zh-Hant"] .en {
 
 nav.top {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
-  max-width: 1240px;
-  margin: auto;
-  padding: 12px max(40px, env(safe-area-inset-right)) 12px max(40px, env(safe-area-inset-left));
+  gap: 1rem;
+  width: min(100% - clamp(2rem, 6vw, 5rem), 85rem);
+  min-height: 4.25rem;
+  margin-inline: auto;
+  padding: 0;
 }
 
 nav.top .brand {
@@ -128,35 +133,9 @@ nav.top .brand {
   justify-self: start;
 }
 
-nav.top .chips {
+nav.top .header-actions {
   grid-column: 3;
   justify-self: end;
-}
-
-nav.top.has-city .city-switch-row {
-  grid-column: 2;
-  justify-self: center;
-}
-
-.brand {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  min-height: 44px;
-  font-family: var(--sakura-display, "Avenir Next", "PingFang TC", "Noto Sans TC", system-ui, sans-serif);
-  font-weight: 700;
-  font-size: 1.35rem;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  text-decoration: none;
-  color: var(--ink);
-}
-
-.brand img {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  border: 1px solid var(--editorial-hairline);
 }
 
 .chips {
@@ -396,8 +375,10 @@ footer.site p a {
   }
 
   nav.top {
-    grid-template-columns: 1fr auto;
-    padding: 12px max(20px, env(safe-area-inset-right)) 12px max(20px, env(safe-area-inset-left));
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    width: calc(100% - 2rem);
+    min-height: 4rem;
+    padding: 0;
   }
 
   nav.top .brand {
@@ -405,7 +386,7 @@ footer.site p a {
     grid-row: 1;
   }
 
-  nav.top .chips {
+  nav.top .header-actions {
     grid-column: 2;
     grid-row: 1;
   }

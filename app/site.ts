@@ -1,3 +1,15 @@
+export {
+  SITE_LANGS,
+  SITE_LANG_OPTIONS,
+  hrefWithLang,
+  isSiteLang,
+  parseSiteLang,
+  parseSiteLangStrict,
+  pickLang,
+  type SiteLang,
+  type SiteLangOption,
+} from "../lib/site-lang.mjs";
+
 export const TESTFLIGHT_URL =
   process.env.NEXT_PUBLIC_TESTFLIGHT_URL?.trim() ||
   "https://testflight.apple.com/join/aSVm9hRJ";
@@ -12,59 +24,58 @@ export const METRO_MAP_COPY = {
   taipei: {
     "zh-Hant": {
       title: "台北捷運美食地圖｜Savvy",
-      description: "在 Savvy 台北捷運與上海地鐵美食地圖選站，一次查看雙連、中山、大安、靜安寺等站點周邊精選餐廳、招牌餐點、參考價格與完整散步攻略。",
+      description:
+        "在 Savvy 台北捷運與上海地鐵美食地圖選站，一次查看雙連、中山、大安、靜安寺等站點周邊精選餐廳、招牌餐點、參考價格與完整散步攻略。",
+    },
+    "zh-Hans": {
+      title: "台北捷运美食地图｜Savvy",
+      description:
+        "在 Savvy 台北捷运与上海地铁美食地图选站，一次查看双连、中山、大安、静安寺等站点周边精选餐厅、招牌餐点、参考价格与完整散步攻略。",
     },
     en: {
       title: "Taipei MRT food map | Savvy",
-      description: "Explore Taipei MRT and Shanghai metro food maps on Savvy. Pick a station to browse curated nearby restaurants, signature dishes, prices, and walking guides.",
+      description:
+        "Explore Taipei MRT and Shanghai metro food maps on Savvy. Pick a station to browse curated nearby restaurants, signature dishes, prices, and walking guides.",
+    },
+    ja: {
+      title: "台北MRTグルメマップ｜Savvy",
+      description:
+        "Savvyの台北MRT・上海地下鉄グルメマップで駅を選び、双連・中山・大安・静安寺などの周辺おすすめ店、看板メニュー、目安価格、散策ガイドを一覧で確認できます。",
+    },
+    ko: {
+      title: "타이베이 MRT 맛집 지도｜Savvy",
+      description:
+        "Savvy 타이베이 MRT·상하이 지하철 맛집 지도에서 역을 선택해 솽롄·중산·다안·징안쓰 주변 엄선 맛집, 대표 메뉴, 참고 가격, 도보 가이드를 한눈에 확인하세요.",
     },
   },
   shanghai: {
     "zh-Hant": {
       title: "上海地鐵美食地圖｜Savvy",
-      description: "在 Savvy 上海地鐵美食地圖選擇站點，快速瀏覽靜安寺、南京西路、新天地等站邊人氣餐廳、本幫菜小館、參考價格（人民幣）與完整美食散步攻略。",
+      description:
+        "在 Savvy 上海地鐵美食地圖選擇站點，快速瀏覽靜安寺、南京西路、新天地等站邊人氣餐廳、本幫菜小館、參考價格（人民幣）與完整美食散步攻略。",
+    },
+    "zh-Hans": {
+      title: "上海地铁美食地图｜Savvy",
+      description:
+        "在 Savvy 上海地铁美食地图选择站点，快速浏览静安寺、南京西路、新天地等站边人气餐厅、本帮菜小馆、参考价格（人民币）与完整美食散步攻略。",
     },
     en: {
       title: "Shanghai metro food map | Savvy",
-      description: "Explore the Shanghai metro food map on Savvy. Pick a station to browse curated local restaurants, Shanghainese dishes, CNY prices, and station food guides.",
+      description:
+        "Explore the Shanghai metro food map on Savvy. Pick a station to browse curated local restaurants, Shanghainese dishes, CNY prices, and station food guides.",
+    },
+    ja: {
+      title: "上海地下鉄グルメマップ｜Savvy",
+      description:
+        "Savvyの上海地下鉄グルメマップで駅を選び、静安寺・南京西路・新天地など駅近の人気店や上海料理、人民元の目安価格、駅別グルメガイドを素早くチェックできます。",
+    },
+    ko: {
+      title: "상하이 지하철 맛집 지도｜Savvy",
+      description:
+        "Savvy 상하이 지하철 맛집 지도에서 역을 선택해 징안쓰·난징시루·신톈디 등 역세권 인기 맛집, 상하이 본방 요리, 위안화 참고 가격과 역별 맛집 가이드를 확인하세요.",
     },
   },
 } as const;
-
-export type SiteLang = "zh-Hant" | "en";
-
-export function parseSiteLang(value: string | null | undefined): SiteLang {
-  return value === "en" ? "en" : "zh-Hant";
-}
-
-export function hrefWithLang(path: string, lang: SiteLang): string {
-  if (!path) return path;
-  const trimmed = path.trim();
-  if (
-    !trimmed ||
-    trimmed.startsWith("#") ||
-    trimmed.startsWith("mailto:") ||
-    trimmed.startsWith("tel:") ||
-    trimmed.startsWith("//") ||
-    trimmed.startsWith("/\\") ||
-    /^[a-z][a-z0-9+.-]*:/i.test(trimmed)
-  ) {
-    return path;
-  }
-  const hashIndex = trimmed.indexOf("#");
-  const withoutHash = hashIndex >= 0 ? trimmed.slice(0, hashIndex) : trimmed;
-  const hash = hashIndex >= 0 ? trimmed.slice(hashIndex) : "";
-  const qIndex = withoutHash.indexOf("?");
-  const pathname = qIndex >= 0 ? withoutHash.slice(0, qIndex) : withoutHash;
-  const params = new URLSearchParams(qIndex >= 0 ? withoutHash.slice(qIndex + 1) : "");
-  if (lang === "en") {
-    params.set("lang", "en");
-  } else {
-    params.delete("lang");
-  }
-  const search = params.toString();
-  return search ? `${pathname}?${search}${hash}` : `${pathname}${hash}`;
-}
 
 export const LANG_BOOT_SCRIPT = `(() => {
   const root = document.documentElement;
@@ -80,8 +91,17 @@ export const LANG_BOOT_SCRIPT = `(() => {
       });
     }
   } catch {}
+  const aliases = Object.assign(Object.create(null), {
+    "zh-hant": "zh-Hant", "zh-tw": "zh-Hant", "zh-hk": "zh-Hant", "zh-mo": "zh-Hant",
+    "zh-hans": "zh-Hans", "zh-cn": "zh-Hans", "zh-sg": "zh-Hans",
+    "en": "en", "en-us": "en", "en-gb": "en",
+    "ja": "ja", "ja-jp": "ja", "jp": "ja",
+    "ko": "ko", "ko-kr": "ko", "kr": "ko"
+  });
+  const rawLang = (query.get("lang") || "").trim().toLowerCase().replace(/_/g, "-");
+  const queryLang = Object.hasOwn(aliases, rawLang) ? aliases[rawLang] : "";
   const pathEn = location.pathname === "/en" || location.pathname.startsWith("/en/");
-  root.lang = query.get("lang") === "en" || (pathEn && query.get("lang") !== "zh-Hant") ? "en" : "zh-Hant";
+  root.lang = queryLang || (pathEn ? "en" : "zh-Hant");
   if (query.get("embed") !== "atlas" || !["/metro", "/shanghai"].includes(location.pathname)) return;
   try {
     if (window.parent === window || window.parent.location.origin !== location.origin) return;

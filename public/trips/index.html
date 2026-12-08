@@ -34,11 +34,26 @@
   <link rel="license" href="/trips/savvy-media-credits.html">
   <script>
     const openingPage = document.documentElement;
+    const validLangs = new Set(['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko']);
+    const normalizeLang = v => {
+      if (!v) return null;
+      const t = String(v).trim();
+      if (validLangs.has(t)) return t;
+      const lower = t.toLowerCase().replace(/_/g, '-');
+      if (lower === 'zh-hant' || lower === 'zh-tw' || lower === 'zh-hk' || lower === 'zh-mo') return 'zh-Hant';
+      if (lower === 'zh-hans' || lower === 'zh-cn' || lower === 'zh-sg') return 'zh-Hans';
+      if (lower === 'en' || lower.startsWith('en-')) return 'en';
+      if (lower === 'ja' || lower === 'jp' || lower.startsWith('ja-')) return 'ja';
+      if (lower === 'ko' || lower === 'kr' || lower.startsWith('ko-')) return 'ko';
+      return null;
+    };
     try {
       if (localStorage.getItem('savvy.workspace.theme') === 'dark') openingPage.dataset.theme = 'dark';
-      if (localStorage.getItem('savvy.workspace.locale') === 'en') openingPage.lang = 'en';
+      const storedLang = normalizeLang(localStorage.getItem('savvy.workspace.locale'));
+      if (storedLang) openingPage.lang = storedLang;
     } catch {}
-    if (new URLSearchParams(location.search).get('lang') === 'en') openingPage.lang = 'en';
+    const queryLang = normalizeLang(new URLSearchParams(location.search).get('lang'));
+    if (queryLang) openingPage.lang = queryLang;
     try {
       const k = 'savvy_aff_attr_v1';
       let a = {};
@@ -61,13 +76,13 @@
       if (dirty) sessionStorage.setItem(k, JSON.stringify(a));
     } catch {}
   </script>
-  <link rel="stylesheet" href="/assets/sakura-theme.css?v=mono-g4d-1">
-  <link rel="stylesheet" href="/trips/savvy-workspace.css?v=mono-g4d-1">
+  <link rel="stylesheet" href="/assets/sakura-theme.css?v=unified-nav-1">
+  <link rel="stylesheet" href="/trips/savvy-workspace.css?v=unified-nav-1">
   <link rel="stylesheet" href="/trips/savvy-atlas-tab.css?v=sakuga-tabs">
   <link rel="stylesheet" href="/trips/savvy-collection-tab.css">
   <link rel="stylesheet" href="/trips/savvy-journey-tab.css">
-  <link rel="stylesheet" href="/trips/savvy-trip-reader.css">
-  <link rel="stylesheet" href="/trips/savvy-workspace-motion.css?v=mono-g4d-1">
+  <link rel="stylesheet" href="/trips/savvy-trip-reader.css?v=unified-nav-2">
+  <link rel="stylesheet" href="/trips/savvy-workspace-motion.css?v=unified-nav-1">
   <link rel="stylesheet" href="/trips/savvy-home-news.css?v=news-hub-2">
   <script defer src="/trips/guide-data.js"></script>
   <script defer src="/trips/search-catalog.js"></script>
@@ -82,36 +97,51 @@
   <script defer src="/trips/vendor/sakuga-vfx/button.js"></script>
   <script defer src="/trips/vendor/sakuga-vfx/progress.js?v=compact-atlas"></script>
   <script defer src="/trips/vendor/sakuga-vfx/tooltip.js?v=waitlist-trigger"></script>
-  <script defer src="/trips/savvy-workspace-motion.js?v=early-access-deeplink"></script>
-  <script defer src="/trips/savvy-workspace.js?v=mono-g4d-1"></script>
-  <script defer src="/trips/savvy-workspace-locale.js?v=unslop-v1"></script>
-  <script defer src="/trips/vendor/sakuga-vfx/toggle.js"></script>
+  <script defer src="/trips/savvy-workspace-motion.js?v=unified-nav-1"></script>
+  <script defer src="/trips/savvy-workspace.js?v=unified-nav-1"></script>
+  <script defer src="/trips/savvy-workspace-locale.js?v=unified-nav-1"></script>
   <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2" src="/trips/drive.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#workspace">跳到內容</a>
   <header class="appbar">
     <div class="shellbar">
-      <a class="brand" href="#trips" aria-label="Savvy 首頁"><img src="/icon.png" alt="" width="28" height="28">Savvy</a>
+      <a class="brand" href="#trips" aria-label="Savvy 首頁"><img class="brand-icon" src="/icon.png" alt="" width="28" height="28"><img class="brand-wordmark" src="/assets/savvy-wordmark.webp" alt="Savvy" width="66" height="22"></a>
       <nav class="appnav" aria-label="主導覽">
         <sakuga-tabs class="workspace-tabs">
-          <a href="/explore" data-href-zh="/explore" data-href-en="/explore?lang=en" data-label-zh="探索" data-label-en="Explore">探索</a><a href="/metro" data-href-zh="/metro" data-href-en="/metro?lang=en" data-label-zh="捷運美食" data-label-en="Metro">捷運美食</a><a href="/zh-tw/travel" data-href-zh="/zh-tw/travel" data-href-en="/en/travel" data-label-zh="旅行攻略" data-label-en="Travel">旅行攻略</a><a href="/zh-tw/posts" data-href-zh="/zh-tw/posts" data-href-en="/zh-tw/posts" data-label-zh="城市貼文" data-label-en="Posts">城市貼文</a><a href="#app">App</a>
+          <a href="#trips" aria-current="page" data-label-zh="Home" data-label-zh-hans="Home" data-label-en="Home" data-label-ja="Home" data-label-ko="Home">Home</a><a href="/explore" data-href-zh="/explore" data-href-en="/explore?lang=en" data-label-zh="探索" data-label-zh-hans="探索" data-label-en="Explore" data-label-ja="探索" data-label-ko="탐색">探索</a><a href="/metro" data-href-zh="/metro" data-href-en="/metro?lang=en" data-label-zh="捷運美食" data-label-zh-hans="地铁美食" data-label-en="Metro" data-label-ja="駅グルメ" data-label-ko="역 맛집">捷運美食</a><a href="/zh-tw/travel" data-href-zh="/zh-tw/travel" data-href-en="/en/travel" data-label-zh="旅行攻略" data-label-zh-hans="旅行攻略" data-label-en="Travel" data-label-ja="旅ガイド" data-label-ko="여행">旅行攻略</a><a href="/zh-tw/posts" data-href-zh="/zh-tw/posts" data-href-en="/zh-tw/posts" data-label-zh="城市貼文" data-label-zh-hans="城市贴文" data-label-en="Posts" data-label-ja="街ポスト" data-label-ko="포스트">城市貼文</a><a href="#app" data-label-zh="App" data-label-zh-hans="App" data-label-en="App" data-label-ja="App" data-label-ko="App">App</a>
         </sakuga-tabs>
       </nav>
-      <div class="shell-actions">
-        <div class="theme-control">
-          <sakuga-toggle class="theme-switch" label="深色模式"></sakuga-toggle>
-          <span aria-hidden="true">日夜</span>
+      <div class="shell-actions header-actions">
+        <div class="chips lang-switcher" data-lang-switcher>
+          <button type="button" class="chip lang-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="workspace-lang-menu" aria-label="語言: 繁體中文" data-lang-trigger="">
+            <svg class="lang-globe" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8"></circle><path d="M2.5 12h19M12 2.5c2.7 2.8 4.2 6 4.2 9.5s-1.5 6.7-4.2 9.5c-2.7-2.8-4.2-6-4.2-9.5s1.5-6.7 4.2-9.5z" stroke="currentColor" stroke-width="1.6"></path></svg>
+            <span class="lang-label-full" lang="zh-Hant">繁體中文</span>
+            <span class="lang-label-short" lang="zh-Hant" aria-hidden="true">繁中</span>
+            <svg class="lang-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </button>
+          <ul id="workspace-lang-menu" class="lang-menu" role="listbox" aria-label="語言" hidden>
+            <li role="none"><button type="button" role="option" aria-selected="true" data-lang="zh-Hant" lang="zh-Hant" class="lang-option"><span>繁體中文</span><span class="lang-check" aria-hidden="true">✓</span></button></li>
+            <li role="none"><button type="button" role="option" aria-selected="false" data-lang="zh-Hans" lang="zh-Hans" class="lang-option"><span>简体中文</span></button></li>
+            <li role="none"><button type="button" role="option" aria-selected="false" data-lang="en" lang="en" class="lang-option"><span>English</span></button></li>
+            <li role="none"><button type="button" role="option" aria-selected="false" data-lang="ja" lang="ja" class="lang-option"><span>日本語</span></button></li>
+            <li role="none"><button type="button" role="option" aria-selected="false" data-lang="ko" lang="ko" class="lang-option"><span>한국어</span></button></li>
+          </ul>
         </div>
+        <button type="button" class="header-theme-btn theme-switch" role="switch" aria-checked="false" aria-label="深色模式" title="深色模式">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2.5 12h2M19.5 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+        </button>
         <span class="waitlist-trigger">
-          <button class="app-download" type="button" data-open-waitlist aria-haspopup="dialog" aria-describedby="header-waitlist-hint">加入測試名單</button>
+          <button class="header-cta app-download" type="button" data-open-waitlist aria-haspopup="dialog" aria-describedby="header-waitlist-hint">加入測試名單</button>
           <sakuga-tooltip class="waitlist-tooltip" id="header-waitlist-hint" external text="開放試用時，我們會寄信給你，附上加入方式。"></sakuga-tooltip>
         </span>
       </div>
       <details class="mobile-nav">
         <summary aria-label="選單"></summary>
         <nav class="mobile-nav-links" aria-label="主導覽">
-          <a href="/explore" data-href-zh="/explore" data-href-en="/explore?lang=en" data-label-zh="探索" data-label-en="Explore">探索</a><a href="/metro" data-href-zh="/metro" data-href-en="/metro?lang=en" data-label-zh="捷運美食" data-label-en="Metro">捷運美食</a><a href="/zh-tw/travel" data-href-zh="/zh-tw/travel" data-href-en="/en/travel" data-label-zh="旅行攻略" data-label-en="Travel">旅行攻略</a><a href="/zh-tw/posts" data-href-zh="/zh-tw/posts" data-href-en="/zh-tw/posts" data-label-zh="城市貼文" data-label-en="Posts">城市貼文</a><a href="#app">App</a>
+          <a href="#trips" aria-current="page" data-label-zh="Home" data-label-zh-hans="Home" data-label-en="Home" data-label-ja="Home" data-label-ko="Home">Home</a><a href="/explore" data-href-zh="/explore" data-href-en="/explore?lang=en" data-label-zh="探索" data-label-zh-hans="探索" data-label-en="Explore" data-label-ja="探索" data-label-ko="탐색">探索</a><a href="/metro" data-href-zh="/metro" data-href-en="/metro?lang=en" data-label-zh="捷運美食" data-label-zh-hans="地铁美食" data-label-en="Metro" data-label-ja="駅グルメ" data-label-ko="역 맛집">捷運美食</a><a href="/zh-tw/travel" data-href-zh="/zh-tw/travel" data-href-en="/en/travel" data-label-zh="旅行攻略" data-label-zh-hans="旅行攻略" data-label-en="Travel" data-label-ja="旅ガイド" data-label-ko="여행">旅行攻略</a><a href="/zh-tw/posts" data-href-zh="/zh-tw/posts" data-href-en="/zh-tw/posts" data-label-zh="城市貼文" data-label-zh-hans="城市贴文" data-label-en="Posts" data-label-ja="街ポスト" data-label-ko="포스트">城市貼文</a><a href="#app" data-label-zh="App" data-label-zh-hans="App" data-label-en="App" data-label-ja="App" data-label-ko="App">App</a>
+          <button type="button" class="mobile-nav-theme" data-toggle-theme><span>深色模式</span><span aria-hidden="true">☾</span></button>
         </nav>
       </details>
     </div>
@@ -358,36 +388,48 @@
           <details class="home-seo-drawer">
             <summary>
               <span data-l="zh-Hant" lang="zh-Hant">認識 Savvy 工作區功能與 Google Maps、Notion、Wanderlog 比較</span>
+              <span data-l="zh-Hans" lang="zh-Hans">了解 Savvy 工作区功能及与 Google Maps、Notion、Wanderlog 的对比</span>
               <span data-l="en" lang="en">About Savvy workspace tabs &amp; comparison with Google Maps, Notion, and Wanderlog</span>
+              <span data-l="ja" lang="ja">Savvy ワークスペースの機能と Google Maps・Notion・Wanderlog との比較</span>
+              <span data-l="ko" lang="ko">Savvy 워크스페이스 기능 및 Google Maps·Notion·Wanderlog 비교</span>
             </summary>
             <div class="home-seo-drawer-body">
               <div class="home-seo-block">
                 <h2>
                   <span data-l="zh-Hant" lang="zh-Hant">Savvy 工作區五個分頁</span>
+                  <span data-l="zh-Hans" lang="zh-Hans">Savvy 工作区五个标签页</span>
                   <span data-l="en" lang="en">Five tabs in the Savvy workspace</span>
+                  <span data-l="ja" lang="ja">Savvy ワークスペースの5つのタブ</span>
+                  <span data-l="ko" lang="ko">Savvy 워크스페이스의 5개 탭</span>
                 </h2>
                 <ul class="home-seo-list">
-                  <li><a href="#trips"><strong><span data-l="zh-Hant" lang="zh-Hant">探索</span><span data-l="en" lang="en">Explore</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：瀏覽最新活動與攻略精選，並把確認後的餐廳與景點排進每日行程與步行路線，支援離線檢視與公開範例行程。</span><span data-l="en" lang="en">: Explore latest news and curated guides, and turn verified restaurants and sights into day-by-day itineraries with sample routes.</span></li>
-                  <li><a href="#atlas"><strong><span data-l="zh-Hant" lang="zh-Hant">城市圖鑑</span><span data-l="en" lang="en">Atlas</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：追蹤台北、上海、東京、首爾等城市探索進度，並內嵌台北與上海捷運美食地圖。</span><span data-l="en" lang="en">: Track visited cities across Taipei, Shanghai, Tokyo, and Seoul with embedded metro food maps.</span></li>
-                  <li><a href="#collection"><strong><span data-l="zh-Hant" lang="zh-Hant">收藏</span><span data-l="en" lang="en">Collection</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：集中管理待確認的社群線索（Review Candidate）、已確認圖釘（Map Stamp），以及 51 篇公開城市貼文與攻略。</span><span data-l="en" lang="en">: Organize unverified social clues, confirmed map stamps, and 51 public city posts and guides.</span></li>
-                  <li><a href="#journey"><strong><span data-l="zh-Hant" lang="zh-Hant">遊記</span><span data-l="en" lang="en">Journey</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：記錄實際到訪過的店家、筆記與城市足跡，與「想去但還沒去」的收藏分開保存。</span><span data-l="en" lang="en">: Log visited places, personal notes, and city footprints separately from your wishlist.</span></li>
-                  <li><a href="#app"><strong>App</strong></a><span data-l="zh-Hant" lang="zh-Hant">：了解 Savvy iOS Place Memory 工作流程、Free（50 個地點）／Pro（無上限）方案與 TestFlight 測試資訊。</span><span data-l="en" lang="en">: Learn about the Savvy iOS Place Memory workflow, Free (50 places) vs. Pro plans, and early access.</span></li>
+                  <li><a href="#trips"><strong>Home</strong></a><span data-l="zh-Hant" lang="zh-Hant">：瀏覽最新活動與攻略精選，並把確認後的餐廳與景點排進每日行程與步行路線，支援離線檢視與公開範例行程。</span><span data-l="zh-Hans" lang="zh-Hans">：浏览最新活动与精选攻略，并将确认后的餐厅和景点排入每日行程与步行路线，支持离线查看和公开示例行程。</span><span data-l="en" lang="en">: Browse latest news and curated guides, and turn verified restaurants and sights into day-by-day itineraries with sample routes.</span><span data-l="ja" lang="ja">：最新イベントや厳選ガイドをチェックし、確認済みのレストランやスポットを日別プランや徒歩ルートに整理できます。</span><span data-l="ko" lang="ko">: 최신 이벤트와 엄선 가이드를 둘러보고, 확인된 맛집과 명소를 일별 일정과 도보 루트로 정리할 수 있습니다.</span></li>
+                  <li><a href="#atlas"><strong><span data-l="zh-Hant" lang="zh-Hant">城市圖鑑</span><span data-l="zh-Hans" lang="zh-Hans">城市图鉴</span><span data-l="en" lang="en">Atlas</span><span data-l="ja" lang="ja">都市図鑑</span><span data-l="ko" lang="ko">도시 도감</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：追蹤台北、上海、東京、首爾等城市探索進度，並內嵌台北與上海捷運美食地圖。</span><span data-l="zh-Hans" lang="zh-Hans">：追踪台北、上海、东京、首尔等城市的探索进度，并内置台北与上海地铁美食地图。</span><span data-l="en" lang="en">: Track visited cities across Taipei, Shanghai, Tokyo, and Seoul with embedded metro food maps.</span><span data-l="ja" lang="ja">：台北・上海・東京・ソウルなどの訪問進捗を記録でき、台北・上海の駅グルメマップも内蔵しています。</span><span data-l="ko" lang="ko">: 타이베이·상하이·도쿄·서울 등 도시별 방문 기록을 추적하고 타이베이·상하이 지하철 맛집 지도를 바로 볼 수 있습니다.</span></li>
+                  <li><a href="#collection"><strong><span data-l="zh-Hant" lang="zh-Hant">收藏</span><span data-l="zh-Hans" lang="zh-Hans">收藏</span><span data-l="en" lang="en">Collection</span><span data-l="ja" lang="ja">コレクション</span><span data-l="ko" lang="ko">컬렉션</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：集中管理待確認的社群線索（Review Candidate）、已確認圖釘（Map Stamp），以及 51 篇公開城市貼文與攻略。</span><span data-l="zh-Hans" lang="zh-Hans">：集中管理待确认的社交线索（Review Candidate）、已确认地图章（Map Stamp），以及 51 篇公开城市帖子与攻略。</span><span data-l="en" lang="en">: Organize unverified social clues, confirmed map stamps, and 51 public city posts and guides.</span><span data-l="ja" lang="ja">：未確認のSNS手がかり（Review Candidate）や確認済みマップスタンプ（Map Stamp）、51件の公開記事・ガイドをまとめて管理します。</span><span data-l="ko" lang="ko">: 미확인 SNS 단서(Review Candidate), 확인된 맵 스탬프(Map Stamp), 그리고 51편의 공개 도시 포스트와 가이드를 한곳에서 관리합니다.</span></li>
+                  <li><a href="#journey"><strong><span data-l="zh-Hant" lang="zh-Hant">遊記</span><span data-l="zh-Hans" lang="zh-Hans">游记</span><span data-l="en" lang="en">Journey</span><span data-l="ja" lang="ja">旅ノート</span><span data-l="ko" lang="ko">여행기</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：記錄實際到訪過的店家、筆記與城市足跡，與「想去但還沒去」的收藏分開保存。</span><span data-l="zh-Hans" lang="zh-Hans">：记录实际去过的店铺、笔记与城市足迹，与“想去但还没去”的收藏分开保存。</span><span data-l="en" lang="en">: Log visited places, personal notes, and city footprints separately from your wishlist.</span><span data-l="ja" lang="ja">：実際に訪れたお店やメモ、街歩きの足跡を「行きたいリスト」と分けて記録できます。</span><span data-l="ko" lang="ko">: 실제로 다녀온 가게와 메모, 도시 발자취를 가고 싶은 장소 목록과 분리해 기록합니다.</span></li>
+                  <li><a href="#app"><strong>App</strong></a><span data-l="zh-Hant" lang="zh-Hant">：了解 Savvy iOS Place Memory 工作流程、Free（50 個地點）／Pro（無上限）方案與 TestFlight 測試資訊。</span><span data-l="zh-Hans" lang="zh-Hans">：了解 Savvy iOS 地点记忆工作流、Free（50 个地点）／Pro（无上限）方案与 TestFlight 测试信息。</span><span data-l="en" lang="en">: Learn about the Savvy iOS Place Memory workflow, Free (50 places) vs. Pro plans, and early access.</span><span data-l="ja" lang="ja">：Savvy iOS の Place Memory ワークフロー、Free（50か所まで）／Pro（無制限）プラン、先行アクセス情報をご案内します。</span><span data-l="ko" lang="ko">: Savvy iOS Place Memory 워크플로우, Free(50곳) / Pro(무제한) 플랜 및 얼리 액세스 정보를 확인하세요.</span></li>
                 </ul>
               </div>
               <div class="home-seo-block">
                 <h2>
                   <span data-l="zh-Hant" lang="zh-Hant">Savvy（savvy.jeezlabs.io）與 Google Maps、Notion、Wanderlog 比較</span>
+                  <span data-l="zh-Hans" lang="zh-Hans">Savvy（savvy.jeezlabs.io）与 Google Maps、Notion、Wanderlog 对比</span>
                   <span data-l="en" lang="en">Savvy (savvy.jeezlabs.io) vs. Google Maps, Notion &amp; Wanderlog</span>
+                  <span data-l="ja" lang="ja">Savvy（savvy.jeezlabs.io）と Google Maps・Notion・Wanderlog の比較</span>
+                  <span data-l="ko" lang="ko">Savvy(savvy.jeezlabs.io) vs. Google Maps·Notion·Wanderlog 비교</span>
                 </h2>
                 <p>
                   <span data-l="zh-Hant" lang="zh-Hant">Savvy 是由 JeezLabs 開發的 iOS 地點記憶 App 與免登入瀏覽器工作區（與同名旅遊網站 SavvyTravel、SavvyTrvl 無關）。查看完整的 <a href="/zh-tw/guides/food-map-apps-comparison-2026">2026 美食地圖收藏 App 比較</a>。</span>
+                  <span data-l="zh-Hans" lang="zh-Hans">Savvy 是由 JeezLabs 开发的 iOS 地点记忆 App 与免登录浏览器工作区（与同名旅游网站 SavvyTravel、SavvyTrvl 无关）。查看完整的 <a href="/zh-tw/guides/food-map-apps-comparison-2026">2026 美食地图收藏 App 对比</a>。</span>
                   <span data-l="en" lang="en">Savvy is an iOS place-memory app and no-login browser workspace by JeezLabs (distinct from SavvyTravel and SavvyTrvl). Read the full <a href="/zh-tw/guides/food-map-apps-comparison-2026">2026 food-map app comparison</a>.</span>
+                  <span data-l="ja" lang="ja">Savvy は JeezLabs が開発する iOS 向け場所メモアプリ兼ログイン不要のブラウザワークスペースです（同名の旅行サイト SavvyTravel・SavvyTrvl とは無関係です）。詳しい <a href="/zh-tw/guides/food-map-apps-comparison-2026">2026年 グルメマップ保存アプリ比較</a> もご覧ください。</span>
+                  <span data-l="ko" lang="ko">Savvy는 JeezLabs가 개발한 iOS 장소 기억 앱이자 로그인 없이 쓰는 브라우저 워크스페이스입니다(동명 여행 사이트 SavvyTravel, SavvyTrvl과 무관). 전체 <a href="/zh-tw/guides/food-map-apps-comparison-2026">2026 맛집 지도 앱 비교</a>를 확인해 보세요.</span>
                 </p>
                 <div class="home-seo-table-wrap">
                   <table class="home-seo-table">
                     <thead>
                       <tr>
-                        <th><span data-l="zh-Hant" lang="zh-Hant">比較項目</span><span data-l="en" lang="en">Feature</span></th>
+                        <th><span data-l="zh-Hant" lang="zh-Hant">比較項目</span><span data-l="zh-Hans" lang="zh-Hans">对比项目</span><span data-l="en" lang="en">Feature</span><span data-l="ja" lang="ja">比較項目</span><span data-l="ko" lang="ko">비교 항목</span></th>
                         <th>Savvy</th>
                         <th>Google Maps</th>
                         <th>Notion</th>
@@ -396,39 +438,39 @@
                     </thead>
                     <tbody>
                       <tr>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">社群貼文連結轉地點線索</span><span data-l="en" lang="en">Social link to place clue</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">支援（保留 Threads / IG / 小紅書來源連結與線索狀態）</span><span data-l="en" lang="en">Built-in (keeps Threads / IG / RedNote source links &amp; clue state)</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">不支援（僅能手動搜尋並存成純圖釘）</span><span data-l="en" lang="en">Manual search and plain pins only</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">需手動剪貼網址與整理表格</span><span data-l="en" lang="en">Manual copy-paste into tables</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">需手動搜尋地點或貼上連結</span><span data-l="en" lang="en">Manual place search or paste</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">社群貼文連結轉地點線索</span><span data-l="zh-Hans" lang="zh-Hans">社交帖子链接转地点线索</span><span data-l="en" lang="en">Social link to place clue</span><span data-l="ja" lang="ja">SNS投稿リンクから場所の手がかり化</span><span data-l="ko" lang="ko">SNS 링크를 장소 단서로 저장</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">支援（保留 Threads / IG / 小紅書來源連結與線索狀態）</span><span data-l="zh-Hans" lang="zh-Hans">支持（保留 Threads / IG / 小红书来源链接与线索状态）</span><span data-l="en" lang="en">Built-in (keeps Threads / IG / RedNote source links &amp; clue state)</span><span data-l="ja" lang="ja">標準対応（Threads / IG / RED の元リンクと手がかり状態を保持）</span><span data-l="ko" lang="ko">기본 지원(Threads / IG / 샤오홍슈 출처 링크와 단서 상태 유지)</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">不支援（僅能手動搜尋並存成純圖釘）</span><span data-l="zh-Hans" lang="zh-Hans">不支持（仅能手动搜索并存为普通图钉）</span><span data-l="en" lang="en">Manual search and plain pins only</span><span data-l="ja" lang="ja">非対応（手動検索で通常のピンのみ保存）</span><span data-l="ko" lang="ko">미지원(직접 검색해 일반 핀으로만 저장)</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">需手動剪貼網址與整理表格</span><span data-l="zh-Hans" lang="zh-Hans">需手动复制粘贴网址并整理表格</span><span data-l="en" lang="en">Manual copy-paste into tables</span><span data-l="ja" lang="ja">URL を手動で貼り付けて表に整理</span><span data-l="ko" lang="ko">URL을 직접 복사해 표로 정리</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">需手動搜尋地點或貼上連結</span><span data-l="zh-Hans" lang="zh-Hans">需手动搜索地点或粘贴链接</span><span data-l="en" lang="en">Manual place search or paste</span><span data-l="ja" lang="ja">手動で場所を検索またはリンク貼り付け</span><span data-l="ko" lang="ko">직접 장소 검색 또는 링크 붙여넣기</span></td>
                       </tr>
                       <tr>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">線索審核 vs 已確認圖釘</span><span data-l="en" lang="en">Clue review vs. confirmed pin</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">內建（區分 Clue、Review Candidate 與 Map Stamp）</span><span data-l="en" lang="en">Built-in (Clue, Review Candidate, Map Stamp)</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">無區分（所有儲存地點混在一起）</span><span data-l="en" lang="en">No separation across saved pins</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">需自行建立標籤欄位管理</span><span data-l="en" lang="en">Requires custom tag properties</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">以行程清單為主，無來源線索狀態</span><span data-l="en" lang="en">Trip-list focused, no clue state</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">線索審核 vs 已確認圖釘</span><span data-l="zh-Hans" lang="zh-Hans">线索审核 vs 已确认图钉</span><span data-l="en" lang="en">Clue review vs. confirmed pin</span><span data-l="ja" lang="ja">手がかり確認 vs 確定ピン</span><span data-l="ko" lang="ko">단서 확인 vs 확정 핀</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">內建（區分 Clue、Review Candidate 與 Map Stamp）</span><span data-l="zh-Hans" lang="zh-Hans">内置（区分 Clue、Review Candidate 与 Map Stamp）</span><span data-l="en" lang="en">Built-in (Clue, Review Candidate, Map Stamp)</span><span data-l="ja" lang="ja">標準内蔵（Clue・Review Candidate・Map Stamp を分離管理）</span><span data-l="ko" lang="ko">기본 내장(Clue·Review Candidate·Map Stamp 구분 관리)</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">無區分（所有儲存地點混在一起）</span><span data-l="zh-Hans" lang="zh-Hans">无区分（所有保存地点混在一起）</span><span data-l="en" lang="en">No separation across saved pins</span><span data-l="ja" lang="ja">区別なし（保存したピンがすべて混在）</span><span data-l="ko" lang="ko">구분 없음(저장된 핀이 모두 섞임)</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">需自行建立標籤欄位管理</span><span data-l="zh-Hans" lang="zh-Hans">需自行建立标签字段管理</span><span data-l="en" lang="en">Requires custom tag properties</span><span data-l="ja" lang="ja">独自にタグ項目を作成して管理が必要</span><span data-l="ko" lang="ko">직접 태그 속성을 만들어 관리해야 함</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">以行程清單為主，無來源線索狀態</span><span data-l="zh-Hans" lang="zh-Hans">以行程清单为主，无来源线索状态</span><span data-l="en" lang="en">Trip-list focused, no clue state</span><span data-l="ja" lang="ja">旅程リスト中心で手がかり状態は非対応</span><span data-l="ko" lang="ko">일정 목록 중심으로 출처 단서 상태 없음</span></td>
                       </tr>
                       <tr>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">捷運／地鐵站美食圖鑑</span><span data-l="en" lang="en">Metro station food guides</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">內建台北捷運與上海地鐵站點美食攻略</span><span data-l="en" lang="en">Built-in Taipei &amp; Shanghai metro food maps</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">僅顯示一般地圖圖層</span><span data-l="en" lang="en">Generic map layer only</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">無內建地圖圖鑑</span><span data-l="en" lang="en">No built-in map atlas</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">無專為捷運站點設計的美食圖鑑</span><span data-l="en" lang="en">No station-based food atlas</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">捷運／地鐵站美食圖鑑</span><span data-l="zh-Hans" lang="zh-Hans">地铁站美食图鉴</span><span data-l="en" lang="en">Metro station food guides</span><span data-l="ja" lang="ja">駅別グルメ図鑑</span><span data-l="ko" lang="ko">지하철역 맛집 도감</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">內建台北捷運與上海地鐵站點美食攻略</span><span data-l="zh-Hans" lang="zh-Hans">内置台北捷运与上海地铁站点美食攻略</span><span data-l="en" lang="en">Built-in Taipei &amp; Shanghai metro food maps</span><span data-l="ja" lang="ja">台北MRT・上海地下鉄の駅別グルメマップを内蔵</span><span data-l="ko" lang="ko">타이베이 MRT·상하이 지하철 역별 맛집 지도 내장</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">僅顯示一般地圖圖層</span><span data-l="zh-Hans" lang="zh-Hans">仅显示普通地图图层</span><span data-l="en" lang="en">Generic map layer only</span><span data-l="ja" lang="ja">通常の地図レイヤーのみ</span><span data-l="ko" lang="ko">일반 지도 레이어만 제공</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">無內建地圖圖鑑</span><span data-l="zh-Hans" lang="zh-Hans">无内置地图图鉴</span><span data-l="en" lang="en">No built-in map atlas</span><span data-l="ja" lang="ja">内蔵マップ図鑑なし</span><span data-l="ko" lang="ko">내장 지도 도감 없음</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">無專為捷運站點設計的美食圖鑑</span><span data-l="zh-Hans" lang="zh-Hans">无专为地铁站点设计的美食图鉴</span><span data-l="en" lang="en">No station-based food atlas</span><span data-l="ja" lang="ja">駅別グルメ図鑑なし</span><span data-l="ko" lang="ko">역 기반 맛집 도감 없음</span></td>
                       </tr>
                       <tr>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">想去收藏與實際遊記分離</span><span data-l="en" lang="en">Wishlist vs. visited journal</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">支援（收藏與遊記獨立分頁，避免清單混雜）</span><span data-l="en" lang="en">Separate Collection and Journey tabs</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">需另建多個自訂清單</span><span data-l="en" lang="en">Requires multiple custom lists</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">需自行設計資料庫關聯</span><span data-l="en" lang="en">Requires custom DB relations</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">偏重單次旅程規劃</span><span data-l="en" lang="en">Oriented around single trips</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">想去收藏與實際遊記分離</span><span data-l="zh-Hans" lang="zh-Hans">想去收藏与实际游记分离</span><span data-l="en" lang="en">Wishlist vs. visited journal</span><span data-l="ja" lang="ja">行きたい保存と訪問記録の分離</span><span data-l="ko" lang="ko">위시리스트와 방문 기록 분리</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">支援（收藏與遊記獨立分頁，避免清單混雜）</span><span data-l="zh-Hans" lang="zh-Hans">支持（收藏与游记独立标签页，避免清单混杂）</span><span data-l="en" lang="en">Separate Collection and Journey tabs</span><span data-l="ja" lang="ja">対応（コレクションと旅ノートを別タブで管理）</span><span data-l="ko" lang="ko">지원(컬렉션과 여행기 탭을 분리해 관리)</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">需另建多個自訂清單</span><span data-l="zh-Hans" lang="zh-Hans">需另建多个自定义清单</span><span data-l="en" lang="en">Requires multiple custom lists</span><span data-l="ja" lang="ja">複数のカスタムリストを手動作成</span><span data-l="ko" lang="ko">맞춤 목록을 여러 개 직접 만들어야 함</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">需自行設計資料庫關聯</span><span data-l="zh-Hans" lang="zh-Hans">需自行设计数据库关联</span><span data-l="en" lang="en">Requires custom DB relations</span><span data-l="ja" lang="ja">独自のデータベース設計が必要</span><span data-l="ko" lang="ko">직접 데이터베이스 관계 설계 필요</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">偏重單次旅程規劃</span><span data-l="zh-Hans" lang="zh-Hans">偏重单次旅程规划</span><span data-l="en" lang="en">Oriented around single trips</span><span data-l="ja" lang="ja">単発の旅行計画向け</span><span data-l="ko" lang="ko">단일 여행 일정 계획 중심</span></td>
                       </tr>
                       <tr>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">方案與容量</span><span data-l="en" lang="en">Pricing &amp; limits</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">Free 免費保存 50 個地點；Pro 無上限（AI 不鎖付費牆）</span><span data-l="en" lang="en">Free up to 50 places; Pro unlimited (AI not paywalled)</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">免費（依帳號儲存，無結構化來源追蹤）</span><span data-l="en" lang="en">Free (no structured source tracking)</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">免費版有區塊與協作限制</span><span data-l="en" lang="en">Free tier has block/collab limits</span></td>
-                        <td><span data-l="zh-Hant" lang="zh-Hant">免費版功能受限，進階匯出需訂閱 Pro</span><span data-l="en" lang="en">Advanced export requires Pro</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">方案與容量</span><span data-l="zh-Hans" lang="zh-Hans">方案与容量</span><span data-l="en" lang="en">Pricing &amp; limits</span><span data-l="ja" lang="ja">プランと保存上限</span><span data-l="ko" lang="ko">요금제 및 저장 한도</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">Free 免費保存 50 個地點；Pro 無上限（AI 不鎖付費牆）</span><span data-l="zh-Hans" lang="zh-Hans">Free 免费保存 50 个地点；Pro 无上限（AI 不锁付费墙）</span><span data-l="en" lang="en">Free up to 50 places; Pro unlimited (AI not paywalled)</span><span data-l="ja" lang="ja">Free は50か所まで無料・Pro は無制限（AI 抽出は課金不要）</span><span data-l="ko" lang="ko">Free 50곳 무료 저장 · Pro 무제한(AI 추출 무료 개방)</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">免費（依帳號儲存，無結構化來源追蹤）</span><span data-l="zh-Hans" lang="zh-Hans">免费（按账号保存，无结构化来源追踪）</span><span data-l="en" lang="en">Free (no structured source tracking)</span><span data-l="ja" lang="ja">無料（出典リンクの構造化管理なし）</span><span data-l="ko" lang="ko">무료(구조화된 출처 추적 없음)</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">免費版有區塊與協作限制</span><span data-l="zh-Hans" lang="zh-Hans">免费版有区块与协作限制</span><span data-l="en" lang="en">Free tier has block/collab limits</span><span data-l="ja" lang="ja">無料プランはブロック・共同編集に制限</span><span data-l="ko" lang="ko">무료 플랜은 블록 및 협업 제한 있음</span></td>
+                        <td><span data-l="zh-Hant" lang="zh-Hant">免費版功能受限，進階匯出需訂閱 Pro</span><span data-l="zh-Hans" lang="zh-Hans">免费版功能受限，高级导出需订阅 Pro</span><span data-l="en" lang="en">Advanced export requires Pro</span><span data-l="ja" lang="ja">高度なエクスポートには Pro が必要</span><span data-l="ko" lang="ko">고급 내보내기는 Pro 구독 필요</span></td>
                       </tr>
                     </tbody>
                   </table>
@@ -447,8 +489,8 @@
       <a href="/zh-tw/posts">城市貼文</a>
       <a href="/zh-tw/guides">收藏整理</a>
       <a href="/metro">捷運美食</a>
-      <a href="/about"><span data-l="zh-Hant" lang="zh-Hant">關於 Savvy</span><span data-l="en" lang="en">About Savvy</span></a>
-      <a href="/contact"><span data-l="zh-Hant" lang="zh-Hant">聯絡我們</span><span data-l="en" lang="en">Contact</span></a>
+      <a href="/about"><span data-l="zh-Hant" lang="zh-Hant">關於 Savvy</span><span data-l="zh-Hans" lang="zh-Hans">关于 Savvy</span><span data-l="en" lang="en">About Savvy</span><span data-l="ja" lang="ja">Savvy について</span><span data-l="ko" lang="ko">Savvy 소개</span></a>
+      <a href="/contact"><span data-l="zh-Hant" lang="zh-Hant">聯絡我們</span><span data-l="zh-Hans" lang="zh-Hans">联系我们</span><span data-l="en" lang="en">Contact</span><span data-l="ja" lang="ja">お問い合わせ</span><span data-l="ko" lang="ko">문의하기</span></a>
       <a href="/privacy">隱私</a>
       <a href="/support">支援</a>
       <a href="/docs">Savvy API</a>
@@ -459,7 +501,10 @@
         <span>語言</span>
         <select id="workspace-language" name="language">
           <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+          <option value="zh-Hans" lang="zh-Hans">简体中文</option>
           <option value="en" lang="en">English</option>
+          <option value="ja" lang="ja">日本語</option>
+          <option value="ko" lang="ko">한국어</option>
         </select>
       </label>
       <nav class="shell-social" aria-label="Savvy 社群">
@@ -484,8 +529,11 @@
     <h2 id="waitlist-title">加入 Savvy 測試名單</h2>
     <p class="waitlist-subcopy">
       <span data-l="zh-Hant" lang="zh-Hant">留下 Email，開放試用時我們會第一時間寄出 iOS TestFlight 邀請。</span>
+      <span data-l="zh-Hans" lang="zh-Hans">留下 Email，开放试用时我们会第一时间寄出 iOS TestFlight 邀请。</span>
       <span data-l="en" lang="en">Leave your email and we’ll send your iOS TestFlight invite as soon as early access opens.</span>
-      <a href="/privacy"><span data-l="zh-Hant" lang="zh-Hant">隱私權政策</span><span data-l="en" lang="en">Privacy policy</span></a>
+      <span data-l="ja" lang="ja">メールアドレスをご登録いただくと、先行アクセス開始時に iOS TestFlight の招待をお送りします。</span>
+      <span data-l="ko" lang="ko">이메일을 남겨 주시면 얼리 액세스 시작 시 iOS TestFlight 초대를 가장 먼저 보내드립니다.</span>
+      <a href="/privacy"><span data-l="zh-Hant" lang="zh-Hant">隱私權政策</span><span data-l="zh-Hans" lang="zh-Hans">隐私政策</span><span data-l="en" lang="en">Privacy policy</span><span data-l="ja" lang="ja">プライバシーポリシー</span><span data-l="ko" lang="ko">개인정보 처리방침</span></a>
     </p>
     <form class="waitlist-form" action="/api/test-list" method="post">
       <label for="waitlist-email">Email</label>

@@ -1,12 +1,14 @@
 (() => {
   const page = document.documentElement;
   const themeSwitch = document.querySelector('.theme-switch');
+  const mobileThemeToggle = document.querySelector('[data-toggle-theme]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   function syncThemeSwitch() {
-    if (customElements.get('sakuga-toggle')) {
-      themeSwitch.checked = page.dataset.theme === 'dark';
-    }
+    const isDark = page.dataset.theme === 'dark';
+    if (themeSwitch) themeSwitch.setAttribute('aria-checked', String(isDark));
+    const mobileIcon = mobileThemeToggle?.querySelector('[aria-hidden="true"]');
+    if (mobileIcon) mobileIcon.textContent = isDark ? '☀' : '☾';
   }
   function syncThemeMeta(theme) {
     const color = theme === 'dark' ? '#0a0a09' : '#faf9f4';
@@ -14,21 +16,24 @@
       meta.setAttribute('content', color);
     });
   }
+  function toggleTheme() {
+    const next = page.dataset.theme === 'dark' ? 'light' : 'dark';
+    page.dataset.theme = next;
+    syncThemeMeta(next);
+    syncThemeSwitch();
+    try {
+      localStorage.setItem('savvy.workspace.theme', next);
+    } catch {}
+  }
   syncThemeSwitch();
   syncThemeMeta(page.dataset.theme);
-  customElements.whenDefined?.('sakuga-toggle').then(syncThemeSwitch);
-  themeSwitch.addEventListener('change', () => {
-    page.dataset.theme = themeSwitch.checked ? 'dark' : 'light';
-    syncThemeMeta(page.dataset.theme);
-    try {
-      localStorage.setItem('savvy.workspace.theme', page.dataset.theme);
-    } catch {}
-  });
+  themeSwitch?.addEventListener('click', toggleTheme);
+  mobileThemeToggle?.addEventListener('click', toggleTheme);
   window.addEventListener('storage', event => {
     if (event.key !== 'savvy.workspace.theme') return;
     page.dataset.theme = event.newValue === 'dark' ? 'dark' : 'light';
     syncThemeMeta(page.dataset.theme);
-    if (customElements.get('sakuga-toggle')) themeSwitch.checked = page.dataset.theme === 'dark';
+    syncThemeSwitch();
   });
 
   const waitlist = document.querySelector('.waitlist-dialog');
@@ -89,17 +94,66 @@
     closeTimer = setTimeout(() => waitlist.close(), 210);
   });
   const feedback = {
-    submitting: ["正在提交報名…", "Submitting your signup…"],
-    confirmed: ["已收到報名。開放試用時，我們會寄信通知你。", "You’re signed up. We’ll email you when early access opens."],
-    confirmation_pending: ["已收到報名。暫時無法確認寄信結果，你可以稍後重試。", "We received your signup. We couldn’t confirm the email status. You can try again later."],
-    confirmation_unknown: ["已收到報名。如果沒收到確認信，請聯絡 Savvy。", "We received your signup. Contact Savvy if you didn’t receive a confirmation email."],
-    preview: ["已完成本機測試，沒有寄出 Email。", "Local test complete. No email was sent."],
-    invalid: ["請確認 Email 格式後再送出。", "Check your email address and try again."],
-    slow_down: ["提交次數過多，請稍候一分鐘再試。", "Too many attempts. Please try again in a minute."],
-    unavailable: ["暫時無法完成報名，請稍後再試。", "We couldn’t complete the signup. Please try again later."],
+    submitting: {
+      'zh-Hant': "正在提交報名…",
+      'zh-Hans': "正在提交报名…",
+      en: "Submitting your signup…",
+      ja: "登録を送信しています…",
+      ko: "신청을 제출하는 중…",
+    },
+    confirmed: {
+      'zh-Hant': "已收到報名。開放試用時，我們會寄信通知你。",
+      'zh-Hans': "已收到报名。开放试用时，我们会发邮件通知你。",
+      en: "You’re signed up. We’ll email you when early access opens.",
+      ja: "ご登録ありがとうございます。先行アクセス開始時にメールでお知らせします。",
+      ko: "신청이 완료되었습니다. 얼리 액세스가 열리면 이메일로 안내해 드립니다.",
+    },
+    confirmation_pending: {
+      'zh-Hant': "已收到報名。暫時無法確認寄信結果，你可以稍後重試。",
+      'zh-Hans': "已收到报名。暂时无法确认发信结果，你可以稍后重试。",
+      en: "We received your signup. We couldn’t confirm the email status. You can try again later.",
+      ja: "登録は受け付けましたが、確認メールの送信状況を確認できませんでした。しばらくしてからもう一度お試しください。",
+      ko: "신청이 접수되었으나 확인 이메일 발송 상태를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    },
+    confirmation_unknown: {
+      'zh-Hant': "已收到報名。如果沒收到確認信，請聯絡 Savvy。",
+      'zh-Hans': "已收到报名。如果没收到确认邮件，请联系 Savvy。",
+      en: "We received your signup. Contact Savvy if you didn’t receive a confirmation email.",
+      ja: "登録は受け付けました。確認メールが届かない場合は Savvy までお問い合わせください。",
+      ko: "신청이 접수되었습니다. 확인 이메일을 받지 못하셨다면 Savvy에 문의해 주세요.",
+    },
+    preview: {
+      'zh-Hant': "已完成本機測試，沒有寄出 Email。",
+      'zh-Hans': "已完成本地测试，没有发送 Email。",
+      en: "Local test complete. No email was sent.",
+      ja: "ローカルテストが完了しました。メールは送信されていません。",
+      ko: "로컬 테스트가 완료되었습니다. 이메일은 발송되지 않았습니다.",
+    },
+    invalid: {
+      'zh-Hant': "請確認 Email 格式後再送出。",
+      'zh-Hans': "请确认 Email 格式后再提交。",
+      en: "Check your email address and try again.",
+      ja: "メールアドレスの形式をご確認のうえ、もう一度お試しください。",
+      ko: "이메일 주소 형식을 확인한 후 다시 시도해 주세요.",
+    },
+    slow_down: {
+      'zh-Hant': "提交次數過多，請稍候一分鐘再試。",
+      'zh-Hans': "提交次数过多，请稍候一分钟再试。",
+      en: "Too many attempts. Please try again in a minute.",
+      ja: "送信回数が多すぎます。1分ほど待ってからもう一度お試しください。",
+      ko: "요청이 너무 많습니다. 1분 후 다시 시도해 주세요.",
+    },
+    unavailable: {
+      'zh-Hant': "暫時無法完成報名，請稍後再試。",
+      'zh-Hans': "暂时无法完成报名，请稍后再试。",
+      en: "We couldn’t complete the signup. Please try again later.",
+      ja: "現在登録を完了できません。しばらくしてからもう一度お試しください。",
+      ko: "지금은 신청을 완료할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+    },
   };
   function report(state) {
-    waitlistStatus.textContent = feedback[state][page.lang === 'en' ? 1 : 0];
+    const messages = feedback[state] || feedback.unavailable;
+    waitlistStatus.textContent = messages[page.lang] || messages['zh-Hant'];
   }
   waitlistForm.addEventListener('submit', async event => {
     event.preventDefault();
@@ -110,7 +164,7 @@
       const payload = { email: new FormData(waitlistForm).get('email') };
       if (isEarlyAccessEntry()) {
         payload.guideSlug = 'earlyaccess';
-        if (page.lang === 'en') payload.lang = 'en';
+        if (['en', 'zh-Hans', 'ja', 'ko'].includes(page.lang)) payload.lang = page.lang;
       }
       const response = await fetch(waitlistForm.action, {
         method: 'POST',

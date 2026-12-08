@@ -16,7 +16,7 @@ test("all six homepage resources use the Sakura reading layout, including articl
       const response = await page.goto(path);
       expect(response?.ok(), path).toBe(true);
       await expect(page.locator("main h1:visible"), path).toHaveCount(1);
-      await expect(page.locator("nav.top .brand img")).toHaveAttribute("src", "/icon.png");
+      await expect(page.locator("nav.top .brand img.brand-icon")).toHaveAttribute("src", "/icon.png");
       const menu = page.locator("nav.top .mobile-nav");
       const exploreLink = menu.getByRole("link", { name: "探索", exact: true });
       await expect(page.locator("nav.top .editorial-tabs")).toBeHidden();
@@ -48,9 +48,9 @@ test("Sakura dark mode carries between the workspace and travel guides", async (
   await page.goto("/zh-tw/travel");
   await page.getByRole("switch", { name: "深色模式" }).click();
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 9)");
-  await page.locator('nav.top a[href="/"]').click();
+  await page.locator('nav.top a.brand[href="/"]').click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator(".theme-switch").getByRole("switch")).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator(".theme-switch")).toHaveAttribute("aria-checked", "true");
 });
 
 test("both city metro hubs keep Sakura controls and dark mode on mobile", async ({ page }) => {
@@ -62,13 +62,14 @@ test("both city metro hubs keep Sakura controls and dark mode on mobile", async 
     await page.goto(path);
     await expect(page.locator("body")).toHaveCSS("background-color", "rgb(250, 249, 244)");
     await expect(page.locator("nav.top .mobile-nav")).toBeVisible();
-    await expect(page.locator(`nav.editorial-hubs a[href="${path}"]`)).toHaveAttribute("aria-current", "page");
+    await expect(page.locator('nav.top .editorial-tabs a[href="/metro"]')).toHaveAttribute("aria-current", "page");
     await expect(page.locator(`a.metro-city-switch-link[href="${sibling}"]`)).toBeVisible();
     await expect(page.locator("footer.site")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
   }
   await page.goto("/zh-tw/travel");
-  await page.getByRole("switch", { name: "深色模式" }).click();
+  await page.locator("nav.top .mobile-nav summary").click();
+  await page.locator("nav.top .mobile-nav-theme").click();
   await page.goto("/metro");
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 9)");
   await page.goto("/shanghai");
@@ -104,7 +105,7 @@ test("Sakura styles the credits and the missing-page screen", async ({ page }) =
   await expect(page.getByRole("link", { name: /回到 Savvy 首頁/ })).toHaveAttribute("href", "/");
 });
 
-test("Chinese and English editorial tabs keep the same dimensions without clipping", async ({ page }) => {
+test("all 5 languages keep editorial tabs the same dimensions without clipping", async ({ page }) => {
   const tabs = page.locator("nav.top .editorial-tabs");
   const dimensions = () => tabs.evaluate(el => {
     const { width, height } = el.getBoundingClientRect();
@@ -121,18 +122,28 @@ test("Chinese and English editorial tabs keep the same dimensions without clippi
     }) };
   });
   await page.goto("/zh-tw/posts");
+  const langTrigger = page.locator("button[data-lang-trigger]");
   for (const width of [801, 1024, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.getByRole("button", { name: "中文", exact: true }).click();
+    await langTrigger.click();
+    await page.getByRole("option", { name: "繁體中文", exact: true }).click();
     await expect(tabs.getByRole("link", { name: "捷運美食", exact: true })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const chinese = await dimensions();
-    expect(chinese.cells).toHaveLength(5);
+    expect(chinese.cells).toHaveLength(6);
     expect(chinese.cells.every(cell => cell.fits)).toBe(true);
-    await page.getByRole("button", { name: "EN", exact: true }).click();
-    await expect(tabs.getByRole("link", { name: "Metro", exact: true })).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
-    expect(await dimensions()).toEqual(chinese);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    for (const [optName, metroLabel] of [
+      ["简体中文", "地铁美食"],
+      ["English", "Metro"],
+      ["日本語", "駅グルメ"],
+      ["한국어", "역 맛집"],
+    ] as const) {
+      await langTrigger.click();
+      await page.getByRole("option", { name: optName, exact: true }).click();
+      await expect(tabs.getByRole("link", { name: metroLabel, exact: true })).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      expect(await dimensions(), `${optName} at ${width}px`).toEqual(chinese);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
   }
 });

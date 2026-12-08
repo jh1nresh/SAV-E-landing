@@ -36,7 +36,7 @@
     {id:'shanghai-walk',title:'上海弄堂散步',city:'上海',image:media+'wukang-wide.webp',days:[['wukang','anfu'],['lan-xin','chun']]},
     {id:'taipei-food',title:'台北小吃一日走',city:'台北',image:media+'discovery-live-taipei.webp',days:[['shop-xiaowang','shop-yuanfang','shop-zhouji']]}
   ];
-  const tabs = {trips:'探索',atlas:'城市圖鑑',collection:'收藏',journey:'遊記',app:'App'};
+  const tabs = {trips:'Home',atlas:'城市圖鑑',collection:'收藏',journey:'遊記',app:'App'};
   function trips(){
     try {
       const saved=JSON.parse(localStorage.getItem(storageKey));
@@ -331,32 +331,41 @@
   const seoDrawerHtml = `<details class="home-seo-drawer">
     <summary>
       <span data-l="zh-Hant" lang="zh-Hant">認識 Savvy 工作區功能與 Google Maps、Notion、Wanderlog 比較</span>
+      <span data-l="zh-Hans" lang="zh-Hans">了解 Savvy 工作区功能及与 Google Maps、Notion、Wanderlog 的对比</span>
       <span data-l="en" lang="en">About Savvy workspace tabs &amp; comparison with Google Maps, Notion, and Wanderlog</span>
+      <span data-l="ja" lang="ja">Savvy ワークスペースの機能と Google Maps・Notion・Wanderlog との比較</span>
+      <span data-l="ko" lang="ko">Savvy 워크스페이스 기능 및 Google Maps·Notion·Wanderlog 비교</span>
     </summary>
     <div class="home-seo-drawer-body">
       <div class="home-seo-block">
         <h2>
           <span data-l="zh-Hant" lang="zh-Hant">Savvy 工作區五個分頁</span>
+          <span data-l="zh-Hans" lang="zh-Hans">Savvy 工作区五个标签页</span>
           <span data-l="en" lang="en">Five tabs in the Savvy workspace</span>
+          <span data-l="ja" lang="ja">Savvy ワークスペースの5つのタブ</span>
+          <span data-l="ko" lang="ko">Savvy 워크스페이스의 5개 탭</span>
         </h2>
         <ul class="home-seo-list">
-          <li><a href="#trips"><strong><span data-l="zh-Hant" lang="zh-Hant">探索</span><span data-l="en" lang="en">Explore</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：瀏覽最新活動與攻略精選，並把確認後的餐廳與景點排進每日行程與步行路線，支援離線檢視與公開範例行程。</span><span data-l="en" lang="en">: Explore latest news and curated guides, and turn verified restaurants and sights into day-by-day itineraries with sample routes.</span></li>
-          <li><a href="#atlas"><strong><span data-l="zh-Hant" lang="zh-Hant">城市圖鑑</span><span data-l="en" lang="en">Atlas</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：追蹤台北、上海、東京、首爾等城市探索進度，並內嵌台北與上海捷運美食地圖。</span><span data-l="en" lang="en">: Track visited cities across Taipei, Shanghai, Tokyo, and Seoul with embedded metro food maps.</span></li>
-          <li><a href="#collection"><strong><span data-l="zh-Hant" lang="zh-Hant">收藏</span><span data-l="en" lang="en">Collection</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：集中管理待確認的社群線索（Review Candidate）、已確認圖釘（Map Stamp），以及 51 篇公開城市貼文與攻略。</span><span data-l="en" lang="en">: Organize unverified social clues, confirmed map stamps, and 51 public city posts and guides.</span></li>
-          <li><a href="#journey"><strong><span data-l="zh-Hant" lang="zh-Hant">遊記</span><span data-l="en" lang="en">Journey</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：記錄實際到訪過的店家、筆記與城市足跡，與「想去但還沒去」的收藏分開保存。</span><span data-l="en" lang="en">: Log visited places, personal notes, and city footprints separately from your wishlist.</span></li>
-          <li><a href="#app"><strong>App</strong></a><span data-l="zh-Hant" lang="zh-Hant">：了解 Savvy iOS Place Memory 工作流程、Free（50 個地點）／Pro（無上限）方案與 TestFlight 測試資訊。</span><span data-l="en" lang="en">: Learn about the Savvy iOS Place Memory workflow, Free (50 places) vs. Pro plans, and early access.</span></li>
+          <li><a href="#trips"><strong>Home</strong></a><span data-l="zh-Hant" lang="zh-Hant">：瀏覽最新活動與攻略精選，並把確認後的餐廳與景點排進每日行程與步行路線，支援離線檢視與公開範例行程。</span><span data-l="zh-Hans" lang="zh-Hans">：浏览最新活动与精选攻略，并将确认后的餐厅和景点排入每日行程与步行路线，支持离线查看和公开示例行程。</span><span data-l="en" lang="en">: Browse latest news and curated guides, and turn verified restaurants and sights into day-by-day itineraries with sample routes.</span><span data-l="ja" lang="ja">：最新イベントや厳選ガイドをチェックし、確認済みのレストランやスポットを日別プランや徒歩ルートに整理できます。</span><span data-l="ko" lang="ko">: 최신 이벤트와 엄선 가이드를 둘러보고, 확인된 맛집과 명소를 일별 일정과 도보 루트로 정리할 수 있습니다.</span></li>
+          <li><a href="#atlas"><strong><span data-l="zh-Hant" lang="zh-Hant">城市圖鑑</span><span data-l="zh-Hans" lang="zh-Hans">城市图鉴</span><span data-l="en" lang="en">Atlas</span><span data-l="ja" lang="ja">都市図鑑</span><span data-l="ko" lang="ko">도시 도감</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：追蹤台北、上海、東京、首爾等城市探索進度，並內嵌台北與上海捷運美食地圖。</span><span data-l="zh-Hans" lang="zh-Hans">：追踪台北、上海、东京、首尔等城市的探索进度，并内置台北与上海地铁美食地图。</span><span data-l="en" lang="en">: Track visited cities across Taipei, Shanghai, Tokyo, and Seoul with embedded metro food maps.</span><span data-l="ja" lang="ja">：台北・上海・東京・ソウルなどの訪問進捗を記録でき、台北・上海の駅グルメマップも内蔵しています。</span><span data-l="ko" lang="ko">: 타이베이·상하이·도쿄·서울 등 도시별 방문 기록을 추적하고 타이베이·상하이 지하철 맛집 지도를 바로 볼 수 있습니다.</span></li>
+          <li><a href="#collection"><strong><span data-l="zh-Hant" lang="zh-Hant">收藏</span><span data-l="zh-Hans" lang="zh-Hans">收藏</span><span data-l="en" lang="en">Collection</span><span data-l="ja" lang="ja">コレクション</span><span data-l="ko" lang="ko">컬렉션</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：集中管理待確認的社群線索（Review Candidate）、已確認圖釘（Map Stamp），以及 51 篇公開城市貼文與攻略。</span><span data-l="zh-Hans" lang="zh-Hans">：集中管理待确认的社交线索（Review Candidate）、已确认地图章（Map Stamp），以及 51 篇公开城市帖子与攻略。</span><span data-l="en" lang="en">: Organize unverified social clues, confirmed map stamps, and 51 public city posts and guides.</span><span data-l="ja" lang="ja">：未確認のSNS手がかり（Review Candidate）や確認済みマップスタンプ（Map Stamp）、51件の公開記事・ガイドをまとめて管理します。</span><span data-l="ko" lang="ko">: 미확인 SNS 단서(Review Candidate), 확인된 맵 스탬프(Map Stamp), 그리고 51편의 공개 도시 포스트와 가이드를 한곳에서 관리합니다.</span></li>
+          <li><a href="#journey"><strong><span data-l="zh-Hant" lang="zh-Hant">遊記</span><span data-l="zh-Hans" lang="zh-Hans">游记</span><span data-l="en" lang="en">Journey</span><span data-l="ja" lang="ja">旅ノート</span><span data-l="ko" lang="ko">여행기</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：記錄實際到訪過的店家、筆記與城市足跡，與「想去但還沒去」的收藏分開保存。</span><span data-l="zh-Hans" lang="zh-Hans">：记录实际去过的店铺、笔记与城市足迹，与“想去但还没去”的收藏分开保存。</span><span data-l="en" lang="en">: Log visited places, personal notes, and city footprints separately from your wishlist.</span><span data-l="ja" lang="ja">：実際に訪れたお店やメモ、街歩きの足跡を「行きたいリスト」と分けて記録できます。</span><span data-l="ko" lang="ko">: 실제로 다녀온 가게와 메모, 도시 발자취를 가고 싶은 장소 목록과 분리해 기록합니다.</span></li>
+          <li><a href="#app"><strong>App</strong></a><span data-l="zh-Hant" lang="zh-Hant">：了解 Savvy iOS Place Memory 工作流程、Free（50 個地點）／Pro（無上限）方案與 TestFlight 測試資訊。</span><span data-l="zh-Hans" lang="zh-Hans">：了解 Savvy iOS 地点记忆工作流、Free（50 个地点）／Pro（无上限）方案与 TestFlight 测试信息。</span><span data-l="en" lang="en">: Learn about the Savvy iOS Place Memory workflow, Free (50 places) vs. Pro plans, and early access.</span><span data-l="ja" lang="ja">：Savvy iOS の Place Memory ワークフロー、Free（50か所まで）／Pro（無制限）プラン、先行アクセス情報をご案内します。</span><span data-l="ko" lang="ko">: Savvy iOS Place Memory 워크플로우, Free(50곳) / Pro(무제한) 플랜 및 얼리 액세스 정보를 확인하세요.</span></li>
         </ul>
       </div>
       <div class="home-seo-block">
         <h2>
           <span data-l="zh-Hant" lang="zh-Hant">Savvy 與 Google Maps、Notion、Wanderlog 比較</span>
+          <span data-l="zh-Hans" lang="zh-Hans">Savvy 与 Google Maps、Notion、Wanderlog 对比</span>
           <span data-l="en" lang="en">Savvy vs. Google Maps, Notion &amp; Wanderlog</span>
+          <span data-l="ja" lang="ja">Savvy と Google Maps・Notion・Wanderlog の比較</span>
+          <span data-l="ko" lang="ko">Savvy vs. Google Maps·Notion·Wanderlog 비교</span>
         </h2>
         <div class="home-seo-table-wrap">
           <table class="home-seo-table">
             <thead>
               <tr>
-                <th><span data-l="zh-Hant" lang="zh-Hant">比較項目</span><span data-l="en" lang="en">Feature</span></th>
+                <th><span data-l="zh-Hant" lang="zh-Hant">比較項目</span><span data-l="zh-Hans" lang="zh-Hans">对比项目</span><span data-l="en" lang="en">Feature</span><span data-l="ja" lang="ja">比較項目</span><span data-l="ko" lang="ko">비교 항목</span></th>
                 <th>Savvy</th>
                 <th>Google Maps</th>
                 <th>Notion</th>
@@ -365,39 +374,39 @@
             </thead>
             <tbody>
               <tr>
-                <td><span data-l="zh-Hant" lang="zh-Hant">社群貼文連結轉地點線索</span><span data-l="en" lang="en">Social link to place clue</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">支援（保留 Threads / IG / 小紅書來源連結與線索狀態）</span><span data-l="en" lang="en">Built-in (keeps Threads / IG / RedNote source links &amp; clue state)</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">不支援（僅能手動搜尋並存成純圖釘）</span><span data-l="en" lang="en">Manual search and plain pins only</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">需手動剪貼網址與整理表格</span><span data-l="en" lang="en">Manual copy-paste into tables</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">需手動搜尋地點或貼上連結</span><span data-l="en" lang="en">Manual place search or paste</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">社群貼文連結轉地點線索</span><span data-l="zh-Hans" lang="zh-Hans">社交帖子链接转地点线索</span><span data-l="en" lang="en">Social link to place clue</span><span data-l="ja" lang="ja">SNS投稿リンクから場所の手がかり化</span><span data-l="ko" lang="ko">SNS 링크를 장소 단서로 저장</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">支援（保留 Threads / IG / 小紅書來源連結與線索狀態）</span><span data-l="zh-Hans" lang="zh-Hans">支持（保留 Threads / IG / 小红书来源链接与线索状态）</span><span data-l="en" lang="en">Built-in (keeps Threads / IG / RedNote source links &amp; clue state)</span><span data-l="ja" lang="ja">標準対応（Threads / IG / RED の元リンクと手がかり状態を保持）</span><span data-l="ko" lang="ko">기본 지원(Threads / IG / 샤오홍슈 출처 링크와 단서 상태 유지)</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">不支援（僅能手動搜尋並存成純圖釘）</span><span data-l="zh-Hans" lang="zh-Hans">不支持（仅能手动搜索并存为普通图钉）</span><span data-l="en" lang="en">Manual search and plain pins only</span><span data-l="ja" lang="ja">非対応（手動検索で通常のピンのみ保存）</span><span data-l="ko" lang="ko">미지원(직접 검색해 일반 핀으로만 저장)</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">需手動剪貼網址與整理表格</span><span data-l="zh-Hans" lang="zh-Hans">需手动复制粘贴网址并整理表格</span><span data-l="en" lang="en">Manual copy-paste into tables</span><span data-l="ja" lang="ja">URL を手動で貼り付けて表に整理</span><span data-l="ko" lang="ko">URL을 직접 복사해 표로 정리</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">需手動搜尋地點或貼上連結</span><span data-l="zh-Hans" lang="zh-Hans">需手动搜索地点或粘贴链接</span><span data-l="en" lang="en">Manual place search or paste</span><span data-l="ja" lang="ja">手動で場所を検索またはリンク貼り付け</span><span data-l="ko" lang="ko">직접 장소 검색 또는 링크 붙여넣기</span></td>
               </tr>
               <tr>
-                <td><span data-l="zh-Hant" lang="zh-Hant">線索審核 vs 已確認圖釘</span><span data-l="en" lang="en">Clue review vs. confirmed pin</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">內建（區分 Clue、Review Candidate 與 Map Stamp）</span><span data-l="en" lang="en">Built-in (Clue, Review Candidate, Map Stamp)</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">無區分（所有儲存地點混在一起）</span><span data-l="en" lang="en">No separation across saved pins</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">需自行建立標籤欄位管理</span><span data-l="en" lang="en">Requires custom tag properties</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">以行程清單為主，無來源線索狀態</span><span data-l="en" lang="en">Trip-list focused, no clue state</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">線索審核 vs 已確認圖釘</span><span data-l="zh-Hans" lang="zh-Hans">线索审核 vs 已确认图钉</span><span data-l="en" lang="en">Clue review vs. confirmed pin</span><span data-l="ja" lang="ja">手がかり確認 vs 確定ピン</span><span data-l="ko" lang="ko">단서 확인 vs 확정 핀</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">內建（區分 Clue、Review Candidate 與 Map Stamp）</span><span data-l="zh-Hans" lang="zh-Hans">内置（区分 Clue、Review Candidate 与 Map Stamp）</span><span data-l="en" lang="en">Built-in (Clue, Review Candidate, Map Stamp)</span><span data-l="ja" lang="ja">標準内蔵（Clue・Review Candidate・Map Stamp を分離管理）</span><span data-l="ko" lang="ko">기본 내장(Clue·Review Candidate·Map Stamp 구분 관리)</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">無區分（所有儲存地點混在一起）</span><span data-l="zh-Hans" lang="zh-Hans">无区分（所有保存地点混在一起）</span><span data-l="en" lang="en">No separation across saved pins</span><span data-l="ja" lang="ja">区別なし（保存したピンがすべて混在）</span><span data-l="ko" lang="ko">구분 없음(저장된 핀이 모두 섞임)</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">需自行建立標籤欄位管理</span><span data-l="zh-Hans" lang="zh-Hans">需自行建立标签字段管理</span><span data-l="en" lang="en">Requires custom tag properties</span><span data-l="ja" lang="ja">独自にタグ項目を作成して管理が必要</span><span data-l="ko" lang="ko">직접 태그 속성을 만들어 관리해야 함</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">以行程清單為主，無來源線索狀態</span><span data-l="zh-Hans" lang="zh-Hans">以行程清单为主，无来源线索状态</span><span data-l="en" lang="en">Trip-list focused, no clue state</span><span data-l="ja" lang="ja">旅程リスト中心で手がかり状態は非対応</span><span data-l="ko" lang="ko">일정 목록 중심으로 출처 단서 상태 없음</span></td>
               </tr>
               <tr>
-                <td><span data-l="zh-Hant" lang="zh-Hant">捷運／地鐵站美食圖鑑</span><span data-l="en" lang="en">Metro station food guides</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">內建台北捷運與上海地鐵站點美食攻略</span><span data-l="en" lang="en">Built-in Taipei &amp; Shanghai metro food maps</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">僅顯示一般地圖圖層</span><span data-l="en" lang="en">Generic map layer only</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">無內建地圖圖鑑</span><span data-l="en" lang="en">No built-in map atlas</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">無專為捷運站點設計的美食圖鑑</span><span data-l="en" lang="en">No station-based food atlas</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">捷運／地鐵站美食圖鑑</span><span data-l="zh-Hans" lang="zh-Hans">地铁站美食图鉴</span><span data-l="en" lang="en">Metro station food guides</span><span data-l="ja" lang="ja">駅別グルメ図鑑</span><span data-l="ko" lang="ko">지하철역 맛집 도감</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">內建台北捷運與上海地鐵站點美食攻略</span><span data-l="zh-Hans" lang="zh-Hans">内置台北捷运与上海地铁站点美食攻略</span><span data-l="en" lang="en">Built-in Taipei &amp; Shanghai metro food maps</span><span data-l="ja" lang="ja">台北MRT・上海地下鉄の駅別グルメマップを内蔵</span><span data-l="ko" lang="ko">타이베이 MRT·상하이 지하철 역별 맛집 지도 내장</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">僅顯示一般地圖圖層</span><span data-l="zh-Hans" lang="zh-Hans">仅显示普通地图图层</span><span data-l="en" lang="en">Generic map layer only</span><span data-l="ja" lang="ja">通常の地図レイヤーのみ</span><span data-l="ko" lang="ko">일반 지도 레이어만 제공</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">無內建地圖圖鑑</span><span data-l="zh-Hans" lang="zh-Hans">无内置地图图鉴</span><span data-l="en" lang="en">No built-in map atlas</span><span data-l="ja" lang="ja">内蔵マップ図鑑なし</span><span data-l="ko" lang="ko">내장 지도 도감 없음</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">無專為捷運站點設計的美食圖鑑</span><span data-l="zh-Hans" lang="zh-Hans">无专为地铁站点设计的美食图鉴</span><span data-l="en" lang="en">No station-based food atlas</span><span data-l="ja" lang="ja">駅別グルメ図鑑なし</span><span data-l="ko" lang="ko">역 기반 맛집 도감 없음</span></td>
               </tr>
               <tr>
-                <td><span data-l="zh-Hant" lang="zh-Hant">想去收藏與實際遊記分離</span><span data-l="en" lang="en">Wishlist vs. visited journal</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">支援（收藏與遊記獨立分頁，避免清單混雜）</span><span data-l="en" lang="en">Separate Collection and Journey tabs</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">需另建多個自訂清單</span><span data-l="en" lang="en">Requires multiple custom lists</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">需自行設計資料庫關聯</span><span data-l="en" lang="en">Requires custom DB relations</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">偏重單次旅程規劃</span><span data-l="en" lang="en">Oriented around single trips</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">想去收藏與實際遊記分離</span><span data-l="zh-Hans" lang="zh-Hans">想去收藏与实际游记分离</span><span data-l="en" lang="en">Wishlist vs. visited journal</span><span data-l="ja" lang="ja">行きたい保存と訪問記録の分離</span><span data-l="ko" lang="ko">위시리스트와 방문 기록 분리</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">支援（收藏與遊記獨立分頁，避免清單混雜）</span><span data-l="zh-Hans" lang="zh-Hans">支持（收藏与游记独立标签页，避免清单混杂）</span><span data-l="en" lang="en">Separate Collection and Journey tabs</span><span data-l="ja" lang="ja">対応（コレクションと旅ノートを別タブで管理）</span><span data-l="ko" lang="ko">지원(컬렉션과 여행기 탭을 분리해 관리)</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">需另建多個自訂清單</span><span data-l="zh-Hans" lang="zh-Hans">需另建多个自定义清单</span><span data-l="en" lang="en">Requires multiple custom lists</span><span data-l="ja" lang="ja">複数のカスタムリストを手動作成</span><span data-l="ko" lang="ko">맞춤 목록을 여러 개 직접 만들어야 함</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">需自行設計資料庫關聯</span><span data-l="zh-Hans" lang="zh-Hans">需自行设计数据库关联</span><span data-l="en" lang="en">Requires custom DB relations</span><span data-l="ja" lang="ja">独自のデータベース設計が必要</span><span data-l="ko" lang="ko">직접 데이터베이스 관계 설계 필요</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">偏重單次旅程規劃</span><span data-l="zh-Hans" lang="zh-Hans">偏重单次旅程规划</span><span data-l="en" lang="en">Oriented around single trips</span><span data-l="ja" lang="ja">単発の旅行計画向け</span><span data-l="ko" lang="ko">단일 여행 일정 계획 중심</span></td>
               </tr>
               <tr>
-                <td><span data-l="zh-Hant" lang="zh-Hant">方案與容量</span><span data-l="en" lang="en">Pricing &amp; limits</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">Free 免費保存 50 個地點；Pro 無上限（AI 不鎖付費牆）</span><span data-l="en" lang="en">Free up to 50 places; Pro unlimited (AI not paywalled)</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">免費（依帳號儲存，無結構化來源追蹤）</span><span data-l="en" lang="en">Free (no structured source tracking)</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">免費版有區塊與協作限制</span><span data-l="en" lang="en">Free tier has block/collab limits</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">免費版功能受限，進階匯出需訂閱 Pro</span><span data-l="en" lang="en">Advanced export requires Pro</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">方案與容量</span><span data-l="zh-Hans" lang="zh-Hans">方案与容量</span><span data-l="en" lang="en">Pricing &amp; limits</span><span data-l="ja" lang="ja">プランと保存上限</span><span data-l="ko" lang="ko">요금제 및 저장 한도</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">Free 免費保存 50 個地點；Pro 無上限（AI 不鎖付費牆）</span><span data-l="zh-Hans" lang="zh-Hans">Free 免费保存 50 个地点；Pro 无上限（AI 不锁付费墙）</span><span data-l="en" lang="en">Free up to 50 places; Pro unlimited (AI not paywalled)</span><span data-l="ja" lang="ja">Free は50か所まで無料・Pro は無制限（AI 抽出は課金不要）</span><span data-l="ko" lang="ko">Free 50곳 무료 저장 · Pro 무제한(AI 추출 무료 개방)</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">免費（依帳號儲存，無結構化來源追蹤）</span><span data-l="zh-Hans" lang="zh-Hans">免费（按账号保存，无结构化来源追踪）</span><span data-l="en" lang="en">Free (no structured source tracking)</span><span data-l="ja" lang="ja">無料（出典リンクの構造化管理なし）</span><span data-l="ko" lang="ko">무료(구조화된 출처 추적 없음)</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">免費版有區塊與協作限制</span><span data-l="zh-Hans" lang="zh-Hans">免费版有区块与协作限制</span><span data-l="en" lang="en">Free tier has block/collab limits</span><span data-l="ja" lang="ja">無料プランはブロック・共同編集に制限</span><span data-l="ko" lang="ko">무료 플랜은 블록 및 협업 제한 있음</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">免費版功能受限，進階匯出需訂閱 Pro</span><span data-l="zh-Hans" lang="zh-Hans">免费版功能受限，高级导出需订阅 Pro</span><span data-l="en" lang="en">Advanced export requires Pro</span><span data-l="ja" lang="ja">高度なエクスポートには Pro が必要</span><span data-l="ko" lang="ko">고급 내보내기는 Pro 구독 필요</span></td>
               </tr>
             </tbody>
           </table>
@@ -989,10 +998,17 @@
       if(!title||!city){(title?f.elements.city:f.elements.title).focus();return;}
       const t={id:crypto.randomUUID(),title,city,image:landmarkFor(city)?.[3] || null,days:[[]]};
       if (!save([t, ...trips()])) return;
-      const english = document.documentElement.lang === 'en';
+      const activeLang = document.documentElement.lang || 'zh-Hant';
+      const toastCopy = {
+        'zh-Hant': { dismiss: '關閉提示', saved: '行程已儲存' },
+        'zh-Hans': { dismiss: '关闭提示', saved: '行程已保存' },
+        en: { dismiss: 'Dismiss', saved: 'Trip saved' },
+        ja: { dismiss: '閉じる', saved: '旅程を保存しました' },
+        ko: { dismiss: '닫기', saved: '일정이 저장되었습니다' },
+      }[activeLang] || { dismiss: '關閉提示', saved: '行程已儲存' };
       const toast = document.querySelector('.workspace-toast');
-      toast?.shadowRoot?.querySelector('[part="close"]')?.setAttribute('aria-label', english ? 'Dismiss' : '關閉提示');
-      toast?.show?.(english ? 'Trip saved' : '行程已儲存');
+      toast?.shadowRoot?.querySelector('[part="close"]')?.setAttribute('aria-label', toastCopy.dismiss);
+      toast?.show?.(toastCopy.saved);
       location.hash = 'trip/' + t.id;
     };
   }
@@ -1031,25 +1047,29 @@
     window.renderSavvyGuide(root, guide, {escape, byId, backLink:back(target, label), stop:query.get('stop')});
   }
   function aboutApp() {
-    const bi = (zh, en) => `<span data-l="zh-Hant" lang="zh-Hant">${zh}</span><span data-l="en" lang="en">${en}</span>`;
+    const ml = (zh, zhHans, en, ja, ko) =>
+      `<span data-l="zh-Hant" lang="zh-Hant">${zh}</span><span data-l="zh-Hans" lang="zh-Hans">${zhHans}</span><span data-l="en" lang="en">${en}</span><span data-l="ja" lang="ja">${ja}</span><span data-l="ko" lang="ko">${ko}</span>`;
     root.innerHTML = `<article class="app-page">
       <section class="app-hero">
         <div class="app-intro-brand"><img src="/icon.png" width="22" height="22" alt="">Savvy 美食地圖收藏 App</div>
         <h1 class="app-hero-title">
-          <span class="app-tone-primary">${bi('把刷到的好店，', 'Turn saved posts')}</span>
-          <span class="app-tone-muted">${bi('變成真的去過。', 'into places you’ve been.')}</span>
+          <span class="app-tone-primary">${ml('把刷到的好店，', '把刷到的好店，', 'Turn saved posts', '見つけたお店を、', '저장한 맛집을,')}</span>
+          <span class="app-tone-muted">${ml('變成真的去過。', '变成真的去过。', 'into places you’ve been.', '実際に行った場所へ。', '진짜 다녀온 곳으로.')}</span>
         </h1>
-        <p class="app-hero-lead">${bi(
+        <p class="app-hero-lead">${ml(
           '貼上 IG、小紅書或 Threads 連結，確認店家並存進口袋地圖，抵達時按「我到了」蓋下一枚印章。',
-          'Share a link from IG, Xiaohongshu, or Threads, confirm the exact venue on your pocket map, and stamp it when you arrive.'
+          '粘贴 IG、小红书或 Threads 链接，确认店铺并存进口袋地图，抵达时点“我到了”盖下一枚印章。',
+          'Share a link from IG, Xiaohongshu, or Threads, confirm the exact venue on your pocket map, and stamp it when you arrive.',
+          'IG・RED・Threads のリンクを共有して店舗を確定し、ポケット地図に保存。到着したら「着いた」でスタンプを押せます。',
+          'IG·샤오홍슈·Threads 링크를 공유해 가게를 확인하고 포켓 지도에 저장하세요. 도착하면 스탬프를 찍어 기록합니다.'
         )}</p>
         <div class="app-hero-actions">
           <span class="waitlist-trigger">
             <button class="app-pill app-pill--primary app-intro-join" type="button" data-open-waitlist aria-haspopup="dialog" aria-describedby="app-waitlist-hint">加入測試名單</button>
             <sakuga-tooltip class="waitlist-tooltip" id="app-waitlist-hint" external text="開放試用時，我們會寄信給你，附上加入方式。"></sakuga-tooltip>
           </span>
-          <a class="app-pill app-pill--ghost" href="/support">${bi('公開 iOS TestFlight 連結', 'Public iOS TestFlight link')}</a>
-          <a class="app-pill app-pill--ghost" href="/zh-tw/guides/food-map-apps-comparison-2026">${bi('2026 美食地圖 App 比較', '2026 Food Map App Comparison')}</a>
+          <a class="app-pill app-pill--ghost" href="/support">${ml('公開 iOS TestFlight 連結', '公开 iOS TestFlight 链接', 'Public iOS TestFlight link', '公開 iOS TestFlight リンク', '공개 iOS TestFlight 링크')}</a>
+          <a class="app-pill app-pill--ghost" href="/zh-tw/guides/food-map-apps-comparison-2026">${ml('2026 美食地圖 App 比較', '2026 美食地图 App 对比', '2026 Food Map App Comparison', '2026年 グルメマップアプリ比較', '2026 맛집 지도 앱 비교')}</a>
         </div>
 
         <div class="app-hero-stage" aria-label="Savvy iOS 最新實機畫面預覽">
@@ -1068,8 +1088,8 @@
       <section class="app-section app-bento" aria-labelledby="app-bento-heading">
         <header class="app-section-head">
           <h2 id="app-bento-heading" class="app-two-tone">
-            <span class="app-tone-primary">${bi('你存過一百篇貼文。', 'You saved a hundred posts.')}</span>
-            <span class="app-tone-muted">${bi('出門前卻一篇都找不到。', 'None of them showed up when you went out.')}</span>
+            <span class="app-tone-primary">${ml('你存過一百篇貼文。', '你存过一百篇帖子。', 'You saved a hundred posts.', '投稿を100件保存した。', '게시물을 백 개 저장했죠.')}</span>
+            <span class="app-tone-muted">${ml('出門前卻一篇都找不到。', '出门前却一篇都找不到。', 'None of them showed up when you went out.', 'でも出かける前に見つからない。', '막상 나가려니 하나도 안 보입니다.')}</span>
           </h2>
         </header>
 
@@ -1081,8 +1101,8 @@
               <img src="/trips/news-assets/discovery-live-tokyo.webp" width="800" height="600" alt="東京街頭探索" loading="lazy">
             </div>
             <div class="app-bento-body">
-              <h3>${bi('從任何社群一鍵存下', 'Save from anywhere')}</h3>
-              <p>${bi('貼上 IG、小紅書、Threads 或抖音連結，自動辨識正確店家與分店，並永久保留原始貼文出處。', 'Share links from IG, Xiaohongshu, Threads, or Douyin. Savvy resolves the exact branch and keeps the original post attached.')}</p>
+              <h3>${ml('從任何社群一鍵存下', '从任何社交平台一键存下', 'Save from anywhere', 'どのSNSからでもワンタップ保存', '어디서나 원탭 저장')}</h3>
+              <p>${ml('貼上 IG、小紅書、Threads 或抖音連結，自動辨識正確店家與分店，並永久保留原始貼文出處。', '粘贴 IG、小红书、Threads 或抖音链接，自动识别正确店铺与分店，并永久保留原始帖子出处。', 'Share links from IG, Xiaohongshu, Threads, or Douyin. Savvy resolves the exact branch and keeps the original post attached.', 'IG・RED・Threads・Douyin のリンクを共有するだけで店舗と支店を特定し、元の投稿リンクをずっと残せます。', 'IG·샤오홍슈·Threads·더우인 링크를 공유하면 정확한 지점을 찾고 원본 출처까지 그대로 보관합니다.')}</p>
             </div>
           </div>
 
@@ -1092,24 +1112,24 @@
               <img src="/trips/news-assets/discovery-live-taipei.webp" width="800" height="600" alt="台北城市實景" loading="lazy">
             </div>
             <div class="app-bento-body">
-              <h3>${bi('附近一眼看出順路好店', 'Nearby places at a glance')}</h3>
-              <p>${bi('不用翻相簿或收藏夾，打開 App 直接按距離排好今天在附近、存過還沒去的好店。', 'Stop digging through screenshots and folders. Open Savvy to see saved places ranked by what is close right now.')}</p>
+              <h3>${ml('附近一眼看出順路好店', '附近一眼看出顺路好店', 'Nearby places at a glance', '近くの行きたい店が一目でわかる', '내 주변 저장 맛집 한눈에')}</h3>
+              <p>${ml('不用翻相簿或收藏夾，打開 App 直接按距離排好今天在附近、存過還沒去的好店。', '不用翻相册或收藏夹，打开 App 直接按距离排好今天在附近、存过还没去的好店。', 'Stop digging through screenshots and folders. Open Savvy to see saved places ranked by what is close right now.', 'スクショやフォルダを探し回らなくても、今いる場所から近い未訪問の保存店を距離順に表示します。', '스크린샷과 폴더를 뒤질 필요 없이 지금 위치에서 가까운 미방문 저장 가게를 거리순으로 보여줍니다.')}</p>
             </div>
           </div>
 
           <div class="app-bento-card app-bento-card--plain">
-            <h3>${bi('按「我到了」蓋下一枚印泥紅章', 'Tap to stamp on arrival')}</h3>
-            <p>${bi('虛線卡片變成實線「去過」。只在你按下時單次確認抵達，不背景追蹤、不保存座標。', 'Dashed cards turn solid when you arrive. One-shot check-in only, with zero background tracking and no stored coordinates.')}</p>
+            <h3>${ml('按「我到了」蓋下一枚印泥紅章', '点“我到了”盖下一枚印泥红章', 'Tap to stamp on arrival', '到着したらスタンプをひと押し', '도착 시 스탬프 찍기')}</h3>
+            <p>${ml('虛線卡片變成實線「去過」。只在你按下時單次確認抵達，不背景追蹤、不保存座標。', '虚线卡片变成实线“去过”。只在你点击时单次确认抵达，不后台追踪、不保存坐标。', 'Dashed cards turn solid when you arrive. One-shot check-in only, with zero background tracking and no stored coordinates.', '点線カードが実線の訪問済みに変化。押した瞬間だけ一度距離を確認し、バックグラウンド追跡も座標保存も行いません。', '점선 카드가 실선 방문 완료로 바뀝니다. 누른 순간 한 번만 확인하며 백그라운드 추적이나 좌표 저장은 하지 않습니다.')}</p>
           </div>
 
           <div class="app-bento-card app-bento-card--plain">
-            <h3>${bi('只留真去過的人與原貼文', 'Original creators, zero shills')}</h3>
-            <p>${bi('每個地點都清楚標示來自哪位創作者或朋友分享，不混入業配廣告與灌水星等。', 'Every place stays linked to the creator or friend who shared it, without sponsored rankings or noisy star averages.')}</p>
+            <h3>${ml('只留真去過的人與原貼文', '只留真去过的人与原帖子', 'Original creators, zero shills', '実体験の投稿者だけを残す', '진짜 방문 후기와 원문만')}</h3>
+            <p>${ml('每個地點都清楚標示來自哪位創作者或朋友分享，不混入業配廣告與灌水星等。', '每个地点都清楚标示来自哪位创作者或朋友分享，不混入广告推广与刷分星级。', 'Every place stays linked to the creator or friend who shared it, without sponsored rankings or noisy star averages.', 'すべての場所に紹介したクリエイターや友人の元投稿を紐づけ、PR順位や曖昧な星評価を混ぜません。', '모든 장소에 추천한 크리에이터나 친구의 원문을 연결해 협찬 순위나 과장된 별점을 배제합니다.')}</p>
           </div>
 
           <div class="app-bento-card app-bento-card--plain">
-            <h3>${bi('把順路的收藏串成當日行程', 'Turn saves into a walking day')}</h3>
-            <p>${bi('挑幾家想去的店，自動計算步行距離與營業時間，出門前不再臨時開十個分頁。', 'Pick a handful of saved spots to build a walkable route with opening hours before you step outside.')}</p>
+            <h3>${ml('把順路的收藏串成當日行程', '把顺路的收藏串成当日行程', 'Turn saves into a walking day', '近い保存スポットを1日ルートに', '동선 맞는 저장 장소를 하루 일정으로')}</h3>
+            <p>${ml('挑幾家想去的店，自動計算步行距離與營業時間，出門前不再臨時開十個分頁。', '挑几家想去的店，自动计算步行距离与营业时间，出门前不再临时开十个标签页。', 'Pick a handful of saved spots to build a walkable route with opening hours before you step outside.', '行きたい店を選ぶだけで徒歩距離と営業時間をまとめて確認。出かける前にタブを何十個も開く必要はありません。', '가고 싶은 가게 몇 곳만 고르면 도보 거리와 영업시간을 함께 정리해 외출 전 탭을 여러 개 열 필요가 없습니다.')}</p>
           </div>
         </div>
       </section>
@@ -1117,8 +1137,8 @@
       <section class="app-section app-workflow" aria-labelledby="app-workflow-heading">
         <header class="app-section-head">
           <h2 id="app-workflow-heading" class="app-two-tone">
-            <span class="app-tone-primary">${bi('三步完成一次踩點。', 'Three steps from scroll to stamp.')}</span>
-            <span class="app-tone-muted">${bi('存、去、蓋章。', 'Save, visit, stamp.')}</span>
+            <span class="app-tone-primary">${ml('三步完成一次踩點。', '三步完成一次打卡。', 'Three steps from scroll to stamp.', '3ステップで街歩き完了。', '세 단계로 완성하는 탐방.')}</span>
+            <span class="app-tone-muted">${ml('存、去、蓋章。', '存、去、盖章。', 'Save, visit, stamp.', '保存・訪問・スタンプ。', '저장, 방문, 스탬프.')}</span>
           </h2>
         </header>
 
@@ -1127,29 +1147,29 @@
             <button type="button" class="app-wf-tab" role="tab" aria-selected="true" data-wf-step="wall">
               <span class="app-wf-num">1</span>
               <span class="app-wf-copy">
-                <strong>${bi('收成一張黑白照片牆', 'Collect onto your photo wall')}</strong>
-                <small>${bi('貼上社群連結即可入庫，打勾代表去過、書籤代表還沒去，一眼辨識。', 'Save venues from social posts onto one clean wall, with checkmarks for visited and bookmarks for next.')}</small>
+                <strong>${ml('收成一張黑白照片牆', '收成一张黑白照片墙', 'Collect onto your photo wall', 'モノクロ写真ウォールに集約', '모노크롬 포토월에 모으기')}</strong>
+                <small>${ml('貼上社群連結即可入庫，打勾代表去過、書籤代表還沒去，一眼辨識。', '粘贴社交链接即可入库，打勾代表去过、书签代表还没去，一眼辨识。', 'Save venues from social posts onto one clean wall, with checkmarks for visited and bookmarks for next.', 'SNSリンクを貼るだけで整理完了。チェックは訪問済み、ブックマークは未訪問として一目で判別できます。', 'SNS 링크만 붙여넣으면 깔끔하게 정리됩니다. 체크는 방문 완료, 북마크는 가고 싶은 곳으로 한눈에 구분됩니다.')}</small>
               </span>
             </button>
             <button type="button" class="app-wf-tab" role="tab" aria-selected="false" data-wf-step="detail">
               <span class="app-wf-num">2</span>
               <span class="app-wf-copy">
-                <strong>${bi('保留原文與「給司機看」', 'Original posts & taxi card')}</strong>
-                <small>${bi('每家店保留 IG／小紅書原文連結、路線導航與放大地址卡，打車超方便。', 'Keep the original creator post, one-tap directions, and a full-screen address card to show drivers.')}</small>
+                <strong>${ml('保留原文與「給司機看」', '保留原文与“给司机看”', 'Original posts & taxi card', '元投稿とタクシー用住所カード', '원본 게시물 & 택시 주소 카드')}</strong>
+                <small>${ml('每家店保留 IG／小紅書原文連結、路線導航與放大地址卡，打車超方便。', '每家店保留 IG／小红书原文链接、路线导航与放大地址卡，打车超方便。', 'Keep the original creator post, one-tap directions, and a full-screen address card to show drivers.', '各店舗にIG・RED元投稿、ワンタップ経路、運転手に見せられる拡大住所カードをまとめて保持します。', '가게마다 IG·샤오홍슈 원문 링크, 원탭 길찾기, 기사님께 보여줄 확대 주소 카드를 보관합니다.')}</small>
               </span>
             </button>
             <button type="button" class="app-wf-tab" role="tab" aria-selected="false" data-wf-step="planner">
               <span class="app-wf-num">3</span>
               <span class="app-wf-copy">
-                <strong>${bi('一鍵排成 1–3 天順路行程', 'Auto-sort into 1–3 day routes')}</strong>
-                <small>${bi('依生活圈與地理動線自動排序，幫你算好每站距離，還能直接分享給旅伴。', 'Automatically groups your saves by neighborhood and walking distance, ready to share with friends.')}</small>
+                <strong>${ml('一鍵排成 1–3 天順路行程', '一键排成 1–3 天顺路行程', 'Auto-sort into 1–3 day routes', '1〜3日の効率ルートを自動作成', '1~3일 동선 자동 일정표')}</strong>
+                <small>${ml('依生活圈與地理動線自動排序，幫你算好每站距離，還能直接分享給旅伴。', '按生活圈与地理动线自动排序，帮你算好每站距离，还能直接分享给旅伴。', 'Automatically groups your saves by neighborhood and walking distance, ready to share with friends.', 'エリアと徒歩距離に合わせて自動で並べ替え、各スポット間の移動もわかりやすく同行者に共有できます。', '동네와 도보 거리에 따라 자동으로 묶어 정렬하고 동행자에게 바로 공유할 수 있습니다.')}</small>
               </span>
             </button>
             <button type="button" class="app-wf-tab" role="tab" aria-selected="false" data-wf-step="walk">
               <span class="app-wf-num">4</span>
               <span class="app-wf-copy">
-                <strong>${bi('把去過的地方變成你的散步', 'Turn visits into your memory walk')}</strong>
-                <small>${bi('紀錄每一次真實造訪的日期與筆記，把城市足跡做成只屬於你的視覺日記。', 'Every real visit becomes a dated frame and note along your personal city memory walk.')}</small>
+                <strong>${ml('把去過的地方變成你的散步', '把去过的地方变成你的散步', 'Turn visits into your memory walk', '訪問記録を街歩き日記に', '다녀온 곳을 나만의 산책 기록으로')}</strong>
+                <small>${ml('紀錄每一次真實造訪的日期與筆記，把城市足跡做成只屬於你的視覺日記。', '记录每一次真实到访的日期与笔记，把城市足迹做成只属于你的视觉日记。', 'Every real visit becomes a dated frame and note along your personal city memory walk.', '実際に訪れた日付とメモをフレームとして残し、あなただけの街歩きビジュアル日記になります。', '실제로 방문한 날짜와 메모를 기록해 나만의 도시 산책 아카이브를 완성하세요.')}</small>
               </span>
             </button>
           </div>
@@ -1161,8 +1181,8 @@
       <section class="app-section app-plans" aria-labelledby="app-plans-heading">
         <header class="app-section-head">
           <h2 id="app-plans-heading" class="app-two-tone">
-            <span class="app-tone-primary">${bi('從免費開始。', 'Start free.')}</span>
-            <span class="app-tone-muted">${bi('真的愛存再升級。', 'Upgrade when your map grows.')}</span>
+            <span class="app-tone-primary">${ml('從免費開始。', '从免费开始。', 'Start free.', 'まずは無料で。', '무료로 시작하세요.')}</span>
+            <span class="app-tone-muted">${ml('真的愛存再升級。', '真的爱存再升级。', 'Upgrade when your map grows.', 'マップが増えたらアップグレード。', '지도가 커지면 업그레이드하세요.')}</span>
           </h2>
         </header>
 
@@ -1170,71 +1190,71 @@
           <div class="app-plan-card">
             <div class="app-plan-head">
               <h3>Free</h3>
-              <span class="app-plan-note">${bi('免費使用', 'Free')}</span>
+              <span class="app-plan-note">${ml('免費使用', '免费使用', 'Free', '無料', '무료')}</span>
             </div>
-            <p class="app-plan-desc">${bi('適合剛開始整理私房地圖的日常收藏。', 'Everything you need to start turning posts into real visits.')}</p>
+            <p class="app-plan-desc">${ml('適合剛開始整理私房地圖的日常收藏。', '适合刚开始整理私房地图的日常收藏。', 'Everything you need to start turning posts into real visits.', '日々の保存から自分だけのマップづくりを始めるのに最適です。', '일상 속 저장 게시물을 나만의 지도로 정리하기에 딱 맞습니다.')}</p>
             <ul class="app-plan-list">
-              <li>${bi('最多收藏 50 個已確認地點', 'Up to 50 confirmed saved places')}</li>
-              <li>${bi('IG / 小紅書 / Threads 連結解析與原始出處', 'Social link parsing with original source attribution')}</li>
-              <li>${bi('完整口袋地圖與「我到了」實地蓋章', 'Full pocket city map and one-tap arrival stamps')}</li>
-              <li>${bi('支援繁體中文與英文介面', 'Traditional Chinese and English interface')}</li>
+              <li>${ml('最多收藏 50 個已確認地點', '最多收藏 50 个已确认地点', 'Up to 50 confirmed saved places', '確認済みスポット50か所まで保存', '확인된 장소 최대 50곳 저장')}</li>
+              <li>${ml('IG / 小紅書 / Threads 連結解析與原始出處', 'IG / 小红书 / Threads 链接解析与原始出处', 'Social link parsing with original source attribution', 'IG・RED・Threads リンク解析と元投稿リンク保持', 'IG·샤오홍슈·Threads 링크 분석 및 원문 출처 보관')}</li>
+              <li>${ml('完整口袋地圖與「我到了」實地蓋章', '完整口袋地图与“我到了”实地盖章', 'Full pocket city map and one-tap arrival stamps', 'ポケット地図とワンタップ到着スタンプ', '포켓 도시 지도 및 원탭 도착 스탬프')}</li>
+              <li>${ml('支援繁體中文、簡體中文、英文、日文與韓文', '支持繁体中文、简体中文、英文、日文与韩文', 'Traditional & Simplified Chinese, English, Japanese & Korean', '繁体字・簡体字・英語・日本語・韓国語に対応', '번체·간체 중국어, 영어, 일본어, 한국어 지원')}</li>
             </ul>
           </div>
 
           <div class="app-plan-card app-plan-card--pro">
             <div class="app-plan-head">
               <h3>Savvy Pro</h3>
-              <span class="app-plan-note">${bi('依 App Store 當地價格', 'Localized App Store pricing')}</span>
+              <span class="app-plan-note">${ml('依 App Store 當地價格', '按 App Store 当地价格', 'Localized App Store pricing', 'App Store の現地価格に準拠', 'App Store 현지 가격 적용')}</span>
             </div>
-            <p class="app-plan-desc">${bi('給重度探店與跨城市旅行者的無上限地圖護照。', 'Unlimited place memory for frequent explorers and multi-city trips.')}</p>
+            <p class="app-plan-desc">${ml('給重度探店與跨城市旅行者的無上限地圖護照。', '给重度探店与跨城市旅行者的无上限地图护照。', 'Unlimited place memory for frequent explorers and multi-city trips.', '食べ歩きや複数都市を旅する人のための無制限マップパスポート。', '맛집 탐방과 다도시 여행자를 위한 무제한 지도 패스포트.')}</p>
             <ul class="app-plan-list">
-              <li>${bi('無上限地點收藏與多城市護照檔案', 'Unlimited saved places and multi-city passport archive')}</li>
-              <li>${bi('多日行程步行路線與營業時間標註', 'Multi-day walking routes with opening-hour checks')}</li>
-              <li>${bi('朋友共享清單與共同排行程', 'Shared friend lists and collaborative trip planning')}</li>
-              <li>${bi('所有未來 Ink Notebook 新功能更新', 'All upcoming Ink Notebook features included')}</li>
+              <li>${ml('無上限地點收藏與多城市護照檔案', '无上限地点收藏与多城市护照档案', 'Unlimited saved places and multi-city passport archive', 'スポット無制限保存＆複数都市パスポート記録', '무제한 장소 저장 및 다도시 패스포트 아카이브')}</li>
+              <li>${ml('多日行程步行路線與營業時間標註', '多日行程步行路线与营业时间标注', 'Multi-day walking routes with opening-hour checks', '複数日の徒歩ルート作成と営業時間チェック', '다일 도보 동선 및 영업시간 확인')}</li>
+              <li>${ml('朋友共享清單與共同排行程', '朋友共享清单与共同排行程', 'Shared friend lists and collaborative trip planning', '友人とのリスト共有・共同プラン作成', '친구 공유 리스트 및 공동 일정 계획')}</li>
+              <li>${ml('所有未來 Ink Notebook 新功能更新', '所有未来 Ink Notebook 新功能更新', 'All upcoming Ink Notebook features included', '今後の Ink Notebook 新機能アップデートすべて対応', '앞으로 추가될 모든 Ink Notebook 신규 기능 포함')}</li>
             </ul>
           </div>
         </div>
 
         <div class="app-proof-banner">
           <div class="app-proof-meta">
-            <strong>${bi('目前開放 iOS TestFlight 早期測試', 'iOS TestFlight early access is open')}</strong>
-            <span>${bi('免費存 50 個地點 · 零背景定位追蹤 · 繁體中文與英文', '50 free places · Zero background tracking · Traditional Chinese and English')}</span>
+            <strong>${ml('目前開放 iOS TestFlight 早期測試', '目前开放 iOS TestFlight 早期测试', 'iOS TestFlight early access is open', 'iOS TestFlight 先行アクセス受付中', 'iOS TestFlight 얼리 액세스 오픈')}</strong>
+            <span>${ml('免費存 50 個地點 · 零背景定位追蹤 · 支援 5 國語言', '免费存 50 个地点 · 零后台定位追踪 · 支持 5 国语言', '50 free places · Zero background tracking · 5 languages', '50か所まで無料 · バックグラウンド追跡なし · 5言語対応', '50곳 무료 저장 · 백그라운드 추적 없음 · 5개 언어 지원')}</span>
           </div>
-          <button class="app-pill app-pill--primary" type="button" data-open-waitlist aria-haspopup="dialog">${bi('預約 TestFlight 搶先體驗', 'Reserve TestFlight spot')}</button>
+          <button class="app-pill app-pill--primary" type="button" data-open-waitlist aria-haspopup="dialog">${ml('預約 TestFlight 搶先體驗', '预约 TestFlight 抢先体验', 'Reserve TestFlight spot', 'TestFlight 先行枠を予約', 'TestFlight 얼리 액세스 신청')}</button>
         </div>
       </section>
 
       <section class="app-section app-faq" aria-labelledby="app-faq-heading">
         <div class="app-faq-intro">
           <h2 id="app-faq-heading" class="app-two-tone">
-            <span class="app-tone-primary">${bi('常見問題。', 'Questions,')}</span>
-            <span class="app-tone-muted">${bi('一次說清楚。', 'answered.')}</span>
+            <span class="app-tone-primary">${ml('常見問題。', '常见问题。', 'Questions,', 'よくある質問を、', '자주 묻는 질문,')}</span>
+            <span class="app-tone-muted">${ml('一次說清楚。', '一次说清楚。', 'answered.', 'わかりやすく。', '한눈에 정리.')}</span>
           </h2>
-          <p>${bi('還有其他想法或測試回饋？歡迎直接寫信給我們。', 'Have another question or TestFlight feedback? Reach out anytime.')}</p>
-          <a class="app-pill app-pill--ghost" href="/contact">${bi('聯絡我們', 'Contact us')}</a>
+          <p>${ml('還有其他想法或測試回饋？歡迎直接寫信給我們。', '还有其他想法或测试反馈？欢迎直接写信给我们。', 'Have another question or TestFlight feedback? Reach out anytime.', 'その他ご質問や TestFlight のフィードバックがあればいつでもご連絡ください。', '다른 궁금한 점이나 TestFlight 피드백이 있다면 언제든 편하게 연락해 주세요.')}</p>
+          <a class="app-pill app-pill--ghost" href="/contact">${ml('聯絡我們', '联系我们', 'Contact us', 'お問い合わせ', '문의하기')}</a>
         </div>
 
         <div class="app-faq-list">
           <details class="app-faq-item" open>
-            <summary>${bi('Savvy 跟 Google Maps 收藏清單有什麼不同？', 'How is Savvy different from Google Maps saved lists?')}</summary>
-            <p>${bi('Google Maps 適合導航，但存了 200 個愛心之後往往忘記當初為什麼存、誰推薦的。Savvy 幫你保留原始貼文出處，用虛線與實線區分還沒去與真的去過，並用實地蓋章記錄你的城市足跡。', 'Google Maps is built for navigation, not memory. Savvy keeps the original post and creator behind every save, separates unvisited clues (dashed) from visited stamps (solid), and records real-world check-ins without clutter.')}</p>
+            <summary>${ml('Savvy 跟 Google Maps 收藏清單有什麼不同？', 'Savvy 和 Google Maps 收藏清单有什么不同？', 'How is Savvy different from Google Maps saved lists?', 'Savvy と Google Maps の保存リストの違いは？', 'Savvy는 Google Maps 저장 목록과 무엇이 다른가요?')}</summary>
+            <p>${ml('Google Maps 適合導航，但存了 200 個愛心之後往往忘記當初為什麼存、誰推薦的。Savvy 幫你保留原始貼文出處，用虛線與實線區分還沒去與真的去過，並用實地蓋章記錄你的城市足跡。', 'Google Maps 适合导航，但存了 200 个收藏之后往往忘记当初为什么存、谁推荐的。Savvy 帮你保留原始帖子出处，用虚线与实线区分还没去与真的去过，并用实地盖章记录你的城市足迹。', 'Google Maps is built for navigation, not memory. Savvy keeps the original post and creator behind every save, separates unvisited clues (dashed) from visited stamps (solid), and records real-world check-ins without clutter.', 'Google Maps はナビ向けですが、200件保存すると誰のおすすめだったか忘れがちです。Savvy は元投稿と紹介者を紐づけ、未訪問（点線）と訪問済み（実線）を分けてスタンプで街歩きの足跡を残せます。', 'Google Maps는 길찾기에 강하지만 200곳을 저장하면 왜 저장했는지 잊기 쉽습니다. Savvy는 원문 게시물과 추천 출처를 함께 보관하고, 미방문(점선)과 방문 완료(실선)를 스탬프로 깔끔하게 구분합니다.')}</p>
           </details>
           <details class="app-faq-item">
-            <summary>${bi('「我到了」蓋章會在背景追蹤我的定位嗎？', 'Does the arrival stamp track my location in the background?')}</summary>
-            <p>${bi('完全不會。Savvy 只在你主動按下「我到了」的那一瞬間做單次距離確認，不會在背景讀取定位，也不會把你的 GPS 座標存到紀錄裡。', 'Never. Savvy only checks your proximity once when you explicitly tap the arrival button. There is zero background location tracking and no coordinates are written to your visit log.')}</p>
+            <summary>${ml('「我到了」蓋章會在背景追蹤我的定位嗎？', '“我到了”盖章会在后台追踪我的定位吗？', 'Does the arrival stamp track my location in the background?', '到着スタンプはバックグラウンドで位置情報を追跡しますか？', '도착 스탬프는 백그라운드에서 위치를 추적하나요?')}</summary>
+            <p>${ml('完全不會。Savvy 只在你主動按下「我到了」的那一瞬間做單次距離確認，不會在背景讀取定位，也不會把你的 GPS 座標存到紀錄裡。', '完全不会。Savvy 只在你主动点击“我到了”的那一瞬间做单次距离确认，不会在后台读取定位，也不会把你的 GPS 坐标存到记录里。', 'Never. Savvy only checks your proximity once when you explicitly tap the arrival button. There is zero background location tracking and no coordinates are written to your visit log.', 'いいえ。あなたが到着ボタンを押した瞬間に一度だけ距離を確認します。バックグラウンドでの位置取得や訪問ログへのGPS座標保存は一切行いません。', '전혀 아닙니다. 사용자가 직접 도착 버튼을 누른 순간에만 한 번 거리를 확인하며, 백그라운드 위치 추적이나 방문 기록에 GPS 좌표 저장은 하지 않습니다.')}</p>
           </details>
           <details class="app-faq-item">
-            <summary>${bi('支援哪些社群平台的連結？', 'Which social platforms are supported?')}</summary>
-            <p>${bi('支援 Instagram、小紅書、Threads、抖音與一般網頁文章連結；透過 iOS 分享選單即可直接傳進 Savvy，也可以手動貼上連結。', 'Instagram, Xiaohongshu, Threads, Douyin, and standard web links. Send links straight from the iOS Share Sheet or paste them directly inside Savvy.')}</p>
+            <summary>${ml('支援哪些社群平台的連結？', '支持哪些社交平台的链接？', 'Which social platforms are supported?', 'どのSNSプラットフォームのリンクに対応していますか？', '어떤 SNS 플랫폼 링크를 지원하나요?')}</summary>
+            <p>${ml('支援 Instagram、小紅書、Threads、抖音與一般網頁文章連結；透過 iOS 分享選單即可直接傳進 Savvy，也可以手動貼上連結。', '支持 Instagram、小红书、Threads、抖音与普通网页文章链接；通过 iOS 分享菜单即可直接传进 Savvy，也可以手动粘贴链接。', 'Instagram, Xiaohongshu, Threads, Douyin, and standard web links. Send links straight from the iOS Share Sheet or paste them directly inside Savvy.', 'Instagram、RED（小紅書）、Threads、Douyin、一般的なウェブ記事のリンクに対応。iOSの共有シートから直接送ることも、手動貼り付けも可能です。', 'Instagram, 샤오홍슈, Threads, 더우인 및 일반 웹 링크를 지원합니다. iOS 공유 시트에서 바로 보내거나 앱 안에 직접 붙여넣을 수 있습니다.')}</p>
           </details>
           <details class="app-faq-item">
-            <summary>${bi('免費版 50 個地點存滿後會刪掉我的資料嗎？', 'What happens when I reach the 50-place Free limit?')}</summary>
-            <p>${bi('不會。所有已收藏的地點、筆記與去過印章都會完整保留，你隨時可以檢視、整理或選擇升級 Pro 解除上限。', 'Your saved places, notes, and visit stamps stay completely intact. You can browse or organize them anytime, or upgrade to Pro whenever you want unlimited capacity.')}</p>
+            <summary>${ml('免費版 50 個地點存滿後會刪掉我的資料嗎？', '免费版 50 个地点存满后会删掉我的数据吗？', 'What happens when I reach the 50-place Free limit?', '無料版の50か所上限に達するとデータは消えますか？', '무료 플랜 50곳 한도에 도달하면 데이터가 삭제되나요?')}</summary>
+            <p>${ml('不會。所有已收藏的地點、筆記與去過印章都會完整保留，你隨時可以檢視、整理或選擇升級 Pro 解除上限。', '不会。所有已收藏的地点、笔记与去过印章都会完整保留，你随时可以查看、整理或选择升级 Pro 解除上限。', 'Your saved places, notes, and visit stamps stay completely intact. You can browse or organize them anytime, or upgrade to Pro whenever you want unlimited capacity.', 'いいえ。保存したスポット、メモ、訪問スタンプはすべてそのまま残ります。いつでも閲覧・整理でき、必要に応じて Pro へアップグレードできます。', '아니요. 저장한 장소, 메모, 방문 스탬프는 모두 그대로 유지됩니다. 언제든 열람·정리하거나 필요할 때 Pro로 업그레이드할 수 있습니다.')}</p>
           </details>
           <details class="app-faq-item">
-            <summary>${bi('如何加入 iOS TestFlight 早期測試？', 'How do I join iOS TestFlight early access?')}</summary>
-            <p>${bi('點選頁面上的「加入測試名單」留下 Email，開放新一批名額時我們會直接寄送 TestFlight 邀請連結給你。', 'Click Get early access on this page and leave your email. We send TestFlight invitations directly as each new batch opens.')}</p>
+            <summary>${ml('如何加入 iOS TestFlight 早期測試？', '如何加入 iOS TestFlight 早期测试？', 'How do I join iOS TestFlight early access?', 'iOS TestFlight の先行アクセスにはどう参加しますか？', 'iOS TestFlight 얼리 액세스는 어떻게 참여하나요?')}</summary>
+            <p>${ml('點選頁面上的「加入測試名單」留下 Email，開放新一批名額時我們會直接寄送 TestFlight 邀請連結給你。', '点击页面上的“加入测试名单”留下 Email，开放新一批名额时我们会直接发送 TestFlight 邀请链接给你。', 'Click Get early access on this page and leave your email. We send TestFlight invitations directly as each new batch opens.', 'ページ上の「先行アクセスに登録」からメールアドレスをご登録ください。新しい招待枠が空き次第、TestFlight 招待リンクをお送りします。', '페이지의 얼리 액세스 신청 버튼을 눌러 이메일을 남겨 주시면 새 초대 슬롯이 열릴 때 TestFlight 초대 링크를 보내드립니다.')}</p>
           </details>
         </div>
       </section>
@@ -1247,25 +1267,37 @@
         src: '/trips/assets/app/v9-saved-wall.webp',
         alt: 'Savvy 收藏照片牆實機畫面',
         captionZh: '美觀園、福州世祖胡椒餅、阜杭豆漿、阿宗麵線一目了然',
-        captionEn: 'Your saved spots organized on a clean photo wall'
+        captionZhHans: '美观园、福州世祖胡椒饼、阜杭豆浆、阿宗面线一目了然',
+        captionEn: 'Your saved spots organized on a clean photo wall',
+        captionJa: '保存したお店をすっきり見渡せるモノクロ写真ウォール',
+        captionKo: '저장한 맛집을 한눈에 정리해 주는 모노크롬 포토월'
       },
       detail: {
         src: '/trips/assets/app/v9-place-detail.webp',
         alt: 'Savvy 店家詳情、社群原文與給司機看實機畫面',
         captionZh: '保留社群原文、一鍵導航與「給司機看」放大地址卡',
-        captionEn: 'Original social post, directions, and driver address card'
+        captionZhHans: '保留社交原文、一键导航与“给司机看”放大地址卡',
+        captionEn: 'Original social post, directions, and driver address card',
+        captionJa: 'SNSの元投稿、ワンタップ経路、運転手向け拡大住所カード',
+        captionKo: 'SNS 원문 게시물, 원탭 길찾기, 기사님용 확대 주소 카드'
       },
       planner: {
         src: '/trips/assets/app/v9-trip-planner.webp',
         alt: 'Savvy 台北 2 天順路行程自動排序實機畫面',
         captionZh: '依生活圈自動排成 1–3 天順路行程，每站距離清清楚楚',
-        captionEn: 'Auto-sorted 1–3 day itineraries grouped by neighborhood'
+        captionZhHans: '按生活圈自动排成 1–3 天顺路行程，每站距离清清楚楚',
+        captionEn: 'Auto-sorted 1–3 day itineraries grouped by neighborhood',
+        captionJa: 'エリア別に自動整理された1〜3日の効率ルート',
+        captionKo: '지역 동선별로 자동 정렬된 1~3일 여행 일정'
       },
       walk: {
         src: '/trips/assets/app/v9-memory-walk.webp',
         alt: 'Savvy 你的散步視覺足跡實機畫面',
         captionZh: '用時間軸與相框記錄你真實走過的城市散步記憶',
-        captionEn: 'A visual timeline of the places you actually visited'
+        captionZhHans: '用时间轴与相框记录你真实走过的城市散步记忆',
+        captionEn: 'A visual timeline of the places you actually visited',
+        captionJa: '実際に歩いた街とお店をタイムラインで振り返る記録',
+        captionKo: '실제로 걸어온 도시와 방문 장소를 타임라인으로 기록'
       }
     };
     const renderWf = step => {
@@ -1276,7 +1308,7 @@
         <div class="app-wf-frame">
           <img src="${item.src}" width="640" height="1391" alt="${item.alt}">
         </div>
-        <figcaption>${bi(item.captionZh, item.captionEn)}</figcaption>
+        <figcaption>${ml(item.captionZh, item.captionZhHans, item.captionEn, item.captionJa, item.captionKo)}</figcaption>
       </figure>`;
     };
     renderWf('wall');
@@ -1310,9 +1342,10 @@
       ? (Object.hasOwn(tabs,from) ? from : from === 'trip' ? 'trips' : 'collection') : 'trips';
     const navigation = document.querySelector('.workspace-tabs');
     const links = [...navigation.querySelectorAll('a')];
-    const selected = links.findIndex(link => link.hash === '#' + active);
+    const activeHash = '#' + (active === 'app' ? 'app' : 'trips');
+    const selected = links.findIndex(link => link.hash === activeHash);
     const updateCurrent = link => {
-      if (link.hash === '#' + active) link.setAttribute('aria-current', 'page');
+      if (link.hash === activeHash) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     };
     mobileNav.querySelectorAll('a').forEach(updateCurrent);
