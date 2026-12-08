@@ -722,3 +722,22 @@ test("5 newly synced travel guides obey merchant routing (Trip.com China + Klook
     }
   }
 });
+
+test("localizeAffiliateTargetUrl rewrites both Trip.com host and locale query param across all supported locales", () => {
+  const base =
+    "https://tw.trip.com/hotels/detail/?cityEnName=Shanghai&cityId=2&hotelId=135835073&Allianceid=11467744&SID=336761006&trip_sub1=web_sh_dh_01&locale=zh-TW";
+  const expected = [
+    ["zh-Hant", "tw.trip.com", "zh-TW"],
+    ["zh-Hans", "cn.trip.com", "zh-CN"],
+    ["en", "www.trip.com", "en-US"],
+    ["ja", "jp.trip.com", "ja-JP"],
+    ["ko", "kr.trip.com", "ko-KR"],
+  ];
+  for (const [locale, host, param] of expected) {
+    const u = new URL(localizeAffiliateTargetUrl(base, locale));
+    assert.equal(u.hostname, host);
+    assert.equal(u.searchParams.get("locale"), param);
+    assert.equal(u.searchParams.get("hotelId"), "135835073");
+    assert.equal(u.searchParams.get("Allianceid"), "11467744");
+  }
+});
