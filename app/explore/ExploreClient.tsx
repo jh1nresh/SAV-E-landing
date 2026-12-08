@@ -397,11 +397,19 @@ export default function ExploreClient({
   const activeAffiliates = useMemo(() => {
     const direct = affiliatesByCity[selectedCity];
     if (direct) return direct;
+    const regionBuckets: Record<string, string> = {
+      tw: "taiwan",
+      cn: "china",
+      jp: "japan",
+      kr: "korea",
+      hk_mo: "hong_kong",
+      au: "australia",
+      us: "usa",
+    };
     const cityMeta = cityMetaById.get(selectedCity);
+    const regionBucket = cityMeta?.regionId ? regionBuckets[cityMeta.regionId] : undefined;
     const fallbackBucket =
-      cityMeta?.countryCode === "TW" && affiliatesByCity.taiwan
-        ? "taiwan"
-        : "all";
+      regionBucket && affiliatesByCity[regionBucket] ? regionBucket : "all";
     const baseItems = affiliatesByCity[fallbackBucket] ?? affiliatesByCity.all ?? [];
     if (selectedCity === "all" || selectedCity === fallbackBucket) return baseItems;
     const fromPrefix = `explore_${fallbackBucket}_`;

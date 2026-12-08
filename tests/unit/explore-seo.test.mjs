@@ -478,12 +478,33 @@ test("73-city single-source registry: URL validity, zero duplicate labels, exact
     assert.match(md, /^# Best /);
     assert.equal(hasUnapprovedVendorMention(md), false);
 
-    // Every one of the 73 cities resolves valid affiliates with unique subIds
+    // Every one of the 73 cities resolves destination-appropriate affiliates with unique subIds
     const affs = getExploreAffiliatesForCity(entry.id, { locale: "en" });
     assert.equal(affs.length, 3, `${entry.id} expected 3 explore affiliate offers`);
-    assert.ok(
-      affs.some((a) => a.subId === `explore_${entry.id}_tripcom_esim`),
-      `${entry.id} missing city-specific Trip.com eSIM subId`,
+    const esimOffer = affs.find((a) => a.subId === `explore_${entry.id}_tripcom_esim`);
+    assert.ok(esimOffer, `${entry.id} missing city-specific Trip.com eSIM subId`);
+    const expectedKeywordByRegion = {
+      tw: "Taiwan eSIM",
+      cn: "China eSIM",
+      jp: "Japan eSIM",
+      kr: "South Korea eSIM",
+      hk_mo: "Hong Kong eSIM",
+      au: "Australia eSIM",
+      us: "USA eSIM",
+    };
+    const esimUrl = new URL(esimOffer.href);
+    assert.equal(
+      esimUrl.searchParams.get("keyword"),
+      expectedKeywordByRegion[entry.regionId],
+      `${entry.id} must resolve region-appropriate eSIM keyword`,
     );
+    if (entry.regionId === "us" || entry.regionId === "au") {
+      const combinedText = affs.map((a) => `${a.label} ${a.sublabel ?? ""}`).join(" ");
+      assert.doesNotMatch(
+        combinedText,
+        /Taipei|Shanghai|台北|上海|Asia eSIM/i,
+        `${entry.id} must never show unrelated Asia/Taipei/Shanghai offers`,
+      );
+    }
   }
 });
