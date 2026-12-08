@@ -256,9 +256,6 @@ body:has(.trip-dashboard) .shellbar, .shellbar { min-height: 4.25rem; }
   padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem);
   color: var(--ink);
 }
-.app-page [data-l="en"] { display: none; }
-html[lang="en"] .app-page [data-l="zh-Hant"] { display: none; }
-html[lang="en"] .app-page [data-l="en"] { display: inline; }
 
 /* Marked.dev-inspired Two-Tone Hero */
 .app-hero {
@@ -1272,11 +1269,25 @@ html[lang="en"] .app-page [data-l="en"] { display: inline; }
     gap: 0.75rem;
   }
   .workspace-tabs {
-    width: clamp(24rem, 46vw, 28rem);
+    width: clamp(23rem, 45vw, 28rem);
   }
   :root body .appbar .appnav .workspace-tabs a {
     font-size: 0.8125rem;
     padding: 0 4px;
+  }
+}
+@media (max-width: 960px) {
+  .shellbar {
+    width: calc(100% - 1.5rem);
+    gap: 0.5rem;
+    grid-template-columns: auto 1fr auto;
+  }
+  .workspace-tabs {
+    width: clamp(21.5rem, 44vw, 25rem);
+  }
+  :root body .appbar .appnav .workspace-tabs a {
+    font-size: 0.78rem;
+    padding: 0 3px;
   }
 }
 @media (max-width: 800px) {

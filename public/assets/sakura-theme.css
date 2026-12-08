@@ -280,6 +280,38 @@
   }
 }
 
+@media (max-width: 960px) {
+  .brand {
+    gap: 6px;
+  }
+  .brand .brand-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+  }
+  .brand .brand-wordmark {
+    height: 18px;
+  }
+  .header-actions {
+    gap: 5px;
+  }
+  .lang-trigger {
+    min-height: 36px;
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 0.75rem;
+  }
+  .header-theme-btn {
+    inline-size: 36px;
+    block-size: 36px;
+  }
+  .header-cta {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 0.75rem;
+  }
+}
+
 @media (max-width: 480px) {
   .header-theme-btn {
     display: none;
