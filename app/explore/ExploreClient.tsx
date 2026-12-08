@@ -312,22 +312,30 @@ export default function ExploreClient({
     syncUrl(selectedCity, handle);
   }
 
+  const searchIndex = useMemo(() => buildPlaceSearchIndex(places), [places]);
+
   const creatorCounts = useMemo(() => {
     const counts = new Map<string, number>();
-    const cityFiltered =
-      selectedCity === "all"
-        ? places
-        : places.filter((place) => place.city === selectedCity);
-    for (const place of cityFiltered) {
-      const handles = new Set(place.links.map((link) => link.creator_handle));
+    const cityIndices =
+      selectedCity === "all" ? null : (searchIndex.byCity.get(selectedCity) ?? []);
+    const countPlace = (place: SocialPlaceWithLinks) => {
+      const handles = new Set<string>();
+      for (const link of place.links) handles.add(link.creator_handle);
       for (const handle of handles) {
         counts.set(handle, (counts.get(handle) ?? 0) + 1);
       }
+    };
+    if (cityIndices) {
+      for (let i = 0; i < cityIndices.length; i++) {
+        countPlace(places[cityIndices[i]]);
+      }
+    } else {
+      for (let i = 0; i < places.length; i++) {
+        countPlace(places[i]);
+      }
     }
     return counts;
-  }, [places, selectedCity]);
-
-  const searchIndex = useMemo(() => buildPlaceSearchIndex(places), [places]);
+  }, [places, selectedCity, searchIndex]);
 
   const filteredPlaces = useMemo(
     () =>
@@ -381,18 +389,50 @@ export default function ExploreClient({
     return activeCreator ? [activeCreator, ...creators] : creators;
   }, [creators, creatorDirectory, selectedCreator]);
 
-  const activeAffiliates =
-    affiliatesByCity[selectedCity] ?? affiliatesByCity.all ?? [];
+  const cityMetaById = useMemo(
+    () => new Map(cities.map((c) => [c.id, c])),
+    [cities],
+  );
+
+  const activeAffiliates = useMemo(() => {
+    const direct = affiliatesByCity[selectedCity];
+    if (direct) return direct;
+    const regionBuckets: Record<string, string> = {
+      tw: "taiwan",
+      cn: "china",
+      jp: "japan",
+      kr: "korea",
+      hk_mo: "hong_kong",
+      au: "australia",
+      us: "usa",
+    };
+    const cityMeta = cityMetaById.get(selectedCity);
+    const regionBucket = cityMeta?.regionId ? regionBuckets[cityMeta.regionId] : undefined;
+    const fallbackBucket =
+      regionBucket && affiliatesByCity[regionBucket] ? regionBucket : "all";
+    const baseItems = affiliatesByCity[fallbackBucket] ?? affiliatesByCity.all ?? [];
+    if (selectedCity === "all" || selectedCity === fallbackBucket) return baseItems;
+    const fromPrefix = `explore_${fallbackBucket}_`;
+    const toPrefix = `explore_${selectedCity}_`;
+    return baseItems.map((item) => ({
+      ...item,
+      subId: item.subId.replace(fromPrefix, toPrefix),
+      href: item.href.replaceAll(fromPrefix, toPrefix),
+    }));
+  }, [affiliatesByCity, selectedCity, cityMetaById]);
+
   const activeCityLabel =
     selectedCity === "all"
-      ? { zh: "台北・上海", en: "Taipei & Shanghai" }
+      ? { zh: "全球熱門城市", en: "Global Cities" }
       : getCityDisplayLabel(selectedCity);
 
-  const hasMainlandInView = places.some(
-    (place) =>
-      place.region_jurisdiction === "CN_MAINLAND" &&
-      (selectedCity === "all" || place.city === selectedCity),
-  );
+  const hasMainlandInView = useMemo(() => {
+    if (selectedCity !== "all") {
+      const meta = cityMetaById.get(selectedCity);
+      if (meta) return meta.isMainland;
+    }
+    return cities.some((c) => c.isMainland);
+  }, [selectedCity, cityMetaById, cities]);
 
   useEffect(() => {
     if (onlyChinaKit && !hasMainlandInView) {

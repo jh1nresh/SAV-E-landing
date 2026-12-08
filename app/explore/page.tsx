@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import {
+  EXPLORE_AFFILIATE_BUCKETS,
   getExploreAffiliatesForCity,
   type AffiliateItem,
 } from "../../lib/affiliates";
+import { groupCitiesByRegion } from "../../lib/explore-cities.mjs";
 import {
   buildExploreIndexFaq,
   buildExploreIndexSchema,
@@ -20,9 +22,9 @@ import ExploreClient from "./ExploreClient";
 import "../zh-tw/guides/guides.css";
 import "./explore.css";
 
-const EXPLORE_TITLE = "無業配創作者美食地圖｜台北・上海・北京・廣深蓉真實口碑｜Savvy";
+const EXPLORE_TITLE = "無業配創作者美食地圖｜台灣・大陸・日韓港澳澳美真實口碑｜Savvy";
 const EXPLORE_DESCRIPTION =
-  "過濾業配與公關文的真實社群美食地圖。整合 @savvysave_、@zeke_6973 與跨平台無業配口碑，涵蓋台灣與中國大陸 30 城市（台北、上海、北京、深圳、成都、廣州、台南等），一次看英文摘要、必點招牌、好評亮點、老實說注意事項與進大陸打車／地鐵／海外支付資訊。";
+  "過濾業配與公關文的真實社群美食地圖。整合 @savvysave_、@zeke_6973 與跨平台無業配口碑，涵蓋台北、上海、北京、深圳、成都、廣州、台南與海外熱門城市，一次看中英摘要、必點招牌、好評亮點、老實說注意事項與進大陸打車／地鐵／海外支付資訊。";
 
 export const metadata: Metadata = guideMetadata(
   EXPLORE_TITLE,
@@ -39,21 +41,14 @@ export default function ExplorePage() {
   const creators = getSocialCreators(24);
   const cities = getSocialCities();
 
-  const affiliatesByCity: Record<string, AffiliateItem[]> = {
-    all: getExploreAffiliatesForCity("all"),
-  };
-  for (const city of cities) {
-    affiliatesByCity[city.id] = getExploreAffiliatesForCity(city.id);
+  // Only serialize the unique affiliate seed buckets (~8 keys) instead of duplicating
+  // fallback arrays per city — keeps explore.html well under 500 KB even at 73+ cities.
+  const affiliatesByCity: Record<string, AffiliateItem[]> = {};
+  for (const bucket of EXPLORE_AFFILIATE_BUCKETS) {
+    affiliatesByCity[bucket] = getExploreAffiliatesForCity(bucket);
   }
 
-  const taiwanCities = cities.filter((city) => !city.isMainland);
-  const mainlandCities = cities.filter((city) => city.isMainland);
-
-  const cityLabelsById: Record<string, { labelEn: string }> = {};
-  for (const city of cities) {
-    cityLabelsById[city.id] = { labelEn: city.labelEn };
-  }
-
+  const regionGroups = groupCitiesByRegion(cities);
   const faqs = buildExploreIndexFaq({ summary: pack.summary, cities });
   const schema = buildExploreIndexSchema({
     origin: SITE_ORIGIN,
@@ -62,7 +57,6 @@ export default function ExplorePage() {
     generatedAt: pack.generated_at,
     summary: pack.summary,
     initialPlaces,
-    cityLabelsById,
     faqs,
   });
 
@@ -81,43 +75,35 @@ export default function ExplorePage() {
       >
         <nav
           className="explore-city-hubs"
-          aria-label="Browse all 30 ad-free city food guides"
+          aria-label={`Browse all ${cities.length} ad-free city food guides`}
         >
           <h2>
             Browse All {cities.length} Ad-Free City Guides · 依城市看無業配專頁
           </h2>
 
-          <h3 className="explore-city-hubs__subhead">
-            Taiwan ({taiwanCities.length} Cities · 台灣縣市)
-          </h3>
-          <ul className="explore-city-hubs__grid">
-            {taiwanCities.map((city) => (
-              <li key={city.id}>
-                <a className="explore-city-hubs__link" href={`/explore/${city.id}`}>
-                  <span>
-                    {city.labelEn} · {city.labelZh}
-                  </span>
-                  <span className="explore-pill__count">{city.count}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-
-          <h3 className="explore-city-hubs__subhead">
-            Mainland China ({mainlandCities.length} Cities · 中國大陸城市)
-          </h3>
-          <ul className="explore-city-hubs__grid">
-            {mainlandCities.map((city) => (
-              <li key={city.id}>
-                <a className="explore-city-hubs__link" href={`/explore/${city.id}`}>
-                  <span>
-                    {city.labelEn} · {city.labelZh}
-                  </span>
-                  <span className="explore-pill__count">{city.count}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          {regionGroups.map(({ region, cities: groupCities }) => (
+            <div key={region.id}>
+              <h3 className="explore-city-hubs__subhead">
+                {region.labelEn} ({groupCities.length}{" "}
+                {groupCities.length === 1 ? "City" : "Cities"} · {region.labelZh})
+              </h3>
+              <ul className="explore-city-hubs__grid">
+                {groupCities.map((city) => (
+                  <li key={city.id}>
+                    <a
+                      className="explore-city-hubs__link"
+                      href={`/explore/${city.id}`}
+                    >
+                      <span>
+                        {city.labelEn} · {city.labelZh}
+                      </span>
+                      <span className="explore-pill__count">{city.count}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
 
         <section className="explore-faq" aria-labelledby="explore-faq-heading">

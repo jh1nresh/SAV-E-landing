@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getExploreAffiliatesForCity } from "../../../lib/affiliates";
+import { groupCitiesByRegion } from "../../../lib/explore-cities.mjs";
 import {
   CITY_HUB_SSR_LIMIT,
   EXPLORE_CATEGORY_LABELS,
@@ -16,6 +17,7 @@ import { SITE_ORIGIN } from "../../../lib/site-content";
 import {
   buildAppleMapsLink,
   getSocialCities,
+  getSocialCityById,
   getSocialPlacePack,
   getVerifiedSocialPlaces,
 } from "../../../lib/social-places";
@@ -33,10 +35,9 @@ export function generateStaticParams() {
 }
 
 function resolveCityContext(rawCity: string) {
-  const cityId = rawCity.trim().toLowerCase();
-  const allCities = getSocialCities();
-  const city = allCities.find((entry) => entry.id === cityId);
+  const city = getSocialCityById(rawCity);
   if (!city) return null;
+  const allCities = getSocialCities();
 
   const pack = getSocialPlacePack();
   const cityPlaces = getVerifiedSocialPlaces({ city: city.id });
@@ -130,10 +131,10 @@ export default async function ExploreCityHubPage({
   const affiliates = getExploreAffiliatesForCity(city.id);
 
   const sameRegionCities = allCities.filter(
-    (other) => other.id !== city.id && other.isMainland === stats.isMainland,
+    (other) => other.id !== city.id && other.regionId === meta.regionId,
   );
-  const otherRegionCities = allCities.filter(
-    (other) => other.id !== city.id && other.isMainland !== stats.isMainland,
+  const otherRegionGroups = groupCitiesByRegion(
+    allCities.filter((other) => other.id !== city.id && other.regionId !== meta.regionId),
   );
 
   return (
@@ -555,39 +556,45 @@ export default async function ExploreCityHubPage({
           className="explore-city-hubs"
           aria-label="Browse other ad-free city hubs"
         >
-          <h2>
-            More Ad-Free City Guides in {meta.countryNameEn} ({meta.countryNameZh}其他城市)
-          </h2>
-          <ul className="explore-city-hubs__grid">
-            {sameRegionCities.map((other) => (
-              <li key={other.id}>
-                <a className="explore-city-hubs__link" href={`/explore/${other.id}`}>
-                  <span>
-                    {other.labelEn} · {other.labelZh}
-                  </span>
-                  <span className="explore-pill__count">{other.count}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          {sameRegionCities.length > 0 && (
+            <>
+              <h2>
+                More Ad-Free City Guides in {meta.countryNameEn} ({meta.countryNameZh}其他城市)
+              </h2>
+              <ul className="explore-city-hubs__grid">
+                {sameRegionCities.map((other) => (
+                  <li key={other.id}>
+                    <a className="explore-city-hubs__link" href={`/explore/${other.id}`}>
+                      <span>
+                        {other.labelEn} · {other.labelZh}
+                      </span>
+                      <span className="explore-pill__count">{other.count}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
-          <h3 className="explore-city-hubs__subhead">
-            {stats.isMainland
-              ? "Taiwan Ad-Free City Guides (台灣 20 縣市)"
-              : "Mainland China Ad-Free City Guides (中國大陸 10 城市)"}
-          </h3>
-          <ul className="explore-city-hubs__grid">
-            {otherRegionCities.map((other) => (
-              <li key={other.id}>
-                <a className="explore-city-hubs__link" href={`/explore/${other.id}`}>
-                  <span>
-                    {other.labelEn} · {other.labelZh}
-                  </span>
-                  <span className="explore-pill__count">{other.count}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          {otherRegionGroups.map(({ region, cities: groupCities }) => (
+            <div key={region.id}>
+              <h3 className="explore-city-hubs__subhead">
+                {region.labelEn} Ad-Free City Guides ({region.labelZh} {groupCities.length} 城市)
+              </h3>
+              <ul className="explore-city-hubs__grid">
+                {groupCities.map((other) => (
+                  <li key={other.id}>
+                    <a className="explore-city-hubs__link" href={`/explore/${other.id}`}>
+                      <span>
+                        {other.labelEn} · {other.labelZh}
+                      </span>
+                      <span className="explore-pill__count">{other.count}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
 
         <nav className="guide-related" aria-label="More Savvy guides">
