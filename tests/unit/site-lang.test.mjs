@@ -53,6 +53,22 @@ test("parseSiteLang and parseSiteLangStrict support all 5 languages and normaliz
   assert.equal(parseSiteLangStrict("fr"), null);
   assert.equal(parseSiteLangStrict(null), null);
   assert.equal(isSiteLang("fr"), false);
+
+  for (const protoKey of [
+    "constructor",
+    "__proto__",
+    "toString",
+    "valueOf",
+    "hasOwnProperty",
+    "prototype",
+    "__defineGetter__",
+  ]) {
+    assert.equal(parseSiteLang(protoKey), "zh-Hant", `parseSiteLang(${protoKey})`);
+    assert.equal(parseSiteLangStrict(protoKey), null, `parseSiteLangStrict(${protoKey})`);
+    assert.equal(isSiteLang(protoKey), false, `isSiteLang(${protoKey})`);
+  }
+  assert.match(LANG_BOOT_SCRIPT, /Object\.create\(null\)/);
+  assert.match(LANG_BOOT_SCRIPT, /Object\.hasOwn\(aliases/);
 });
 
 test("hrefWithLang supports all 5 languages, strips lang on zh-Hant, and preserves security invariants", () => {

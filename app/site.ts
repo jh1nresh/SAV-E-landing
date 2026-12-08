@@ -91,15 +91,15 @@ export const LANG_BOOT_SCRIPT = `(() => {
       });
     }
   } catch {}
-  const aliases = {
+  const aliases = Object.assign(Object.create(null), {
     "zh-hant": "zh-Hant", "zh-tw": "zh-Hant", "zh-hk": "zh-Hant", "zh-mo": "zh-Hant",
     "zh-hans": "zh-Hans", "zh-cn": "zh-Hans", "zh-sg": "zh-Hans",
     "en": "en", "en-us": "en", "en-gb": "en",
     "ja": "ja", "ja-jp": "ja", "jp": "ja",
     "ko": "ko", "ko-kr": "ko", "kr": "ko"
-  };
+  });
   const rawLang = (query.get("lang") || "").trim().toLowerCase().replace(/_/g, "-");
-  const queryLang = aliases[rawLang] || "";
+  const queryLang = Object.hasOwn(aliases, rawLang) ? aliases[rawLang] : "";
   const pathEn = location.pathname === "/en" || location.pathname.startsWith("/en/");
   root.lang = queryLang || (pathEn ? "en" : "zh-Hant");
   if (query.get("embed") !== "atlas" || !["/metro", "/shanghai"].includes(location.pathname)) return;
