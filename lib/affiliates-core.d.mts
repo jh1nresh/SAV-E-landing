@@ -1,6 +1,6 @@
 export type AffiliateSurface = "travel" | "guide" | "post" | "metro" | "explore";
 
-export type AffiliateLocale = "zh-Hant" | "en";
+export type AffiliateLocale = "zh-Hant" | "en" | "zh-Hans" | "ja" | "ko";
 
 export type AffiliateMerchant =
   | "klook"

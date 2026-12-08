@@ -36,7 +36,7 @@
     {id:'shanghai-walk',title:'上海弄堂散步',city:'上海',image:media+'wukang-wide.webp',days:[['wukang','anfu'],['lan-xin','chun']]},
     {id:'taipei-food',title:'台北小吃一日走',city:'台北',image:media+'discovery-live-taipei.webp',days:[['shop-xiaowang','shop-yuanfang','shop-zhouji']]}
   ];
-  const tabs = {trips:'探索',atlas:'城市圖鑑',collection:'收藏',journey:'遊記',app:'App'};
+  const tabs = {trips:'Home',atlas:'城市圖鑑',collection:'收藏',journey:'遊記',app:'App'};
   function trips(){
     try {
       const saved=JSON.parse(localStorage.getItem(storageKey));
@@ -340,7 +340,7 @@
           <span data-l="en" lang="en">Five tabs in the Savvy workspace</span>
         </h2>
         <ul class="home-seo-list">
-          <li><a href="#trips"><strong><span data-l="zh-Hant" lang="zh-Hant">探索</span><span data-l="en" lang="en">Explore</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：瀏覽最新活動與攻略精選，並把確認後的餐廳與景點排進每日行程與步行路線，支援離線檢視與公開範例行程。</span><span data-l="en" lang="en">: Explore latest news and curated guides, and turn verified restaurants and sights into day-by-day itineraries with sample routes.</span></li>
+          <li><a href="#trips"><strong>Home</strong></a><span data-l="zh-Hant" lang="zh-Hant">：瀏覽最新活動與攻略精選，並把確認後的餐廳與景點排進每日行程與步行路線，支援離線檢視與公開範例行程。</span><span data-l="en" lang="en">: Browse latest news and curated guides, and turn verified restaurants and sights into day-by-day itineraries with sample routes.</span></li>
           <li><a href="#atlas"><strong><span data-l="zh-Hant" lang="zh-Hant">城市圖鑑</span><span data-l="en" lang="en">Atlas</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：追蹤台北、上海、東京、首爾等城市探索進度，並內嵌台北與上海捷運美食地圖。</span><span data-l="en" lang="en">: Track visited cities across Taipei, Shanghai, Tokyo, and Seoul with embedded metro food maps.</span></li>
           <li><a href="#collection"><strong><span data-l="zh-Hant" lang="zh-Hant">收藏</span><span data-l="en" lang="en">Collection</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：集中管理待確認的社群線索（Review Candidate）、已確認圖釘（Map Stamp），以及 51 篇公開城市貼文與攻略。</span><span data-l="en" lang="en">: Organize unverified social clues, confirmed map stamps, and 51 public city posts and guides.</span></li>
           <li><a href="#journey"><strong><span data-l="zh-Hant" lang="zh-Hant">遊記</span><span data-l="en" lang="en">Journey</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：記錄實際到訪過的店家、筆記與城市足跡，與「想去但還沒去」的收藏分開保存。</span><span data-l="en" lang="en">: Log visited places, personal notes, and city footprints separately from your wishlist.</span></li>
@@ -1310,9 +1310,10 @@
       ? (Object.hasOwn(tabs,from) ? from : from === 'trip' ? 'trips' : 'collection') : 'trips';
     const navigation = document.querySelector('.workspace-tabs');
     const links = [...navigation.querySelectorAll('a')];
-    const selected = links.findIndex(link => link.hash === '#' + active);
+    const activeHash = '#' + (active === 'app' ? 'app' : 'trips');
+    const selected = links.findIndex(link => link.hash === activeHash);
     const updateCurrent = link => {
-      if (link.hash === '#' + active) link.setAttribute('aria-current', 'page');
+      if (link.hash === activeHash) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     };
     mobileNav.querySelectorAll('a').forEach(updateCurrent);

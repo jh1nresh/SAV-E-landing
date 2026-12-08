@@ -8,11 +8,15 @@ import {
   useEffect,
   useRef,
   useState,
+  type KeyboardEvent,
   type ReactNode,
 } from "react";
 import {
+  SITE_LANG_OPTIONS,
   hrefWithLang,
   parseSiteLang,
+  parseSiteLangStrict,
+  pickLang,
   type SiteLang,
 } from "./site";
 
@@ -30,6 +34,29 @@ export function useSiteLang() {
   return useContext(LangContext);
 }
 
+export type MultiLangProps = {
+  zh: string;
+  zhHans?: string;
+  en: string;
+  ja?: string;
+  ko?: string;
+};
+
+function resolveMultiLang(props: MultiLangProps, lang: SiteLang): string {
+  switch (lang) {
+    case "zh-Hant":
+      return props.zh;
+    case "zh-Hans":
+      return props.zhHans ?? props.zh;
+    case "en":
+      return props.en;
+    case "ja":
+      return props.ja ?? props.en;
+    case "ko":
+      return props.ko ?? props.en;
+  }
+}
+
 function syncThemeColor(theme: "dark" | "light") {
   const color = theme === "dark" ? "#0a0a09" : "#faf9f4";
   const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
@@ -45,35 +72,39 @@ function syncThemeColor(theme: "dark" | "light") {
   });
 }
 
-export function BilingualText({ zh, en }: { zh: string; en: string }) {
+export function BilingualText(props: MultiLangProps) {
   const { lang, hydrated } = useSiteLang();
-  if (hydrated) return <>{lang === "en" ? en : zh}</>;
+  if (hydrated) return <>{resolveMultiLang(props, lang)}</>;
   return (
     <>
-      <span className="zh">{zh}</span>
-      <span className="en">{en}</span>
+      <span className="zh">{props.zh}</span>
+      <span className="zh-hans">{props.zhHans ?? props.zh}</span>
+      <span className="en">{props.en}</span>
+      <span className="ja">{props.ja ?? props.en}</span>
+      <span className="ko">{props.ko ?? props.en}</span>
     </>
   );
 }
 
-export function LocalizedText({ zh, en }: { zh: string; en: string }) {
+export function LocalizedText(props: MultiLangProps) {
   const { lang } = useSiteLang();
-  return <>{lang === "en" ? en : zh}</>;
+  return <>{resolveMultiLang(props, lang)}</>;
 }
 
-export function DocumentTitleSync({ zh, en }: { zh: string; en: string }) {
+export function DocumentTitleSync(props: MultiLangProps) {
   const { lang } = useSiteLang();
+  const { zh, zhHans, en, ja, ko } = props;
   useEffect(() => {
-    document.title = lang === "en" ? en : zh;
-  }, [lang, zh, en]);
+    document.title = resolveMultiLang({ zh, zhHans, en, ja, ko }, lang);
+  }, [lang, zh, zhHans, en, ja, ko]);
   return null;
 }
 
 function persistLang(lang: SiteLang) {
   document.documentElement.lang = lang;
   const url = new URL(window.location.href);
-  if (lang === "en") url.searchParams.set("lang", "en");
-  else url.searchParams.delete("lang");
+  if (lang === "zh-Hant") url.searchParams.delete("lang");
+  else url.searchParams.set("lang", lang);
   window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
 }
 
@@ -84,8 +115,8 @@ export function SiteChrome({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const read = (): SiteLang => {
-      const param = new URLSearchParams(window.location.search).get("lang");
-      if (param === "en" || param === "zh-Hant") return param;
+      const param = parseSiteLangStrict(new URLSearchParams(window.location.search).get("lang"));
+      if (param) return param;
       return window.location.pathname === "/en" || window.location.pathname.startsWith("/en/")
         ? "en"
         : "zh-Hant";
@@ -103,22 +134,32 @@ export function SiteChrome({ children }: { children: ReactNode }) {
 
   const setLang = useCallback((next: SiteLang) => {
     const currentPath = window.location.pathname;
-    if (next === "en" && (currentPath === "/zh-tw/travel" || currentPath.startsWith("/zh-tw/travel/"))) {
+    try {
+      localStorage.setItem("savvy.workspace.locale", next);
+    } catch {}
+    if (
+      (next === "en" || next === "ja" || next === "ko") &&
+      (currentPath === "/zh-tw/travel" || currentPath.startsWith("/zh-tw/travel/"))
+    ) {
       const enLink = document.querySelector<HTMLLinkElement>('link[rel="alternate"][hreflang="en"]');
       if (enLink?.href) {
         const target = new URL(enLink.href, window.location.origin);
         if (target.pathname.startsWith("/en/")) {
-          window.location.assign(`${target.pathname}${window.location.hash}`);
+          const nextPath = next === "en" ? target.pathname : hrefWithLang(target.pathname, next);
+          window.location.assign(`${nextPath}${window.location.hash}`);
           return;
         }
       }
     }
-    if (next === "zh-Hant" && (currentPath === "/en/travel" || currentPath.startsWith("/en/travel/"))) {
+    if (
+      (next === "zh-Hant" || next === "zh-Hans") &&
+      (currentPath === "/en/travel" || currentPath.startsWith("/en/travel/"))
+    ) {
       const zhLink = document.querySelector<HTMLLinkElement>('link[rel="alternate"][hreflang="zh-Hant"]');
       const targetPath = zhLink?.href
         ? new URL(zhLink.href, window.location.origin).pathname
         : currentPath.replace(/^\/en\//, "/zh-tw/");
-      window.location.assign(`${targetPath}${window.location.hash}`);
+      window.location.assign(`${hrefWithLang(targetPath, next)}${window.location.hash}`);
       return;
     }
     setLangState(next);
@@ -129,7 +170,11 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     const page = document.documentElement;
     if (!page.hasAttribute("data-atlas-metro")) return;
     const syncWorkspace = (event: StorageEvent) => {
-      if (event.key === "savvy.workspace.locale") setLang(parseSiteLang(event.newValue));
+      if (event.key === "savvy.workspace.locale") {
+        const next = parseSiteLang(event.newValue);
+        setLangState(next);
+        persistLang(next);
+      }
       if (event.key === "savvy.workspace.theme") {
         const nextTheme = event.newValue === "dark" ? "dark" : "light";
         page.dataset.theme = nextTheme;
@@ -138,7 +183,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     };
     window.addEventListener("storage", syncWorkspace);
     return () => window.removeEventListener("storage", syncWorkspace);
-  }, [setLang]);
+  }, []);
 
   return (
     <LangContext.Provider value={{ lang, hydrated, setLang }}>
@@ -149,8 +194,96 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   );
 }
 
+const NAV_ARIA = {
+  home: {
+    "zh-Hant": "Savvy 首頁",
+    "zh-Hans": "Savvy 首页",
+    en: "Savvy home",
+    ja: "Savvy ホーム",
+    ko: "Savvy 홈",
+  },
+  mainNav: {
+    "zh-Hant": "主導覽",
+    "zh-Hans": "主导航",
+    en: "Main navigation",
+    ja: "メインナビゲーション",
+    ko: "기본 탐색",
+  },
+  menu: {
+    "zh-Hant": "選單",
+    "zh-Hans": "菜单",
+    en: "Menu",
+    ja: "メニュー",
+    ko: "메뉴",
+  },
+  darkMode: {
+    "zh-Hant": "深色模式",
+    "zh-Hans": "深色模式",
+    en: "Dark mode",
+    ja: "ダークモード",
+    ko: "다크 모드",
+  },
+  language: {
+    "zh-Hant": "語言",
+    "zh-Hans": "语言",
+    en: "Language",
+    ja: "言語",
+    ko: "언어",
+  },
+  resources: {
+    "zh-Hant": "Savvy 資源",
+    "zh-Hans": "Savvy 资源",
+    en: "Savvy resources",
+    ja: "Savvy リソース",
+    ko: "Savvy 리소스",
+  },
+  social: {
+    "zh-Hant": "Savvy 社群",
+    "zh-Hans": "Savvy 社区",
+    en: "Savvy social",
+    ja: "Savvy SNS",
+    ko: "Savvy 소셜",
+  },
+  rednote: {
+    "zh-Hant": "小紅書",
+    "zh-Hans": "小红书",
+    en: "RedNote",
+    ja: "RED（小紅書）",
+    ko: "샤오홍슈",
+  },
+} as const;
+
+function useThemeMode() {
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    const update = () => {
+      const current = document.documentElement.dataset.theme;
+      setDark(current === "dark");
+      if (current === "dark" || current === "light") syncThemeColor(current);
+    };
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    syncThemeColor(next);
+    setDark(next === "dark");
+    try {
+      localStorage.setItem("savvy.workspace.theme", next);
+    } catch {}
+  }, []);
+
+  return { dark, toggleTheme };
+}
+
 function SiteNav() {
   const { lang } = useSiteLang();
+  const { dark, toggleTheme } = useThemeMode();
   const pathname = usePathname();
   const mobileNavRef = useRef<HTMLDetailsElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -168,14 +301,16 @@ function SiteNav() {
   }, [menuOpen]);
 
   const primaryNav = [
-    { key: "explore", href: "/explore", zh: "探索", en: "Explore" },
-    { key: "metro", href: "/metro", zh: "捷運美食", en: "Metro" },
-    { key: "travel", href: "/zh-tw/travel", enHref: "/en/travel", zh: "旅行攻略", en: "Travel" },
-    { key: "posts", href: "/zh-tw/posts", zh: "城市貼文", en: "Posts" },
-    { key: "app", href: "/#app", zh: "App", en: "App" },
+    { key: "home", href: "/", zh: "Home", zhHans: "Home", en: "Home", ja: "Home", ko: "Home" },
+    { key: "explore", href: "/explore", zh: "探索", zhHans: "探索", en: "Explore", ja: "探索", ko: "탐색" },
+    { key: "metro", href: "/metro", zh: "捷運美食", zhHans: "地铁美食", en: "Metro", ja: "駅グルメ", ko: "역 맛집" },
+    { key: "travel", href: "/zh-tw/travel", enHref: "/en/travel", zh: "旅行攻略", zhHans: "旅行攻略", en: "Travel", ja: "旅ガイド", ko: "여행" },
+    { key: "posts", href: "/zh-tw/posts", zh: "城市貼文", zhHans: "城市贴文", en: "Posts", ja: "街ポスト", ko: "포스트" },
+    { key: "app", href: "/#app", zh: "App", zhHans: "App", en: "App", ja: "App", ko: "App" },
   ] as const;
   const primaryLinks = primaryNav.map((item) => {
     const isCurrent =
+      (item.key === "home" && pathname === "/") ||
       (item.key === "explore" && (pathname === "/explore" || pathname.startsWith("/explore/"))) ||
       (item.key === "metro" &&
         (pathname === "/metro" ||
@@ -189,57 +324,70 @@ function SiteNav() {
           pathname.startsWith("/en/travel/"))) ||
       (item.key === "posts" && (pathname === "/zh-tw/posts" || pathname.startsWith("/zh-tw/posts/")));
     const resolvedHref =
-      "enHref" in item && lang === "en"
-        ? item.enHref
-        : item.key === "explore" || item.key === "metro" || item.key === "app"
-          ? hrefWithLang(item.href, lang)
-          : item.href;
+      "enHref" in item
+        ? lang === "en"
+          ? item.enHref
+          : lang === "ja" || lang === "ko"
+            ? hrefWithLang(item.enHref, lang)
+            : hrefWithLang(item.href, lang)
+        : hrefWithLang(item.href, lang);
     return (
       <a key={item.key} href={resolvedHref} aria-current={isCurrent ? "page" : undefined}>
-        <BilingualText zh={item.zh} en={item.en} />
-      </a>
-    );
-  });
-  const hubs = [
-    ["/explore", "創作者地圖", "Creator Map"],
-    ["/metro", "台北捷運美食", "Taipei MRT"],
-    ["/shanghai", "上海地鐵美食", "Shanghai Metro"],
-    ["/zh-tw/travel", "旅行攻略", "Travel"],
-    ["/zh-tw/posts", "城市貼文", "Posts"],
-    ["/zh-tw/guides", "整理指南", "Guides"],
-  ] as const;
-  const hubLinks = hubs.map(([href, zh, en]) => {
-    const isCurrent =
-      pathname === href ||
-      (href === "/zh-tw/travel" &&
-        (pathname.startsWith("/zh-tw/travel/") ||
-          pathname === "/en/travel" ||
-          pathname.startsWith("/en/travel/"))) ||
-      (href !== "/metro" && href !== "/shanghai" && pathname.startsWith(`${href}/`));
-    const resolvedHref =
-      href === "/zh-tw/travel"
-        ? lang === "en"
-          ? "/en/travel"
-          : "/zh-tw/travel"
-        : href === "/explore" || href === "/metro" || href === "/shanghai"
-          ? hrefWithLang(href, lang)
-          : href;
-    return (
-      <a key={href} href={resolvedHref} aria-current={isCurrent ? "page" : undefined}>
-        <BilingualText zh={zh} en={en} />
+        <BilingualText zh={item.zh} zhHans={item.zhHans} en={item.en} ja={item.ja} ko={item.ko} />
       </a>
     );
   });
 
+  const darkLabel = pickLang(NAV_ARIA.darkMode, lang);
+
   return (
     <header className="site-chrome">
-      <nav className="top editorial-nav" aria-label={lang === "en" ? "Main navigation" : "主導覽"}>
-        <a className="brand" href={hrefWithLang("/", lang)}>
-          <img src="/icon.png" alt="" width={28} height={28} />
-          Savvy
+      <nav className="top editorial-nav" aria-label={pickLang(NAV_ARIA.mainNav, lang)}>
+        <a className="brand" href={hrefWithLang("/", lang)} aria-label={pickLang(NAV_ARIA.home, lang)}>
+          <img className="brand-icon" src="/icon.png" alt="" width={28} height={28} />
+          <img className="brand-wordmark" src="/assets/savvy-wordmark.webp" alt="Savvy" width={66} height={22} />
         </a>
         <div className="editorial-tabs">{primaryLinks}</div>
-        <LanguageChips />
+        <div className="header-actions">
+          <LanguageSelector />
+          <button
+            type="button"
+            className="header-theme-btn theme-switch"
+            role="switch"
+            aria-checked={dark}
+            aria-label={darkLabel}
+            title={darkLabel}
+            onClick={toggleTheme}
+          >
+            <svg className="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path
+                d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646Z"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <svg className="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.8" />
+              <path
+                d="M12 2.5v2M12 19.5v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2.5 12h2M19.5 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+          <a className="header-cta app-download" href={hrefWithLang("/earlyaccess", lang)}>
+            <BilingualText
+              zh="加入測試名單"
+              zhHans="加入测试名单"
+              en="Get early access"
+              ja="先行アクセス"
+              ko="얼리 액세스"
+            />
+          </a>
+        </div>
         <details
           ref={mobileNavRef}
           className="mobile-nav"
@@ -251,7 +399,7 @@ function SiteNav() {
             menu.querySelector("summary")?.focus();
           }}
         >
-          <summary aria-label={lang === "en" ? "Menu" : "選單"}>
+          <summary aria-label={pickLang(NAV_ARIA.menu, lang)}>
             <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true" focusable="false">
               <path
                 d="M1 1h16M1 7h16M1 13h16"
@@ -266,87 +414,250 @@ function SiteNav() {
             event.currentTarget.closest("details")?.removeAttribute("open");
           }}>
             {primaryLinks}
-            <hr className="mobile-nav-divider" />
-            {hubLinks}
+            <button
+              type="button"
+              className="mobile-nav-theme"
+              onClick={toggleTheme}
+            >
+              <span>{darkLabel}</span>
+              <span aria-hidden="true">{dark ? "☀" : "☾"}</span>
+            </button>
           </div>
         </details>
-      </nav>
-      <nav className="editorial-hubs" aria-label={lang === "en" ? "Guides and maps" : "攻略與美食地圖"}>
-        {hubLinks}
       </nav>
     </header>
   );
 }
 
-function LanguageChips() {
+function LanguageSelector() {
   const { lang, setLang } = useSiteLang();
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const currentOption =
+    SITE_LANG_OPTIONS.find((opt) => opt.code === lang) ?? SITE_LANG_OPTIONS[0];
+  const langAriaLabel = pickLang(NAV_ARIA.language, lang);
+
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        containerRef.current &&
+        event.target instanceof Node &&
+        containerRef.current.contains(event.target)
+      ) {
+        return;
+      }
+      setOpen(false);
+    };
+    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  function handleTriggerKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setOpen(true);
+      const activeIdx = SITE_LANG_OPTIONS.findIndex((opt) => opt.code === lang);
+      const targetIdx = activeIdx >= 0 ? activeIdx : 0;
+      window.requestAnimationFrame(() => optionRefs.current[targetIdx]?.focus());
+    }
+  }
+
+  function handleOptionKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const count = SITE_LANG_OPTIONS.length;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      optionRefs.current[(index + 1) % count]?.focus();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      optionRefs.current[(index - 1 + count) % count]?.focus();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      optionRefs.current[0]?.focus();
+    } else if (event.key === "End") {
+      event.preventDefault();
+      optionRefs.current[count - 1]?.focus();
+    }
+  }
+
+  function selectLanguage(code: SiteLang) {
+    setOpen(false);
+    setLang(code);
+    triggerRef.current?.focus();
+  }
+
   return (
-    <div className="chips" role="group" aria-label="Language">
+    <div className="chips lang-switcher" ref={containerRef}>
       <button
+        ref={triggerRef}
         type="button"
-        className="chip"
-        data-l="zh-Hant"
-        aria-pressed={lang === "zh-Hant"}
-        onClick={() => setLang("zh-Hant")}
+        className="chip lang-trigger"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls="site-lang-menu"
+        aria-label={`${langAriaLabel}: ${currentOption.label}`}
+        data-lang-trigger=""
+        onClick={() => setOpen((prev) => !prev)}
+        onKeyDown={handleTriggerKeyDown}
       >
-        中文
+        <svg
+          className="lang-globe"
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.8" />
+          <path
+            d="M2.5 12h19M12 2.5c2.7 2.8 4.2 6 4.2 9.5s-1.5 6.7-4.2 9.5c-2.7-2.8-4.2-6-4.2-9.5s1.5-6.7 4.2-9.5z"
+            stroke="currentColor"
+            strokeWidth="1.6"
+          />
+        </svg>
+        <span className="lang-label-full">{currentOption.label}</span>
+        <span className="lang-label-short" aria-hidden="true">
+          {currentOption.shortLabel}
+        </span>
+        <svg
+          className="lang-chevron"
+          width="12"
+          height="12"
+          viewBox="0 0 12 12"
+          fill="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M3 4.5 6 7.5 9 4.5"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </button>
-      <button
-        type="button"
-        className="chip"
-        data-l="en"
-        aria-pressed={lang === "en"}
-        onClick={() => setLang("en")}
-      >
-        EN
-      </button>
+      {open && (
+        <ul
+          id="site-lang-menu"
+          className="lang-menu"
+          role="listbox"
+          aria-label={langAriaLabel}
+        >
+          {SITE_LANG_OPTIONS.map((opt, index) => {
+            const active = lang === opt.code;
+            return (
+              <li key={opt.code} role="none">
+                <button
+                  ref={(el) => {
+                    optionRefs.current[index] = el;
+                  }}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  data-l={opt.code}
+                  lang={opt.code}
+                  className="lang-option"
+                  onClick={() => selectLanguage(opt.code)}
+                  onKeyDown={(event) => handleOptionKeyDown(event, index)}
+                >
+                  <span>{opt.label}</span>
+                  {active && (
+                    <span className="lang-check" aria-hidden="true">
+                      ✓
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }
 
 function SiteFooter() {
   const { lang } = useSiteLang();
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    const update = () => {
-      const current = document.documentElement.dataset.theme;
-      setDark(current === "dark");
-      if (current === "dark" || current === "light") syncThemeColor(current);
-    };
-    update();
-    const observer = new MutationObserver(update);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => observer.disconnect();
-  }, []);
-
-  function toggleTheme() {
-    const theme = dark ? "light" : "dark";
-    document.documentElement.dataset.theme = theme;
-    syncThemeColor(theme);
-    setDark(!dark);
-    try { localStorage.setItem("savvy.workspace.theme", theme); } catch {}
-  }
 
   return (
     <footer className="site">
-      <nav className="editorial-links" aria-label={lang === "en" ? "Savvy resources" : "Savvy 資源"}>
+      <nav className="editorial-links" aria-label={pickLang(NAV_ARIA.resources, lang)}>
         <a href={hrefWithLang("/explore", lang)}>
-          <BilingualText zh="無業配創作者地圖" en="Creator Map" />
+          <BilingualText
+            zh="無業配創作者地圖"
+            zhHans="无广创作者地图"
+            en="Creator Map"
+            ja="広告なしマップ"
+            ko="광고 없는 지도"
+          />
         </a>
         <a href="/zh-tw/travel" lang="zh-Hant">旅行攻略</a>
         <a href="/en/travel" lang="en">Travel Guides</a>
-        <a href="/zh-tw/posts" lang="zh-Hant">城市貼文</a>
-        <a href="/zh-tw/guides" lang="zh-Hant">收藏整理指南（繁體中文）</a>
+        <a href={hrefWithLang("/zh-tw/posts", lang)}>
+          <BilingualText zh="城市貼文" zhHans="城市贴文" en="City Posts" ja="街ポスト" ko="도시 포스트" />
+        </a>
+        <a href={hrefWithLang("/zh-tw/guides", lang)}>
+          <BilingualText
+            zh="收藏整理指南（繁體中文）"
+            zhHans="收藏整理指南（繁体中文）"
+            en="Saving Guides (zh-Hant)"
+            ja="保存・整理ガイド（繁体字）"
+            ko="저장·정리 가이드 (번체)"
+          />
+        </a>
         <a href={hrefWithLang("/metro", lang)}>
-          <BilingualText zh="台北捷運美食" en="Taipei MRT Food" />
+          <BilingualText
+            zh="台北捷運美食"
+            zhHans="台北捷运美食"
+            en="Taipei MRT Food"
+            ja="台北MRTグルメ"
+            ko="타이베이 MRT 맛집"
+          />
         </a>
         <a href={hrefWithLang("/shanghai", lang)}>
-          <BilingualText zh="上海地鐵美食" en="Shanghai Metro Food" />
+          <BilingualText
+            zh="上海地鐵美食"
+            zhHans="上海地铁美食"
+            en="Shanghai Metro Food"
+            ja="上海地下鉄グルメ"
+            ko="상하이 지하철 맛집"
+          />
         </a>
-        <a href={hrefWithLang("/privacy", lang)}>Savvy Privacy Policy</a>
-        <a href={hrefWithLang("/support", lang)}>Savvy Support</a>
+        <a href={hrefWithLang("/privacy", lang)}>
+          <BilingualText
+            zh="Savvy 隱私權政策"
+            zhHans="Savvy 隐私政策"
+            en="Savvy Privacy Policy"
+            ja="Savvy プライバシーポリシー"
+            ko="Savvy 개인정보처리방침"
+          />
+        </a>
+        <a href={hrefWithLang("/support", lang)}>
+          <BilingualText
+            zh="Savvy 支援"
+            zhHans="Savvy 支持"
+            en="Savvy Support"
+            ja="Savvy サポート"
+            ko="Savvy 고객지원"
+          />
+        </a>
       </nav>
-      <nav className="editorial-social" aria-label={lang === "en" ? "Savvy social" : "Savvy 社群"}>
+      <nav className="editorial-social" aria-label={pickLang(NAV_ARIA.social, lang)}>
         <a href="https://x.com/savvysave_" aria-label="X" title="X" rel="noopener noreferrer">
           <svg aria-hidden="true" focusable="false">
             <use href="/trips/assets/savvy-social-icons.svg#x" />
@@ -364,8 +675,8 @@ function SiteFooter() {
         </a>
         <a
           href="https://xhslink.cn/o/19TJXmbP1bp"
-          aria-label={lang === "en" ? "RedNote" : "小紅書"}
-          title={lang === "en" ? "RedNote" : "小紅書"}
+          aria-label={pickLang(NAV_ARIA.rednote, lang)}
+          title={pickLang(NAV_ARIA.rednote, lang)}
           rel="noopener noreferrer"
         >
           <svg className="social-rednote" aria-hidden="true" focusable="false">
@@ -373,12 +684,21 @@ function SiteFooter() {
           </svg>
         </a>
       </nav>
-      <button type="button" className="chip editorial-theme" role="switch" aria-checked={dark} onClick={toggleTheme}>
-        <BilingualText zh="深色模式" en="Dark mode" />
-      </button>
-      <a href="/about">About Savvy</a>
-      <a href="/contact">Contact</a>
-      <a href="/docs">Savvy API documentation</a>
+      <a href={hrefWithLang("/about", lang)}>
+        <BilingualText zh="關於 Savvy" zhHans="关于 Savvy" en="About Savvy" ja="Savvy について" ko="Savvy 소개" />
+      </a>
+      <a href={hrefWithLang("/contact", lang)}>
+        <BilingualText zh="聯絡我們" zhHans="联系我们" en="Contact" ja="お問い合わせ" ko="문의하기" />
+      </a>
+      <a href={hrefWithLang("/docs", lang)}>
+        <BilingualText
+          zh="Savvy API 文件"
+          zhHans="Savvy API 文档"
+          en="Savvy API documentation"
+          ja="Savvy API ドキュメント"
+          ko="Savvy API 문서"
+        />
+      </a>
       <a href="https://github.com/jh1nresh/SAV-E-landing">GitHub</a>
       <span>Savvy (savvy.jeezlabs.io) · JeezLabs</span>
       <p>

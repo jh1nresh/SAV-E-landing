@@ -1,7 +1,20 @@
 /* Persistent Homepage Editorial: Latest News & Events + Core Hubs */
+:root:not([lang="zh-Hans"]) [data-l="zh-Hans"],
 :root:not([lang="en"]) [data-l="en"],
-:root[lang="en"] [data-l="zh-Hant"] {
+:root:not([lang="ja"]) [data-l="ja"],
+:root:not([lang="ko"]) [data-l="ko"],
+:root[lang="zh-Hans"] [data-l="zh-Hant"],
+:root[lang="en"] [data-l="zh-Hant"],
+:root[lang="ja"] [data-l="zh-Hant"],
+:root[lang="ko"] [data-l="zh-Hant"] {
   display: none;
+}
+
+/* Graceful fallback for dynamic bilingual-only blocks (e.g. #app) lacking zh-Hans/ja/ko spans */
+:root[lang="zh-Hans"] :not(:has(> [data-l="zh-Hans"])) > [data-l="zh-Hant"],
+:root[lang="ja"] :not(:has(> [data-l="ja"])) > [data-l="en"],
+:root[lang="ko"] :not(:has(> [data-l="ko"])) > [data-l="en"] {
+  display: inline;
 }
 
 .workspace-app:empty {

@@ -8,9 +8,15 @@ import type {
 
 export const CITY_HUB_SSR_LIMIT: number;
 
-export const EXPLORE_CATEGORY_LABELS: Record<PlaceCategory, { zh: string; en: string }>;
+export const EXPLORE_CATEGORY_LABELS: Record<
+  PlaceCategory,
+  { zh: string; zhHans: string; en: string; ja: string; ko: string }
+>;
 
-export const EXPLORE_PRECISION_LABELS: Record<string, { zh: string; en: string }>;
+export const EXPLORE_PRECISION_LABELS: Record<
+  string,
+  { zh: string; zhHans: string; en: string; ja: string; ko: string }
+>;
 
 export interface CityHubDishHighlight {
   en: string;

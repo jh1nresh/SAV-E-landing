@@ -1,13 +1,30 @@
 "use client";
 
 import { useEffect, useState, type MouseEvent } from "react";
+import { pickLang, type SiteLang } from "../site";
 
 export type MobileStickyTicketBarProps = {
-  locale?: "zh-Hant" | "en";
+  locale?: SiteLang;
   hookText: string;
   ctaLabel: string;
   targetId?: string;
 };
+
+const NAV_ARIA = {
+  "zh-Hant": "快速購票導覽列",
+  "zh-Hans": "快速购票导航栏",
+  en: "Quick ticket navigation",
+  ja: "チケット予約クイックバー",
+  ko: "빠른 티켓 예약 바",
+} as const;
+
+const DISMISS_ARIA = {
+  "zh-Hant": "關閉快速購票列",
+  "zh-Hans": "关闭快速购票栏",
+  en: "Dismiss quick-buy bar",
+  ja: "クイックバーを閉じる",
+  ko: "빠른 예약 바 닫기",
+} as const;
 
 export default function MobileStickyTicketBar({
   locale = "zh-Hant",
@@ -66,7 +83,6 @@ export default function MobileStickyTicketBar({
   if (dismissed) return null;
 
   const isVisible = pastHero && !targetVisible;
-  const isEn = locale === "en";
 
   function handleJump(event: MouseEvent<HTMLAnchorElement>) {
     const targetEl = document.getElementById(targetId);
@@ -85,7 +101,7 @@ export default function MobileStickyTicketBar({
     <aside
       className="mobile-sticky-ticket-bar"
       data-visible={isVisible ? "true" : "false"}
-      aria-label={isEn ? "Quick ticket navigation" : "快速購票導覽列"}
+      aria-label={pickLang(NAV_ARIA, locale)}
       aria-hidden={!isVisible}
     >
       <div className="mobile-sticky-ticket-bar__inner">
@@ -103,7 +119,7 @@ export default function MobileStickyTicketBar({
             type="button"
             className="mobile-sticky-ticket-bar__dismiss"
             onClick={() => setDismissed(true)}
-            aria-label={isEn ? "Dismiss quick-buy bar" : "關閉快速購票列"}
+            aria-label={pickLang(DISMISS_ARIA, locale)}
             tabIndex={isVisible ? 0 : -1}
           >
             <span aria-hidden="true">×</span>

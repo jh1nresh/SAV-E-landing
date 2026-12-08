@@ -26,7 +26,7 @@ import {
   type SocialPlacePackPublic,
   type SocialPlaceWithLinks,
 } from "../../lib/social-places-utils";
-import { TESTFLIGHT_URL } from "../site";
+import { TESTFLIGHT_URL, hrefWithLang, pickLang, type SiteLang } from "../site";
 import { useSiteLang } from "../SiteChrome";
 import TestList from "../TestList";
 import AffiliateClickTracker from "../components/AffiliateClickTracker";
@@ -38,18 +38,325 @@ function hostMatches(host: string, domain: string): boolean {
   return host === domain || host.endsWith(`.${domain}`);
 }
 
-function formatOfficialSocialLabel(url: string): string {
+function formatOfficialSocialLabel(url: string, lang: SiteLang): string {
   try {
     const host = new URL(url).hostname.toLowerCase();
-    if (hostMatches(host, "instagram.com")) return "IG 官方 ↗";
-    if (hostMatches(host, "threads.com") || hostMatches(host, "threads.net")) return "Threads 官方 ↗";
-    if (hostMatches(host, "facebook.com") || hostMatches(host, "fb.com")) return "FB 粉專 ↗";
+    if (hostMatches(host, "instagram.com")) {
+      return pickLang(
+        { "zh-Hant": "IG 官方 ↗", "zh-Hans": "IG 官方 ↗", en: "Instagram ↗", ja: "Instagram 公式 ↗", ko: "Instagram 공식 ↗" },
+        lang,
+      );
+    }
+    if (hostMatches(host, "threads.com") || hostMatches(host, "threads.net")) {
+      return pickLang(
+        { "zh-Hant": "Threads 官方 ↗", "zh-Hans": "Threads 官方 ↗", en: "Threads ↗", ja: "Threads 公式 ↗", ko: "Threads 공식 ↗" },
+        lang,
+      );
+    }
+    if (hostMatches(host, "facebook.com") || hostMatches(host, "fb.com")) {
+      return pickLang(
+        { "zh-Hant": "FB 粉專 ↗", "zh-Hans": "FB 主页 ↗", en: "Facebook ↗", ja: "Facebook ↗", ko: "Facebook ↗" },
+        lang,
+      );
+    }
     if (hostMatches(host, "youtube.com") || hostMatches(host, "youtu.be")) return "YouTube ↗";
-    if (hostMatches(host, "line.me") || hostMatches(host, "lin.ee")) return "LINE 官方 ↗";
+    if (hostMatches(host, "line.me") || hostMatches(host, "lin.ee")) {
+      return pickLang(
+        { "zh-Hant": "LINE 官方 ↗", "zh-Hans": "LINE 官方 ↗", en: "LINE ↗", ja: "LINE 公式 ↗", ko: "LINE 공식 ↗" },
+        lang,
+      );
+    }
   } catch {
     /* ignore */
   }
-  return "官方社群 ↗";
+  return pickLang(
+    { "zh-Hant": "官方社群 ↗", "zh-Hans": "官方社媒 ↗", en: "Official Social ↗", ja: "公式SNS ↗", ko: "공식 SNS ↗" },
+    lang,
+  );
+}
+
+const EXPLORE_COPY = {
+  backToMetro: {
+    "zh-Hant": "← 回到台北・上海捷運美食地圖",
+    "zh-Hans": "← 返回台北·上海地铁美食地图",
+    en: "← Back to Metro food maps",
+    ja: "← 台北・上海の駅グルメマップへ戻る",
+    ko: "← 타이베이·상하이 지하철 맛집 지도로 돌아가기",
+  },
+  eyebrow: {
+    "zh-Hant": "SAVVY · 無業配創作者口碑地圖",
+    "zh-Hans": "SAVVY · 无广创作者口碑地图",
+    en: "SAVVY · UNBIASED SOCIAL MAP",
+    ja: "SAVVY · 広告なしクリエイター口コミマップ",
+    ko: "SAVVY · 광고 없는 크리에이터 후기 지도",
+  },
+  title: {
+    "zh-Hant": "別人怎麼說：無業配美食與旅遊地圖",
+    "zh-Hans": "大家怎么说：无广美食与旅行地图",
+    en: "What People Really Say — Zero Paid Ads",
+    ja: "みんなのリアルな声：広告なしグルメ＆旅マップ",
+    ko: "실제 후기로 보는 광고 없는 맛집·여행 지도",
+  },
+  lead: {
+    "zh-Hant":
+      "把 @savvysave_、@zeke_6973 與社群核實口碑整理在同一張地圖：自動攔截業配與公關文，同時看「好評亮點」、「老實說雷點」與進大陸打車／地鐵／海外支付資訊。",
+    "zh-Hans":
+      "把 @savvysave_、@zeke_6973 与社区核实口碑整理在同一张地图：自动拦截推广与公关文，同时查看「好评亮点」、「老实说避坑」与内地打车／地铁／海外支付信息。",
+    en: "Compare honest highlights, real caveats, and Mainland China survival tips across verified creators like @savvysave_ and @zeke_6973 — with paid promotions automatically quarantined.",
+    ja: "@savvysave_ や @zeke_6973 などの認証クリエイターの実体験を1枚のマップに集約。PR投稿を自動除外し、好評ポイント・正直な注意点・中国本土の決済＆移動情報までまとめて確認できます。",
+    ko: "@savvysave_, @zeke_6973 등 검증된 크리에이터의 실제 후기를 한 지도에 모았습니다. 협찬·광고 게시물을 자동 필터링해 좋은 점, 솔직한 주의사항, 중국 본토 이동·결제 팁까지 한눈에 확인하세요.",
+  },
+  statsAria: {
+    "zh-Hant": "無業配核實統計",
+    "zh-Hans": "无广核实统计",
+    en: "Verification statistics",
+    ja: "認証統計",
+    ko: "검증 통계",
+  },
+  statPlaces: {
+    "zh-Hant": "已核實地點",
+    "zh-Hans": "已核实地点",
+    en: "Verified places",
+    ja: "認証済みスポット",
+    ko: "검증된 장소",
+  },
+  statSources: {
+    "zh-Hant": "無業配公開來源",
+    "zh-Hans": "无广公开来源",
+    en: "Ad-free sources",
+    ja: "広告なし公開ソース",
+    ko: "광고 없는 출처",
+  },
+  statCreators: {
+    "zh-Hant": "收錄創作者",
+    "zh-Hans": "收录创作者",
+    en: "Creators indexed",
+    ja: "収録クリエイター",
+    ko: "수록 크리에이터",
+  },
+  statBlocked: {
+    "zh-Hant": "已攔截疑似業配",
+    "zh-Hans": "已拦截疑似推广",
+    en: "Paid ads blocked",
+    ja: "除外したPR疑い",
+    ko: "차단된 광고 의심",
+  },
+  filterAria: {
+    "zh-Hant": "篩選地點",
+    "zh-Hans": "筛选地点",
+    en: "Filter places",
+    ja: "スポットを絞り込む",
+    ko: "장소 필터링",
+  },
+  cityLabel: {
+    "zh-Hant": "選擇城市",
+    "zh-Hans": "选择城市",
+    en: "CITY",
+    ja: "都市を選択",
+    ko: "도시 선택",
+  },
+  cityGroupAria: {
+    "zh-Hant": "依城市篩選",
+    "zh-Hans": "按城市筛选",
+    en: "Filter by city",
+    ja: "都市で絞り込む",
+    ko: "도시별 필터",
+  },
+  allCities: {
+    "zh-Hant": "全部城市",
+    "zh-Hans": "全部城市",
+    en: "All Cities",
+    ja: "すべての都市",
+    ko: "전체 도시",
+  },
+  creatorLabel: {
+    "zh-Hant": "創作者口袋名單",
+    "zh-Hans": "创作者口袋名单",
+    en: "CREATOR COLLECTION",
+    ja: "クリエイター別リスト",
+    ko: "크리에이터 컬렉션",
+  },
+  creatorGroupAria: {
+    "zh-Hant": "依創作者篩選",
+    "zh-Hans": "按创作者筛选",
+    en: "Filter by creator",
+    ja: "クリエイターで絞り込む",
+    ko: "크리에이터별 필터",
+  },
+  allCreators: {
+    "zh-Hant": "全部創作者",
+    "zh-Hans": "全部创作者",
+    en: "All Creators",
+    ja: "すべてのクリエイター",
+    ko: "전체 크리에이터",
+  },
+  searchPlaceholder: {
+    "zh-Hant": "搜尋店名、地鐵站、招牌菜或注意事項（例如：紅燒肉、雙連、排隊）",
+    "zh-Hans": "搜索店名、地铁站、招牌菜或注意事项（例如：红烧肉、双连、排队）",
+    en: "Search place, district, signature dish, or caveat...",
+    ja: "店名・駅名・名物料理・注意点で検索...",
+    ko: "매장명, 지하철역, 대표 메뉴, 주의사항 검색...",
+  },
+  searchAria: {
+    "zh-Hant": "搜尋已核實地點",
+    "zh-Hans": "搜索已核实地点",
+    en: "Search verified places",
+    ja: "認証済みスポットを検索",
+    ko: "검증된 장소 검색",
+  },
+  chinaKitOnly: {
+    "zh-Hant": "只看含進大陸安心條",
+    "zh-Hans": "仅看含内地出行贴士",
+    en: "China Survival Kit only",
+    ja: "中国本土キット付きのみ",
+    ko: "중국 본토 키트 포함만 보기",
+  },
+  resetFilters: {
+    "zh-Hant": "重設篩選",
+    "zh-Hans": "重置筛选",
+    en: "Reset filters",
+    ja: "フィルターをリセット",
+    ko: "필터 초기화",
+  },
+  loadingPlaces: {
+    "zh-Hant": "載入無業配核實地點中…",
+    "zh-Hans": "加载无广核实地点中…",
+    en: "Loading verified places...",
+    ja: "認証済みスポットを読み込み中…",
+    ko: "검증된 장소 불러오는 중…",
+  },
+  emptyState: {
+    "zh-Hant": "目前篩選條件沒有符合的已核實地點，試著切換城市或創作者看看。",
+    "zh-Hans": "当前筛选条件没有符合的已核实地点，试试切换城市或创作者看看。",
+    en: "No verified places match the current filters.",
+    ja: "条件に一致するスポットがありません。都市やクリエイターを切り替えてみてください。",
+    ko: "현재 조건에 맞는 검증된 장소가 없습니다. 도시나 크리에이터를 바꿔보세요.",
+  },
+  cnTag: {
+    "zh-Hant": "進大陸支援",
+    "zh-Hans": "内地出行支持",
+    en: "CN Inbound Kit",
+    ja: "中国本土ガイド付き",
+    ko: "중국 본토 지원",
+  },
+  transit: { "zh-Hant": "交通：", "zh-Hans": "交通：", en: "Transit: ", ja: "アクセス：", ko: "교통: " },
+  address: { "zh-Hant": "地址：", "zh-Hans": "地址：", en: "Address: ", ja: "住所：", ko: "주소: " },
+  hours: { "zh-Hant": "營業：", "zh-Hans": "营业：", en: "Hours: ", ja: "営業時間：", ko: "영업시간: " },
+  phone: { "zh-Hant": "電話：", "zh-Hans": "电话：", en: "Phone: ", ja: "電話：", ko: "전화: " },
+  website: { "zh-Hant": "官網 ↗", "zh-Hans": "官网 ↗", en: "Website ↗", ja: "公式サイト ↗", ko: "공식 웹사이트 ↗" },
+  checkingReviews: {
+    "zh-Hant": "搜尋近兩年口碑中…",
+    "zh-Hans": "正在查询近两年口碑…",
+    en: "Checking 2025–2026 reviews...",
+    ja: "2025〜2026年の口コミを確認中…",
+    ko: "2025–2026 최신 후기 조회 중…",
+  },
+  fetchReviews: {
+    "zh-Hant": "即時查 2025–2026 大家怎麼說",
+    "zh-Hans": "实时查 2025–2026 大家怎么说",
+    en: "Fetch 2025–2026 reviews",
+    ja: "2025〜2026年の最新口コミを取得",
+    ko: "2025–2026 최신 후기 불러오기",
+  },
+  appleMaps: { "zh-Hant": "Apple 地圖 ↗", "zh-Hans": "Apple 地图 ↗", en: "Apple Maps ↗", ja: "Apple マップ ↗", ko: "Apple 지도 ↗" },
+  amap: { "zh-Hant": "高德地圖 ↗", "zh-Hans": "高德地图 ↗", en: "Amap ↗", ja: "高徳地図（Amap） ↗", ko: "고덕지도(Amap) ↗" },
+  openInSavvy: {
+    "zh-Hant": "在 Savvy App 收藏 ↗",
+    "zh-Hans": "在 Savvy App 收藏 ↗",
+    en: "Open in Savvy App ↗",
+    ja: "Savvy アプリで保存 ↗",
+    ko: "Savvy 앱에서 저장 ↗",
+  },
+  appCtaTitle: {
+    "zh-Hant": "把 Threads、IG、小紅書看到的好店，全存進 Savvy 自己的地圖",
+    "zh-Hans": "把 Threads、IG、小红书看到的好店，全存进 Savvy 自己的地图",
+    en: "Keep all your saved spots in one ad-free map with Savvy iOS",
+    ja: "Threads・IG・小紅書で見つけたお店をすべて Savvy のマイマップに保存",
+    ko: "Threads·IG·샤오홍슈에서 본 맛집을 모두 Savvy 나만의 지도에 저장하세요",
+  },
+  appCtaBody: {
+    "zh-Hant":
+      "不用在大眾點評、高德地圖與一堆截圖之間切換。在 iPhone 把貼文連結分享給 Savvy，直接看無業配「別人怎麼說」、進大陸安心打車卡，出門一鍵導航。",
+    "zh-Hans":
+      "不用在大众点评、高德地图和一堆截图之间反复切换。在 iPhone 把帖子链接分享给 Savvy，直接看无广「大家怎么说」和打车卡，出门一键导航。",
+    en: "Stop juggling Dianping, Meituan, Amap, and screenshots. Share any link to Savvy to see unbiased highlights, honest caveats, and a full-screen Simplified Chinese taxi card offline.",
+    ja: "スクショや複数アプリの行き来は不要。iPhone からリンクを Savvy に共有するだけで、広告なしの口コミ要約や中国語タクシーカードをすぐ確認できます。",
+    ko: "스크린샷과 여러 앱을 오갈 필요 없이 iPhone에서 링크를 Savvy에 공유하면 광고 없는 후기 요약과 오프라인 택시 카드를 바로 확인할 수 있습니다.",
+  },
+  openTestFlight: {
+    "zh-Hant": "開啟 Savvy iOS 測試版 (TestFlight) ↗",
+    "zh-Hans": "打开 Savvy iOS 测试版 (TestFlight) ↗",
+    en: "Open in Savvy App (TestFlight) ↗",
+    ja: "Savvy iOS ベータ版を開く (TestFlight) ↗",
+    ko: "Savvy iOS 베타 열기 (TestFlight) ↗",
+  },
+  previewWorkspace: {
+    "zh-Hant": "先試用網頁版行程工作區 →",
+    "zh-Hans": "先试用网页版行程工作区 →",
+    en: "Preview Web Workspace →",
+    ja: "ウェブ版ワークスペースを試す →",
+    ko: "웹 워크스페이스 미리보기 →",
+  },
+  moreGuidesAria: {
+    "zh-Hant": "更多 Savvy 攻略",
+    "zh-Hans": "更多 Savvy 攻略",
+    en: "More Savvy guides",
+    ja: "その他の Savvy ガイド",
+    ko: "더 많은 Savvy 가이드",
+  },
+  exploreMore: {
+    "zh-Hant": "延伸探索",
+    "zh-Hans": "延伸探索",
+    en: "Explore more guides",
+    ja: "さらに探す",
+    ko: "더 둘러보기",
+  },
+  metroMapsLink: {
+    "zh-Hant": "台北・上海捷運美食地圖 →",
+    "zh-Hans": "台北·上海地铁美食地图 →",
+    en: "Taipei & Shanghai Metro food maps →",
+    ja: "台北・上海の駅グルメマップ →",
+    ko: "타이베이·상하이 지하철 맛집 지도 →",
+  },
+  travelGuidesLink: {
+    "zh-Hant": "自由行攻略總覽 →",
+    "zh-Hans": "自由行攻略总览 →",
+    en: "City travel guides →",
+    ja: "都市別旅行ガイド →",
+    ko: "도시별 여행 가이드 →",
+  },
+  postsLink: {
+    "zh-Hant": "@savvysave_ 城市貼文彙整 →",
+    "zh-Hans": "@savvysave_ 城市贴文汇总 →",
+    en: "@savvysave_ Threads archive →",
+    ja: "@savvysave_ 街ポスト一覧 →",
+    ko: "@savvysave_ 도시 포스트 모음 →",
+  },
+  savingGuidesLink: {
+    "zh-Hant": "收藏整理指南 →",
+    "zh-Hans": "收藏整理指南 →",
+    en: "How to organize saved places →",
+    ja: "保存スポットの整理ガイド →",
+    ko: "저장한 장소 정리 가이드 →",
+  },
+} as const;
+
+function pickCatOrPrec(
+  entry: { zh: string; zhHans?: string; en: string; ja?: string; ko?: string },
+  lang: SiteLang,
+): string {
+  switch (lang) {
+    case "zh-Hant":
+      return entry.zh;
+    case "zh-Hans":
+      return entry.zhHans ?? entry.zh;
+    case "en":
+      return entry.en;
+    case "ja":
+      return entry.ja ?? entry.en;
+    case "ko":
+      return entry.ko ?? entry.en;
+  }
 }
 
 export interface ExploreClientProps {
@@ -73,6 +380,7 @@ export default function ExploreClient({
 }: ExploreClientProps) {
   const { lang } = useSiteLang();
   const isEn = lang === "en";
+  const preferEn = lang === "en" || lang === "ja" || lang === "ko";
 
   const [places, setPlaces] = useState<SocialPlaceWithLinks[]>(initialPlaces);
   const [creatorDirectory, setCreatorDirectory] = useState<CreatorProfilePublic[]>(creators);
@@ -165,14 +473,32 @@ export default function ExploreClient({
       if (res.status === 429) {
         setRefreshStatusById((prev) => ({
           ...prev,
-          [placeId]: isEn ? "Rate limit reached — retry soon" : "查詢過頻，請稍後再試",
+          [placeId]: pickLang(
+            {
+              "zh-Hant": "查詢過頻，請稍後再試",
+              "zh-Hans": "查询过于频繁，请稍后再试",
+              en: "Rate limit reached — retry soon",
+              ja: "リクエストが集中しています。しばらくしてからお試しください",
+              ko: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요",
+            },
+            lang,
+          ),
         }));
         return;
       }
       if (!res.ok) {
         setRefreshStatusById((prev) => ({
           ...prev,
-          [placeId]: isEn ? "Could not fetch right now" : "暫時無法連線查詢",
+          [placeId]: pickLang(
+            {
+              "zh-Hant": "暫時無法連線查詢",
+              "zh-Hans": "暂时无法连接查询",
+              en: "Could not fetch right now",
+              ja: "現在取得できませんでした",
+              ko: "지금은 불러올 수 없습니다",
+            },
+            lang,
+          ),
         }));
         return;
       }
@@ -189,21 +515,51 @@ export default function ExploreClient({
         ...prev,
         [placeId]:
           added > 0
-            ? isEn
-              ? `Updated (+${added} recent reviews)`
-              : `已補入 ${added} 則近兩年口碑`
+            ? pickLang(
+                {
+                  "zh-Hant": `已補入 ${added} 則近兩年口碑`,
+                  "zh-Hans": `已补入 ${added} 条近两年口碑`,
+                  en: `Updated (+${added} recent reviews)`,
+                  ja: `最新の口コミを${added}件追加しました`,
+                  ko: `최근 후기 ${added}건을 추가했습니다`,
+                },
+                lang,
+              )
             : payload.cached
-              ? isEn
-                ? "Recently checked (24h cache)"
-                : "近 24 小時內已查過最新口碑"
-              : isEn
-                ? "No new 2025-2026 posts found"
-                : "目前無新增 2025–2026 公開貼文",
+              ? pickLang(
+                  {
+                    "zh-Hant": "近 24 小時內已查過最新口碑",
+                    "zh-Hans": "近 24 小时内已查询过最新口碑",
+                    en: "Recently checked (24h cache)",
+                    ja: "過去24時間以内に確認済みです",
+                    ko: "최근 24시간 내 최신 후기를 확인했습니다",
+                  },
+                  lang,
+                )
+              : pickLang(
+                  {
+                    "zh-Hant": "目前無新增 2025–2026 公開貼文",
+                    "zh-Hans": "目前无新增 2025–2026 公开帖子",
+                    en: "No new 2025-2026 posts found",
+                    ja: "2025–2026年の新しい公開投稿は見つかりませんでした",
+                    ko: "2025–2026년 신규 공개 게시물이 없습니다",
+                  },
+                  lang,
+                ),
       }));
     } catch {
       setRefreshStatusById((prev) => ({
         ...prev,
-        [placeId]: isEn ? "Could not fetch right now" : "暫時無法連線查詢",
+        [placeId]: pickLang(
+          {
+            "zh-Hant": "暫時無法連線查詢",
+            "zh-Hans": "暂时无法连接查询",
+            en: "Could not fetch right now",
+            ja: "現在取得できませんでした",
+            ko: "지금은 불러올 수 없습니다",
+          },
+          lang,
+        ),
       }));
     } finally {
       setRefreshingIds((prev) => ({ ...prev, [placeId]: false }));
@@ -667,8 +1023,25 @@ export default function ExploreClient({
 
   const activeCityLabel =
     selectedCity === "all"
-      ? { zh: "全球熱門城市", en: "Global Cities" }
-      : getCityDisplayLabel(selectedCity);
+      ? {
+          zh: "全球熱門城市",
+          zhHans: "全球热门城市",
+          en: "Global Cities",
+          ja: "世界の人気都市",
+          ko: "전 세계 인기 도시",
+        }
+      : { ...getCityDisplayLabel(selectedCity) };
+
+  const activeCityText =
+    lang === "zh-Hant"
+      ? activeCityLabel.zh
+      : lang === "zh-Hans"
+        ? ("zhHans" in activeCityLabel && activeCityLabel.zhHans) || activeCityLabel.zh
+        : lang === "ja"
+          ? ("ja" in activeCityLabel && activeCityLabel.ja) || activeCityLabel.en
+          : lang === "ko"
+            ? ("ko" in activeCityLabel && activeCityLabel.ko) || activeCityLabel.en
+            : activeCityLabel.en;
 
   const hasMainlandInView = useMemo(() => {
     if (selectedCity !== "all") {
@@ -694,68 +1067,46 @@ export default function ExploreClient({
 
   return (
     <main className="guide-shell explore-shell" lang={lang}>
-      <a className="guide-back" href="/metro">
-        {isEn ? "← Back to Metro food maps" : "← 回到台北・上海捷運美食地圖"}
+      <a className="guide-back" href={hrefWithLang("/metro", lang)}>
+        {pickLang(EXPLORE_COPY.backToMetro, lang)}
       </a>
 
       <header className="guide-header">
-        <p className="guide-eyebrow">
-          {isEn
-            ? "SAVVY · UNBIASED SOCIAL MAP"
-            : "SAVVY · 無業配創作者口碑地圖"}
-        </p>
-        <h1 className="guide-title">
-          {isEn
-            ? "What People Really Say — Zero Paid Ads"
-            : "別人怎麼說：無業配美食與旅遊地圖"}
-        </h1>
-        <p className="guide-lead">
-          {isEn
-            ? "Compare honest highlights, real caveats, and Mainland China survival tips across verified creators like @savvysave_ and @zeke_6973 — with paid promotions automatically quarantined."
-            : "把 @savvysave_、@zeke_6973 與社群核實口碑整理在同一張地圖：自動攔截業配與公關文，同時看「好評亮點」、「老實說雷點」與進大陸打車／地鐵／海外支付資訊。"}
-        </p>
+        <p className="guide-eyebrow">{pickLang(EXPLORE_COPY.eyebrow, lang)}</p>
+        <h1 className="guide-title">{pickLang(EXPLORE_COPY.title, lang)}</h1>
+        <p className="guide-lead">{pickLang(EXPLORE_COPY.lead, lang)}</p>
 
-        <div className="explore-stats" aria-label={isEn ? "Verification statistics" : "無業配核實統計"}>
+        <div className="explore-stats" aria-label={pickLang(EXPLORE_COPY.statsAria, lang)}>
           <div className="explore-stat">
             <span className="explore-stat__num">{summary.total_places}</span>
-            <span className="explore-stat__label">
-              {isEn ? "Verified places" : "已核實地點"}
-            </span>
+            <span className="explore-stat__label">{pickLang(EXPLORE_COPY.statPlaces, lang)}</span>
           </div>
           <div className="explore-stat">
             <span className="explore-stat__num">{summary.total_verified_links}</span>
-            <span className="explore-stat__label">
-              {isEn ? "Ad-free sources" : "無業配公開來源"}
-            </span>
+            <span className="explore-stat__label">{pickLang(EXPLORE_COPY.statSources, lang)}</span>
           </div>
           <div className="explore-stat">
             <span className="explore-stat__num">{summary.creators_indexed}</span>
-            <span className="explore-stat__label">
-              {isEn ? "Creators indexed" : "收錄創作者"}
-            </span>
+            <span className="explore-stat__label">{pickLang(EXPLORE_COPY.statCreators, lang)}</span>
           </div>
           <div className="explore-stat">
             <span className="explore-stat__num">{summary.total_quarantined_links}</span>
-            <span className="explore-stat__label">
-              {isEn ? "Paid ads blocked" : "已攔截疑似業配"}
-            </span>
+            <span className="explore-stat__label">{pickLang(EXPLORE_COPY.statBlocked, lang)}</span>
           </div>
         </div>
       </header>
 
-      <section className="explore-controls" aria-label={isEn ? "Filter places" : "篩選地點"}>
+      <section className="explore-controls" aria-label={pickLang(EXPLORE_COPY.filterAria, lang)}>
         <div className="explore-control-group">
-          <span className="explore-control-label">
-            {isEn ? "CITY" : "選擇城市"}
-          </span>
-          <div className="explore-pills" role="group" aria-label={isEn ? "Filter by city" : "依城市篩選"}>
+          <span className="explore-control-label">{pickLang(EXPLORE_COPY.cityLabel, lang)}</span>
+          <div className="explore-pills" role="group" aria-label={pickLang(EXPLORE_COPY.cityGroupAria, lang)}>
             <button
               type="button"
               className="explore-pill"
               aria-pressed={selectedCity === "all"}
               onClick={() => handleSelectCity("all")}
             >
-              <span>{isEn ? "All Cities" : "全部城市"}</span>
+              <span>{pickLang(EXPLORE_COPY.allCities, lang)}</span>
               <span className="explore-pill__count">{summary.total_places}</span>
             </button>
             {cities.map((city) => (
@@ -766,7 +1117,7 @@ export default function ExploreClient({
                 aria-pressed={selectedCity === city.id}
                 onClick={() => handleSelectCity(city.id)}
               >
-                <span>{isEn ? city.labelEn : `${city.labelZh} ${city.labelEn}`}</span>
+                <span>{preferEn ? city.labelEn : `${city.labelZh} ${city.labelEn}`}</span>
                 <span className="explore-pill__count">{city.count}</span>
               </button>
             ))}
@@ -774,17 +1125,15 @@ export default function ExploreClient({
         </div>
 
         <div className="explore-control-group">
-          <span className="explore-control-label">
-            {isEn ? "CREATOR COLLECTION" : "創作者口袋名單"}
-          </span>
-          <div className="explore-pills" role="group" aria-label={isEn ? "Filter by creator" : "依創作者篩選"}>
+          <span className="explore-control-label">{pickLang(EXPLORE_COPY.creatorLabel, lang)}</span>
+          <div className="explore-pills" role="group" aria-label={pickLang(EXPLORE_COPY.creatorGroupAria, lang)}>
             <button
               type="button"
               className="explore-pill"
               aria-pressed={selectedCreator === "all"}
               onClick={() => handleSelectCreator("all")}
             >
-              <span>{isEn ? "All Creators" : "全部創作者"}</span>
+              <span>{pickLang(EXPLORE_COPY.allCreators, lang)}</span>
             </button>
             {visibleCreators.map((creator) => {
               const count = creatorCounts.get(creator.creator_handle) ?? 0;
@@ -818,12 +1167,8 @@ export default function ExploreClient({
               setQuery(event.target.value);
               setVisibleCount(PAGE_SIZE);
             }}
-            placeholder={
-              isEn
-                ? "Search place, district, signature dish, or caveat..."
-                : "搜尋店名、地鐵站、招牌菜或注意事項（例如：紅燒肉、雙連、排隊）"
-            }
-            aria-label={isEn ? "Search verified places" : "搜尋已核實地點"}
+            placeholder={pickLang(EXPLORE_COPY.searchPlaceholder, lang)}
+            aria-label={pickLang(EXPLORE_COPY.searchAria, lang)}
           />
           {(hasMainlandInView || onlyChinaKit) && (
             <button
@@ -832,35 +1177,65 @@ export default function ExploreClient({
               aria-pressed={onlyChinaKit}
               onClick={() => setOnlyChinaKit((prev) => !prev)}
             >
-              {isEn ? "China Survival Kit only" : "只看含進大陸安心條"}
+              {pickLang(EXPLORE_COPY.chinaKitOnly, lang)}
             </button>
           )}
         </div>
       </section>
 
       {mapPins.length > 0 && (
-        <section className="explore-minimap" aria-label={isEn ? "City pin overview" : "城市座標總覽"}>
+        <section
+          className="explore-minimap"
+          aria-label={pickLang(
+            {
+              "zh-Hant": "城市座標總覽",
+              "zh-Hans": "城市坐标总览",
+              en: "City pin overview",
+              ja: "都市ピン一覧",
+              ko: "도시 핀 개요",
+            },
+            lang,
+          )}
+        >
           <div className="explore-minimap__head">
             <h2 className="explore-minimap__title">
-              {isEn
+              {lang === "en"
                 ? `${activeCityLabel.en} Verified Pins (${mapPins.length})`
-                : `${activeCityLabel.zh}無業配核實點位（顯示 ${mapPins.length} 處）`}
+                : lang === "ja"
+                  ? `${activeCityText} 認証済みピン（${mapPins.length}件）`
+                  : lang === "ko"
+                    ? `${activeCityText} 검증된 장소 핀 (${mapPins.length}곳)`
+                    : lang === "zh-Hans"
+                      ? `${activeCityText}无广核实点位（显示 ${mapPins.length} 处）`
+                      : `${activeCityLabel.zh}無業配核實點位（顯示 ${mapPins.length} 處）`}
             </h2>
             <span className="explore-minimap__hint">
-              {isEn
-                ? "Click any pin to jump to its unbiased consensus"
-                : "點擊任一座標點，快速跳到「別人怎麼說」卡片"}
+              {pickLang(
+                {
+                  "zh-Hant": "點擊任一座標點，快速跳到「別人怎麼說」卡片",
+                  "zh-Hans": "点击任一坐标点，快速跳到「大家怎么说」卡片",
+                  en: "Click any pin to jump to its unbiased consensus",
+                  ja: "ピンをタップすると該当スポットの口コミへ移動します",
+                  ko: "핀을 누르면 해당 장소의 실제 후기 카드로 이동합니다",
+                },
+                lang,
+              )}
             </span>
           </div>
           <svg
             className="explore-minimap__svg"
             viewBox="0 0 640 220"
             role="img"
-            aria-label={
-              isEn
-                ? `Relative map coordinates of ${mapPins.length} verified places in ${activeCityLabel.en}`
-                : `${activeCityLabel.zh} ${mapPins.length} 處核實地點相對位置示意圖`
-            }
+            aria-label={pickLang(
+              {
+                "zh-Hant": `${activeCityLabel.zh} ${mapPins.length} 處核實地點相對位置示意圖`,
+                "zh-Hans": `${activeCityText} ${mapPins.length} 处核实地点相对位置示意图`,
+                en: `Relative map coordinates of ${mapPins.length} verified places in ${activeCityLabel.en}`,
+                ja: `${activeCityText}の認証済みスポット${mapPins.length}件の位置マップ`,
+                ko: `${activeCityText} 검증된 장소 ${mapPins.length}곳의 상대 위치 지도`,
+              },
+              lang,
+            )}
           >
             <g stroke="currentColor" strokeOpacity="0.1" strokeWidth="1">
               <line x1="0" y1="55" x2="640" y2="55" />
@@ -907,16 +1282,34 @@ export default function ExploreClient({
       <div className="explore-results-meta" role="status">
         <span>
           {isLoadingCityShard
-            ? isEn
+            ? lang === "en"
               ? `Loading ${activeCityLabel.en} verified spots...`
-              : `載入 ${activeCityLabel.zh} 無業配核實地點中…`
+              : lang === "ja"
+                ? `${activeCityText}の認証済みスポットを読み込み中…`
+                : lang === "ko"
+                  ? `${activeCityText} 검증된 장소 불러오는 중…`
+                  : lang === "zh-Hans"
+                    ? `加载 ${activeCityText} 无广核实地点中…`
+                    : `載入 ${activeCityLabel.zh} 無業配核實地點中…`
             : isResolvingCreatorParam || isLoadingCreatorShards
-              ? isEn
+              ? lang === "en"
                 ? `Loading ${selectedCreator !== "all" ? selectedCreator : "creator"} verified spots...`
-                : `載入 ${selectedCreator !== "all" ? selectedCreator : "創作者"} 無業配核實地點中…`
-              : isEn
+                : lang === "ja"
+                  ? `${selectedCreator !== "all" ? selectedCreator : "クリエイター"}のスポットを読み込み中…`
+                  : lang === "ko"
+                    ? `${selectedCreator !== "all" ? selectedCreator : "크리에이터"} 장소 불러오는 중…`
+                    : lang === "zh-Hans"
+                      ? `加载 ${selectedCreator !== "all" ? selectedCreator : "创作者"} 无广核实地点中…`
+                      : `載入 ${selectedCreator !== "all" ? selectedCreator : "創作者"} 無業配核實地點中…`
+              : lang === "en"
                 ? `Showing ${filteredPlaces.length} verified ${filteredPlaces.length === 1 ? "place" : "places"}`
-                : `目前顯示 ${filteredPlaces.length} 處無業配核實地點`}
+                : lang === "ja"
+                  ? `認証済みスポット ${filteredPlaces.length}件を表示中`
+                  : lang === "ko"
+                    ? `검증된 장소 ${filteredPlaces.length}곳 표시 중`
+                    : lang === "zh-Hans"
+                      ? `当前显示 ${filteredPlaces.length} 处无广核实地点`
+                      : `目前顯示 ${filteredPlaces.length} 處無業配核實地點`}
         </span>
         {(selectedCity !== "all" || selectedCreator !== "all" || query || onlyChinaKit) && (
           <button
@@ -932,7 +1325,7 @@ export default function ExploreClient({
               syncUrl("all", "all");
             }}
           >
-            {isEn ? "Reset filters" : "重設篩選"}
+            {pickLang(EXPLORE_COPY.resetFilters, lang)}
           </button>
         )}
       </div>
@@ -941,12 +1334,8 @@ export default function ExploreClient({
         <div className="explore-empty">
           <p>
             {isLoadingCityShard || isResolvingCreatorParam || isLoadingCreatorShards
-              ? isEn
-                ? "Loading verified places..."
-                : "載入無業配核實地點中…"
-              : isEn
-                ? "No verified places match the current filters."
-                : "目前篩選條件沒有符合的已核實地點，試著切換城市或創作者看看。"}
+              ? pickLang(EXPLORE_COPY.loadingPlaces, lang)
+              : pickLang(EXPLORE_COPY.emptyState, lang)}
           </p>
         </div>
       ) : (
@@ -959,12 +1348,14 @@ export default function ExploreClient({
             const precisionLabel =
               EXPLORE_PRECISION_LABELS[place.coord_precision] ??
               EXPLORE_PRECISION_LABELS.city_centroid;
-            const secondaryName = isEn
+            const secondaryName = preferEn
               ? place.localized_names.zh_hant ?? place.localized_names.zh_hans
               : place.localized_names.en;
-            const displayName = isEn
+            const displayName = preferEn
               ? place.localized_names.en ?? place.canonical_name
-              : place.localized_names.zh_hant ?? place.canonical_name;
+              : lang === "zh-Hans"
+                ? place.localized_names.zh_hans ?? place.localized_names.zh_hant ?? place.canonical_name
+                : place.localized_names.zh_hant ?? place.canonical_name;
 
             return (
               <article
@@ -992,19 +1383,19 @@ export default function ExploreClient({
                 )}
                 <div className="explore-card__top">
                   <span className="explore-tag">
-                    {isEn ? cityLabel.en : cityLabel.zh}
+                    {preferEn ? cityLabel.en : cityLabel.zh}
                     {place.district ? ` · ${place.district}` : ""}
                   </span>
                   <span className="explore-tag">
-                    {isEn ? categoryLabel.en : categoryLabel.zh}
+                    {pickCatOrPrec(categoryLabel, lang)}
                   </span>
                   {place.region_jurisdiction === "CN_MAINLAND" && (
                     <span className="explore-tag explore-tag--cn">
-                      {isEn ? "CN Inbound Kit" : "進大陸支援"}
+                      {pickLang(EXPLORE_COPY.cnTag, lang)}
                     </span>
                   )}
                   <span className="explore-tag">
-                    {isEn ? precisionLabel.en : precisionLabel.zh}
+                    {pickCatOrPrec(precisionLabel, lang)}
                   </span>
                 </div>
 
@@ -1016,25 +1407,25 @@ export default function ExploreClient({
                 <ul className="explore-card__facts">
                   {place.nearest_transit && (
                     <li>
-                      <strong>{isEn ? "Transit: " : "交通："}</strong>
+                      <strong>{pickLang(EXPLORE_COPY.transit, lang)}</strong>
                       {place.nearest_transit}
                     </li>
                   )}
                   {place.address && (
                     <li>
-                      <strong>{isEn ? "Address: " : "地址："}</strong>
+                      <strong>{pickLang(EXPLORE_COPY.address, lang)}</strong>
                       {place.address}
                     </li>
                   )}
                   {place.place_info?.opening_hours && (
                     <li>
-                      <strong>{isEn ? "Hours: " : "營業："}</strong>
+                      <strong>{pickLang(EXPLORE_COPY.hours, lang)}</strong>
                       {place.place_info.opening_hours}
                     </li>
                   )}
                   {place.place_info?.phone && (
                     <li>
-                      <strong>{isEn ? "Phone: " : "電話："}</strong>
+                      <strong>{pickLang(EXPLORE_COPY.phone, lang)}</strong>
                       {place.place_info.phone}
                     </li>
                   )}
@@ -1050,7 +1441,7 @@ export default function ExploreClient({
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        {isEn ? "Website ↗" : "官網 ↗"}
+                        {pickLang(EXPLORE_COPY.website, lang)}
                       </a>
                     )}
                     {(place.place_info?.official_socials ?? []).slice(0, 3).map((socialUrl) => (
@@ -1061,7 +1452,7 @@ export default function ExploreClient({
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        {formatOfficialSocialLabel(socialUrl)}
+                        {formatOfficialSocialLabel(socialUrl, lang)}
                       </a>
                     ))}
                   </div>
@@ -1094,14 +1485,10 @@ export default function ExploreClient({
                       onClick={() => void handleRefreshPlaceReviews(place.savvy_place_id)}
                     >
                       {refreshingIds[place.savvy_place_id]
-                        ? isEn
-                          ? "Checking 2025–2026 reviews..."
-                          : "搜尋近兩年口碑中…"
+                        ? pickLang(EXPLORE_COPY.checkingReviews, lang)
                         : refreshStatusById[place.savvy_place_id]
                           ? refreshStatusById[place.savvy_place_id]
-                          : isEn
-                            ? "Fetch 2025–2026 reviews"
-                            : "即時查 2025–2026 大家怎麼說"}
+                          : pickLang(EXPLORE_COPY.fetchReviews, lang)}
                     </button>
                   )}
                   <a
@@ -1110,7 +1497,7 @@ export default function ExploreClient({
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {isEn ? "Apple Maps ↗" : "Apple 地圖 ↗"}
+                    {pickLang(EXPLORE_COPY.appleMaps, lang)}
                   </a>
                   {place.region_jurisdiction === "CN_MAINLAND" &&
                     place.inbound_china_kit?.amap_map_url && (
@@ -1120,7 +1507,7 @@ export default function ExploreClient({
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        {isEn ? "Amap ↗" : "高德地圖 ↗"}
+                        {pickLang(EXPLORE_COPY.amap, lang)}
                       </a>
                     )}
                   <a
@@ -1129,7 +1516,7 @@ export default function ExploreClient({
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {isEn ? "Open in Savvy App ↗" : "在 Savvy App 收藏 ↗"}
+                    {pickLang(EXPLORE_COPY.openInSavvy, lang)}
                   </a>
                 </div>
               </article>
@@ -1144,9 +1531,15 @@ export default function ExploreClient({
                   className="explore-pill"
                   onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
                 >
-                  {isEn
+                  {lang === "en"
                     ? `Load more (${filteredPlaces.length - visibleCount} remaining)`
-                    : `載入更多無業配地點（還有 ${filteredPlaces.length - visibleCount} 處）`}
+                    : lang === "ja"
+                      ? `もっと見る（残り ${filteredPlaces.length - visibleCount}件）`
+                      : lang === "ko"
+                        ? `더 보기 (${filteredPlaces.length - visibleCount}곳 남음)`
+                        : lang === "zh-Hans"
+                          ? `加载更多无广地点（还有 ${filteredPlaces.length - visibleCount} 处）`
+                          : `載入更多無業配地點（還有 ${filteredPlaces.length - visibleCount} 處）`}
                 </button>
               )}
               {remoteNextOffset !== null && filteredPlaces.length <= visibleCount + PAGE_SIZE && (
@@ -1163,12 +1556,25 @@ export default function ExploreClient({
                   }}
                 >
                   {isLoadingRemote
-                    ? isEn
-                      ? "Loading full catalog..."
-                      : "正在載入全台完整店家庫..."
-                    : isEn
+                    ? pickLang(
+                        {
+                          "zh-Hant": "正在載入全台完整店家庫...",
+                          "zh-Hans": "正在加载完整商家库...",
+                          en: "Loading full catalog...",
+                          ja: "全カタログを読み込み中…",
+                          ko: "전체 목록 불러오는 중…",
+                        },
+                        lang,
+                      )
+                    : lang === "en"
                       ? `Load more from full catalog (${remoteTotal ?? ""} total)`
-                      : `從完整店家庫載入更多（共 ${remoteTotal ?? ""} 處）`}
+                      : lang === "ja"
+                        ? `全カタログからさらに読み込む（全${remoteTotal ?? ""}件）`
+                        : lang === "ko"
+                          ? `전체 카탈로그에서 더 불러오기 (총 ${remoteTotal ?? ""}곳)`
+                          : lang === "zh-Hans"
+                            ? `从完整商家库加载更多（共 ${remoteTotal ?? ""} 处）`
+                            : `從完整店家庫載入更多（共 ${remoteTotal ?? ""} 處）`}
                 </button>
               )}
             </div>
@@ -1184,11 +1590,28 @@ export default function ExploreClient({
           <AffiliateClickTracker />
           <div className="booking-cta__head">
             <h2 className="booking-cta__title" id="explore-booking-heading">
-              {isEn
+              {lang === "en"
                 ? `${activeCityLabel.en} Travel Essentials & No-VPN eSIM`
-                : `${activeCityLabel.zh}行前必備：票券、交通與免翻牆 eSIM`}
+                : lang === "ja"
+                  ? `${activeCityText} 旅行チケット・VPN不要のeSIM`
+                  : lang === "ko"
+                    ? `${activeCityText} 여행 필수 티켓 및 eSIM`
+                    : lang === "zh-Hans"
+                      ? `${activeCityText}行前必备：票券、交通与免翻墙 eSIM`
+                      : `${activeCityLabel.zh}行前必備：票券、交通與免翻牆 eSIM`}
             </h2>
-            <span className="booking-cta__tag">合作預訂｜Active Partners</span>
+            <span className="booking-cta__tag">
+              {pickLang(
+                {
+                  "zh-Hant": "合作預訂｜Active Partners",
+                  "zh-Hans": "合作预订｜Active Partners",
+                  en: "Active Partners",
+                  ja: "公式パートナー予約",
+                  ko: "공식 파트너 예약",
+                },
+                lang,
+              )}
+            </span>
           </div>
           <div className="booking-cta__grid">
             {activeAffiliates.map((item, index) => (
@@ -1220,23 +1643,25 @@ export default function ExploreClient({
             ))}
           </div>
           <p className="booking-cta__disclosure">
-            含合作夥伴連結（僅顯示啟用中之合作平台），透過連結預訂我們可能獲得分潤，不影響您的購買價格。Affiliate
-            links: we may earn a commission at no extra cost to you.
+            {pickLang(
+              {
+                "zh-Hant":
+                  "含合作夥伴連結（僅顯示啟用中之合作平台），透過連結預訂我們可能獲得分潤，不影響您的購買價格。",
+                "zh-Hans":
+                  "含合作伙伴链接（仅显示启用中的合作平台），通过链接预订我们可能获得分润，不影响您的购买价格。",
+                en: "Affiliate links: we may earn a commission at no extra cost to you.",
+                ja: "提携パートナーのアフィリエイトリンクを含みます。ご予約による追加料金は一切かかりません。",
+                ko: "제휴 파트너 링크가 포함되어 있으며 링크를 통해 예약해도 추가 비용은 발생하지 않습니다.",
+              },
+              lang,
+            )}
           </p>
         </section>
       )}
 
       <section className="explore-funnel" aria-labelledby="explore-app-cta">
-        <h2 id="explore-app-cta">
-          {isEn
-            ? "Keep all your saved spots in one ad-free map with Savvy iOS"
-            : "把 Threads、IG、小紅書看到的好店，全存進 Savvy 自己的地圖"}
-        </h2>
-        <p>
-          {isEn
-            ? "Stop juggling Dianping, Meituan, Amap, and screenshots. Share any link to Savvy to see unbiased highlights, honest caveats, and a full-screen Simplified Chinese taxi card offline."
-            : "不用在大眾點評、高德地圖與一堆截圖之間切換。在 iPhone 把貼文連結分享給 Savvy，直接看無業配「別人怎麼說」、進大陸安心打車卡，出門一鍵導航。"}
-        </p>
+        <h2 id="explore-app-cta">{pickLang(EXPLORE_COPY.appCtaTitle, lang)}</h2>
+        <p>{pickLang(EXPLORE_COPY.appCtaBody, lang)}</p>
         <div className="explore-funnel__actions">
           <a
             className="guide-button"
@@ -1244,23 +1669,33 @@ export default function ExploreClient({
             target="_blank"
             rel="noopener noreferrer"
           >
-            {isEn ? "Open in Savvy App (TestFlight) ↗" : "開啟 Savvy iOS 測試版 (TestFlight) ↗"}
+            {pickLang(EXPLORE_COPY.openTestFlight, lang)}
           </a>
           <TestList />
-          <a className="explore-funnel__secondary" href="/#app">
-            {isEn ? "Preview Web Workspace →" : "先試用網頁版行程工作區 →"}
+          <a className="explore-funnel__secondary" href={hrefWithLang("/#app", lang)}>
+            {pickLang(EXPLORE_COPY.previewWorkspace, lang)}
           </a>
         </div>
       </section>
 
       {children}
 
-      <nav className="guide-related" aria-label={isEn ? "More Savvy guides" : "更多 Savvy 攻略"}>
-        <h2>{isEn ? "Explore more guides" : "延伸探索"}</h2>
-        <a href="/metro">{isEn ? "Taipei & Shanghai Metro food maps →" : "台北・上海捷運美食地圖 →"}</a>
-        <a href="/zh-tw/travel">{isEn ? "City travel guides →" : "自由行攻略總覽 →"}</a>
-        <a href="/zh-tw/posts">{isEn ? "@savvysave_ Threads archive →" : "@savvysave_ 城市貼文彙整 →"}</a>
-        <a href="/zh-tw/guides">{isEn ? "How to organize saved places →" : "收藏整理指南 →"}</a>
+      <nav className="guide-related" aria-label={pickLang(EXPLORE_COPY.moreGuidesAria, lang)}>
+        <h2>{pickLang(EXPLORE_COPY.exploreMore, lang)}</h2>
+        <a href={hrefWithLang("/metro", lang)}>{pickLang(EXPLORE_COPY.metroMapsLink, lang)}</a>
+        <a
+          href={
+            lang === "en"
+              ? "/en/travel"
+              : lang === "ja" || lang === "ko"
+                ? hrefWithLang("/en/travel", lang)
+                : hrefWithLang("/zh-tw/travel", lang)
+          }
+        >
+          {pickLang(EXPLORE_COPY.travelGuidesLink, lang)}
+        </a>
+        <a href={hrefWithLang("/zh-tw/posts", lang)}>{pickLang(EXPLORE_COPY.postsLink, lang)}</a>
+        <a href={hrefWithLang("/zh-tw/guides", lang)}>{pickLang(EXPLORE_COPY.savingGuidesLink, lang)}</a>
       </nav>
     </main>
   );

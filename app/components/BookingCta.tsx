@@ -5,6 +5,7 @@ import {
   type AffiliateMerchant,
   type AffiliateSurface,
 } from "../../lib/affiliates";
+import { pickLang } from "../site";
 import AffiliateClickTracker from "./AffiliateClickTracker";
 import "./booking-cta.css";
 
@@ -29,6 +30,13 @@ const DEFAULT_TITLES: Record<AffiliateLocale, Record<AffiliateSurface, string>> 
     metro: "周邊精選票券與出遊優惠",
     explore: "出發前備妥票券與免翻牆上網",
   },
+  "zh-Hans": {
+    travel: "行前预订与交通票券",
+    guide: "出发前顺手备齐这些工具",
+    post: "顺游票券、体验与出游比价",
+    metro: "周边精选票券与出游优惠",
+    explore: "出发前备妥票券与免翻墙上网",
+  },
   en: {
     travel: "Book Hotels, Tickets & Connectivity Before You Go",
     guide: "Helpful Trip Tools Before Departure",
@@ -36,20 +44,73 @@ const DEFAULT_TITLES: Record<AffiliateLocale, Record<AffiliateSurface, string>> 
     metro: "Nearby Hotels & Experience Passes",
     explore: "Travel Essentials & No-VPN eSIM",
   },
+  ja: {
+    travel: "出発前に予約できるチケット・ホテル・eSIM",
+    guide: "出発前にそろえておきたい旅行ツール",
+    post: "周辺チケット・体験・ホテル比較",
+    metro: "駅周辺の体験パス・ホテル予約",
+    explore: "旅行チケット・VPN不要のeSIM",
+  },
+  ko: {
+    travel: "출발 전 미리 예약하는 티켓·숙소·eSIM",
+    guide: "출발 전 챙겨두면 좋은 여행 필수품",
+    post: "주변 티켓·액티비티·숙소 비교",
+    metro: "역 주변 인기 티켓 및 숙소 특가",
+    explore: "여행 필수 티켓 및 VPN 불필요 eSIM",
+  },
 };
 
-function fallbackCtaText(merchant: AffiliateMerchant, isEn: boolean): string {
+const REASSURANCE = {
+  "zh-Hant": "含早鳥優惠・電子憑證",
+  "zh-Hans": "含早鸟优惠 · 电子凭证",
+  en: "Instant e-tickets & live rates",
+  ja: "即時発券・最新料金",
+  ko: "모바일 즉시 발권 · 실시간 요금",
+} as const;
+
+const TOP_PICK = {
+  "zh-Hant": "推薦首選",
+  "zh-Hans": "推荐首选",
+  en: "Top pick",
+  ja: "おすすめ",
+  ko: "추천",
+} as const;
+
+const DISCLOSURE = {
+  "zh-Hant": "含聯盟連結，預訂不影響售價",
+  "zh-Hans": "含联盟链接，预订不影响售价",
+  en: "Affiliate links at no extra cost to you",
+  ja: "アフィリエイトリンクを含みます（追加料金はかかりません）",
+  ko: "제휴 링크가 포함되어 있으며 추가 비용은 발생하지 않습니다",
+} as const;
+
+function fallbackCtaText(merchant: AffiliateMerchant, locale: AffiliateLocale): string {
   switch (merchant) {
     case "klook":
-      return isEn ? "Check tickets" : "買早鳥票";
+      return pickLang(
+        { "zh-Hant": "買早鳥票", "zh-Hans": "买早鸟票", en: "Check tickets", ja: "チケットを見る", ko: "티켓 보기" },
+        locale,
+      );
     case "kkday":
-      return isEn ? "View deals" : "看優惠票";
+      return pickLang(
+        { "zh-Hant": "看優惠票", "zh-Hans": "看优惠票", en: "View deals", ja: "お得に予約", ko: "특가 보기" },
+        locale,
+      );
     case "tripcom":
-      return isEn ? "Check rates" : "查即時價";
+      return pickLang(
+        { "zh-Hant": "查即時價", "zh-Hans": "查实时价", en: "Check rates", ja: "料金を見る", ko: "요금 확인" },
+        locale,
+      );
     case "airalo":
-      return isEn ? "Get eSIM" : "買 eSIM";
+      return pickLang(
+        { "zh-Hant": "買 eSIM", "zh-Hans": "买 eSIM", en: "Get eSIM", ja: "eSIMを購入", ko: "eSIM 보기" },
+        locale,
+      );
     default:
-      return isEn ? "Check price" : "查看優惠";
+      return pickLang(
+        { "zh-Hant": "查看優惠", "zh-Hans": "查看优惠", en: "Check price", ja: "詳細を見る", ko: "가격 확인" },
+        locale,
+      );
   }
 }
 
@@ -63,7 +124,6 @@ export default function BookingCta({
   const items = getAffiliatesForPage(surface, slug, { locale }) as ExtendedAffiliateItem[];
   if (items.length === 0) return null;
 
-  const isEn = locale === "en";
   const heading = title ?? DEFAULT_TITLES[locale][surface];
   const headingId = `booking-cta-${surface}-${slug}-${locale}-${variant}`.replace(/[^a-zA-Z0-9_-]/g, "-");
   const hasExplicitPrimary = items.some((item) => item.primary === true);
@@ -90,7 +150,7 @@ export default function BookingCta({
           {heading}
         </h2>
         <span className="booking-cta__reassurance">
-          {isEn ? "Instant e-tickets & live rates" : "含早鳥優惠・電子憑證"}
+          {pickLang(REASSURANCE, locale)}
         </span>
       </div>
 
@@ -101,7 +161,7 @@ export default function BookingCta({
               item.primary ?? (!hasExplicitPrimary && index === 0),
             );
             const actionText =
-              item.ctaText?.trim() || fallbackCtaText(item.merchant, isEn);
+              item.ctaText?.trim() || fallbackCtaText(item.merchant, locale);
 
             return (
               <a
@@ -124,7 +184,7 @@ export default function BookingCta({
               >
                 {isPrimary && (
                   <span className="booking-cta__pill-badge">
-                    {isEn ? "Top pick" : "推薦首選"}
+                    {pickLang(TOP_PICK, locale)}
                   </span>
                 )}
                 <span className="booking-cta__pill-label">{item.label}</span>
@@ -142,7 +202,7 @@ export default function BookingCta({
               item.primary ?? (!hasExplicitPrimary && index === 0),
             );
             const actionText =
-              item.ctaText?.trim() || fallbackCtaText(item.merchant, isEn);
+              item.ctaText?.trim() || fallbackCtaText(item.merchant, locale);
 
             return (
               <a
@@ -171,7 +231,7 @@ export default function BookingCta({
                     <span className="booking-cta__badges">
                       {isPrimary && (
                         <span className="booking-cta__top-pick">
-                          {isEn ? "Top pick" : "推薦首選"}
+                          {pickLang(TOP_PICK, locale)}
                         </span>
                       )}
                       {item.badge && (
@@ -202,9 +262,7 @@ export default function BookingCta({
       )}
 
       <p className="booking-cta__disclosure">
-        {isEn
-          ? "Affiliate links at no extra cost to you"
-          : "含聯盟連結，預訂不影響售價"}
+        {pickLang(DISCLOSURE, locale)}
       </p>
     </section>
   );

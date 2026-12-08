@@ -1,30 +1,21 @@
 /* Unified Global Header Chrome */
 .site-chrome {
   background: var(--sakura-paper);
-  border-bottom: 1px solid var(--editorial-hairline);
-}
-
-nav.top .brand {
-  color: var(--sakura-brand);
-  text-shadow: none;
-}
-
-nav.top .brand img {
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 7px;
-  box-shadow: 0 1px 3px rgba(30, 29, 27, 0.14);
+  border-bottom: 1px solid var(--sakura-line);
 }
 
 nav.top {
   border-bottom: 0;
 }
 
-.top .chip,
-footer.site .editorial-theme {
+.top .chip.lang-trigger {
+  padding: 0 11px;
+  font: 600 0.8125rem/1 var(--sakura-type);
+}
+
+.top .chip {
   background: var(--sakura-paper);
-  border: 1px solid var(--editorial-hairline);
+  border: 1px solid var(--sakura-line);
   border-radius: 9999px;
   box-shadow: none;
   color: var(--sakura-ink);
@@ -34,22 +25,16 @@ footer.site .editorial-theme {
 }
 
 .top .chip[aria-pressed="true"],
-footer.site .editorial-theme[aria-checked="true"],
-html[lang="en"] .top .chip[data-l="en"] {
+.top .chip[aria-expanded="true"] {
   background: var(--sakura-wash);
-  border-color: var(--sakura-brand);
+  border-color: var(--sakura-edge);
   color: var(--sakura-ink);
 }
 
-html[lang="en"] .top .chip[data-l="zh-Hant"] {
-  background: var(--sakura-paper);
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .top .chip:hover,
-  footer.site .editorial-theme:hover {
-    border-color: var(--sakura-brand);
-    background: var(--editorial-tint);
+  .top .chip:hover {
+    border-color: var(--sakura-edge);
+    background: var(--sakura-wash);
   }
 }
 
@@ -754,20 +739,20 @@ footer.site .editorial-theme {
   }
 }
 
-/* Top Editorial Workspace Nav & Subnav */
+/* Top Unified Pill Workspace Nav */
 nav.top.editorial-nav {
-  grid-template-columns: minmax(max-content, 1fr) minmax(0, 29rem) minmax(max-content, 1fr);
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
 }
 
 nav.top .editorial-tabs {
   grid-column: 2;
   justify-self: center;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  inline-size: 100%;
-  border: 1px solid var(--editorial-hairline);
-  border-radius: 12px;
-  background: var(--editorial-tint);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  inline-size: clamp(24rem, 42vw, 31.5rem);
+  border: 1px solid var(--sakura-line);
+  border-radius: 9999px;
+  background: var(--sakura-paper);
   box-shadow: none;
   overflow: hidden;
 }
@@ -777,75 +762,44 @@ nav.top .editorial-tabs {
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-block-size: 40px;
-  padding: 4px 2px;
-  color: var(--sakura-ink);
-  overflow-wrap: anywhere;
+  padding: 0 6px;
+  color: var(--sakura-muted);
   text-align: center;
   text-decoration: none;
+  white-space: nowrap;
   font: 600 0.875rem/1.25 var(--sakura-type);
   transition: background-color 140ms ease, color 140ms ease;
 }
 
 .editorial-tabs a + a {
-  border-inline-start: 1px solid var(--editorial-hairline-subtle);
+  border-inline-start: 1px solid var(--sakura-line);
 }
 
 .editorial-tabs a[aria-current="page"] {
-  background: var(--sakura-paper);
-  color: var(--sakura-brand);
+  background: var(--sakura-tab-active);
+  color: var(--sakura-ink);
+  font-weight: 700;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .editorial-tabs a:hover {
-    background: var(--sakura-paper);
-    color: var(--sakura-brand);
-  }
-}
-
-nav.editorial-hubs {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  max-inline-size: 1240px;
-  margin-inline: auto;
-  padding: 6px clamp(16px, 3vw, 40px);
-  border-top: 1px solid var(--editorial-hairline-subtle);
-  border-bottom: 0;
-  background: transparent;
-  font: 600 13.5px/1.4 var(--sakura-type);
-}
-
-nav.editorial-hubs a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 36px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  color: var(--sakura-muted);
-  text-decoration: none;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-nav.editorial-hubs a[aria-current="page"] {
-  background: var(--sakura-wash);
-  color: var(--sakura-brand);
-  text-decoration: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  nav.editorial-hubs a:hover {
-    background: var(--editorial-tint);
+    background: var(--sakura-wash);
     color: var(--sakura-ink);
-    text-decoration: none;
   }
 }
 
-.mobile-nav-divider {
-  border: 0;
-  border-top: 1px solid var(--editorial-hairline);
-  margin: 6px 0;
+@media (max-width: 1080px) {
+  nav.top.editorial-nav {
+    width: calc(100% - 2rem);
+    gap: 0.75rem;
+  }
+  nav.top .editorial-tabs {
+    inline-size: clamp(24rem, 46vw, 28rem);
+  }
+  .editorial-tabs a {
+    font-size: 0.8125rem;
+    padding: 0 4px;
+  }
 }
 
 @media (max-width: 800px) {
@@ -853,8 +807,7 @@ nav.editorial-hubs a[aria-current="page"] {
     grid-template-columns: minmax(0, 1fr) auto auto;
     column-gap: 8px;
   }
-  nav.top .editorial-tabs,
-  nav.editorial-hubs {
+  nav.top .editorial-tabs {
     display: none;
   }
   nav.top.editorial-nav .mobile-nav {
@@ -865,11 +818,11 @@ nav.editorial-hubs a[aria-current="page"] {
     place-items: center;
     inline-size: 44px;
     block-size: 44px;
-    border: 1px solid var(--editorial-hairline);
+    border: 1px solid var(--sakura-line);
     border-radius: 9999px;
-    background: var(--sakura-paper, #fff);
+    background: var(--sakura-paper);
     box-shadow: none;
-    color: var(--sakura-ink, #1e1d1b);
+    color: var(--sakura-ink);
     cursor: pointer;
     list-style: none;
   }
@@ -880,25 +833,13 @@ nav.editorial-hubs a[aria-current="page"] {
 
 @media (max-width: 24rem) {
   nav.top.editorial-nav {
-    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
-    column-gap: 8px;
+    width: calc(100% - 1rem);
+    column-gap: 6px;
   }
-  .editorial-nav .brand {
-    gap: 6px;
-    font-size: 1.2rem;
-  }
-  .editorial-nav .brand img {
-    inline-size: 24px;
-    block-size: 24px;
-    border-radius: 6px;
-  }
-  .editorial-nav .chips {
-    gap: 4px;
-  }
-  .editorial-nav .chips .chip {
-    min-width: 40px;
-    min-height: 40px;
-    padding-inline: 8px;
+  nav.top.editorial-nav .mobile-nav,
+  nav.top.editorial-nav .mobile-nav summary {
+    inline-size: 40px;
+    block-size: 40px;
   }
 }
 

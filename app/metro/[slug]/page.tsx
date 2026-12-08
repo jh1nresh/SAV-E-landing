@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getFoodStations, getShanghaiFoodStations, type FoodStation } from '../../../lib/metro';
-import { FOOD_DISCLAIMER, FOOD_DISCLAIMER_EN, foodShopRows } from '../../../lib/metro-logic.mjs';
+import { FOOD_DISCLAIMER, FOOD_DISCLAIMER_BY_LANG, FOOD_DISCLAIMER_EN, foodShopRows } from '../../../lib/metro-logic.mjs';
 import {
   isTouristHub,
   relatedStations,
@@ -107,27 +107,29 @@ function relatedStationPosts(station: FoodStation): ThreadPost[] {
     .slice(0, 2);
 }
 
-const ROW_LABELS_EN: Record<string, string> = {
-  推薦菜: 'Signature dish',
-  價格: 'Price',
-  '價格（人民幣）': 'Price (CNY)',
-  價格出處: 'Price source',
-  地址: 'Address',
-  '出口／步行': 'Exit & walk',
-  營業時間: 'Hours',
-  營業速覽: 'Hours',
+type Label5 = { zhHans: string; en: string; ja: string; ko: string };
+
+const ROW_LABELS_5: Record<string, Label5> = {
+  推薦菜: { zhHans: '推荐菜', en: 'Signature dish', ja: '看板メニュー', ko: '대표 메뉴' },
+  價格: { zhHans: '价格', en: 'Price', ja: '目安価格', ko: '가격' },
+  '價格（人民幣）': { zhHans: '价格（人民币）', en: 'Price (CNY)', ja: '価格（人民元）', ko: '가격 (위안)' },
+  價格出處: { zhHans: '价格出处', en: 'Price source', ja: '価格出典', ko: '가격 출처' },
+  地址: { zhHans: '地址', en: 'Address', ja: '住所', ko: '주소' },
+  '出口／步行': { zhHans: '出口／步行', en: 'Exit & walk', ja: '最寄り出口・徒歩', ko: '출구 · 도보' },
+  營業時間: { zhHans: '营业时间', en: 'Hours', ja: '営業時間', ko: '영업시간' },
+  營業速覽: { zhHans: '营业速览', en: 'Hours', ja: '営業時間', ko: '영업시간' },
 };
 
-const COMPARISON_HEADERS_EN: Record<string, string> = {
-  店家: 'Spot',
-  招牌必點: 'Signature dish',
-  推薦菜: 'Signature dish',
-  時段: 'Best time',
-  參考價: 'Price',
-  週末: 'Weekend',
-  出口步行: 'Exit & walk',
-  '出口／步行': 'Exit & walk',
-  營業速覽: 'Hours',
+const COMPARISON_HEADERS_5: Record<string, Label5> = {
+  店家: { zhHans: '店家', en: 'Spot', ja: '店舗', ko: '매장' },
+  招牌必點: { zhHans: '招牌必点', en: 'Signature dish', ja: '看板メニュー', ko: '대표 메뉴' },
+  推薦菜: { zhHans: '推荐菜', en: 'Signature dish', ja: '看板メニュー', ko: '대표 메뉴' },
+  時段: { zhHans: '时段', en: 'Best time', ja: 'おすすめ時間帯', ko: '추천 시간대' },
+  參考價: { zhHans: '参考价', en: 'Price', ja: '目安価格', ko: '참고 가격' },
+  週末: { zhHans: '周末', en: 'Weekend', ja: '週末営業', ko: '주말 영업' },
+  出口步行: { zhHans: '出口步行', en: 'Exit & walk', ja: '出口・徒歩', ko: '출구 · 도보' },
+  '出口／步行': { zhHans: '出口／步行', en: 'Exit & walk', ja: '出口・徒歩', ko: '출구 · 도보' },
+  營業速覽: { zhHans: '营业速览', en: 'Hours', ja: '営業時間', ko: '영업시간' },
 };
 
 export default async function StationPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -152,16 +154,29 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
   const comparisonHeaders = shuanglian ? shuanglianComparisonHeaders : stationComparisonHeaders;
   const comparisonRows = shuanglian ? shuanglianComparison(station) : stationComparison(station);
   const tagline = station.tagline?.trim();
+  const zhStationName = guideStationName(station);
   const enStationName = stationNameEn(station.slug, station.name_en);
   const enCityName = shanghai ? 'Shanghai' : 'Taipei';
+  const jaCityName = shanghai ? '上海' : '台北';
+  const koCityName = shanghai ? '상하이' : '타이베이';
   const enHeading = guideHeadingEn(station);
+  const jaHeading = `${zhStationName.replace(/站$/, '')}駅グルメガイド`;
+  const koHeading = `${enStationName}역 맛집 가이드`;
   const enPageTitle = `${enHeading} (${station.shops.length} Local Spots) | Savvy`;
+  const jaPageTitle = `${jaHeading}（${station.shops.length}選）｜Savvy`;
+  const koPageTitle = `${koHeading} (${station.shops.length}곳) | Savvy`;
   const enIntro =
     stationIntroEn(station) ||
     `Curated local eats near ${enStationName} Station (${station.shops.length} spots)${exitSummaryEn ? ` around ${exitSummaryEn}` : ''}${priceSummaryEn ? `, ${priceSummaryEn}` : ''}.`;
 
   return <main className="guide-shell metro-food">
-    <DocumentTitleSync zh={guideTitle(station)} en={enPageTitle} />
+    <DocumentTitleSync
+      zh={guideTitle(station)}
+      zhHans={guideTitle(station)}
+      en={enPageTitle}
+      ja={jaPageTitle}
+      ko={koPageTitle}
+    />
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{ __html: safeJsonLd(guideStructuredData(station, SITE_ORIGIN, faqs)) }}
@@ -169,7 +184,10 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
     <LangHref className="guide-back" href={shanghai ? '/shanghai' : '/metro'}>
       <LocalizedText
         zh={shanghai ? '← 回到上海地鐵美食攻略' : '← 全部台北捷運美食攻略'}
+        zhHans={shanghai ? '← 返回上海地铁美食攻略' : '← 全部台北捷运美食攻略'}
         en={shanghai ? '← Shanghai Metro Food Guide' : '← All Taipei MRT Food Guides'}
+        ja={shanghai ? '← 上海地下鉄グルメガイド' : '← 台北MRTグルメ一覧'}
+        ko={shanghai ? '← 상하이 지하철 맛집 가이드' : '← 타이베이 MRT 전체 맛집'}
       />
     </LangHref>
     <nav className="food-breadcrumbs" aria-label="目前位置">
@@ -178,19 +196,22 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
       <LangHref href={shanghai ? '/shanghai' : '/metro'}>
         <LocalizedText
           zh={shanghai ? '上海地鐵美食攻略' : '台北捷運美食攻略'}
+          zhHans={shanghai ? '上海地铁美食攻略' : '台北捷运美食攻略'}
           en={shanghai ? 'Shanghai Metro Food Guide' : 'Taipei MRT Food Guide'}
+          ja={shanghai ? '上海地下鉄グルメガイド' : '台北MRTグルメガイド'}
+          ko={shanghai ? '상하이 지하철 맛집 가이드' : '타이베이 MRT 맛집 가이드'}
         />
       </LangHref>
       <span aria-hidden="true">／</span>
       <span aria-current="page">
-        <LocalizedText zh={guideHeading(station)} en={enHeading} />
+        <LocalizedText zh={guideHeading(station)} zhHans={guideHeading(station)} en={enHeading} ja={jaHeading} ko={koHeading} />
       </span>
     </nav>
 
     <header className="guide-header">
       <div className="food-eyebrow-row">
         <span className="guide-eyebrow">
-          <LocalizedText zh={guideCityName(station)} en={enCityName} />
+          <LocalizedText zh={guideCityName(station)} zhHans={guideCityName(station)} en={enCityName} ja={jaCityName} ko={koCityName} />
         </span>
         {lineBadges.map(badge => (
           <span
@@ -198,61 +219,85 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
             className="metro-line-badge"
             style={{ backgroundColor: badge.color, color: badge.textColor }}
           >
-            <LocalizedText zh={badge.shortName} en={badge.shortNameEn} />
+            <LocalizedText zh={badge.shortName} zhHans={badge.shortName} en={badge.shortNameEn} ja={badge.shortNameEn} ko={badge.shortNameEn} />
           </span>
         ))}
         <span className="guide-eyebrow">
           <LocalizedText
             zh={shanghai ? '價格以人民幣標示' : '價格以新台幣標示'}
+            zhHans={shanghai ? '价格以人民币标示' : '价格以新台币标示'}
             en={shanghai ? 'Prices in CNY' : 'Prices in TWD'}
+            ja={shanghai ? '価格は人民元表示' : '価格は台湾ドル表示'}
+            ko={shanghai ? '가격 단위: 위안(CNY)' : '가격 단위: 대만달러(TWD)'}
           />
         </span>
       </div>
       <h1 className="guide-title">
-        <LocalizedText zh={guideHeading(station)} en={enHeading} />
+        <LocalizedText zh={guideHeading(station)} zhHans={guideHeading(station)} en={enHeading} ja={jaHeading} ko={koHeading} />
       </h1>
       {tagline ? (
         <p className="food-tagline">
-          <LocalizedText zh={tagline} en={enIntro} />
+          <LocalizedText zh={tagline} zhHans={tagline} en={enIntro} ja={enIntro} ko={enIntro} />
         </p>
       ) : null}
       {editorial.intro && editorial.intro !== tagline && (
         <p className="guide-lead food-intro">
-          <LocalizedText zh={editorial.intro} en={tagline ? '' : enIntro} />
+          <LocalizedText zh={editorial.intro} zhHans={editorial.intro} en={tagline ? '' : enIntro} ja={tagline ? '' : enIntro} ko={tagline ? '' : enIntro} />
         </p>
       )}
       <div className="food-meta-chips" aria-label="本站重點速覽">
         <span className="food-meta-chip">
           <LocalizedText
             zh={`收錄 ${station.shops.length} 家店`}
+            zhHans={`收录 ${station.shops.length} 家店`}
             en={`${station.shops.length} curated ${station.shops.length === 1 ? 'spot' : 'spots'}`}
+            ja={`厳選 ${station.shops.length}軒`}
+            ko={`엄선 ${station.shops.length}곳`}
           />
         </span>
         {exitSummary && (
           <span className="food-meta-chip">
-            <LocalizedText zh={`主要出口：${exitSummary}`} en={`Main exits: ${exitSummaryEn}`} />
+            <LocalizedText
+              zh={`主要出口：${exitSummary}`}
+              zhHans={`主要出口：${exitSummary}`}
+              en={`Main exits: ${exitSummaryEn}`}
+              ja={`主な出口：${exitSummaryEn}`}
+              ko={`주요 출구: ${exitSummaryEn}`}
+            />
           </span>
         )}
         {priceSummary && (
           <span className="food-meta-chip">
-            <LocalizedText zh={`參考價位：${priceSummary}`} en={`Prices: ${priceSummaryEn}`} />
+            <LocalizedText
+              zh={`參考價位：${priceSummary}`}
+              zhHans={`参考价位：${priceSummary}`}
+              en={`Prices: ${priceSummaryEn}`}
+              ja={`目安価格：${priceSummaryEn}`}
+              ko={`참고 가격: ${priceSummaryEn}`}
+            />
           </span>
         )}
       </div>
       <p className="guide-small">
-        <LocalizedText zh="原始筆記 " en="Original notes " />
+        <LocalizedText zh="原始筆記 " zhHans="原始笔记 " en="Original notes " ja="元ノート " ko="원본 기록 " />
         <time dateTime={station.date}>{station.date}</time>
-        <LocalizedText zh=" · 頁面更新 " en=" · Updated " />
+        <LocalizedText zh=" · 頁面更新 " zhHans=" · 页面更新 " en=" · Updated " ja=" · 更新 " ko=" · 업데이트 " />
         <time dateTime={guideUpdatedAt(station)}>{guideUpdatedAt(station)}</time>
       </p>
       <p className="guide-small">
-        <LocalizedText zh={FOOD_DISCLAIMER} en={FOOD_DISCLAIMER_EN} />
+        <LocalizedText
+          zh={FOOD_DISCLAIMER}
+          zhHans={FOOD_DISCLAIMER_BY_LANG['zh-Hans']}
+          en={FOOD_DISCLAIMER_EN}
+          ja={FOOD_DISCLAIMER_BY_LANG.ja}
+          ko={FOOD_DISCLAIMER_BY_LANG.ko}
+        />
       </p>
       {station.posts && (station.posts.instagram || station.posts.threads || station.posts.xiaohongshu) && (
         <div className="food-posts">
           {(['instagram', 'threads', 'xiaohongshu'] as const).map(platform => station.posts[platform] && (
             <a key={platform} href={station.posts[platform]!} target="_blank" rel="noopener noreferrer">
-              {platform === 'instagram' ? 'Instagram' : platform === 'threads' ? 'Threads' : <LocalizedText zh="小紅書" en="Xiaohongshu" />} ↗
+              {platform === 'instagram' ? 'Instagram' : platform === 'threads' ? 'Threads' : <LocalizedText zh="小紅書" zhHans="小红书" en="Xiaohongshu" ja="小紅書" ko="샤오홍슈" />} ↗
             </a>
           ))}
         </div>
@@ -263,13 +308,19 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         <h2 id="food-comparison-heading">
           <LocalizedText
             zh={`${station.shops.length} 家店怎麼選（快速對照表）`}
+            zhHans={`${station.shops.length} 家店怎么选（快速对照表）`}
             en={`Quick Comparison (${station.shops.length} Spots)`}
+            ja={`クイック比較（${station.shops.length}軒）`}
+            ko={`한눈에 비교 (${station.shops.length}곳)`}
           />
         </h2>
         <p className="food-table-hint guide-small" id="food-table-hint">
           <LocalizedText
             zh="左右滑動，快速對照招牌菜、參考價、出口步行與營業速覽。"
+            zhHans="左右滑动，快速对照招牌菜、参考价、出口步行与营业速览。"
             en="Scroll horizontally to compare signature dishes, prices, metro exits, and hours."
+            ja="横にスクロールして看板メニュー・価格・出口からの徒歩・営業時間を比較できます。"
+            ko="가로로 스크롤해 대표 메뉴, 가격, 출구 도보 거리, 영업시간을 비교하세요."
           />
         </p>
         <div
@@ -283,7 +334,10 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
             <caption id="food-comparison-caption">
               <LocalizedText
                 zh={`${guideStationName(station)}精選店家速查`}
+                zhHans={`${guideStationName(station)}精选店家速查`}
                 en={`${enStationName} Station Quick Directory`}
+                ja={`${zhStationName.replace(/站$/, '')}駅 クイック一覧`}
+                ko={`${enStationName}역 추천 매장 목록`}
               />
             </caption>
             <colgroup>
@@ -296,11 +350,20 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
             </colgroup>
             <thead>
               <tr>
-                {comparisonHeaders.map(label => (
-                  <th key={label} scope="col">
-                    <LocalizedText zh={label} en={COMPARISON_HEADERS_EN[label] ?? label} />
-                  </th>
-                ))}
+                {comparisonHeaders.map(label => {
+                  const mapped = COMPARISON_HEADERS_5[label];
+                  return (
+                    <th key={label} scope="col">
+                      <LocalizedText
+                        zh={label}
+                        zhHans={mapped?.zhHans ?? label}
+                        en={mapped?.en ?? label}
+                        ja={mapped?.ja ?? mapped?.en ?? label}
+                        ko={mapped?.ko ?? mapped?.en ?? label}
+                      />
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
             <tbody>
@@ -316,7 +379,10 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         <p className="guide-small">
           <LocalizedText
             zh="外送與歷史菜單價格僅供參考，店內價格及假日營業時段以店家公告為準。"
+            zhHans="外卖与历史菜单价格仅供参考，店内价格及节假日营业时段以店家公告为准。"
             en="Delivery and historical menu prices are for reference only; verify in-store prices and holiday hours on site."
+            ja="デリバリー価格や過去メニューの価格は目安です。店内価格や祝日の営業時間は現地でご確認ください。"
+            ko="배달 및 과거 메뉴 가격은 참고용입니다. 매장 가격과 공휴일 영업시간은 현장에서 확인해 주세요."
           />
         </p>
       </section>
@@ -400,10 +466,11 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
             )}
             {!photo && cleanDish && (
               <p className="food-dish-highlight">
-                <LocalizedText zh="招牌必點：" en="Signature: " />
+                <LocalizedText zh="招牌必點：" zhHans="招牌必点：" en="Signature: " ja="看板メニュー：" ko="대표 메뉴: " />
                 {matchedSocial?.unbiased_consensus?.must_order?.length ? (
                   <LocalizedText
                     zh={cleanDish}
+                    zhHans={cleanDish}
                     en={matchedSocial.unbiased_consensus.must_order
                       .slice(0, 3)
                       .map(d => d.en)
@@ -426,10 +493,17 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
                 } else if (label === '出口／步行') {
                   displayValue = exitSplit.display || value;
                 }
+                const mapped = ROW_LABELS_5[displayLabel];
                 return (
                   <div className="food-row" key={label}>
                     <dt>
-                      <LocalizedText zh={displayLabel} en={ROW_LABELS_EN[displayLabel] ?? displayLabel} />
+                      <LocalizedText
+                        zh={displayLabel}
+                        zhHans={mapped?.zhHans ?? displayLabel}
+                        en={mapped?.en ?? displayLabel}
+                        ja={mapped?.ja ?? mapped?.en ?? displayLabel}
+                        ko={mapped?.ko ?? mapped?.en ?? displayLabel}
+                      />
                     </dt>
                     <dd>{sourceText(displayValue)}</dd>
                   </div>
@@ -441,7 +515,10 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
               <p className="guide-small">
                 <LocalizedText
                   zh="外送參考價，店內價格請以現場為準。"
+                  zhHans="外卖参考价，店内价格请以现场为准。"
                   en="Reference delivery price; verify in-store pricing on site."
+                  ja="デリバリー参考価格です。店内価格は現地でご確認ください。"
+                  ko="배달 참고 가격이며 매장 가격은 현장에서 확인해 주세요."
                 />
               </p>
             )}
@@ -480,18 +557,33 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
             {(records.length > 0 || shopSources.length > 0 || tip?.source) && (
               <details className="food-sources">
                 <summary>
-                  <LocalizedText zh="資料來源與查核紀錄" en="Sources & verification" />
+                  <LocalizedText
+                    zh="資料來源與查核紀錄"
+                    zhHans="资料来源与核查记录"
+                    en="Sources & verification"
+                    ja="出典・確認記録"
+                    ko="출처 및 확인 기록"
+                  />
                 </summary>
                 {records.length > 0 && (
                   <dl>
-                    {records.map(([label, value]) => (
-                      <div className="food-row" key={label}>
-                        <dt>
-                          <LocalizedText zh={label} en={ROW_LABELS_EN[label] ?? label} />
-                        </dt>
-                        <dd>{sourceText(value)}</dd>
-                      </div>
-                    ))}
+                    {records.map(([label, value]) => {
+                      const mapped = ROW_LABELS_5[label];
+                      return (
+                        <div className="food-row" key={label}>
+                          <dt>
+                            <LocalizedText
+                              zh={label}
+                              zhHans={mapped?.zhHans ?? label}
+                              en={mapped?.en ?? label}
+                              ja={mapped?.ja ?? mapped?.en ?? label}
+                              ko={mapped?.ko ?? mapped?.en ?? label}
+                            />
+                          </dt>
+                          <dd>{sourceText(value)}</dd>
+                        </div>
+                      );
+                    })}
                   </dl>
                 )}
                 {shopSources.length > 0 && (
@@ -501,7 +593,10 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
                         <a href={url} target="_blank" rel="noopener noreferrer">
                           <LocalizedText
                             zh={`公開參考來源 ${srcIdx + 1} ↗`}
+                            zhHans={`公开参考来源 ${srcIdx + 1} ↗`}
                             en={`Public source ${srcIdx + 1} ↗`}
+                            ja={`公開参考ソース ${srcIdx + 1} ↗`}
+                            ko={`공개 참고 출처 ${srcIdx + 1} ↗`}
                           />
                         </a>
                       </li>
@@ -511,7 +606,13 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
                 {tip?.source && (
                   <p>
                     <a href={tip.source} target="_blank" rel="noopener noreferrer">
-                      <LocalizedText zh="店家或商圈公告 ↗" en="Store / district notice ↗" />
+                      <LocalizedText
+                        zh="店家或商圈公告 ↗"
+                        zhHans="店家或商圈公告 ↗"
+                        en="Store / district notice ↗"
+                        ja="店舗・エリア公式案内 ↗"
+                        ko="매장·상권 공지 ↗"
+                      />
                     </a>
                   </p>
                 )}
@@ -546,13 +647,19 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
       <h2 id="food-save-heading">
         <LocalizedText
           zh={`一鍵把這 ${station.shops.length} 家店存進 Savvy 地圖`}
+          zhHans={`一键把这 ${station.shops.length} 家店存进 Savvy 地图`}
           en={`Save all ${station.shops.length} spots to your Savvy map`}
+          ja={`この ${station.shops.length}軒を Savvy マップにまとめて保存`}
+          ko={`이 ${station.shops.length}곳을 Savvy 지도에 한 번에 저장`}
         />
       </h2>
       <p>
         <LocalizedText
           zh="在地圖確認分店後，從 iPhone 分享店家連結給 Savvy，或複製貼文進 App。核對地點再存成自己的地圖清單，下次搭捷運出站就找得到。"
+          zhHans="在地图确认门店后，从 iPhone 分享店家链接给 Savvy，或复制贴文进 App。核对地点再存成自己的地图清单，下次搭地铁出站就找得到。"
           en="Share any restaurant post or link from your iPhone to Savvy, confirm the exact branch, and save it to your personal map so it's ready as soon as you step out of the station."
+          ja="iPhone からお店の投稿やリンクを Savvy に共有し、店舗を確認して自分のマップに保存。次に駅を出たときすぐ見つかります。"
+          ko="iPhone에서 맛집 게시물이나 링크를 Savvy로 공유하고 지점을 확인해 내 지도에 저장하세요. 다음에 역을 나올 때 바로 찾을 수 있습니다."
         />
       </p>
       <div className="food-map-actions">
@@ -562,32 +669,65 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
           target="_blank"
           rel="noopener noreferrer"
         >
-          <LocalizedText zh="免費下載 iOS TestFlight 試用 ↗" en="Try Savvy on iOS TestFlight (Free) ↗" />
+          <LocalizedText
+            zh="免費下載 iOS TestFlight 試用 ↗"
+            zhHans="免费下载 iOS TestFlight 试用 ↗"
+            en="Try Savvy on iOS TestFlight (Free) ↗"
+            ja="iOS TestFlight で無料お試し ↗"
+            ko="iOS TestFlight 무료 체험하기 ↗"
+          />
         </a>
         <TestList city={station.city} guideSlug={station.slug} />
       </div>
       <div className="food-map-actions food-secondary-links">
         <LangHref className="food-search-link" href="/#app">
-          <LocalizedText zh="了解 Savvy App 功能 →" en="Explore Savvy App features →" />
+          <LocalizedText
+            zh="了解 Savvy App 功能 →"
+            zhHans="了解 Savvy App 功能 →"
+            en="Explore Savvy App features →"
+            ja="Savvy アプリの機能を見る →"
+            ko="Savvy 앱 기능 보기 →"
+          />
         </LangHref>
         <LangHref className="food-search-link" href="/explore">
-          <LocalizedText zh="瀏覽無業配創作者地圖 →" en="Browse Ad-Free Creator Map →" />
+          <LocalizedText
+            zh="瀏覽無業配創作者地圖 →"
+            zhHans="浏览无广创作者地图 →"
+            en="Browse Ad-Free Creator Map →"
+            ja="広告なしクリエイターマップを見る →"
+            ko="광고 없는 크리에이터 지도 보기 →"
+          />
         </LangHref>
-        <a className="food-search-link" href="/zh-tw/guides/plan-from-saved-places">
-          <LocalizedText zh="怎麼整理想去的清單 →" en="How to organize saved places →" />
-        </a>
+        <LangHref className="food-search-link" href="/zh-tw/guides/plan-from-saved-places">
+          <LocalizedText
+            zh="怎麼整理想去的清單 →"
+            zhHans="怎么整理想去的清单 →"
+            en="How to organize saved places →"
+            ja="保存スポットの整理方法 →"
+            ko="저장한 장소 정리하는 법 →"
+          />
+        </LangHref>
       </div>
     </section>
 
     {nearbyHubs.length > 0 && (
       <nav className="food-before-going guide-related food-nearby-hubs" aria-label="鄰近熱門美食站">
         <h2>
-          <LocalizedText zh="鄰近熱門美食站" en="Nearby Food Hubs" />
+          <LocalizedText
+            zh="鄰近熱門美食站"
+            zhHans="邻近热门美食站"
+            en="Nearby Food Hubs"
+            ja="近くの人気グルメ駅"
+            ko="인근 인기 맛집 역"
+          />
         </h2>
         <p className="guide-small">
           <LocalizedText
             zh="想找更多餐廳選擇，這幾個鄰近一站的美食密度更高："
+            zhHans="想找更多餐厅选择，这几个邻近一站的美食密度更高："
             en="Looking for more dining options? These adjacent hubs have even denser local picks:"
+            ja="さらに選択肢を広げたいなら、すぐ隣のこちらの駅もおすすめです："
+            ko="더 많은 맛집을 찾고 계신가요? 바로 옆의 이 역들도 추천합니다:"
           />
         </p>
         <div className="food-related-links">
@@ -595,7 +735,10 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
             <LangHref key={hub.slug} href={`/metro/${hub.slug}`}>
               <LocalizedText
                 zh={`${stationRelatedLabel(hub)} →`}
+                zhHans={`${stationRelatedLabel(hub)} →`}
                 en={`${stationNameEn(hub.slug, hub.name_en)} Food Guide →`}
+                ja={`${guideStationName(hub).replace(/站$/, '')}駅グルメ →`}
+                ko={`${stationNameEn(hub.slug, hub.name_en)}역 맛집 →`}
               />
             </LangHref>
           ))}
@@ -606,21 +749,33 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
     {moreStations.length > 0 && (
       <nav className="food-before-going guide-related" aria-label="同線與轉乘站延伸推薦">
         <h2>
-          <LocalizedText zh="同線與轉乘站還能去哪吃" en="More Stations on This Line" />
+          <LocalizedText
+            zh="同線與轉乘站還能去哪吃"
+            zhHans="同线与换乘站还能去哪吃"
+            en="More Stations on This Line"
+            ja="同じ路線・乗換駅のグルメ"
+            ko="같은 노선·환승역 맛집 더 보기"
+          />
         </h2>
         <div className="food-related-links">
           {moreStations.map(other => (
             <LangHref key={other.slug} href={`/metro/${other.slug}`}>
               <LocalizedText
                 zh={`${stationRelatedLabel(other)} →`}
+                zhHans={`${stationRelatedLabel(other)} →`}
                 en={`${stationNameEn(other.slug, other.name_en)} Food Guide →`}
+                ja={`${guideStationName(other).replace(/站$/, '')}駅グルメ →`}
+                ko={`${stationNameEn(other.slug, other.name_en)}역 맛집 →`}
               />
             </LangHref>
           ))}
           <LangHref href={shanghai ? '/shanghai' : '/metro'}>
             <LocalizedText
               zh={shanghai ? '查看全部上海地鐵美食 →' : '查看全部台北捷運美食 →'}
+              zhHans={shanghai ? '查看全部上海地铁美食 →' : '查看全部台北捷运美食 →'}
               en={shanghai ? 'Browse all Shanghai Metro food guides →' : 'Browse all Taipei MRT food guides →'}
+              ja={shanghai ? '上海地下鉄グルメ一覧を見る →' : '台北MRTグルメ一覧を見る →'}
+              ko={shanghai ? '상하이 지하철 맛집 전체 보기 →' : '타이베이 MRT 맛집 전체 보기 →'}
             />
           </LangHref>
         </div>
@@ -630,31 +785,55 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
     {stationPosts.length > 0 && (
       <nav className="food-before-going guide-related" aria-label="相關城市貼文">
         <h2>
-          <LocalizedText zh="相關美食貼文" en="Related City Posts" />
+          <LocalizedText
+            zh="相關美食貼文"
+            zhHans="相关美食贴文"
+            en="Related City Posts"
+            ja="関連する街ポスト"
+            ko="관련 도시 포스트"
+          />
         </h2>
         <div className="food-related-links">
-          {stationPosts.map(post => <a key={post.slug} href={postPath(post)}>{post.title} →</a>)}
-          <a href="/zh-tw/posts">
-            <LocalizedText zh="看全部城市貼文 →" en="View all city posts →" />
-          </a>
+          {stationPosts.map(post => <LangHref key={post.slug} href={postPath(post)}>{post.title} →</LangHref>)}
+          <LangHref href="/zh-tw/posts">
+            <LocalizedText
+              zh="看全部城市貼文 →"
+              zhHans="看全部城市贴文 →"
+              en="View all city posts →"
+              ja="すべての街ポストを見る →"
+              ko="모든 도시 포스트 보기 →"
+            />
+          </LangHref>
         </div>
       </nav>
     )}
 
     <details className="food-before-going food-sources">
       <summary>
-        <LocalizedText zh="出發前確認" en="Before you go" />
+        <LocalizedText
+          zh="出發前確認"
+          zhHans="出发前确认"
+          en="Before you go"
+          ja="お出かけ前に確認"
+          ko="방문 전 확인사항"
+        />
       </summary>
       <p>
         <LocalizedText
           zh="標示外送價的品項不等於店內價，舊菜單或食記價格也不代表今天售價。「查詢」日期是讀取公開頁的時間，並非店家更新日期；暫停供應、堂食與窗口限制請看各店說明。"
+          zhHans="标示外卖价的品项不等于店内价，旧菜单或食记价格也不代表今日售价。出发前请留意各店的最新营业与堂食说明。"
           en="Delivery and archival menu prices may differ from current dine-in pricing. Check each shop's latest hours, holiday closures, and dine-in rules before heading out."
+          ja="デリバリー価格や過去の記事の価格は現在の店内価格と異なる場合があります。訪問前に最新の営業時間・休業日・店内ルールをご確認ください。"
+          ko="배달 가격이나 과거 후기 가격은 현재 매장 가격과 다를 수 있습니다. 방문 전 최신 영업시간, 휴무일, 이용 안내를 확인해 주세요."
         />
       </p>
       <p>
         <LocalizedText
           zh="地圖連結依店名與地址搜尋；步行時間與距離採來源估計，有些路線從其他鄰近車站起算。選定分店後，再確認當日營業時間、路線與是否需要預約。"
+          zhHans="地图链接依店名与地址搜索；步行时间与距离为来源估计，部分路线从其他邻近车站起算。选定门店后，请再次确认当日营业时间、路线与是否需要预约。"
           en="Map links search by store name and address; walking times are estimates from source notes. Confirm same-day hours, routes, and reservation requirements once you pick a branch."
+          ja="地図リンクは店名と住所で検索しています。徒歩時間は目安のため、訪問前に当日の営業時間やルート、予約要否をご確認ください。"
+          ko="지도 링크는 매장명과 주소로 검색되며 도보 시간은 참고용 추정치입니다. 지점을 선택한 뒤 당일 영업시간과 경로, 예약 여부를 확인해 주세요."
         />
       </p>
     </details>
