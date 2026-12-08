@@ -10,9 +10,31 @@ export {
   type SiteLangOption,
 } from "../lib/site-lang.mjs";
 
-export const TESTFLIGHT_URL =
-  process.env.NEXT_PUBLIC_TESTFLIGHT_URL?.trim() ||
-  "https://testflight.apple.com/join/aSVm9hRJ";
+export const APP_STORE_ID = "6769216556";
+export const DEFAULT_APP_STORE_URL =
+  `https://apps.apple.com/app/savvy-turn-links-into-pins/id${APP_STORE_ID}`;
+export const DEFAULT_TESTFLIGHT_URL = "https://testflight.apple.com/join/aSVm9hRJ";
+
+function resolveHttpsUrl(raw: string | undefined, fallback: string): string {
+  const trimmed = (raw ?? "").trim();
+  if (!trimmed) return fallback;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" ? parsed.toString() : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export const APP_STORE_URL = resolveHttpsUrl(
+  process.env.NEXT_PUBLIC_APP_STORE_URL,
+  DEFAULT_APP_STORE_URL,
+);
+
+export const TESTFLIGHT_URL = resolveHttpsUrl(
+  process.env.NEXT_PUBLIC_TESTFLIGHT_URL,
+  DEFAULT_TESTFLIGHT_URL,
+);
 
 export const SUPPORT_EMAIL = "support@sav-e.app";
 

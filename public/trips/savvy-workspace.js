@@ -350,7 +350,7 @@
           <li><a href="#atlas"><strong><span data-l="zh-Hant" lang="zh-Hant">城市圖鑑</span><span data-l="zh-Hans" lang="zh-Hans">城市图鉴</span><span data-l="en" lang="en">Atlas</span><span data-l="ja" lang="ja">都市図鑑</span><span data-l="ko" lang="ko">도시 도감</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：追蹤台北、上海、東京、首爾等城市探索進度，並內嵌台北與上海捷運美食地圖。</span><span data-l="zh-Hans" lang="zh-Hans">：追踪台北、上海、东京、首尔等城市的探索进度，并内置台北与上海地铁美食地图。</span><span data-l="en" lang="en">: Track visited cities across Taipei, Shanghai, Tokyo, and Seoul with embedded metro food maps.</span><span data-l="ja" lang="ja">：台北・上海・東京・ソウルなどの訪問進捗を記録でき、台北・上海の駅グルメマップも内蔵しています。</span><span data-l="ko" lang="ko">: 타이베이·상하이·도쿄·서울 등 도시별 방문 기록을 추적하고 타이베이·상하이 지하철 맛집 지도를 바로 볼 수 있습니다.</span></li>
           <li><a href="#collection"><strong><span data-l="zh-Hant" lang="zh-Hant">收藏</span><span data-l="zh-Hans" lang="zh-Hans">收藏</span><span data-l="en" lang="en">Collection</span><span data-l="ja" lang="ja">コレクション</span><span data-l="ko" lang="ko">컬렉션</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：集中管理待確認的社群線索（Review Candidate）、已確認圖釘（Map Stamp），以及 51 篇公開城市貼文與攻略。</span><span data-l="zh-Hans" lang="zh-Hans">：集中管理待确认的社交线索（Review Candidate）、已确认地图章（Map Stamp），以及 51 篇公开城市帖子与攻略。</span><span data-l="en" lang="en">: Organize unverified social clues, confirmed map stamps, and 51 public city posts and guides.</span><span data-l="ja" lang="ja">：未確認のSNS手がかり（Review Candidate）や確認済みマップスタンプ（Map Stamp）、51件の公開記事・ガイドをまとめて管理します。</span><span data-l="ko" lang="ko">: 미확인 SNS 단서(Review Candidate), 확인된 맵 스탬프(Map Stamp), 그리고 51편의 공개 도시 포스트와 가이드를 한곳에서 관리합니다.</span></li>
           <li><a href="#journey"><strong><span data-l="zh-Hant" lang="zh-Hant">遊記</span><span data-l="zh-Hans" lang="zh-Hans">游记</span><span data-l="en" lang="en">Journey</span><span data-l="ja" lang="ja">旅ノート</span><span data-l="ko" lang="ko">여행기</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：記錄實際到訪過的店家、筆記與城市足跡，與「想去但還沒去」的收藏分開保存。</span><span data-l="zh-Hans" lang="zh-Hans">：记录实际去过的店铺、笔记与城市足迹，与“想去但还没去”的收藏分开保存。</span><span data-l="en" lang="en">: Log visited places, personal notes, and city footprints separately from your wishlist.</span><span data-l="ja" lang="ja">：実際に訪れたお店やメモ、街歩きの足跡を「行きたいリスト」と分けて記録できます。</span><span data-l="ko" lang="ko">: 실제로 다녀온 가게와 메모, 도시 발자취를 가고 싶은 장소 목록과 분리해 기록합니다.</span></li>
-          <li><a href="#app"><strong>App</strong></a><span data-l="zh-Hant" lang="zh-Hant">：了解 Savvy iOS Place Memory 工作流程、Free（50 個地點）／Pro（無上限）方案與 TestFlight 測試資訊。</span><span data-l="zh-Hans" lang="zh-Hans">：了解 Savvy iOS 地点记忆工作流、Free（50 个地点）／Pro（无上限）方案与 TestFlight 测试信息。</span><span data-l="en" lang="en">: Learn about the Savvy iOS Place Memory workflow, Free (50 places) vs. Pro plans, and early access.</span><span data-l="ja" lang="ja">：Savvy iOS の Place Memory ワークフロー、Free（50か所まで）／Pro（無制限）プラン、先行アクセス情報をご案内します。</span><span data-l="ko" lang="ko">: Savvy iOS Place Memory 워크플로우, Free(50곳) / Pro(무제한) 플랜 및 얼리 액세스 정보를 확인하세요.</span></li>
+          <li><a href="#app"><strong>App</strong></a><span data-l="zh-Hant" lang="zh-Hant">：了解 Savvy iOS Place Memory 工作流程、Free（50 個地點）／Pro（無上限）方案、App Store 預購與 TestFlight 測試資訊。</span><span data-l="zh-Hans" lang="zh-Hans">：了解 Savvy iOS 地点记忆工作流、Free（50 个地点）／Pro（无上限）方案、App Store 预订与 TestFlight 测试信息。</span><span data-l="en" lang="en">: Learn about the Savvy iOS Place Memory workflow, Free (50 places) vs. Pro plans, App Store pre-order, and TestFlight beta.</span><span data-l="ja" lang="ja">：Savvy iOS の Place Memory ワークフロー、Free（50か所まで）／Pro（無制限）プラン、App Store 予約注文と TestFlight 情報をご案内します。</span><span data-l="ko" lang="ko">: Savvy iOS Place Memory 워크플로우, Free(50곳) / Pro(무제한) 플랜, App Store 사전 예약 및 TestFlight 정보를 확인하세요.</span></li>
         </ul>
       </div>
       <div class="home-seo-block">
@@ -1064,11 +1064,8 @@
           'IG·샤오홍슈·Threads 링크를 공유해 가게를 확인하고 포켓 지도에 저장하세요. 도착하면 스탬프를 찍어 기록합니다.'
         )}</p>
         <div class="app-hero-actions">
-          <span class="waitlist-trigger">
-            <button class="app-pill app-pill--primary app-intro-join" type="button" data-open-waitlist aria-haspopup="dialog" aria-describedby="app-waitlist-hint">加入測試名單</button>
-            <sakuga-tooltip class="waitlist-tooltip" id="app-waitlist-hint" external text="開放試用時，我們會寄信給你，附上加入方式。"></sakuga-tooltip>
-          </span>
-          <a class="app-pill app-pill--ghost" href="/support">${ml('公開 iOS TestFlight 連結', '公开 iOS TestFlight 链接', 'Public iOS TestFlight link', '公開 iOS TestFlight リンク', '공개 iOS TestFlight 링크')}</a>
+          <a class="app-pill app-pill--primary app-intro-join" href="https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556" data-swap="appstore-url" target="_blank" rel="noopener noreferrer">${ml('App Store 免費預購 ↗', 'App Store 免费预订 ↗', 'Pre-Order on App Store ↗', 'App Store で無料予約 ↗', 'App Store 무료 사전 예약 ↗')}</a>
+          <button class="app-pill app-pill--ghost" type="button" data-open-waitlist aria-haspopup="dialog">${ml('加入 TestFlight 搶先測試', '加入 TestFlight 抢先测试', 'Try Now on TestFlight', 'TestFlight で今すぐ試す', 'TestFlight로 먼저 써보기')}</button>
           <a class="app-pill app-pill--ghost" href="/zh-tw/guides/food-map-apps-comparison-2026">${ml('2026 美食地圖 App 比較', '2026 美食地图 App 对比', '2026 Food Map App Comparison', '2026年 グルメマップアプリ比較', '2026 맛집 지도 앱 비교')}</a>
         </div>
 
@@ -1218,10 +1215,13 @@
 
         <div class="app-proof-banner">
           <div class="app-proof-meta">
-            <strong>${ml('目前開放 iOS TestFlight 早期測試', '目前开放 iOS TestFlight 早期测试', 'iOS TestFlight early access is open', 'iOS TestFlight 先行アクセス受付中', 'iOS TestFlight 얼리 액세스 오픈')}</strong>
+            <strong>${ml('App Store 免費預購中 · TestFlight 立即搶先試用', 'App Store 免费预订中 · TestFlight 立即抢先试用', 'Pre-order on the App Store · Try today on TestFlight', 'App Store 予約受付中・TestFlight で今すぐ体験', 'App Store 사전 예약 중 · TestFlight 바로 체험')}</strong>
             <span>${ml('免費存 50 個地點 · 零背景定位追蹤 · 支援 5 國語言', '免费存 50 个地点 · 零后台定位追踪 · 支持 5 国语言', '50 free places · Zero background tracking · 5 languages', '50か所まで無料 · バックグラウンド追跡なし · 5言語対応', '50곳 무료 저장 · 백그라운드 추적 없음 · 5개 언어 지원')}</span>
           </div>
-          <button class="app-pill app-pill--primary" type="button" data-open-waitlist aria-haspopup="dialog">${ml('預約 TestFlight 搶先體驗', '预约 TestFlight 抢先体验', 'Reserve TestFlight spot', 'TestFlight 先行枠を予約', 'TestFlight 얼리 액세스 신청')}</button>
+          <div class="app-hero-actions">
+            <a class="app-pill app-pill--primary" href="https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556" data-swap="appstore-url" target="_blank" rel="noopener noreferrer">${ml('App Store 免費預購 ↗', 'App Store 免费预订 ↗', 'Pre-Order Free ↗', 'App Store 無料予約 ↗', 'App Store 무료 예약 ↗')}</a>
+            <button class="app-pill app-pill--ghost" type="button" data-open-waitlist aria-haspopup="dialog">${ml('加入 TestFlight 測試', '加入 TestFlight 测试', 'Join TestFlight', 'TestFlight に参加', 'TestFlight 참여')}</button>
+          </div>
         </div>
       </section>
 
@@ -1231,7 +1231,7 @@
             <span class="app-tone-primary">${ml('常見問題。', '常见问题。', 'Questions,', 'よくある質問を、', '자주 묻는 질문,')}</span>
             <span class="app-tone-muted">${ml('一次說清楚。', '一次说清楚。', 'answered.', 'わかりやすく。', '한눈에 정리.')}</span>
           </h2>
-          <p>${ml('還有其他想法或測試回饋？歡迎直接寫信給我們。', '还有其他想法或测试反馈？欢迎直接写信给我们。', 'Have another question or TestFlight feedback? Reach out anytime.', 'その他ご質問や TestFlight のフィードバックがあればいつでもご連絡ください。', '다른 궁금한 점이나 TestFlight 피드백이 있다면 언제든 편하게 연락해 주세요.')}</p>
+          <p>${ml('還有其他想法或使用回饋？歡迎直接寫信給我們。', '还有其他想法或使用反馈？欢迎直接写信给我们。', 'Have another question or app feedback? Reach out anytime.', 'その他ご質問やアプリへのフィードバックがあればいつでもご連絡ください。', '다른 궁금한 점이나 앱 피드백이 있다면 언제든 편하게 연락해 주세요.')}</p>
           <a class="app-pill app-pill--ghost" href="/contact">${ml('聯絡我們', '联系我们', 'Contact us', 'お問い合わせ', '문의하기')}</a>
         </div>
 
@@ -1253,8 +1253,8 @@
             <p>${ml('不會。所有已收藏的地點、筆記與去過印章都會完整保留，你隨時可以檢視、整理或選擇升級 Pro 解除上限。', '不会。所有已收藏的地点、笔记与去过印章都会完整保留，你随时可以查看、整理或选择升级 Pro 解除上限。', 'Your saved places, notes, and visit stamps stay completely intact. You can browse or organize them anytime, or upgrade to Pro whenever you want unlimited capacity.', 'いいえ。保存したスポット、メモ、訪問スタンプはすべてそのまま残ります。いつでも閲覧・整理でき、必要に応じて Pro へアップグレードできます。', '아니요. 저장한 장소, 메모, 방문 스탬프는 모두 그대로 유지됩니다. 언제든 열람·정리하거나 필요할 때 Pro로 업그레이드할 수 있습니다.')}</p>
           </details>
           <details class="app-faq-item">
-            <summary>${ml('如何加入 iOS TestFlight 早期測試？', '如何加入 iOS TestFlight 早期测试？', 'How do I join iOS TestFlight early access?', 'iOS TestFlight の先行アクセスにはどう参加しますか？', 'iOS TestFlight 얼리 액세스는 어떻게 참여하나요?')}</summary>
-            <p>${ml('點選頁面上的「加入測試名單」留下 Email，開放新一批名額時我們會直接寄送 TestFlight 邀請連結給你。', '点击页面上的“加入测试名单”留下 Email，开放新一批名额时我们会直接发送 TestFlight 邀请链接给你。', 'Click Get early access on this page and leave your email. We send TestFlight invitations directly as each new batch opens.', 'ページ上の「先行アクセスに登録」からメールアドレスをご登録ください。新しい招待枠が空き次第、TestFlight 招待リンクをお送りします。', '페이지의 얼리 액세스 신청 버튼을 눌러 이메일을 남겨 주시면 새 초대 슬롯이 열릴 때 TestFlight 초대 링크를 보내드립니다.')}</p>
+            <summary>${ml('如何預購或用 TestFlight 搶先試用 Savvy？', '如何预订或用 TestFlight 抢先试用 Savvy？', 'How do I pre-order or try Savvy on TestFlight?', 'App Store 予約や TestFlight 先行テストの参加方法は？', 'App Store 사전 예약 및 TestFlight 체험은 어떻게 하나요?')}</summary>
+            <p>${ml('你可以在 <a href="https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556" data-swap="appstore-url" target="_blank" rel="noopener noreferrer">Apple App Store 免費預購 Savvy</a>（正式上架日自動下載）；如果想今天先安裝體驗與回報建議，直接加入 <a href="https://testflight.apple.com/join/aSVm9hRJ" target="_blank" rel="noopener noreferrer">iOS TestFlight 公開測試</a> 或前往 <a href="/earlyaccess">/earlyaccess</a> 領取邀請連結。', '你可以在 <a href="https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556" data-swap="appstore-url" target="_blank" rel="noopener noreferrer">Apple App Store 免费预订 Savvy</a>（正式上线日自动下载）；如果想今天先安装体验与反馈建议，直接加入 <a href="https://testflight.apple.com/join/aSVm9hRJ" target="_blank" rel="noopener noreferrer">iOS TestFlight 公开测试</a> 或前往 <a href="/earlyaccess">/earlyaccess</a> 获取邀请链接。', 'Pre-order for free on the <a href="https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556" data-swap="appstore-url" target="_blank" rel="noopener noreferrer">Apple App Store</a> so it downloads automatically on launch day, or install today via <a href="https://testflight.apple.com/join/aSVm9hRJ" target="_blank" rel="noopener noreferrer">iOS TestFlight</a> (or <a href="/earlyaccess">/earlyaccess</a>) to test early and share feedback.', '<a href="https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556" data-swap="appstore-url" target="_blank" rel="noopener noreferrer">Apple App Store</a> で無料予約注文（公開日に自動ダウンロード）できるほか、今すぐ試したい方は <a href="https://testflight.apple.com/join/aSVm9hRJ" target="_blank" rel="noopener noreferrer">iOS TestFlight</a> または <a href="/earlyaccess">/earlyaccess</a> からご参加いただけます。', '<a href="https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556" data-swap="appstore-url" target="_blank" rel="noopener noreferrer">Apple App Store</a>에서 무료 사전 예약(출시일 자동 다운로드)할 수 있으며, 지금 먼저 써보려면 <a href="https://testflight.apple.com/join/aSVm9hRJ" target="_blank" rel="noopener noreferrer">iOS TestFlight</a> 또는 <a href="/earlyaccess">/earlyaccess</a>에서 바로 참여하세요.')}</p>
           </details>
         </div>
       </section>

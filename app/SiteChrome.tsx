@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  APP_STORE_URL,
   SITE_LANG_OPTIONS,
   hrefWithLang,
   parseSiteLang,
@@ -378,13 +379,19 @@ function SiteNav() {
               />
             </svg>
           </button>
-          <a className="header-cta app-download" href={hrefWithLang("/earlyaccess", lang)}>
+          <a
+            className="header-cta app-download"
+            href={APP_STORE_URL}
+            data-swap="appstore-url"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <BilingualText
-              zh="加入測試名單"
-              zhHans="加入测试名单"
-              en="Get early access"
-              ja="先行アクセス"
-              ko="얼리 액세스"
+              zh="預購 iOS App"
+              zhHans="预订 iOS App"
+              en="Pre-Order App"
+              ja="Appを予約"
+              ko="앱 사전 예약"
             />
           </a>
         </div>

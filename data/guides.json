@@ -618,7 +618,7 @@
                 "Savvy (savvy.jeezlabs.io)",
                 "來源線索 → 核對分店 → Map Stamp；內建台北 109 站／上海 8 站捷運美食與無業配創作者地圖",
                 "保留 IG / Threads / 小紅書 / TikTok / YouTube 原文連結；支援 Google Takeout JSON/KML 單向匯入預覽",
-                "iOS（公開 TestFlight）＋免登入網頁工作區；免費 50 地點且 AI 擷取免費，Pro 無上限；尚無 Android"
+                "iOS（App Store 免費預購＋TestFlight 搶先試用）＋免登入網頁工作區；免費 50 地點且 AI 擷取免費，Pro 無上限；尚無 Android"
               ],
               [
                 "Google Maps 清單",
@@ -742,7 +742,7 @@
           },
           {
             "type": "paragraph",
-            "text": "目前都不支援。Savvy 現階段提供 iOS（透過 /support 公開 TestFlight）與瀏覽器工作區，尚無 Android App；IG 採主動分享單篇貼文連結的方式整理，Google Maps 則透過清單連結或 Google Takeout（JSON／GeoJSON／KML／ZIP）單向匯入與預覽去重。"
+            "text": "目前都不支援。Savvy 現階段提供 iOS（App Store 免費預購與公開 TestFlight 搶先試用）與瀏覽器工作區，尚無 Android App；IG 採主動分享單篇貼文連結的方式整理，Google Maps 則透過清單連結或 Google Takeout（JSON／GeoJSON／KML／ZIP）單向匯入與預覽去重。"
           },
           {
             "type": "question",

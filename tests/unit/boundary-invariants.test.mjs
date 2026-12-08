@@ -20,7 +20,7 @@ import {
   editorialContentOnlyFromNameStatus,
   parseNameStatus as parseEditorialNameStatus,
 } from "../../scripts/editorial-content-gate.mjs";
-import { LANG_BOOT_SCRIPT, TESTFLIGHT_URL } from "../../app/site.ts";
+import { APP_STORE_ID, APP_STORE_URL, LANG_BOOT_SCRIPT, TESTFLIGHT_URL } from "../../app/site.ts";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -296,9 +296,22 @@ test("Suite C (C16 + C7 + /earlyaccess): theme-color parity across site.ts, layo
     }
   }
 
-  // TESTFLIGHT_URL is always a trimmed valid https URL (C7)
+  // APP_STORE_URL (Pre-Order) and TESTFLIGHT_URL (Beta Testing) are both valid trimmed HTTPS URLs (C7)
+  assert.equal(new URL(APP_STORE_URL).protocol, "https:");
+  assert.equal(APP_STORE_URL, APP_STORE_URL.trim());
+  assert.ok(APP_STORE_URL.includes(`id${APP_STORE_ID}`));
   assert.equal(new URL(TESTFLIGHT_URL).protocol, "https:");
   assert.equal(TESTFLIGHT_URL, TESTFLIGHT_URL.trim());
+  assert.ok(TESTFLIGHT_URL.includes("testflight.apple.com/join/"));
+  assert.notEqual(APP_STORE_URL, TESTFLIGHT_URL);
+
+  // Smart App Banner meta tag is wired in both app/layout.tsx (itunes.appId) and public/trips/index.html
+  assert.match(layoutSrc, /itunes:\s*\{[\s\S]*appId:\s*APP_STORE_ID/);
+  const homeHtml = readFileSync(join(repoRoot, "public/trips/index.html"), "utf8");
+  assert.ok(
+    homeHtml.includes(`<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}">`),
+    "public/trips/index.html must include Apple Smart App Banner meta tag",
+  );
 
   // /earlyaccess has publicHtmlHeaders parity in next.config.ts
   assert.match(nextConfigSrc, /source:\s*["']\/earlyaccess["']\s*,\s*headers:\s*publicHtmlHeaders/);

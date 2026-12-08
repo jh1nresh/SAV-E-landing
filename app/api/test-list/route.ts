@@ -44,6 +44,7 @@ export function GET(request: Request) {
         xiaohongshu: "/assets/social/xiaohongshu.png",
         substack: "/assets/social/substack.png",
       },
+      appStoreUrl: process.env.NEXT_PUBLIC_APP_STORE_URL?.trim() || undefined,
       testflightUrl: process.env.NEXT_PUBLIC_TESTFLIGHT_URL?.trim() || undefined,
     }),
     {

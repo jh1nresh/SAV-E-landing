@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import TestList from "../../../TestList";
+import { APP_STORE_URL } from "../../../site";
 import { GUIDE_ROOT, SITE_ORIGIN, guideMetadata, guidePath, guides } from "../content";
 import "../guides.css";
 import { organizingGuideSchema, serializeGuideSchema } from "../../../../lib/organizing-guide-schema.mjs";
@@ -84,9 +85,20 @@ export default async function GuidePage({ params }: Props) {
         ))}
         <aside className="guide-next" aria-label="下一步">
           <h2>從一個小步驟開始</h2>
-          <p>Savvy 免費版可保存 50 個地點，AI 地點擷取免費開放（Pro 版解鎖無上限）。想直接體驗 iOS 公開 TestFlight 可前往<a href="/support">支援與測試頁</a>，或先在<a href="/">免登入瀏覽器工作區</a>試排行程，也可留下 Email 接收新版本通知。</p>
-          <TestList guideSlug={slug} lang="zh-Hant" />
-          <p className="guide-small">不需在網站上傳私人收藏；留下 Email 即可收到新版本與測試更新通知。</p>
+          <p>Savvy 免費版可保存 50 個地點，AI 地點擷取免費開放（Pro 版解鎖無上限）。現在即可前往 App Store 免費預購，或加入 TestFlight 搶先試用，也可以先在<a href="/">免登入瀏覽器工作區</a>試排行程。</p>
+          <div className="food-map-actions">
+            <a
+              className="guide-button"
+              href={APP_STORE_URL}
+              data-swap="appstore-url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              App Store 免費預購 ↗
+            </a>
+            <TestList guideSlug={slug} lang="zh-Hant" />
+          </div>
+          <p className="guide-small">不需在網站上傳私人收藏；留下 Email 即可取得 TestFlight 試用連結與正式上架通知。</p>
         </aside>
       </article>
       <BookingCta surface="guide" slug={slug} variant="card" />

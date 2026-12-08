@@ -4,7 +4,7 @@ import "./globals.css";
 import "./sakura-editorial.css";
 import { SiteChrome } from "./SiteChrome";
 import AffiliateClickTracker from "./components/AffiliateClickTracker";
-import { LANG_BOOT_SCRIPT, SITE_DESCRIPTION_ZH, SITE_TITLE_ZH } from "./site";
+import { APP_STORE_ID, LANG_BOOT_SCRIPT, SITE_DESCRIPTION_ZH, SITE_TITLE_ZH } from "./site";
 import { SITE_ORIGIN, PRODUCT_TERMS } from "../lib/site-content";
 
 export const viewport: Viewport = {
@@ -23,6 +23,9 @@ export const metadata: Metadata = {
   title: SITE_TITLE_ZH,
   description: SITE_DESCRIPTION_ZH,
   keywords: [...PRODUCT_TERMS],
+  itunes: {
+    appId: APP_STORE_ID,
+  },
   openGraph: {
     title: SITE_TITLE_ZH,
     description: SITE_DESCRIPTION_ZH,

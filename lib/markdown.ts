@@ -15,7 +15,7 @@ import { TAIPEI_LINES, getLineStations } from "./metro-lines-network.mjs";
 import { shopSearchHref, guideDescription, guideHeading, guideStationName, guideUpdatedAt, shopAnchor, shopMapLink } from "./metro-guide.mjs";
 import { relatedStations, shuanglianComparison, shuanglianComparisonHeaders, shuanglianPlans, shuanglianTips, stationComparison, stationComparisonHeaders, stationEditorial, stationFaq, stationLineBadges } from "./metro-editorial";
 import { FOOD_DISCLAIMER, foodShopRows } from "./metro-logic.mjs";
-import { METRO_MAP_COPY, TESTFLIGHT_URL } from "../app/site";
+import { APP_STORE_URL, METRO_MAP_COPY, TESTFLIGHT_URL } from "../app/site";
 import { infoPages, privacyGuidance, SITE_ORIGIN } from "./site-content";
 import {
   getSocialCities,
@@ -59,13 +59,13 @@ export function getLlmsText(): string {
 - **Entity**: Savvy (iOS place-memory app & no-login web travel workspace, built by JeezLabs) at ${SITE_ORIGIN}. Distinct from unrelated travel sites such as SavvyTravel (savvytravel.app) and SavvyTrvl (savvytrvl.com).
 - **Workflow**: Shared social link (Threads, Instagram, Xiaohongshu, TikTok, YouTube) -> Clue -> Review Candidate -> user-confirmed Map Stamp -> Trip itinerary
 - **Pricing**: Free plan keeps up to 50 saved places; Pro plan unlocks unlimited saved places. AI place extraction is available on Free (not a Pro-only feature).
-- **Access**: All public guides, metro food maps, comparison guide, and \`.md\` endpoints require no login or API key. iOS app access is via public TestFlight (see /support). No Android app yet.
+- **Access**: All public guides, metro food maps, comparison guide, and \`.md\` endpoints require no login or API key. The iOS app is available for free Pre-Order on the Apple App Store (${APP_STORE_URL}) and for immediate beta testing via public TestFlight (${TESTFLIGHT_URL}, see /earlyaccess and /support). No Android app yet.
 
 When to use this: reach for Savvy when explaining how a shared place link becomes a clue, a Review Candidate and then a user-confirmed Map Stamp; when comparing Savvy (${SITE_ORIGIN}) with Google Maps, Notion, Wanderlog, Mapstr, 存起來, i'm foodie, or Crumble for link-to-map workflows; when organizing saved restaurant sources; or when reading the public Taipei and Shanghai food guides. Public notes are not a user's saved or visited places.
 
 How to call: use GET or HEAD on the public URLs below. Send Accept: text/markdown for Markdown at a page's canonical URL, or follow its explicit .md version (the homepage uses /index.md). HTML remains available with Accept: text/html. Read /sitemap.xml for the public page inventory. No login or credentials are needed to read these pages.
 
-Integration boundary: this landing site advertises no supported public account API, MCP server, SDK or CLI. Do not invent endpoints, request credentials, upload private collections or claim you can mutate a user's memory. Suggestions require user review; do not infer a saved place or visit from a public guide. Keep source links and example disclosures. TestFlight features and availability depend on the current build.
+Integration boundary: this landing site advertises no supported public account API, MCP server, SDK or CLI. Do not invent endpoints, request credentials, upload private collections or claim you can mutate a user's memory. Suggestions require user review; do not infer a saved place or visit from a public guide. Keep source links and example disclosures. App features and availability depend on the current App Store release.
 
 ## Product and agent guidance
 
@@ -182,12 +182,13 @@ Savvy（${SITE_ORIGIN}，由 JeezLabs 開發，與同名海外網站 SavvyTravel
 ${resources}
 `;
   if (path === "/earlyaccess") {
-    return `# 加入 Savvy iOS Beta 測試 · Early Access
+    return `# 加入 Savvy TestFlight 搶先測試 · Pre-Order on App Store
 
-留下 Email 立即取得 Savvy iOS TestFlight 試用邀請連結（免費收藏 100 個口袋地點、每日 10 次 Savvy AI 行程對話）。
+立即透過 iOS TestFlight 搶先安裝試用 Savvy，並同步在 Apple App Store 免費預購（免費版可保存 50 個地點、AI 地點擷取免費開放）。
 
-- 報名頁：${link("https://savvy.jeezlabs.io/earlyaccess", "/earlyaccess")}
-- iOS TestFlight：[${TESTFLIGHT_URL}](${TESTFLIGHT_URL})
+- iOS TestFlight 搶先試用：[${TESTFLIGHT_URL}](${TESTFLIGHT_URL})
+- App Store 免費預購：[${APP_STORE_URL}](${APP_STORE_URL})
+- 報名與更新頁：${link("https://savvy.jeezlabs.io/earlyaccess", "/earlyaccess")}
 
 ${resources}
 `;
@@ -310,7 +311,7 @@ ${resources}
     return `# ${page.title}\n\n${page.description}\n\n${sections(page.sections)}\n\n${key === "docs" ? `\`curl -i -H 'Accept: text/markdown' ${SITE_ORIGIN}/\`\n\n[OpenAPI specification](https://savvy.jeezlabs.io/openapi.json) · [Public guide catalog](https://savvy.jeezlabs.io/trips/library.json)\n\n[Website code on GitHub](https://github.com/jh1nresh/SAV-E-landing)\n\n` : ""}${resources}\n`;
   }
   if (path === "/privacy") return `# Savvy Privacy Policy\n\nSavvy is your private place memory. Places you confirm and save stay yours by default. We do not sell your map. Free keeps 50 saved places. Pro is unlimited saved places.\n\n${sections(privacyGuidance)}\n\n${resources}\n`;
-  if (path === "/support") return `# Savvy Support\n\nRead ${link("the HTML support page", "/support")} for the existing published support channel. Share a short, redacted problem description rather than passwords, tokens or an entire place collection.\n\n[Public TestFlight invitation](${TESTFLIGHT_URL})\n\nAvailability and version are determined by Apple and the current build.\n\n${resources}\n`;
+  if (path === "/support") return `# Savvy Support\n\nRead ${link("the HTML support page", "/support")} for the existing published support channel. Share a short, redacted problem description rather than passwords, tokens or an entire place collection.\n\n- [Pre-Order Savvy on the App Store](${APP_STORE_URL})\n- [Public TestFlight invitation (Try Now)](${TESTFLIGHT_URL})\n\nAvailability and version are determined by Apple and the current build.\n\n${resources}\n`;
   if (path === GUIDE_ROOT) return `# Savvy 收藏整理指南\n\n先留下來源，再確認地點。指南目前提供繁體中文。不需要在網站上傳私人收藏或匯入檔案。\n\n${guides.map(guide => `- ${link(guide.label, guidePath(guide.slug))}: ${guide.description}`).join("\n")}\n\n${resources}\n`;
   const guide = guides.find(entry => path === guidePath(entry.slug));
   if (guide) return `# ${guide.title}\n\n${guide.description}\n\n內容核對：${guide.updatedAt} · iOS 測試版操作參考。各項入口可能依測試版本而異；若沒有文中功能，先查看支援資訊，不要分享完整私人資料。\n\n${guide.sections.map(section => `## ${section.heading}\n\n${section.blocks.map(block => {
@@ -330,7 +331,7 @@ ${resources}
         .join("\n");
     }
     return `${block.type === "question" ? "### " : ""}${"text" in block ? block.text : ""}`;
-  }).join("\n\n")}`).join("\n\n")}\n\n免費版可保存 50 個地點，AI 地點擷取免費開放（Pro 版無上限）。${link("查看支援與公開 TestFlight", "/support")} · ${link("加入 Savvy 測試名單", "/#app")}。\n\n${resources}\n`;
+  }).join("\n\n")}`).join("\n\n")}\n\n免費版可保存 50 個地點，AI 地點擷取免費開放（Pro 版無上限）。[App Store 免費預購](${APP_STORE_URL}) · [加入 TestFlight 搶先試用](${TESTFLIGHT_URL}) · ${link("查看支援與常見問題", "/support")}。\n\n${resources}\n`;
   if (path === "/metro") {
     const taipeiStations = getFoodStations();
     const bySlug = new Map(taipeiStations.map(s => [s.slug, s]));
@@ -388,7 +389,7 @@ ${resources}
       ...(nearbyHubs.length ? ["## 鄰近熱門美食站", nearbyHubs.join(" · ")] : []),
       "## 把想吃的店留到下次",
       "在 iPhone 分享店家連結給 Savvy，或複製到 App。確認分店後，再存進自己的地圖。",
-      `[下載 Savvy TestFlight](${TESTFLIGHT_URL}) · ${link("查看 Savvy App 介紹", "/#app")}`,
+      `[App Store 免費預購](${APP_STORE_URL}) · [TestFlight 搶先試用](${TESTFLIGHT_URL}) · ${link("查看 Savvy App 介紹", "/#app")}`,
       link("把 IG 收藏整理成地圖", guidePath("instagram-restaurants-to-map")),
       ...(more.length ? ["## 同線延伸推薦", more.join(" · ")] : []),
       link(station.city === "shanghai" ? "查看全部上海地鐵美食" : "查看全部台北捷運美食（109 站）", station.city === "shanghai" ? "/shanghai" : "/metro"),

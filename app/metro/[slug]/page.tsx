@@ -22,7 +22,7 @@ import { postPath, threadPosts, type ThreadPost } from '../../zh-tw/posts/conten
 import { LangHref } from '../../LangHref';
 import { DocumentTitleSync, LocalizedText } from '../../SiteChrome';
 import TestList from '../../TestList';
-import { TESTFLIGHT_URL } from '../../site';
+import { APP_STORE_URL } from '../../site';
 import { SITE_ORIGIN } from '../../../lib/site-content';
 import {
   compactExitWalk,
@@ -665,16 +665,17 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
       <div className="food-map-actions">
         <a
           className="guide-button"
-          href={TESTFLIGHT_URL}
+          href={APP_STORE_URL}
+          data-swap="appstore-url"
           target="_blank"
           rel="noopener noreferrer"
         >
           <LocalizedText
-            zh="免費下載 iOS TestFlight 試用 ↗"
-            zhHans="免费下载 iOS TestFlight 试用 ↗"
-            en="Try Savvy on iOS TestFlight (Free) ↗"
-            ja="iOS TestFlight で無料お試し ↗"
-            ko="iOS TestFlight 무료 체험하기 ↗"
+            zh="App Store 免費預購 ↗"
+            zhHans="App Store 免费预订 ↗"
+            en="Pre-Order on the App Store ↗"
+            ja="App Store で無料予約 ↗"
+            ko="App Store 무료 사전 예약 ↗"
           />
         </a>
         <TestList city={station.city} guideSlug={station.slug} />

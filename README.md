@@ -6,13 +6,14 @@ This GitHub repo (`jh1nresh/SAV-E-landing`) is what Vercel project `jhinreshs-pr
 
 ## Config
 
-Public TestFlight invite (defaults to the public join URL if unset):
+App Store Pre-Order & public TestFlight URLs (both default to the live URLs below if unset):
 
 ```bash
+NEXT_PUBLIC_APP_STORE_URL="https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556"
 NEXT_PUBLIC_TESTFLIGHT_URL="https://testflight.apple.com/join/aSVm9hRJ"
 ```
 
-App Store badges keep `data-swap="appstore-url"` so the href can be swapped at launch. The current TestFlight destination is identified by a visible localized beta note and the badge's accessible description; update that release-status copy with the destination at launch.
+App Store Pre-Order links keep `data-swap="appstore-url"`, all pages include Apple's Smart App Banner (`<meta name="apple-itunes-app" content="app-id=6769216556">`), and `/earlyaccess`, `/support`, `#app`, and the email signup flow retain TestFlight alongside App Store Pre-Order.
 
 ### Savvy test list
 
