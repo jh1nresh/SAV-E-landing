@@ -631,7 +631,7 @@
   min-width: 44px;
   padding: 8px 14px;
   border: 1px solid color-mix(in srgb, var(--sakura-ink) 14%, transparent);
-  border-radius: 10px;
+  border-radius: 9999px;
   background: var(--sakura-paper, var(--paper));
   color: var(--sakura-ink, var(--ink));
   font: inherit;

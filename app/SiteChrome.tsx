@@ -346,6 +346,33 @@ function SiteFooter() {
         <a href={hrefWithLang("/privacy", lang)}>Savvy Privacy Policy</a>
         <a href={hrefWithLang("/support", lang)}>Savvy Support</a>
       </nav>
+      <nav className="editorial-social" aria-label={lang === "en" ? "Savvy social" : "Savvy 社群"}>
+        <a href="https://x.com/savvysave_" aria-label="X" title="X" rel="noopener noreferrer">
+          <svg aria-hidden="true" focusable="false">
+            <use href="/trips/assets/savvy-social-icons.svg#x" />
+          </svg>
+        </a>
+        <a href="https://www.instagram.com/savvysave_/" aria-label="Instagram" title="Instagram" rel="noopener noreferrer">
+          <svg aria-hidden="true" focusable="false">
+            <use href="/trips/assets/savvy-social-icons.svg#instagram" />
+          </svg>
+        </a>
+        <a href="https://www.threads.com/@savvysave_" aria-label="Threads" title="Threads" rel="noopener noreferrer">
+          <svg aria-hidden="true" focusable="false">
+            <use href="/trips/assets/savvy-social-icons.svg#threads" />
+          </svg>
+        </a>
+        <a
+          href="https://xhslink.cn/o/19TJXmbP1bp"
+          aria-label={lang === "en" ? "RedNote" : "小紅書"}
+          title={lang === "en" ? "RedNote" : "小紅書"}
+          rel="noopener noreferrer"
+        >
+          <svg className="social-rednote" aria-hidden="true" focusable="false">
+            <use href="/trips/assets/savvy-social-icons.svg#xiaohongshu" />
+          </svg>
+        </a>
+      </nav>
       <button type="button" className="chip editorial-theme" role="switch" aria-checked={dark} onClick={toggleTheme}>
         <BilingualText zh="深色模式" en="Dark mode" />
       </button>

@@ -25,7 +25,7 @@ nav.top {
 footer.site .editorial-theme {
   background: var(--sakura-paper);
   border: 1px solid var(--editorial-hairline);
-  border-radius: 10px;
+  border-radius: 9999px;
   box-shadow: none;
   color: var(--sakura-ink);
   font-family: var(--sakura-type);
@@ -95,8 +95,9 @@ html[lang="en"] .legal h1.h {
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
+  border: 1px solid var(--editorial-hairline);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.78);
+  background: var(--editorial-tint);
   color: var(--sakura-ink);
   font-size: 13px;
   font-weight: 600;
@@ -105,7 +106,8 @@ html[lang="en"] .legal h1.h {
 }
 
 :root[data-theme="dark"] .guide-shell .guide-header-count {
-  background: rgba(24, 20, 36, 0.55);
+  background: rgba(20, 20, 19, 0.88);
+  border-color: var(--editorial-hairline);
   color: var(--sakura-ink);
 }
 
@@ -660,6 +662,44 @@ footer.site .editorial-links a {
   margin: 0;
 }
 
+footer.site .editorial-social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-block: 4px 10px;
+}
+
+footer.site .editorial-social a {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  margin: 0;
+  border-radius: 9999px;
+  color: var(--sakura-ink);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+footer.site .editorial-social svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: currentColor;
+}
+
+footer.site .editorial-social .social-rednote {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  footer.site .editorial-social a:hover {
+    background: var(--editorial-tint);
+    color: var(--sakura-brand);
+  }
+}
+
 footer.site .editorial-theme {
   margin-inline-start: 4px;
   font-size: 0.85rem;
@@ -826,7 +866,7 @@ nav.editorial-hubs a[aria-current="page"] {
     inline-size: 44px;
     block-size: 44px;
     border: 1px solid var(--editorial-hairline);
-    border-radius: 10px;
+    border-radius: 9999px;
     background: var(--sakura-paper, #fff);
     box-shadow: none;
     color: var(--sakura-ink, #1e1d1b);
@@ -845,7 +885,7 @@ nav.editorial-hubs a[aria-current="page"] {
   }
   .editorial-nav .brand {
     gap: 6px;
-    font-size: 28px;
+    font-size: 1.2rem;
   }
   .editorial-nav .brand img {
     inline-size: 24px;
@@ -865,9 +905,17 @@ nav.editorial-hubs a[aria-current="page"] {
 .guide-shell .guide-button {
   background: var(--sakura-primary);
   color: var(--sakura-action-ink);
-  border: 2px solid var(--sakura-edge);
-  box-shadow: 3px 4px 0 var(--sakura-shadow);
+  border: 1px solid var(--sakura-primary);
+  border-radius: 9999px;
+  box-shadow: 0 2px 6px var(--sakura-shadow);
   font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .guide-shell .guide-button:hover {
+    opacity: 0.9;
+    text-decoration: none;
+  }
 }
 
 .test-list-dialog .test-list-feedback {
@@ -1020,7 +1068,7 @@ nav.editorial-hubs a[aria-current="page"] {
     justify-content: center;
     padding: 10px max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left));
     background: color-mix(in srgb, var(--sakura-paper, #fff) 96%, transparent);
-    border-top: 2px solid var(--sakura-edge, #1e1d1b);
+    border-top: 1px solid var(--editorial-hairline);
     box-shadow: none;
     font-variant-numeric: tabular-nums;
     transform: translateY(100%);

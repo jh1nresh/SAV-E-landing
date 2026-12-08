@@ -334,7 +334,7 @@
   min-height: 44px;
   padding: 6px 14px;
   margin-inline-start: auto;
-  border-radius: 9px;
+  border-radius: 9999px;
   border: 1px solid var(--sakura-primary, #1e1d1b);
   background: var(--sakura-primary, #1e1d1b);
   color: var(--sakura-action-ink, #faf9f4);
@@ -382,7 +382,7 @@
   align-items: center;
   min-height: 44px;
   padding: 8px 16px;
-  border-radius: 10px;
+  border-radius: 9999px;
   border: 1px solid var(--sakura-line, rgba(30, 29, 27, 0.14));
   background: var(--sakura-paper, #ffffff);
   color: var(--sakura-ink, #1e1d1b);

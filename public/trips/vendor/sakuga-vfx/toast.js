@@ -11,12 +11,12 @@ const { Spring, rnd, at, esc, lines, puff, shards, ticks, sfx, wob, dotted } = f
 class SakugaToast extends fx.Base {
   static css = `
     :host { width: 236px; height: 56px; }
-    .toast { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 10px; width: 236px; padding: 12px 14px; border: var(--sk-bw) solid var(--sk-ink); border-radius: var(--sk-r); background: var(--sk-card); box-shadow: var(--sk-sh); font-weight: 700; font-size: 15px; white-space: nowrap; visibility: hidden; will-change: transform; }
+    .toast { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 10px; width: 236px; padding: 11px 14px; border: var(--sk-bw, 1px) solid var(--sk-line, rgba(30,29,27,0.14)); border-radius: 14px; background: var(--sk-card); box-shadow: var(--sk-sh); font-weight: 600; font-size: 14px; white-space: nowrap; visibility: hidden; will-change: transform; }
     .toast.on { visibility: visible; }
-    .ic { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--sk-pri); border: 2.4px solid var(--sk-ink); }
-    .ic svg { width: 15px; height: 15px; fill: none; stroke: var(--sk-on-pri); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .ic { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--sk-pri); border: 1px solid var(--sk-pri); }
+    .ic svg { width: 14px; height: 14px; fill: none; stroke: var(--sk-on-pri); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
     .msg { overflow: hidden; text-overflow: ellipsis; }
-    .x { margin-left: auto; flex: none; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: none; font-weight: 900; font-size: 15px; cursor: pointer; }`;
+    .x { margin-left: auto; flex: none; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: none; font-weight: 600; font-size: 14px; cursor: pointer; }`;
   get open() { return this.state > 0 && this.state < 3; }
   render() { return `<div class="toast" part="toast"><span class="ic" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3.5 10.5l4.5 4.5 8.5-10"/></svg></span><span class="msg" role="status"></span><button class="x" type="button" part="close" aria-label="Dismiss">✕</button></div>`; }
   setup() {
@@ -67,8 +67,8 @@ const LIGHT_P = { fill: '#faf9f4', shade: '#e5e2db', line: '#1e1d1b', accent: '#
 const DARK_P = { fill: '#141413', shade: '#2a2926', line: '#faf9f4', accent: '#d9693e', ink: '#faf9f4', sfx: ['#faf9f4', '#141413'] };
 const palette = () => (document.documentElement.dataset.theme === 'dark' ? DARK_P : LIGHT_P);
 
-const VARS_LIGHT = '--sk-card:#ffffff;--sk-ink:#1e1d1b;--sk-dim:#5f5b55;--sk-soft:rgba(30,29,27,0.12);--sk-pri:#1e1d1b;--sk-pri-ink:#faf9f4;--sk-acc:#b8481f;--sk-track:#e5e2db;--sk-r:12px;--sk-bw:1.5px;--sk-sh:0 2px 10px rgba(30,29,27,0.08);--sk-btn-sh:var(--sk-sh);--sk-btn-line:rgba(30,29,27,0.22);--sk-alt-sh:none;--sk-alt-line:rgba(30,29,27,0.16);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-pri);--sk-on-pri:#faf9f4;';
-const VARS_DARK = '--sk-card:#141413;--sk-ink:#faf9f4;--sk-dim:#9e9b95;--sk-soft:rgba(255,255,255,0.12);--sk-pri:#faf9f4;--sk-pri-ink:#0a0a09;--sk-acc:#d9693e;--sk-track:#2a2926;--sk-sh:0 4px 16px rgba(0,0,0,0.42);--sk-btn-sh:var(--sk-sh);--sk-btn-line:rgba(255,255,255,0.2);--sk-alt-sh:none;--sk-alt-line:rgba(255,255,255,0.14);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-pri);--sk-on-pri:#0a0a09;';
+const VARS_LIGHT = '--sk-card:#ffffff;--sk-ink:#1e1d1b;--sk-dim:#5f5b55;--sk-line:rgba(30,29,27,0.14);--sk-soft:rgba(30,29,27,0.08);--sk-pri:#1e1d1b;--sk-pri-ink:#faf9f4;--sk-acc:#b8481f;--sk-track:#e5e2db;--sk-r:12px;--sk-bw:1px;--sk-sh:0 8px 24px rgba(30,29,27,0.1);--sk-btn-sh:none;--sk-btn-line:rgba(30,29,27,0.14);--sk-alt-sh:none;--sk-alt-line:rgba(30,29,27,0.14);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-pri);--sk-on-pri:#faf9f4;';
+const VARS_DARK = '--sk-card:#141413;--sk-ink:#faf9f4;--sk-dim:#9e9b95;--sk-line:rgba(255,255,255,0.11);--sk-soft:rgba(255,255,255,0.08);--sk-pri:#faf9f4;--sk-pri-ink:#0a0a09;--sk-acc:#d9693e;--sk-track:#2a2926;--sk-sh:0 12px 28px rgba(0,0,0,0.45);--sk-btn-sh:none;--sk-btn-line:rgba(255,255,255,0.14);--sk-alt-sh:none;--sk-alt-line:rgba(255,255,255,0.11);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-pri);--sk-on-pri:#0a0a09;';
 // :where() keeps these at zero specificity, so a page's own :root variables win.
 const pageCss = `:where(:root){${VARS_LIGHT}}:where(:root[data-theme="dark"]){${VARS_DARK}}
 canvas.sakuga-fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000}`;
