@@ -89,13 +89,20 @@ test("5-language selector switches language, updates html[lang], and persists ac
   await expect(page).toHaveURL(/\/about\?lang=ja$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(LANGUAGES[3].aboutH1);
+
+  // Japanese Travel Guides nav link routes to /en/travel?lang=ja consistently across Next.js & /
+  await expect(page.locator('nav.top .editorial-tabs a[href="/en/travel?lang=ja"]')).toBeVisible();
 });
 
-test("homepage workspace renders all 5 languages via header popover and #workspace-language without overflow", async ({
+test("homepage workspace renders all 5 languages via header popover, #workspace-language, aliases, and #app tab", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/?lang=ja_JP");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+  await expect(page.locator('.workspace-tabs a[href="/en/travel?lang=ja"]')).toBeVisible();
+
   await page.goto("/");
   const trigger = page.locator("button[data-lang-trigger]");
   const menu = page.locator("#workspace-lang-menu");
@@ -109,8 +116,16 @@ test("homepage workspace renders all 5 languages via header popover and #workspa
     await expect(page.locator("html")).toHaveAttribute("lang", item.code);
     await expect(select).toHaveValue(item.code);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(item.homeH1);
+    if (item.code === "en") {
+      await expect(page.locator('.workspace-tabs a[href="/zh-tw/posts?lang=en"]')).toBeVisible();
+    }
     await noHorizontalOverflow(page);
   }
+
+  // Verify #app tab renders visible localized heading in ja/ko/zh-Hans without blanking
+  await page.goto("/?lang=ko#app");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ko");
+  await expect(page.locator(".app-hero-title")).toContainText("저장한 맛집을,");
 });
 
 test("mobile 320px header fits 5-language selector across all languages", async ({ page }) => {

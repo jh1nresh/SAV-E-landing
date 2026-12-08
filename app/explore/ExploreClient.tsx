@@ -379,7 +379,6 @@ export default function ExploreClient({
   children,
 }: ExploreClientProps) {
   const { lang } = useSiteLang();
-  const isEn = lang === "en";
   const preferEn = lang === "en" || lang === "ja" || lang === "ko";
 
   const [places, setPlaces] = useState<SocialPlaceWithLinks[]>(initialPlaces);
