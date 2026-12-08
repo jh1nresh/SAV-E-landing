@@ -11,7 +11,7 @@ export {
 } from "../lib/site-lang.mjs";
 
 export const TESTFLIGHT_URL =
-  process.env.NEXT_PUBLIC_TESTFLIGHT_URL ??
+  process.env.NEXT_PUBLIC_TESTFLIGHT_URL?.trim() ||
   "https://testflight.apple.com/join/aSVm9hRJ";
 
 export const SUPPORT_EMAIL = "support@sav-e.app";
