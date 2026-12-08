@@ -81,7 +81,7 @@
       "mapHref": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%E8%BF%AA%E5%A3%AB%E5%B0%BC%E6%98%9F%E6%84%BF%E9%85%92%E5%BA%97&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
       "mapLabel": "高德地圖查看位置",
       "mapLabelEn": "Open in Amap",
-      "ticketHref": "https://tw.trip.com/hotels/shanghai-hotel-detail-135835073/?Allianceid=11467744&SID=336761006&trip_sub1=web_sh_dh_01",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Shanghai&cityId=2&hotelId=135835073&Allianceid=11467744&SID=336761006&trip_sub1=web_sh_dh_01&locale=zh-TW",
       "ticketLabel": "Trip.com 查星願酒店房價",
       "ticketLabelEn": "Check Enchanted Star Rates on Trip.com"
     },
@@ -99,7 +99,7 @@
       "mapHref": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%E7%8E%A9%E5%85%B7%E6%80%BB%E5%8A%A8%E5%91%98%E9%85%92%E5%BA%97&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
       "mapLabel": "高德地圖查看位置",
       "mapLabelEn": "Open in Amap",
-      "ticketHref": "https://tw.trip.com/hotels/shanghai-hotel-detail-4687213/?Allianceid=11467744&SID=336761006&trip_sub1=web_sh_dh_02",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Shanghai&cityId=2&hotelId=4687213&Allianceid=11467744&SID=336761006&trip_sub1=web_sh_dh_02&locale=zh-TW",
       "ticketLabel": "Trip.com 查玩具總動員房價",
       "ticketLabelEn": "Check Toy Story Hotel Rates on Trip.com"
     },
@@ -117,7 +117,7 @@
       "mapHref": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%E5%AE%A2%E8%8E%B1%E7%A6%8F%E8%AF%BA%E5%AF%8C%E7%89%B9%E9%85%92%E5%BA%97&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
       "mapLabel": "高德地圖查看位置",
       "mapLabelEn": "Open in Amap",
-      "ticketHref": "https://tw.trip.com/hotels/shanghai-hotel-detail-5256400/?Allianceid=11467744&SID=336761006&trip_sub1=web_sh_dh_03",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Shanghai&cityId=2&hotelId=5256400&Allianceid=11467744&SID=336761006&trip_sub1=web_sh_dh_03&locale=zh-TW",
       "ticketLabel": "Trip.com 查諾富特房價",
       "ticketLabelEn": "Check Novotel Clover Rates on Trip.com"
     },
@@ -135,7 +135,7 @@
       "mapHref": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%E4%B8%87%E4%BF%A1%E7%A6%8F%E6%9C%8B%E5%96%9C%E6%9D%A5%E7%99%BB%E9%85%92%E5%BA%97&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
       "mapLabel": "高德地圖查看位置",
       "mapLabelEn": "Open in Amap",
-      "ticketHref": "https://tw.trip.com/hotels/shanghai-hotel-detail-5451488/?Allianceid=11467744&SID=336761006&trip_sub1=web_sh_dh_04",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Shanghai&cityId=2&hotelId=5451488&Allianceid=11467744&SID=336761006&trip_sub1=web_sh_dh_04&locale=zh-TW",
       "ticketLabel": "Trip.com 查福朋喜來登房價",
       "ticketLabelEn": "Check Four Points Rates on Trip.com"
     },
@@ -153,7 +153,7 @@
       "mapHref": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%E5%9B%BD%E9%99%85%E6%97%85%E6%B8%B8%E5%BA%A6%E5%81%87%E5%8C%BA%E6%99%BA%E9%80%89%E5%81%87%E6%97%A5%E9%85%92%E5%BA%97&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
       "mapLabel": "高德地圖查看位置",
       "mapLabelEn": "Open in Amap",
-      "ticketHref": "https://tw.trip.com/hotels/shanghai-hotel-detail-50461717/?Allianceid=11467744&SID=336761006&trip_sub1=web_sh_dh_05",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Shanghai&cityId=2&hotelId=50461717&Allianceid=11467744&SID=336761006&trip_sub1=web_sh_dh_05&locale=zh-TW",
       "ticketLabel": "Trip.com 查智選假日房價",
       "ticketLabelEn": "Check Holiday Inn Express Rates on Trip.com"
     },
@@ -171,7 +171,7 @@
       "mapHref": "https://uri.amap.com/search?keyword=%E5%85%A8%E5%AD%A3%E9%85%92%E5%BA%97%20%E4%B8%8A%E6%B5%B7%E5%B7%9D%E6%B2%99%E8%B7%AF&city=%E4%B8%8A%E6%B5%B7&view=map&src=savvy&callnative=0",
       "mapLabel": "高德地圖查看位置",
       "mapLabelEn": "Open in Amap",
-      "ticketHref": "https://tw.trip.com/hotels/shanghai-hotel-detail-110425118/?Allianceid=11467744&SID=336761006&trip_sub1=web_sh_dh_06",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Shanghai&cityId=2&hotelId=110425118&Allianceid=11467744&SID=336761006&trip_sub1=web_sh_dh_06&locale=zh-TW",
       "ticketLabel": "Trip.com 查川沙全季房價",
       "ticketLabelEn": "Check JI Hotel Chuansha Rates on Trip.com"
     }
