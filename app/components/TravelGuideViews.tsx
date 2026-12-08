@@ -1,0 +1,654 @@
+import { notFound } from "next/navigation";
+import {
+  EN_TRAVEL_ROOT,
+  TRAVEL_ROOT,
+  enTravelGuides,
+  enTravelPath,
+  travelGuides,
+  travelMetadata,
+  travelPath,
+  type TravelGuide,
+  type TravelGuideTranslation,
+} from "../zh-tw/travel/content";
+import { getTravelMerchantLink } from "../../lib/affiliates";
+import { getTravelCover } from "../../lib/editorial-covers";
+import { SITE_ORIGIN } from "../../lib/site-content";
+import { safeJsonLd } from "../../lib/metro-guide.mjs";
+import BookingCta from "./BookingCta";
+import MobileStickyTicketBar from "./MobileStickyTicketBar";
+import PostGallery from "./PostGallery";
+import TestList from "../TestList";
+
+export type TravelLocale = "zh-Hant" | "en";
+
+const DEFAULT_SHARE_IMAGE = `${SITE_ORIGIN}/assets/savvy-share-monochrome.png`;
+
+const INDEX_COPY: Record<
+  TravelLocale,
+  {
+    root: string;
+    title: string;
+    schemaName: string;
+    description: string;
+    backHref: string;
+    backLabel: string;
+    eyebrow: string;
+    countLabel: (n: number) => string;
+    lead: string;
+    relatedAria: string;
+    readLabel: string;
+    emptyText: string;
+  }
+> = {
+  "zh-Hant": {
+    root: TRAVEL_ROOT,
+    title: "旅行攻略",
+    schemaName: "旅行攻略｜Savvy",
+    description:
+      "精選上海、台北、釜山、福岡、巴黎與凱恩斯等城市的自由行攻略，整理必吃名店清單、住宿選區、Klook 與 Trip.com 門票住宿預訂及散步動線。",
+    backHref: "/",
+    backLabel: "← 回到 Savvy",
+    eyebrow: "Savvy 城市與旅行特輯",
+    countLabel: (n) => `${n} 篇攻略`,
+    lead: "精選上海、台北、釜山、福岡、巴黎與凱恩斯的散步動線、美食清單與票券交通比較。",
+    relatedAria: "更多攻略",
+    readLabel: "閱讀攻略 →",
+    emptyText: "旅行攻略整理中。",
+  },
+  en: {
+    root: EN_TRAVEL_ROOT,
+    title: "Travel Guides",
+    schemaName: "Travel Guides | Savvy",
+    description:
+      "Curated Shanghai and Taipei food & city guides with local Chinese taxi addresses, Metro exits, Trip.com hotel picks, Klook Shanghai Disneyland & pass comparisons, and Savvy early-access map lists.",
+    backHref: "/?lang=en",
+    backLabel: "← Back to Savvy",
+    eyebrow: "Savvy Cross-Strait Food & City Curation",
+    countLabel: (n) => `${n} Guides`,
+    lead: "Walkable Shanghai and Taipei food itineraries with local taxi addresses, Metro exits, and ticket comparisons.",
+    relatedAria: "More resources",
+    readLabel: "Read guide →",
+    emptyText: "English guides are being prepared.",
+  },
+};
+
+export function getTravelIndexMetadata(locale: TravelLocale) {
+  const copy = INDEX_COPY[locale];
+  return travelMetadata(copy.title, copy.description, copy.root, {
+    locale,
+    zhPath: TRAVEL_ROOT,
+    enPath: EN_TRAVEL_ROOT,
+  });
+}
+
+export function TravelIndexView({ locale }: { locale: TravelLocale }) {
+  const isEn = locale === "en";
+  const copy = INDEX_COPY[locale];
+  const guides = isEn ? enTravelGuides : travelGuides;
+  const url = `${SITE_ORIGIN}${copy.root}`;
+  const itemPath = (slug: string) => (isEn ? enTravelPath(slug) : travelPath(slug));
+  const pick = (guide: TravelGuide) => (isEn && guide.en ? guide.en : guide);
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#collection`,
+        name: copy.schemaName,
+        description: copy.description,
+        url,
+        inLanguage: locale,
+        mainEntity: { "@id": `${url}#itemlist` },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${url}#itemlist`,
+        numberOfItems: guides.length,
+        itemListElement: guides.map((guide, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: pick(guide).title,
+          url: `${SITE_ORIGIN}${itemPath(guide.slug)}`,
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Savvy", item: `${SITE_ORIGIN}/` },
+          { "@type": "ListItem", position: 2, name: copy.title, item: url },
+        ],
+      },
+    ],
+  };
+
+  return (
+    <main className="guide-shell" lang={locale}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
+      <a className="guide-back" href={copy.backHref}>{copy.backLabel}</a>
+      <header className="guide-header guide-header--index">
+        <div className="guide-header-top">
+          <p className="guide-eyebrow">{copy.eyebrow}</p>
+          <span className="guide-header-count">{copy.countLabel(guides.length)}</span>
+        </div>
+        <h1 className="guide-title">{copy.title}</h1>
+        <p className="guide-lead">{copy.lead}</p>
+      </header>
+      <nav className="guide-related guide-related--inline" aria-label={copy.relatedAria}>
+        {isEn ? (
+          <>
+            <a href={TRAVEL_ROOT} hrefLang="zh-Hant" lang="zh-Hant">繁體中文旅行攻略 →</a>
+            <a href="/metro?lang=en">Taipei &amp; Shanghai Metro Food Maps →</a>
+          </>
+        ) : (
+          <>
+            <a href="/explore">無業配創作者地圖</a>
+            <a href={EN_TRAVEL_ROOT} hrefLang="en" lang="en">English Travel Guides →</a>
+            <a href="/metro">台北、上海捷運美食</a>
+            <a href="/zh-tw/posts">城市貼文</a>
+            <a href="/zh-tw/guides">收藏整理指南</a>
+          </>
+        )}
+      </nav>
+      {guides.length ? (
+        <div className="guide-grid">
+          {guides.map((guide, index) => {
+            const localized = pick(guide);
+            const cover = getTravelCover(guide.slug, guide.region, guide.city);
+            return (
+              <a className="guide-card guide-card--visual" key={guide.slug} href={itemPath(guide.slug)}>
+                {cover.kind === "photo" ? (
+                  <div className="guide-card-media">
+                    <img
+                      src={cover.src}
+                      alt={isEn ? (cover.altEn ?? cover.alt) : cover.alt}
+                      width={cover.width}
+                      height={cover.height}
+                      style={cover.objectPosition ? { objectPosition: cover.objectPosition } : undefined}
+                      loading={index < 3 ? "eager" : "lazy"}
+                      decoding="async"
+                    />
+                    <span className="guide-card-tag">{localized.region} · {localized.city}</span>
+                  </div>
+                ) : (
+                  <div className="guide-card-plate" data-tone={cover.tone}>
+                    <span className="guide-card-tag">{localized.region} · {localized.city}</span>
+                    <span className="guide-card-plate-code" aria-hidden="true">{cover.code}</span>
+                    <span className="guide-card-plate-sub">
+                      {isEn ? (cover.subtitleEn ?? cover.subtitle) : cover.subtitle}
+                    </span>
+                  </div>
+                )}
+                <div className="guide-card-body">
+                  <h2>{localized.title}</h2>
+                  <p className="guide-card-desc">{localized.description}</p>
+                  <div className="guide-card-foot">
+                    <span className="guide-read">{copy.readLabel}</span>
+                    <time className="guide-card-date" dateTime={guide.date}>{guide.date}</time>
+                  </div>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      ) : (
+        <p>{copy.emptyText}</p>
+      )}
+    </main>
+  );
+}
+
+function findGuideForLocale(slug: string, locale: TravelLocale): {
+  guide: TravelGuide;
+  content: TravelGuideTranslation;
+} {
+  if (locale === "en") {
+    const guide = enTravelGuides.find((entry) => entry.slug === slug);
+    if (!guide) notFound();
+    return { guide, content: guide.en };
+  }
+  const guide = travelGuides.find((entry) => entry.slug === slug);
+  if (!guide) notFound();
+  return { guide, content: guide };
+}
+
+export function getTravelGuideMetadata(slug: string, locale: TravelLocale) {
+  const { guide, content } = findGuideForLocale(slug, locale);
+  const zhPath = travelPath(guide.slug);
+  const enPath = enTravelPath(guide.slug);
+  const canonicalPath = locale === "en" ? enPath : zhPath;
+  return travelMetadata(content.title, content.description, canonicalPath, {
+    locale,
+    ...(locale === "en" || guide.en ? { zhPath, enPath } : {}),
+    ...(guide.images?.[0] ? { cover: guide.images[0] } : {}),
+  });
+}
+
+function getStickyCopy(slug: string, ticketCount: number, isHotel: boolean, isEn: boolean) {
+  if (isEn) {
+    const hookText =
+      slug === "taipei-dec-2026-exhibitions"
+        ? "6 exhibitions from NT$280"
+        : slug === "shanghai-disney-hotels"
+          ? "6 Disney hotels from ¥300/night"
+          : isHotel
+            ? `${ticketCount} curated hotels`
+            : `${ticketCount} curated ticketed spots`;
+    return { hookText, ctaLabel: isHotel ? "Compare hotels ↓" : "Pick exhibition ↓" };
+  }
+  const hookText =
+    slug === "taipei-dec-2026-exhibitions"
+      ? "6 檔特展早鳥票 $280 起"
+      : slug === "shanghai-disney-hotels"
+        ? "6 間住宿 NT$1,350 起即時查價"
+        : isHotel
+          ? `${ticketCount} 間精選住宿即時查價`
+          : `${ticketCount} 處精選早鳥票線上預訂`;
+  return { hookText, ctaLabel: isHotel ? "挑飯店快速查價 ↓" : "選展快速購票 ↓" };
+}
+
+export function TravelGuideView({ slug, locale }: { slug: string; locale: TravelLocale }) {
+  const isEn = locale === "en";
+  const { guide, content } = findGuideForLocale(slug, locale);
+  const root = isEn ? EN_TRAVEL_ROOT : TRAVEL_ROOT;
+  const canonical = SITE_ORIGIN + (isEn ? enTravelPath(guide.slug) : travelPath(guide.slug));
+  const ticketPlaces = guide.places?.filter((place) => Boolean(place.ticketHref)) ?? [];
+  const isHotelBookingGuide =
+    ticketPlaces.length > 0 &&
+    ticketPlaces.every((place) => place.ticketHref?.includes("trip.com/hotels"));
+  const { hookText: stickyHookText, ctaLabel: stickyCtaLabel } = getStickyCopy(
+    guide.slug,
+    ticketPlaces.length,
+    isHotelBookingGuide,
+    isEn,
+  );
+
+  const relatedGuides = isEn
+    ? enTravelGuides
+        .filter((entry) => entry.slug !== guide.slug)
+        .slice(0, 4)
+        .map((entry) => ({
+          slug: entry.slug,
+          href: enTravelPath(entry.slug),
+          label: `${entry.en.region} · ${entry.en.city} | ${entry.en.title}`,
+        }))
+    : [
+        ...travelGuides.filter(
+          (entry) =>
+            entry.slug !== guide.slug &&
+            (entry.city === guide.city || entry.region === guide.region),
+        ),
+        ...travelGuides.filter(
+          (entry) =>
+            entry.slug !== guide.slug &&
+            entry.city !== guide.city &&
+            entry.region !== guide.region,
+        ),
+      ]
+        .slice(0, 4)
+        .map((entry) => ({
+          slug: entry.slug,
+          href: travelPath(entry.slug),
+          label: `${entry.region}・${entry.city}｜${entry.title}`,
+        }));
+
+  const faqNodes = content.faqs?.length
+    ? [
+        {
+          "@type": "FAQPage",
+          "@id": `${canonical}#faq`,
+          url: canonical,
+          inLanguage: locale,
+          mainEntity: content.faqs.map(({ q, a }) => ({
+            "@type": "Question",
+            name: q,
+            acceptedAnswer: { "@type": "Answer", text: a },
+          })),
+        },
+      ]
+    : [];
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${canonical}#article`,
+        headline: content.title,
+        description: content.description,
+        url: canonical,
+        mainEntityOfPage: canonical,
+        inLanguage: locale,
+        datePublished: guide.date,
+        dateModified: guide.date,
+        image: guide.images?.length
+          ? guide.images.map((image) => SITE_ORIGIN + image.src)
+          : DEFAULT_SHARE_IMAGE,
+        author: { "@type": "Organization", name: "Savvy", url: SITE_ORIGIN },
+        publisher: {
+          "@type": "Organization",
+          name: "Savvy",
+          url: SITE_ORIGIN,
+          logo: { "@type": "ImageObject", url: DEFAULT_SHARE_IMAGE },
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${canonical}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Savvy", item: `${SITE_ORIGIN}/` },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: isEn ? "Travel Guides" : "旅行攻略",
+            item: `${SITE_ORIGIN}${root}`,
+          },
+          { "@type": "ListItem", position: 3, name: content.title, item: canonical },
+        ],
+      },
+      ...faqNodes,
+    ],
+  };
+
+  const placesHeading = isEn
+    ? "Curated Places (with Local Chinese Taxi Addresses)"
+    : "精選地點清單（含當地地址與導航）";
+  const merchantOpts = isEn ? { locale: "en" as const } : undefined;
+
+  return (
+    <main className="guide-shell guide-article" lang={locale}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
+      <a className="guide-back" href={root}>{isEn ? "← Travel Guides" : "← 旅行攻略"}</a>
+      <article>
+        <header className="guide-header">
+          <p className="guide-eyebrow">{content.region} · {content.city}</p>
+          <h1 className="guide-title">{content.title}</h1>
+          <p className="guide-lead">{content.description}</p>
+          <p className="guide-small">
+            {isEn ? "Savvy · Curated " : "Savvy · 資料整理於 "}
+            <time dateTime={guide.date}>{guide.date}</time>
+          </p>
+          {isEn ? (
+            <p className="guide-lang-switch">
+              <a href={travelPath(guide.slug)} hrefLang="zh-Hant" lang="zh-Hant">閱讀繁體中文版 →</a>
+            </p>
+          ) : guide.en ? (
+            <p className="guide-lang-switch">
+              <a href={enTravelPath(guide.slug)} hrefLang="en" lang="en">Read in English →</a>
+            </p>
+          ) : null}
+        </header>
+        {guide.images?.length ? (
+          <PostGallery
+            images={guide.images}
+            headingId="travel-gallery-heading"
+            heading={isEn ? "Visual Guide Cards" : "特展圖卡總覽"}
+            subtitle={
+              isEn
+                ? `${guide.images.length} cards · Swipe to browse, click to enlarge`
+                : `共 ${guide.images.length} 張 · 左右滑看，點圖放大`
+            }
+            regionLabel={isEn ? "Guide gallery cards, scroll horizontally" : "攻略圖卡，可左右捲動"}
+            locale={locale}
+          />
+        ) : null}
+        {content.tldr?.length ? (
+          <aside className="guide-tldr" aria-label={isEn ? "TL;DR Quick Takeaways" : "TL;DR 快速結論"}>
+            <h2>{isEn ? "TL;DR Quick Takeaways" : "TL;DR 快速結論"}</h2>
+            <ul>
+              {content.tldr.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          </aside>
+        ) : null}
+        <BookingCta
+          surface="travel"
+          slug={guide.slug}
+          locale={locale}
+          title={isEn ? `Quick ${content.city} Tickets, Hotels & eSIM` : `${content.city}快速訂票與上網`}
+          variant="pill"
+        />
+        <nav className="guide-toc" aria-label={isEn ? "Table of contents" : "文章目錄"}>
+          <ol>
+            {guide.places?.length ? (
+              <li><a href="#places">{placesHeading}</a></li>
+            ) : null}
+            {content.sections.map((section, index) => (
+              <li key={section.heading}><a href={`#section-${index + 1}`}>{section.heading}</a></li>
+            ))}
+          </ol>
+        </nav>
+        {guide.places?.length ? (
+          <section className="guide-section" id="places">
+            <h2>{placesHeading}</h2>
+            <div className="guide-places">
+              {guide.places.map((place, index) => {
+                const ticketLabel = isEn ? place.ticketLabelEn : place.ticketLabel;
+                const metroText = isEn ? place.metroEn : place.metro;
+                const placeMerchant = place.ticketHref
+                  ? new URL(place.ticketHref).hostname.endsWith("trip.com")
+                    ? "tripcom"
+                    : "klook"
+                  : null;
+                const ticketHref =
+                  place.ticketHref && isEn && place.ticketHref.startsWith("https://tw.trip.com")
+                    ? "https://www.trip.com" + place.ticketHref.slice("https://tw.trip.com".length)
+                    : place.ticketHref;
+                return (
+                  <div className="guide-place-card" key={isEn ? place.nameEn : place.name}>
+                    <div className="guide-place-top">
+                      <h3>
+                        {isEn ? place.nameEn : place.name}
+                        <span className="guide-place-sub" lang={isEn ? "zh-Hant" : "en"}>
+                          {isEn ? place.name : place.nameEn}
+                        </span>
+                      </h3>
+                      <span className="guide-place-badge">{isEn ? place.categoryEn : place.category}</span>
+                    </div>
+                    <p className="guide-place-curation">{isEn ? place.curationEn : place.curation}</p>
+                    <p className="guide-place-local">
+                      {isEn ? (
+                        <>
+                          <strong>Show driver / Amap:</strong>{" "}
+                          <span lang="zh">{place.localName} · {place.localAddress}</span>
+                        </>
+                      ) : (
+                        <>
+                          <strong>當地店名與地址（計程車／導航）：</strong>
+                          <span>{place.localName} · {place.localAddress}</span>
+                        </>
+                      )}
+                    </p>
+                    {metroText ? (
+                      <p className="guide-place-metro">{isEn ? `Transit: ${metroText}` : `交通：${metroText}`}</p>
+                    ) : null}
+                    <div className="guide-place-actions">
+                      {ticketHref && ticketLabel && placeMerchant ? (
+                        <a
+                          className="guide-place-ticket"
+                          href={ticketHref}
+                          target="_blank"
+                          rel="sponsored nofollow noopener noreferrer"
+                          data-affiliate-subid={`travel_${guide.slug}_place_${index + 1}_${placeMerchant}`}
+                          data-affiliate-merchant={placeMerchant}
+                          data-affiliate-surface="travel"
+                          data-affiliate-slug={guide.slug}
+                          data-affiliate-variant="place_ticket"
+                          data-affiliate-position={index}
+                          data-affiliate-label={ticketLabel}
+                        >
+                          {ticketLabel} <span aria-hidden="true">↗</span>
+                        </a>
+                      ) : null}
+                      <a
+                        className="guide-place-link"
+                        href={place.mapHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {isEn ? place.mapLabelEn : place.mapLabel} ↗
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
+        {content.sections.map(({ heading, paragraphs, table }, index) => {
+          const tableHasAffiliate = Boolean(
+            table?.rows.some(([name]) => Boolean(getTravelMerchantLink(guide.slug, name, merchantOpts))),
+          );
+          return (
+            <section className="guide-section" id={`section-${index + 1}`} key={heading}>
+              <h2>{heading}</h2>
+              {paragraphs.map(({ text, links }) => (
+                <p key={text}>
+                  {text}
+                  {links?.map(({ label, href }) => (
+                    <span key={href}> <a href={href}>{label}</a></span>
+                  ))}
+                </p>
+              ))}
+              {table && (
+                <>
+                  <div className="guide-table-scroll" role="region" aria-labelledby={`table-caption-${index}`} tabIndex={0}>
+                    <table className={tableHasAffiliate ? "has-action-col" : undefined}>
+                      <caption id={`table-caption-${index}`}>{table.caption}</caption>
+                      <thead>
+                        <tr>
+                          {table.columns.map((column) => (
+                            <th key={column} scope="col">{column}</th>
+                          ))}
+                          {tableHasAffiliate && (
+                            <th scope="col" className="guide-table-action-col">{isEn ? "Book" : "預訂連結"}</th>
+                          )}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {table.rows.map(([name, ...cells], rowIndex) => {
+                          const merchantLink = getTravelMerchantLink(guide.slug, name, merchantOpts);
+                          return (
+                            <tr key={[name, ...cells].join("|")}>
+                              <th scope="row">
+                                {merchantLink ? (
+                                  <a
+                                    href={merchantLink.href}
+                                    target="_blank"
+                                    rel="sponsored noopener noreferrer"
+                                    data-affiliate-subid={merchantLink.subId}
+                                    data-affiliate-merchant={merchantLink.merchant}
+                                    data-affiliate-surface="travel"
+                                    data-affiliate-slug={guide.slug}
+                                    data-affiliate-variant="table"
+                                    data-affiliate-position={rowIndex}
+                                    data-affiliate-label={name}
+                                  >
+                                    {name} ↗
+                                  </a>
+                                ) : (
+                                  name
+                                )}
+                              </th>
+                              {cells.map((cell, i) => (
+                                <td key={i}>{cell}</td>
+                              ))}
+                              {tableHasAffiliate && (
+                                <td className="guide-table-action-cell">
+                                  {merchantLink ? (
+                                    <a
+                                      className="guide-table-cta"
+                                      href={merchantLink.href}
+                                      target="_blank"
+                                      rel="sponsored noopener noreferrer"
+                                      data-affiliate-subid={merchantLink.subId}
+                                      data-affiliate-merchant={merchantLink.merchant}
+                                      data-affiliate-surface="travel"
+                                      data-affiliate-slug={guide.slug}
+                                      data-affiliate-variant="table"
+                                      data-affiliate-position={rowIndex}
+                                      data-affiliate-label={isEn ? `${name} Check price` : `${name} 查即時票價`}
+                                    >
+                                      {isEn ? "Check price" : "查即時票價"} <span aria-hidden="true">↗</span>
+                                    </a>
+                                  ) : (
+                                    <span className="guide-table-cta-muted" aria-hidden="true">—</span>
+                                  )}
+                                </td>
+                              )}
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  {tableHasAffiliate && (
+                    <p className="guide-small">
+                      {isEn
+                        ? "Booking links in this table include affiliate links at no extra cost to you."
+                        : "表格內預訂連結含聯盟分潤，不影響您的購買價格。"}
+                    </p>
+                  )}
+                </>
+              )}
+            </section>
+          );
+        })}
+        {content.faqs?.length ? (
+          <section className="guide-section" id="faq">
+            <h2>{isEn ? "Frequently Asked Questions" : "常見問題"}</h2>
+            {content.faqs.map(({ q, a }) => (
+              <div key={q}>
+                <h3>{q}</h3>
+                <p>{a}</p>
+              </div>
+            ))}
+          </section>
+        ) : null}
+        <aside className="guide-next" aria-label={isEn ? "Next step" : "下一步"}>
+          <h2>{isEn ? "Save Every Spot to Your Own Map" : "把想去的地點存進自己的地圖"}</h2>
+          <p>
+            {isEn
+              ? "Join the Savvy early-access list and turn cross-strait food guides and social saves into one clean personal map."
+              : "留下 Email 加入 Savvy 測試名單，開放試用時即可把社群與攻略裡的地點整理成你的私人地圖。"}
+          </p>
+          <TestList city={content.city} guideSlug={guide.slug} lang={locale} />
+        </aside>
+      </article>
+      <BookingCta
+        surface="travel"
+        slug={guide.slug}
+        locale={locale}
+        title={isEn ? `Book ${content.city} Hotels, Tickets & eSIM` : `${content.city}熱門票券與行程預訂`}
+        variant="card"
+      />
+      <nav className="guide-related" aria-label={isEn ? "More travel guides" : "更多旅行攻略"}>
+        <h2>{isEn ? "Related Travel Guides" : "延伸閱讀：更多旅行攻略"}</h2>
+        {relatedGuides.map((entry) => (
+          <a key={entry.slug} href={entry.href}>{entry.label}</a>
+        ))}
+        {isEn ? (
+          <>
+            <a href={EN_TRAVEL_ROOT}>All English Travel Guides →</a>
+            <a href={travelPath(guide.slug)} hrefLang="zh-Hant" lang="zh-Hant">閱讀繁體中文版 →</a>
+          </>
+        ) : (
+          <>
+            <a href={TRAVEL_ROOT}>所有旅行攻略 →</a>
+            <a href={EN_TRAVEL_ROOT} hrefLang="en" lang="en">English Travel Guides →</a>
+          </>
+        )}
+      </nav>
+      {ticketPlaces.length > 0 ? (
+        <MobileStickyTicketBar
+          locale={locale}
+          hookText={stickyHookText}
+          ctaLabel={stickyCtaLabel}
+          targetId="places"
+        />
+      ) : null}
+    </main>
+  );
+}

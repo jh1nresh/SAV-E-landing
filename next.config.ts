@@ -91,6 +91,7 @@ const nextConfig: NextConfig = {
       { source: "/zh-tw/:path*", headers: publicHtmlHeaders },
       { source: "/en/:path*", headers: publicHtmlHeaders },
       { source: "/about", headers: publicHtmlHeaders },
+      { source: "/earlyaccess", headers: publicHtmlHeaders },
       { source: "/docs", headers: publicHtmlHeaders },
       { source: "/contact", headers: publicHtmlHeaders },
       { source: "/privacy", headers: publicHtmlHeaders },

@@ -36,11 +36,13 @@ for (const width of [390, 1280]) {
           await expect(page.locator("article")).toContainText("Map Stamp");
           for (const entry of guides.filter(g => g.slug !== guide.slug)) await expect(page.locator(`a[href="${root}/${entry.slug}"]`)).toBeVisible();
         }
-        await mkdir("guide-screenshots", { recursive: true });
-        await page.screenshot({
-          path: `guide-screenshots/${testInfo.project.name}-${index}-${width}.png`,
-          fullPage: true,
-        });
+        if (process.env.UPDATE_SCREENSHOTS === "1") {
+          await mkdir("guide-screenshots", { recursive: true });
+          await page.screenshot({
+            path: `guide-screenshots/${testInfo.project.name}-${index}-${width}.png`,
+            fullPage: true,
+          });
+        }
       });
     }
   });

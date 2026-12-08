@@ -3,8 +3,16 @@
  * Build the public Metro payload (`app/metro/metro.public.json`) from content stations.
  * Drops legacy schematic map bloat (`mapStores`, `shanghaiMapPins`, legacy `stores`) and private keys.
  */
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { createHash } from "node:crypto";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isAllowedStoreSource } from "./source-links.mjs";
 export { isAllowedSourceUrl } from "./source-links.mjs";
@@ -20,6 +28,80 @@ const GOOGLE_TYPE = "google" + "_reviews";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const srcPath = resolve(root, "data/metro.json");
 const outPath = resolve(root, "app/metro/metro.public.json");
+const publicImagesDir = resolve(root, "public/metro/images");
+const stampPath = resolve(root, ".cache/build-metro.stamp.json");
+
+const CODE_INPUTS = [
+  "scripts/build-metro.mjs",
+  "scripts/metro-content.mjs",
+  "scripts/metro-lines.mjs",
+  "scripts/source-links.mjs",
+  "lib/metro-lines-network.mjs",
+  "lib/metro-articles.mjs",
+  "lib/metro-logic.mjs",
+];
+
+function writeIfChanged(targetPath, content) {
+  mkdirSync(dirname(targetPath), { recursive: true });
+  if (!existsSync(targetPath) || readFileSync(targetPath, "utf8") !== content) {
+    writeFileSync(targetPath, content, "utf8");
+    return true;
+  }
+  return false;
+}
+
+function hashDirectoryTree(hash, dirPath, baseRoot) {
+  if (!existsSync(dirPath)) return;
+  const entries = readdirSync(dirPath, { withFileTypes: true }).sort((a, b) =>
+    a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+  );
+  for (const entry of entries) {
+    const full = join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      hashDirectoryTree(hash, full, baseRoot);
+    } else if (entry.isFile()) {
+      const st = statSync(full);
+      hash.update(relative(baseRoot, full));
+      hash.update(`:${st.size}:${Math.trunc(st.mtimeMs)}\n`);
+    }
+  }
+}
+
+function computeMetroInputFingerprint() {
+  const hash = createHash("sha256");
+  for (const rel of CODE_INPUTS) {
+    const full = resolve(root, rel);
+    if (!existsSync(full)) continue;
+    hash.update(rel);
+    hash.update("\0");
+    hash.update(readFileSync(full));
+    hash.update("\0");
+  }
+  if (existsSync(srcPath)) {
+    const st = statSync(srcPath);
+    hash.update(`data/metro.json:${st.size}:${Math.trunc(st.mtimeMs)}\n`);
+  }
+  hashDirectoryTree(hash, resolve(root, "content/metro"), root);
+  return hash.digest("hex");
+}
+
+function isMetroCacheFresh(fingerprint) {
+  if (process.env.SAVVY_METRO_FORCE === "1") return false;
+  if (!existsSync(stampPath) || !existsSync(outPath) || !existsSync(publicImagesDir)) {
+    return false;
+  }
+  try {
+    const stamp = JSON.parse(readFileSync(stampPath, "utf8"));
+    if (stamp.version !== 1 || stamp.fingerprint !== fingerprint) return false;
+    const outStat = statSync(outPath);
+    return (
+      outStat.size === stamp.outSize &&
+      Math.trunc(outStat.mtimeMs) === stamp.outMtimeMs
+    );
+  } catch {
+    return false;
+  }
+}
 
 const LINE_IDS = new Set(["L_red", "L_blue", "L_green", "L_orange"]);
 const PLATFORMS = new Set(["ig", "threads", "xhs"]);
@@ -260,8 +342,7 @@ function latestDate(stations, fallback) {
   return latest;
 }
 
-function validateArticlePayload(payload) {
-  const serialized = JSON.stringify(payload);
+function validateArticlePayload(payload, serialized = JSON.stringify(payload)) {
   if (serialized.includes(`"${PRIVATE_KEY}"`)) fail("serialized output still contains a private field");
   if (serialized.includes("#example")) fail("serialized output still contains #example");
   if (serialized.includes(PRICE_SOURCE_KEY)) fail("price source field leaked into public output");
@@ -275,6 +356,11 @@ function validateArticlePayload(payload) {
 
 function main() {
   try {
+    const fingerprint = computeMetroInputFingerprint();
+    if (isMetroCacheFresh(fingerprint)) {
+      console.log(`metro public ok: up-to-date (cache hit) → ${outPath}`);
+      process.exit(0);
+    }
     const rawMeta = existsSync(srcPath) ? JSON.parse(readFileSync(srcPath, "utf8"))._meta : null;
     const foodStations = buildFoodStations(root, { city: "taipei" });
     const shanghaiFoodStations = buildFoodStations(root, { city: "shanghai" });
@@ -284,11 +370,23 @@ function main() {
       foodStations,
       shanghaiFoodStations,
     };
-    validateArticlePayload(publicData);
-    mkdirSync(dirname(outPath), { recursive: true });
-    writeFileSync(outPath, `${JSON.stringify(publicData, null, 2)}\n`, "utf8");
+    const nextJson = `${JSON.stringify(publicData, null, 2)}\n`;
+    validateArticlePayload(publicData, nextJson);
+    const changed = writeIfChanged(outPath, nextJson);
+    const outStat = statSync(outPath);
+    mkdirSync(dirname(stampPath), { recursive: true });
+    writeFileSync(
+      stampPath,
+      JSON.stringify({
+        version: 1,
+        fingerprint,
+        outSize: outStat.size,
+        outMtimeMs: Math.trunc(outStat.mtimeMs),
+      }) + "\n",
+      "utf8",
+    );
     console.log(
-      `metro public ok: ${foodStations.length} taipei + ${shanghaiFoodStations.length} shanghai stations → ${outPath}`,
+      `metro public ok: ${foodStations.length} taipei + ${shanghaiFoodStations.length} shanghai stations (${changed ? "updated" : "unchanged"}) → ${outPath}`,
     );
     // Stop before any statement appended after this call can run.
     process.exit(0);

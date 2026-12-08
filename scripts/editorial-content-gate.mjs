@@ -36,24 +36,28 @@ export function editorialContentOnly(files) {
   return Array.isArray(files) && files.length > 0 && files.every(isAllowedEditorialContentPath);
 }
 
-/** Parse `git diff --name-status --no-renames -z` records into { status, path } entries. */
+/** Parse `git diff --name-status --no-renames -z` records into { status, path } entries. Fails closed on malformed/truncated records. */
 export function parseNameStatus(buffer) {
-  const parts = String(buffer).split('\0').filter(Boolean);
+  const raw = String(buffer ?? '');
+  if (!raw) return [];
+  const body = raw.endsWith('\0') ? raw.slice(0, -1) : raw;
+  if (!body) return [];
+  const parts = body.split('\0');
   const out = [];
   for (let i = 0; i < parts.length; ) {
     const rawStatus = parts[i];
-    if (!rawStatus) break;
+    if (!rawStatus || !/^[AMDCRTUXB]/.test(rawStatus)) return [];
     const status = rawStatus[0];
     if (status === 'R' || status === 'C') {
       const fromPath = parts[i + 1];
       const toPath = parts[i + 2];
-      if (fromPath == null || toPath == null) break;
+      if (!fromPath || !toPath) return [];
       out.push({ status, path: toPath, fromPath });
       i += 3;
       continue;
     }
     const path = parts[i + 1];
-    if (path == null) break;
+    if (!path) return [];
     out.push({ status, path });
     i += 2;
   }
@@ -82,7 +86,7 @@ if (isDirectRun()) {
   const raw = readFileSync(0, 'utf8');
   let eligible;
   let message;
-  if (raw.includes('\0') && /^[AMDCRT!]/.test(raw)) {
+  if (raw.includes('\0') && /^[AMDCRTUXB!]/.test(raw)) {
     const entries = parseNameStatus(raw);
     eligible = editorialContentOnlyFromNameStatus(entries);
     message = eligible

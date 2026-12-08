@@ -13,9 +13,7 @@ import { safeJsonLd } from "../../lib/metro-guide.mjs";
 import { SITE_ORIGIN } from "../../lib/site-content";
 import {
   getInitialFeaturedSocialPlaces,
-  getSocialCities,
-  getSocialCreators,
-  getSocialPlacePack,
+  getSocialPlaceSummary,
 } from "../../lib/social-places";
 import { guideMetadata } from "../zh-tw/guides/content";
 import ExploreClient from "./ExploreClient";
@@ -33,13 +31,13 @@ export const metadata: Metadata = guideMetadata(
 );
 
 export default function ExplorePage() {
-  const pack = getSocialPlacePack();
+  const socialSummary = getSocialPlaceSummary();
   const initialPlaces = getInitialFeaturedSocialPlaces(16).map((place) => ({
     ...place,
     links: place.links.slice(0, 3),
   }));
-  const creators = getSocialCreators(24);
-  const cities = getSocialCities();
+  const creators = socialSummary.top_creators;
+  const cities = socialSummary.city_facets;
 
   // Only serialize the unique affiliate seed buckets (~8 keys) instead of duplicating
   // fallback arrays per city — keeps explore.html well under 500 KB even at 73+ cities.
@@ -49,13 +47,13 @@ export default function ExplorePage() {
   }
 
   const regionGroups = groupCitiesByRegion(cities);
-  const faqs = buildExploreIndexFaq({ summary: pack.summary, cities });
+  const faqs = buildExploreIndexFaq({ summary: socialSummary.summary, cities });
   const schema = buildExploreIndexSchema({
     origin: SITE_ORIGIN,
     title: EXPLORE_TITLE,
     description: EXPLORE_DESCRIPTION,
-    generatedAt: pack.generated_at,
-    summary: pack.summary,
+    generatedAt: socialSummary.generated_at,
+    summary: socialSummary.summary,
     initialPlaces,
     faqs,
   });
@@ -70,7 +68,7 @@ export default function ExplorePage() {
         initialPlaces={initialPlaces}
         creators={creators}
         cities={cities}
-        summary={pack.summary}
+        summary={socialSummary.summary}
         affiliatesByCity={affiliatesByCity}
       >
         <nav

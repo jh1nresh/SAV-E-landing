@@ -58,7 +58,7 @@ export async function POST(request: Request) {
   const host = request.headers.get("Host");
   const scheme = process.env.VERCEL === "1" ? "https:" : new URL(request.url).protocol;
   if (!host || request.headers.get("Origin") !== `${scheme}//${host}`) return json("unavailable", 403);
-  if (request.headers.get("Content-Type")?.split(";")[0] !== "application/json") return json("invalid", 415);
+  if (request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== "application/json") return json("invalid", 415);
   const input = await readSignup(request);
   const email = typeof input?.email === "string" ? input.email.trim().toLowerCase() : "";
   if (email.length > 254 || !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email)) return json("invalid", 400);

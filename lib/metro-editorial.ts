@@ -96,13 +96,6 @@ export function stationLineBadges(station: FoodStation): StationLineBadge[] {
   });
 }
 
-export function stationLines(station: FoodStation): string[] {
-  if (station.city === "shanghai") {
-    return (station.metro_lines ?? []).map((line) => `上海 ${line} 號線`);
-  }
-  return stationLineBadges(station).map((line) => line.shortName);
-}
-
 /**
  * Deterministic MRT-network related stations (5–6 adjacent/transfer stations, ZERO map coordinate dependency).
  */

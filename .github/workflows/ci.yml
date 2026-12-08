@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Validate metro data, glyphs, and forbidden strings
+      - name: Validate metro data, design tokens, glyphs, and forbidden strings
         run: npm run check
 
       - name: Typecheck
@@ -48,7 +48,7 @@ jobs:
         run: test -s .next/BUILD_ID
 
       - name: Recheck build output
-        run: node scripts/check-forbidden.mjs && node scripts/check-glyphs.mjs && node scripts/check-output.mjs
+        run: node scripts/check-design-tokens.mjs && node scripts/check-forbidden.mjs && node scripts/check-glyphs.mjs && node scripts/check-output.mjs
 
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
@@ -59,6 +59,8 @@ jobs:
           name: next-build-${{ github.sha }}
           path: |
             .next
+            !.next/cache
+            !.next/cache/**
             public/og.png
           retention-days: 1
           include-hidden-files: true

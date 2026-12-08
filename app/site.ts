@@ -1,5 +1,5 @@
 export const TESTFLIGHT_URL =
-  process.env.NEXT_PUBLIC_TESTFLIGHT_URL ??
+  process.env.NEXT_PUBLIC_TESTFLIGHT_URL?.trim() ||
   "https://testflight.apple.com/join/aSVm9hRJ";
 
 export const SUPPORT_EMAIL = "support@sav-e.app";
@@ -38,24 +38,32 @@ export function parseSiteLang(value: string | null | undefined): SiteLang {
 }
 
 export function hrefWithLang(path: string, lang: SiteLang): string {
+  if (!path) return path;
+  const trimmed = path.trim();
   if (
-    lang !== "en" ||
-    !path ||
-    path.startsWith("mailto:") ||
-    path.startsWith("tel:") ||
-    path.startsWith("//") ||
-    /^[a-z][a-z0-9+.-]*:/i.test(path)
+    !trimmed ||
+    trimmed.startsWith("#") ||
+    trimmed.startsWith("mailto:") ||
+    trimmed.startsWith("tel:") ||
+    trimmed.startsWith("//") ||
+    trimmed.startsWith("/\\") ||
+    /^[a-z][a-z0-9+.-]*:/i.test(trimmed)
   ) {
     return path;
   }
-  const hashIndex = path.indexOf("#");
-  const withoutHash = hashIndex >= 0 ? path.slice(0, hashIndex) : path;
-  const hash = hashIndex >= 0 ? path.slice(hashIndex) : "";
+  const hashIndex = trimmed.indexOf("#");
+  const withoutHash = hashIndex >= 0 ? trimmed.slice(0, hashIndex) : trimmed;
+  const hash = hashIndex >= 0 ? trimmed.slice(hashIndex) : "";
   const qIndex = withoutHash.indexOf("?");
   const pathname = qIndex >= 0 ? withoutHash.slice(0, qIndex) : withoutHash;
   const params = new URLSearchParams(qIndex >= 0 ? withoutHash.slice(qIndex + 1) : "");
-  params.set("lang", "en");
-  return `${pathname}?${params.toString()}${hash}`;
+  if (lang === "en") {
+    params.set("lang", "en");
+  } else {
+    params.delete("lang");
+  }
+  const search = params.toString();
+  return search ? `${pathname}?${search}${hash}` : `${pathname}${hash}`;
 }
 
 export const LANG_BOOT_SCRIPT = `(() => {
@@ -66,7 +74,7 @@ export const LANG_BOOT_SCRIPT = `(() => {
     const savedTheme = localStorage.getItem("savvy.workspace.theme");
     if (savedTheme === "dark") root.dataset.theme = "dark";
     if (savedTheme === "dark" || savedTheme === "light") {
-      const themeColor = savedTheme === "dark" ? "#251f36" : "#ffffff";
+      const themeColor = savedTheme === "dark" ? "#0a0a09" : "#faf9f4";
       document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
         meta.setAttribute("content", themeColor);
       });
