@@ -13,11 +13,11 @@ class SakugaButton extends fx.Base {
   static delegates = true;
   static observedAttributes = ['disabled'];
   static css = `
-    .btn { position: relative; padding: 12px 24px; border: var(--sk-bw) solid var(--sk-btn-line); border-radius: var(--sk-r); background: var(--sk-card); color: var(--sk-ink); font: 700 16px/1.2 "Avenir Next", "Nunito", -apple-system, "Segoe UI", system-ui, sans-serif; letter-spacing: -.01em; box-shadow: var(--sk-btn-sh); cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; will-change: transform; }
-    .btn.alt { border-color: var(--sk-alt-line); box-shadow: var(--sk-alt-sh); }
-    .btn.inv { background: var(--sk-ink); color: var(--sk-card); box-shadow: none; }
+    .btn { position: relative; min-height: 44px; padding: 10px 22px; border: var(--sk-bw, 1px) solid var(--sk-pri); border-radius: var(--sk-r, 9999px); background: var(--sk-pri); color: var(--sk-on-pri); font: 650 15px/1.2 "Avenir Next", "PingFang TC", "Noto Sans TC", system-ui, sans-serif; letter-spacing: -.01em; box-shadow: var(--sk-btn-sh, none); cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; will-change: transform; transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), opacity 150ms ease; }
+    .btn.alt { background: var(--sk-card); color: var(--sk-ink); border-color: var(--sk-alt-line); box-shadow: var(--sk-alt-sh, none); }
+    .btn.inv { opacity: .86; box-shadow: none; }
     .btn:disabled { opacity: .45; cursor: not-allowed; }
-    .ok { display: inline-block; width: calc(var(--ok, 0) * 20px); height: 16px; margin-left: calc(var(--ok, 0) * 6px); vertical-align: -2px; overflow: visible; fill: none; stroke: var(--sk-acc); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; transform: scale(var(--ok, 0)); }`;
+    .ok { display: inline-block; width: calc(var(--ok, 0) * 20px); height: 16px; margin-left: calc(var(--ok, 0) * 6px); vertical-align: -2px; overflow: visible; fill: none; stroke: var(--sk-acc); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; transform: scale(var(--ok, 0)); }`;
 
   get primary() { return this.getAttribute('variant') !== 'secondary'; }
   get disabled() { return this.hasAttribute('disabled'); }
@@ -89,8 +89,8 @@ const LIGHT_P = { fill: '#faf9f4', shade: '#e5e2db', line: '#1e1d1b', accent: '#
 const DARK_P = { fill: '#141413', shade: '#2a2926', line: '#faf9f4', accent: '#d9693e', ink: '#faf9f4', sfx: ['#faf9f4', '#141413'] };
 const palette = () => (document.documentElement.dataset.theme === 'dark' ? DARK_P : LIGHT_P);
 
-const VARS_LIGHT = '--sk-card:#ffffff;--sk-ink:#1e1d1b;--sk-dim:#5f5b55;--sk-soft:rgba(30,29,27,0.12);--sk-pri:#1e1d1b;--sk-pri-ink:#faf9f4;--sk-acc:#b8481f;--sk-track:#e5e2db;--sk-r:12px;--sk-bw:1.5px;--sk-sh:0 2px 10px rgba(30,29,27,0.08);--sk-btn-sh:var(--sk-sh);--sk-btn-line:rgba(30,29,27,0.22);--sk-alt-sh:none;--sk-alt-line:rgba(30,29,27,0.16);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-pri);--sk-on-pri:#faf9f4;';
-const VARS_DARK = '--sk-card:#141413;--sk-ink:#faf9f4;--sk-dim:#9e9b95;--sk-soft:rgba(255,255,255,0.12);--sk-pri:#faf9f4;--sk-pri-ink:#0a0a09;--sk-acc:#d9693e;--sk-track:#2a2926;--sk-sh:0 4px 16px rgba(0,0,0,0.42);--sk-btn-sh:var(--sk-sh);--sk-btn-line:rgba(255,255,255,0.2);--sk-alt-sh:none;--sk-alt-line:rgba(255,255,255,0.14);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-pri);--sk-on-pri:#0a0a09;';
+const VARS_LIGHT = '--sk-card:#ffffff;--sk-ink:#1e1d1b;--sk-dim:#5f5b55;--sk-line:rgba(30,29,27,0.14);--sk-soft:rgba(30,29,27,0.08);--sk-pri:#1e1d1b;--sk-pri-ink:#faf9f4;--sk-acc:#b8481f;--sk-track:#e5e2db;--sk-r:12px;--sk-bw:1px;--sk-sh:0 8px 24px rgba(30,29,27,0.1);--sk-btn-sh:none;--sk-btn-line:rgba(30,29,27,0.14);--sk-alt-sh:none;--sk-alt-line:rgba(30,29,27,0.14);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-pri);--sk-on-pri:#faf9f4;';
+const VARS_DARK = '--sk-card:#141413;--sk-ink:#faf9f4;--sk-dim:#9e9b95;--sk-line:rgba(255,255,255,0.11);--sk-soft:rgba(255,255,255,0.08);--sk-pri:#faf9f4;--sk-pri-ink:#0a0a09;--sk-acc:#d9693e;--sk-track:#2a2926;--sk-sh:0 12px 28px rgba(0,0,0,0.45);--sk-btn-sh:none;--sk-btn-line:rgba(255,255,255,0.14);--sk-alt-sh:none;--sk-alt-line:rgba(255,255,255,0.11);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-pri);--sk-on-pri:#0a0a09;';
 // :where() keeps these at zero specificity, so a page's own :root variables win.
 const pageCss = `:where(:root){${VARS_LIGHT}}:where(:root[data-theme="dark"]){${VARS_DARK}}
 canvas.sakuga-fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000}`;

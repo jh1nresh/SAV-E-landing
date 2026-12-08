@@ -32,7 +32,6 @@
   </script>
   <link rel="icon" type="image/png" href="/icon.png">
   <link rel="license" href="/trips/savvy-media-credits.html">
-  <link rel="preload" href="/assets/fonts/Caveat-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
   <script>
     const openingPage = document.documentElement;
     try {
@@ -93,7 +92,7 @@
   <a class="skip" href="#workspace">跳到內容</a>
   <header class="appbar">
     <div class="shellbar">
-      <a class="brand" href="#trips" aria-label="Savvy 首頁">Savvy</a>
+      <a class="brand" href="#trips" aria-label="Savvy 首頁"><img src="/icon.png" alt="" width="28" height="28">Savvy</a>
       <nav class="appnav" aria-label="主導覽">
         <sakuga-tabs class="workspace-tabs">
           <a href="/explore" data-href-zh="/explore" data-href-en="/explore?lang=en" data-label-zh="探索" data-label-en="Explore">探索</a><a href="/metro" data-href-zh="/metro" data-href-en="/metro?lang=en" data-label-zh="捷運美食" data-label-en="Metro">捷運美食</a><a href="/zh-tw/travel" data-href-zh="/zh-tw/travel" data-href-en="/en/travel" data-label-zh="旅行攻略" data-label-en="Travel">旅行攻略</a><a href="/zh-tw/posts" data-href-zh="/zh-tw/posts" data-href-en="/zh-tw/posts" data-label-zh="城市貼文" data-label-en="Posts">城市貼文</a><a href="#app">App</a>
@@ -448,28 +447,46 @@
       <a href="/zh-tw/posts">城市貼文</a>
       <a href="/zh-tw/guides">收藏整理</a>
       <a href="/metro">捷運美食</a>
+      <a href="/about"><span data-l="zh-Hant" lang="zh-Hant">關於 Savvy</span><span data-l="en" lang="en">About Savvy</span></a>
+      <a href="/contact"><span data-l="zh-Hant" lang="zh-Hant">聯絡我們</span><span data-l="en" lang="en">Contact</span></a>
       <a href="/privacy">隱私</a>
       <a href="/support">支援</a>
       <a href="/docs">Savvy API</a>
       <a href="https://github.com/jh1nresh/SAV-E-landing">GitHub</a>
     </nav>
-    <label class="shell-language">
-      <span>語言</span>
-      <select id="workspace-language" name="language">
-        <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
-        <option value="en" lang="en">English</option>
-      </select>
-    </label>
-    <nav class="shell-social" aria-label="Savvy 社群">
-      <a href="https://x.com/savvysave_" aria-label="X" title="X"><svg aria-hidden="true" focusable="false"><use href="/trips/assets/savvy-social-icons.svg#x"></use></svg></a>
-      <a href="https://www.instagram.com/savvysave_/" aria-label="Instagram" title="Instagram"><svg aria-hidden="true" focusable="false"><use href="/trips/assets/savvy-social-icons.svg#instagram"></use></svg></a>
-      <a href="https://www.threads.com/@savvysave_" aria-label="Threads" title="Threads"><svg aria-hidden="true" focusable="false"><use href="/trips/assets/savvy-social-icons.svg#threads"></use></svg></a>
-      <a href="https://xhslink.cn/o/19TJXmbP1bp" aria-label="小紅書" title="小紅書"><svg class="social-rednote" aria-hidden="true" focusable="false"><use href="/trips/assets/savvy-social-icons.svg#xiaohongshu"></use></svg></a>
-    </nav>
+    <div class="shell-foot-controls">
+      <label class="shell-language">
+        <span>語言</span>
+        <select id="workspace-language" name="language">
+          <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+          <option value="en" lang="en">English</option>
+        </select>
+      </label>
+      <nav class="shell-social" aria-label="Savvy 社群">
+        <a href="https://x.com/savvysave_" aria-label="X" title="X"><svg aria-hidden="true" focusable="false"><use href="/trips/assets/savvy-social-icons.svg#x"></use></svg></a>
+        <a href="https://www.instagram.com/savvysave_/" aria-label="Instagram" title="Instagram"><svg aria-hidden="true" focusable="false"><use href="/trips/assets/savvy-social-icons.svg#instagram"></use></svg></a>
+        <a href="https://www.threads.com/@savvysave_" aria-label="Threads" title="Threads"><svg aria-hidden="true" focusable="false"><use href="/trips/assets/savvy-social-icons.svg#threads"></use></svg></a>
+        <a href="https://xhslink.cn/o/19TJXmbP1bp" aria-label="小紅書" title="小紅書"><svg class="social-rednote" aria-hidden="true" focusable="false"><use href="/trips/assets/savvy-social-icons.svg#xiaohongshu"></use></svg></a>
+      </nav>
+    </div>
+    <p class="shell-meta">
+      <span>Savvy (savvy.jeezlabs.io) · JeezLabs</span>
+      <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" data-testid="osm-attribution">Map data © OpenStreetMap contributors</a>
+    </p>
   </footer>
   <sakuga-toast class="workspace-toast" duration="3.3"></sakuga-toast>
   <dialog class="waitlist-dialog" aria-labelledby="waitlist-title" closedby="any">
+    <div class="waitlist-brand">
+      <img class="waitlist-icon" src="/icon.png" width="36" height="36" alt="">
+      <span class="waitlist-brand-name">Savvy</span>
+      <span class="waitlist-badge">iOS Beta</span>
+    </div>
     <h2 id="waitlist-title">加入 Savvy 測試名單</h2>
+    <p class="waitlist-subcopy">
+      <span data-l="zh-Hant" lang="zh-Hant">留下 Email，開放試用時我們會第一時間寄出 iOS TestFlight 邀請。</span>
+      <span data-l="en" lang="en">Leave your email and we’ll send your iOS TestFlight invite as soon as early access opens.</span>
+      <a href="/privacy"><span data-l="zh-Hant" lang="zh-Hant">隱私權政策</span><span data-l="en" lang="en">Privacy policy</span></a>
+    </p>
     <form class="waitlist-form" action="/api/test-list" method="post">
       <label for="waitlist-email">Email</label>
       <input id="waitlist-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required autofocus>

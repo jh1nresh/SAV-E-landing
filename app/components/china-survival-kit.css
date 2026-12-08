@@ -75,7 +75,7 @@
 .cn-kit__btn {
   min-height: 44px;
   padding: 6px 14px;
-  border-radius: 8px;
+  border-radius: 9999px;
   border: 1px solid var(--sakura-primary, #1e1d1b);
   background: var(--sakura-primary, #1e1d1b);
   color: var(--sakura-action-ink, #faf9f4);

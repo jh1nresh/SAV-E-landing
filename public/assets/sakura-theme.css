@@ -1,7 +1,9 @@
 :root {
-  --sakura-type: "Avenir Next", "Nunito", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+  --sakura-type: "Avenir Next", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+  --sakura-display: "Avenir Next", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
   --sakura-canvas: #faf9f4;
   --sakura-paper: #ffffff;
+  --sakura-surface: #ffffff;
   --sakura-ink: #1e1d1b;
   --sakura-muted: #5f5b55;
   --sakura-line: rgba(30, 29, 27, 0.14);
@@ -22,6 +24,7 @@
   color-scheme: dark;
   --sakura-canvas: #0a0a09;
   --sakura-paper: #141413;
+  --sakura-surface: #141413;
   --sakura-ink: #faf9f4;
   --sakura-muted: #9e9b95;
   --sakura-line: rgba(255, 255, 255, 0.11);
@@ -56,14 +59,14 @@
     inline-size: 44px;
     block-size: 44px;
     padding: 0;
-    border: 2px solid var(--sakura-edge);
-    border-radius: 9px;
+    border: 1px solid var(--sakura-edge);
+    border-radius: 9999px;
     background: var(--sakura-paper);
-    box-shadow: 2px 3px 0 var(--sakura-primary);
+    box-shadow: 0 1px 2px var(--sakura-shadow);
     color: var(--sakura-ink);
     cursor: pointer;
     list-style: none;
-    transition: transform 160ms var(--ease-out), background-color 150ms ease;
+    transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
   }
 
   .mobile-nav summary::marker,
@@ -98,10 +101,10 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: .3rem;
-    border: 2px solid var(--sakura-edge);
-    border-radius: 12px;
+    border: 1px solid var(--sakura-edge);
+    border-radius: 14px;
     background: var(--sakura-paper);
-    box-shadow: 3px 4px 0 var(--sakura-petal);
+    box-shadow: 0 12px 28px var(--sakura-shadow);
     transform-origin: top right;
   }
 
@@ -127,7 +130,7 @@
     align-items: center;
     min-block-size: 44px;
     padding-inline: .7rem;
-    border-radius: 6px;
+    border-radius: 8px;
     color: var(--sakura-ink);
     text-decoration: none;
     font: 650 .95rem/1.25 var(--sakura-type);

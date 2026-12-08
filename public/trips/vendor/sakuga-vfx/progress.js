@@ -17,11 +17,11 @@ class SakugaProgress extends fx.Base {
     :host { display: block; width: var(--sk-progress-width, 280px); max-width: 100%; }
     .prog { position: relative; padding-top: 70px; }
     :host([demo]) .prog { cursor: pointer; }
-    .bar { position: relative; height: 18px; border: 2px solid var(--sk-ink); border-radius: 999px; background: var(--sk-card); overflow: hidden; }
-    .bar i { position: relative; display: block; height: 100%; width: calc(var(--v, 0) * 100%); background: var(--sk-fill); }
-    .pct { display: table; margin: 18px auto 0; padding: 3px 12px 4px; border: 1.5px solid var(--sk-ink); border-radius: 999px; background: var(--sk-card); font: 700 14px/1.2 "Avenir Next", "Nunito", -apple-system, "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.01em; white-space: nowrap; will-change: transform; }
+    .bar { position: relative; height: 12px; border: 1px solid var(--sk-line, rgba(30,29,27,0.14)); border-radius: 9999px; background: var(--sk-track, #efece6); overflow: hidden; }
+    .bar i { position: relative; display: block; height: 100%; width: calc(var(--v, 0) * 100%); background: var(--sk-fill); border-radius: 9999px; }
+    .pct { display: table; margin: 16px auto 0; padding: 3px 12px 4px; border: 1px solid var(--sk-line, rgba(30,29,27,0.14)); border-radius: 9999px; background: var(--sk-card); font: 600 13px/1.2 "Avenir Next", "PingFang TC", "Noto Sans TC", system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.01em; white-space: nowrap; will-change: transform; }
     :host([compact]) .prog { padding-top: 0; }
-    :host([compact]) .bar { height: .7rem; border-width: 1px; }
+    :host([compact]) .bar { height: .55rem; border-width: 1px; }
     :host([compact]) :is(.pct, .bar i)::before, :host([compact]) .bar i::after, :host([compact]) .pct { display: none; }`;
   get value() { return this.goal; }
   get done() { return !!this.doneAt; }
@@ -139,8 +139,8 @@ const LIGHT_P = { fill: '#faf9f4', shade: '#e5e2db', line: '#1e1d1b', accent: '#
 const DARK_P = { fill: '#141413', shade: '#2a2926', line: '#faf9f4', accent: '#d9693e', ink: '#faf9f4', sfx: ['#faf9f4', '#141413'] };
 const palette = () => (document.documentElement.dataset.theme === 'dark' ? DARK_P : LIGHT_P);
 
-const VARS_LIGHT = '--sk-card:#ffffff;--sk-ink:#1e1d1b;--sk-dim:#5f5b55;--sk-soft:rgba(30,29,27,0.12);--sk-pri:#1e1d1b;--sk-pri-ink:#faf9f4;--sk-acc:#b8481f;--sk-track:#e5e2db;--sk-r:12px;--sk-bw:1.5px;--sk-sh:0 2px 10px rgba(30,29,27,0.08);--sk-btn-sh:var(--sk-sh);--sk-btn-line:rgba(30,29,27,0.22);--sk-alt-sh:none;--sk-alt-line:rgba(30,29,27,0.16);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-pri);--sk-on-pri:#faf9f4;';
-const VARS_DARK = '--sk-card:#141413;--sk-ink:#faf9f4;--sk-dim:#9e9b95;--sk-soft:rgba(255,255,255,0.12);--sk-pri:#faf9f4;--sk-pri-ink:#0a0a09;--sk-acc:#d9693e;--sk-track:#2a2926;--sk-sh:0 4px 16px rgba(0,0,0,0.42);--sk-btn-sh:var(--sk-sh);--sk-btn-line:rgba(255,255,255,0.2);--sk-alt-sh:none;--sk-alt-line:rgba(255,255,255,0.14);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-pri);--sk-on-pri:#0a0a09;';
+const VARS_LIGHT = '--sk-card:#ffffff;--sk-ink:#1e1d1b;--sk-dim:#5f5b55;--sk-line:rgba(30,29,27,0.14);--sk-soft:rgba(30,29,27,0.08);--sk-pri:#1e1d1b;--sk-pri-ink:#faf9f4;--sk-acc:#b8481f;--sk-track:#e5e2db;--sk-r:12px;--sk-bw:1px;--sk-sh:0 8px 24px rgba(30,29,27,0.1);--sk-btn-sh:none;--sk-btn-line:rgba(30,29,27,0.14);--sk-alt-sh:none;--sk-alt-line:rgba(30,29,27,0.14);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-pri);--sk-on-pri:#faf9f4;';
+const VARS_DARK = '--sk-card:#141413;--sk-ink:#faf9f4;--sk-dim:#9e9b95;--sk-line:rgba(255,255,255,0.11);--sk-soft:rgba(255,255,255,0.08);--sk-pri:#faf9f4;--sk-pri-ink:#0a0a09;--sk-acc:#d9693e;--sk-track:#2a2926;--sk-sh:0 12px 28px rgba(0,0,0,0.45);--sk-btn-sh:none;--sk-btn-line:rgba(255,255,255,0.14);--sk-alt-sh:none;--sk-alt-line:rgba(255,255,255,0.11);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-pri);--sk-on-pri:#0a0a09;';
 // :where() keeps these at zero specificity, so a page's own :root variables win.
 const pageCss = `:where(:root){${VARS_LIGHT}}:where(:root[data-theme="dark"]){${VARS_DARK}}
 canvas.sakuga-fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000}`;

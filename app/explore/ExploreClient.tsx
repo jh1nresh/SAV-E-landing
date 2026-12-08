@@ -646,8 +646,8 @@ export default function ExploreClient({
                 >
                   <circle
                     r={isSelected ? 9 : 6.5}
-                    fill={isSelected ? "var(--sakura-brand, #5a4fd8)" : "var(--sakura-primary, #8f8df7)"}
-                    stroke="var(--sakura-edge, #1d1a4a)"
+                    fill={isSelected ? "var(--sakura-focus, #B8481F)" : "var(--sakura-primary, #1E1D1B)"}
+                    stroke="var(--sakura-paper, #FAF9F4)"
                     strokeWidth="2"
                   />
                   <text x="11" y="4">

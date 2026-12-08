@@ -1,5 +1,5 @@
 .journey-ws {
-  --journal-serif: "Iowan Old Style", "Baskerville", "Songti TC", "Noto Serif TC", Georgia, serif;
+  --journal-serif: var(--sakura-type, "Avenir Next", "PingFang TC", "Noto Sans TC", system-ui, sans-serif);
   color: var(--sakura-ink, #1e1d1b);
 }
 .journey-ws-header, .journey-ws-actions { display:flex; align-items:center; gap:.8rem; }
@@ -9,12 +9,12 @@
 .journey-ws-subtitle { margin:.55rem 0 0; font-size:.94rem; }
 .journey-ws-shelf { display:flex; gap:.45rem; overflow:auto; padding:.2rem .15rem 1rem; }
 .journey-ws-choice, .journey-ws-secondary, .journey-ws-save {
-  flex:none; font:inherit; font-size:.85rem; font-weight:650; cursor:pointer; border-radius:2rem; min-height:2.75rem; padding:.5rem 1rem;
+  flex:none; font:inherit; font-size:.85rem; font-weight:650; cursor:pointer; border-radius:9999px; min-height:2.75rem; padding:.5rem 1.05rem;
   background:var(--sakura-paper,#ffffff); color:var(--sakura-ink,#1e1d1b); border:1px solid var(--sakura-line,rgba(30,29,27,.14));
 }
 .journey-ws-choice[aria-pressed=true], .journey-ws-save { background:var(--sakura-primary,#1e1d1b); border-color:var(--sakura-primary,#1e1d1b); color:var(--sakura-action-ink,#faf9f4); }
 .journey-ws-columns { display:grid; grid-template-columns:minmax(0,1.48fr) minmax(17rem,.72fr); align-items:start; gap:clamp(1rem,3vw,2.4rem); }
-.journey-ws-journal { background:var(--sakura-paper,#ffffff); border:1px solid var(--sakura-line,rgba(30,29,27,.14)); min-width:0; border-radius:.65rem; overflow:hidden; }
+.journey-ws-journal { background:var(--sakura-paper,#ffffff); border:1px solid var(--sakura-line,rgba(30,29,27,.14)); min-width:0; border-radius:16px; overflow:hidden; }
 .journey-ws-cover {
   display:flex; align-items:end; min-height:clamp(13rem,24vw,19rem); padding:clamp(1rem,2.5vw,2rem);
   background-color:var(--sakura-wash,#f2efe9); background-image:linear-gradient(0deg,#faf9f4 2%,#faf9f4ed 17%,#faf9f40a 62%),url("city-bar-assets/savvy-ink-landmarks.webp");
@@ -33,7 +33,7 @@
 .journey-ws-entry small { display:block; font-size:.74rem; margin-bottom:.25rem; color:var(--sakura-muted,#5f5b55); }
 .journey-ws-entry p { white-space:pre-wrap; overflow-wrap:anywhere; margin:.45rem 0; line-height:1.7; }
 .journey-ws-place { color:var(--sakura-brand,#1e1d1b); font-weight:700; text-underline-offset:.2em; }
-.journey-ws-composer, .journey-ws-editor { display:grid; gap:1rem; min-width:0; background:var(--sakura-paper,#ffffff); border:1px solid var(--sakura-line,rgba(30,29,27,.14)); border-radius:.65rem; }
+.journey-ws-composer, .journey-ws-editor { display:grid; gap:1rem; min-width:0; background:var(--sakura-paper,#ffffff); border:1px solid var(--sakura-line,rgba(30,29,27,.14)); border-radius:16px; }
 .journey-ws-editor { max-width:48rem; margin-bottom:1rem; }
 .journey-ws-editor fieldset { display:flex; flex-wrap:wrap; gap:.4rem 1rem; padding:.55rem 0 0; margin:0; border:0; }
 .journey-ws-editor legend, .journey-ws-field { color:var(--sakura-ink,#1e1d1b); font-size:.85rem; font-weight:650; }

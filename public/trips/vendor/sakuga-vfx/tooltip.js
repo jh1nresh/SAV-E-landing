@@ -13,15 +13,15 @@ class SakugaTooltip extends fx.Base {
   static observedAttributes = ['text', 'label'];
   static css = `
     :host { margin-top: 60px; }
-    .tip { position: absolute; left: 50%; bottom: calc(100% + 16px); width: max-content; max-width: 220px; min-width: 120px; padding: 11px 14px; border: var(--sk-bw) solid var(--sk-ink); border-radius: 13px; background: var(--sk-card); box-shadow: var(--sk-sh); font-size: 16px; font-weight: 800; text-align: center; translate: -50% 0; transform-origin: 50% 120%; transform: scale(0); will-change: transform; pointer-events: none; }
-    .tip::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -9px; border: 9px solid transparent; border-top: 12px solid var(--sk-ink); }
-    .tip::before { content: ""; position: absolute; left: 50%; top: calc(100% - 4.5px); margin-left: -6px; border: 6px solid transparent; border-top: 8.5px solid var(--sk-card); z-index: 1; }
-    .help { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: var(--sk-bw) solid var(--sk-ink); border-radius: 50%; background: var(--sk-card); box-shadow: 4px 5px 0 var(--sk-soft); font-weight: 900; cursor: pointer; }
+    .tip { position: absolute; left: 50%; bottom: calc(100% + 12px); width: max-content; max-width: 220px; min-width: 120px; padding: 9px 12px; border: var(--sk-bw, 1px) solid var(--sk-line, rgba(30,29,27,0.14)); border-radius: 12px; background: var(--sk-card); box-shadow: var(--sk-sh); font-size: 13.5px; font-weight: 600; text-align: center; translate: -50% 0; transform-origin: 50% 120%; transform: scale(0); will-change: transform; pointer-events: none; }
+    .tip::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -7px; border: 7px solid transparent; border-top: 8px solid var(--sk-line, rgba(30,29,27,0.14)); }
+    .tip::before { content: ""; position: absolute; left: 50%; top: calc(100% - 1.5px); margin-left: -6px; border: 6px solid transparent; border-top: 7px solid var(--sk-card); z-index: 1; }
+    .help { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: var(--sk-bw, 1px) solid var(--sk-line, rgba(30,29,27,0.14)); border-radius: 9999px; background: var(--sk-card); box-shadow: none; font-weight: 700; cursor: pointer; }
     .tip:not([data-visible]) { visibility: hidden; }
-    :host([external]) .tip { top: calc(100% + 12px); bottom: auto; transform-origin: var(--tip-arrow, 50%) 0; }
+    :host([external]) .tip { top: calc(100% + 10px); bottom: auto; transform-origin: var(--tip-arrow, 50%) 0; }
     :host([external]) .tip[data-visible] { pointer-events: auto; }
-    :host([external]) .tip::after { left: var(--tip-arrow, 50%); top: auto; bottom: 100%; border-top-color: transparent; border-bottom: 12px solid var(--sk-ink); }
-    :host([external]) .tip::before { left: var(--tip-arrow, 50%); top: auto; bottom: calc(100% - 4.5px); border-top-color: transparent; border-bottom: 8.5px solid var(--sk-card); }
+    :host([external]) .tip::after { left: var(--tip-arrow, 50%); top: auto; bottom: 100%; border-top-color: transparent; border-bottom: 8px solid var(--sk-line, rgba(30,29,27,0.14)); }
+    :host([external]) .tip::before { left: var(--tip-arrow, 50%); top: auto; bottom: calc(100% - 1.5px); border-top-color: transparent; border-bottom: 7px solid var(--sk-card); }
     .bridge { position: absolute; inset: -13px 0 100%; }`;
   get open() { return !!this.isOpen; }
   attributeChangedCallback(name, _, v) { if (!this.b) return; if (name === 'text') this.copy.textContent = v || ''; else if (!this.hasAttribute('external')) this.b.setAttribute('aria-label', v || 'Help'); }
@@ -83,8 +83,8 @@ const LIGHT_P = { fill: '#faf9f4', shade: '#e5e2db', line: '#1e1d1b', accent: '#
 const DARK_P = { fill: '#141413', shade: '#2a2926', line: '#faf9f4', accent: '#d9693e', ink: '#faf9f4', sfx: ['#faf9f4', '#141413'] };
 const palette = () => (document.documentElement.dataset.theme === 'dark' ? DARK_P : LIGHT_P);
 
-const VARS_LIGHT = '--sk-card:#ffffff;--sk-ink:#1e1d1b;--sk-dim:#5f5b55;--sk-soft:rgba(30,29,27,0.12);--sk-pri:#1e1d1b;--sk-pri-ink:#faf9f4;--sk-acc:#b8481f;--sk-track:#e5e2db;--sk-r:12px;--sk-bw:1.5px;--sk-sh:0 2px 10px rgba(30,29,27,0.08);--sk-btn-sh:var(--sk-sh);--sk-btn-line:rgba(30,29,27,0.22);--sk-alt-sh:none;--sk-alt-line:rgba(30,29,27,0.16);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-pri);--sk-on-pri:#faf9f4;';
-const VARS_DARK = '--sk-card:#141413;--sk-ink:#faf9f4;--sk-dim:#9e9b95;--sk-soft:rgba(255,255,255,0.12);--sk-pri:#faf9f4;--sk-pri-ink:#0a0a09;--sk-acc:#d9693e;--sk-track:#2a2926;--sk-sh:0 4px 16px rgba(0,0,0,0.42);--sk-btn-sh:var(--sk-sh);--sk-btn-line:rgba(255,255,255,0.2);--sk-alt-sh:none;--sk-alt-line:rgba(255,255,255,0.14);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-pri);--sk-on-pri:#0a0a09;';
+const VARS_LIGHT = '--sk-card:#ffffff;--sk-ink:#1e1d1b;--sk-dim:#5f5b55;--sk-line:rgba(30,29,27,0.14);--sk-soft:rgba(30,29,27,0.08);--sk-pri:#1e1d1b;--sk-pri-ink:#faf9f4;--sk-acc:#b8481f;--sk-track:#e5e2db;--sk-r:12px;--sk-bw:1px;--sk-sh:0 8px 24px rgba(30,29,27,0.1);--sk-btn-sh:none;--sk-btn-line:rgba(30,29,27,0.14);--sk-alt-sh:none;--sk-alt-line:rgba(30,29,27,0.14);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-pri);--sk-on-pri:#faf9f4;';
+const VARS_DARK = '--sk-card:#141413;--sk-ink:#faf9f4;--sk-dim:#9e9b95;--sk-line:rgba(255,255,255,0.11);--sk-soft:rgba(255,255,255,0.08);--sk-pri:#faf9f4;--sk-pri-ink:#0a0a09;--sk-acc:#d9693e;--sk-track:#2a2926;--sk-sh:0 12px 28px rgba(0,0,0,0.45);--sk-btn-sh:none;--sk-btn-line:rgba(255,255,255,0.14);--sk-alt-sh:none;--sk-alt-line:rgba(255,255,255,0.11);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-pri);--sk-on-pri:#0a0a09;';
 // :where() keeps these at zero specificity, so a page's own :root variables win.
 const pageCss = `:where(:root){${VARS_LIGHT}}:where(:root[data-theme="dark"]){${VARS_DARK}}
 canvas.sakuga-fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000}`;
