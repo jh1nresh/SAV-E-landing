@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import {
+  APP_STORE_URL,
   SAVVY_ICON_URL,
   SAVVY_SOCIAL_LINKS,
   TESTFLIGHT_URL,
@@ -20,7 +21,13 @@ import {
 const config = { apiKey: "test-key", from: "Savvy <onboarding@resend.dev>", segment: "savvy-beta-fixture" };
 const email = "test+beta@example.com";
 
-function fakeResend({ existing = false, emailStatus = 200, writeStatus = 200, expectedTestflightUrl = TESTFLIGHT_URL } = {}) {
+function fakeResend({
+  existing = false,
+  emailStatus = 200,
+  writeStatus = 200,
+  expectedTestflightUrl = TESTFLIGHT_URL,
+  expectedAppStoreUrl = APP_STORE_URL,
+} = {}) {
   let contact = existing, member = false, marker;
   const calls = [];
   const request = async (url, options) => {
@@ -49,6 +56,8 @@ function fakeResend({ existing = false, emailStatus = 200, writeStatus = 200, ex
       assert.equal(body.subject, confirmationSubject);
       assert.ok(body.text.includes(expectedTestflightUrl));
       assert.ok(body.html.includes(expectedTestflightUrl));
+      assert.ok(body.text.includes(expectedAppStoreUrl));
+      assert.ok(body.html.includes(expectedAppStoreUrl));
       assert.ok(body.html.includes(SAVVY_ICON_URL));
       for (const social of SAVVY_SOCIAL_LINKS) {
         assert.ok(body.text.includes(social.url), `plain text must include ${social.url}`);
@@ -91,27 +100,38 @@ test("missing configuration leaves sending unavailable and optional SAVVY_TEST_L
     }),
     { apiKey: "test-key", from: "Savvy <hello@savvy.jeezlabs.io>", segment: "seg-1" },
   );
+  const customAppStoreUrl = "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556?pt=123";
   const customTestflightUrl = "https://testflight.apple.com/join/CustomBeta99";
-  const withReplyToAndTestflight = testListConfig({
+  const withBothUrls = testListConfig({
     RESEND_API_KEY: "test-key",
     SAVVY_TEST_LIST_FROM: "Savvy <hello@savvy.jeezlabs.io>",
     SAVVY_TEST_LIST_SEGMENT: "seg-1",
     SAVVY_TEST_LIST_REPLY_TO: "  founder@savvy.jeezlabs.io  ",
+    NEXT_PUBLIC_APP_STORE_URL: `  ${customAppStoreUrl}  `,
     NEXT_PUBLIC_TESTFLIGHT_URL: `  ${customTestflightUrl}  `,
   });
-  assert.deepEqual(withReplyToAndTestflight, {
+  assert.deepEqual(withBothUrls, {
     apiKey: "test-key",
     from: "Savvy <hello@savvy.jeezlabs.io>",
     segment: "seg-1",
     replyTo: "founder@savvy.jeezlabs.io",
+    appStoreUrl: customAppStoreUrl,
     testflightUrl: customTestflightUrl,
   });
 
-  const { request, calls } = fakeResend({ expectedTestflightUrl: customTestflightUrl });
+  const { request, calls } = fakeResend({
+    expectedTestflightUrl: customTestflightUrl,
+    expectedAppStoreUrl: customAppStoreUrl,
+  });
   assert.equal(
     await registerForTesting(
       email,
-      { ...config, replyTo: "founder@savvy.jeezlabs.io", testflightUrl: customTestflightUrl },
+      {
+        ...config,
+        replyTo: "founder@savvy.jeezlabs.io",
+        appStoreUrl: customAppStoreUrl,
+        testflightUrl: customTestflightUrl,
+      },
       request,
     ),
     "confirmed",
@@ -120,6 +140,8 @@ test("missing configuration leaves sending unavailable and optional SAVVY_TEST_L
   assert.equal(emailCall?.body?.reply_to, "founder@savvy.jeezlabs.io");
   assert.ok(emailCall?.body?.html.includes(customTestflightUrl));
   assert.ok(emailCall?.body?.text.includes(customTestflightUrl));
+  assert.ok(emailCall?.body?.html.includes(customAppStoreUrl));
+  assert.ok(emailCall?.body?.text.includes(customAppStoreUrl));
 
   // Broadcast HTML option cleanly injects unsubscribe link when provided.
   const broadcastHtml = confirmationHtml(SAVVY_ICON_URL, {
@@ -127,9 +149,10 @@ test("missing configuration leaves sending unavailable and optional SAVVY_TEST_L
   });
   assert.ok(broadcastHtml.includes("{{{RESEND_UNSUBSCRIBE_URL}}}"));
   assert.ok(confirmationText.includes(TESTFLIGHT_URL));
+  assert.ok(confirmationText.includes(APP_STORE_URL));
 });
 
-test("stores a new signup, sends the monochrome TestFlight invite, and skips a recorded duplicate", async () => {
+test("stores a new signup, sends the dual TestFlight + App Store Pre-Order email, and skips a recorded duplicate", async () => {
   const { request, calls } = fakeResend();
   assert.equal(await registerForTesting(email, config, request), "confirmed");
   assert.equal(await registerForTesting(email, config, request), "confirmed");

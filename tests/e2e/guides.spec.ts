@@ -30,8 +30,8 @@ for (const width of [390, 1280]) {
           const guide = guides[index - 1];
           await expect(page).toHaveTitle(guide.title);
           for (const section of guide.sections) await expect(page.getByRole("heading", { name: section.heading, exact: true })).toBeVisible();
-          await expect(page.locator(".guide-next").getByRole("button", { name: "加入 Savvy 測試" })).toBeVisible();
-          await expect(page.locator('a[href*="testflight.apple.com"]')).toHaveCount(0);
+          await expect(page.locator(".guide-next").getByRole("button", { name: "TestFlight 搶先試用" })).toBeVisible();
+          await expect(page.locator('.guide-next a[href*="apps.apple.com/app/savvy-turn-links-into-pins/id6769216556"]')).toHaveCount(1);
           await expect(page.locator("article")).toContainText("測試版操作參考");
           await expect(page.locator("article")).toContainText("Map Stamp");
           for (const entry of guides.filter(g => g.slug !== guide.slug)) await expect(page.locator(`a[href="${root}/${entry.slug}"]`)).toBeVisible();

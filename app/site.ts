@@ -10,9 +10,76 @@ export {
   type SiteLangOption,
 } from "../lib/site-lang.mjs";
 
-export const TESTFLIGHT_URL =
-  process.env.NEXT_PUBLIC_TESTFLIGHT_URL?.trim() ||
-  "https://testflight.apple.com/join/aSVm9hRJ";
+export const APP_STORE_ID = "6769216556";
+export const DEFAULT_APP_STORE_URL =
+  `https://apps.apple.com/app/savvy-turn-links-into-pins/id${APP_STORE_ID}`;
+export const DEFAULT_TESTFLIGHT_URL = "https://testflight.apple.com/join/aSVm9hRJ";
+
+function resolveHttpsUrl(raw: string | undefined, fallback: string): string {
+  const trimmed = (raw ?? "").trim();
+  if (!trimmed) return fallback;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" ? parsed.toString() : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export const APP_STORE_URL = resolveHttpsUrl(
+  process.env.NEXT_PUBLIC_APP_STORE_URL,
+  DEFAULT_APP_STORE_URL,
+);
+
+export const TESTFLIGHT_URL = resolveHttpsUrl(
+  process.env.NEXT_PUBLIC_TESTFLIGHT_URL,
+  DEFAULT_TESTFLIGHT_URL,
+);
+
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function jsonStringLiteral(value: string): string {
+  return JSON.stringify(value).replaceAll("<", "\\u003c");
+}
+
+/**
+ * Rewrites default App Store / TestFlight URLs inside static workspace HTML
+ * (both JSON-LD and HTML attributes) to match the configured environment URLs.
+ */
+export function applyWorkspaceDownloadUrls(
+  html: string,
+  {
+    appStoreUrl = APP_STORE_URL,
+    testflightUrl = TESTFLIGHT_URL,
+  }: { appStoreUrl?: string; testflightUrl?: string } = {},
+): string {
+  const safeAppStore = resolveHttpsUrl(appStoreUrl, DEFAULT_APP_STORE_URL);
+  const safeTestFlight = resolveHttpsUrl(testflightUrl, DEFAULT_TESTFLIGHT_URL);
+  let out = html;
+  if (safeAppStore !== DEFAULT_APP_STORE_URL) {
+    out = out.replaceAll(
+      `"downloadUrl":"${DEFAULT_APP_STORE_URL}","installUrl":"${DEFAULT_APP_STORE_URL}"`,
+      `"downloadUrl":${jsonStringLiteral(safeAppStore)},"installUrl":${jsonStringLiteral(safeAppStore)}`,
+    );
+    out = out.replaceAll(
+      `href="${DEFAULT_APP_STORE_URL}"`,
+      `href="${escapeHtmlAttr(safeAppStore)}"`,
+    );
+  }
+  if (safeTestFlight !== DEFAULT_TESTFLIGHT_URL) {
+    out = out.replaceAll(
+      `href="${DEFAULT_TESTFLIGHT_URL}"`,
+      `href="${escapeHtmlAttr(safeTestFlight)}"`,
+    );
+  }
+  return out;
+}
 
 export const SUPPORT_EMAIL = "support@sav-e.app";
 

@@ -54,10 +54,13 @@ Savvy 首頁|Savvy 首页|Savvy home|Savvy ホーム|Savvy 홈
 語言|语言|Language|言語|언어
 Savvy 社群|Savvy 社交账号|Savvy on social media|Savvy 公式SNS|Savvy 공식 SNS
 小紅書|小红书|RedNote|RED（小紅書）|샤오홍슈
+預購 iOS App|预订 iOS App|Pre-Order App|Appを予約|앱 사전 예약
+加入 Savvy TestFlight 搶先測試|加入 Savvy TestFlight 抢先测试|Join Savvy TestFlight & Pre-Order|Savvy TestFlight・先行予約|Savvy TestFlight & 사전 예약
+取得 TestFlight 連結|获取 TestFlight 链接|Get TestFlight Link|TestFlight リンクを受け取る|TestFlight 링크 받기
 加入測試名單|加入测试名单|Get early access|先行アクセスに登録|얼리 액세스 신청
 把想去的地方，排進下一趟行程。|把想去的地方，排进下一趟行程。|Turn places you save into places you go.|保存した場所を、次の旅プランへ。|저장한 장소를 다음 여행 일정으로.
 滑到一家想吃的店？把貼文連結分享給 Savvy，確認是哪一家，再存到自己的地圖。免費版可保存 50 個地點且 AI 地點擷取免費開放，Pro 版無上限。|刷到一家想吃的店？把帖子链接分享给 Savvy，确认是哪一家，再存到自己的地图。免费版可保存 50 个地点且 AI 地点提取免费开放，Pro 版无上限。|Found somewhere you want to eat? Share the post with Savvy, confirm the spot, and save it to your map. Free keeps 50 saved places with free AI place extraction; Pro unlocks unlimited places.|気になるお店を見つけたら、投稿リンクを Savvy に共有してお店を確認し、自分の地図に保存。無料版は50か所まで保存可能で AI 場所抽出も無料、Pro 版は無制限です。|가고 싶은 가게를 발견했다면 게시물 링크를 Savvy에 공유해 지점을 확인하고 내 지도에 저장하세요. 무료 플랜은 50곳 저장과 AI 장소 추출을 무료로 제공하며, Pro는 무제한입니다.
-查看公開 iOS TestFlight 連結|查看公开 iOS TestFlight 链接|Open public iOS TestFlight link|公開 iOS TestFlight リンクを開く|공개 iOS TestFlight 링크 열기
+前往 App Store 下載 Savvy|前往 App Store 下载 Savvy|Download Savvy on the App Store|App Store で Savvy をダウンロード|App Store에서 Savvy 다운로드
 2026 美食地圖 App 比較|2026 美食地图 App 对比|2026 food-map app comparison|2026年 グルメマップアプリ比較|2026 맛집 지도 앱 비교
 App 介面示意|App 界面预览|App preview|アプリ画面プレビュー|앱 미리보기
 Savvy 收藏清單：把美食與旅行地點集中收藏。|Savvy 收藏列表：把美食与旅行地点集中收藏。|Savvy Saved: collect your food and travel finds in one place.|Savvy 保存リスト：グルメや旅先スポットをまとめて管理。|Savvy 저장 목록: 맛집과 여행 장소를 한곳에 모으세요.

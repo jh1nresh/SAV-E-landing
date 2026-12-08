@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
-import { TESTFLIGHT_URL, hrefWithLang, pickLang, type SiteLang } from "./site";
+import { APP_STORE_URL, TESTFLIGHT_URL, hrefWithLang, pickLang, type SiteLang } from "./site";
 import { useSiteLang } from "./SiteChrome";
 import "./test-list.css";
 
@@ -16,11 +16,11 @@ const feedback: Record<string, LangMap> = {
     ko: "초대 링크를 보내는 중…",
   },
   confirmed: {
-    "zh-Hant": "已寄出 iOS TestFlight 試用邀請信，你也可以直接點下方連結下載。",
-    "zh-Hans": "已发送 iOS TestFlight 试用邀请邮件，你也可以直接点击下方链接下载。",
-    en: "Your iOS TestFlight invite email is on the way. You can also download directly below.",
-    ja: "iOS TestFlight の招待メールを送信しました。下のリンクからも直接ダウンロードできます。",
-    ko: "iOS TestFlight 초대 이메일을 보냈습니다. 아래 링크에서도 바로 다운로드할 수 있습니다.",
+    "zh-Hant": "已寄出 iOS TestFlight 試用邀請與 App Store 預購信，你也可以直接點下方連結。",
+    "zh-Hans": "已发送 iOS TestFlight 试用邀请与 App Store 预订邮件，你也可以直接点击下方链接。",
+    en: "Your iOS TestFlight invite email is on the way. You can also open TestFlight or pre-order below.",
+    ja: "iOS TestFlight の招待メールを送信しました。下のリンクからも今すぐ試用・予約できます。",
+    ko: "iOS TestFlight 초대 이메일을 보냈습니다. 아래 링크에서도 바로 체험하거나 사전 예약할 수 있습니다.",
   },
   confirmation_pending: {
     "zh-Hant": "已收到報名。暫時無法確認寄信結果，你可以稍後重試。",
@@ -68,18 +68,18 @@ const feedback: Record<string, LangMap> = {
 
 const UI_COPY = {
   launch: {
-    "zh-Hant": "加入 Savvy 測試",
-    "zh-Hans": "加入 Savvy 测试",
-    en: "Get Savvy iOS Beta",
-    ja: "Savvy iOS ベータに参加",
-    ko: "Savvy iOS 베타 참여",
+    "zh-Hant": "TestFlight 搶先試用",
+    "zh-Hans": "TestFlight 抢先试用",
+    en: "Try on TestFlight",
+    ja: "TestFlight で試す",
+    ko: "TestFlight 먼저 써보기",
   },
   subcopy: {
-    "zh-Hant": "留下 Email，立即取得 iOS TestFlight 試用邀請連結（免費 100 個地點・每日 10 次 AI）。",
-    "zh-Hans": "留下 Email，立即获取 iOS TestFlight 试用邀请链接（免费 100 个地点 · 每日 10 次 AI）。",
-    en: "Enter your email to get the iOS TestFlight invite link right away (100 free places · 10 AI trips/day).",
-    ja: "メールアドレスを入力すると、iOS TestFlight 招待リンクをすぐにお送りします（無料 100 スポット・AI 1日10回）。",
-    ko: "이메일을 입력하면 iOS TestFlight 초대 링크를 바로 보내드립니다 (무료 100곳 · 일일 AI 10회).",
+    "zh-Hant": "留下 Email，立即取得 iOS TestFlight 搶先試用連結與 App Store 預購通知（免費版可收藏 50 個地點）。",
+    "zh-Hans": "留下 Email，立即获取 iOS TestFlight 抢先试用链接与 App Store 预订通知（免费版可收藏 50 个地点）。",
+    en: "Enter your email to get the iOS TestFlight invite right away plus App Store pre-order & launch updates.",
+    ja: "メールアドレスを入力すると、iOS TestFlight 招待リンクと App Store 予約・公開案内をお届けします。",
+    ko: "이메일을 입력하면 iOS TestFlight 초대 링크와 App Store 사전 예약·출시 소식을 바로 보내드립니다.",
   },
   privacy: {
     "zh-Hant": "隱私權政策",
@@ -96,11 +96,18 @@ const UI_COPY = {
     ko: "닫기",
   },
   download: {
-    "zh-Hant": "立即開啟 TestFlight 下載 →",
-    "zh-Hans": "立即打开 TestFlight 下载 →",
+    "zh-Hant": "立即開啟 TestFlight 試用 →",
+    "zh-Hans": "立即打开 TestFlight 试用 →",
     en: "Open TestFlight Download →",
-    ja: "TestFlight を開いてダウンロード →",
-    ko: "TestFlight에서 바로 다운로드 →",
+    ja: "TestFlight を開いて試す →",
+    ko: "TestFlight에서 바로 체험 →",
+  },
+  preOrder: {
+    "zh-Hant": "同時前往 App Store 預購 ↗",
+    "zh-Hans": "同时前往 App Store 预订 ↗",
+    en: "Pre-Order on the App Store ↗",
+    ja: "App Store で予約注文する ↗",
+    ko: "App Store에서 사전 예약 ↗",
   },
   previewEmail: {
     "zh-Hant": "查看確認信",
@@ -181,7 +188,7 @@ export default function TestList({ city, guideSlug, lang }: TestListProps = {}) 
         <div className="test-list-brand">
           <img src="/assets/icon.png" width={36} height={36} alt="" className="test-list-icon" />
           <span className="test-list-brand-name">Savvy</span>
-          <span className="test-list-badge">iOS Beta</span>
+          <span className="test-list-badge">TestFlight · Pre-Order</span>
         </div>
         <h2 id={titleId}>{pickLang(UI_COPY.launch, activeLang)}</h2>
         <p id={aboutId} className="test-list-subcopy">
@@ -228,14 +235,25 @@ export default function TestList({ city, guideSlug, lang }: TestListProps = {}) 
             <p className="test-list-status-text">{pickLang(message, activeLang)}</p>
           )}
           {showDirectDownload && (
-            <a
-              className="test-list-download"
-              href={TESTFLIGHT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {pickLang(UI_COPY.download, activeLang)}
-            </a>
+            <>
+              <a
+                className="test-list-download"
+                href={TESTFLIGHT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {pickLang(UI_COPY.download, activeLang)}
+              </a>
+              <a
+                className="test-list-aux-link"
+                href={APP_STORE_URL}
+                data-swap="appstore-url"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {pickLang(UI_COPY.preOrder, activeLang)}
+              </a>
+            </>
           )}
           {state === "preview" && (
             <a className="test-list-aux-link" href="/api/test-list?preview=email">

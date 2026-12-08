@@ -26,7 +26,7 @@ import {
   type SocialPlacePackPublic,
   type SocialPlaceWithLinks,
 } from "../../lib/social-places-utils";
-import { TESTFLIGHT_URL, hrefWithLang, pickLang, type SiteLang } from "../site";
+import { APP_STORE_URL, hrefWithLang, pickLang, type SiteLang } from "../site";
 import { useSiteLang } from "../SiteChrome";
 import TestList from "../TestList";
 import AffiliateClickTracker from "../components/AffiliateClickTracker";
@@ -283,12 +283,12 @@ const EXPLORE_COPY = {
     ja: "スクショや複数アプリの行き来は不要。iPhone からリンクを Savvy に共有するだけで、広告なしの口コミ要約や中国語タクシーカードをすぐ確認できます。",
     ko: "스크린샷과 여러 앱을 오갈 필요 없이 iPhone에서 링크를 Savvy에 공유하면 광고 없는 후기 요약과 오프라인 택시 카드를 바로 확인할 수 있습니다.",
   },
-  openTestFlight: {
-    "zh-Hant": "開啟 Savvy iOS 測試版 (TestFlight) ↗",
-    "zh-Hans": "打开 Savvy iOS 测试版 (TestFlight) ↗",
-    en: "Open in Savvy App (TestFlight) ↗",
-    ja: "Savvy iOS ベータ版を開く (TestFlight) ↗",
-    ko: "Savvy iOS 베타 열기 (TestFlight) ↗",
+  openAppStore: {
+    "zh-Hant": "App Store 免費預購 ↗",
+    "zh-Hans": "App Store 免费预订 ↗",
+    en: "Pre-Order on the App Store ↗",
+    ja: "App Store で無料予約 ↗",
+    ko: "App Store 무료 사전 예약 ↗",
   },
   previewWorkspace: {
     "zh-Hant": "先試用網頁版行程工作區 →",
@@ -1511,7 +1511,8 @@ export default function ExploreClient({
                     )}
                   <a
                     className="explore-card__save-btn"
-                    href={TESTFLIGHT_URL}
+                    href={APP_STORE_URL}
+                    data-swap="appstore-url"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -1664,11 +1665,12 @@ export default function ExploreClient({
         <div className="explore-funnel__actions">
           <a
             className="guide-button"
-            href={TESTFLIGHT_URL}
+            href={APP_STORE_URL}
+            data-swap="appstore-url"
             target="_blank"
             rel="noopener noreferrer"
           >
-            {pickLang(EXPLORE_COPY.openTestFlight, lang)}
+            {pickLang(EXPLORE_COPY.openAppStore, lang)}
           </a>
           <TestList />
           <a className="explore-funnel__secondary" href={hrefWithLang("/#app", lang)}>

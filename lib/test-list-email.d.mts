@@ -1,3 +1,6 @@
+export const APP_STORE_ID: string;
+export const DEFAULT_APP_STORE_URL: string;
+export const APP_STORE_URL: string;
 export const DEFAULT_TESTFLIGHT_URL: string;
 export const TESTFLIGHT_URL: string;
 export const SAVVY_ICON_URL: string;
@@ -10,12 +13,13 @@ export const SAVVY_SOCIAL_LINKS: ReadonlyArray<{
 }>;
 export const confirmationSubject: string;
 export const confirmationText: string;
-export function confirmationTextFor(testflightUrl?: string): string;
+export function confirmationTextFor(testflightUrl?: string, appStoreUrl?: string): string;
 export function confirmationHtml(
   iconUrl?: string,
   options?: {
     unsubscribeUrl?: string;
     socialIconUrls?: Partial<Record<SavvySocialPlatform, string>>;
+    appStoreUrl?: string;
     testflightUrl?: string;
   },
 ): string;

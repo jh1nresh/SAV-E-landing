@@ -3,6 +3,7 @@ export type TestListConfig = {
   from: string;
   segment: string;
   replyTo?: string;
+  appStoreUrl?: string;
   testflightUrl?: string;
 };
 

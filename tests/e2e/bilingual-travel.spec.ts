@@ -69,7 +69,8 @@ test("public HTML guide routes keep CDN Cache-Control and Vary: Accept, /.well-k
     expect(enHtml).toMatch(new RegExp(`hreflang="en" href="${origin}${enPath}"`, "i"));
     expect(enHtml).toContain("www.trip.com");
     expect(enHtml).toContain("Show driver / Amap:");
-    expect(enHtml).toContain("Get Savvy iOS Beta");
+    expect(enHtml).toContain("Try on TestFlight");
+    expect(enHtml).toContain("https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556");
 
     const enMd = await request.get(`${enPath}.md`);
     expect(enMd.status()).toBe(200);
@@ -102,14 +103,18 @@ test("English launch guide renders without overflow and submits waitlist attribu
     await route.fulfill({ json: { state: "confirmed" } });
   });
 
-  await page.locator(".guide-next").getByRole("button", { name: "Get Savvy iOS Beta" }).click();
-  const dialog = page.getByRole("dialog", { name: "Get Savvy iOS Beta" });
+  await page.locator(".guide-next").getByRole("button", { name: "Try on TestFlight" }).click();
+  const dialog = page.getByRole("dialog", { name: "Try on TestFlight" });
   await dialog.getByRole("textbox", { name: "Email" }).fill("traveler@example.com");
-  await dialog.getByRole("button", { name: "Get Savvy iOS Beta" }).click();
+  await dialog.getByRole("button", { name: "Try on TestFlight" }).click();
   await expect(dialog.getByRole("status")).toContainText("Your iOS TestFlight invite email is on the way.");
   await expect(dialog.getByRole("link", { name: /Open TestFlight Download/ })).toHaveAttribute(
     "href",
     /^https:\/\/testflight\.apple\.com\/join\/[A-Za-z0-9_-]+$/,
+  );
+  await expect(dialog.getByRole("link", { name: /Pre-Order on the App Store/ })).toHaveAttribute(
+    "href",
+    /^https:\/\/apps\.apple\.com\/app\/savvy-turn-links-into-pins\/id6769216556/,
   );
   expect(capturedPayload).toEqual({
     email: "traveler@example.com",

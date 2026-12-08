@@ -126,10 +126,17 @@ test("Sakuga signup buttons close, validate and confirm using the existing API",
     await route.fulfill({ json: { state: "confirmed" } });
   });
 
-  await page.goto("/");
-  const launcher = page.locator(".appbar").getByRole("button", { name: "加入測試名單" });
+  await page.goto("/#app");
+  await expect(page.locator('meta[name="apple-itunes-app"]')).toHaveAttribute("content", "app-id=6769216556");
+  await expect(page.locator(".appbar").getByRole("link", { name: "預購 iOS App" })).toHaveAttribute(
+    "href",
+    "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
+  );
+  const launcher = page.locator("#workspace").getByRole("button", { name: "加入 TestFlight 搶先測試" });
   await launcher.click();
   const dialog = page.getByRole("dialog");
+  await expect(dialog.locator('a[href*="testflight.apple.com/join/"]:visible')).toHaveCount(1);
+  await expect(dialog.locator('a[href*="apps.apple.com/app/savvy-turn-links-into-pins/id6769216556"]:visible')).toHaveCount(1);
   const close = dialog.locator('sakuga-button[variant="secondary"]');
   const submit = dialog.locator('sakuga-button[variant="primary"]');
   await expect(close.getByRole("button", { name: "關閉" })).toBeVisible();
@@ -144,7 +151,7 @@ test("Sakuga signup buttons close, validate and confirm using the existing API",
   await email.fill("savvy-test@example.com");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await submit.getByRole("button").click();
-  await expect(dialog.getByRole("status")).toContainText("已收到報名");
+  await expect(dialog.getByRole("status")).toContainText("已寄出 iOS TestFlight 試用邀請");
   await expect(email).toBeEmpty();
   await expect.poll(() => submit.evaluate(el => Number((el.shadowRoot?.querySelector("button") as HTMLElement).style.getPropertyValue("--ok")))).toBeGreaterThan(0.3);
   expect(requests).toBe(1);
@@ -153,20 +160,23 @@ test("Sakuga signup buttons close, validate and confirm using the existing API",
   await expect.poll(() => requests).toBe(2);
 });
 
-test("English signup labels and confirmation use early access", async ({ page }) => {
+test("English signup labels and confirmation expose both Pre-Order and TestFlight", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.route("**/api/test-list", route => route.fulfill({ json: { state: "confirmed" } }));
   await page.goto("/?lang=en#app");
-  await expect(page.locator(".appbar").getByRole("button", { name: "Get early access" })).toBeVisible();
-  await page.locator("#workspace").getByRole("button", { name: "Get early access" }).click();
-  const dialog = page.getByRole("dialog", { name: "Savvy early access" });
+  await expect(page.locator(".appbar").getByRole("link", { name: "Pre-Order App" })).toHaveAttribute(
+    "href",
+    "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
+  );
+  await page.locator("#workspace").getByRole("button", { name: "Try Now on TestFlight" }).click();
+  const dialog = page.getByRole("dialog", { name: "Join Savvy TestFlight & Pre-Order" });
   await dialog.getByRole("textbox", { name: "Email" }).fill("savvy-test@example.com");
-  await dialog.getByRole("button", { name: "Get early access" }).click();
-  await expect(dialog.getByRole("status")).toContainText("We’ll email you when early access opens.");
+  await dialog.getByRole("button", { name: "Get TestFlight Link" }).click();
+  await expect(dialog.getByRole("status")).toContainText("Your iOS TestFlight invite & App Store pre-order link are on the way.");
 });
 
-test("/earlyaccess deep-links directly into the homepage waitlist modal in zh-Hant and English", async ({ page }) => {
+test("/earlyaccess deep-links directly into the TestFlight & Pre-Order dialog in zh-Hant and English", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const payloads: Array<Record<string, unknown>> = [];
@@ -176,22 +186,22 @@ test("/earlyaccess deep-links directly into the homepage waitlist modal in zh-Ha
   });
 
   await page.goto("/earlyaccess");
-  const zhDialog = page.getByRole("dialog", { name: "加入 Savvy 測試名單" });
+  const zhDialog = page.getByRole("dialog", { name: "加入 Savvy TestFlight 搶先測試" });
   await expect(zhDialog).toBeVisible();
   await zhDialog.getByRole("textbox", { name: "Email" }).fill("early@example.com");
-  await zhDialog.getByRole("button", { name: "加入測試名單" }).click();
-  await expect(zhDialog.getByRole("status")).toContainText("已收到報名");
+  await zhDialog.getByRole("button", { name: "取得 TestFlight 連結" }).click();
+  await expect(zhDialog.getByRole("status")).toContainText("已寄出 iOS TestFlight 試用邀請");
   expect(payloads).toEqual([{ email: "early@example.com", guideSlug: "earlyaccess" }]);
   await zhDialog.getByRole("button", { name: "關閉" }).click();
   await expect(zhDialog).toBeHidden();
   await expect(page).toHaveURL(/\/$/);
 
   await page.goto("/earlyaccess?lang=en");
-  const enDialog = page.getByRole("dialog", { name: "Savvy early access" });
+  const enDialog = page.getByRole("dialog", { name: "Join Savvy TestFlight & Pre-Order" });
   await expect(enDialog).toBeVisible();
   await enDialog.getByRole("textbox", { name: "Email" }).fill("early-en@example.com");
-  await enDialog.getByRole("button", { name: "Get early access" }).click();
-  await expect(enDialog.getByRole("status")).toContainText("We’ll email you when early access opens.");
+  await enDialog.getByRole("button", { name: "Get TestFlight Link" }).click();
+  await expect(enDialog.getByRole("status")).toContainText("Your iOS TestFlight invite & App Store pre-order link are on the way.");
   expect(payloads[1]).toEqual({ email: "early-en@example.com", guideSlug: "earlyaccess", lang: "en" });
 });
 

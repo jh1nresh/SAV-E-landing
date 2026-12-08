@@ -21,7 +21,7 @@ import {
   getSocialPlaceSummary,
   getVerifiedSocialPlaces,
 } from "../../../lib/social-places";
-import { TESTFLIGHT_URL } from "../../site";
+import { APP_STORE_URL, TESTFLIGHT_URL } from "../../site";
 import AffiliateClickTracker from "../../components/AffiliateClickTracker";
 import "../../components/booking-cta.css";
 import "../../components/unbiased-consensus.css";
@@ -178,11 +178,20 @@ export default async function ExploreCityHubPage({
             )}
             <a
               className="explore-funnel__secondary"
+              href={APP_STORE_URL}
+              data-swap="appstore-url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Pre-Order on App Store ↗
+            </a>
+            <a
+              className="explore-funnel__secondary"
               href={TESTFLIGHT_URL}
               target="_blank"
               rel="noopener noreferrer"
             >
-              Open in Savvy iOS App ↗
+              Try Now on TestFlight ↗
             </a>
           </div>
 
@@ -449,7 +458,8 @@ export default async function ExploreCityHubPage({
                     </a>
                     <a
                       className="explore-card__save-btn"
-                      href={TESTFLIGHT_URL}
+                      href={APP_STORE_URL}
+                      data-swap="appstore-url"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -477,11 +487,20 @@ export default async function ExploreCityHubPage({
             </a>
             <a
               className="explore-funnel__secondary"
+              href={APP_STORE_URL}
+              data-swap="appstore-url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Pre-Order on App Store ↗
+            </a>
+            <a
+              className="explore-funnel__secondary"
               href={TESTFLIGHT_URL}
               target="_blank"
               rel="noopener noreferrer"
             >
-              Download Savvy iOS (TestFlight) ↗
+              Try Now on TestFlight ↗
             </a>
           </div>
         </section>

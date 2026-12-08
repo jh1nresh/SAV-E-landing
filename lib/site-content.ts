@@ -39,7 +39,7 @@ export const infoPages = {
       },
       {
         heading: "Pricing and user control",
-        text: "A list of places stays editable, and a suggestion is not a booking. Check current details with the original place or source before you go. Free keeps up to 50 saved places and Pro unlocks unlimited saved places; AI place extraction is available on Free and is not a Pro-only feature. Savvy is currently iOS (via public TestFlight on /support) plus the no-login browser workspace, with no Android app yet. Visit Contact for help and Savvy API documentation for the website's read-only agent access.",
+        text: "A list of places stays editable, and a suggestion is not a booking. Check current details with the original place or source before you go. Free keeps up to 50 saved places and Pro unlocks unlimited saved places; AI place extraction is available on Free and is not a Pro-only feature. Savvy is available for iOS App Store Pre-Order and public TestFlight testing (see /earlyaccess and /support) plus the no-login browser workspace, with no Android app yet. Visit Contact for help and Savvy API documentation for the website's read-only agent access.",
       },
     ],
   },
@@ -50,7 +50,7 @@ export const infoPages = {
     sections: [
       {
         heading: "Find the right help",
-        text: "Use the existing Savvy Support page for the published support channel and current TestFlight invitation. For an app issue, describe the action you tried, what you expected and what happened instead. Include the app version and device model when relevant. Public TestFlight availability is controlled by the invitation page; a link on this website does not guarantee an open testing slot.",
+        text: "Use the existing Savvy Support page for the published support channel, App Store Pre-Order link, and public TestFlight invitation. For an app issue, describe the action you tried, what you expected and what happened instead. Include the app version and device model when relevant.",
       },
       {
         heading: "Report a public-content issue",
@@ -85,7 +85,7 @@ export const infoPages = {
       },
       {
         heading: "Attribution and safe use",
-        text: "Cite the canonical public page and retain source links and example disclosures. Do not infer exact coordinates from the schematic metro map. Guide steps are test-version references, not a promise that every TestFlight build has every feature. The website's code is maintained in the SAV-E-landing repository on GitHub; reading it does not turn internal app interfaces into supported public APIs.",
+        text: "Cite the canonical public page and retain source links and example disclosures. Do not infer exact coordinates from the schematic metro map. Guide steps reflect the current iOS release and may evolve across App Store updates. The website's code is maintained in the SAV-E-landing repository on GitHub; reading it does not turn internal app interfaces into supported public APIs.",
       },
     ],
   },
@@ -109,7 +109,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "方案與使用者自主權",
-          text: "清單隨時可編輯，推薦點位不代表訂位，出發前請與原始店家確認最新資訊。Free 方案免費保存 50 個地點，Pro 解鎖無上限收藏；AI 地點擷取在 Free 方案即可使用，不鎖付費牆。Savvy 目前提供 iOS（可至 /support 取得公開 TestFlight 連結）與免登入網頁工作區，尚無 Android 版本。",
+          text: "清單隨時可編輯，推薦點位不代表訂位，出發前請與原始店家確認最新資訊。Free 方案免費保存 50 個地點，Pro 解鎖無上限收藏；AI 地點擷取在 Free 方案即可使用，不鎖付費牆。Savvy 目前提供 iOS App Store 免費預購、公開 TestFlight 搶先試用（詳見 /earlyaccess 與 /support）以及免登入網頁工作區，尚無 Android 版本。",
         },
       ],
     },
@@ -119,7 +119,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
       sections: [
         {
           heading: "找到正確的協助管道",
-          text: "請前往 Savvy 支援頁面查詢官方聯絡信箱與最新的公開 TestFlight 邀請連結。回報 App 問題時，建議描述操作步驟、預期結果與實際狀況，並附上 App 版本與機型。公開 TestFlight 名額由邀請頁狀態決定，網站連結不保證隨時有空位。",
+          text: "請前往 Savvy 支援頁面查詢官方聯絡信箱、App Store 預購連結與公開 TestFlight 測試連結。回報 App 問題時，建議描述操作步驟、預期結果與實際狀況，並附上 App 版本與機型。",
         },
         {
           heading: "回報公開攻略或美食筆記錯誤",
@@ -175,7 +175,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "方案与用户自主权",
-          text: "清单随时可编辑，推荐点位不代表预订，出发前请与原始店家核实最新信息。Free 方案免费保存 50 个地点，Pro 解锁无限收藏；AI 地点提取在 Free 方案即可使用，不设付费墙。Savvy 目前提供 iOS（可在 /support 获取公开 TestFlight 链接）与免登录网页工作区，暂未推出 Android 版本。",
+          text: "清单随时可编辑，推荐点位不代表预订，出发前请与原始店家核实最新信息。Free 方案免费保存 50 个地点，Pro 解锁无限收藏；AI 地点提取在 Free 方案即可使用，不设付费墙。Savvy 目前提供 iOS App Store 免费预订、公开 TestFlight 抢先试用（详见 /earlyaccess 与 /support）以及免登录网页工作区，暂未推出 Android 版本。",
         },
       ],
     },
@@ -185,7 +185,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
       sections: [
         {
           heading: "找到合适的帮助渠道",
-          text: "请访问 Savvy 支持页面查看官方联系邮箱和最新的公开 TestFlight 邀请链接。反馈 App 问题时，建议说明操作步骤、预期结果与实际情况，并附上 App 版本和设备型号。公开 TestFlight 名额由邀请页状态决定，网站链接不保证随时有空位。",
+          text: "请访问 Savvy 支持页面查看官方联系邮箱、App Store 预订链接与公开 TestFlight 测试链接。反馈 App 问题时，建议说明操作步骤、预期结果与实际情况，并附上 App 版本和设备型号。",
         },
         {
           heading: "反馈公开攻略或美食笔记问题",
@@ -241,7 +241,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "料金プランとユーザー管理",
-          text: "リストはいつでも編集可能で、おすすめ表示は予約ではありません。お出かけ前に店舗の最新情報をご確認ください。Free プランは50件まで無料保存でき、AIによるスポット抽出も無料枠で利用可能です。Pro プランでは保存件数が無制限になります。現在は iOS（/support の公開 TestFlight）とブラウザ版ワークスペースに対応しており、Android 版は未提供です。",
+          text: "リストはいつでも編集可能で、おすすめ表示は予約ではありません。お出かけ前に店舗の最新情報をご確認ください。Free プランは50件まで無料保存でき、AIによるスポット抽出も無料枠で利用可能です。Pro プランでは保存件数が無制限になります。現在は iOS の App Store 予約注文・公開 TestFlight（/earlyaccess・/support）とブラウザ版ワークスペースに対応しており、Android 版は未提供です。",
         },
       ],
     },
@@ -252,7 +252,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
       sections: [
         {
           heading: "適切なサポート窓口",
-          text: "公式の連絡先や最新の公開 TestFlight 招待リンクは Savvy サポートページをご確認ください。アプリの不具合を報告する際は、試した操作・期待した結果・実際の挙動と、アプリバージョン・機種名を添えていただくとスムーズです。",
+          text: "公式の連絡先、App Store 予約注文リンク、公開 TestFlight 招待リンクは Savvy サポートページをご確認ください。アプリの不具合を報告する際は、試した操作・期待した結果・実際の挙動と、アプリバージョン・機種名を添えていただくとスムーズです。",
         },
         {
           heading: "公開ガイド・駅グルメ情報の修正報告",
@@ -308,7 +308,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "요금제와 사용자 제어권",
-          text: "저장 목록은 언제든 편집할 수 있으며 추천 장소는 예약이 아니므로 방문 전 최신 정보를 확인해 주세요. Free 요금제는 최대 50곳까지 무료 저장할 수 있으며 AI 장소 추출도 무료로 제공됩니다. Pro는 무제한 저장을 지원합니다. 현재 iOS(/support의 공개 TestFlight)와 로그인 없는 웹 워크스페이스를 지원하며 Android 앱은 준비 중입니다.",
+          text: "저장 목록은 언제든 편집할 수 있으며 추천 장소는 예약이 아니므로 방문 전 최신 정보를 확인해 주세요. Free 요금제는 최대 50곳까지 무료 저장할 수 있으며 AI 장소 추출도 무료로 제공됩니다. Pro는 무제한 저장을 지원합니다. 현재 iOS App Store 사전 예약·공개 TestFlight(/earlyaccess · /support)와 로그인 없는 웹 워크스페이스를 지원하며 Android 앱은 준비 중입니다.",
         },
       ],
     },
@@ -319,7 +319,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
       sections: [
         {
           heading: "알맞은 지원 채널 찾기",
-          text: "공식 지원 이메일과 최신 공개 TestFlight 초대 링크는 Savvy 고객지원 페이지에서 확인할 수 있습니다. 앱 문제를 제보할 때는 시도한 동작, 기대한 결과, 실제 발생 현상과 함께 앱 버전 및 기기 모델을 알려주시면 도움이 됩니다.",
+          text: "공식 지원 이메일, App Store 사전 예약 링크 및 공개 TestFlight 초대 링크는 Savvy 고객지원 페이지에서 확인할 수 있습니다. 앱 문제를 제보할 때는 시도한 동작, 기대한 결과, 실제 발생 현상과 함께 앱 버전 및 기기 모델을 알려주시면 도움이 됩니다.",
         },
         {
           heading: "공개 콘텐츠 오류 제보",
@@ -364,7 +364,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
 export const privacyGuidance = [
   {
     heading: "Reading the public website",
-    text: "The landing page, written guides and metro food notes are public information. You can read them without uploading your saved places or import archives. An example restaurant or public source link is not a record of a user's saved or visited places. Follow source links with care: external sites have their own policies, and the TestFlight invitation is hosted by Apple.",
+    text: "The landing page, written guides and metro food notes are public information. You can read them without uploading your saved places or import archives. An example restaurant or public source link is not a record of a user's saved or visited places. Follow source links with care: external sites have their own policies, and the App Store listing is hosted by Apple.",
   },
   {
     heading: "Browser workspace and travel links",
@@ -384,7 +384,7 @@ export const privacyGuidanceByLang: Record<
   "zh-Hant": [
     {
       heading: "瀏覽公開網站內容",
-      text: "首頁、整理指南與捷運美食筆記皆為公開資訊，閱讀時不需要上傳私人收藏或匯入檔案。公開範例餐廳或來源連結不代表任何使用者的收藏或造訪紀錄。點擊外部來源時請留意各網站之隱私政策，TestFlight 邀請頁面則由 Apple 代管。",
+      text: "首頁、整理指南與捷運美食筆記皆為公開資訊，閱讀時不需要上傳私人收藏或匯入檔案。公開範例餐廳或來源連結不代表任何使用者的收藏或造訪紀錄。點擊外部來源時請留意各網站之隱私政策，App Store 下載頁面則由 Apple 代管。",
     },
     {
       heading: "瀏覽器工作區與旅遊連結",
@@ -398,7 +398,7 @@ export const privacyGuidanceByLang: Record<
   "zh-Hans": [
     {
       heading: "浏览公开网站内容",
-      text: "首页、整理指南与地铁美食笔记均为公开信息，阅读时无需上传私人收藏或导入文件。公开示例餐厅或来源链接不代表任何用户的收藏或到访记录。点击外部链接时请留意对应站点的隐私政策，TestFlight 邀请页由 Apple 托管。",
+      text: "首页、整理指南与地铁美食笔记均为公开信息，阅读时无需上传私人收藏或导入文件。公开示例餐厅或来源链接不代表任何用户的收藏或到访记录。点击外部链接时请留意对应站点的隐私政策，App Store 下载页由 Apple 托管。",
     },
     {
       heading: "浏览器工作区与旅行链接",
@@ -412,7 +412,7 @@ export const privacyGuidanceByLang: Record<
   ja: [
     {
       heading: "公開ウェブサイトの閲覧について",
-      text: "トップページ・整理ガイド・駅グルメ記事は公開情報であり、個人の保存スポットやインポートデータをアップロードせずに閲覧できます。サンプル店舗や公開出典リンクは個人の保存・訪問記録ではありません。外部サイトや Apple の TestFlight 招待ページには各提供元のポリシーが適用されます。",
+      text: "トップページ・整理ガイド・駅グルメ記事は公開情報であり、個人の保存スポットやインポートデータをアップロードせずに閲覧できます。サンプル店舗や公開出典リンクは個人の保存・訪問記録ではありません。外部サイトや Apple の App Store ページには各提供元のポリシーが適用されます。",
     },
     {
       heading: "ブラウザ版ワークスペースと旅行リンク",
@@ -426,7 +426,7 @@ export const privacyGuidanceByLang: Record<
   ko: [
     {
       heading: "공개 웹사이트 열람",
-      text: "홈페이지, 정리 가이드, 지하철 맛집 노트는 공개 정보이며 개인 저장 장소나 가져오기 파일을 업로드하지 않고 읽을 수 있습니다. 예시 매장이나 공개 출처 링크는 사용자의 개인 저장·방문 기록이 아닙니다. 외부 사이트와 Apple TestFlight 초대 페이지에는 각 서비스의 정책이 적용됩니다.",
+      text: "홈페이지, 정리 가이드, 지하철 맛집 노트는 공개 정보이며 개인 저장 장소나 가져오기 파일을 업로드하지 않고 읽을 수 있습니다. 예시 매장이나 공개 출처 링크는 사용자의 개인 저장·방문 기록이 아닙니다. 외부 사이트와 Apple App Store 페이지에는 각 서비스의 정책이 적용됩니다.",
     },
     {
       heading: "브라우저 워크스페이스 및 여행 링크",

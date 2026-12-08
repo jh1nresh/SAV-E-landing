@@ -95,18 +95,18 @@
   });
   const feedback = {
     submitting: {
-      'zh-Hant': "正在提交報名…",
-      'zh-Hans': "正在提交报名…",
-      en: "Submitting your signup…",
-      ja: "登録を送信しています…",
-      ko: "신청을 제출하는 중…",
+      'zh-Hant': "正在寄出 TestFlight 邀請與預購連結…",
+      'zh-Hans': "正在发送 TestFlight 邀请与预订链接…",
+      en: "Sending your TestFlight invite…",
+      ja: "TestFlight 招待リンクを送信しています…",
+      ko: "TestFlight 초대 링크를 보내는 중…",
     },
     confirmed: {
-      'zh-Hant': "已收到報名。開放試用時，我們會寄信通知你。",
-      'zh-Hans': "已收到报名。开放试用时，我们会发邮件通知你。",
-      en: "You’re signed up. We’ll email you when early access opens.",
-      ja: "ご登録ありがとうございます。先行アクセス開始時にメールでお知らせします。",
-      ko: "신청이 완료되었습니다. 얼리 액세스가 열리면 이메일로 안내해 드립니다.",
+      'zh-Hant': "已寄出 iOS TestFlight 試用邀請與 App Store 預購連結，請查看信箱。",
+      'zh-Hans': "已发送 iOS TestFlight 试用邀请与 App Store 预订链接，请查收邮件。",
+      en: "Your iOS TestFlight invite & App Store pre-order link are on the way.",
+      ja: "iOS TestFlight 招待と App Store 予約リンクをメールでお送りしました。",
+      ko: "iOS TestFlight 초대 및 App Store 사전 예약 링크를 이메일로 보냈습니다.",
     },
     confirmation_pending: {
       'zh-Hant': "已收到報名。暫時無法確認寄信結果，你可以稍後重試。",

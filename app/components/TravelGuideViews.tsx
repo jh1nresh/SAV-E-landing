@@ -18,6 +18,7 @@ import BookingCta from "./BookingCta";
 import MobileStickyTicketBar from "./MobileStickyTicketBar";
 import PostGallery from "./PostGallery";
 import TestList from "../TestList";
+import { APP_STORE_URL } from "../site";
 
 export type TravelLocale = "zh-Hant" | "en";
 
@@ -611,10 +612,21 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
           <h2>{isEn ? "Save Every Spot to Your Own Map" : "把想去的地點存進自己的地圖"}</h2>
           <p>
             {isEn
-              ? "Join the Savvy early-access list and turn cross-strait food guides and social saves into one clean personal map."
-              : "留下 Email 加入 Savvy 測試名單，開放試用時即可把社群與攻略裡的地點整理成你的私人地圖。"}
+              ? "Pre-order Savvy on the App Store for launch day, or join TestFlight today to turn food guides and social saves into one clean personal map."
+              : "現在就到 App Store 免費預購 Savvy，或加入 TestFlight 搶先試用，把社群與攻略裡的地點整理成你的私人地圖。"}
           </p>
-          <TestList city={content.city} guideSlug={guide.slug} lang={locale} />
+          <div className="food-map-actions">
+            <a
+              className="guide-button"
+              href={APP_STORE_URL}
+              data-swap="appstore-url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {isEn ? "Pre-Order on the App Store ↗" : "App Store 免費預購 ↗"}
+            </a>
+            <TestList city={content.city} guideSlug={guide.slug} lang={locale} />
+          </div>
         </aside>
       </article>
       <BookingCta

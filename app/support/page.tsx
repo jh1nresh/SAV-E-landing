@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { SUPPORT_EMAIL, TESTFLIGHT_URL } from "../site";
+import { APP_STORE_URL, SUPPORT_EMAIL, TESTFLIGHT_URL } from "../site";
 import { SITE_ORIGIN } from "../../lib/site-content";
 import { BilingualText } from "../SiteChrome";
 
 export const metadata: Metadata = {
   title: "Savvy 地點記憶 App 支援與常見問題",
   description:
-    "Savvy 地點記憶 App 官方支援頁面：查詢客服聯絡信箱、回報地點與地圖使用問題，並取得公開 iOS TestFlight 測試版加入連結。",
+    "Savvy 地點記憶 App 官方支援頁面：查詢客服聯絡信箱、回報地點與地圖使用問題，並取得 App Store 預購與公開 iOS TestFlight 測試連結。",
   alternates: { canonical: `${SITE_ORIGIN}/support` },
 };
 
@@ -35,15 +35,31 @@ export default function SupportPage() {
       </p>
       <p>
         <BilingualText
-          zh="公開 TestFlight："
-          zhHans="公开 TestFlight："
-          en="Public TestFlight: "
-          ja="公開 TestFlight："
-          ko="공개 TestFlight: "
+          zh="App Store 預購："
+          zhHans="App Store 预订："
+          en="Pre-Order on the App Store: "
+          ja="App Store 予約注文："
+          ko="App Store 사전 예약: "
+        />
+        <a
+          href={APP_STORE_URL}
+          data-swap="appstore-url"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {APP_STORE_URL}
+        </a>
+      </p>
+      <p>
+        <BilingualText
+          zh="公開 TestFlight（立即試用）："
+          zhHans="公开 TestFlight（立即试用）："
+          en="Public TestFlight (Try Now): "
+          ja="公開 TestFlight（今すぐお試し）："
+          ko="공개 TestFlight (먼저 체험하기): "
         />
         <a
           href={TESTFLIGHT_URL}
-          data-swap="appstore-url"
           target="_blank"
           rel="noopener noreferrer"
         >
