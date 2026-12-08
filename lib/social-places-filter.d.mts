@@ -239,6 +239,29 @@ export function resolveCreatorParam(
   creatorParam: string | null | undefined,
   creatorDirectory: readonly CreatorProfilePublic[],
 ): string | null;
+
+export interface CreatorCitiesEntry {
+  h: string;
+  c: string[];
+}
+
+export type CreatorCitiesIndex = Record<string, CreatorCitiesEntry>;
+
+export interface ResolvedCreatorCitiesEntry {
+  handle: string;
+  cities: string[];
+}
+
+export function buildCreatorCitiesIndex(
+  joinedPlaces: readonly (CanonicalPlacePublic & {
+    links?: readonly PlaceSocialLinkPublic[];
+  })[],
+): CreatorCitiesIndex;
+
+export function resolveCreatorCitiesEntry(
+  creatorParam: string | null | undefined,
+  creatorCitiesIndex: CreatorCitiesIndex | null | undefined,
+): ResolvedCreatorCitiesEntry | null;
 export interface PlaceSearchIndex {
   haystacks: string[];
   byCity: Map<string, number[]>;

@@ -4,12 +4,14 @@ import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
+  buildCreatorCitiesIndex,
   buildPlaceSearchIndex,
   filterSocialPlaces,
   isVerifiedPublicLink,
   isVerifiedSourcePermalink,
   matchSocialPlaceForShop,
   mergeSocialPlacesList,
+  resolveCreatorCitiesEntry,
   resolveCreatorParam,
   safeTruncate,
   sanitizeSocialPlacePack,
@@ -1360,4 +1362,140 @@ test("property (100 seeded cases): 1:1 savvy_place_id deduplication & global cit
     assert.equal(p.display_gcj02, null, `${spec.jur} must keep display_gcj02 null`);
     assert.equal(p.inbound_china_kit, null, `${spec.jur} must keep inbound_china_kit null`);
   }
+});
+
+test("build-social-pack emits public/assets/explore/creator-cities.json covering non-top-24 creators with valid city shards", () => {
+  const creatorCitiesPath = join(repoRoot, "public/assets/explore/creator-cities.json");
+  const summaryPath = join(repoRoot, "lib/social-places-summary.public.json");
+  assert.equal(existsSync(creatorCitiesPath), true, "expected public/assets/explore/creator-cities.json to be generated");
+  assert.equal(existsSync(summaryPath), true, "expected lib/social-places-summary.public.json");
+
+  const creatorCities = JSON.parse(readFileSync(creatorCitiesPath, "utf8"));
+  const summary = JSON.parse(readFileSync(summaryPath, "utf8"));
+  const topHandles = new Set(summary.top_creators.map((c) => c.creator_handle));
+  const validCities = new Set(summary.city_facets.map((c) => c.id));
+
+  assert.ok(Object.keys(creatorCities).length > topHandles.size, "creator-cities.json must index creators beyond top 24");
+
+  // Verify real non-top-24 creator (@0106_rose) is indexed with valid existing shard(s)
+  assert.equal(topHandles.has("@0106_rose"), false, "expected @0106_rose to be outside top 24");
+  const roseEntry = resolveCreatorCitiesEntry("0106_rose", creatorCities);
+  assert.ok(roseEntry, "expected @0106_rose to resolve via creator-cities.json");
+  assert.equal(roseEntry.handle, "@0106_rose");
+  assert.ok(roseEntry.cities.length >= 1, "expected at least one city shard for @0106_rose");
+  for (const city of roseEntry.cities) {
+    assert.ok(validCities.has(city), `unexpected city slug ${city} for @0106_rose`);
+    assert.equal(
+      existsSync(join(repoRoot, "public/assets/explore", `${city}.json`)),
+      true,
+      `missing city shard file for ${city}`,
+    );
+  }
+
+  // Verify top-24 creator (@savvysave_) also resolves with valid city shards
+  const savvyEntry = resolveCreatorCitiesEntry("savvysave", creatorCities);
+  assert.ok(savvyEntry, "expected @savvysave_ to resolve without trailing underscore");
+  assert.equal(savvyEntry.handle, "@savvysave_");
+  assert.ok(savvyEntry.cities.length >= 1);
+  for (const city of savvyEntry.cities) {
+    assert.ok(validCities.has(city), `unexpected city slug ${city} for @savvysave_`);
+  }
+
+  // Every indexed creator must carry a valid @handle and non-empty valid city shard slugs
+  let nonTopCount = 0;
+  for (const [key, entry] of Object.entries(creatorCities)) {
+    assert.ok(key.length > 0 && key === key.toLowerCase() && !key.startsWith("@"));
+    assert.equal(typeof entry.h, "string");
+    assert.ok(entry.h.startsWith("@"));
+    assert.ok(Array.isArray(entry.c) && entry.c.length > 0, `creator ${entry.h} missing cities`);
+    for (const city of entry.c) {
+      assert.ok(validCities.has(city), `invalid city ${city} for creator ${entry.h}`);
+    }
+    if (!topHandles.has(entry.h)) nonTopCount += 1;
+  }
+  assert.ok(nonTopCount > 100, `expected >100 non-top-24 creators indexed, got ${nonTopCount}`);
+});
+
+test("creator deep-link resolution handles @handle, bare handle, uppercase/whitespace, trailing underscores, and prototype keys safely", () => {
+  const syntheticPlaces = [
+    {
+      city: "penghu",
+      links: [
+        { creator_handle: "@0106_rose" },
+        { creator_handle: "@savvysave_" },
+      ],
+    },
+    {
+      city: "taipei",
+      links: [
+        { creator_handle: "@savvysave_" },
+        { creator_handle: "@MarkWiens" },
+      ],
+    },
+    {
+      city: "shanghai",
+      links: [
+        { creator_handle: "@savvysave_" },
+        { creator_handle: "@MarkWiens" },
+        { creator_handle: "@markwiens" },
+      ],
+    },
+  ];
+  const index = buildCreatorCitiesIndex(syntheticPlaces);
+  // Deterministic case-collision tie-break: @MarkWiens (2 links) beats @markwiens (1 link)
+  assert.deepEqual(index["markwiens"], { h: "@MarkWiens", c: ["shanghai", "taipei"] });
+
+  // Variants of @handle, handle, uppercase, whitespace, and trailing underscores
+  for (const input of ["0106_rose", "@0106_rose", "@@0106_rose", "  0106_ROSE  ", "\t@0106_Rose\n"]) {
+    assert.deepEqual(resolveCreatorCitiesEntry(input, index), {
+      handle: "@0106_rose",
+      cities: ["penghu"],
+    });
+  }
+  for (const input of ["savvysave", "@savvysave", "SAVVYSAVE_", "  @SavvySave___  "]) {
+    const res = resolveCreatorCitiesEntry(input, index);
+    assert.equal(res?.handle, "@savvysave_");
+    assert.deepEqual(res?.cities.slice().sort(), ["penghu", "shanghai", "taipei"]);
+  }
+
+  // Prototype keys & adversarial inputs must return null safely without throwing
+  const protoKeys = [
+    "__proto__",
+    "@__proto__",
+    "constructor",
+    "@constructor",
+    "prototype",
+    "toString",
+    "@toString",
+    "valueOf",
+    "hasOwnProperty",
+    "all",
+    "@all",
+    "",
+    "   ",
+    "nonexistent_creator_xyz",
+  ];
+  const plainIndex = JSON.parse(JSON.stringify(index));
+  const sampleDirectory = [
+    { creator_id: "savvysave_", creator_handle: "@savvysave_" },
+  ];
+  for (const key of protoKeys) {
+    assert.equal(resolveCreatorCitiesEntry(key, plainIndex), null, `expected null for ${key}`);
+    assert.equal(resolveCreatorParam(key, sampleDirectory), null, `expected null for resolveCreatorParam(${key})`);
+  }
+  assert.equal(resolveCreatorCitiesEntry(null, plainIndex), null);
+  assert.equal(resolveCreatorCitiesEntry(undefined, plainIndex), null);
+  assert.equal(resolveCreatorCitiesEntry("0106_rose", null), null);
+
+  // Malformed entries and path-traversal city slugs are rejected
+  assert.equal(
+    resolveCreatorCitiesEntry("bad", { bad: { h: "missing_at", c: ["taipei"] } }),
+    null,
+  );
+  assert.deepEqual(
+    resolveCreatorCitiesEntry("safe", {
+      safe: { h: "@safe", c: ["../etc/passwd", "taipei", "taipei", ""] },
+    }),
+    { handle: "@safe", cities: ["taipei"] },
+  );
 });

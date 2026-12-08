@@ -17,6 +17,8 @@ const outPath = join(root, "lib", "social-places.public.json");
 const summaryPath = join(root, "lib", "social-places-summary.public.json");
 const publicAssetPath = join(root, "public", "assets", "social-places.public.json");
 const shardsDir = join(root, "public", "assets", "explore");
+const creatorCitiesPath = join(shardsDir, "creator-cities.json");
+const RESERVED_SHARD_FILES = new Set(["creator-cities.json"]);
 const stampPath = join(root, ".cache", "build-social-pack.stamp.json");
 
 const SCRIPT_INPUTS = [
@@ -63,7 +65,7 @@ function isCacheFresh(inputPath, codeHash) {
   if (!existsSync(stampPath)) return false;
   try {
     const stamp = JSON.parse(readFileSync(stampPath, "utf8"));
-    if (stamp.version !== 1 || stamp.codeHash !== codeHash) return false;
+    if (stamp.version !== 2 || stamp.codeHash !== codeHash) return false;
     if (stamp.inputPath !== inputPath) return false;
     const curInput = statSignature(inputPath);
     if (
@@ -76,11 +78,13 @@ function isCacheFresh(inputPath, codeHash) {
     const curOut = statSignature(outPath);
     const curSummary = statSignature(summaryPath);
     const curPublic = statSignature(publicAssetPath);
-    if (!curOut || !curSummary || !curPublic) return false;
+    const curCreatorCities = statSignature(creatorCitiesPath);
+    if (!curOut || !curSummary || !curPublic || !curCreatorCities) return false;
     if (
       curOut.size !== stamp.outSig?.size ||
       curSummary.size !== stamp.summarySig?.size ||
-      curPublic.size !== stamp.publicSig?.size
+      curPublic.size !== stamp.publicSig?.size ||
+      curCreatorCities.size !== stamp.creatorCitiesSig?.size
     ) {
       return false;
     }
@@ -246,11 +250,13 @@ if (isCacheFresh(effectiveInputPath, codeHash)) {
   process.exit(0);
 }
 
-const [{ getCityRegistryEntry, getExploreCityLabel }, { sanitizeSocialPlacePack }] =
-  await Promise.all([
-    import("../lib/explore-cities.mjs"),
-    import("../lib/social-places-filter.mjs"),
-  ]);
+const [
+  { getCityRegistryEntry, getExploreCityLabel },
+  { buildCreatorCitiesIndex, sanitizeSocialPlacePack },
+] = await Promise.all([
+  import("../lib/explore-cities.mjs"),
+  import("../lib/social-places-filter.mjs"),
+]);
 
 const raw = JSON.parse(readFileSync(effectiveInputPath, "utf8"));
 const clean = sanitizeSocialPlacePack(raw);
@@ -292,9 +298,12 @@ for (const facet of summaryPayload.city_facets) {
   activeCityIds.add(facet.id);
 }
 
+const creatorCitiesIndex = buildCreatorCitiesIndex(joined);
+writeIfChanged(creatorCitiesPath, JSON.stringify(creatorCitiesIndex));
+
 // Prune any stale city shard files no longer present in the pack.
 for (const entry of readdirSync(shardsDir)) {
-  if (!entry.endsWith(".json")) continue;
+  if (!entry.endsWith(".json") || RESERVED_SHARD_FILES.has(entry)) continue;
   const slug = entry.slice(0, -".json".length);
   if (!activeCityIds.has(slug)) {
     rmSync(join(shardsDir, entry), { force: true });
@@ -305,19 +314,20 @@ mkdirSync(dirname(stampPath), { recursive: true });
 writeFileSync(
   stampPath,
   JSON.stringify({
-    version: 1,
+    version: 2,
     codeHash,
     inputPath: effectiveInputPath,
     inputSig: statSignature(effectiveInputPath),
     outSig: statSignature(outPath),
     summarySig: statSignature(summaryPath),
     publicSig: statSignature(publicAssetPath),
+    creatorCitiesSig: statSignature(creatorCitiesPath),
     cityIds: summaryPayload.city_facets.map((c) => c.id),
   }) + "\n",
 );
 
 const label = sourcePath ? "synced" : "kept bundled snapshot";
 console.log(
-  `build-social-pack: ${label} (${clean.summary.total_places} places, ${clean.summary.total_verified_links} verified links, ${activeCityIds.size} city shards + summary)`,
+  `build-social-pack: ${label} (${clean.summary.total_places} places, ${clean.summary.total_verified_links} verified links, ${activeCityIds.size} city shards + creator-cities + summary)`,
 );
 process.exit(0);

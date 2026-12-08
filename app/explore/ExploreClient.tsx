@@ -11,8 +11,10 @@ import {
   buildPlaceSearchIndex,
   filterSocialPlaces,
   mergeSocialPlacesList,
+  resolveCreatorCitiesEntry,
   resolveCreatorParam,
   sanitizeSocialPlacePack,
+  type CreatorCitiesIndex,
 } from "../../lib/social-places-filter.mjs";
 import {
   buildAppleMapsLink,
@@ -84,11 +86,16 @@ export default function ExploreClient({
   const [remoteTotal, setRemoteTotal] = useState<number | null>(null);
   const [isLoadingRemote, setIsLoadingRemote] = useState<boolean>(false);
   const [isLoadingCityShard, setIsLoadingCityShard] = useState<boolean>(false);
+  const [isResolvingCreatorParam, setIsResolvingCreatorParam] = useState<boolean>(false);
+  const [isLoadingCreatorShards, setIsLoadingCreatorShards] = useState<boolean>(false);
   const [refreshingIds, setRefreshingIds] = useState<Record<string, boolean>>({});
   const [refreshStatusById, setRefreshStatusById] = useState<Record<string, string>>({});
   const remoteFilterGenRef = useRef<number>(0);
   const remoteAbortRef = useRef<AbortController | null>(null);
   const cityShardCacheRef = useRef<Map<string, SocialPlaceWithLinks[]>>(new Map());
+  const creatorCitiesIndexRef = useRef<CreatorCitiesIndex | null>(null);
+  const creatorCitiesPromiseRef = useRef<Promise<CreatorCitiesIndex | null> | null>(null);
+  const userChangedCreatorRef = useRef<boolean>(false);
 
   const apiBase = useMemo(() => {
     const raw = process.env.NEXT_PUBLIC_SAVVY_API_URL?.trim() || "https://save-backend-production.up.railway.app";
@@ -268,76 +275,238 @@ export default function ExploreClient({
     };
   }, [apiBase, selectedCity, selectedCreator, query]);
 
-  useEffect(() => {
-    if (selectedCity === "all") {
-      setIsLoadingCityShard(false);
-      return;
+  function loadCreatorCitiesIndex(): Promise<CreatorCitiesIndex | null> {
+    if (creatorCitiesIndexRef.current) {
+      return Promise.resolve(creatorCitiesIndexRef.current);
     }
-    if (cityShardCacheRef.current.has(selectedCity)) {
-      setIsLoadingCityShard(false);
-      return;
+    if (!creatorCitiesPromiseRef.current) {
+      creatorCitiesPromiseRef.current = fetch("/assets/explore/creator-cities.json")
+        .then((res) => (res.ok ? (res.json() as Promise<CreatorCitiesIndex>) : null))
+        .then((data) => {
+          if (data && typeof data === "object") {
+            creatorCitiesIndexRef.current = data;
+            return data;
+          }
+          creatorCitiesPromiseRef.current = null;
+          return null;
+        })
+        .catch(() => {
+          creatorCitiesPromiseRef.current = null;
+          return null;
+        });
     }
-    const controller = new AbortController();
-    let active = true;
-    setIsLoadingCityShard(true);
-    fetch(`/assets/explore/${encodeURIComponent(selectedCity)}.json`, {
-      signal: controller.signal,
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload: { places?: unknown } | null) => {
-        if (!active || !payload) return;
-        const hydrated = hydrateCityShardPlaces(payload.places);
-        cityShardCacheRef.current.set(selectedCity, hydrated);
-        if (hydrated.length > 0) {
-          mergePlacesList(hydrated);
-          setCreatorDirectory((prev) => {
-            const seen = new Set(prev.map((c) => c.creator_handle));
-            const added: CreatorProfilePublic[] = [];
-            for (const place of hydrated) {
-              for (const link of place.links) {
-                if (!link.creator_handle || seen.has(link.creator_handle)) continue;
-                seen.add(link.creator_handle);
-                added.push({
-                  creator_id: link.creator_id,
-                  creator_handle: link.creator_handle,
-                  display_name: link.creator_display_name ?? link.creator_handle,
-                  ownership: link.ownership,
-                  default_trust_tier: link.trust_tier,
-                  platforms: [link.platform],
-                  profile_urls: {},
-                  cities: [place.city],
-                });
+    return creatorCitiesPromiseRef.current;
+  }
+
+  function ensureCreatorInDirectory(handle: string, creatorCities: string[] = []): void {
+    setCreatorDirectory((prev) => {
+      if (prev.some((c) => c.creator_handle === handle)) return prev;
+      return [
+        ...prev,
+        {
+          creator_id: handle.replace(/^@+/, "").toLowerCase(),
+          creator_handle: handle,
+          display_name: handle,
+          ownership: "external_public",
+          default_trust_tier: "verified_creator",
+          platforms: [],
+          profile_urls: {},
+          cities: creatorCities,
+        },
+      ];
+    });
+  }
+
+  function absorbShardCreators(hydrated: SocialPlaceWithLinks[]): void {
+    setCreatorDirectory((prev) => {
+      const indexByHandle = new Map<string, number>();
+      for (let i = 0; i < prev.length; i++) {
+        indexByHandle.set(prev[i].creator_handle, i);
+      }
+      let next: CreatorProfilePublic[] | null = null;
+      const added: CreatorProfilePublic[] = [];
+      for (const place of hydrated) {
+        for (const link of place.links) {
+          if (!link.creator_handle) continue;
+          const existingIdx = indexByHandle.get(link.creator_handle);
+          if (existingIdx !== undefined) {
+            if (existingIdx >= 0) {
+              const existing = (next ?? prev)[existingIdx];
+              const needsDisplayUpgrade =
+                Boolean(link.creator_display_name) &&
+                existing.display_name === existing.creator_handle &&
+                link.creator_display_name !== existing.display_name;
+              const needsPlatformUpgrade =
+                existing.platforms.length === 0 && Boolean(link.platform);
+              if (needsDisplayUpgrade || needsPlatformUpgrade) {
+                if (!next) next = [...prev];
+                next[existingIdx] = {
+                  ...existing,
+                  display_name: needsDisplayUpgrade
+                    ? (link.creator_display_name as string)
+                    : existing.display_name,
+                  ownership: needsPlatformUpgrade ? link.ownership : existing.ownership,
+                  default_trust_tier: needsPlatformUpgrade
+                    ? link.trust_tier
+                    : existing.default_trust_tier,
+                  platforms: needsPlatformUpgrade ? [link.platform] : existing.platforms,
+                };
               }
             }
-            return added.length > 0 ? [...prev, ...added] : prev;
+            continue;
+          }
+          indexByHandle.set(link.creator_handle, -1);
+          added.push({
+            creator_id: link.creator_id,
+            creator_handle: link.creator_handle,
+            display_name: link.creator_display_name ?? link.creator_handle,
+            ownership: link.ownership,
+            default_trust_tier: link.trust_tier,
+            platforms: [link.platform],
+            profile_urls: {},
+            cities: [place.city],
           });
         }
-      })
-      .catch(() => {
-        /* keep initial SSR featured places and/or remote catalog results */
-      })
-      .finally(() => {
-        if (active) setIsLoadingCityShard(false);
-      });
+      }
+      if (!next && added.length === 0) return prev;
+      return added.length > 0 ? [...(next ?? prev), ...added] : (next as CreatorProfilePublic[]);
+    });
+  }
+
+  async function fetchAndMergeCityShard(
+    citySlug: string,
+    signal: AbortSignal,
+  ): Promise<void> {
+    if (cityShardCacheRef.current.has(citySlug)) return;
+    const res = await fetch(`/assets/explore/${encodeURIComponent(citySlug)}.json`, {
+      signal,
+    });
+    if (!res.ok) return;
+    const payload = (await res.json()) as { places?: unknown } | null;
+    if (signal.aborted || !payload) return;
+    const hydrated = hydrateCityShardPlaces(payload.places);
+    cityShardCacheRef.current.set(citySlug, hydrated);
+    if (hydrated.length > 0) {
+      mergePlacesList(hydrated);
+      absorbShardCreators(hydrated);
+    }
+  }
+
+  useEffect(() => {
+    if (selectedCity !== "all") {
+      setIsLoadingCreatorShards(false);
+      if (cityShardCacheRef.current.has(selectedCity)) {
+        setIsLoadingCityShard(false);
+        return;
+      }
+      const controller = new AbortController();
+      let active = true;
+      setIsLoadingCityShard(true);
+      void fetchAndMergeCityShard(selectedCity, controller.signal)
+        .catch(() => {
+          /* keep initial SSR featured places and/or remote catalog results */
+        })
+        .finally(() => {
+          if (active) setIsLoadingCityShard(false);
+        });
+      return () => {
+        active = false;
+        controller.abort();
+      };
+    }
+
+    setIsLoadingCityShard(false);
+    if (selectedCreator === "all") {
+      setIsLoadingCreatorShards(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    let active = true;
+    setIsLoadingCreatorShards(true);
+    void (async () => {
+      try {
+        const index = await loadCreatorCitiesIndex();
+        if (!active || !index) return;
+        const entry = resolveCreatorCitiesEntry(selectedCreator, index);
+        if (!entry || entry.cities.length === 0) return;
+        const missingCities = entry.cities.filter(
+          (citySlug) => !cityShardCacheRef.current.has(citySlug),
+        );
+        if (missingCities.length === 0) return;
+        const concurrency = Math.min(4, missingCities.length);
+        let cursor = 0;
+        await Promise.all(
+          Array.from({ length: concurrency }, async () => {
+            while (active && !controller.signal.aborted) {
+              const nextIdx = cursor++;
+              if (nextIdx >= missingCities.length) break;
+              try {
+                await fetchAndMergeCityShard(missingCities[nextIdx], controller.signal);
+              } catch {
+                /* keep already-loaded shards if one city shard fails or aborts */
+              }
+            }
+          }),
+        );
+      } finally {
+        if (active) setIsLoadingCreatorShards(false);
+      }
+    })();
+
     return () => {
       active = false;
       controller.abort();
     };
-  }, [selectedCity]);
+  }, [selectedCity, selectedCreator]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const rawCityParam = params.get("city");
     const cityParam = rawCityParam ? normalizeExploreCitySlug(rawCityParam) : "";
-    const creatorParam = params.get("creator")?.toLowerCase();
-    if (cityParam && (cityParam === "all" || cities.some((c) => c.id === cityParam))) {
-      setSelectedCity(cityParam);
+    const effectiveCity =
+      cityParam && (cityParam === "all" || cities.some((c) => c.id === cityParam))
+        ? cityParam
+        : "all";
+    if (effectiveCity !== "all") {
+      setSelectedCity(effectiveCity);
     }
-    const resolvedCreator = resolveCreatorParam(creatorParam, creatorDirectory);
-    if (resolvedCreator) {
-      setSelectedCreator(resolvedCreator);
+
+    const rawCreatorParam = params.get("creator");
+    if (!rawCreatorParam || !rawCreatorParam.trim()) return;
+    const trimmedLower = rawCreatorParam.trim().toLowerCase();
+    if (trimmedLower === "all" || trimmedLower === "@all") return;
+
+    const resolvedTop = resolveCreatorParam(rawCreatorParam, creators);
+    if (resolvedTop) {
+      if (!userChangedCreatorRef.current) {
+        setSelectedCreator(resolvedTop);
+      }
+      return;
     }
-  }, [cities, creatorDirectory]);
+
+    let active = true;
+    setIsResolvingCreatorParam(true);
+    void loadCreatorCitiesIndex()
+      .then((index) => {
+        if (!active || userChangedCreatorRef.current) return;
+        const entry = resolveCreatorCitiesEntry(rawCreatorParam, index);
+        if (entry) {
+          ensureCreatorInDirectory(entry.handle, entry.cities);
+          if (effectiveCity === "all" && entry.cities.length > 0) {
+            setIsLoadingCreatorShards(true);
+          }
+          setSelectedCreator(entry.handle);
+        }
+      })
+      .finally(() => {
+        if (active) setIsResolvingCreatorParam(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [cities, creators]);
 
   function syncUrl(nextCity: string, nextCreator: string) {
     try {
@@ -371,6 +540,10 @@ export default function ExploreClient({
   }
 
   function handleSelectCreator(handle: string) {
+    userChangedCreatorRef.current = true;
+    if (handle !== "all") {
+      ensureCreatorInDirectory(handle);
+    }
     setSelectedCreator(handle);
     setVisibleCount(PAGE_SIZE);
     syncUrl(selectedCity, handle);
@@ -737,15 +910,20 @@ export default function ExploreClient({
             ? isEn
               ? `Loading ${activeCityLabel.en} verified spots...`
               : `載入 ${activeCityLabel.zh} 無業配核實地點中…`
-            : isEn
-              ? `Showing ${filteredPlaces.length} verified ${filteredPlaces.length === 1 ? "place" : "places"}`
-              : `目前顯示 ${filteredPlaces.length} 處無業配核實地點`}
+            : isResolvingCreatorParam || isLoadingCreatorShards
+              ? isEn
+                ? `Loading ${selectedCreator !== "all" ? selectedCreator : "creator"} verified spots...`
+                : `載入 ${selectedCreator !== "all" ? selectedCreator : "創作者"} 無業配核實地點中…`
+              : isEn
+                ? `Showing ${filteredPlaces.length} verified ${filteredPlaces.length === 1 ? "place" : "places"}`
+                : `目前顯示 ${filteredPlaces.length} 處無業配核實地點`}
         </span>
         {(selectedCity !== "all" || selectedCreator !== "all" || query || onlyChinaKit) && (
           <button
             type="button"
             className="explore-pill"
             onClick={() => {
+              userChangedCreatorRef.current = true;
               setSelectedCity("all");
               setSelectedCreator("all");
               setQuery("");
@@ -762,9 +940,13 @@ export default function ExploreClient({
       {filteredPlaces.length === 0 ? (
         <div className="explore-empty">
           <p>
-            {isEn
-              ? "No verified places match the current filters."
-              : "目前篩選條件沒有符合的已核實地點，試著切換城市或創作者看看。"}
+            {isLoadingCityShard || isResolvingCreatorParam || isLoadingCreatorShards
+              ? isEn
+                ? "Loading verified places..."
+                : "載入無業配核實地點中…"
+              : isEn
+                ? "No verified places match the current filters."
+                : "目前篩選條件沒有符合的已核實地點，試著切換城市或創作者看看。"}
           </p>
         </div>
       ) : (
