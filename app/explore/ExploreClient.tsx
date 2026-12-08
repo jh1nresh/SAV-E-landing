@@ -2,12 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AffiliateItem } from "../../lib/affiliates";
-import type {
-  CityFacet,
-  CreatorProfilePublic,
-  SocialPlacePackPublic,
-  SocialPlaceWithLinks,
-} from "../../lib/social-places";
+import { normalizeExploreCitySlug } from "../../lib/explore-cities.mjs";
 import {
   EXPLORE_CATEGORY_LABELS,
   EXPLORE_PRECISION_LABELS,
@@ -22,8 +17,13 @@ import {
 import {
   buildAppleMapsLink,
   getCityDisplayLabel,
+  hydrateCityShardPlaces,
   joinPlacesWithLinks,
-} from "../../lib/social-places";
+  type CityFacet,
+  type CreatorProfilePublic,
+  type SocialPlacePackPublic,
+  type SocialPlaceWithLinks,
+} from "../../lib/social-places-utils";
 import { TESTFLIGHT_URL } from "../site";
 import { useSiteLang } from "../SiteChrome";
 import TestList from "../TestList";
@@ -32,14 +32,18 @@ import ChinaSurvivalKit from "../components/ChinaSurvivalKit";
 import UnbiasedConsensus from "../components/UnbiasedConsensus";
 import "../components/booking-cta.css";
 
+function hostMatches(host: string, domain: string): boolean {
+  return host === domain || host.endsWith(`.${domain}`);
+}
+
 function formatOfficialSocialLabel(url: string): string {
   try {
     const host = new URL(url).hostname.toLowerCase();
-    if (host.includes("instagram.com")) return "IG 官方 ↗";
-    if (host.includes("threads.com") || host.includes("threads.net")) return "Threads 官方 ↗";
-    if (host.includes("facebook.com") || host.includes("fb.com")) return "FB 粉專 ↗";
-    if (host.includes("youtube.com") || host.includes("youtu.be")) return "YouTube ↗";
-    if (host.includes("line.me") || host.includes("lin.ee")) return "LINE 官方 ↗";
+    if (hostMatches(host, "instagram.com")) return "IG 官方 ↗";
+    if (hostMatches(host, "threads.com") || hostMatches(host, "threads.net")) return "Threads 官方 ↗";
+    if (hostMatches(host, "facebook.com") || hostMatches(host, "fb.com")) return "FB 粉專 ↗";
+    if (hostMatches(host, "youtube.com") || hostMatches(host, "youtu.be")) return "YouTube ↗";
+    if (hostMatches(host, "line.me") || hostMatches(host, "lin.ee")) return "LINE 官方 ↗";
   } catch {
     /* ignore */
   }
@@ -79,10 +83,12 @@ export default function ExploreClient({
   const [remoteNextOffset, setRemoteNextOffset] = useState<number | null>(null);
   const [remoteTotal, setRemoteTotal] = useState<number | null>(null);
   const [isLoadingRemote, setIsLoadingRemote] = useState<boolean>(false);
+  const [isLoadingCityShard, setIsLoadingCityShard] = useState<boolean>(false);
   const [refreshingIds, setRefreshingIds] = useState<Record<string, boolean>>({});
   const [refreshStatusById, setRefreshStatusById] = useState<Record<string, string>>({});
   const remoteFilterGenRef = useRef<number>(0);
   const remoteAbortRef = useRef<AbortController | null>(null);
+  const cityShardCacheRef = useRef<Map<string, SocialPlaceWithLinks[]>>(new Map());
 
   const apiBase = useMemo(() => {
     const raw = process.env.NEXT_PUBLIC_SAVVY_API_URL?.trim() || "https://save-backend-production.up.railway.app";
@@ -103,19 +109,39 @@ export default function ExploreClient({
 
   function mergeRemotePlaces(incoming: unknown[], overwrite = false): void {
     if (!Array.isArray(incoming) || incoming.length === 0) return;
-    const mapped: SocialPlaceWithLinks[] = [];
+    const rawPlaces: Record<string, unknown>[] = [];
+    const rawLinks: Record<string, unknown>[] = [];
     for (const raw of incoming) {
       if (!raw || typeof raw !== "object") continue;
       const obj = raw as Record<string, unknown>;
       const pid = typeof obj.savvy_place_id === "string" ? obj.savvy_place_id : "";
       if (!pid) continue;
-      const rawLinks = Array.isArray(obj.social_links) ? obj.social_links : [];
-      mapped.push({
-        ...(obj as unknown as SocialPlaceWithLinks),
-        links: rawLinks as SocialPlaceWithLinks["links"],
-      });
+      rawPlaces.push(obj);
+      const linksArr = Array.isArray(obj.social_links)
+        ? obj.social_links
+        : Array.isArray(obj.links)
+          ? obj.links
+          : [];
+      for (const rawLink of linksArr) {
+        if (!rawLink || typeof rawLink !== "object") continue;
+        const linkObj = rawLink as Record<string, unknown>;
+        rawLinks.push(
+          typeof linkObj.savvy_place_id === "string" && linkObj.savvy_place_id
+            ? linkObj
+            : { ...linkObj, savvy_place_id: pid },
+        );
+      }
     }
-    mergePlacesList(mapped, overwrite);
+    if (rawPlaces.length === 0 || rawLinks.length === 0) return;
+    const clean = sanitizeSocialPlacePack({
+      places: rawPlaces,
+      social_links: rawLinks,
+      creators: [],
+    });
+    const sanitized = joinPlacesWithLinks(clean);
+    if (sanitized.length > 0) {
+      mergePlacesList(sanitized, overwrite);
+    }
   }
 
   async function handleRefreshPlaceReviews(placeId: string): Promise<void> {
@@ -180,7 +206,7 @@ export default function ExploreClient({
   async function fetchRemoteCatalogPage(offset: number, generation: number): Promise<void> {
     if (!apiBase) return;
     const trimmedQ = query.trim();
-    if (selectedCity === "all" && trimmedQ.length < 2) return;
+    if (selectedCity === "all" && selectedCreator === "all" && trimmedQ.length < 2) return;
     const params = new URLSearchParams();
     params.set("limit", "100");
     params.set("offset", String(offset));
@@ -226,7 +252,7 @@ export default function ExploreClient({
     remoteAbortRef.current = null;
     if (!apiBase) return;
     const trimmedQ = query.trim();
-    if (selectedCity === "all" && trimmedQ.length < 2) {
+    if (selectedCity === "all" && selectedCreator === "all" && trimmedQ.length < 2) {
       setRemoteNextOffset(null);
       setRemoteTotal(null);
       setIsLoadingRemote(false);
@@ -243,31 +269,66 @@ export default function ExploreClient({
   }, [apiBase, selectedCity, selectedCreator, query]);
 
   useEffect(() => {
+    if (selectedCity === "all") {
+      setIsLoadingCityShard(false);
+      return;
+    }
+    if (cityShardCacheRef.current.has(selectedCity)) {
+      setIsLoadingCityShard(false);
+      return;
+    }
+    const controller = new AbortController();
     let active = true;
-    fetch("/assets/social-places.public.json")
+    setIsLoadingCityShard(true);
+    fetch(`/assets/explore/${encodeURIComponent(selectedCity)}.json`, {
+      signal: controller.signal,
+    })
       .then((res) => (res.ok ? res.json() : null))
-      .then((raw) => {
-        if (!active || !raw) return;
-        const clean = sanitizeSocialPlacePack(raw);
-        if (clean.creators.length > creators.length) {
-          setCreatorDirectory(clean.creators);
-        }
-        const joined = joinPlacesWithLinks(clean);
-        if (joined.length > 0) {
-          mergePlacesList(joined);
+      .then((payload: { places?: unknown } | null) => {
+        if (!active || !payload) return;
+        const hydrated = hydrateCityShardPlaces(payload.places);
+        cityShardCacheRef.current.set(selectedCity, hydrated);
+        if (hydrated.length > 0) {
+          mergePlacesList(hydrated);
+          setCreatorDirectory((prev) => {
+            const seen = new Set(prev.map((c) => c.creator_handle));
+            const added: CreatorProfilePublic[] = [];
+            for (const place of hydrated) {
+              for (const link of place.links) {
+                if (!link.creator_handle || seen.has(link.creator_handle)) continue;
+                seen.add(link.creator_handle);
+                added.push({
+                  creator_id: link.creator_id,
+                  creator_handle: link.creator_handle,
+                  display_name: link.creator_display_name ?? link.creator_handle,
+                  ownership: link.ownership,
+                  default_trust_tier: link.trust_tier,
+                  platforms: [link.platform],
+                  profile_urls: {},
+                  cities: [place.city],
+                });
+              }
+            }
+            return added.length > 0 ? [...prev, ...added] : prev;
+          });
         }
       })
       .catch(() => {
-        /* keep initial SSR featured places */
+        /* keep initial SSR featured places and/or remote catalog results */
+      })
+      .finally(() => {
+        if (active) setIsLoadingCityShard(false);
       });
     return () => {
       active = false;
+      controller.abort();
     };
-  }, [creators.length]);
+  }, [selectedCity]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const cityParam = params.get("city")?.toLowerCase();
+    const rawCityParam = params.get("city");
+    const cityParam = rawCityParam ? normalizeExploreCitySlug(rawCityParam) : "";
     const creatorParam = params.get("creator")?.toLowerCase();
     if (cityParam && (cityParam === "all" || cities.some((c) => c.id === cityParam))) {
       setSelectedCity(cityParam);
@@ -294,12 +355,15 @@ export default function ExploreClient({
   function handleSelectCity(city: string) {
     setSelectedCity(city);
     setVisibleCount(PAGE_SIZE);
+    const cityMeta = cityMetaById.get(city);
     const nextHasMainland =
       city === "all" ||
-      places.some(
-        (place) =>
-          place.city === city && place.region_jurisdiction === "CN_MAINLAND",
-      );
+      (cityMeta
+        ? cityMeta.isMainland
+        : places.some(
+            (place) =>
+              place.city === city && place.region_jurisdiction === "CN_MAINLAND",
+          ));
     if (!nextHasMainland) {
       setOnlyChinaKit(false);
     }
@@ -354,8 +418,15 @@ export default function ExploreClient({
 
   const mapPins = useMemo(() => {
     if (selectedCity === "all" || filteredPlaces.length === 0) return [];
-    const lats = filteredPlaces.map((p) => p.canonical_wgs84.lat);
-    const lngs = filteredPlaces.map((p) => p.canonical_wgs84.lng);
+    const validPlaces = filteredPlaces.filter(
+      (p) =>
+        p.canonical_wgs84 &&
+        Number.isFinite(p.canonical_wgs84.lat) &&
+        Number.isFinite(p.canonical_wgs84.lng),
+    );
+    if (validPlaces.length === 0) return [];
+    const lats = validPlaces.map((p) => p.canonical_wgs84.lat);
+    const lngs = validPlaces.map((p) => p.canonical_wgs84.lng);
     const minLat = Math.min(...lats);
     const maxLat = Math.max(...lats);
     const minLng = Math.min(...lngs);
@@ -363,7 +434,7 @@ export default function ExploreClient({
     const spanLat = Math.max(maxLat - minLat, 0.015);
     const spanLng = Math.max(maxLng - minLng, 0.02);
 
-    return filteredPlaces.slice(0, 18).map((place, index) => {
+    return validPlaces.slice(0, 18).map((place, index) => {
       const normX = (place.canonical_wgs84.lng - minLng) / spanLng;
       const normY = 1 - (place.canonical_wgs84.lat - minLat) / spanLat;
       const jitterX = ((index % 3) - 1) * 4;
@@ -662,9 +733,13 @@ export default function ExploreClient({
 
       <div className="explore-results-meta" role="status">
         <span>
-          {isEn
-            ? `Showing ${filteredPlaces.length} verified ${filteredPlaces.length === 1 ? "place" : "places"}`
-            : `目前顯示 ${filteredPlaces.length} 處無業配核實地點`}
+          {isLoadingCityShard
+            ? isEn
+              ? `Loading ${activeCityLabel.en} verified spots...`
+              : `載入 ${activeCityLabel.zh} 無業配核實地點中…`
+            : isEn
+              ? `Showing ${filteredPlaces.length} verified ${filteredPlaces.length === 1 ? "place" : "places"}`
+              : `目前顯示 ${filteredPlaces.length} 處無業配核實地點`}
         </span>
         {(selectedCity !== "all" || selectedCreator !== "all" || query || onlyChinaKit) && (
           <button

@@ -1,4 +1,5 @@
-import rawPack from "./social-places.public.json";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   getCityRegistryEntry,
   getExploreCityLabel,
@@ -7,111 +8,145 @@ import {
 import {
   matchSocialPlaceForShop,
   sanitizeSocialPlacePack,
-  type CanonicalPlacePublic,
   type CreatorProfilePublic,
-  type PlaceSocialLinkPublic,
   type ShopIdentityInput,
   type SocialPlacePackPublic,
 } from "./social-places-filter.mjs";
+import {
+  buildAppleMapsLink,
+  getCityDisplayLabel,
+  hydrateCityShardPlaces,
+  joinPlacesWithLinks,
+  type CityFacet,
+  type SocialPlaceSummaryPublic,
+  type SocialPlaceWithLinks,
+} from "./social-places-utils";
 
 export type {
   AntiAdBadge,
   BookingFriction,
   CanonicalPlacePublic,
+  CityFacet,
   CoordPrecision,
   Coordinate,
+  CoverImage,
   CreatorProfilePublic,
   InboundChinaKit,
+  MustOrderDish,
   OrderingMode,
   PaymentSupportMethod,
   PlaceCategory,
+  PlaceInfo,
   PlaceSocialLinkPublic,
   RegionJurisdiction,
   SocialOwnership,
   SocialPlacePackPublic,
+  SocialPlaceSummaryPublic,
+  SocialPlaceWithLinks,
   SocialPlatform,
   SocialRelation,
   UnbiasedConsensusData,
   VerifiedTrustTier,
-} from "./social-places-filter.mjs";
+} from "./social-places-utils";
 
-export interface SocialPlaceWithLinks extends CanonicalPlacePublic {
-  links: PlaceSocialLinkPublic[];
-}
+export {
+  buildAppleMapsLink,
+  getCityDisplayLabel,
+  hydrateCityShardPlaces,
+  joinPlacesWithLinks,
+};
 
-export interface CityFacet {
-  id: string;
-  labelZh: string;
-  labelEn: string;
-  count: number;
-  isMainland: boolean;
-  regionId: string;
-  countryCode: string;
-}
+const PACK_PATH = join(process.cwd(), "lib", "social-places.public.json");
+const SUMMARY_PATH = join(process.cwd(), "lib", "social-places-summary.public.json");
 
 let cachedPack: SocialPlacePackPublic | null = null;
+let cachedSummary: SocialPlaceSummaryPublic | null = null;
 let cachedPlacesWithLinks: SocialPlaceWithLinks[] | null = null;
 let cachedPlacesByCity: Map<string, SocialPlaceWithLinks[]> | null = null;
 let cachedCities: CityFacet[] | null = null;
 let cachedCityById: Map<string, CityFacet> | null = null;
 let cachedCreators: CreatorProfilePublic[] | null = null;
 
+function isPreSanitizedPublicPack(value: unknown): value is SocialPlacePackPublic {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as Partial<SocialPlacePackPublic>;
+  return (
+    candidate.policy?.zero_paid_ads === true &&
+    candidate.policy?.quarantine_excluded_from_public === true &&
+    candidate.policy?.non_mainland_gcj02_strictly_null === true &&
+    Array.isArray(candidate.places) &&
+    Array.isArray(candidate.social_links) &&
+    Array.isArray(candidate.creators) &&
+    Boolean(candidate.summary && typeof candidate.summary.total_places === "number")
+  );
+}
+
 export function getSocialPlacePack(): SocialPlacePackPublic {
   if (!cachedPack) {
-    cachedPack = sanitizeSocialPlacePack(rawPack);
+    const raw = JSON.parse(readFileSync(PACK_PATH, "utf8")) as unknown;
+    // Build-time `scripts/build-social-pack.mjs` already runs `sanitizeSocialPlacePack`.
+    // Trust verified public packs to avoid 10,944+ redundant `new URL()` calls per cold worker.
+    cachedPack = isPreSanitizedPublicPack(raw) ? raw : sanitizeSocialPlacePack(raw);
   }
   return cachedPack;
 }
 
-export function joinPlacesWithLinks(
-  pack: SocialPlacePackPublic,
-): SocialPlaceWithLinks[] {
-  const linksByPlace = new Map<string, PlaceSocialLinkPublic[]>();
-  for (const link of pack.social_links) {
-    let bucket = linksByPlace.get(link.savvy_place_id);
-    if (!bucket) {
-      bucket = [];
-      linksByPlace.set(link.savvy_place_id, bucket);
-    }
-    bucket.push(link);
-  }
-  const decorated: Array<{
-    place: SocialPlaceWithLinks;
-    hasExternal: number;
-    isRooftop: number;
-  }> = [];
-  for (const place of pack.places) {
-    const links = linksByPlace.get(place.savvy_place_id);
-    if (!links || links.length === 0) continue;
-    let hasExternal = 0;
-    for (const l of links) {
-      if (l.ownership !== "owned") {
-        hasExternal = 1;
-        break;
+function buildCityFacetsFromIndex(byCity: Map<string, SocialPlaceWithLinks[]>): CityFacet[] {
+  return [...byCity.entries()]
+    .map(([id, list]) => {
+      const entry = getCityRegistryEntry(id);
+      const labels = entry
+        ? { zh: entry.labelZh, en: entry.labelEn }
+        : getExploreCityLabel(id);
+      let mainlandCount = 0;
+      for (const p of list) {
+        if (p.region_jurisdiction === "CN_MAINLAND") mainlandCount += 1;
+      }
+      const isMainland =
+        entry?.isMainland ?? (mainlandCount > 0 && mainlandCount >= list.length / 2);
+      return {
+        id,
+        labelZh: labels.zh,
+        labelEn: labels.en,
+        count: list.length,
+        isMainland,
+        regionId: entry?.regionId ?? (isMainland ? "cn" : "tw"),
+        countryCode: entry?.countryCode ?? (isMainland ? "CN" : "TW"),
+      };
+    })
+    .sort((a, b) => {
+      const prioA = getCityRegistryEntry(a.id)?.priority ?? Number.POSITIVE_INFINITY;
+      const prioB = getCityRegistryEntry(b.id)?.priority ?? Number.POSITIVE_INFINITY;
+      if (prioA !== prioB) return prioA - prioB;
+      return b.count - a.count;
+    });
+}
+
+export function getSocialPlaceSummary(): SocialPlaceSummaryPublic {
+  if (!cachedSummary) {
+    if (existsSync(SUMMARY_PATH)) {
+      const parsed = JSON.parse(readFileSync(SUMMARY_PATH, "utf8")) as SocialPlaceSummaryPublic;
+      if (
+        parsed &&
+        typeof parsed.generated_at === "string" &&
+        parsed.summary &&
+        Array.isArray(parsed.city_facets) &&
+        Array.isArray(parsed.top_creators)
+      ) {
+        cachedSummary = parsed;
+        return cachedSummary;
       }
     }
-    decorated.push({
-      place: { ...place, links },
-      hasExternal,
-      isRooftop: place.coord_precision === "rooftop" ? 1 : 0,
-    });
+    const pack = getSocialPlacePack();
+    const { byCity } = ensurePlaceIndexes();
+    cachedSummary = {
+      generated_at: pack.generated_at,
+      summary: pack.summary,
+      city_facets: buildCityFacetsFromIndex(byCity),
+      top_creators: computeAllCreators(pack).slice(0, 24),
+    };
   }
-  decorated.sort((a, b) => {
-    const byCreators =
-      b.place.unbiased_consensus.creator_count -
-      a.place.unbiased_consensus.creator_count;
-    if (byCreators !== 0) return byCreators;
-    const bySources =
-      b.place.unbiased_consensus.source_count -
-      a.place.unbiased_consensus.source_count;
-    if (bySources !== 0) return bySources;
-    if (b.hasExternal !== a.hasExternal) return b.hasExternal - a.hasExternal;
-    if (b.isRooftop !== a.isRooftop) return b.isRooftop - a.isRooftop;
-    const ua = a.place.updated_at;
-    const ub = b.place.updated_at;
-    return ua < ub ? 1 : ua > ub ? -1 : 0;
-  });
-  return decorated.map((d) => d.place);
+  return cachedSummary;
 }
 
 function ensurePlaceIndexes(): {
@@ -157,13 +192,14 @@ export function getVerifiedSocialPlaces(filters?: {
 }
 
 export function getInitialFeaturedSocialPlaces(limit = 28): SocialPlaceWithLinks[] {
+  const safeLimit = Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : 28;
   const { all, byCity } = ensurePlaceIndexes();
-  if (all.length <= limit) return all;
+  if (all.length <= safeLimit) return all;
 
   const picked = new Map<string, SocialPlaceWithLinks>();
-  // 1. Prioritize multi-creator consensus places first (bounded by limit).
+  // 1. Prioritize multi-creator consensus places first (bounded by safeLimit).
   for (const place of all) {
-    if (picked.size >= Math.min(limit, 14)) break;
+    if (picked.size >= Math.min(safeLimit, 14)) break;
     if (place.unbiased_consensus.creator_count > 1) {
       picked.set(place.savvy_place_id, place);
     }
@@ -189,22 +225,22 @@ export function getInitialFeaturedSocialPlaces(limit = 28): SocialPlaceWithLinks
     "yilan",
     "taoyuan",
   ]) {
-    if (picked.size >= limit) break;
+    if (picked.size >= safeLimit) break;
     const list = byCity.get(city);
     if (!list) continue;
     const candidate = list.find((p) => !picked.has(p.savvy_place_id));
     if (candidate) picked.set(candidate.savvy_place_id, candidate);
   }
-  // 3. Ensure @zeke_6973 and other external creators remain well-represented within limit.
+  // 3. Ensure @zeke_6973 and other external creators remain well-represented within safeLimit.
   for (const place of all) {
-    if (picked.size >= limit) break;
+    if (picked.size >= safeLimit) break;
     if (place.links.some((link) => link.ownership !== "owned") && !picked.has(place.savvy_place_id)) {
       picked.set(place.savvy_place_id, place);
     }
   }
   // 4. Fill remaining slots by default ranking.
   for (const place of all) {
-    if (picked.size >= limit) break;
+    if (picked.size >= safeLimit) break;
     if (!picked.has(place.savvy_place_id)) {
       picked.set(place.savvy_place_id, place);
     }
@@ -212,55 +248,36 @@ export function getInitialFeaturedSocialPlaces(limit = 28): SocialPlaceWithLinks
   return [...picked.values()];
 }
 
-export function getSocialCreators(limit?: number): CreatorProfilePublic[] {
-  if (!cachedCreators) {
-    const pack = getSocialPlacePack();
-    const counts = new Map<string, number>();
-    for (const link of pack.social_links) {
-      counts.set(link.creator_handle, (counts.get(link.creator_handle) ?? 0) + 1);
-    }
-    cachedCreators = pack.creators
-      .filter((creator) => (counts.get(creator.creator_handle) ?? 0) > 0)
-      .sort((a, b) => (counts.get(b.creator_handle) ?? 0) - (counts.get(a.creator_handle) ?? 0));
+function computeAllCreators(pack: SocialPlacePackPublic): CreatorProfilePublic[] {
+  const counts = new Map<string, number>();
+  for (const link of pack.social_links) {
+    counts.set(link.creator_handle, (counts.get(link.creator_handle) ?? 0) + 1);
   }
-  return typeof limit === "number" ? cachedCreators.slice(0, limit) : cachedCreators;
+  return pack.creators
+    .filter((creator) => (counts.get(creator.creator_handle) ?? 0) > 0)
+    .sort((a, b) => (counts.get(b.creator_handle) ?? 0) - (counts.get(a.creator_handle) ?? 0));
 }
 
-export function getCityDisplayLabel(city: string): { zh: string; en: string } {
-  return getExploreCityLabel(city);
+export function getSocialCreators(limit?: number): CreatorProfilePublic[] {
+  if (typeof limit === "number" && Number.isFinite(limit) && limit >= 0) {
+    const n = Math.floor(limit);
+    if (n === 0) return [];
+    const summaryCreators = getSocialPlaceSummary().top_creators;
+    if (n <= summaryCreators.length) {
+      return summaryCreators.slice(0, n);
+    }
+  }
+  if (!cachedCreators) {
+    cachedCreators = computeAllCreators(getSocialPlacePack());
+  }
+  return typeof limit === "number" && Number.isFinite(limit) && limit >= 0
+    ? cachedCreators.slice(0, Math.floor(limit))
+    : cachedCreators;
 }
 
 export function getSocialCities(): CityFacet[] {
   if (!cachedCities) {
-    const { byCity } = ensurePlaceIndexes();
-    cachedCities = [...byCity.entries()]
-      .map(([id, list]) => {
-        const entry = getCityRegistryEntry(id);
-        const labels = entry
-          ? { zh: entry.labelZh, en: entry.labelEn }
-          : getExploreCityLabel(id);
-        let mainlandCount = 0;
-        for (const p of list) {
-          if (p.region_jurisdiction === "CN_MAINLAND") mainlandCount += 1;
-        }
-        const isMainland =
-          entry?.isMainland ?? (mainlandCount > 0 && mainlandCount >= list.length / 2);
-        return {
-          id,
-          labelZh: labels.zh,
-          labelEn: labels.en,
-          count: list.length,
-          isMainland,
-          regionId: entry?.regionId ?? (isMainland ? "cn" : "tw"),
-          countryCode: entry?.countryCode ?? (isMainland ? "CN" : "TW"),
-        };
-      })
-      .sort((a, b) => {
-        const prioA = getCityRegistryEntry(a.id)?.priority ?? Number.POSITIVE_INFINITY;
-        const prioB = getCityRegistryEntry(b.id)?.priority ?? Number.POSITIVE_INFINITY;
-        if (prioA !== prioB) return prioA - prioB;
-        return b.count - a.count;
-      });
+    cachedCities = getSocialPlaceSummary().city_facets;
     cachedCityById = new Map(cachedCities.map((city) => [city.id, city]));
   }
   return cachedCities;
@@ -270,7 +287,9 @@ export function getSocialCityById(city: string): CityFacet | null {
   if (!cachedCityById) {
     getSocialCities();
   }
-  return cachedCityById?.get(normalizeExploreCitySlug(city)) ?? null;
+  const slug = normalizeExploreCitySlug(city);
+  if (typeof slug !== "string" || !slug) return null;
+  return cachedCityById?.get(slug) ?? null;
 }
 
 export function findSocialPlaceForMetroShop(
@@ -280,11 +299,4 @@ export function findSocialPlaceForMetroShop(
   if (!shop) return null;
   const candidates = getVerifiedSocialPlaces({ city });
   return matchSocialPlaceForShop(candidates, shop);
-}
-
-export function buildAppleMapsLink(place: CanonicalPlacePublic): string {
-  const query = [place.canonical_name, place.address ?? place.district ?? place.city]
-    .filter(Boolean)
-    .join(" ");
-  return `https://maps.apple.com/?q=${encodeURIComponent(query)}&ll=${place.canonical_wgs84.lat},${place.canonical_wgs84.lng}`;
 }

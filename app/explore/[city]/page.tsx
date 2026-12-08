@@ -18,7 +18,7 @@ import {
   buildAppleMapsLink,
   getSocialCities,
   getSocialCityById,
-  getSocialPlacePack,
+  getSocialPlaceSummary,
   getVerifiedSocialPlaces,
 } from "../../../lib/social-places";
 import { TESTFLIGHT_URL } from "../../site";
@@ -39,7 +39,7 @@ function resolveCityContext(rawCity: string) {
   if (!city) return null;
   const allCities = getSocialCities();
 
-  const pack = getSocialPlacePack();
+  const socialSummary = getSocialPlaceSummary();
   const cityPlaces = getVerifiedSocialPlaces({ city: city.id });
   const topPlaces = cityPlaces.slice(0, CITY_HUB_SSR_LIMIT).map((place) => ({
     ...place,
@@ -56,7 +56,7 @@ function resolveCityContext(rawCity: string) {
   return {
     city,
     allCities,
-    pack,
+    generatedAt: socialSummary.generated_at,
     cityPlaces,
     topPlaces,
     stats,
@@ -118,7 +118,7 @@ export default async function ExploreCityHubPage({
   const ctx = resolveCityContext(rawCity);
   if (!ctx) notFound();
 
-  const { city, allCities, pack, topPlaces, stats, meta, faqs } = ctx;
+  const { city, allCities, generatedAt, topPlaces, stats, meta, faqs } = ctx;
   const schema = buildCityHubSchema({
     origin: SITE_ORIGIN,
     city,
@@ -126,7 +126,7 @@ export default async function ExploreCityHubPage({
     stats,
     meta,
     faqs,
-    generatedAt: pack.generated_at,
+    generatedAt,
   });
   const affiliates = getExploreAffiliatesForCity(city.id);
 

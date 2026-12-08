@@ -12,7 +12,7 @@ import {
   travelPath,
 } from "./zh-tw/travel/content";
 import { threadPosts, postPath } from "./zh-tw/posts/content";
-import { getSocialCities, getSocialPlacePack } from "../lib/social-places";
+import { getSocialPlaceSummary } from "../lib/social-places";
 
 function maxDate(dates: readonly (string | undefined)[]): string | undefined {
   let latest: string | undefined;
@@ -34,8 +34,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const enTravelLastMod = maxDate(enTravelGuides.map((g) => g.date));
   const postsLastMod = maxDate(threadPosts.map((p) => p.date));
   const guidesLastMod = maxDate(guides.map((g) => g.updatedAt));
-  const exploreCities = getSocialCities();
-  const exploreLastMod = getSocialPlacePack().generated_at.slice(0, 10);
+  const socialSummary = getSocialPlaceSummary();
+  const exploreCities = socialSummary.city_facets;
+  const exploreLastMod = socialSummary.generated_at.slice(0, 10);
   const homeLastMod = maxDate([metroLastMod, travelLastMod, postsLastMod, guidesLastMod, exploreLastMod]);
 
   return [

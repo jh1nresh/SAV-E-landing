@@ -17,7 +17,13 @@ import { relatedStations, shuanglianComparison, shuanglianComparisonHeaders, shu
 import { FOOD_DISCLAIMER, foodShopRows } from "./metro-logic.mjs";
 import { METRO_MAP_COPY, TESTFLIGHT_URL } from "../app/site";
 import { infoPages, privacyGuidance, SITE_ORIGIN } from "./site-content";
-import { getSocialCities, getSocialCityById, getSocialCreators, getSocialPlacePack, getVerifiedSocialPlaces } from "./social-places";
+import {
+  getSocialCities,
+  getSocialCityById,
+  getSocialCreators,
+  getSocialPlaceSummary,
+  getVerifiedSocialPlaces,
+} from "./social-places";
 import { groupCitiesByRegion } from "./explore-cities.mjs";
 import {
   CITY_HUB_SSR_LIMIT,
@@ -38,7 +44,13 @@ const resources = `## Public resources\n\n${[
   ["旅行攻略", TRAVEL_ROOT], ["Travel guides (English)", EN_TRAVEL_ROOT], ["城市貼文", "/zh-tw/posts"], ["收藏整理指南", GUIDE_ROOT], ["Agent instructions", "/llms.txt"], ["Sitemap", "/sitemap.xml"],
 ].map(([name, path]) => `- ${link(name, path)}`).join("\n")}`;
 
-export const llmsText = `# Savvy
+let cachedLlmsText: string | null = null;
+
+export function getLlmsText(): string {
+  if (cachedLlmsText !== null) return cachedLlmsText;
+  const socialSummary = getSocialPlaceSummary();
+  const socialCities = socialSummary.city_facets;
+  cachedLlmsText = `# Savvy
 
 > Savvy is place memory — an iOS app and travel workspace that turns shared social links into confirmed spots on your personal map. Save a link (Clue), review the extracted place (Review Candidate), and confirm it as a Map Stamp. The homepage hosts the 5-tab browser workspace (Trips, Atlas, Collection, Journey, App), while /metro, /shanghai, /zh-tw/travel, /zh-tw/guides, and /zh-tw/posts publish Traditional Chinese food and travel guides.
 
@@ -65,8 +77,8 @@ Integration boundary: this landing site advertises no supported public account A
 
 ## Metro food directories & station guides
 
-- ${link(`Unbiased Social Map (無業配創作者地圖 — ${getSocialPlacePack().summary.total_places} places across ${getSocialCities().length} cities)`, "/explore.md")}: Ad-free multi-creator consensus across ${groupCitiesByRegion(getSocialCities()).map((g) => g.region.labelEn).join(", ")} with English & Traditional Chinese summaries, Point & Order dishes, honest caveats, and Mainland China survival kits.
-${getSocialCities().map((city) => `- ${link(`Best ${city.labelEn} Food & Local Reviews (${city.labelZh}無業配美食 — ${city.count} places)`, `/explore/${city.id}.md`)}: Ad-free ${city.labelEn} consensus, Point & Order dishes, and verified coordinates.`).join("\n")}
+- ${link(`Unbiased Social Map (無業配創作者地圖 — ${socialSummary.summary.total_places} places across ${socialCities.length} cities)`, "/explore.md")}: Ad-free multi-creator consensus across ${groupCitiesByRegion(socialCities).map((g) => g.region.labelEn).join(", ")} with English & Traditional Chinese summaries, Point & Order dishes, honest caveats, and Mainland China survival kits.
+${socialCities.map((city) => `- ${link(`Best ${city.labelEn} Food & Local Reviews (${city.labelZh}無業配美食 — ${city.count} places)`, `/explore/${city.id}.md`)}: Ad-free ${city.labelEn} consensus, Point & Order dishes, and verified coordinates.`).join("\n")}
 - ${link(`Taipei MRT food directory (${getFoodStations().length} stations across all 5 main lines: R/BL/G/O/BR)`, "/metro.md")}: Full line-by-line Taipei MRT station food index with exits, reference prices, and sources.
 - ${link(`Shanghai metro food directory (${getShanghaiFoodStations().length} stations)`, "/shanghai.md")}: Shanghai metro station food guides (prices in CNY).
 ${getFoodStations().slice(0, 10).map(s => `- ${link(guideHeading(s), `/metro/${s.slug}.md`)}: ${guideDescription(s)}`).join("\n")}
@@ -93,6 +105,8 @@ ${guides.map(guide => `- ${link(guide.label, `${guidePath(guide.slug)}.md`)}: ${
 - ${link("Contact guidance", "/contact.md")}: Find help without sending private collections.
 - ${link("Privacy", "/privacy.md")}: Public website and private-memory boundaries.
 `;
+  return cachedLlmsText;
+}
 
 // Only curated public data enters this representation; no account or share lookup.
 function metroMapMarkdown(city: "taipei" | "shanghai") {
@@ -143,7 +157,8 @@ function renderTravelSectionsMarkdown(guideSections: TravelGuideSection[]): stri
       [p.text, ...(p.links ?? []).map((l) => `[${l.label}](${l.href})`)].join(" "),
     );
     if (table) {
-      const row = (cells: string[]) => "| " + cells.map((cell) => cell.replaceAll("|", "\\|")).join(" | ") + " |";
+      const row = (cells: string[]) =>
+        "| " + cells.map((cell) => cell.replaceAll("|", "\\|").replace(/\r?\n/g, " ")).join(" | ") + " |";
       parts.push(
         table.caption +
           "\n\n" +
@@ -179,17 +194,17 @@ ${resources}
   }
   if (path === "/discover") return markdownFor("/metro");
   if (path === "/explore") {
-    const pack = getSocialPlacePack();
+    const socialSummary = getSocialPlaceSummary();
     const places = getVerifiedSocialPlaces();
     const creators = getSocialCreators(24);
-    const cities = getSocialCities();
-    const faqs = buildExploreIndexFaq({ summary: pack.summary, cities });
+    const cities = socialSummary.city_facets;
+    const faqs = buildExploreIndexFaq({ summary: socialSummary.summary, cities });
     const regionSummaryZh = groupCitiesByRegion(cities)
       .map((g) => `${g.region.labelZh}（${g.cities.length}）`)
       .join("、");
     return [
       "# 無業配創作者美食地圖｜Savvy",
-      `過濾業配與公關文的公開口碑地圖。已核實 ${pack.summary.total_places} 處地點、${pack.summary.total_verified_links} 則無業配來源、攔截 ${pack.summary.total_quarantined_links} 則疑似業配，涵蓋 ${cities.length} 座城市（${regionSummaryZh}）。`,
+      `過濾業配與公關文的公開口碑地圖。已核實 ${socialSummary.summary.total_places} 處地點、${socialSummary.summary.total_verified_links} 則無業配來源、攔截 ${socialSummary.summary.total_quarantined_links} 則疑似業配，涵蓋 ${cities.length} 座城市（${regionSummaryZh}）。`,
       `收錄創作者（前 ${creators.length} 位）：${creators.map((c) => `${c.creator_handle}（${c.display_name}）`).join("、")}`,
       `## City Guides (${cities.length} Cities)\n\n${cities.map((city) => `- ${link(`${city.labelEn} (${city.labelZh}) — ${city.count} places`, `/explore/${city.id}`)}`).join("\n")}`,
       ...places.slice(0, 30).map((place) => [
@@ -213,7 +228,7 @@ ${resources}
     const city = getSocialCityById(citySlug);
     if (!city || city.id !== citySlug) return null;
     const allCities = getSocialCities();
-    const pack = getSocialPlacePack();
+    const socialSummary = getSocialPlaceSummary();
     const cityPlaces = getVerifiedSocialPlaces({ city: city.id });
     const topPlaces = cityPlaces.slice(0, CITY_HUB_SSR_LIMIT);
     const stats = computeCityHubStats(cityPlaces);
@@ -232,7 +247,7 @@ ${resources}
       meta,
       faqs,
       allCities,
-      generatedAt: pack.generated_at,
+      generatedAt: socialSummary.generated_at,
       resourcesBlock: resources,
     });
   }
@@ -305,7 +320,15 @@ ${resources}
       const cap = "caption" in block && block.caption ? `\n\n_${block.caption}_` : "";
       return `![${alt}](${SITE_ORIGIN}${block.src})${cap}`;
     }
-    if (block.type === "table" && "rows" in block) return block.rows?.map((row, i) => `| ${row.join(" | ")} |${i === 0 ? `\n| ${row.map(() => "---").join(" | ")} |` : ""}`).join("\n");
+    if (block.type === "table" && "rows" in block) {
+      const escCell = (v: string) => String(v ?? "").replaceAll("|", "\\|").replace(/\r?\n/g, " ");
+      return block.rows
+        ?.map(
+          (row, i) =>
+            `| ${row.map(escCell).join(" | ")} |${i === 0 ? `\n| ${row.map(() => "---").join(" | ")} |` : ""}`,
+        )
+        .join("\n");
+    }
     return `${block.type === "question" ? "### " : ""}${"text" in block ? block.text : ""}`;
   }).join("\n\n")}`).join("\n\n")}\n\n免費版可保存 50 個地點，AI 地點擷取免費開放（Pro 版無上限）。${link("查看支援與公開 TestFlight", "/support")} · ${link("加入 Savvy 測試名單", "/#app")}。\n\n${resources}\n`;
   if (path === "/metro") {

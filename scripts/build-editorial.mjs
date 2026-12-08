@@ -1,6 +1,78 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { createHash } from "node:crypto";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { validatePostImages } from "../lib/post-images.mjs";
+
+const scriptFile = fileURLToPath(import.meta.url);
+const scriptRoot = resolve(dirname(scriptFile), "..");
+const cwd = process.cwd();
+const out = "lib/editorial.public.json";
+const stampPath = join(cwd, ".cache", "build-editorial.stamp.json");
+
+function hashDir(hash, dirPath) {
+  if (!existsSync(dirPath)) return;
+  const entries = readdirSync(dirPath, { withFileTypes: true }).sort((a, b) =>
+    a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+  );
+  for (const entry of entries) {
+    const full = join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      hashDir(hash, full);
+    } else if (entry.isFile()) {
+      const st = statSync(full);
+      hash.update(relative(cwd, full));
+      hash.update(`:${st.size}:${Math.trunc(st.mtimeMs)}\n`);
+    }
+  }
+}
+
+function computeEditorialFingerprint() {
+  const hash = createHash("sha256");
+  for (const codeFile of [scriptFile, join(scriptRoot, "lib", "post-images.mjs")]) {
+    if (!existsSync(codeFile)) continue;
+    hash.update(codeFile);
+    hash.update("\0");
+    hash.update(readFileSync(codeFile));
+    hash.update("\0");
+  }
+  hashDir(hash, join(cwd, "content", "travel"));
+  hashDir(hash, join(cwd, "content", "threads"));
+  hashDir(hash, join(cwd, "public", "posts"));
+  return hash.digest("hex");
+}
+
+function isEditorialCacheFresh(fingerprint) {
+  if (process.env.SAVVY_EDITORIAL_FORCE === "1") return false;
+  if (!existsSync(stampPath) || !existsSync(out)) return false;
+  try {
+    const stamp = JSON.parse(readFileSync(stampPath, "utf8"));
+    if (stamp.version !== 1 || stamp.fingerprint !== fingerprint) return false;
+    const outStat = statSync(out);
+    return (
+      outStat.size === stamp.outSize &&
+      Math.trunc(outStat.mtimeMs) === stamp.outMtimeMs
+    );
+  } catch {
+    return false;
+  }
+}
+
+function writeIfChanged(targetPath, content) {
+  mkdirSync(dirname(targetPath), { recursive: true });
+  if (!existsSync(targetPath) || readFileSync(targetPath, "utf8") !== content) {
+    writeFileSync(targetPath, content);
+    return true;
+  }
+  return false;
+}
 
 function validateSections(sections, name) {
   if (!sections?.length) throw new Error("Incomplete guide: " + name);
@@ -93,10 +165,24 @@ function records(folder, key, pattern) {
   });
 }
 
-const library = {
-  travel: records("travel", "slug", /^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  threads: records("threads", "code", /^[A-Za-z0-9_-]+$/),
-};
-const out = "lib/editorial.public.json";
-const json = JSON.stringify(library) + "\n";
-if (!existsSync(out) || readFileSync(out, "utf8") !== json) writeFileSync(out, json);
+const fingerprint = computeEditorialFingerprint();
+if (!isEditorialCacheFresh(fingerprint)) {
+  const library = {
+    travel: records("travel", "slug", /^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    threads: records("threads", "code", /^[A-Za-z0-9_-]+$/),
+  };
+  const json = JSON.stringify(library) + "\n";
+  writeIfChanged(out, json);
+  const outStat = statSync(out);
+  mkdirSync(dirname(stampPath), { recursive: true });
+  writeFileSync(
+    stampPath,
+    JSON.stringify({
+      version: 1,
+      fingerprint,
+      outSize: outStat.size,
+      outMtimeMs: Math.trunc(outStat.mtimeMs),
+    }) + "\n",
+  );
+}
+process.exit(0);

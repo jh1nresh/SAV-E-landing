@@ -73,7 +73,7 @@ test("bounded runner returns success, a fast error, a killed timeout, and a retr
   assert.equal(errored.attempt, 1);
 
   const started = Date.now();
-  const timedOut = await runBounded({ command: node, args: [hang], timeoutMs: 400, stdio: "ignore", label: "hang" });
+  const timedOut = await runBounded({ command: node, args: [hang], timeoutMs: 150, stdio: "ignore", label: "hang" });
   const elapsed = Date.now() - started;
   assert.equal(timedOut.ok, false);
   assert.equal(timedOut.timedOut, true);
@@ -84,7 +84,7 @@ test("bounded runner returns success, a fast error, a killed timeout, and a retr
   const recovered = await runBounded({
     command: node,
     args: [flaky],
-    timeoutMs: 2_000,
+    timeoutMs: 250,
     retries: 1,
     stdio: "ignore",
     label: "flaky",

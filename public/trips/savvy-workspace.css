@@ -108,10 +108,15 @@ body:has(.trip-dashboard) .appnav a[aria-current]:after{display:none}
 
 /* Editorial Typographic Cover Header (Monochrome Paper Tints) */
 .home-explore-media--editorial{display:flex;align-items:flex-end;padding:16px 20px;background-color:var(--sakura-wash,#f2efe9);background-image:radial-gradient(rgba(30,29,27,.1) 1px,transparent 1px);background-size:14px 14px}
-.home-explore-media--coastal{background-color:#efece6}
-.home-explore-media--transit{background-color:#f4f2ec}
-.home-explore-media--atelier{background-color:#f1eee8}
-.home-explore-media--garden{background-color:#ece9e2}
+.home-explore-media--coastal{background-color:var(--sakura-petal,#efece6)}
+.home-explore-media--transit{background-color:var(--sakura-wash,#f2efe9)}
+.home-explore-media--atelier{background-color:var(--sakura-petal,#efece6)}
+.home-explore-media--garden{background-color:var(--sakura-wash,#f2efe9)}
+:root[data-theme="dark"] .home-explore-media--editorial{background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px)}
+:root[data-theme="dark"] .home-explore-media--coastal{background-color:#1c1b19}
+:root[data-theme="dark"] .home-explore-media--transit{background-color:#201f1c}
+:root[data-theme="dark"] .home-explore-media--atelier{background-color:#1e1d1a}
+:root[data-theme="dark"] .home-explore-media--garden{background-color:#1a1917}
 .home-editorial-cover{position:relative;z-index:1;display:flex;flex-direction:column;gap:4px;width:100%;padding-top:28px}
 .home-editorial-eyebrow{font-size:.75rem;font-weight:600;letter-spacing:.02em;color:var(--muted)}
 .home-editorial-region{font-size:1.25rem;line-height:1.25;font-weight:700;letter-spacing:-.02em;color:var(--ink)}

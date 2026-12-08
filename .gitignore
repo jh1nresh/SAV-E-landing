@@ -24,3 +24,8 @@ app/metro/metro.public.json
 
 # Build-time public guides and attributed posts.
 /lib/editorial.public.json
+
+# Generated social-place per-city shards, duplicate public snapshot, and incremental build stamps.
+/public/assets/explore/
+/public/assets/social-places.public.json
+/.cache/

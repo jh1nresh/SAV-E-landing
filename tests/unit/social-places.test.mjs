@@ -30,6 +30,17 @@ import { hasUnapprovedVendorMention } from "../../scripts/public-guide-copy.mjs"
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
+let cachedPublicSocialPack = null;
+function loadCachedPublicSocialPack() {
+  if (cachedPublicSocialPack) return cachedPublicSocialPack;
+  const pubPath = join(repoRoot, "lib/social-places.public.json");
+  if (!existsSync(pubPath)) return null;
+  const raw = readFileSync(pubPath, "utf8");
+  const pack = JSON.parse(raw);
+  cachedPublicSocialPack = { raw, pack };
+  return cachedPublicSocialPack;
+}
+
 test("social pack sanitizer strictly excludes quarantine and shill-flagged links", () => {
   const sample = {
     schema_version: "1.0",
@@ -308,10 +319,9 @@ test("social pack sanitizer strictly excludes quarantine and shill-flagged links
 });
 
 test("bundled social-places.public.json passes quarantine, jurisdiction, and vendor guards", () => {
-  const pubPath = join(repoRoot, "lib/social-places.public.json");
-  if (!existsSync(pubPath)) return;
-  const raw = readFileSync(pubPath, "utf8");
-  const pack = JSON.parse(raw);
+  const loaded = loadCachedPublicSocialPack();
+  if (!loaded) return;
+  const { raw, pack } = loaded;
 
   assert.equal(pack.policy?.quarantine_excluded_from_public, true);
   assert.ok(pack.places.length > 0, "expected verified places in public pack");
@@ -1256,8 +1266,9 @@ test("property (120 seeded cases): snapshot merge preserves remote-only places, 
   assert.equal(resolveCreatorParam("nonexistent_creator_999", directory), null);
 
   // 3. Indexed search parity vs brute force across 150 seeded filter combinations on real bundled dataset
-  const raw = JSON.parse(readFileSync(join(repoRoot, "lib/social-places.public.json"), "utf8"));
-  const pack = sanitizeSocialPlacePack(raw);
+  const loaded = loadCachedPublicSocialPack();
+  assert.ok(loaded, "expected bundled social-places.public.json");
+  const { pack } = loaded;
   const linksByPlace = new Map();
   for (const l of pack.social_links) {
     let b = linksByPlace.get(l.savvy_place_id);

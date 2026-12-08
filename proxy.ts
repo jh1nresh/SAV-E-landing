@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { negotiate } from "./lib/negotiate.mjs";
 import { publicProblem } from "./lib/public-api";
-import { llmsText, markdownFor, notFoundMarkdown } from "./lib/markdown";
+import { getLlmsText, markdownFor, notFoundMarkdown } from "./lib/markdown";
 
 const PUBLIC_STATIC_PATHS = [
   "/BingSiteAuth.xml",
@@ -70,7 +70,7 @@ export function proxy(request: NextRequest) {
   const respond = (body: string, status: number, type = "text/markdown") => new NextResponse(request.method === "HEAD" ? null : body, {
     status, headers: { "Content-Type": `${type}; charset=utf-8`, "Vary": "Accept", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Link": '</llms.txt>; rel="describedby"' },
   });
-  if (path === "/llms.txt") return respond(llmsText, 200, "text/plain");
+  if (path === "/llms.txt") return respond(getLlmsText(), 200, "text/plain");
   const explicit = path.endsWith(".md");
   const format = explicit ? "markdown" : negotiate(request.headers.get("accept"));
   if (!explicit && format !== "markdown" && isAppShareRewritePath(path)) return NextResponse.next();
