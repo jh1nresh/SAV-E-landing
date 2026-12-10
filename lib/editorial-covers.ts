@@ -481,12 +481,22 @@ const POST_PLATES: Record<string, EditorialCoverPlate> = {
 };
 
 function cityPlate(region: string, city: string): EditorialCoverPlate {
-  if (city === "台北") return { kind: "plate", code: "TPE", subtitle: `${region} · ${city}`, tone: "sakura" };
-  if (city === "上海") return { kind: "plate", code: "SHA", subtitle: `${region} · ${city}`, tone: "slate" };
-  if (city === "高雄") return { kind: "plate", code: "KHH", subtitle: `${region} · ${city}`, tone: "coastal" };
-  if (region === "台灣") return { kind: "plate", code: "TWN", subtitle: `${region} · ${city}`, tone: "botanical" };
-  if (region === "中國") return { kind: "plate", code: "CHN", subtitle: `${region} · ${city}`, tone: "clay" };
-  return { kind: "plate", code: "MAP", subtitle: `${region} · ${city}`, tone: "sakura" };
+  if (city === "台北" || city === "Taipei") {
+    return { kind: "plate", code: "TPE", subtitle: `${region} · ${city}`, subtitleEn: "Taiwan · Taipei", tone: "sakura" };
+  }
+  if (city === "上海" || city === "Shanghai") {
+    return { kind: "plate", code: "SHA", subtitle: `${region} · ${city}`, subtitleEn: "China · Shanghai", tone: "slate" };
+  }
+  if (city === "高雄" || city === "Kaohsiung") {
+    return { kind: "plate", code: "KHH", subtitle: `${region} · ${city}`, subtitleEn: "Taiwan · Kaohsiung", tone: "coastal" };
+  }
+  if (region === "台灣" || region === "Taiwan") {
+    return { kind: "plate", code: "TWN", subtitle: `${region} · ${city}`, subtitleEn: `Taiwan · ${city}`, tone: "botanical" };
+  }
+  if (region === "中國" || region === "China") {
+    return { kind: "plate", code: "CHN", subtitle: `${region} · ${city}`, subtitleEn: `China · ${city}`, tone: "clay" };
+  }
+  return { kind: "plate", code: "MAP", subtitle: `${region} · ${city}`, subtitleEn: `${region} · ${city}`, tone: "sakura" };
 }
 
 export function getTravelCover(slug: string, region: string, city: string): EditorialCover {

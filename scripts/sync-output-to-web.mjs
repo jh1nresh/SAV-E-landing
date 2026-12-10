@@ -491,6 +491,7 @@ function normalizeInlineText(text, convertSc) {
 const BARE_URL_LINE_RE = /^https?:\/\/\S+$/i;
 const HTTPS_URL_RE = /https:\/\/[^\s<>「」『』【】《》（）]+/gi;
 const SIMPLIFIED_VARIANT_SUFFIX_RE = /(?:^|[-_])(?:sc|zh[-_]cn|zh[-_]hans)$/i;
+const ENGLISH_ONLY_SUFFIX_RE = /(?:^|[-_])en$/i;
 const XHS_TOKEN_RE = /(?:^|[-_])xhs(?:[-_]|$)/i;
 const FORBIDDEN_LINK_HOST_RE = /(?:^|\.)(?:googleapis|gstatic)\.com$|(?:^|\.)maps\.google\./i;
 
@@ -522,38 +523,39 @@ function trimTrailingUrlPunctuation(rawUrl) {
   return candidate;
 }
 
-function inferLinkLabel(url) {
+function inferLinkLabel(url, isEn = false) {
   const host = url.hostname.toLowerCase();
   if (host === 'klook.tpx.lu' || host === 'klook.com' || host.endsWith('.klook.com')) {
-    return '前往 Klook 預訂';
+    return isEn ? 'Book on Klook' : '前往 Klook 預訂';
   }
   if (host === 'trip.tpx.lu' || host === 'trip.com' || host.endsWith('.trip.com')) {
-    return '前往 Trip.com 查看';
+    return isEn ? 'Check on Trip.com' : '前往 Trip.com 查看';
   }
   if (host === 'kkday.com' || host.endsWith('.kkday.com')) {
-    return '前往 KKday 預訂';
+    return isEn ? 'Book on KKday' : '前往 KKday 預訂';
   }
   if (host === 'tp.media' || host.endsWith('.tp.media')) {
     const target = (url.searchParams.get('u') ?? '').toLowerCase();
-    if (target.includes('klook.com')) return '前往 Klook 預訂';
-    if (target.includes('trip.com')) return '前往 Trip.com 查看';
-    if (target.includes('kkday.com')) return '前往 KKday 預訂';
-    return '前往合作平台預訂';
+    if (target.includes('klook.com')) return isEn ? 'Book on Klook' : '前往 Klook 預訂';
+    if (target.includes('trip.com')) return isEn ? 'Check on Trip.com' : '前往 Trip.com 查看';
+    if (target.includes('kkday.com')) return isEn ? 'Book on KKday' : '前往 KKday 預訂';
+    return isEn ? 'Book via partner' : '前往合作平台預訂';
   }
   if (host === 'savvy.jeezlabs.io') {
-    return '查看 Savvy 完整攻略';
+    return isEn ? 'Read full Savvy guide' : '查看 Savvy 完整攻略';
   }
   if (host === 'maps.apple.com') {
-    return '在 Apple 地圖開啟';
+    return isEn ? 'Open in Apple Maps' : '在 Apple 地圖開啟';
   }
-  return `前往 ${host.replace(/^www\./, '')}`;
+  const cleanHost = host.replace(/^www\./, '');
+  return isEn ? `Visit ${cleanHost}` : `前往 ${cleanHost}`;
 }
 
 /**
  * Extract valid HTTPS URLs from paragraph text into structured `links` entries
  * so TravelGuideViews renders clickable anchors instead of raw URL text.
  */
-export function buildParagraphFromText(rawText) {
+export function buildParagraphFromText(rawText, { isEn = false } = {}) {
   const input = String(rawText ?? '').trim();
   if (!input) {
     return { text: '' };
@@ -573,7 +575,7 @@ export function buildParagraphFromText(rawText) {
         if (!seenHrefs.has(parsed.href)) {
           seenHrefs.add(parsed.href);
           links.push({
-            label: inferLinkLabel(parsed),
+            label: inferLinkLabel(parsed, isEn),
             href: parsed.href,
           });
         }
@@ -597,7 +599,7 @@ export function buildParagraphFromText(rawText) {
     .trim();
 
   return {
-    text: cleanedText || `${links[0].label}（官方連結）`,
+    text: cleanedText || (isEn ? `${links[0].label} (official link)` : `${links[0].label}（官方連結）`),
     links,
   };
 }
@@ -671,35 +673,37 @@ export function parseCopyMarkdown(mdText) {
 }
 
 const LOCATION_RULES = [
-  { pattern: /台北|臺北|通化|雙連|古亭|南機場|華西街|永康街|忠孝復興|瑞安街|華山|松菸|信義區/, city: '台北', region: '台灣' },
-  { pattern: /新北|南勢角|中和|板橋|淡水|九份/, city: '新北', region: '台灣' },
-  { pattern: /台中|臺中|逢甲|第二市場|第五市場|模範街|英才路|一中商圈/, city: '台中', region: '台灣' },
-  { pattern: /嘉義|嘉义|文化路|林聰明|和平路|光彩街/, city: '嘉義', region: '台灣' },
-  { pattern: /台南|臺南/, city: '台南', region: '台灣' },
-  { pattern: /高雄/, city: '高雄', region: '台灣' },
-  { pattern: /宜蘭|宜兰|礁溪|羅東/, city: '宜蘭', region: '台灣' },
-  { pattern: /花蓮|台東|臺東|新竹|桃園/, city: '台灣', region: '台灣' },
-  { pattern: /台灣|臺灣|台湾/, city: '台灣', region: '台灣' },
-  { pattern: /上海迪士尼|上海|武康路|陸家嘴|豫園/, city: '上海', region: '中國' },
-  { pattern: /北京/, city: '北京', region: '中國' },
-  { pattern: /東京|东京/, city: '東京', region: '日本' },
-  { pattern: /大阪/, city: '大阪', region: '日本' },
-  { pattern: /京都/, city: '京都', region: '日本' },
-  { pattern: /福岡|福冈/, city: '福岡', region: '日本' },
-  { pattern: /首爾|首尔/, city: '首爾', region: '韓國' },
-  { pattern: /釜山/, city: '釜山', region: '韓國' },
-  { pattern: /巴黎|paris/i, city: '巴黎', region: '法國' },
-  { pattern: /香港/, city: '香港', region: '香港' },
+  { pattern: /台北|臺北|taipei|通化|雙連|古亭|南機場|華西街|永康街|忠孝復興|瑞安街|華山|松菸|信義區/i, city: '台北', region: '台灣', cityEn: 'Taipei', regionEn: 'Taiwan' },
+  { pattern: /新北|new taipei|南勢角|中和|板橋|淡水|九份/i, city: '新北', region: '台灣', cityEn: 'New Taipei', regionEn: 'Taiwan' },
+  { pattern: /台中|臺中|taichung|逢甲|第二市場|第五市場|模範街|英才路|一中商圈/i, city: '台中', region: '台灣', cityEn: 'Taichung', regionEn: 'Taiwan' },
+  { pattern: /嘉義|嘉义|chiayi|文化路|林聰明|和平路|光彩街/i, city: '嘉義', region: '台灣', cityEn: 'Chiayi', regionEn: 'Taiwan' },
+  { pattern: /台南|臺南|tainan/i, city: '台南', region: '台灣', cityEn: 'Tainan', regionEn: 'Taiwan' },
+  { pattern: /高雄|kaohsiung/i, city: '高雄', region: '台灣', cityEn: 'Kaohsiung', regionEn: 'Taiwan' },
+  { pattern: /宜蘭|宜兰|yilan|礁溪|羅東/i, city: '宜蘭', region: '台灣', cityEn: 'Yilan', regionEn: 'Taiwan' },
+  { pattern: /花蓮|台東|臺東|新竹|桃園/, city: '台灣', region: '台灣', cityEn: 'Taiwan', regionEn: 'Taiwan' },
+  { pattern: /台灣|臺灣|台湾|taiwan/i, city: '台灣', region: '台灣', cityEn: 'Taiwan', regionEn: 'Taiwan' },
+  { pattern: /上海迪士尼|上海|shanghai|武康路|陸家嘴|豫園/i, city: '上海', region: '中國', cityEn: 'Shanghai', regionEn: 'China' },
+  { pattern: /北京|beijing/i, city: '北京', region: '中國', cityEn: 'Beijing', regionEn: 'China' },
+  { pattern: /東京|东京|tokyo/i, city: '東京', region: '日本', cityEn: 'Tokyo', regionEn: 'Japan' },
+  { pattern: /大阪|osaka/i, city: '大阪', region: '日本', cityEn: 'Osaka', regionEn: 'Japan' },
+  { pattern: /京都|kyoto/i, city: '京都', region: '日本', cityEn: 'Kyoto', regionEn: 'Japan' },
+  { pattern: /福岡|福冈|fukuoka/i, city: '福岡', region: '日本', cityEn: 'Fukuoka', regionEn: 'Japan' },
+  { pattern: /首爾|首尔|seoul/i, city: '首爾', region: '韓國', cityEn: 'Seoul', regionEn: 'South Korea' },
+  { pattern: /釜山|busan/i, city: '釜山', region: '韓國', cityEn: 'Busan', regionEn: 'South Korea' },
+  { pattern: /巴黎|paris/i, city: '巴黎', region: '法國', cityEn: 'Paris', regionEn: 'France' },
+  { pattern: /香港|hong kong/i, city: '香港', region: '香港', cityEn: 'Hong Kong', regionEn: 'Hong Kong' },
 ];
 
-function inferLocation(text, stamp = '') {
+function inferLocation(text, stamp = '', isEn = false) {
   const combined = `${stamp} ${text}`;
   for (const rule of LOCATION_RULES) {
     if (rule.pattern.test(combined)) {
-      return { city: rule.city, region: rule.region };
+      return isEn
+        ? { city: rule.cityEn, region: rule.regionEn }
+        : { city: rule.city, region: rule.region };
     }
   }
-  return { city: stamp || '台北', region: '台灣' };
+  return isEn ? { city: 'Taipei', region: 'Taiwan' } : { city: stamp || '台北', region: '台灣' };
 }
 
 function isSimplifiedPack(pack, slides) {
@@ -728,6 +732,22 @@ export function isSimplifiedVariantPack(packOrFolder, slides = null) {
   const isXhsPack =
     meta?.platform === 'xhs' || copyKind === 'xhs' || XHS_TOKEN_RE.test(folderBase);
   return isScLocale && !isXhsPack;
+}
+
+/**
+ * Return true when an output pack is an English-only guide (e.g. `*-en` or
+ * `font_locale: "en"`) that should be published exclusively under `/en/travel`.
+ */
+export function isEnglishOnlyPack(packOrFolder, slides = null) {
+  const folder = typeof packOrFolder === 'string' ? packOrFolder : (packOrFolder?.folder ?? '');
+  const meta = slides ?? (typeof packOrFolder === 'object' ? (packOrFolder?.slides ?? null) : null);
+  const folderBase = basename(String(folder).trim());
+  if (ENGLISH_ONLY_SUFFIX_RE.test(folderBase)) return true;
+  const slideSlug = typeof meta?.slug === 'string' ? meta.slug.trim() : '';
+  if (slideSlug && ENGLISH_ONLY_SUFFIX_RE.test(slideSlug)) return true;
+  const fontLocale =
+    typeof meta?.font_locale === 'string' ? meta.font_locale.trim().toLowerCase() : '';
+  return fontLocale === 'en';
 }
 
 function formatDateFromStat(dirPath) {
@@ -783,6 +803,7 @@ function inspectPackDir(outputDir, folder) {
   const platform =
     slides?.platform ?? (copyKind === 'xhs' ? 'xhs' : copyKind === 'threads' ? 'threads' : 'web');
   const isSimplifiedVariant = isSimplifiedVariantPack({ folder, copyKind }, slides);
+  const isEnglishOnly = isEnglishOnlyPack({ folder, copyKind }, slides);
 
   return {
     folder,
@@ -791,6 +812,7 @@ function inspectPackDir(outputDir, folder) {
     defaultSlug: slugFromFolder(folder),
     platform,
     isSimplifiedVariant,
+    isEnglishOnly,
     webpFiles,
     slidesPath,
     copyPath,
@@ -825,7 +847,7 @@ export function discoverOutputPacks(outputDir = DEFAULT_OUTPUT_DIR, { folder } =
   return packs;
 }
 
-function buildImageMetadata(pack, slug, title, slides, convertSc) {
+function buildImageMetadata(pack, slug, title, slides, convertSc, isEn = false) {
   const items = Array.isArray(slides?.items) ? slides.items : [];
   const routes = Array.isArray(slides?.routes) ? slides.routes : [];
   const hasCheatSheet = Boolean(slides?.cheat_sheet);
@@ -836,7 +858,7 @@ function buildImageMetadata(pack, slug, title, slides, convertSc) {
     const { width, height } = readWebpDimensions(buf);
     let alt = '';
     if (idx === 0) {
-      alt = `${title} 封面圖卡`;
+      alt = isEn ? `${title} cover card` : `${title} 封面圖卡`;
     } else if (idx <= items.length) {
       const item = items[idx - 1];
       const parts = [
@@ -849,7 +871,7 @@ function buildImageMetadata(pack, slug, title, slides, convertSc) {
       ]
         .filter(Boolean)
         .join(' ');
-      alt = detail ? `${parts.join(' ')}｜${detail}` : parts.join(' ');
+      alt = detail ? `${parts.join(' ')}${isEn ? ' | ' : '｜'}${detail}` : parts.join(' ');
     } else if (routes.length > 0 && idx <= items.length + routes.length) {
       const route = routes[idx - 1 - items.length];
       alt = [
@@ -857,14 +879,19 @@ function buildImageMetadata(pack, slug, title, slides, convertSc) {
         normalizeInlineText(route.title, convertSc),
       ]
         .filter(Boolean)
-        .join('｜');
+        .join(isEn ? ' | ' : '｜');
     } else if (hasCheatSheet && idx === files.length - 2) {
-      alt = normalizeInlineText(slides.cheat_sheet.title || `${title} 速查表`, convertSc);
+      alt = normalizeInlineText(
+        slides.cheat_sheet.title || (isEn ? `${title} quick reference` : `${title} 速查表`),
+        convertSc,
+      );
     } else if (idx === files.length - 1 && slides?.cta) {
-      alt = `${title} 封底圖卡`;
+      alt = isEn ? `${title} closing card` : `${title} 封底圖卡`;
     }
     if (!alt) {
-      alt = `${title} 圖卡 ${file.replace(/\.webp$/i, '')}`;
+      alt = isEn
+        ? `${title} card ${file.replace(/\.webp$/i, '')}`
+        : `${title} 圖卡 ${file.replace(/\.webp$/i, '')}`;
     }
     return {
       src: `/posts/${slug}/${file}`,
@@ -875,19 +902,22 @@ function buildImageMetadata(pack, slug, title, slides, convertSc) {
   });
 }
 
-function buildTableFromPack(slides, convertSc, title) {
+function buildTableFromPack(slides, convertSc, title, isEn = false) {
   if (slides?.cheat_sheet?.rows?.length) {
     const sheet = slides.cheat_sheet;
     const rawCols = Array.isArray(sheet.columns) && sheet.columns.length === 3
       ? sheet.columns.map(c => normalizeInlineText(c, convertSc))
-      : ['店名／區域', '招牌必點', '營業與重點提醒'];
+      : isEn
+        ? ['Spot / Area', 'Must-Order', 'Hours & Tips']
+        : ['店名／區域', '招牌必點', '營業與重點提醒'];
     const rows = sheet.rows.map(row => {
-      const nameArea = [
-        normalizeInlineText(row.shop, convertSc),
-        normalizeInlineText(row.area, convertSc),
-      ]
-        .filter(Boolean)
-        .join('（') + (row.area ? '）' : '');
+      const shop = normalizeInlineText(row.shop, convertSc);
+      const area = normalizeInlineText(row.area, convertSc);
+      const nameArea = area
+        ? isEn
+          ? `${shop} (${area})`
+          : `${shop}（${area}）`
+        : shop;
       return [
         nameArea || normalizeInlineText(row.index, convertSc) || '-',
         normalizeInlineText(row.dish, convertSc) || '-',
@@ -895,15 +925,20 @@ function buildTableFromPack(slides, convertSc, title) {
       ];
     });
     return {
-      caption: normalizeInlineText(sheet.title || `${title} 速查總表`, convertSc),
+      caption: normalizeInlineText(
+        sheet.title || (isEn ? `${title} — Quick Reference` : `${title} 速查總表`),
+        convertSc,
+      ),
       columns: rawCols,
       rows,
     };
   }
   if (Array.isArray(slides?.items) && slides.items.length > 0) {
     return {
-      caption: `${title} 重點速查表`,
-      columns: ['編號', '名稱／區域', '必看亮點', '地址與實用資訊'],
+      caption: isEn ? `${title} — Quick Reference` : `${title} 重點速查表`,
+      columns: isEn
+        ? ['No.', 'Spot / Area', 'Highlights', 'Address & Hours']
+        : ['編號', '名稱／區域', '必看亮點', '地址與實用資訊'],
       rows: slides.items.map((item, idx) => [
         String(item.index ?? String(idx + 1).padStart(2, '0')),
         [
@@ -911,7 +946,7 @@ function buildTableFromPack(slides, convertSc, title) {
           normalizeInlineText(item.zone, convertSc),
         ]
           .filter(Boolean)
-          .join('｜'),
+          .join(isEn ? ' · ' : '｜'),
         normalizeInlineText(item.hook, convertSc) || '-',
         normalizeInlineText(item.tag_value, convertSc) || '-',
       ]),
@@ -920,9 +955,91 @@ function buildTableFromPack(slides, convertSc, title) {
   return null;
 }
 
-function buildMerchantComparisonSection(city, region, title) {
+function buildMerchantComparisonSection(city, region, title, isEn = false) {
   const placeLabel = city || region || title;
-  if (region === '台灣') {
+  const isTaiwan = region === '台灣' || region === 'Taiwan';
+  if (isEn) {
+    if (isTaiwan) {
+      return {
+        heading: `${placeLabel} Tickets, Transit & eSIM Comparison`,
+        paragraphs: [
+          {
+            text: `When planning your ${placeLabel} trip, compare rail combos, local attraction e-tickets, and instant eSIMs ahead of time, and carry NTD cash for neighborhood food stalls:`,
+          },
+        ],
+        table: {
+          caption: `${placeLabel} transit, tickets & eSIM comparison`,
+          columns: ['Platform / Option', 'Best For', 'Recommended Bookings', 'Ideal Traveler'],
+          rows: [
+            [
+              'Klook',
+              'Taiwan HSR combos and attraction e-tickets with instant QR redemption',
+              `${placeLabel} food vouchers, HSR passes, and top attractions`,
+              'Travelers who want mobile QR vouchers and bundle discounts',
+            ],
+            [
+              'KKday',
+              'Local day tours, private transfers, and curated Taiwan food gifts',
+              `${placeLabel} day trips, airport transfers, and local sets`,
+              'Visitors pairing city food walks with nearby day excursions',
+            ],
+            [
+              'Trip.com eSIM',
+              'Taiwan 5G travel eSIM with instant QR activation and no SIM swap',
+              'Live maps, queue tracking, and checking local opening hours',
+              'International visitors needing reliable data from landing',
+            ],
+            [
+              'Walk-in & Cash',
+              'Most authentic counter and night-market experience cooked to order',
+              'Local alley stalls and traditional eateries (bring NTD small bills)',
+              'Food travelers exploring neighborhood streets at their own pace',
+            ],
+          ],
+        },
+      };
+    }
+
+    return {
+      heading: `${placeLabel} Tickets, Hotels & eSIM Comparison`,
+      paragraphs: [
+        {
+          text: `Before visiting ${placeLabel}, compare attraction tickets, central hotels, and instant eSIMs in advance to skip lines and lock in availability:`,
+        },
+      ],
+      table: {
+        caption: `${placeLabel} booking & eSIM platform comparison`,
+        columns: ['Platform / Option', 'Best For', 'Recommended Bookings', 'Ideal Traveler'],
+        rows: [
+          [
+            'Trip.com',
+            'Central hotels, flights, and attraction tickets with broad payment options',
+            `${placeLabel} hotels, transit tickets, and attraction passes`,
+            'Independent travelers comparing stays and tickets in one place',
+          ],
+          [
+            'Klook',
+            'Attraction e-tickets and transit passes with fast QR entry',
+            `${placeLabel} signature tickets, transit cards, and experiences`,
+            'Visitors who prefer instant mobile tickets over ticket windows',
+          ],
+          [
+            'KKday',
+            'Airport transfers, private drivers, and small-group day tours',
+            `${placeLabel} airport pickups and surrounding day trips`,
+            'Families and small groups simplifying cross-city transfers',
+          ],
+          [
+            'Trip.com eSIM',
+            'Instant QR travel eSIM with no physical SIM card swap',
+            `${placeLabel} navigation, translation, and live transit lookup`,
+            'Travelers wanting seamless data immediately upon arrival',
+          ],
+        ],
+      },
+    };
+  }
+  if (isTaiwan) {
     return {
       heading: `${placeLabel}順遊交通票券與旅遊上網比較`,
       paragraphs: [
@@ -1014,7 +1131,8 @@ export function buildTravelGuideFromPack(pack, options = {}) {
   const slides = pack.slidesPath ? JSON.parse(readFileSync(pack.slidesPath, 'utf8')) : null;
   const rawCopy = pack.copyPath ? readFileSync(pack.copyPath, 'utf8') : '';
   const parsedCopy = parseCopyMarkdown(rawCopy);
-  const convertSc = isSimplifiedPack(pack, slides);
+  const isEn = isEnglishOnlyPack(pack, slides);
+  const convertSc = !isEn && isSimplifiedPack(pack, slides);
 
   const rawTitle =
     slides?.title ||
@@ -1029,7 +1147,7 @@ export function buildTravelGuideFromPack(pack, options = {}) {
     ...(slides?.items ?? []).map(i => normalizeInlineText(i.zone ?? '', convertSc)),
     slug,
   ].join(' ');
-  const { city, region } = inferLocation(locText, stamp);
+  const { city, region } = inferLocation(locText, stamp, isEn);
   const date = options.date ?? pack.date;
   if (!date || Number.isNaN(Date.parse(date))) {
     throw new Error(`Invalid guide date: ${date}`);
@@ -1040,7 +1158,15 @@ export function buildTravelGuideFromPack(pack, options = {}) {
     .map(i => normalizeInlineText(i.title, convertSc))
     .filter(Boolean);
   let description = '';
-  if (subtitle && itemNames.length > 0) {
+  if (isEn) {
+    if (subtitle && itemNames.length > 0) {
+      description = `Curated picks for ${title}, featuring ${itemNames.slice(0, 6).join(', ')} — ${subtitle}.`;
+    } else if (itemNames.length > 0) {
+      description = `Curated local guide to ${title}, featuring ${itemNames.slice(0, 6).join(', ')} with addresses and opening hours.`;
+    } else {
+      description = `Curated visual guide and practical tips for ${title}.`;
+    }
+  } else if (subtitle && itemNames.length > 0) {
     description = `整理${title}重點名單，包含${itemNames.slice(0, 6).join('、')}，涵蓋${subtitle}與實用營業及順遊提醒。`;
   } else if (parsedCopy.mainPost) {
     const firstPara = parsedCopy.mainPost
@@ -1052,14 +1178,14 @@ export function buildTravelGuideFromPack(pack, options = {}) {
     description = `${title}完整圖卡清單、重點整理與實用提醒。`;
   }
 
-  const images = buildImageMetadata(pack, slug, title, slides, convertSc);
+  const images = buildImageMetadata(pack, slug, title, slides, convertSc, isEn);
 
   const tipParagraphs = [];
   const tipIndexByText = new Map();
   for (const tip of parsedCopy.tips) {
     const normalizedTip = normalizeInlineText(tip, convertSc);
     if (!normalizedTip) continue;
-    const para = buildParagraphFromText(normalizedTip);
+    const para = buildParagraphFromText(normalizedTip, { isEn });
     if (!para.text) continue;
     const existingIdx = tipIndexByText.get(para.text);
     if (existingIdx !== undefined) {
@@ -1082,25 +1208,31 @@ export function buildTravelGuideFromPack(pack, options = {}) {
   }
 
   const tldr = [];
-  if (subtitle) tldr.push(`核心亮點：${subtitle}。`);
+  if (subtitle) tldr.push(isEn ? `Highlights: ${subtitle}.` : `核心亮點：${subtitle}。`);
   if (slides?.cheat_sheet?.subtitle) {
     tldr.push(normalizeInlineText(slides.cheat_sheet.subtitle, convertSc));
   }
   if (itemNames.length > 0) {
-    tldr.push(`本篇完整收錄 ${itemNames.length} 個精選重點：${itemNames.join('、')}。`);
+    tldr.push(
+      isEn
+        ? `Includes ${itemNames.length} curated picks: ${itemNames.join(', ')}.`
+        : `本篇完整收錄 ${itemNames.length} 個精選重點：${itemNames.join('、')}。`,
+    );
   }
   for (const para of tipParagraphs.slice(0, 2)) {
     if (para.text && !tldr.includes(para.text)) tldr.push(para.text);
   }
 
   const sections = [];
-  const table = buildTableFromPack(slides, convertSc, title);
+  const table = buildTableFromPack(slides, convertSc, title, isEn);
   if (table) {
     const introText = slides?.cheat_sheet?.subtitle
       ? normalizeInlineText(slides.cheat_sheet.subtitle, convertSc)
-      : `以下先用一覽表整理${title}的區域、必點亮點與營業重點，方便出發前快速核對。`;
+      : isEn
+        ? `Quick overview of ${title} with neighborhood exits, must-order dishes, and opening hours.`
+        : `以下先用一覽表整理${title}的區域、必點亮點與營業重點，方便出發前快速核對。`;
     sections.push({
-      heading: `${title}速查總表`,
+      heading: isEn ? `${title} — Quick Reference` : `${title}速查總表`,
       paragraphs: [{ text: introText }],
       table,
     });
@@ -1113,9 +1245,22 @@ export function buildTravelGuideFromPack(pack, options = {}) {
       const zone = normalizeInlineText(item.zone, convertSc);
       const hook = normalizeInlineText(item.hook, convertSc);
       const desc = normalizeInlineText(item.desc, convertSc);
-      const tagLabel = normalizeInlineText(item.tag_label || '資訊', convertSc);
+      const tagLabel = normalizeInlineText(item.tag_label || (isEn ? 'Info' : '資訊'), convertSc);
       const tagValue = normalizeInlineText(item.tag_value, convertSc);
       const contrast = normalizeInlineText(item.contrast_tag, convertSc);
+
+      if (isEn) {
+        const header = zone ? `${num} ${name} (${zone})` : `${num} ${name}`;
+        const pieces = [header];
+        if (hook) pieces.push(`Must-try: ${hook}`);
+        if (contrast) pieces.push(contrast);
+        if (desc) pieces.push(desc);
+        if (tagValue) pieces.push(`${tagLabel}: ${tagValue}`);
+        return buildParagraphFromText(
+          pieces.map(p => p.replace(/[.。]+$/, '')).join('. ') + '.',
+          { isEn: true },
+        );
+      }
 
       const header = zone ? `${num} ${name}（${zone}）` : `${num} ${name}`;
       const pieces = [header];
@@ -1126,7 +1271,7 @@ export function buildTravelGuideFromPack(pack, options = {}) {
       return buildParagraphFromText(pieces.join('。').replace(/。。+/g, '。'));
     });
     sections.push({
-      heading: `精選 ${slides.items.length} 大重點完整介紹`,
+      heading: isEn ? `All ${slides.items.length} Curated Picks` : `精選 ${slides.items.length} 大重點完整介紹`,
       paragraphs,
     });
   }
@@ -1138,16 +1283,25 @@ export function buildTravelGuideFromPack(pack, options = {}) {
         normalizeInlineText(route.title, convertSc),
       ]
         .filter(Boolean)
-        .join('｜');
+        .join(isEn ? ' | ' : '｜');
       const sub = normalizeInlineText(route.subtitle, convertSc);
       const tipTexts = (route.tips ?? [])
         .map(t => {
           const pill = normalizeInlineText(t.pill, convertSc);
           const body = normalizeInlineText(t.text, convertSc);
-          return pill ? `${pill}：${body}` : body;
+          return pill ? `${pill}${isEn ? ': ' : '：'}${body}` : body;
         })
         .filter(Boolean);
       const target = normalizeInlineText(route.tag_value, convertSc);
+      if (isEn) {
+        return buildParagraphFromText(
+          [heading, sub, ...tipTexts, target ? `Best for: ${target}` : '']
+            .filter(Boolean)
+            .map(p => p.replace(/[.。]+$/, ''))
+            .join('. ') + '.',
+          { isEn: true },
+        );
+      }
       return buildParagraphFromText(
         [heading, sub, ...tipTexts, target ? `適用對象：${target}` : '']
           .filter(Boolean)
@@ -1156,7 +1310,7 @@ export function buildTravelGuideFromPack(pack, options = {}) {
       );
     });
     sections.push({
-      heading: '推薦動線與行程順序',
+      heading: isEn ? 'Suggested Routes & Order' : '推薦動線與行程順序',
       paragraphs: routeParagraphs,
     });
   }
@@ -1166,26 +1320,28 @@ export function buildTravelGuideFromPack(pack, options = {}) {
       .split(/\n{2,}/)
       .map(p => normalizeInlineText(p, convertSc))
       .filter(p => p && !/^#/.test(p))
-      .map(text => buildParagraphFromText(text));
+      .map(text => buildParagraphFromText(text, { isEn }));
     sections.push({
-      heading: `${title}重點整理`,
+      heading: isEn ? `${title} Overview` : `${title}重點整理`,
       paragraphs: fallbackParas.length > 0 ? fallbackParas : [{ text: description }],
     });
   }
 
   if (tipParagraphs.length > 0) {
     sections.push({
-      heading: '出發前實用提醒與避坑重點',
+      heading: isEn ? 'Practical Tips & Local Pitfalls' : '出發前實用提醒與避坑重點',
       paragraphs: tipParagraphs,
     });
   }
 
-  sections.push(buildMerchantComparisonSection(city, region, title));
+  sections.push(buildMerchantComparisonSection(city, region, title, isEn));
 
   const faqs = [];
   if (tipParagraphs.length > 0) {
     faqs.push({
-      q: `前往${title}名單前有哪些一定要注意的公休或排隊提醒？`,
+      q: isEn
+        ? `What should I know before visiting the spots in ${title}?`
+        : `前往${title}名單前有哪些一定要注意的公休或排隊提醒？`,
       a: tipParagraphs
         .slice(0, 3)
         .map(p => p.text)
@@ -1194,13 +1350,16 @@ export function buildTravelGuideFromPack(pack, options = {}) {
   }
   if (itemNames.length > 0) {
     faqs.push({
-      q: `${title}主要收錄哪些地點或重點？`,
-      a: `本篇收錄 ${itemNames.join('、')}，完整地址、招牌重點與圖卡皆已整理於上方表格與分項說明中。`,
+      q: isEn ? `Which spots are included in ${title}?` : `${title}主要收錄哪些地點或重點？`,
+      a: isEn
+        ? `This guide covers ${itemNames.join(', ')}, with exact addresses, opening hours, and visual guide cards above.`
+        : `本篇收錄 ${itemNames.join('、')}，完整地址、招牌重點與圖卡皆已整理於上方表格與分項說明中。`,
     });
   }
 
   const guide = {
     slug,
+    ...(isEn ? { enOnly: true } : {}),
     title,
     region,
     city,
@@ -1210,6 +1369,19 @@ export function buildTravelGuideFromPack(pack, options = {}) {
     ...(tldr.length > 0 ? { tldr } : {}),
     sections,
     ...(faqs.length > 0 ? { faqs } : {}),
+    ...(isEn
+      ? {
+          en: {
+            title,
+            region,
+            city,
+            description,
+            ...(tldr.length > 0 ? { tldr } : {}),
+            sections,
+            ...(faqs.length > 0 ? { faqs } : {}),
+          },
+        }
+      : {}),
   };
 
   return guide;

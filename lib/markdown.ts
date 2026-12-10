@@ -267,7 +267,7 @@ ${resources}
       `# ${en.title}`,
       en.description,
       [en.region, en.city, guide.date].join(" · "),
-      `[閱讀繁體中文版](${SITE_ORIGIN}${travelPath(guide.slug)})`,
+      ...(!guide.enOnly ? [`[閱讀繁體中文版](${SITE_ORIGIN}${travelPath(guide.slug)})`] : []),
       ...places,
       ...body,
       resources,

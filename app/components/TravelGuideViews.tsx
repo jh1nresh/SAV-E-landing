@@ -221,7 +221,7 @@ export function getTravelGuideMetadata(slug: string, locale: TravelLocale) {
   const canonicalPath = locale === "en" ? enPath : zhPath;
   return travelMetadata(content.title, content.description, canonicalPath, {
     locale,
-    ...(locale === "en" || guide.en ? { zhPath, enPath } : {}),
+    ...(!guide.enOnly && (locale === "en" || guide.en) ? { zhPath, enPath } : {}),
     ...(guide.images?.[0] ? { cover: guide.images[0] } : {}),
   });
 }
@@ -371,9 +371,11 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
             <time dateTime={guide.date}>{guide.date}</time>
           </p>
           {isEn ? (
-            <p className="guide-lang-switch">
-              <a href={travelPath(guide.slug)} hrefLang="zh-Hant" lang="zh-Hant">閱讀繁體中文版 →</a>
-            </p>
+            !guide.enOnly ? (
+              <p className="guide-lang-switch">
+                <a href={travelPath(guide.slug)} hrefLang="zh-Hant" lang="zh-Hant">閱讀繁體中文版 →</a>
+              </p>
+            ) : null
           ) : guide.en ? (
             <p className="guide-lang-switch">
               <a href={enTravelPath(guide.slug)} hrefLang="en" lang="en">Read in English →</a>

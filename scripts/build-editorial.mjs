@@ -154,6 +154,9 @@ function records(folder, key, pattern) {
       validateSections(entry.sections, name);
       validatePlaces(entry.places, name);
       validatePostImages(entry);
+      if (entry.enOnly && !entry.en) {
+        throw new Error("enOnly guide requires en translation: " + name);
+      }
       if (entry.en) {
         if (!entry.en.title || !entry.en.region || !entry.en.city || !entry.en.description) {
           throw new Error("Incomplete English guide translation: " + name);

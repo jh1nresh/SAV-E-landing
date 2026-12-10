@@ -19,6 +19,7 @@ import {
   buildThreadPostFromPack,
   buildTravelGuideFromPack,
   discoverOutputPacks,
+  isEnglishOnlyPack,
   isSimplifiedVariantPack,
   parseArgs,
   parseCopyMarkdown,
@@ -845,6 +846,70 @@ test('buildParagraphFromText and buildTravelGuideFromPack convert HTTPS URLs int
     }
     for (const faq of guide.faqs ?? []) {
       assert.equal(/https:\/\//.test(faq.a), false, 'no raw URL in faq');
+    }
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test('isEnglishOnlyPack and buildTravelGuideFromPack publish *-en packs as enOnly guides for /en/travel', () => {
+  assert.equal(isEnglishOnlyPack('2026-12-09-taipei-xingtiangong-locals-en'), true);
+  assert.equal(isEnglishOnlyPack('2026-12-09-taipei-guide', { slug: 'taipei-guide-en' }), true);
+  assert.equal(isEnglishOnlyPack('2026-12-09-taipei-guide', { font_locale: 'en' }), true);
+  assert.equal(isEnglishOnlyPack('2026-12-09-taipei-green-tea'), false);
+  assert.equal(isEnglishOnlyPack('2026-12-09-taipei-ramen'), false);
+
+  const work = mkdtempSync(join(tmpdir(), 'savvy-en-only-'));
+  try {
+    const packDir = join(work, '2026-12-09-taipei-xingtiangong-locals-en');
+    mkdirSync(packDir, { recursive: true });
+    writeFileSync(join(packDir, '01.webp'), makeVp8Webp(1080, 1350));
+    writeFileSync(join(packDir, '02.webp'), makeVp8Webp(1080, 1350));
+    writeFileSync(
+      join(packDir, 'slides.json'),
+      JSON.stringify({
+        slug: 'taipei-xingtiangong-locals-en',
+        title: 'Xingtian Temple Station Taipei: 6 Local Eats',
+        cover: {
+          stamp: '台北',
+          subtitle: 'Skip the tourist traps · Verified Taipei MRT picks',
+        },
+        items: [
+          {
+            index: '01',
+            zone: 'Exit 3 · Cozy Korean Spot',
+            title: 'Dong Hui Korean',
+            hook: 'Pork Bone Potato Soup · Pancake',
+            desc: 'An office-worker favorite tucked in a Songjiang alley.',
+            tag_label: 'INFO',
+            tag_value: '29 Ln. 259, Songjiang Rd · 11:30–14:00',
+          },
+        ],
+        cta: { summary_line1: 'Taipei MRT picks' },
+      }),
+    );
+
+    const [pack] = discoverOutputPacks(work, { folder: '2026-12-09-taipei-xingtiangong-locals-en' });
+    assert.equal(pack.isEnglishOnly, true);
+    assert.equal(pack.isSimplifiedVariant, false);
+
+    const guide = buildTravelGuideFromPack(pack);
+    assert.equal(guide.enOnly, true);
+    assert.equal(guide.region, 'Taiwan');
+    assert.equal(guide.city, 'Taipei');
+    assert.ok(guide.en, 'enOnly guide must populate guide.en');
+    assert.equal(guide.en.title, 'Xingtian Temple Station Taipei: 6 Local Eats');
+    assert.equal(guide.en.region, 'Taiwan');
+    assert.equal(guide.en.city, 'Taipei');
+    assert.equal(guide.en.sections.length, guide.sections.length);
+    for (const section of guide.en.sections) {
+      assert.equal(/[\u4e00-\u9fff]/.test(section.heading), false, `CJK leaked into English heading: ${section.heading}`);
+      for (const p of section.paragraphs) {
+        assert.equal(/[\u4e00-\u9fff]/.test(p.text), false, `CJK leaked into English paragraph: ${p.text}`);
+      }
+    }
+    for (const img of guide.images) {
+      assert.equal(/[\u4e00-\u9fff]/.test(img.alt), false, `CJK leaked into English image alt: ${img.alt}`);
     }
   } finally {
     rmSync(work, { recursive: true, force: true });
