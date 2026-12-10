@@ -1,6 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+import {
+  appendAppleCampaignParams,
+  buildAppStoreClickEventPayload,
+  classifyAppleCtaHref,
+  type AppStoreClickDetail,
+} from "../../lib/app-store-attribution.mjs";
+
+export type { AppStoreClickDetail };
 
 export type AffiliateClickPayload = {
   sub_id: string;
@@ -33,9 +41,12 @@ type AffiliateAttribution = {
 type AffiliateWindow = Window & {
   dataLayer?: Array<Record<string, unknown>>;
   __SAVVY_AFFILIATE_BEACON_URL?: string;
+  __SAVVY_FUNNEL_BEACON_URL?: string;
+  __SAVVY_APP_STORE_PROVIDER_TOKEN?: string;
 };
 
 const DEFAULT_BEACON_URL = "/api/affiliate-click";
+const DEFAULT_FUNNEL_BEACON_URL = "https://save-backend-production.up.railway.app/v0/analytics/events";
 const ATTR_STORAGE_KEY = "savvy_aff_attr_v1";
 const SESSION_STORAGE_KEY = "savvy_aff_sid_v1";
 
@@ -144,6 +155,39 @@ function resolveAffiliatePosition(
   return Math.max(0, siblings.indexOf(anchor));
 }
 
+function sendNonBlockingJsonBeacon(
+  url: string,
+  serialized: string,
+  { sameOrigin }: { sameOrigin: boolean },
+): void {
+  if (!url) return;
+  let sent = false;
+  if (typeof navigator.sendBeacon === "function") {
+    try {
+      const mimeType = sameOrigin ? "application/json" : "text/plain";
+      const blob = new Blob([serialized], { type: mimeType });
+      sent = navigator.sendBeacon(url, blob);
+    } catch {
+      sent = false;
+    }
+  }
+  if (!sent && typeof fetch === "function") {
+    try {
+      void fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: serialized,
+        keepalive: true,
+        credentials: sameOrigin ? "same-origin" : "omit",
+      }).catch(() => {
+        // Never block outbound navigation on telemetry failures.
+      });
+    } catch {
+      // Never block outbound navigation on telemetry failures.
+    }
+  }
+}
+
 function dispatchAffiliateClick(anchor: HTMLAnchorElement) {
   const subId = anchor.dataset.affiliateSubid ?? "";
   if (!subId) return;
@@ -191,41 +235,101 @@ function dispatchAffiliateClick(anchor: HTMLAnchorElement) {
     win.__SAVVY_AFFILIATE_BEACON_URL ??
     process.env.NEXT_PUBLIC_AFFILIATE_BEACON_URL ??
     DEFAULT_BEACON_URL;
-  if (!beaconUrl) return;
+  sendNonBlockingJsonBeacon(beaconUrl, JSON.stringify(payload), { sameOrigin: true });
+}
 
-  const serialized = JSON.stringify(payload);
-  let sent = false;
-  if (typeof navigator.sendBeacon === "function") {
+function dispatchAppleCtaClick(anchor: HTMLAnchorElement) {
+  const destination = classifyAppleCtaHref(anchor.href);
+  if (!destination) return;
+
+  const attribution = captureSessionAttribution();
+  const sessionId = getOrCreateSessionId();
+  const win = window as AffiliateWindow;
+
+  const providerToken =
+    win.__SAVVY_APP_STORE_PROVIDER_TOKEN ??
+    process.env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN ??
+    "";
+
+  const attributed = appendAppleCampaignParams(anchor.href, attribution, providerToken);
+  if (attributed.modified) {
     try {
-      const blob = new Blob([serialized], { type: "application/json" });
-      sent = navigator.sendBeacon(beaconUrl, blob);
+      anchor.href = attributed.href;
     } catch {
-      sent = false;
+      // Never block outbound App Store navigation if href mutation fails.
     }
   }
-  if (!sent && typeof fetch === "function") {
-    try {
-      void fetch(beaconUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: serialized,
-        keepalive: true,
-        credentials: "same-origin",
-      }).catch(() => {
-        // Never block outbound navigation on telemetry failures.
-      });
-    } catch {
-      // Never block outbound navigation on telemetry failures.
-    }
+
+  const label = (anchor.dataset.ctaLabel ?? anchor.textContent ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const { detail, analyticsBody } = buildAppStoreClickEventPayload({
+    destination,
+    href: attributed.href,
+    page: window.location.pathname,
+    locale: document.documentElement.lang || "",
+    label,
+    surface: anchor.dataset.ctaSurface,
+    attribution,
+    sessionId,
+    appleCt: attributed.ct,
+    applePt: attributed.pt,
+  });
+
+  window.dispatchEvent(
+    new CustomEvent<AppStoreClickDetail>("savvy:app_store_click", {
+      detail,
+    }),
+  );
+
+  if (Array.isArray(win.dataLayer)) {
+    win.dataLayer.push({ ...detail });
+  }
+
+  const funnelBeaconUrl =
+    win.__SAVVY_FUNNEL_BEACON_URL ??
+    process.env.NEXT_PUBLIC_FUNNEL_BEACON_URL ??
+    DEFAULT_FUNNEL_BEACON_URL;
+  sendNonBlockingJsonBeacon(funnelBeaconUrl, JSON.stringify(analyticsBody), {
+    sameOrigin: funnelBeaconUrl.startsWith("/"),
+  });
+
+  const postHogKey = (process.env.NEXT_PUBLIC_POSTHOG_API_KEY ?? "").trim();
+  if (postHogKey && postHogKey !== "phc_YOUR_KEY_HERE") {
+    const postHogHost = (
+      process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com"
+    )
+      .trim()
+      .replace(/\/+$/, "");
+    const postHogPayload = JSON.stringify({
+      api_key: postHogKey,
+      event: analyticsBody.event,
+      distinct_id: analyticsBody.distinct_id,
+      timestamp: analyticsBody.timestamp,
+      properties: {
+        $lib: "savvy-web-funnel",
+        ...analyticsBody.properties,
+      },
+    });
+    sendNonBlockingJsonBeacon(`${postHogHost}/capture/`, postHogPayload, {
+      sameOrigin: false,
+    });
   }
 }
 
 function handleAffiliateClick(event: MouseEvent) {
   const target = event.target;
   if (!(target instanceof Element)) return;
-  const anchor = target.closest("a[data-affiliate-subid]");
-  if (!(anchor instanceof HTMLAnchorElement)) return;
-  dispatchAffiliateClick(anchor);
+  const affiliateAnchor = target.closest("a[data-affiliate-subid]");
+  if (affiliateAnchor instanceof HTMLAnchorElement) {
+    dispatchAffiliateClick(affiliateAnchor);
+    return;
+  }
+  const linkAnchor = target.closest("a[href]");
+  if (linkAnchor instanceof HTMLAnchorElement) {
+    dispatchAppleCtaClick(linkAnchor);
+  }
 }
 
 function handleAffiliateAuxClick(event: MouseEvent) {
