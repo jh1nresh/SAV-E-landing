@@ -15,9 +15,12 @@ import {
   parseNameStatus,
 } from '../../scripts/editorial-content-gate.mjs';
 import {
+  buildParagraphFromText,
   buildThreadPostFromPack,
   buildTravelGuideFromPack,
   discoverOutputPacks,
+  isEnglishOnlyPack,
+  isSimplifiedVariantPack,
   parseArgs,
   parseCopyMarkdown,
   readWebpDimensions,
@@ -626,6 +629,320 @@ test('buildTravelGuideFromPack preserves main copy in copy-only packs regardless
         }
       }
     }
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test('isSimplifiedVariantPack and syncOutputToWeb exclude -sc variants while keeping standalone XHS and TC packs', () => {
+  const excludedCases = [
+    { folder: '2026-12-06-kaohsiung-winter-hotpot-sc', slides: { font_locale: 'sc' }, copyKind: 'threads' },
+    { folder: '2026-12-07-taipei-xingtiangong-food-sc', slides: null, copyKind: 'threads' },
+    { folder: '2026-12-09-taipei-nanjing-sanmin-food-zh-cn', slides: null, copyKind: 'threads' },
+    { folder: '2026-12-09-taipei-nanjing-sanmin-food-zh-hans', slides: null, copyKind: 'threads' },
+    { folder: '2026-12-10-kaohsiung-hotpot-alt', slides: { slug: 'kaohsiung-hotpot-sc' }, copyKind: 'threads' },
+    { folder: '2026-12-10-kaohsiung-hotpot-alt', slides: { font_locale: 'sc' }, copyKind: 'threads' },
+    { folder: '2026-12-10-taiwan-xhs-food-sc', slides: { platform: 'xhs', font_locale: 'sc' }, copyKind: 'xhs' },
+  ];
+  for (const tc of excludedCases) {
+    assert.equal(
+      isSimplifiedVariantPack({ folder: tc.folder, copyKind: tc.copyKind }, tc.slides),
+      true,
+      `expected excluded: ${tc.folder}`,
+    );
+  }
+
+  const keptCases = [
+    { folder: '2026-12-06-kaohsiung-winter-hotpot', slides: null, copyKind: 'threads' },
+    { folder: '2026-12-08-tainan-xhs-food', slides: { platform: 'xhs', font_locale: 'sc' }, copyKind: 'xhs' },
+    { folder: '2026-12-09-stinky-tofu-meesua-xhs', slides: { font_locale: 'sc' }, copyKind: 'xhs' },
+    { folder: '2026-12-10-taipei-scenic-walk', slides: null, copyKind: 'threads' },
+  ];
+  for (const tc of keptCases) {
+    assert.equal(
+      isSimplifiedVariantPack({ folder: tc.folder, copyKind: tc.copyKind }, tc.slides),
+      false,
+      `expected kept: ${tc.folder}`,
+    );
+  }
+
+  // End-to-end sync verification: -sc variants are skipped even with --folder or --force
+  const work = mkdtempSync(join(tmpdir(), 'savvy-sc-skip-'));
+  try {
+    const outDir = join(work, 'output');
+    const repoRoot = join(work, 'repo');
+    mkdirSync(repoRoot, { recursive: true });
+
+    const scDir = join(outDir, '2026-12-06-kaohsiung-winter-hotpot-sc');
+    mkdirSync(scDir, { recursive: true });
+    writeFileSync(join(scDir, '01.webp'), makeVp8Webp(1080, 1350));
+    writeFileSync(
+      join(scDir, 'slides.json'),
+      JSON.stringify({ slug: 'kaohsiung-winter-hotpot-top-6-sc', font_locale: 'sc', title: '高雄暖冬火锅' }),
+    );
+    writeFileSync(join(scDir, 'threads-copy.md'), '# 高雄暖冬火锅\n\n```text\n火锅清单。\n```\n');
+
+    const tcDir = join(outDir, '2026-12-06-kaohsiung-winter-hotpot');
+    mkdirSync(tcDir, { recursive: true });
+    writeFileSync(join(tcDir, '01.webp'), makeVp8Webp(1080, 1350));
+    writeFileSync(join(tcDir, 'threads-copy.md'), '# 高雄暖冬火鍋\n\n```text\n老字號火鍋名單。\n```\n');
+
+    const xhsDir = join(outDir, '2026-12-08-tainan-xhs-food');
+    mkdirSync(xhsDir, { recursive: true });
+    writeFileSync(join(xhsDir, '01.webp'), makeVp8Webp(1080, 1440));
+    writeFileSync(
+      join(xhsDir, 'slides.json'),
+      JSON.stringify({ slug: 'tainan-xhs-food', platform: 'xhs', font_locale: 'sc', title: '台南小吃' }),
+    );
+    writeFileSync(join(xhsDir, 'xhs-copy.md'), '# 台南小吃\n\n```text\n台南牛肉汤。\n```\n');
+
+    const bulk = syncOutputToWeb({ outputDir: outDir, repoRoot, skipBuild: true });
+    assert.equal(bulk.writtenCount, 2);
+    const scResult = bulk.results.find(r => r.folder === '2026-12-06-kaohsiung-winter-hotpot-sc');
+    assert.equal(scResult?.action, 'skip');
+    assert.match(scResult?.reason ?? '', /simplified Chinese/i);
+    assert.equal(existsSync(join(repoRoot, 'content/travel/kaohsiung-winter-hotpot-sc.json')), false);
+    assert.equal(existsSync(join(repoRoot, 'public/posts/kaohsiung-winter-hotpot-sc/01.webp')), false);
+    assert.equal(existsSync(join(repoRoot, 'content/travel/kaohsiung-winter-hotpot.json')), true);
+    assert.equal(existsSync(join(repoRoot, 'content/travel/tainan-food.json')), true);
+
+    const forcedSc = syncOutputToWeb({
+      outputDir: outDir,
+      repoRoot,
+      folder: '2026-12-06-kaohsiung-winter-hotpot-sc',
+      force: true,
+      skipBuild: true,
+    });
+    assert.equal(forcedSc.writtenCount, 0);
+    assert.equal(forcedSc.results[0].action, 'skip');
+    assert.equal(existsSync(join(repoRoot, 'content/travel/kaohsiung-winter-hotpot-sc.json')), false);
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test('buildParagraphFromText and buildTravelGuideFromPack convert HTTPS URLs into valid clickable paragraph links', () => {
+  const cases = [
+    {
+      name: 'trailing colon + klook short link',
+      input: '高雄皮克斯展 Klook 獨家預售直達連結（12/17 前雙人票 1,650）： https://klook.tpx.lu/BVY7IaRt',
+      expectedHrefs: ['https://klook.tpx.lu/BVY7IaRt'],
+      expectedLabels: ['前往 Klook 預訂'],
+      expectedText: '高雄皮克斯展 Klook 獨家預售直達連結（12/17 前雙人票 1,650）',
+    },
+    {
+      name: 'inline CJK parenthesized trip.com link with trailing period',
+      input: '即時房價參考（https://www.trip.com/t/Ibsin6jqGX2）。',
+      expectedHrefs: ['https://www.trip.com/t/Ibsin6jqGX2'],
+      expectedLabels: ['前往 Trip.com 查看'],
+      expectedText: '即時房價參考。',
+    },
+    {
+      name: 'tp.media affiliate redirect for klook',
+      input: '・烏來湯屋方案：https://tp.media/r?marker=810133&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F60461%2F',
+      expectedHrefs: [
+        'https://tp.media/r?marker=810133&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F60461%2F',
+      ],
+      expectedLabels: ['前往 Klook 預訂'],
+    },
+    {
+      name: 'duplicate URLs are deduplicated and non-https URLs are not turned into links',
+      input:
+        '預約連結 https://klook.tpx.lu/Dup1 與重複 https://klook.tpx.lu/Dup1 和不安全 http://insecure.example.com/path',
+      expectedHrefs: ['https://klook.tpx.lu/Dup1'],
+      expectedLabels: ['前往 Klook 預訂'],
+    },
+    {
+      name: 'bare standalone URL still yields non-empty paragraph text',
+      input: 'https://www.kkday.com/zh-tw/product/12345',
+      expectedHrefs: ['https://www.kkday.com/zh-tw/product/12345'],
+      expectedLabels: ['前往 KKday 預訂'],
+    },
+    {
+      name: 'URL followed immediately by Chinese sentence delimiter preserves subsequent sentence',
+      input: '訂票：https://klook.tpx.lu/BVY7IaRt。週二固定休館。',
+      expectedHrefs: ['https://klook.tpx.lu/BVY7IaRt'],
+      expectedLabels: ['前往 Klook 預訂'],
+      expectedText: '訂票。週二固定休館。',
+    },
+    {
+      name: 'forbidden Google hosts are never added to links',
+      input: '地圖 https://maps.google.com/?q=taipei 與 https://fonts.googleapis.com/css',
+      expectedHrefs: [],
+      expectedLabels: [],
+    },
+  ];
+
+  for (const tc of cases) {
+    const para = buildParagraphFromText(tc.input);
+    assert.ok(para.text.trim().length > 0, `${tc.name}: non-empty text`);
+    const actualHrefs = (para.links ?? []).map(l => l.href);
+    const actualLabels = (para.links ?? []).map(l => l.label);
+    assert.deepEqual(actualHrefs, tc.expectedHrefs, `${tc.name}: hrefs mismatch`);
+    assert.deepEqual(actualLabels, tc.expectedLabels, `${tc.name}: labels mismatch`);
+    if (tc.expectedText) {
+      assert.equal(para.text, tc.expectedText, `${tc.name}: text mismatch`);
+    }
+    for (const link of para.links ?? []) {
+      assert.equal(new URL(link.href).protocol, 'https:', `${tc.name}: https protocol`);
+      assert.ok(link.label.trim().length > 0, `${tc.name}: non-empty label`);
+      assert.equal(para.text.includes(link.href), false, `${tc.name}: raw URL stripped from text`);
+    }
+  }
+
+  // End-to-end pack test reproducing the Mundo Pixar two-line booking CTA comment
+  const work = mkdtempSync(join(tmpdir(), 'savvy-links-e2e-'));
+  try {
+    const packDir = join(work, '2026-12-08-kaohsiung-mundo-pixar');
+    mkdirSync(packDir, { recursive: true });
+    writeFileSync(join(packDir, '01.webp'), makeVp8Webp(1080, 1350));
+    writeFileSync(
+      join(packDir, 'threads-copy.md'),
+      [
+        '# 高雄皮克斯世界巡迴展攻略｜Threads 貼文文案',
+        '',
+        '## 一、主貼文',
+        '```text',
+        '高雄皮克斯展 12/18 登場，預售票倒數中。',
+        '```',
+        '## 二、作者第 1 則留言',
+        '```text',
+        '2 個入場提醒：',
+        '・週二固定休館。',
+        '```',
+        '## 三、作者第 2 則留言',
+        '```text',
+        '高雄《Mundo Pixar》Klook 獨家預售直達連結（12/17 前雙人票 1,650）：',
+        'https://klook.tpx.lu/BVY7IaRt',
+        '```',
+      ].join('\n'),
+    );
+
+    const [pack] = discoverOutputPacks(work, { folder: '2026-12-08-kaohsiung-mundo-pixar' });
+    const guide = buildTravelGuideFromPack(pack);
+    const tipsSection = guide.sections.find(s => s.heading.includes('避坑'));
+    assert.ok(tipsSection, 'expected tips section');
+
+    const bookingPara = tipsSection.paragraphs.find(p =>
+      p.links?.some(l => l.href === 'https://klook.tpx.lu/BVY7IaRt'),
+    );
+    assert.ok(bookingPara, 'expected booking URL extracted into paragraph.links');
+    assert.match(bookingPara.text, /Mundo Pixar/);
+    assert.equal(bookingPara.text.includes('https://'), false);
+    assert.equal(bookingPara.links[0].label, '前往 Klook 預訂');
+
+    // Invariants across every section: unique paragraph text, no raw booking URLs in text/tldr/faqs
+    for (const section of guide.sections) {
+      const seenText = new Set();
+      for (const p of section.paragraphs) {
+        assert.ok(p.text.trim().length > 0);
+        assert.equal(seenText.has(p.text), false, `duplicate paragraph text: ${p.text}`);
+        seenText.add(p.text);
+        assert.equal(/https:\/\/klook\.tpx\.lu/.test(p.text), false, 'no raw Klook URL in text');
+        const seenHref = new Set();
+        for (const l of p.links ?? []) {
+          assert.equal(new URL(l.href).protocol, 'https:');
+          assert.ok(l.label.trim().length > 0);
+          assert.equal(seenHref.has(l.href), false);
+          seenHref.add(l.href);
+        }
+      }
+    }
+    for (const line of guide.tldr ?? []) {
+      assert.equal(/https:\/\//.test(line), false, 'no raw URL in tldr');
+    }
+    for (const faq of guide.faqs ?? []) {
+      assert.equal(/https:\/\//.test(faq.a), false, 'no raw URL in faq');
+    }
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test('isEnglishOnlyPack and buildTravelGuideFromPack publish *-en packs as enOnly guides for /en/travel', () => {
+  assert.equal(isEnglishOnlyPack('2026-12-09-taipei-xingtiangong-locals-en'), true);
+  assert.equal(isEnglishOnlyPack('2026-12-09-taipei-guide', { slug: 'taipei-guide-en' }), true);
+  assert.equal(isEnglishOnlyPack('2026-12-09-taipei-guide', { font_locale: 'en' }), true);
+  assert.equal(isEnglishOnlyPack('2026-12-09-taipei-green-tea'), false);
+  assert.equal(isEnglishOnlyPack('2026-12-09-taipei-ramen'), false);
+
+  const work = mkdtempSync(join(tmpdir(), 'savvy-en-only-'));
+  try {
+    const packDir = join(work, '2026-12-09-taipei-xingtiangong-locals-en');
+    mkdirSync(packDir, { recursive: true });
+    writeFileSync(join(packDir, '01.webp'), makeVp8Webp(1080, 1350));
+    writeFileSync(join(packDir, '02.webp'), makeVp8Webp(1080, 1350));
+    writeFileSync(
+      join(packDir, 'slides.json'),
+      JSON.stringify({
+        slug: 'taipei-xingtiangong-locals-en',
+        title: 'Xingtian Temple Station Taipei: 6 Local Eats',
+        cover: {
+          stamp: '台北',
+          subtitle: 'Skip the tourist traps · Verified Taipei MRT picks',
+        },
+        items: [
+          {
+            index: '01',
+            zone: 'Exit 3 · Cozy Korean Spot',
+            title: 'Dong Hui Korean',
+            hook: 'Pork Bone Potato Soup · Pancake',
+            desc: 'An office-worker favorite tucked in a Songjiang alley.',
+            tag_label: 'INFO',
+            tag_value: '29 Ln. 259, Songjiang Rd · 11:30–14:00',
+          },
+        ],
+        cta: { summary_line1: 'Taipei MRT picks' },
+      }),
+    );
+
+    const [pack] = discoverOutputPacks(work, { folder: '2026-12-09-taipei-xingtiangong-locals-en' });
+    assert.equal(pack.isEnglishOnly, true);
+    assert.equal(pack.isSimplifiedVariant, false);
+
+    const guide = buildTravelGuideFromPack(pack);
+    assert.equal(guide.enOnly, true);
+    assert.equal(guide.region, 'Taiwan');
+    assert.equal(guide.city, 'Taipei');
+    assert.ok(guide.en, 'enOnly guide must populate guide.en');
+    assert.equal(guide.en.title, 'Xingtian Temple Station Taipei: 6 Local Eats');
+    assert.equal(guide.en.region, 'Taiwan');
+    assert.equal(guide.en.city, 'Taipei');
+    assert.equal(guide.en.sections.length, guide.sections.length);
+    for (const section of guide.en.sections) {
+      assert.equal(/[\u4e00-\u9fff]/.test(section.heading), false, `CJK leaked into English heading: ${section.heading}`);
+      for (const p of section.paragraphs) {
+        assert.equal(/[\u4e00-\u9fff]/.test(p.text), false, `CJK leaked into English paragraph: ${p.text}`);
+      }
+    }
+    for (const img of guide.images) {
+      assert.equal(/[\u4e00-\u9fff]/.test(img.alt), false, `CJK leaked into English image alt: ${img.alt}`);
+    }
+
+    // New Taipei must match before the broader Taipei pattern (both TC + hyphenated slug and EN)
+    const ntDir = join(work, '2026-12-10-new-taipei-guide');
+    mkdirSync(ntDir, { recursive: true });
+    writeFileSync(join(ntDir, '01.webp'), makeVp8Webp(1080, 1350));
+    writeFileSync(
+      join(ntDir, 'slides.json'),
+      JSON.stringify({ slug: 'new-taipei-guide', title: '新北一日遊', cover: { stamp: '新北' } }),
+    );
+    const [ntPack] = discoverOutputPacks(work, { folder: '2026-12-10-new-taipei-guide' });
+    const ntGuide = buildTravelGuideFromPack(ntPack);
+    assert.equal(ntGuide.city, '新北');
+    assert.equal(ntGuide.region, '台灣');
+
+    const ntEnDir = join(work, '2026-12-10-new-taipei-walks-en');
+    mkdirSync(ntEnDir, { recursive: true });
+    writeFileSync(join(ntEnDir, '01.webp'), makeVp8Webp(1080, 1350));
+    writeFileSync(
+      join(ntEnDir, 'slides.json'),
+      JSON.stringify({ slug: 'new-taipei-walks-en', title: 'New Taipei Day Walks' }),
+    );
+    const [ntEnPack] = discoverOutputPacks(work, { folder: '2026-12-10-new-taipei-walks-en' });
+    const ntEnGuide = buildTravelGuideFromPack(ntEnPack);
+    assert.equal(ntEnGuide.city, 'New Taipei');
+    assert.equal(ntEnGuide.en?.city, 'New Taipei');
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

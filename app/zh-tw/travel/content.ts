@@ -65,14 +65,17 @@ export type TravelGuide = {
   faqs?: { q: string; a: string }[];
   places?: TravelPlace[];
   sections: TravelGuideSection[];
+  enOnly?: boolean;
   en?: TravelGuideTranslation;
 };
 
-export const travelGuides = (editorial.travel as TravelGuide[])
+const allTravelGuides = (editorial.travel as TravelGuide[])
   .slice()
   .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 
-export const enTravelGuides = travelGuides.filter(
+export const travelGuides = allTravelGuides.filter((guide) => !guide.enOnly);
+
+export const enTravelGuides = allTravelGuides.filter(
   (guide): guide is TravelGuide & { en: TravelGuideTranslation } => Boolean(guide.en),
 );
 
