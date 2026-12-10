@@ -759,6 +759,13 @@ test('buildParagraphFromText and buildTravelGuideFromPack convert HTTPS URLs int
       expectedLabels: ['前往 KKday 預訂'],
     },
     {
+      name: 'URL followed immediately by Chinese sentence delimiter preserves subsequent sentence',
+      input: '訂票：https://klook.tpx.lu/BVY7IaRt。週二固定休館。',
+      expectedHrefs: ['https://klook.tpx.lu/BVY7IaRt'],
+      expectedLabels: ['前往 Klook 預訂'],
+      expectedText: '訂票。週二固定休館。',
+    },
+    {
       name: 'forbidden Google hosts are never added to links',
       input: '地圖 https://maps.google.com/?q=taipei 與 https://fonts.googleapis.com/css',
       expectedHrefs: [],
@@ -911,6 +918,31 @@ test('isEnglishOnlyPack and buildTravelGuideFromPack publish *-en packs as enOnl
     for (const img of guide.images) {
       assert.equal(/[\u4e00-\u9fff]/.test(img.alt), false, `CJK leaked into English image alt: ${img.alt}`);
     }
+
+    // New Taipei must match before the broader Taipei pattern (both TC + hyphenated slug and EN)
+    const ntDir = join(work, '2026-12-10-new-taipei-guide');
+    mkdirSync(ntDir, { recursive: true });
+    writeFileSync(join(ntDir, '01.webp'), makeVp8Webp(1080, 1350));
+    writeFileSync(
+      join(ntDir, 'slides.json'),
+      JSON.stringify({ slug: 'new-taipei-guide', title: '新北一日遊', cover: { stamp: '新北' } }),
+    );
+    const [ntPack] = discoverOutputPacks(work, { folder: '2026-12-10-new-taipei-guide' });
+    const ntGuide = buildTravelGuideFromPack(ntPack);
+    assert.equal(ntGuide.city, '新北');
+    assert.equal(ntGuide.region, '台灣');
+
+    const ntEnDir = join(work, '2026-12-10-new-taipei-walks-en');
+    mkdirSync(ntEnDir, { recursive: true });
+    writeFileSync(join(ntEnDir, '01.webp'), makeVp8Webp(1080, 1350));
+    writeFileSync(
+      join(ntEnDir, 'slides.json'),
+      JSON.stringify({ slug: 'new-taipei-walks-en', title: 'New Taipei Day Walks' }),
+    );
+    const [ntEnPack] = discoverOutputPacks(work, { folder: '2026-12-10-new-taipei-walks-en' });
+    const ntEnGuide = buildTravelGuideFromPack(ntEnPack);
+    assert.equal(ntEnGuide.city, 'New Taipei');
+    assert.equal(ntEnGuide.en?.city, 'New Taipei');
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

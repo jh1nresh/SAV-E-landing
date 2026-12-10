@@ -489,7 +489,7 @@ function normalizeInlineText(text, convertSc) {
 }
 
 const BARE_URL_LINE_RE = /^https?:\/\/\S+$/i;
-const HTTPS_URL_RE = /https:\/\/[^\s<>「」『』【】《》（）]+/gi;
+const HTTPS_URL_RE = /https:\/\/[^\s<>「」『』【】《》（），。、；：！？\u3000-\u303f\uff00-\uffef\u4e00-\u9fff]+/gi;
 const SIMPLIFIED_VARIANT_SUFFIX_RE = /(?:^|[-_])(?:sc|zh[-_]cn|zh[-_]hans)$/i;
 const ENGLISH_ONLY_SUFFIX_RE = /(?:^|[-_])en$/i;
 const XHS_TOKEN_RE = /(?:^|[-_])xhs(?:[-_]|$)/i;
@@ -595,6 +595,7 @@ export function buildParagraphFromText(rawText, { isEn = false } = {}) {
     .replace(/\(\s*\)|（\s*）/g, '')
     .replace(/\s{2,}/g, ' ')
     .replace(/\s+([,.;:!?，。；：！？])/g, '$1')
+    .replace(/[:：]\s*([。，、；！？.,;!?])/g, '$1')
     .replace(/[:：]\s*$/, '')
     .trim();
 
@@ -673,8 +674,8 @@ export function parseCopyMarkdown(mdText) {
 }
 
 const LOCATION_RULES = [
+  { pattern: /新北|new[-_\s]?taipei|南勢角|中和|板橋|淡水|九份/i, city: '新北', region: '台灣', cityEn: 'New Taipei', regionEn: 'Taiwan' },
   { pattern: /台北|臺北|taipei|通化|雙連|古亭|南機場|華西街|永康街|忠孝復興|瑞安街|華山|松菸|信義區/i, city: '台北', region: '台灣', cityEn: 'Taipei', regionEn: 'Taiwan' },
-  { pattern: /新北|new taipei|南勢角|中和|板橋|淡水|九份/i, city: '新北', region: '台灣', cityEn: 'New Taipei', regionEn: 'Taiwan' },
   { pattern: /台中|臺中|taichung|逢甲|第二市場|第五市場|模範街|英才路|一中商圈/i, city: '台中', region: '台灣', cityEn: 'Taichung', regionEn: 'Taiwan' },
   { pattern: /嘉義|嘉义|chiayi|文化路|林聰明|和平路|光彩街/i, city: '嘉義', region: '台灣', cityEn: 'Chiayi', regionEn: 'Taiwan' },
   { pattern: /台南|臺南|tainan/i, city: '台南', region: '台灣', cityEn: 'Tainan', regionEn: 'Taiwan' },
