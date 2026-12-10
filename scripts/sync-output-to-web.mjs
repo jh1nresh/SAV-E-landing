@@ -488,6 +488,120 @@ function normalizeInlineText(text, convertSc) {
   return sanitizePublicText(convertSc ? toTraditionalZh(cleaned) : cleaned);
 }
 
+const BARE_URL_LINE_RE = /^https?:\/\/\S+$/i;
+const HTTPS_URL_RE = /https:\/\/[^\s<>「」『』【】《》（）]+/gi;
+const SIMPLIFIED_VARIANT_SUFFIX_RE = /(?:^|[-_])(?:sc|zh[-_]cn|zh[-_]hans)$/i;
+const XHS_TOKEN_RE = /(?:^|[-_])xhs(?:[-_]|$)/i;
+const FORBIDDEN_LINK_HOST_RE = /(?:^|\.)(?:googleapis|gstatic)\.com$|(?:^|\.)maps\.google\./i;
+
+function countChar(str, ch) {
+  let count = 0;
+  for (let i = 0; i < str.length; i += 1) {
+    if (str[i] === ch) count += 1;
+  }
+  return count;
+}
+
+function trimTrailingUrlPunctuation(rawUrl) {
+  let candidate = rawUrl;
+  while (candidate.length > 0) {
+    const last = candidate[candidate.length - 1];
+    if (/[.,;:!?，。；：！？`'"”’]/.test(last)) {
+      candidate = candidate.slice(0, -1);
+      continue;
+    }
+    if (last === ')' || last === ']' || last === '}') {
+      const open = last === ')' ? '(' : last === ']' ? '[' : '{';
+      if (countChar(candidate, last) > countChar(candidate, open)) {
+        candidate = candidate.slice(0, -1);
+        continue;
+      }
+    }
+    break;
+  }
+  return candidate;
+}
+
+function inferLinkLabel(url) {
+  const host = url.hostname.toLowerCase();
+  if (host === 'klook.tpx.lu' || host === 'klook.com' || host.endsWith('.klook.com')) {
+    return '前往 Klook 預訂';
+  }
+  if (host === 'trip.tpx.lu' || host === 'trip.com' || host.endsWith('.trip.com')) {
+    return '前往 Trip.com 查看';
+  }
+  if (host === 'kkday.com' || host.endsWith('.kkday.com')) {
+    return '前往 KKday 預訂';
+  }
+  if (host === 'tp.media' || host.endsWith('.tp.media')) {
+    const target = (url.searchParams.get('u') ?? '').toLowerCase();
+    if (target.includes('klook.com')) return '前往 Klook 預訂';
+    if (target.includes('trip.com')) return '前往 Trip.com 查看';
+    if (target.includes('kkday.com')) return '前往 KKday 預訂';
+    return '前往合作平台預訂';
+  }
+  if (host === 'savvy.jeezlabs.io') {
+    return '查看 Savvy 完整攻略';
+  }
+  if (host === 'maps.apple.com') {
+    return '在 Apple 地圖開啟';
+  }
+  return `前往 ${host.replace(/^www\./, '')}`;
+}
+
+/**
+ * Extract valid HTTPS URLs from paragraph text into structured `links` entries
+ * so TravelGuideViews renders clickable anchors instead of raw URL text.
+ */
+export function buildParagraphFromText(rawText) {
+  const input = String(rawText ?? '').trim();
+  if (!input) {
+    return { text: '' };
+  }
+  const links = [];
+  const seenHrefs = new Set();
+  const stripped = input.replace(HTTPS_URL_RE, match => {
+    const candidate = trimTrailingUrlPunctuation(match);
+    const trailing = match.slice(candidate.length);
+    try {
+      const parsed = new URL(candidate);
+      if (
+        parsed.protocol === 'https:' &&
+        parsed.hostname.includes('.') &&
+        !FORBIDDEN_LINK_HOST_RE.test(parsed.hostname)
+      ) {
+        if (!seenHrefs.has(parsed.href)) {
+          seenHrefs.add(parsed.href);
+          links.push({
+            label: inferLinkLabel(parsed),
+            href: parsed.href,
+          });
+        }
+        return trailing;
+      }
+    } catch {
+      // Leave malformed URL tokens untouched.
+    }
+    return match;
+  });
+
+  if (links.length === 0) {
+    return { text: input };
+  }
+
+  const cleanedText = stripped
+    .replace(/\(\s*\)|（\s*）/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+([,.;:!?，。；：！？])/g, '$1')
+    .replace(/[:：]\s*$/, '')
+    .trim();
+
+  return {
+    text: cleanedText || `${links[0].label}（官方連結）`,
+    links,
+  };
+}
+
 /**
  * Parse threads-copy.md / xhs-copy.md / copy.md into structured title,
  * main body text, and practical tip bullets while skipping affiliate placeholders.
@@ -529,10 +643,15 @@ export function parseCopyMarkdown(mdText) {
   for (const block of blocks.slice(1)) {
     // Skip pure engagement/vote prompts for travel guide tips
     if (/抢沙发|扣\s*A|评论区.*报坐标|两边口味我都超爱/.test(block)) continue;
+    const blockStart = tips.length;
     for (const rawLine of block.split('\n')) {
       const line = rawLine.trim().replace(/^[・•\-*]\s*/, '').trim();
       if (!line) continue;
       if (/^(?:\d+\s*個|補充\s*\d+|這份清單也在|追蹤\s*@)/.test(line)) continue;
+      if (BARE_URL_LINE_RE.test(line) && tips.length > blockStart) {
+        tips[tips.length - 1] = `${tips[tips.length - 1]} ${line}`;
+        continue;
+      }
       tips.push(line);
     }
   }
@@ -590,6 +709,27 @@ function isSimplifiedPack(pack, slides) {
   return false;
 }
 
+/**
+ * Return true when an output pack is a Simplified Chinese variant (e.g. `*-sc`
+ * or non-XHS `font_locale: "sc"`) that should not be published as a separate
+ * Traditional Chinese website guide.
+ */
+export function isSimplifiedVariantPack(packOrFolder, slides = null) {
+  const folder = typeof packOrFolder === 'string' ? packOrFolder : (packOrFolder?.folder ?? '');
+  const meta = slides ?? (typeof packOrFolder === 'object' ? (packOrFolder?.slides ?? null) : null);
+  const copyKind = typeof packOrFolder === 'object' ? (packOrFolder?.copyKind ?? null) : null;
+  const folderBase = basename(String(folder).trim());
+  if (SIMPLIFIED_VARIANT_SUFFIX_RE.test(folderBase)) return true;
+  const slideSlug = typeof meta?.slug === 'string' ? meta.slug.trim() : '';
+  if (slideSlug && SIMPLIFIED_VARIANT_SUFFIX_RE.test(slideSlug)) return true;
+  const fontLocale =
+    typeof meta?.font_locale === 'string' ? meta.font_locale.trim().toLowerCase() : '';
+  const isScLocale = fontLocale === 'sc' || fontLocale === 'zh-cn' || fontLocale === 'zh-hans';
+  const isXhsPack =
+    meta?.platform === 'xhs' || copyKind === 'xhs' || XHS_TOKEN_RE.test(folderBase);
+  return isScLocale && !isXhsPack;
+}
+
 function formatDateFromStat(dirPath) {
   try {
     const st = statSync(dirPath);
@@ -642,6 +782,7 @@ function inspectPackDir(outputDir, folder) {
   }
   const platform =
     slides?.platform ?? (copyKind === 'xhs' ? 'xhs' : copyKind === 'threads' ? 'threads' : 'web');
+  const isSimplifiedVariant = isSimplifiedVariantPack({ folder, copyKind }, slides);
 
   return {
     folder,
@@ -649,6 +790,7 @@ function inspectPackDir(outputDir, folder) {
     date,
     defaultSlug: slugFromFolder(folder),
     platform,
+    isSimplifiedVariant,
     webpFiles,
     slidesPath,
     copyPath,
@@ -912,6 +1054,33 @@ export function buildTravelGuideFromPack(pack, options = {}) {
 
   const images = buildImageMetadata(pack, slug, title, slides, convertSc);
 
+  const tipParagraphs = [];
+  const tipIndexByText = new Map();
+  for (const tip of parsedCopy.tips) {
+    const normalizedTip = normalizeInlineText(tip, convertSc);
+    if (!normalizedTip) continue;
+    const para = buildParagraphFromText(normalizedTip);
+    if (!para.text) continue;
+    const existingIdx = tipIndexByText.get(para.text);
+    if (existingIdx !== undefined) {
+      if (para.links?.length) {
+        const existing = tipParagraphs[existingIdx];
+        const existingHrefs = new Set((existing.links ?? []).map(l => l.href));
+        const mergedLinks = [...(existing.links ?? [])];
+        for (const link of para.links) {
+          if (!existingHrefs.has(link.href)) {
+            existingHrefs.add(link.href);
+            mergedLinks.push(link);
+          }
+        }
+        existing.links = mergedLinks;
+      }
+      continue;
+    }
+    tipIndexByText.set(para.text, tipParagraphs.length);
+    tipParagraphs.push(para);
+  }
+
   const tldr = [];
   if (subtitle) tldr.push(`核心亮點：${subtitle}。`);
   if (slides?.cheat_sheet?.subtitle) {
@@ -920,9 +1089,8 @@ export function buildTravelGuideFromPack(pack, options = {}) {
   if (itemNames.length > 0) {
     tldr.push(`本篇完整收錄 ${itemNames.length} 個精選重點：${itemNames.join('、')}。`);
   }
-  for (const tip of parsedCopy.tips.slice(0, 2)) {
-    const cleanTip = normalizeInlineText(tip, convertSc);
-    if (cleanTip && !tldr.includes(cleanTip)) tldr.push(cleanTip);
+  for (const para of tipParagraphs.slice(0, 2)) {
+    if (para.text && !tldr.includes(para.text)) tldr.push(para.text);
   }
 
   const sections = [];
@@ -955,7 +1123,7 @@ export function buildTravelGuideFromPack(pack, options = {}) {
       if (contrast) pieces.push(contrast);
       if (desc) pieces.push(desc);
       if (tagValue) pieces.push(`${tagLabel}：${tagValue}`);
-      return { text: pieces.join('。').replace(/。。+/g, '。') };
+      return buildParagraphFromText(pieces.join('。').replace(/。。+/g, '。'));
     });
     sections.push({
       heading: `精選 ${slides.items.length} 大重點完整介紹`,
@@ -980,12 +1148,12 @@ export function buildTravelGuideFromPack(pack, options = {}) {
         })
         .filter(Boolean);
       const target = normalizeInlineText(route.tag_value, convertSc);
-      return {
-        text: [heading, sub, ...tipTexts, target ? `適用對象：${target}` : '']
+      return buildParagraphFromText(
+        [heading, sub, ...tipTexts, target ? `適用對象：${target}` : '']
           .filter(Boolean)
           .join('。')
           .replace(/。。+/g, '。'),
-      };
+      );
     });
     sections.push({
       heading: '推薦動線與行程順序',
@@ -998,30 +1166,30 @@ export function buildTravelGuideFromPack(pack, options = {}) {
       .split(/\n{2,}/)
       .map(p => normalizeInlineText(p, convertSc))
       .filter(p => p && !/^#/.test(p))
-      .map(text => ({ text }));
+      .map(text => buildParagraphFromText(text));
     sections.push({
       heading: `${title}重點整理`,
       paragraphs: fallbackParas.length > 0 ? fallbackParas : [{ text: description }],
     });
   }
 
-  const normalizedTips = parsedCopy.tips
-    .map(tip => normalizeInlineText(tip, convertSc))
-    .filter(Boolean);
-  if (normalizedTips.length > 0) {
+  if (tipParagraphs.length > 0) {
     sections.push({
       heading: '出發前實用提醒與避坑重點',
-      paragraphs: normalizedTips.map(text => ({ text })),
+      paragraphs: tipParagraphs,
     });
   }
 
   sections.push(buildMerchantComparisonSection(city, region, title));
 
   const faqs = [];
-  if (normalizedTips.length > 0) {
+  if (tipParagraphs.length > 0) {
     faqs.push({
       q: `前往${title}名單前有哪些一定要注意的公休或排隊提醒？`,
-      a: normalizedTips.slice(0, 3).join(' '),
+      a: tipParagraphs
+        .slice(0, 3)
+        .map(p => p.text)
+        .join(' '),
     });
   }
   if (itemNames.length > 0) {
@@ -1274,6 +1442,22 @@ export function syncOutputToWeb(rawOptions = {}) {
   const results = [];
   for (const pack of packs) {
     const slug = opts.slug ?? pack.defaultSlug;
+    const imageRelPaths = pack.webpFiles
+      .slice(0, 20)
+      .map(file => `public/posts/${slug}/${file}`);
+    if (pack.isSimplifiedVariant) {
+      results.push({
+        folder: pack.folder,
+        slug,
+        kind: opts.kind,
+        action: 'skip',
+        reason: 'simplified Chinese variant pack is excluded from website sync',
+        jsonRelPath: opts.kind === 'threads' ? '' : `content/travel/${slug}.json`,
+        imageRelPaths,
+      });
+      continue;
+    }
+
     let record;
     let jsonRelPath;
     if (opts.kind === 'threads') {
@@ -1286,9 +1470,6 @@ export function syncOutputToWeb(rawOptions = {}) {
 
     const jsonAbsPath = join(repoRoot, jsonRelPath);
     const alreadyExists = existsSync(jsonAbsPath);
-    const imageRelPaths = pack.webpFiles
-      .slice(0, 20)
-      .map(file => `public/posts/${slug}/${file}`);
 
     if (alreadyExists && !opts.force) {
       results.push({
