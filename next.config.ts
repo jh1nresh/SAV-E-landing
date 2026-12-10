@@ -52,9 +52,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     const shareOrigin = "https://sav-e-app.vercel.app";
     return [
-      // Forward SAV-E Universal Link and App Clip share routes while keeping
-      // savvy.jeezlabs.io in the address bar. Segment rules never match /trips.
-      { source: "/p/:path*", destination: `${shareOrigin}/p/:path*` },
+      // /p/:code is rendered directly by app/p/[code]/route.ts with SSR HTML + OG metadata.
+      // Forward remaining SAV-E Universal Link share routes and Expo runtime bundles while
+      // keeping savvy.jeezlabs.io in the address bar. Segment rules never match /trips.
+      { source: "/_expo/:path*", destination: `${shareOrigin}/_expo/:path*` },
       { source: "/trip", destination: `${shareOrigin}/trip` },
       { source: "/trip/:path+", destination: `${shareOrigin}/trip/:path+` },
       { source: "/list", destination: `${shareOrigin}/list` },
