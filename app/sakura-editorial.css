@@ -1,7 +1,17 @@
 /* Unified Global Header Chrome */
 .site-chrome {
-  background: var(--sakura-paper);
-  border-bottom: 1px solid var(--sakura-line);
+  position: sticky;
+  top: 0;
+  z-index: 35;
+  background-color: rgba(250, 249, 244, 0.9);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(30, 29, 27, 0.08);
+}
+
+:root[data-theme="dark"] .site-chrome {
+  background-color: rgba(10, 10, 9, 0.88);
+  border-bottom-color: rgba(255, 255, 255, 0.09);
 }
 
 nav.top {
@@ -9,13 +19,16 @@ nav.top {
 }
 
 .top .chip.lang-trigger {
+  min-height: 40px;
   padding: 0 11px;
+  border-color: transparent;
+  background: transparent;
   font: 600 0.8125rem/1 var(--sakura-type);
 }
 
 .top .chip {
-  background: var(--sakura-paper);
-  border: 1px solid var(--sakura-line);
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: 9999px;
   box-shadow: none;
   color: var(--sakura-ink);
@@ -27,13 +40,13 @@ nav.top {
 .top .chip[aria-pressed="true"],
 .top .chip[aria-expanded="true"] {
   background: var(--sakura-wash);
-  border-color: var(--sakura-edge);
+  border-color: transparent;
   color: var(--sakura-ink);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .top .chip:hover {
-    border-color: var(--sakura-edge);
+    border-color: transparent;
     background: var(--sakura-wash);
   }
 }
@@ -43,11 +56,11 @@ nav.top {
 .legal h1.h,
 html[lang="en"] .legal h1.h {
   color: var(--sakura-ink);
-  font-family: var(--sakura-type);
+  font-family: var(--editorial-serif);
   font-weight: 700;
-  font-size: clamp(1.65rem, 3.4vw, 2.35rem);
-  line-height: 1.24;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.8rem, 3.6vw, 2.55rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -55,9 +68,10 @@ html[lang="en"] .legal h1.h {
 .guide-shell .guide-header,
 .legal h1 {
   margin-block: 0 24px;
-  padding: clamp(20px, 2.8vw, 28px);
+  padding: clamp(24px, 3.2vw, 34px) clamp(22px, 3vw, 32px);
   background: var(--sakura-paper);
-  border: 1px solid var(--editorial-hairline);
+  border: 1px solid var(--sakura-line);
+  border-top: 2px solid var(--ink-accent);
   border-radius: 16px;
   box-shadow: var(--editorial-elevation);
 }
@@ -79,21 +93,21 @@ html[lang="en"] .legal h1.h {
 .guide-shell .guide-header-count {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
-  border: 1px solid var(--editorial-hairline);
-  border-radius: 8px;
-  background: var(--editorial-tint);
-  color: var(--sakura-ink);
-  font-size: 13px;
+  padding: 4px 11px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: var(--sakura-wash);
+  color: var(--sakura-muted);
+  font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.3;
 }
 
 :root[data-theme="dark"] .guide-shell .guide-header-count {
-  background: rgba(20, 20, 19, 0.88);
-  border-color: var(--editorial-hairline);
-  color: var(--sakura-ink);
+  background: var(--sakura-wash);
+  border-color: transparent;
+  color: var(--sakura-muted);
 }
 
 .guide-shell .guide-header--index .guide-title {
@@ -113,14 +127,15 @@ html[lang="en"] .legal h1.h {
 }
 
 .guide-shell .guide-eyebrow {
-  color: var(--sakura-brand);
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  color: var(--ink-accent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .guide-shell .guide-lead {
   font-size: clamp(0.95rem, 1.8vw, 1.06rem);
-  line-height: 1.65;
+  line-height: 1.68;
   color: var(--sakura-muted);
   text-wrap: pretty;
 }
@@ -141,27 +156,29 @@ html[lang="en"] .legal h1.h {
   align-items: center;
   min-height: 36px;
   margin-inline-end: 0;
-  padding: 6px 12px;
-  border-radius: 10px;
-  background: var(--editorial-tint);
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: var(--sakura-wash);
   color: var(--sakura-ink);
   font-size: 13.5px;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .guide-shell .guide-related--inline a:hover {
-    background: var(--sakura-wash);
-    color: var(--sakura-brand);
+    background: var(--sakura-paper);
+    border-color: var(--sakura-line);
+    color: var(--ink-accent);
   }
 }
 
 /* Tier 2: Calm Content Cards & Magazine Visual Cards */
 .guide-shell .guide-card {
   background: var(--sakura-paper);
-  border: 1px solid var(--editorial-hairline);
+  border: 1px solid var(--sakura-line);
   border-radius: 16px;
   box-shadow: var(--editorial-elevation);
   overflow-wrap: anywhere;
@@ -173,16 +190,40 @@ html[lang="en"] .legal h1.h {
 }
 
 .guide-shell .guide-card h2 {
-  margin-block: 8px;
-  font-size: 1.12rem;
+  margin-block: 10px 8px;
+  font-family: var(--editorial-serif);
+  font-size: 1.15rem;
   font-weight: 700;
-  line-height: 1.38;
+  line-height: 1.36;
+  letter-spacing: -0.012em;
   color: var(--sakura-ink);
+  transition: color 140ms ease;
 }
 
 .guide-shell .guide-card p {
   margin-block: 0;
   color: var(--sakura-muted);
+}
+
+.guide-shell .guide-number {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: var(--sakura-wash);
+  color: var(--ink-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-shell .guide-read {
+  color: var(--sakura-ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: color 140ms ease;
 }
 
 .guide-shell .guide-card--visual {
@@ -198,7 +239,7 @@ html[lang="en"] .legal h1.h {
   width: 100%;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: var(--editorial-tint);
+  background: var(--sakura-wash);
   flex-shrink: 0;
 }
 
@@ -212,24 +253,25 @@ html[lang="en"] .legal h1.h {
 
 .guide-shell .guide-card-tag {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: 12px;
+  left: 12px;
   z-index: 2;
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(30, 29, 27, 0.1);
+  border-radius: 9999px;
+  background: rgba(250, 249, 244, 0.94);
+  border: 1px solid rgba(30, 29, 27, 0.08);
   color: #1e1d1b;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
+  letter-spacing: 0.02em;
   line-height: 1.3;
 }
 
 :root[data-theme="dark"] .guide-shell .guide-card-tag {
-  background: rgba(20, 20, 19, 0.9);
-  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(14, 14, 13, 0.9);
+  border-color: rgba(255, 255, 255, 0.12);
   color: #faf9f4;
 }
 
@@ -243,7 +285,7 @@ html[lang="en"] .legal h1.h {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 16px 20px;
+  padding: 18px 20px;
   background: var(--plate-bg, #f2efe9);
   color: var(--plate-ink, #1e1d1b);
   border-bottom: 1px solid var(--editorial-hairline-subtle);
@@ -254,19 +296,19 @@ html[lang="en"] .legal h1.h {
   position: absolute;
   inset: 0;
   background-image: radial-gradient(var(--plate-dot, rgba(30, 29, 27, 0.1)) 1px, transparent 1px);
-  background-size: 16px 16px;
-  opacity: 0.65;
+  background-size: 18px 18px;
+  opacity: 0.45;
   pointer-events: none;
 }
 
 .guide-shell .guide-card-plate-code {
   position: relative;
   z-index: 1;
-  font-family: var(--sakura-type);
-  font-size: 2.1rem;
+  font-family: var(--editorial-serif);
+  font-size: 2.35rem;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   color: var(--plate-accent, #1e1d1b);
   opacity: 0.92;
   font-variant-numeric: tabular-nums;
@@ -356,17 +398,19 @@ html[lang="en"] .legal h1.h {
   flex-direction: column;
   flex: 1;
   gap: 8px;
-  padding: 16px 20px 20px;
+  padding: 18px 20px 20px;
 }
 
 .guide-shell .guide-card-body h2,
 .guide-shell .guide-card-body h3 {
   margin: 0;
-  font-size: 1.06rem;
+  font-family: var(--editorial-serif);
+  font-size: 1.12rem;
   font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
+  line-height: 1.38;
+  letter-spacing: -0.012em;
   color: var(--sakura-ink);
+  transition: color 140ms ease;
 }
 
 .guide-shell .guide-card-desc {
@@ -408,7 +452,7 @@ html[lang="en"] .legal h1.h {
 }
 
 .guide-shell .post-card-link:hover h3 {
-  color: var(--sakura-brand);
+  color: var(--ink-accent);
 }
 
 .guide-shell .post-card-foot {
@@ -426,21 +470,23 @@ html[lang="en"] .legal h1.h {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: var(--editorial-tint);
-  color: var(--sakura-brand);
-  font-size: 12.5px;
+  padding: 4px 11px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: var(--sakura-wash);
+  color: var(--sakura-ink);
+  font-size: 12px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 @media (hover: hover) {
   .guide-shell .post-card-source:hover {
-    background: var(--sakura-wash);
-    color: var(--sakura-ink);
+    background: var(--sakura-paper);
+    border-color: var(--sakura-line);
+    color: var(--ink-accent);
   }
 }
 
@@ -475,14 +521,15 @@ html[lang="en"] .legal h1.h {
   align-items: center;
   gap: 6px;
   min-block-size: 36px;
-  padding: 6px 12px;
-  border-radius: 10px;
-  background: var(--editorial-tint);
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: var(--sakura-wash);
   color: var(--sakura-ink);
   font-size: 13.5px;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .guide-shell .guide-toc--pills .pill-count {
@@ -493,8 +540,9 @@ html[lang="en"] .legal h1.h {
 
 @media (hover: hover) {
   .guide-shell .guide-toc--pills a:hover {
-    background: var(--sakura-wash);
-    color: var(--sakura-brand);
+    background: var(--sakura-paper);
+    border-color: var(--sakura-line);
+    color: var(--ink-accent);
   }
 }
 
@@ -504,7 +552,9 @@ html[lang="en"] .legal h1.h {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 12px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--editorial-hairline-subtle);
 }
 
 .guide-shell .guide-section-head h2 {
@@ -512,9 +562,9 @@ html[lang="en"] .legal h1.h {
 }
 
 .guide-shell .guide-section-count {
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: var(--editorial-tint);
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: var(--sakura-wash);
   color: var(--sakura-muted);
   font-size: 12.5px;
   font-weight: 600;
@@ -535,11 +585,19 @@ html[lang="en"] .legal h1.h {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 16px;
+  padding: 13px 16px;
   background: var(--sakura-paper);
-  border: 1px solid var(--editorial-hairline);
-  border-radius: 12px;
+  border: 1px solid var(--sakura-line);
+  border-radius: 14px;
   box-shadow: var(--editorial-elevation);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .guide-shell .source-only-item:hover {
+    border-color: var(--sakura-edge);
+    box-shadow: var(--editorial-elevation-hover);
+  }
 }
 
 .guide-shell .source-only-title {
@@ -548,10 +606,11 @@ html[lang="en"] .legal h1.h {
   font-weight: 600;
   text-decoration: none;
   min-width: 0;
+  transition: color 140ms ease;
 }
 
 .guide-shell .source-only-title:hover {
-  color: var(--sakura-brand);
+  color: var(--ink-accent);
   text-decoration: underline;
 }
 
@@ -564,19 +623,83 @@ html[lang="en"] .legal h1.h {
 .guide-shell .guide-back {
   min-height: 40px;
   margin-block-end: 12px;
+  color: var(--sakura-muted);
   font-weight: 600;
+  transition: color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .guide-shell .guide-back:hover {
+    color: var(--sakura-ink);
+  }
+}
+
+.guide-shell .guide-tldr {
+  border-color: var(--sakura-line);
+  border-left: 3px solid var(--ink-accent);
+  border-radius: 14px;
+  box-shadow: var(--editorial-elevation);
+}
+
+.guide-shell .guide-tldr h2 {
+  font-family: var(--editorial-serif);
+  font-size: 1.15rem;
+  letter-spacing: -0.012em;
 }
 
 .guide-shell .guide-toc {
   background: var(--sakura-paper);
-  border: 1px solid var(--editorial-hairline);
-  border-radius: 12px;
+  border: 1px solid var(--sakura-line);
+  border-radius: 14px;
   box-shadow: var(--editorial-elevation);
 }
 
 .guide-shell .guide-toc a {
   min-block-size: 40px;
   padding-block: 8px;
+}
+
+.guide-shell .guide-next {
+  background: var(--sakura-paper);
+  border: 1px solid var(--sakura-line);
+  border-top: 2px solid var(--ink-accent);
+  border-radius: 16px;
+  box-shadow: var(--editorial-elevation);
+  padding: clamp(22px, 3vw, 28px);
+}
+
+.guide-shell .guide-next h2 {
+  margin-top: 0;
+  font-family: var(--editorial-serif);
+  font-size: clamp(1.28rem, 2.2vw, 1.5rem);
+  letter-spacing: -0.015em;
+}
+
+.guide-shell .guide-place-card {
+  background: var(--sakura-paper);
+  border: 1px solid var(--sakura-line);
+  border-radius: 16px;
+  box-shadow: var(--editorial-elevation);
+}
+
+.guide-shell .guide-place-card h3 {
+  font-family: var(--editorial-serif);
+  font-size: 1.16rem;
+  letter-spacing: -0.012em;
+}
+
+.guide-shell .guide-place-badge {
+  border-radius: 9999px;
+  background: var(--sakura-wash);
+  color: var(--sakura-muted);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+
+.guide-shell .guide-place-local {
+  background: var(--sakura-wash);
+  border-left: 2px solid var(--sakura-edge);
+  border-radius: 10px;
 }
 
 .guide-shell .guide-related a {
@@ -586,12 +709,25 @@ html[lang="en"] .legal h1.h {
   min-height: 40px;
 }
 
+.guide-shell .guide-section {
+  scroll-margin-top: 84px;
+}
+
+.guide-shell .guide-section h2,
+.guide-shell .guide-related h2 {
+  font-family: var(--editorial-serif);
+  font-size: clamp(1.32rem, 2.3vw, 1.6rem);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
 .guide-shell .guide-section h2 {
   margin-block-start: 0;
 }
 
 .guide-shell .guide-section:target h2 {
   text-decoration: underline;
+  text-decoration-color: var(--ink-accent);
   text-underline-offset: 0.28em;
 }
 
@@ -621,17 +757,18 @@ html[lang="en"] .legal h1.h {
 }
 
 footer.site {
-  border-top: 1px solid var(--editorial-hairline);
-  background: var(--sakura-paper);
+  border-top: 1px solid var(--sakura-line);
+  background: var(--sakura-canvas);
   color: var(--sakura-muted);
   font-family: var(--sakura-type);
 }
 
 footer.site a {
-  color: var(--sakura-brand);
+  color: var(--sakura-ink);
   font-size: 0.9rem;
   font-weight: 600;
   text-underline-offset: 0.25em;
+  transition: color 140ms ease;
 }
 
 footer.site .editorial-links {
@@ -700,14 +837,15 @@ footer.site .editorial-theme {
     border-color: var(--sakura-edge);
     box-shadow: var(--editorial-elevation-hover);
   }
-  .guide-shell a.guide-card:hover h2 {
-    color: var(--sakura-brand);
+  .guide-shell a.guide-card:hover h2,
+  .guide-shell a.guide-card:hover .guide-read {
+    color: var(--ink-accent);
   }
   .guide-shell .guide-card--visual:hover .guide-card-media img {
-    transform: scale(1.02);
+    transform: scale(1.03);
   }
   footer.site a:hover {
-    color: var(--sakura-ink);
+    color: var(--ink-accent);
   }
 }
 
@@ -739,7 +877,7 @@ footer.site .editorial-theme {
   }
 }
 
-/* Top Unified Pill Workspace Nav */
+/* Top Unified Borderless Editorial Workspace Nav */
 nav.top.editorial-nav {
   grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
 }
@@ -750,19 +888,21 @@ nav.top .editorial-tabs {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   inline-size: clamp(24rem, 42vw, 31.5rem);
-  border: 1px solid var(--sakura-line);
-  border-radius: 9999px;
-  background: var(--sakura-paper);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   box-shadow: none;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .editorial-tabs a {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-block-size: 40px;
   padding: 0 6px;
+  border-radius: 8px;
   color: var(--sakura-muted);
   text-align: center;
   text-decoration: none;
@@ -772,13 +912,33 @@ nav.top .editorial-tabs {
 }
 
 .editorial-tabs a + a {
-  border-inline-start: 1px solid var(--sakura-line);
+  border-inline-start: 0;
+}
+
+.editorial-tabs a::after {
+  content: "";
+  position: absolute;
+  inset-inline: 22%;
+  inset-block-end: 3px;
+  block-size: 2px;
+  border-radius: 9999px;
+  background: var(--ink-accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition: transform 180ms var(--ease-out), opacity 150ms ease;
+  pointer-events: none;
 }
 
 .editorial-tabs a[aria-current="page"] {
-  background: var(--sakura-tab-active);
+  background: transparent;
   color: var(--sakura-ink);
   font-weight: 700;
+}
+
+.editorial-tabs a[aria-current="page"]::after {
+  transform: scaleX(1);
+  opacity: 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -810,7 +970,7 @@ nav.top .editorial-tabs {
   }
   .top .chip.lang-trigger {
     min-width: 0;
-    min-height: 36px;
+    min-height: 40px;
     padding: 0 8px;
     font-size: 0.75rem;
   }
@@ -839,13 +999,21 @@ nav.top .editorial-tabs {
     place-items: center;
     inline-size: 44px;
     block-size: 44px;
-    border: 1px solid var(--sakura-line);
+    border: 1px solid transparent;
     border-radius: 9999px;
-    background: var(--sakura-paper);
+    background: transparent;
     box-shadow: none;
     color: var(--sakura-ink);
     cursor: pointer;
     list-style: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    nav.top.editorial-nav .mobile-nav summary:hover {
+      background: var(--sakura-wash);
+    }
+  }
+  nav.top.editorial-nav .mobile-nav[open] summary {
+    background: var(--sakura-wash);
   }
   nav.top.editorial-nav .mobile-nav summary::-webkit-details-marker {
     display: none;
@@ -865,18 +1033,26 @@ nav.top .editorial-tabs {
 }
 
 .guide-shell .guide-button {
-  background: var(--sakura-primary);
+  background: var(--ink-accent);
   color: var(--sakura-action-ink);
-  border: 1px solid var(--sakura-primary);
+  border: 1px solid transparent;
   border-radius: 9999px;
-  box-shadow: 0 2px 6px var(--sakura-shadow);
+  box-shadow: 0 2px 8px rgba(184, 72, 31, 0.22);
   font-weight: 700;
+}
+
+:root[data-theme="dark"] .guide-shell .guide-button {
+  box-shadow: 0 2px 10px rgba(217, 105, 62, 0.26);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .guide-shell .guide-button:hover {
-    opacity: 0.9;
+    background: #9e3b17;
+    transform: translateY(-1px);
     text-decoration: none;
+  }
+  :root[data-theme="dark"] .guide-shell .guide-button:hover {
+    background: #e47b52;
   }
 }
 
@@ -1145,7 +1321,9 @@ nav.top .editorial-tabs {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .editorial-tabs a::after,
   .guide-shell a.guide-card,
+  .guide-shell .guide-button,
   .guide-shell .guide-table-cta,
   .guide-shell .guide-place-card .guide-place-ticket,
   .guide-shell .guide-place-card .guide-place-link {
@@ -1153,6 +1331,8 @@ nav.top .editorial-tabs {
   }
 
   .guide-shell a.guide-card:active,
+  .guide-shell .guide-button:hover,
+  .guide-shell .guide-button:active,
   .guide-shell .guide-table-cta:hover,
   .guide-shell .guide-table-cta:active,
   .guide-shell .guide-place-card .guide-place-ticket:hover,
