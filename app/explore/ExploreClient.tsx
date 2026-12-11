@@ -1673,7 +1673,7 @@ export default function ExploreClient({
             {pickLang(EXPLORE_COPY.openAppStore, lang)}
           </a>
           <TestList />
-          <a className="explore-funnel__secondary" href={hrefWithLang("/#app", lang)}>
+          <a className="explore-funnel__secondary" href={hrefWithLang("/planner#app", lang)}>
             {pickLang(EXPLORE_COPY.previewWorkspace, lang)}
           </a>
         </div>

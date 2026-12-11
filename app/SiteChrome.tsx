@@ -307,11 +307,12 @@ function SiteNav() {
     { key: "metro", href: "/metro", zh: "捷運美食", zhHans: "地铁美食", en: "Metro", ja: "駅グルメ", ko: "역 맛집" },
     { key: "travel", href: "/zh-tw/travel", enHref: "/en/travel", zh: "旅行攻略", zhHans: "旅行攻略", en: "Travel", ja: "旅ガイド", ko: "여행" },
     { key: "posts", href: "/zh-tw/posts", zh: "城市貼文", zhHans: "城市贴文", en: "Posts", ja: "街ポスト", ko: "포스트" },
-    { key: "app", href: "/#app", zh: "App", zhHans: "App", en: "App", ja: "App", ko: "App" },
+    { key: "app", href: "/planner#app", zh: "App", zhHans: "App", en: "App", ja: "App", ko: "App" },
   ] as const;
   const primaryLinks = primaryNav.map((item) => {
     const isCurrent =
       (item.key === "home" && pathname === "/") ||
+      (item.key === "app" && pathname === "/planner") ||
       (item.key === "explore" && (pathname === "/explore" || pathname.startsWith("/explore/"))) ||
       (item.key === "metro" &&
         (pathname === "/metro" ||

@@ -3,6 +3,11 @@
 
   const params = new URLSearchParams(window.location.search);
   const isScreenshot = params.get('screenshot') === '1';
+  const LEGACY_WORKSPACE_HASH_RE = /^#(?:app|trips|collection|atlas|journey)(?:\?.*)?$/i;
+  if (!isScreenshot && LEGACY_WORKSPACE_HASH_RE.test(window.location.hash)) {
+    window.location.replace(`/planner${window.location.search}${window.location.hash}`);
+    return;
+  }
   const forceReduced = params.get('reducedMotion') === '1';
   const paramP = params.has('p') ? clamp01(parseFloat(params.get('p'))) : null;
 
@@ -832,17 +837,23 @@
       return;
     }
 
+    const syncRestoredScroll = () => {
+      if (paramP !== null) return;
+      const restoredP = readScrollP();
+      currentP = restoredP;
+      targetP = restoredP;
+      render(currentP, smoothPtrX, smoothPtrY);
+    };
+
     if (paramP !== null) {
       const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
       window.scrollTo(0, Math.round(paramP * maxScroll));
       currentP = paramP;
       targetP = paramP;
+      render(currentP, 0, 0);
+    } else {
+      syncRestoredScroll();
     }
-
-    render(currentP, 0, 0);
-    await waitForImages([layers.s1Scene, layers.s1Mid, layers.s1Near], 5500);
-    if (loader) loader.classList.add('is-hidden');
-    warmDecodeRemaining();
 
     window.addEventListener(
       'scroll',
@@ -852,6 +863,15 @@
       },
       { passive: true }
     );
+
+    window.addEventListener('pageshow', (ev) => {
+      if (ev.persisted) syncRestoredScroll();
+    });
+
+    await waitForImages([layers.s1Scene, layers.s1Mid, layers.s1Near], 5500);
+    syncRestoredScroll();
+    if (loader) loader.classList.add('is-hidden');
+    warmDecodeRemaining();
 
     window.addEventListener('resize', () => {
       targetP = readScrollP();
