@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 test("apple-app-site-association matches SAV-E Universal Links and App Clip bundle IDs", () => {
@@ -38,8 +38,11 @@ test("next.config.ts, vercel.json, and proxy.ts serve AASA as application/json a
     ),
   );
 
+  // /p/[code] is served natively via Next.js SSR Route Handler for instant render + dynamic OG tags.
+  assert.ok(existsSync("app/p/[code]/route.ts"), "missing native SSR route handler app/p/[code]/route.ts");
+
   for (const [source, destSuffix] of [
-    ["/p/:path*", "/p/:path*"],
+    ["/_expo/:path*", "/_expo/:path*"],
     ["/trip", "/trip"],
     ["/trip/:path+", "/trip/:path+"],
     ["/list", "/list"],
@@ -55,10 +58,12 @@ test("next.config.ts, vercel.json, and proxy.ts serve AASA as application/json a
     );
   }
 
-  // Ensure no rewrite inside async rewrites() shadows /trips or /trips/*.
+  // Ensure no rewrite inside async rewrites() shadows /trips, /trips/*, or native /p/[code].
   const rewritesBlock = nextConfigSource.match(/async rewrites\(\)\s*\{[\s\S]*?\n  \},/)?.[0] ?? "";
   assert.ok(rewritesBlock.length > 0, "missing async rewrites() block in next.config.ts");
   assert.doesNotMatch(rewritesBlock, /source:\s*"\/trips(?::|\/|")/);
+  assert.doesNotMatch(rewritesBlock, /source:\s*"\/p(?::|\/|")/);
   assert.match(proxySource, /export function isAppShareRewritePath\(path: string\): boolean/);
   assert.match(proxySource, /if \(!explicit && format !== "markdown" && isAppShareRewritePath\(path\)\) return NextResponse\.next\(\);/);
+  assert.match(proxySource, /_next\/\|_expo\//);
 });

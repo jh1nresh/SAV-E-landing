@@ -89,4 +89,4 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/((?!_next/|assets/|metro/images/|trips/).*)"] };
+export const config = { matcher: ["/((?!_next/|_expo/|assets/|metro/images/|trips/).*)"] };
