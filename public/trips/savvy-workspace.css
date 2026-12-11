@@ -1,7 +1,7 @@
 @media (min-width: 801px){html{scrollbar-gutter:stable}}
 :root{--ink:var(--sakura-ink,#1e1d1b);--muted:var(--sakura-muted,#5f5b55);--line:var(--sakura-line,rgba(30,29,27,.14));--paper:var(--sakura-paper,#ffffff);--green:var(--sakura-brand,#1e1d1b);--canvas:var(--sakura-canvas,#faf9f4);--accent:var(--sakura-focus,#b8481f);color:var(--ink);font:16px/1.5 var(--sakura-type,"Avenir Next","PingFang TC","Noto Sans TC",system-ui,sans-serif);background:var(--canvas)}
 *{box-sizing:border-box}body{margin:0}a{color:inherit}button,input,select,textarea{font:inherit}button{cursor:pointer}button,a,input,select,textarea{touch-action:manipulation}:focus-visible{outline:3px solid var(--sakura-focus,#b8481f);outline-offset:3px}[hidden]{display:none!important}
-.skip{position:absolute;left:.5rem;top:-6rem;background:var(--paper);padding:1rem;z-index:20}.skip:focus{top:.5rem}
+.skip{position:absolute;left:.5rem;top:-6rem;background:var(--paper);padding:1rem;z-index:40}.skip:focus{position:fixed;top:.5rem;z-index:40}
 .appbar{background:rgba(250,249,244,.90);border-bottom:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .shellbar{width:min(100% - clamp(2rem,6vw,5rem),85rem);margin:auto;min-height:3.75rem;display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:1rem}
 .workspace,.shellfoot{width:min(100% - clamp(2rem,7vw,8rem),96rem);margin:auto}

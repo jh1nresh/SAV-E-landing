@@ -307,7 +307,7 @@
   border: 1px solid var(--sakura-line, rgba(30, 29, 27, 0.14));
   border-radius: 16px;
   box-shadow: 0 2px 10px rgba(30, 29, 27, 0.04);
-  scroll-margin-top: 24px;
+  scroll-margin-top: 84px;
   overflow-wrap: anywhere;
   transition: transform 180ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), box-shadow 180ms ease, border-color 180ms ease;
 }
