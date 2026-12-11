@@ -1,16 +1,24 @@
 import { expect, test } from "@playwright/test";
 
-test("the workspace is the crawlable homepage and links to the public library", async ({ request }) => {
+test("homepage / is crawlable and links to guides while /planner serves the trip workspace", async ({ request }) => {
   const home = await request.get("/", { headers: { Accept: "text/html" } });
   expect(home.ok()).toBe(true);
   expect(home.headers()["cache-control"]).toContain("public");
   expect(home.headers()["cache-control"]).toContain("s-maxage=3600");
   const html = await home.text();
   expect(html).toContain('<link rel="canonical" href="https://savvy.jeezlabs.io/">');
-  expect(html).toContain("<h1>Savvy 美食地圖收藏 App</h1>");
-  for (const path of ["/zh-tw/travel", "/zh-tw/posts", "/metro", "/privacy"]) {
+  expect(html).toContain('<meta name="apple-itunes-app" content="app-id=6769216556">');
+  expect(html).toContain(">SAVVY</h1>");
+  for (const path of ["/explore", "/zh-tw/travel", "/zh-tw/posts", "/zh-tw/guides", "/metro", "/shanghai", "/planner", "/privacy", "/support"]) {
     expect(html).toContain(`href="${path}"`);
   }
+  const planner = await request.get("/planner", { headers: { Accept: "text/html" } });
+  expect(planner.ok()).toBe(true);
+  expect(planner.headers()["cache-control"]).toContain("public");
+  expect(planner.headers()["cache-control"]).toContain("s-maxage=3600");
+  const plannerHtml = await planner.text();
+  expect(plannerHtml).toContain('<link rel="canonical" href="https://savvy.jeezlabs.io/planner">');
+  expect(plannerHtml).toContain("<h1>Savvy 美食地圖收藏 App</h1>");
   for (const city of ["taipei", "shanghai"]) {
     const oldMapLink = await request.get(`/?city=${city}`, { maxRedirects: 0 });
     expect(oldMapLink.status()).toBe(308);
@@ -28,9 +36,59 @@ test("the workspace is the crawlable homepage and links to the public library", 
   }
 });
 
-test("home opens collections and Atlas, and Shanghai links to the Lan Xin guide", async ({ page }) => {
+test("flagship / Travel Poster landing page covers download CTAs, 5-chapter scrubber, 2-tab Scene 3 switch, modals, and responsive fit", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [320, 390, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow, `flagship / overflow at ${width}px`).toBeLessThanOrEqual(0);
+  }
+
+  await page.setViewportSize({ width: 1280, height: 844 });
   await page.goto("/");
+  await expect(page.locator("#corner-header")).toBeVisible();
+  for (const href of ["/explore", "/metro", "/zh-tw/travel", "/zh-tw/posts", "/planner"]) {
+    await expect(page.locator(`#corner-nav a[href="${href}"]`)).toBeVisible();
+  }
+  await expect(page.locator("#cover-title")).toHaveText("SAVVY");
+  await expect(page.locator("#cover-actions a.cover-cta--primary")).toHaveAttribute(
+    "href",
+    "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
+  );
+  await page.locator("#cover-actions button[data-open-modal='modal-download']").click();
+  await expect(page.locator("#modal-download")).toBeVisible();
+  await page.locator("#modal-download [data-close-modal]").click();
+  await expect(page.locator("#modal-download")).toBeHidden();
+
+  // Mobile 320px opens guide drawer menu cleanly without overflow
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.locator("#nav-menu summary").click();
+  await expect(page.locator('#nav-menu a[href="/explore"]')).toBeVisible();
+  await expect(page.locator('#nav-menu a[href="/shanghai"]')).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#nav-menu")).not.toHaveAttribute("open", "");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+  await page.setViewportSize({ width: 1280, height: 844 });
+  // Navigate to Scene 3 and test 2-tab app switch + bottom 5-chapter scrubber
+  await page.goto("/?p=0.50");
+  await expect(page.locator("#story-scrubber")).toBeVisible();
+  await expect(page.locator("[data-app3-tab]")).toHaveCount(2);
+  await page.locator('[data-app3-tab="plan"]').click();
+  await expect(page.locator("#app-3-img")).toHaveAttribute("src", "/landing/assets/app/trip-planner-zh.webp");
+
+  // Jump to Scene 5 Finale and verify dark theme + language toggle
+  await page.locator('#story-scrubber [data-chapter="4"]').click();
+  await expect(page.locator("#story-scrubber")).toHaveAttribute("data-theme", "dark");
+  await page.locator("#lang-toggle").click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator('[data-i18n="b5Title"]')).toHaveText("Collect every real visit in your walk passport");
+});
+
+test("/planner opens collections and Atlas, and Shanghai links to the Lan Xin guide", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/planner");
   const main = page.locator("#workspace");
   await expect(page.locator(".workspace-tabs .seams span")).toHaveCount(6);
   await expect(page.locator(".appbar .mobile-nav")).toBeHidden();
@@ -45,18 +103,18 @@ test("home opens collections and Atlas, and Shanghai links to the Lan Xin guide"
   await expect(page.locator('.workspace-tabs a[href="/zh-tw/travel"]')).toHaveText("旅行攻略");
   await expect(page.locator('.workspace-tabs a[href="/zh-tw/posts"]')).toHaveText("城市貼文");
   await expect(page.locator('.workspace-tabs a[href="#app"]')).toHaveText("App");
-  // Legacy workspace hash deep-links remain functional
-  await page.goto("/#collection");
+  // Legacy workspace hash deep-links remain functional on /planner
+  await page.goto("/planner#collection");
   await expect(main.getByRole("heading", { name: "攻略與原文" })).toBeVisible();
   await main.getByRole("combobox", { name: "依內容類型篩選" }).selectOption("post");
   await expect(main.locator('.col-ws-publications a[href^="https://www.threads.com/"]').first()).toBeVisible();
-  await page.goto("/#atlas");
+  await page.goto("/planner#atlas");
   await expect(main.locator(".atlas-ws-stat strong")).toHaveText("0 / 9");
   await main.getByRole("button", { name: "我去過上海" }).click();
   await expect(main.locator(".atlas-ws-stat strong")).toHaveText("1 / 9");
-  await page.goto("/#journey");
+  await page.goto("/planner#journey");
   await expect(main.getByRole("heading", { name: "遊記", exact: true })).toBeVisible();
-  await page.goto("/#trips");
+  await page.goto("/planner#trips");
   await main.locator('a[href^="#trip/shanghai-walk"]').first().click();
   await main.getByRole("link", { name: "蘭心", exact: true }).press("Enter");
   await expect(page).toHaveURL(/#guide\/shanghai.*stop=lan-xin/);
@@ -66,7 +124,7 @@ test("home opens collections and Atlas, and Shanghai links to the Lan Xin guide"
 test("the phone menu opens with a keyboard and closes after choosing a workspace tab", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#trips");
+  await page.goto("/planner#trips");
   const menu = page.locator(".appbar .mobile-nav");
   const trigger = menu.locator("summary");
   await expect(trigger).toHaveAccessibleName("選單");
@@ -95,7 +153,7 @@ test("the brand, language or beta controls, and hamburger fit at 320px in both l
   await page.setViewportSize({ width: 320, height: 700 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [path, header, controls] of [
-    ["/", ".shellbar", ".header-actions"],
+    ["/planner", ".shellbar", ".header-actions"],
     ["/zh-tw/travel", "nav.top", ".header-actions"],
   ]) {
     for (const lang of ["zh-Hant", "en"]) {
@@ -126,7 +184,7 @@ test("Sakuga signup buttons close, validate and confirm using the existing API",
     await route.fulfill({ json: { state: "confirmed" } });
   });
 
-  await page.goto("/#app");
+  await page.goto("/planner#app");
   await expect(page.locator('meta[name="apple-itunes-app"]')).toHaveAttribute("content", "app-id=6769216556");
   await expect(page.locator(".appbar").getByRole("link", { name: "預購 iOS App" })).toHaveAttribute(
     "href",
@@ -164,7 +222,7 @@ test("English signup labels and confirmation expose both Pre-Order and TestFligh
   await page.setViewportSize({ width: 320, height: 700 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.route("**/api/test-list", route => route.fulfill({ json: { state: "confirmed" } }));
-  await page.goto("/?lang=en#app");
+  await page.goto("/planner?lang=en#app");
   await expect(page.locator(".appbar").getByRole("link", { name: "Pre-Order App" })).toHaveAttribute(
     "href",
     "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
@@ -209,7 +267,7 @@ for (const width of [320, 1280]) {
   test(`Atlas switches between city scenes and metro food at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 320 ? 667 : 800 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/#atlas");
+    await page.goto("/planner#atlas");
     const views = page.locator(".atlas-ws-views");
     await expect(views.getByRole("link", { name: "城市", exact: true })).toHaveAttribute("aria-current", "page");
     await expect(page.locator(".atlas-ws-metro-frame")).toHaveCount(0);
@@ -272,7 +330,7 @@ for (const width of [320, 1280]) {
 
 test("an English deep link opens Atlas directly in the English metro view", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 667 });
-  await page.goto("/?lang=en#atlas?view=metro");
+  await page.goto("/planner?lang=en#atlas?view=metro");
   const frame = page.frameLocator(".atlas-ws-metro-frame");
   await expect(frame.locator("html")).toHaveAttribute("lang", "en");
   await expect(frame.locator("#shanghai")).toBeVisible();
@@ -287,7 +345,7 @@ test("an English deep link opens Atlas directly in the English metro view", asyn
 
 test("Sakuga Atlas tabs animate in place and retain keyboard focus", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#atlas");
+  await page.goto("/planner#atlas");
   const views = page.locator(".atlas-ws-views");
   const rail = views.locator("sakuga-tabs");
   await expect(rail.locator(".seams span")).toHaveCount(2);
@@ -312,7 +370,7 @@ test("Explore hero image fills 100% of the spotlight card width across desktop v
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("/planner");
     const track = page.locator(".trip-feature .trip-cover-track").first();
     const win = page.locator(".trip-feature .trip-window").first();
     const img = page.locator(".trip-feature .trip-window .trip-photo").first();
@@ -329,9 +387,9 @@ test("Explore hero image fills 100% of the spotlight card width across desktop v
   }
 });
 
-test("Scheme A homepage renders editorial desk, explore filter/search, metro pills, and collapsible travel tools", async ({ page }) => {
+test("Scheme A workspace renders editorial desk, explore filter/search, metro pills, and collapsible travel tools", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/planner");
 
   // Clutter removed: no fake trip-stats or duplicate hero quick-link bar
   await expect(page.locator(".trip-stats")).toHaveCount(0);
@@ -382,16 +440,16 @@ test("Scheme A homepage renders editorial desk, explore filter/search, metro pil
   await expect(toolsDrawer.locator("time[data-zone]").first()).toHaveText(/^\d{2}:\d{2}$/);
 });
 
-test("Scheme A homepage has zero horizontal overflow across viewports and translates cleanly in English", async ({ page }) => {
+test("Scheme A workspace has zero horizontal overflow across viewports and translates cleanly in English", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [320, 390, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("/planner");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(0);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/?lang=en");
+  await page.goto("/planner?lang=en");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Savvy saved-place app");
   await expect(page.locator(".home-weekly-head h2")).toHaveText("Weekly picks");
   await expect(page.locator(".home-explore-head h2")).toHaveText("Explore city finds");
@@ -411,6 +469,6 @@ test("Scheme A homepage has zero horizontal overflow across viewports and transl
       ]),
     );
   });
-  await page.goto("/");
+  await page.goto("/planner");
   await expect(page.locator('a[href="#trip/shanghai-walk"] small')).toHaveText("2 天 · 5 個地點");
 });

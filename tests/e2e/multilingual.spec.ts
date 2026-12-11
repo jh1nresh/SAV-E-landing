@@ -94,16 +94,16 @@ test("5-language selector switches language, updates html[lang], and persists ac
   await expect(page.locator('nav.top .editorial-tabs a[href="/en/travel?lang=ja"]')).toBeVisible();
 });
 
-test("homepage workspace renders all 5 languages via header popover, #workspace-language, aliases, and #app tab", async ({
+test("planner workspace renders all 5 languages via header popover, #workspace-language, aliases, and #app tab", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/?lang=ja_JP");
+  await page.goto("/planner?lang=ja_JP");
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await expect(page.locator('.workspace-tabs a[href="/en/travel?lang=ja"]')).toBeVisible();
 
-  await page.goto("/");
+  await page.goto("/planner");
   const trigger = page.locator("button[data-lang-trigger]");
   const menu = page.locator("#workspace-lang-menu");
   const select = page.locator("#workspace-language");
@@ -123,7 +123,7 @@ test("homepage workspace renders all 5 languages via header popover, #workspace-
   }
 
   // Verify #app tab renders visible localized heading in ja/ko/zh-Hans without blanking
-  await page.goto("/?lang=ko#app");
+  await page.goto("/planner?lang=ko#app");
   await expect(page.locator("html")).toHaveAttribute("lang", "ko");
   await expect(page.locator(".app-hero-title")).toContainText("저장한 맛집을,");
 });

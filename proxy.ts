@@ -27,7 +27,7 @@ export function isPublicCacheableHtmlPath(path: string): boolean {
     path.startsWith("/explore/") ||
     path.startsWith("/zh-tw/") ||
     path.startsWith("/en/") ||
-    ["/about", "/docs", "/contact", "/privacy", "/support", "/earlyaccess"].includes(path)
+    ["/about", "/docs", "/contact", "/privacy", "/support", "/earlyaccess", "/planner"].includes(path)
   );
 }
 
@@ -89,4 +89,4 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/((?!_next/|_expo/|assets/|metro/images/|trips/).*)"] };
+export const config = { matcher: ["/((?!_next/|_expo/|assets/|landing/|metro/images/|trips/).*)"] };
