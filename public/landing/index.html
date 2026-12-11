@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F3ECDC">
+  <meta name="apple-itunes-app" content="app-id=6769216556">
+  <title>Savvy 美食地圖收藏 App｜把想去的地方存成地圖</title>
+  <meta name="description" content="Savvy 是美食地圖收藏 App：台灣、大陸到全球 73 城，把 IG、小紅書、Threads、抖音刷到的好店一鍵存成照片牆與實景圖釘地圖，跨平台無業配真實共識、順路步行排程與你的散步護照。">
+  <link rel="canonical" href="https://savvy.jeezlabs.io/">
+  <link rel="alternate" type="text/markdown" href="https://savvy.jeezlabs.io/index.md">
+  <link rel="service-desc" href="/openapi.json" type="application/json">
+  <link rel="service-doc" href="/docs">
+  <meta name="keywords" content="美食地圖收藏 App, 美食地圖, 旅行攻略, place memory">
+  <link rel="describedby" href="/llms.txt">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Savvy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:url" content="https://savvy.jeezlabs.io/">
+  <meta property="og:title" content="Savvy 美食地圖收藏 App｜把想去的地方存成地圖">
+  <meta property="og:description" content="把 IG、小紅書、Threads、抖音刷到的好店一鍵存成照片牆與實景圓形圖釘地圖，抵達按下我到了收成散步護照。">
+  <meta property="og:image" content="https://savvy.jeezlabs.io/assets/savvy-share-monochrome.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Savvy 美食收藏、城市地圖與旅行規劃">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Savvy 美食地圖收藏 App｜把想去的地方存成地圖">
+  <meta name="twitter:description" content="把刷到的好店，變成真的去過。台灣、大陸到全球 73 城美食與旅行地圖收藏 App。">
+  <meta name="twitter:image" content="https://savvy.jeezlabs.io/assets/savvy-share-monochrome.png">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@graph":[
+    {"@type":"WebSite","@id":"https://savvy.jeezlabs.io/#website","name":"Savvy","url":"https://savvy.jeezlabs.io/","inLanguage":"zh-Hant","publisher":{"@id":"https://savvy.jeezlabs.io/#organization"}},
+    {"@type":"Organization","@id":"https://savvy.jeezlabs.io/#organization","name":"Savvy","url":"https://savvy.jeezlabs.io/","sameAs":["https://www.threads.com/@savvysave_","https://www.instagram.com/savvysave_/","https://x.com/savvysave_","https://xhslink.cn/o/19TJXmbP1bp","https://github.com/jh1nresh/SAV-E-landing"]},
+    {"@type":"SoftwareApplication","@id":"https://savvy.jeezlabs.io/#app","name":"Savvy","url":"https://savvy.jeezlabs.io/","downloadUrl":"https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556","installUrl":"https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556","operatingSystem":"iOS","applicationCategory":"TravelApplication","keywords":"美食地圖收藏 App, 美食地圖, 旅行攻略, place memory","description":"Savvy 是美食地圖收藏 App：儲存社群連結，確認地點後收藏到地圖，並用來排行程。","publisher":{"@id":"https://savvy.jeezlabs.io/#organization"}}
+  ]}
+  </script>
+  <link rel="icon" type="image/png" href="/icon.png">
+  <link rel="stylesheet" href="/landing/styles.css">
+</head>
+<body>
+  <div id="stage-loader" class="stage-loader" role="status" aria-live="polite">
+    <div class="loader-inner">
+      <img class="loader-wordmark" src="/landing/assets/savvy-wordmark.webp" alt="Savvy" width="356" height="120">
+      <div class="loader-bar"><span class="loader-fill"></span></div>
+    </div>
+  </div>
+
+  <!-- Hidden & inert at p = 0; revealed cleanly once scrolling begins -->
+  <header id="corner-header" class="corner-header" data-theme="light" inert>
+    <a class="corner-brand" href="#top" data-scroll-top aria-label="Savvy">
+      <img class="corner-brand-icon" src="/landing/assets/savvy-icon-g4d.svg" alt="" width="24" height="24">
+      <span class="corner-brand-name" translate="no">Savvy</span>
+    </a>
+    <div class="corner-actions">
+      <button type="button" class="corner-btn corner-btn--ghost" id="lang-toggle" data-lang-toggle>EN</button>
+      <button type="button" class="corner-btn corner-btn--ghost" data-open-modal="modal-info" data-i18n="navInfo">方案與問答</button>
+      <button type="button" class="corner-btn corner-btn--solid" data-open-modal="modal-download" data-i18n="navCta">免費預購</button>
+    </div>
+  </header>
+
+  <main id="stage" class="stage" aria-label="Savvy Travel Poster Story">
+    <div class="stage-canvas" id="stage-canvas">
+
+      <!-- SCENE 1: Opening Cover -->
+      <section class="scene" id="scene-1" data-scene="1" aria-label="Savvy Opening Cover">
+        <img class="layer layer-scene" id="s1-scene" src="/landing/assets/layers/s1-scene-3840.webp" alt="Screenprint East Asian brick arcades and sycamore lane" width="3840" height="2160" fetchpriority="high">
+        <div class="cover-title-plane" id="cover-title-plane">
+          <h1 class="cover-title" id="cover-title" translate="no">SAVVY</h1>
+          <p class="cover-subtitle" id="cover-subtitle" data-i18n="coverSub">把刷到的好店，變成真的去過。</p>
+          <div class="cover-actions" id="cover-actions">
+            <a class="cover-cta cover-cta--primary" href="https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="ctaPreorder">App Store 免費預購</span>
+              <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8h9m0 0L8.8 4.3M12.5 8l-3.7 3.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <button type="button" class="cover-cta cover-cta--secondary" data-open-modal="modal-download" data-i18n="ctaTestflight">TestFlight 搶先試用</button>
+          </div>
+          <button type="button" class="cover-scroll-cue" id="cover-scroll-cue" data-chapter="1">
+            <span data-i18n="coverScroll">向下探索五幕體驗</span>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.5v9m0 0l3.5-3.5M8 12.5L4.5 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <img class="layer layer-mid" id="s1-mid" src="/landing/assets/layers/s1-mid-3840.webp" alt="" width="3840" height="2160" aria-hidden="true">
+        <img class="layer layer-near" id="s1-near" src="/landing/assets/layers/s1-near-3840.webp" alt="" width="3840" height="2160" aria-hidden="true">
+      </section>
+
+      <!-- SCENE 2: Saved Photo Wall -->
+      <section class="scene" id="scene-2" data-scene="2" aria-label="Saved Photo Wall">
+        <img class="layer layer-scene" id="s2-scene" src="/landing/assets/layers/s2-scene-3840.webp" alt="Screenprint morning cafe interior overlooking red brick lane" width="3840" height="2160">
+        <img class="layer layer-mid" id="s2-mid" src="/landing/assets/layers/s2-mid-3840.webp" alt="" width="3840" height="2160" aria-hidden="true">
+        <img class="layer layer-near" id="s2-near" src="/landing/assets/layers/s2-near-3840.webp" alt="" width="3840" height="2160" aria-hidden="true">
+      </section>
+
+      <!-- SCENE 3: Photo-Pin Pocket Map & Walkable Route -->
+      <section class="scene" id="scene-3" data-scene="3" aria-label="Photo-Pin Pocket Map">
+        <img class="layer layer-scene" id="s3-scene" src="/landing/assets/layers/s3-scene-3840.webp" alt="Screenprint terracotta city rooftops and walking boulevards" width="3840" height="2160">
+        <img class="layer layer-mid" id="s3-mid" src="/landing/assets/layers/s3-mid-3840.webp" alt="" width="3840" height="2160" aria-hidden="true">
+        <img class="layer layer-near" id="s3-near" src="/landing/assets/layers/s3-near-3840.webp" alt="" width="3840" height="2160" aria-hidden="true">
+      </section>
+
+      <!-- SCENE 4: Unbiased Cross-Platform Consensus -->
+      <section class="scene" id="scene-4" data-scene="4" aria-label="Cross-Platform Consensus">
+        <img class="layer layer-scene" id="s4-scene" src="/landing/assets/layers/s4-scene-3840.webp" alt="Gouache dusk night-market street stalls under midnight indigo sky" width="3840" height="2160">
+        <img class="layer layer-mid" id="s4-mid" src="/landing/assets/layers/s4-mid-3840.webp" alt="" width="3840" height="2160" aria-hidden="true">
+        <img class="layer layer-near" id="s4-near" src="/landing/assets/layers/s4-near-3840.webp" alt="" width="3840" height="2160" aria-hidden="true">
+      </section>
+
+      <!-- SCENE 5: Your Memory Walk Passport & Finale -->
+      <section class="scene" id="scene-5" data-scene="5" aria-label="Walk Passport Finale">
+        <img class="layer layer-scene" id="s5-scene" src="/landing/assets/layers/s5-scene-3840.webp" alt="Screenprint warm late-night tea-bar interior" width="3840" height="2160">
+        <img class="layer layer-mid" id="s5-mid" src="/landing/assets/layers/s5-mid-3840.webp" alt="" width="3840" height="2160" aria-hidden="true">
+        <img class="layer layer-near" id="s5-near" src="/landing/assets/layers/s5-near-3840.webp" alt="" width="3840" height="2160" aria-hidden="true">
+      </section>
+
+      <!-- ONE-WAY PHYSICAL TRANSITION WIPES -->
+      <div class="wipe-plane" id="wipe-plane" aria-hidden="true">
+        <img class="wipe-layer" id="wipe-12" src="/landing/assets/layers/w12-pillar-3840.webp" alt="" width="3840" height="2160">
+        <img class="wipe-layer" id="wipe-23" src="/landing/assets/layers/w23-pillar-3840.webp" alt="" width="3840" height="2160">
+        <img class="wipe-layer" id="wipe-34" src="/landing/assets/layers/w34-ledge-3840.webp" alt="" width="3840" height="2160">
+        <img class="wipe-layer" id="wipe-45-left" src="/landing/assets/layers/w45-door-left-3840.webp" alt="" width="3840" height="2160">
+        <img class="wipe-layer" id="wipe-45-right" src="/landing/assets/layers/w45-door-right-3840.webp" alt="" width="3840" height="2160">
+      </div>
+    </div>
+
+    <!-- STORY COPY + REAL SAVVY iOS APP SHOWCASE LAYERS -->
+    <div class="story-layer" id="story-layer">
+
+      <!-- Beat 2 -->
+      <article class="beat beat--light beat--s2" id="beat-2" aria-hidden="true">
+        <h2 data-i18n="b2Title">刷到的好店，&#10;一鍵收成照片牆</h2>
+        <p data-i18n="b2Body">從 IG、小紅書、Threads 到抖音，分享連結就由 AI 免費辨識正確分店並保留原創作者出處。台北、上海到全球好店排成實景照片牆，想去與去過一眼分辨。</p>
+      </article>
+      <figure class="app-stage app-stage--right" id="app-2" aria-hidden="true">
+        <div class="iphone-frame" data-tilt-frame>
+          <span class="iphone-island" aria-hidden="true"></span>
+          <img id="app-2-img" src="/landing/assets/app/b253-wall-zh.webp" alt="Savvy iOS Photo Wall" width="720" height="1560">
+        </div>
+      </figure>
+
+      <!-- Beat 3 -->
+      <article class="beat beat--light beat--s3" id="beat-3" aria-hidden="true">
+        <h2 data-i18n="b3Title">實景圓形圖釘，&#10;自動排好順路散步</h2>
+        <p data-i18n="b3Body">地圖上直接看見店面與招牌菜圖釘，不必對著愛心猜店名。依生活圈自動排好 1 到 3 天步行路線，台灣、大陸到全球 73 城都能與旅伴共享。</p>
+      </article>
+      <figure class="app-stage app-stage--left" id="app-3" aria-hidden="true">
+        <div class="iphone-frame" data-tilt-frame>
+          <span class="iphone-island" aria-hidden="true"></span>
+          <img id="app-3-img" src="/landing/assets/app/map-pins-zh.webp" alt="Savvy iOS Photo-Pin Map and Walkable Route" width="720" height="1560">
+        </div>
+        <div class="app-switch" id="app3-switch" role="group" aria-label="Switch Savvy app view">
+          <span class="sliding-pill" id="app3-pill" aria-hidden="true"></span>
+          <button type="button" class="app-switch-btn is-active" data-app3-tab="map" data-i18n="tabMap">實景圖釘</button>
+          <button type="button" class="app-switch-btn" data-app3-tab="plan" data-i18n="tabPlan">順路行程</button>
+        </div>
+      </figure>
+
+      <!-- Beat 4 -->
+      <article class="beat beat--dark beat--s4" id="beat-4" aria-hidden="true">
+        <h2 data-i18n="b4Title">跨平台真實共識，&#10;好評踩雷一次看</h2>
+        <p data-i18n="b4Body">不收店家買榜、不混入灌水星等。Savvy 彙整跨平台創作者真實評價、缺點提醒與必點菜單並保留原文出處，進大陸更內建外卡實測與打車卡。</p>
+      </article>
+      <figure class="app-stage app-stage--right" id="app-4" aria-hidden="true">
+        <div class="iphone-frame iphone-frame--night" data-tilt-frame>
+          <span class="iphone-island" aria-hidden="true"></span>
+          <img id="app-4-img" src="/landing/assets/app/place-detail-zh.webp" alt="Savvy iOS Unbiased Social Consensus Detail" width="720" height="1560">
+        </div>
+      </figure>
+
+      <!-- Beat 5 -->
+      <article class="beat beat--dark beat--s5" id="beat-5" aria-hidden="true">
+        <h2 data-i18n="b5Title">把每次造訪，&#10;收成你的散步護照</h2>
+        <p data-i18n="b5Body">清楚分開想去與去過，每一次真實造訪都留下專屬花邊郵票與跨城足跡。繁簡英日韓五語支援，免費版存滿 50 處後所有收藏與印章永久保留。</p>
+        <div class="finale-actions">
+          <a class="cta-btn cta-btn--primary" href="https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="ctaPreorder">App Store 免費預購</span>
+            <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8h9m0 0L8.8 4.3M12.5 8l-3.7 3.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <button type="button" class="cta-btn cta-btn--secondary" data-open-modal="modal-download" data-i18n="ctaTestflight">TestFlight 搶先試用</button>
+        </div>
+        <div class="finale-links">
+          <button type="button" class="finale-text-link" data-open-modal="modal-info" data-i18n="ctaPlans">方案與常見問題</button>
+          <a class="finale-text-link" href="/explore" data-i18n="linkExplore">逛全球 73 城無業配地圖</a>
+        </div>
+      </article>
+      <figure class="app-stage app-stage--finale" id="app-5" aria-hidden="true">
+        <div class="iphone-frame iphone-frame--night" data-tilt-frame>
+          <span class="iphone-island" aria-hidden="true"></span>
+          <img id="app-5-img" src="/landing/assets/app/memory-walk-zh.webp" alt="Savvy iOS Memory Walk Passport" width="720" height="1560">
+        </div>
+      </figure>
+    </div>
+
+    <!-- Bottom 5-Chapter Quick Navigation Scrubber (hidden at p = 0) -->
+    <nav class="story-scrubber" id="story-scrubber" data-theme="light" aria-label="Jump to story chapter" inert>
+      <span class="sliding-pill" id="scrub-pill" aria-hidden="true"></span>
+      <button type="button" class="scrub-btn is-active" data-chapter="0" data-i18n="ch0">封面</button>
+      <button type="button" class="scrub-btn" data-chapter="1" data-i18n="ch1">照片牆</button>
+      <button type="button" class="scrub-btn" data-chapter="2" data-i18n="ch2">圓釘地圖</button>
+      <button type="button" class="scrub-btn" data-chapter="3" data-i18n="ch3">真實共識</button>
+      <button type="button" class="scrub-btn" data-chapter="4" data-i18n="ch4">散步護照</button>
+    </nav>
+  </main>
+
+  <div id="top" class="scroll-track" aria-hidden="true"></div>
+
+  <!-- MODAL 1: Download & TestFlight -->
+  <dialog id="modal-download" class="savvy-dialog" aria-labelledby="modal-download-title">
+    <div class="dialog-head">
+      <h2 id="modal-download-title" data-i18n="mDlTitle">下載與預購 Savvy iOS</h2>
+      <button type="button" class="dialog-close" data-close-modal data-i18n="btnClose">關閉</button>
+    </div>
+    <div class="dialog-body">
+      <p class="dialog-lead" data-i18n="mDlLead">目前提供 App Store 免費預購（上架日自動下載），也可以立刻加入 TestFlight 搶先版開始整理你的城市口袋名單。</p>
+      <div class="dialog-cards">
+        <div class="dialog-card">
+          <h3 data-i18n="mDlAppTitle">App Store 免費預購</h3>
+          <p data-i18n="mDlAppDesc">上架當天自動安裝，免費存 50 處確認地點，AI 連結擷取完全免費。</p>
+          <a class="dialog-cta dialog-cta--dark" href="https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556" target="_blank" rel="noopener noreferrer" data-i18n="mDlAppCta">前往 App Store 預購</a>
+        </div>
+        <div class="dialog-card">
+          <h3 data-i18n="mDlTfTitle">TestFlight 搶先試用</h3>
+          <p data-i18n="mDlTfDesc">今天就在 iPhone 上體驗照片牆、實景圓形圖釘、跨平台真實共識與散步護照。</p>
+          <a class="dialog-cta dialog-cta--outline" href="https://testflight.apple.com/join/aSVm9hRJ" target="_blank" rel="noopener noreferrer" data-i18n="mDlTfCta">開啟 TestFlight 邀請</a>
+        </div>
+      </div>
+      <div class="dialog-foot-links">
+        <a href="/explore" data-i18n="mFootExplore">免下載逛全球 73 城美食地圖</a>
+        <a href="/planner" data-i18n="mFootPlanner">開啟網頁版行程工作台</a>
+        <a href="/support" data-i18n="footSupport">支援中心</a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL 2: Pricing, FAQ & City Guide Resources -->
+  <dialog id="modal-info" class="savvy-dialog savvy-dialog--wide" aria-labelledby="modal-info-title">
+    <div class="dialog-head">
+      <h2 id="modal-info-title" data-i18n="mInfoTitle">透明方案與常見問題</h2>
+      <button type="button" class="dialog-close" data-close-modal data-i18n="btnClose">關閉</button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-cards">
+        <div class="dialog-card">
+          <h3 data-i18n="planFreeTitle">Free 免費使用</h3>
+          <ul class="dialog-list">
+            <li data-i18n="free1">最多收藏 50 處已確認地點，存滿後資料永久保留</li>
+            <li data-i18n="free2">IG、小紅書、Threads、抖音與網頁 AI 連結擷取完全免費</li>
+            <li data-i18n="free3">照片牆、實景圓形圖釘地圖、跨平台真實共識與散步郵票</li>
+            <li data-i18n="free4">繁中、簡中、英、日、韓五語支援，零業配廣告</li>
+          </ul>
+        </div>
+        <div class="dialog-card dialog-card--ink">
+          <h3 translate="no">Savvy Pro</h3>
+          <ul class="dialog-list">
+            <li data-i18n="pro1">無上限地點收藏與跨城市完整散步護照檔案</li>
+            <li data-i18n="pro2">1 到 3 天多日順路步行排程與營業時段標註</li>
+            <li data-i18n="pro3">朋友共享清單與共同排行程</li>
+            <li data-i18n="pro4">價格依 App Store 當地顯示為準，無隱藏條款</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="dialog-faq">
+        <h3 data-i18n="faqTitle">常見問題</h3>
+        <details>
+          <summary data-i18n="q1">跟一般地圖 App 收藏清單有什麼差別？</summary>
+          <p data-i18n="a1">一般導航地圖存了兩百個愛心之後往往忘記誰推薦、必點什麼。Savvy 永久保留原始貼文與創作者出處，彙整跨平台無業配好評與踩雷提醒，並用實景圖釘與散步郵票留住每次造訪。</p>
+        </details>
+        <details>
+          <summary data-i18n="q2">支援台灣、大陸與海外城市嗎？</summary>
+          <p data-i18n="a2">完整支援全球城市，特別針對台灣與大陸（IG、小紅書、Threads、抖音貼文解析、外卡付款實測與中文打車卡）做深度體驗優化。</p>
+        </details>
+        <details>
+          <summary data-i18n="q3">免費版存滿 50 處地點後資料會被刪掉嗎？</summary>
+          <p data-i18n="a3">完全不會。你所有的收藏店家、原文連結與去過印章都會永久完整保留，隨時可檢視整理，需要無上限空間時再升級即可。</p>
+        </details>
+      </div>
+
+      <div class="dialog-foot-links">
+        <a href="/explore" data-i18n="footExplore">73 城探索地圖</a>
+        <a href="/metro" data-i18n="footMetro">台北捷運美食</a>
+        <a href="/shanghai" data-i18n="footShanghai">上海地鐵美食</a>
+        <a href="/zh-tw/travel" data-i18n="footTravel">旅行攻略</a>
+        <a href="/zh-tw/posts" data-i18n="footPosts">城市貼文</a>
+        <a href="/zh-tw/guides" data-i18n="footGuides">收藏教學</a>
+        <a href="/planner" data-i18n="footPlanner">行程工作台</a>
+        <a href="/docs">Savvy API</a>
+        <a href="/privacy" data-i18n="footPrivacy">隱私權政策</a>
+        <a href="/support" data-i18n="footSupport">支援中心</a>
+      </div>
+
+      <div class="dialog-foot-links">
+        <a href="https://www.threads.com/@savvysave_" target="_blank" rel="noopener noreferrer" translate="no">Threads @savvysave_</a>
+        <a href="https://www.instagram.com/savvysave_/" target="_blank" rel="noopener noreferrer" translate="no">Instagram @savvysave_</a>
+        <a href="https://x.com/savvysave_" target="_blank" rel="noopener noreferrer" translate="no">X @savvysave_</a>
+        <a href="https://xhslink.cn/o/19TJXmbP1bp" target="_blank" rel="noopener noreferrer">小紅書</a>
+        <a href="https://github.com/jh1nresh/SAV-E-landing" target="_blank" rel="noopener noreferrer" translate="no">GitHub</a>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/landing/app.js" defer></script>
+</body>
+</html>

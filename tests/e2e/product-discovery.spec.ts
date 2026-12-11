@@ -24,22 +24,34 @@ test("homepage HTML and Markdown identify the same app and verified brand profil
   expect(markdown).toContain("確認地點");
 });
 
-test("workspace rendering keeps the product title and visible app label", async ({ page }) => {
+test("flagship homepage / and /planner keep product titles and visible app labels", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+
   await page.goto("/");
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Savvy 美食地圖收藏 App');
-  await expect(page.locator('.trip-others h2')).toHaveText('我的行程');
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("SAVVY");
+  await expect(page.locator("#cover-subtitle")).toHaveText("把刷到的好店，變成真的去過。");
   await expect(page).toHaveTitle(title);
-  await page.goto('/#app');
-  await expect(page.locator('.app-intro-brand')).toHaveText('Savvy 美食地圖收藏 App');
+
+  await page.goto("/?lang=en");
+  const homeEnglishTitle = "Savvy saved-place app: Keep food and travel finds on your map";
+  await expect(page).toHaveTitle(homeEnglishTitle);
+  await expect(page.locator("#cover-subtitle")).toHaveText("Turn saved links into places you actually walk.");
+
+  await page.goto("/planner");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Savvy 美食地圖收藏 App");
+  await expect(page.locator(".trip-others h2")).toHaveText("我的行程");
   await expect(page).toHaveTitle(title);
-  await page.locator('#workspace-language').selectOption('en');
-  const englishTitle = 'Savvy saved-place app — Keep food and travel finds on your map';
+  await page.goto("/planner#app");
+  await expect(page.locator(".app-intro-brand")).toHaveText("Savvy 美食地圖收藏 App");
+  await expect(page).toHaveTitle(title);
+  await page.locator("#workspace-language").selectOption("en");
+  const englishTitle = "Savvy saved-place app — Keep food and travel finds on your map";
   await expect(page).toHaveTitle(englishTitle);
-  await expect(page.locator('.app-intro-brand')).toHaveText('Savvy saved-place app');
+  await expect(page.locator(".app-intro-brand")).toHaveText("Savvy saved-place app");
   await page.reload();
   await expect(page).toHaveTitle(englishTitle);
-  await page.goto('/#trips');
+  await page.goto("/planner#trips");
   await expect(page).toHaveTitle(englishTitle);
-  await page.locator('#workspace-language').selectOption('zh-Hant');
+  await page.locator("#workspace-language").selectOption("zh-Hant");
   await expect(page).toHaveTitle(title);
 });

@@ -9,7 +9,7 @@ test("all six homepage resources use the Sakura reading layout, including articl
   try {
     const paths = ["/zh-tw/travel", "/zh-tw/posts", "/zh-tw/guides", "/metro", "/privacy", "/support"];
     const home = await context.newPage();
-    await home.goto("/");
+    await home.goto("/planner");
     for (const path of paths) await expect(home.locator(`.shell-resources a[href="${path}"]`)).toBeVisible();
     for (const path of [...paths.filter(path => path !== "/metro"), "/zh-tw/travel/paris-eiffel-tower-tickets", "/zh-tw/posts/DgKYy3EDGw0", "/zh-tw/guides/instagram-restaurants-to-map", "/metro/xiaojudan", "/metro/shuanglian", "/about", "/contact", "/docs"]) {
       const page = await context.newPage();
@@ -48,7 +48,7 @@ test("Sakura dark mode carries between the workspace and travel guides", async (
   await page.goto("/zh-tw/travel");
   await page.getByRole("switch", { name: "深色模式" }).click();
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 9)");
-  await page.locator('nav.top a.brand[href="/"]').click();
+  await page.goto("/planner");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator(".theme-switch")).toHaveAttribute("aria-checked", "true");
 });
