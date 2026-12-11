@@ -23,6 +23,8 @@ export type SocialPlatform =
   | "instagram"
   | "youtube"
   | "xiaohongshu"
+  | "douyin"
+  | "tiktok"
   | "reddit"
   | "blog"
   | "other";

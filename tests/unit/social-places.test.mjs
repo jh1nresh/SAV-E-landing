@@ -571,6 +571,30 @@ test("permalink validator rejects placeholder URLs and keeps real creator permal
     isVerifiedSourcePermalink("https://www.xiaohongshu.com/explore/674a3f8c000000001b027e4a", "xiaohongshu"),
     true,
   );
+
+  // Douyin & TikTok permalinks: accept real permalinks, reject wrong-host / malformed / placeholder URLs
+  for (const [url, platform, expected] of [
+    ["https://www.douyin.com/video/7456123456789012345", "douyin", true],
+    ["https://www.douyin.com/note/7456123456789012345", "douyin", true],
+    ["https://www.iesdouyin.com/share/video/7456123456789012345/", "douyin", true],
+    ["https://v.douyin.com/iY3k2x9A/", "douyin", true],
+    ["https://www.douyin.com/video/example1234567890", "douyin", false],
+    ["https://www.douyin.com/video/12345", "douyin", false],
+    ["https://evil.example.com/video/7456123456789012345", "douyin", false],
+    ["https://www.tiktok.com/@creator/video/7456123456789012345", "tiktok", true],
+    ["https://www.tiktok.com/@creator/photo/7456123456789012345", "tiktok", true],
+    ["https://www.tiktok.com/t/ZT8AbCdEf/", "tiktok", true],
+    ["https://vt.tiktok.com/ZS2xYz123/", "tiktok", true],
+    ["https://vm.tiktok.com/ZM2xYz123/", "tiktok", true],
+    ["https://www.tiktok.com/@creator/video/placeholder", "tiktok", false],
+    ["https://evil.example.com/@creator/video/7456123456789012345", "tiktok", false],
+  ]) {
+    assert.equal(
+      isVerifiedSourcePermalink(url, platform),
+      expected,
+      `${platform} permalink check failed for ${url}`,
+    );
+  }
 });
 
 test("metro-shop social matching requires place identity and rejects false-positive substring or cross-branch matches", () => {
