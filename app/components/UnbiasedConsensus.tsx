@@ -18,6 +18,8 @@ const PLATFORM_LABELS: Record<SocialPlatform, LangMap> = {
   instagram: { "zh-Hant": "Instagram", "zh-Hans": "Instagram", en: "Instagram", ja: "Instagram", ko: "Instagram" },
   youtube: { "zh-Hant": "YouTube", "zh-Hans": "YouTube", en: "YouTube", ja: "YouTube", ko: "YouTube" },
   xiaohongshu: { "zh-Hant": "小紅書", "zh-Hans": "小红书", en: "Xiaohongshu", ja: "小紅書", ko: "샤오홍슈" },
+  douyin: { "zh-Hant": "抖音", "zh-Hans": "抖音", en: "Douyin", ja: "Douyin", ko: "도우인" },
+  tiktok: { "zh-Hant": "TikTok", "zh-Hans": "TikTok", en: "TikTok", ja: "TikTok", ko: "틱톡" },
   reddit: { "zh-Hant": "Reddit", "zh-Hans": "Reddit", en: "Reddit", ja: "Reddit", ko: "Reddit" },
   blog: { "zh-Hant": "部落格", "zh-Hans": "博客", en: "Blog", ja: "ブログ", ko: "블로그" },
   other: { "zh-Hant": "公開來源", "zh-Hans": "公开来源", en: "Public source", ja: "公開ソース", ko: "공개 출처" },

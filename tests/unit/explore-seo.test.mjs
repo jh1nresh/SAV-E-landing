@@ -65,9 +65,9 @@ function loadJoinedPack() {
   return { pack, places, byCity, cities };
 }
 
-test("all 73 active cities generate valid AEO/SEO/GEO JSON-LD with GeoCoordinates, FAQPage, and zero forbidden mentions", () => {
+test("all 81 active cities generate valid AEO/SEO/GEO JSON-LD with GeoCoordinates, FAQPage, and zero forbidden mentions", () => {
   const { pack, byCity, cities } = loadJoinedPack();
-  assert.equal(cities.length, 73, `expected 73 active cities, found ${cities.length}`);
+  assert.equal(cities.length, 81, `expected 81 active cities, found ${cities.length}`);
 
   for (const expected of EXPLORE_CITY_REGISTRY) {
     assert.ok(byCity.has(expected.id), `missing expected city ${expected.id}`);
@@ -337,9 +337,9 @@ test("Turbopack-safe vendor token invariant: zero literal disallowed vendor word
   }
 });
 
-test("73-city single-source registry: URL validity, zero duplicate labels, exact region counts, and global JSON-LD/FAQ/affiliate parity", () => {
-  assert.equal(EXPLORE_CITY_REGISTRY.length, 73, `expected 73 canonical cities, got ${EXPLORE_CITY_REGISTRY.length}`);
-  assert.equal(EXPLORE_CITY_BY_ID.size, 73);
+test("81-city single-source registry: URL validity, zero duplicate labels, exact region counts, and global JSON-LD/FAQ/affiliate parity", () => {
+  assert.equal(EXPLORE_CITY_REGISTRY.length, 81, `expected 81 canonical cities, got ${EXPLORE_CITY_REGISTRY.length}`);
+  assert.equal(EXPLORE_CITY_BY_ID.size, 81);
   assert.equal(EXPLORE_REGIONS.length, 7);
   assert.equal(normalizeExploreCitySlug("hongkong"), "hong_kong");
   assert.equal(getCityRegistryEntry("HONGKONG")?.id, "hong_kong");
@@ -364,7 +364,7 @@ test("73-city single-source registry: URL validity, zero duplicate labels, exact
 
   assert.deepEqual(regionCounts, {
     tw: 20,
-    cn: 10,
+    cn: 18,
     jp: 7,
     kr: 3,
     hk_mo: 2,
@@ -372,7 +372,7 @@ test("73-city single-source registry: URL validity, zero duplicate labels, exact
     us: 25,
   });
 
-  // Synthetic 73-city full-pack verification (metadata, JSON-LD, region-specific FAQ, Markdown, affiliates)
+  // Synthetic 81-city full-pack verification (metadata, JSON-LD, region-specific FAQ, Markdown, affiliates)
   const syntheticCities = EXPLORE_CITY_REGISTRY.map((entry) => ({
     id: entry.id,
     labelZh: entry.labelZh,
@@ -478,7 +478,7 @@ test("73-city single-source registry: URL validity, zero duplicate labels, exact
     assert.match(md, /^# Best /);
     assert.equal(hasUnapprovedVendorMention(md), false);
 
-    // Every one of the 73 cities resolves destination-appropriate affiliates with unique subIds
+    // Every one of the 81 cities resolves destination-appropriate affiliates with unique subIds
     const affs = getExploreAffiliatesForCity(entry.id, { locale: "en" });
     assert.equal(affs.length, 3, `${entry.id} expected 3 explore affiliate offers`);
     const esimOffer = affs.find((a) => a.subId === `explore_${entry.id}_tripcom_esim`);
