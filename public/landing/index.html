@@ -45,15 +45,35 @@
     </div>
   </div>
 
-  <!-- Hidden & inert at p = 0; revealed cleanly once scrolling begins -->
-  <header id="corner-header" class="corner-header" data-theme="light" inert>
+  <!-- Always-visible travel poster masthead with direct guide navigation -->
+  <header id="corner-header" class="corner-header is-visible" data-theme="light">
     <a class="corner-brand" href="#top" data-scroll-top aria-label="Savvy">
       <img class="corner-brand-icon" src="/landing/assets/savvy-icon-g4d.svg" alt="" width="24" height="24">
       <span class="corner-brand-name" translate="no">Savvy</span>
     </a>
+    <nav class="corner-nav" id="corner-nav" aria-label="城市攻略與探索">
+      <a class="corner-nav-link" href="/explore" data-guide-link="explore" data-i18n="navExplore">探索地圖</a>
+      <a class="corner-nav-link" href="/metro" data-guide-link="metro" data-i18n="navMetro">捷運美食</a>
+      <a class="corner-nav-link" href="/zh-tw/travel" data-guide-link="travel" data-i18n="navTravel">旅行攻略</a>
+      <a class="corner-nav-link" href="/zh-tw/posts" data-guide-link="posts" data-i18n="navPosts">城市貼文</a>
+      <a class="corner-nav-link" href="/planner" data-guide-link="planner" data-i18n="navPlanner">行程工作台</a>
+    </nav>
     <div class="corner-actions">
       <button type="button" class="corner-btn corner-btn--ghost" id="lang-toggle" data-lang-toggle>EN</button>
-      <button type="button" class="corner-btn corner-btn--ghost" data-open-modal="modal-info" data-i18n="navInfo">方案與問答</button>
+      <button type="button" class="corner-btn corner-btn--ghost corner-btn--info" data-open-modal="modal-info" data-i18n="navInfo">方案與問答</button>
+      <details class="nav-menu" id="nav-menu">
+        <summary class="corner-btn corner-btn--ghost nav-menu-trigger" data-i18n="navGuidesMenu">攻略</summary>
+        <div class="nav-menu-panel" role="menu">
+          <a class="nav-menu-item" href="/explore" data-guide-link="explore" data-i18n="footExplore">73 城探索地圖</a>
+          <a class="nav-menu-item" href="/metro" data-guide-link="metro" data-i18n="footMetro">台北捷運美食</a>
+          <a class="nav-menu-item" href="/shanghai" data-guide-link="shanghai" data-i18n="footShanghai">上海地鐵美食</a>
+          <a class="nav-menu-item" href="/zh-tw/travel" data-guide-link="travel" data-i18n="footTravel">旅行攻略</a>
+          <a class="nav-menu-item" href="/zh-tw/posts" data-guide-link="posts" data-i18n="footPosts">城市貼文</a>
+          <a class="nav-menu-item" href="/zh-tw/guides" data-guide-link="guides" data-i18n="footGuides">收藏教學</a>
+          <a class="nav-menu-item" href="/planner" data-guide-link="planner" data-i18n="footPlanner">行程工作台</a>
+          <button type="button" class="nav-menu-item nav-menu-item--btn" data-open-modal="modal-info" data-i18n="navInfo">方案與問答</button>
+        </div>
+      </details>
       <button type="button" class="corner-btn corner-btn--solid" data-open-modal="modal-download" data-i18n="navCta">免費預購</button>
     </div>
   </header>

@@ -47,6 +47,10 @@ test("flagship / Travel Poster landing page covers download CTAs, 5-chapter scru
 
   await page.setViewportSize({ width: 1280, height: 844 });
   await page.goto("/");
+  await expect(page.locator("#corner-header")).toBeVisible();
+  for (const href of ["/explore", "/metro", "/zh-tw/travel", "/zh-tw/posts", "/planner"]) {
+    await expect(page.locator(`#corner-nav a[href="${href}"]`)).toBeVisible();
+  }
   await expect(page.locator("#cover-title")).toHaveText("SAVVY");
   await expect(page.locator("#cover-actions a.cover-cta--primary")).toHaveAttribute(
     "href",
@@ -57,6 +61,16 @@ test("flagship / Travel Poster landing page covers download CTAs, 5-chapter scru
   await page.locator("#modal-download [data-close-modal]").click();
   await expect(page.locator("#modal-download")).toBeHidden();
 
+  // Mobile 320px opens guide drawer menu cleanly without overflow
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.locator("#nav-menu summary").click();
+  await expect(page.locator('#nav-menu a[href="/explore"]')).toBeVisible();
+  await expect(page.locator('#nav-menu a[href="/shanghai"]')).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#nav-menu")).not.toHaveAttribute("open", "");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+  await page.setViewportSize({ width: 1280, height: 844 });
   // Navigate to Scene 3 and test 2-tab app switch + bottom 5-chapter scrubber
   await page.goto("/?p=0.50");
   await expect(page.locator("#story-scrubber")).toBeVisible();

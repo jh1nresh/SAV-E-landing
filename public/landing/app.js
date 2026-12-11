@@ -18,6 +18,12 @@
       toggleLabel: 'EN',
       navInfo: '方案與問答',
       navCta: '免費預購',
+      navExplore: '探索地圖',
+      navMetro: '捷運美食',
+      navTravel: '旅行攻略',
+      navPosts: '城市貼文',
+      navPlanner: '行程工作台',
+      navGuidesMenu: '攻略',
       coverSub: '把刷到的好店，變成真的去過。',
       coverScroll: '向下探索五幕體驗',
       b2Title: '刷到的好店，\n一鍵收成照片牆',
@@ -89,6 +95,12 @@
       toggleLabel: '繁中',
       navInfo: 'Plans & FAQ',
       navCta: 'Pre-Order Free',
+      navExplore: 'Explore',
+      navMetro: 'Metro Food',
+      navTravel: 'Travel Guides',
+      navPosts: 'City Posts',
+      navPlanner: 'Planner',
+      navGuidesMenu: 'Guides',
       coverSub: 'Turn saved links into places you actually walk.',
       coverScroll: 'Scroll through 5 scenes',
       b2Title: 'Save posts into one visual photo wall',
@@ -343,6 +355,30 @@
       }
     });
 
+    const guideHrefs = currentLang === 'en'
+      ? {
+          explore: '/explore?lang=en',
+          metro: '/metro?lang=en',
+          shanghai: '/shanghai?lang=en',
+          travel: '/en/travel',
+          posts: '/zh-tw/posts?lang=en',
+          guides: '/zh-tw/guides',
+          planner: '/planner?lang=en',
+        }
+      : {
+          explore: '/explore',
+          metro: '/metro',
+          shanghai: '/shanghai',
+          travel: '/zh-tw/travel',
+          posts: '/zh-tw/posts',
+          guides: '/zh-tw/guides',
+          planner: '/planner',
+        };
+    document.querySelectorAll('[data-guide-link]').forEach((link) => {
+      const k = link.getAttribute('data-guide-link');
+      if (k && guideHrefs[k]) link.setAttribute('href', guideHrefs[k]);
+    });
+
     if (appImgs[2]) appImgs[2].src = dict.screens.s2;
     if (appImgs[3]) {
       appImgs[3].src = currentApp3Tab === 'plan' ? dict.screens.s3Plan : dict.screens.s3Map;
@@ -374,21 +410,15 @@
       for (const fr of tiltFrames) fr.style.transform = 'none';
     }
 
-    const showHeader = p > 0.035;
-    header.classList.toggle('is-visible', showHeader);
-    if (showHeader) {
-      header.removeAttribute('inert');
-    } else {
-      header.setAttribute('inert', '');
-    }
+    const showScrubber = p > 0.035;
     const isDarkTheme = p >= (T34[0] + T34[1]) * 0.5;
     const theme = isDarkTheme ? 'dark' : 'light';
     header.setAttribute('data-theme', theme);
 
     if (scrubber) {
-      scrubber.classList.toggle('is-visible', showHeader);
+      scrubber.classList.toggle('is-visible', showScrubber);
       scrubber.setAttribute('data-theme', theme);
-      if (showHeader) {
+      if (showScrubber) {
         scrubber.removeAttribute('inert');
       } else {
         scrubber.setAttribute('inert', '');
@@ -673,8 +703,10 @@
   }
 
   function setupInteractions() {
+    const navMenu = document.getElementById('nav-menu');
     document.querySelectorAll('[data-open-modal]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (navMenu) navMenu.open = false;
         const id = btn.getAttribute('data-open-modal');
         const dlg = id && document.getElementById(id);
         if (dlg && typeof dlg.showModal === 'function' && !dlg.open) {
@@ -682,6 +714,15 @@
         }
       });
     });
+
+    if (navMenu) {
+      document.addEventListener('click', (ev) => {
+        if (navMenu.open && !navMenu.contains(ev.target)) navMenu.open = false;
+      });
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && navMenu.open) navMenu.open = false;
+      });
+    }
 
     document.querySelectorAll('dialog.savvy-dialog').forEach((dlg) => {
       dlg.querySelectorAll('[data-close-modal]').forEach((closeBtn) => {
