@@ -875,6 +875,7 @@
 
     window.addEventListener('resize', () => {
       targetP = readScrollP();
+      currentP = targetP;
       render(currentP, smoothPtrX, smoothPtrY);
       syncSlidingPill(scrubber, scrubPill, scrubber && scrubber.querySelector('.scrub-btn.is-active'));
       syncSlidingPill(app3Switch, app3Pill, app3Switch && app3Switch.querySelector('.app-switch-btn.is-active'));
