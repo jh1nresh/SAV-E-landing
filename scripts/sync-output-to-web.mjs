@@ -1541,19 +1541,89 @@ export function resolveStagePaths(repoRoot, syncedResults) {
   return stagePaths;
 }
 
+/**
+ * Resolve a collision-free `content/sync-*` branch name against existing
+ * local and remote branch names (case-insensitively for macOS/APFS safety).
+ */
+export function resolveSyncBranchName(slugs, options = {}) {
+  if (!Array.isArray(slugs) || slugs.length === 0) {
+    throw new Error('resolveSyncBranchName requires at least one slug');
+  }
+  for (const slug of slugs) {
+    if (typeof slug !== 'string' || !SLUG_PATTERN.test(slug)) {
+      throw new Error(`Invalid slug for sync branch: ${slug}`);
+    }
+  }
+  const now = options.now instanceof Date ? options.now : new Date();
+  const dateStamp = now.toISOString().slice(0, 10);
+  const branchSlug = slugs.length === 1 ? slugs[0] : `${dateStamp}-${slugs.length}-packs`;
+  const baseName = `content/sync-${branchSlug}`;
+
+  const existing = new Set(
+    Array.from(options.existingBranches ?? [], b =>
+      String(b)
+        .trim()
+        .replace(/^refs\/heads\//, '')
+        .toLowerCase(),
+    ),
+  );
+  if (!existing.has(baseName)) {
+    return baseName;
+  }
+  for (let suffix = 2; ; suffix++) {
+    const candidate = `${baseName}-${suffix}`;
+    if (!existing.has(candidate)) {
+      return candidate;
+    }
+  }
+}
+
+/**
+ * List existing `content/sync-*` branch names across local refs and `origin`
+ * so repeated same-day syncs never collide with already-merged remote branches.
+ */
+export function listExistingSyncBranches(repoRoot, remote = 'origin') {
+  const branches = new Set();
+  const localOut = execFileSync(
+    'git',
+    ['for-each-ref', '--format=%(refname:short)', 'refs/heads/content/sync-*'],
+    { cwd: repoRoot, encoding: 'utf8' },
+  );
+  for (const line of localOut.split(/\r?\n/)) {
+    const name = line.trim();
+    if (name) branches.add(name);
+  }
+  const remoteOut = execFileSync(
+    'git',
+    ['ls-remote', '--heads', remote, 'refs/heads/content/sync-*'],
+    { cwd: repoRoot, encoding: 'utf8' },
+  );
+  for (const line of remoteOut.split(/\r?\n/)) {
+    const tabIdx = line.indexOf('\t');
+    if (tabIdx === -1) continue;
+    const ref = line.slice(tabIdx + 1).trim();
+    if (ref.startsWith('refs/heads/')) {
+      branches.add(ref.slice('refs/heads/'.length));
+    }
+  }
+  return branches;
+}
+
 function openContentPullRequest(repoRoot, syncedResults) {
   const slugs = syncedResults.map(r => r.slug);
-  const dateStamp = new Date().toISOString().slice(0, 10);
-  const branchSlug = slugs.length === 1 ? slugs[0] : `${dateStamp}-${slugs.length}-packs`;
-  const branchName = `content/sync-${branchSlug}`;
+  const now = new Date();
+  const dateStamp = now.toISOString().slice(0, 10);
 
   const currentBranch = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
     cwd: repoRoot,
     encoding: 'utf8',
   }).trim();
 
+  let targetBranch = currentBranch;
   if (currentBranch === 'main' || currentBranch === 'HEAD') {
-    execFileSync('git', ['checkout', '-b', branchName], { cwd: repoRoot, stdio: 'inherit' });
+    const existingBranches = listExistingSyncBranches(repoRoot);
+    targetBranch = resolveSyncBranchName(slugs, { now, existingBranches });
+    execFileSync('git', ['checkout', '-b', targetBranch], { cwd: repoRoot, stdio: 'inherit' });
   }
 
   const stagePaths = resolveStagePaths(repoRoot, syncedResults);
@@ -1564,8 +1634,6 @@ function openContentPullRequest(repoRoot, syncedResults) {
       : `content: sync ${slugs.length} editorial packs (${dateStamp})`;
   execFileSync('git', ['commit', '-m', title], { cwd: repoRoot, stdio: 'inherit' });
 
-  const targetBranch =
-    currentBranch === 'main' || currentBranch === 'HEAD' ? branchName : currentBranch;
   execFileSync('git', ['push', '-u', 'origin', targetBranch], { cwd: repoRoot, stdio: 'inherit' });
 
   const bodyLines = [

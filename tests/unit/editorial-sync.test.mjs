@@ -21,10 +21,12 @@ import {
   discoverOutputPacks,
   isEnglishOnlyPack,
   isSimplifiedVariantPack,
+  listExistingSyncBranches,
   parseArgs,
   parseCopyMarkdown,
   readWebpDimensions,
   resolveStagePaths,
+  resolveSyncBranchName,
   slugFromFolder,
   syncOutputToWeb,
   toTraditionalZh,
@@ -943,6 +945,117 @@ test('isEnglishOnlyPack and buildTravelGuideFromPack publish *-en packs as enOnl
     const ntEnGuide = buildTravelGuideFromPack(ntEnPack);
     assert.equal(ntEnGuide.city, 'New Taipei');
     assert.equal(ntEnGuide.en?.city, 'New Taipei');
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test('resolveSyncBranchName guarantees collision-free minimal suffix across existing branch sets', () => {
+  const now = new Date('2026-12-11T09:30:00.000Z');
+
+  assert.throws(() => resolveSyncBranchName([]), /at least one slug/);
+  assert.throws(() => resolveSyncBranchName(['Bad_Slug']), /Invalid slug/);
+
+  // Single-pack and multi-pack base naming when no collision exists
+  assert.equal(
+    resolveSyncBranchName(['taiwan-bubble-tea'], { now, existingBranches: [] }),
+    'content/sync-taiwan-bubble-tea',
+  );
+  assert.equal(
+    resolveSyncBranchName(['a', 'b', 'c'], { now, existingBranches: [] }),
+    'content/sync-2026-12-11-3-packs',
+  );
+
+  // Case-insensitive & refs/heads/ normalization
+  assert.equal(
+    resolveSyncBranchName(['a', 'b', 'c'], {
+      now,
+      existingBranches: ['refs/heads/content/sync-2026-12-11-3-packs', 'CONTENT/SYNC-2026-12-11-3-PACKS-2'],
+    }),
+    'content/sync-2026-12-11-3-packs-3',
+  );
+
+  // Property/invariant check across diverse collision patterns (including gaps and dense prefixes)
+  const slugCases = [['taiwan-bubble-tea'], ['a', 'b'], ['a', 'b', 'c']];
+  const maskCases = [0, 1, 2, 3, 5, 7, 11, 15, 23, 31, 63];
+  for (const slugs of slugCases) {
+    const base = resolveSyncBranchName(slugs, { now, existingBranches: [] });
+    for (const mask of maskCases) {
+      const existing = [];
+      if (mask & 1) existing.push(base);
+      for (let bit = 1; bit < 6; bit++) {
+        if (mask & (1 << bit)) existing.push(`${base}-${bit + 1}`);
+      }
+      const chosen = resolveSyncBranchName(slugs, { now, existingBranches: existing });
+      const existingLower = new Set(existing.map(b => b.toLowerCase()));
+      assert.equal(chosen.startsWith('content/sync-'), true);
+      assert.equal(existingLower.has(chosen.toLowerCase()), false, `${chosen} collided with existing`);
+      if (chosen === base) {
+        assert.equal(existingLower.has(base), false);
+      } else {
+        const m = chosen.match(/-(\d+)$/);
+        assert.ok(m, `expected numeric suffix on ${chosen}`);
+        const n = Number(m[1]);
+        assert.ok(n >= 2);
+        assert.equal(existingLower.has(base), true);
+        for (let k = 2; k < n; k++) {
+          assert.equal(existingLower.has(`${base}-${k}`), true, `expected ${base}-${k} to exist before ${chosen}`);
+        }
+      }
+    }
+  }
+});
+
+test('listExistingSyncBranches combines local and remote origin refs to avoid non-fast-forward push', () => {
+  const work = mkdtempSync(join(tmpdir(), 'savvy-sync-branches-'));
+  try {
+    const bare = join(work, 'origin.git');
+    const seed = join(work, 'seed');
+    const clone = join(work, 'clone');
+    const git = (cwd, ...args) =>
+      execFileSync('git', args, {
+        cwd,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: {
+          ...process.env,
+          GIT_AUTHOR_NAME: 'Test',
+          GIT_AUTHOR_EMAIL: 'test@example.com',
+          GIT_COMMITTER_NAME: 'Test',
+          GIT_COMMITTER_EMAIL: 'test@example.com',
+        },
+      });
+
+    mkdirSync(bare, { recursive: true });
+    mkdirSync(seed, { recursive: true });
+    git(bare, 'init', '--bare');
+    git(seed, 'init', '-b', 'main');
+    writeFileSync(join(seed, 'README.md'), 'init\n');
+    git(seed, 'add', 'README.md');
+    git(seed, 'commit', '-m', 'init');
+    git(seed, 'remote', 'add', 'origin', bare);
+    git(seed, 'push', '-u', 'origin', 'main');
+
+    // Push a remote-only merged sync branch and an unrelated branch
+    git(seed, 'checkout', '-b', 'content/sync-2026-12-11-3-packs');
+    git(seed, 'push', '-u', 'origin', 'content/sync-2026-12-11-3-packs');
+    git(seed, 'checkout', '-b', 'feat/unrelated');
+    git(seed, 'push', '-u', 'origin', 'feat/unrelated');
+
+    // Fresh detached clone (no local copy of the remote sync branch, plus a local-only -2 branch)
+    git(work, 'clone', '--single-branch', '--branch', 'main', bare, clone);
+    git(clone, 'branch', 'content/sync-2026-12-11-3-packs-2');
+
+    const existing = listExistingSyncBranches(clone);
+    assert.equal(existing.has('content/sync-2026-12-11-3-packs'), true);
+    assert.equal(existing.has('content/sync-2026-12-11-3-packs-2'), true);
+    assert.equal(existing.has('feat/unrelated'), false);
+
+    const nextBranch = resolveSyncBranchName(['a', 'b', 'c'], {
+      now: new Date('2026-12-11T09:30:00.000Z'),
+      existingBranches: existing,
+    });
+    assert.equal(nextBranch, 'content/sync-2026-12-11-3-packs-3');
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
