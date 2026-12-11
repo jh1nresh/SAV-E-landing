@@ -515,6 +515,7 @@ body.screenshot-mode .stage-loader {
   align-items: center;
   justify-content: center;
   gap: 10px;
+  max-width: calc(100vw - 32px);
   pointer-events: auto;
 }
 
