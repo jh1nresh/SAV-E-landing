@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import TestList from "../../../TestList";
 import { APP_STORE_URL } from "../../../site";
-import { GUIDE_ROOT, SITE_ORIGIN, guideMetadata, guidePath, guides } from "../content";
+import { GUIDE_EN_SLUGS, GUIDE_ROOT, SITE_ORIGIN, guideMetadata, guidePath, guides } from "../content";
+import { enGuidePath } from "../../../en/guides/content";
 import "../guides.css";
 import { organizingGuideSchema, serializeGuideSchema } from "../../../../lib/organizing-guide-schema.mjs";
 import BookingCta from "../../../components/BookingCta";
@@ -15,13 +16,16 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const guide = guides.find((entry) => entry.slug === slug);
   if (!guide) notFound();
-  return guideMetadata(guide.title, guide.description, guidePath(slug));
+  const enSlug = GUIDE_EN_SLUGS[slug];
+  return guideMetadata(guide.title, guide.description, guidePath(slug), enSlug ? enGuidePath(enSlug) : undefined);
 }
 
 export default async function GuidePage({ params }: Props) {
   const { slug } = await params;
   const guide = guides.find((entry) => entry.slug === slug);
   if (!guide) notFound();
+  const enSlug = GUIDE_EN_SLUGS[slug];
+  const enHref = enSlug ? enGuidePath(enSlug) : undefined;
   return (
     <main className="guide-shell guide-article" lang="zh-Hant">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeGuideSchema(organizingGuideSchema(guide, SITE_ORIGIN)) }} />
@@ -32,6 +36,11 @@ export default async function GuidePage({ params }: Props) {
           <h1 className="guide-title">{guide.title.replace(/｜Savvy$/, "")}</h1>
           <p className="guide-lead">{guide.description}</p>
           <p className="guide-small">內容核對：<time dateTime={guide.updatedAt}>{guide.updatedAt}</time> · iOS 測試版操作參考</p>
+          {enHref ? (
+            <p className="guide-lang-switch">
+              <a href={enHref} hrefLang="en" lang="en">Read in English →</a>
+            </p>
+          ) : null}
           <p className="guide-version">各項入口可能依測試版本而異。若你的版本沒有文中功能，先<a href="/support">查看支援資訊</a>；不要為了套用步驟而分享完整私人資料。</p>
         </header>
         <nav className="guide-toc" aria-label="本篇目錄">
@@ -85,7 +94,7 @@ export default async function GuidePage({ params }: Props) {
         ))}
         <aside className="guide-next" aria-label="下一步">
           <h2>從一個小步驟開始</h2>
-          <p>Savvy 免費版可保存 50 個地點，AI 地點擷取免費開放（Pro 版解鎖無上限）。現在即可前往 App Store 免費預購，或加入 TestFlight 搶先試用，也可以先在<a href="/">免登入瀏覽器工作區</a>試排行程。</p>
+          <p>Savvy 免費版含 15 個收藏地點與每日 10 次 Savvy AI 擷取（Pro 享 7 天免費試用與無上限，全程零廣告）。現在即可前往 App Store 免費預購，或加入 TestFlight 搶先試用，也可以先在<a href="/">免登入瀏覽器工作區</a>試排行程。</p>
           <div className="food-map-actions">
             <a
               className="guide-button"

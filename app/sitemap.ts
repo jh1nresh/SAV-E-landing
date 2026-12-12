@@ -1,6 +1,7 @@
 import { getFoodStations, getShanghaiFoodStations } from "../lib/metro";
 import type { MetadataRoute } from "next";
 import { GUIDE_ROOT, SITE_ORIGIN, guidePath, guides } from "./zh-tw/guides/content";
+import { EN_GUIDE_ROOT, enGuidePath, enGuides } from "./en/guides/content";
 import { guideUpdatedAt } from "../lib/metro-guide.mjs";
 
 import {
@@ -34,10 +35,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const enTravelLastMod = maxDate(enTravelGuides.map((g) => g.date));
   const postsLastMod = maxDate(threadPosts.map((p) => p.date));
   const guidesLastMod = maxDate(guides.map((g) => g.updatedAt));
+  const enGuidesLastMod = maxDate(enGuides.map((g) => g.updatedAt));
   const socialSummary = getSocialPlaceSummary();
   const exploreCities = socialSummary.city_facets;
   const exploreLastMod = socialSummary.generated_at.slice(0, 10);
-  const homeLastMod = maxDate([metroLastMod, travelLastMod, postsLastMod, guidesLastMod, exploreLastMod]);
+  const homeLastMod = maxDate([metroLastMod, travelLastMod, postsLastMod, guidesLastMod, enGuidesLastMod, exploreLastMod]);
 
   return [
     { url: `${SITE_ORIGIN}/`, lastModified: homeLastMod },
@@ -47,6 +49,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...["about", "contact", "privacy", "support", "docs", "earlyaccess"].map(path => ({ url: `${SITE_ORIGIN}/${path}` })),
     { url: `${SITE_ORIGIN}/metro`, lastModified: metroLastMod },
     ...allStations.map(s => ({ url: `${SITE_ORIGIN}/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
+    { url: `${SITE_ORIGIN}/en/metro`, lastModified: metroLastMod },
+    ...allStations.map(s => ({ url: `${SITE_ORIGIN}/en/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
     { url: `${SITE_ORIGIN}${TRAVEL_ROOT}`, lastModified: travelLastMod },
     ...travelGuides.map(g => ({ url: SITE_ORIGIN + travelPath(g.slug), lastModified: g.date })),
     { url: `${SITE_ORIGIN}${EN_TRAVEL_ROOT}`, lastModified: enTravelLastMod },
@@ -55,5 +59,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...threadPosts.map(p => ({ url: SITE_ORIGIN + postPath(p), lastModified: p.date })),
     { url: `${SITE_ORIGIN}${GUIDE_ROOT}`, lastModified: guidesLastMod },
     ...guides.map((guide) => ({ url: `${SITE_ORIGIN}${guidePath(guide.slug)}`, lastModified: guide.updatedAt })),
+    { url: `${SITE_ORIGIN}${EN_GUIDE_ROOT}`, lastModified: enGuidesLastMod },
+    ...enGuides.map((guide) => ({ url: `${SITE_ORIGIN}${enGuidePath(guide.slug)}`, lastModified: guide.updatedAt })),
   ];
 }

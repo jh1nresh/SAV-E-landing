@@ -1,6 +1,39 @@
 import type { MetadataRoute } from "next";
 import { SITE_ORIGIN } from "./zh-tw/guides/content";
 
+export const PRIVATE_DISALLOW_PATHS = [
+  "/r/",
+  "/u/",
+  "/my/",
+  "/api/affiliate-click/",
+] as const;
+
+// Explicit opt-in for major AI search, retrieval, and training crawlers.
+// User-agent: * with Allow: / also permits crawlers not listed individually.
+export const EXPLICIT_AI_CRAWLERS = [
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "GPTBot",
+  "Claude-SearchBot",
+  "Claude-User",
+  "ClaudeBot",
+  "PerplexityBot",
+  "Perplexity-User",
+  "Bravebot",
+  "Applebot",
+] as const;
+
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", allow: "/" }, sitemap: `${SITE_ORIGIN}/sitemap.xml` };
+  const disallow = [...PRIVATE_DISALLOW_PATHS];
+  return {
+    rules: [
+      { userAgent: "*", allow: "/", disallow },
+      ...EXPLICIT_AI_CRAWLERS.map((userAgent) => ({
+        userAgent,
+        allow: "/",
+        disallow,
+      })),
+    ],
+    sitemap: `${SITE_ORIGIN}/sitemap.xml`,
+  };
 }

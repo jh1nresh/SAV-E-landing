@@ -1,4 +1,5 @@
 import { GUIDE_ROOT, SITE_ORIGIN, guideMetadata, guidePath, guides } from "./content";
+import { EN_GUIDE_ROOT } from "../../en/guides/content";
 import { serializeGuideSchema } from "../../../lib/organizing-guide-schema.mjs";
 import "./guides.css";
 
@@ -9,6 +10,7 @@ export const metadata = guideMetadata(
   "收藏整理指南：從餐廳貼文到自己的地圖｜Savvy",
   GUIDE_DESCRIPTION,
   GUIDE_ROOT,
+  EN_GUIDE_ROOT,
 );
 
 export default function GuidesIndex() {

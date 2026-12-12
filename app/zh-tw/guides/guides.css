@@ -73,3 +73,6 @@
   .guide-section td, .guide-section th { padding: 10px; font-size: 14.5px; }
   .guide-section table.guide-table--multi td, .guide-section table.guide-table--multi th { padding: 8px 6px; font-size: 13px; line-height: 1.5; }
 }
+.guide-table-scroll { max-inline-size: 100%; margin: 16px 0 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.guide-table-scroll table { min-inline-size: 30rem; }
+.guide-table-scroll--wide table { min-inline-size: 52rem; }

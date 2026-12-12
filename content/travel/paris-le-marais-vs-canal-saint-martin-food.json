@@ -1,0 +1,406 @@
+{
+  "slug": "paris-le-marais-vs-canal-saint-martin-food",
+  "title": "巴黎瑪黑區 Le Marais vs 聖馬丁運河美食怎麼選？週六休店陷阱、烘焙小酒館與散步動線",
+  "region": "法國",
+  "city": "巴黎",
+  "date": "2026-12-12",
+  "description": "巴黎找質感美食該逛瑪黑區（Le Marais）還是聖馬丁運河（Canal Saint-Martin）？想結合選物逛街、猶太街口袋餅與法式經典小酒館選瑪黑區；想避開觀光人潮、在運河邊喝獨立精品咖啡與自然酒選聖馬丁運河（兩區步行僅 15–20 分鐘）。務必留意週六休店與紅孩兒市場暫時關閉資訊。",
+  "tldr": [
+    "兩區步行僅 15–20 分鐘，風格卻大不同：瑪黑區（Le Marais）結合畫廊選物、猶太街口袋餅（Falafel）、布列塔尼鹹可麗餅與經典法式餐館；聖馬丁運河（Canal Saint-Martin）更在地悠閒，主打傳奇烘焙、精品咖啡與自然酒小酒館。",
+    "三大必記休店與即時異動警告：瑪黑猶太區名店 L'As du Fallafel 與 Miznon「週六安息日公休」；運河神級麵包店 Du Pain et des Idées「週六、週日公休」；紅孩兒市場（Marché des Enfants Rouges）因 2026 年底火災暫時關閉，近期勿排入必吃名單！",
+    "避開巴黎餐館 14:30–19:00 廚房午休：週一至週五早上先到運河邊買 Du Pain et des Idées 與 Ten Belles 咖啡，午後散步南下進瑪黑區逛街，或傍晚回到運河邊的 Chez Prune 與 Le Verre Volé 吃晚餐。"
+  ],
+  "places": [
+    {
+      "name": "L'As du Fallafel（瑪黑區口袋餅名店）",
+      "nameEn": "L'As du Fallafel (Le Marais)",
+      "localName": "L'As du Fallafel",
+      "localAddress": "34 Rue des Rosiers, 75004 Paris",
+      "metro": "地鐵 1 號線 Saint-Paul 站步行約 4 分鐘",
+      "metroEn": "Metro Line 1 Saint-Paul Station (~4-min walk)",
+      "category": "瑪黑必吃・猶太街經典口袋餅",
+      "categoryEn": "Le Marais Icon · Rue des Rosiers Falafel",
+      "curation": "瑪黑區薔薇街（Rue des Rosiers）最具指標性的外帶與內用口袋餅老店，現炸鷹嘴豆泥球、炸茄子與高麗菜沙拉塞滿熱騰騰皮塔餅，淋上芝麻醬與微辣醬汁。務必留意週六安息日公休（Closed Saturday）。",
+      "curationEn": "Rue des Rosiers' landmark falafel counter stuffing warm pita with crisp chickpea fritters, fried eggplant, red cabbage, and tahini. Crucial trap: strictly closed Saturdays for Shabbat.",
+      "mapHref": "https://maps.apple.com/?q=LAs+du+Fallafel+34+Rue+des+Rosiers+75004+Paris",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Miznon Marais",
+      "nameEn": "Miznon Marais",
+      "localName": "Miznon",
+      "localAddress": "22 Rue des Écouffes, 75004 Paris",
+      "metro": "地鐵 1 號線 Saint-Paul 站步行約 4 分鐘",
+      "metroEn": "Metro Line 1 Saint-Paul Station (~4-min walk)",
+      "category": "瑪黑必吃・整顆烤花椰菜與創意皮塔",
+      "categoryEn": "Le Marais Favorite · Roasted Cauliflower & Pitas",
+      "curation": "緊鄰薔薇街的人氣創意皮塔與地中海小店，招牌整顆焦香烤花椰菜與紅酒燉牛肉皮塔餅氣氛熱鬧。週日至週四 12:00–23:00、週五 12:00–16:00 營業，週六同樣安息日公休。",
+      "curationEn": "Lively Marais spot just off Rue des Rosiers famed for whole blistered roasted cauliflower and inventive stuffed pitas. Open Sun–Thu 12:00–23:00, Fri 12:00–16:00; closed Saturdays.",
+      "mapHref": "https://maps.apple.com/?q=Miznon+22+Rue+des+Ecouffes+75004+Paris",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Breizh Café（瑪黑店）",
+      "nameEn": "Breizh Café (Le Marais)",
+      "localName": "Breizh Café",
+      "localAddress": "109 Rue Vieille du Temple, 75003 Paris",
+      "metro": "地鐵 8 號線 Filles du Calvaire 站步行約 5 分鐘",
+      "metroEn": "Metro Line 8 Filles du Calvaire Station (~5-min walk)",
+      "category": "瑪黑坐食・布列塔尼蕎麥鹹可麗餅",
+      "categoryEn": "Le Marais Sit-Down · Breton Galettes & Cider",
+      "curation": "巴黎評價最穩的布列塔尼蕎麥薄餅（Galette）與蘋果酒專門店，邊緣酥脆、內餡用料講究（有機蛋、起司、煙燻火腿或法式焦糖鹽奶油甜餅），避開觀光客粗糙可麗餅攤的最佳選擇，建議事先訂位。",
+      "curationEn": "Paris's benchmark Breton crêperie turning out lacy buckwheat galettes, artisan farm butter crêpes, and dry Normandy/Brittany ciders—a crisp upgrade over tourist street crêpe stands. Book ahead.",
+      "mapHref": "https://maps.apple.com/?q=Breizh+Cafe+109+Rue+Vieille+du+Temple+75003+Paris",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Chez Janou",
+      "nameEn": "Chez Janou",
+      "localName": "Chez Janou",
+      "localAddress": "2 Rue Roger Verlomme, 75003 Paris",
+      "metro": "地鐵 8 號線 Chemin Vert 站步行約 3 分鐘（近孚日廣場）",
+      "metroEn": "Metro Line 8 Chemin Vert Station (~3-min walk, near Place des Vosges)",
+      "category": "瑪黑經典・普羅旺斯小酒館",
+      "categoryEn": "Le Marais Classic · Provençal Bistro",
+      "curation": "藏身孚日廣場（Place des Vosges）旁靜巷的巴黎經典普羅旺斯餐酒館，以溫馨復古氣氛、南法家常料理與一整大碗上桌的濃郁巧克力慕斯深受歡迎，強烈建議提前訂位。",
+      "curationEn": "Atmospheric Provençal bistro tucked steps from Place des Vosges, beloved for southern French plates, vintage Parisian charm, and its signature giant communal bowl of chocolate mousse. Reserve ahead.",
+      "mapHref": "https://maps.apple.com/?q=Chez+Janou+2+Rue+Roger+Verlomme+75003+Paris",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Du Pain et des Idées（聖馬丁運河神級麵包店）",
+      "nameEn": "Du Pain et des Idées (Canal Saint-Martin)",
+      "localName": "Du Pain et des Idées",
+      "localAddress": "34 Rue Yves Toudic, 75010 Paris",
+      "metro": "地鐵 5 號線 Jacques Bonsergent 站步行約 2 分鐘",
+      "metroEn": "Metro Line 5 Jacques Bonsergent Station (~2-min walk)",
+      "category": "運河必吃・百年彩繪玻璃烘焙坊",
+      "categoryEn": "Canal Saint-Martin Icon · Cult Boulangerie",
+      "curation": "巴黎最受追捧的傳奇手工烘焙坊，保留百年天花板彩繪與復古木櫃，開心果巧克力蝸牛捲（Escargot）與天然酸種 Pain des Amis 是必搶名物。務必注意僅限週一至週五約 06:45–19:30 營業，週六、週日公休！",
+      "curationEn": "One of Paris's most revered artisan bakeries beneath a historic painted ceiling, famed for pistachio-chocolate escargot pastries and crusty Pain des Amis. Open Mon–Fri roughly 06:45–19:30 only; closed Saturdays and Sundays.",
+      "mapHref": "https://maps.apple.com/?q=Du+Pain+et+des+Idees+34+Rue+Yves+Toudic+75010+Paris",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Ten Belles（聖馬丁運河精品咖啡）",
+      "nameEn": "Ten Belles (Canal Saint-Martin)",
+      "localName": "Ten Belles",
+      "localAddress": "10 Rue de la Grange aux Belles, 75010 Paris",
+      "metro": "地鐵 5 號線 Jacques Bonsergent 站或 11 號線 Goncourt 站步行約 5 分鐘",
+      "metroEn": "Metro Line 5 Jacques Bonsergent or Line 11 Goncourt (~5-min walk)",
+      "category": "運河必喝・巴黎第三波咖啡先驅",
+      "categoryEn": "Canal Saint-Martin · Specialty Coffee Pioneer",
+      "curation": "開啟巴黎第三波精品咖啡風潮的代表性小店，緊鄰運河拱橋，供應自家烘焙濃縮咖啡、手沖與酸種麵包輕食。每日營業（約 08:30／09:00–17:00），週末也能穩妥喝到好咖啡。",
+      "curationEn": "Pioneering Parisian specialty coffee bar steps from the canal footbridges serving expertly pulled espresso, filter coffee, and sourdough sandwiches. Open daily (~08:30/09:00–17:00), making it a reliable weekend stop.",
+      "mapHref": "https://maps.apple.com/?q=Ten+Belles+10+Rue+de+la+Grange+aux+Belles+75010+Paris",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Chez Prune",
+      "nameEn": "Chez Prune",
+      "localName": "Chez Prune",
+      "localAddress": "36 Rue Beaurepaire, 75010 Paris",
+      "metro": "地鐵 Jacques Bonsergent 或 République 站步行約 4 分鐘",
+      "metroEn": "Jacques Bonsergent or République Station (~4-min walk)",
+      "category": "運河地標・全天街角咖啡小館",
+      "categoryEn": "Canal Corner · Iconic All-Day Café & Bistro",
+      "curation": "正對聖馬丁運河水岸的傳奇街角老咖啡小館，在地文青與居民從早喝咖啡一路坐到深夜小酌，氣氛毫無觀光區的做作感。每日營業（週一至週六 08:00–02:00、週日 10:00–02:00），隨時都能坐下來看運河風景。",
+      "curationEn": "Quintessential Canal Saint-Martin corner café-bistro where locals linger from morning espresso to late-night wine right across from the water. Open daily (Mon–Sat 08:00–02:00, Sun 10:00–02:00).",
+      "mapHref": "https://maps.apple.com/?q=Chez+Prune+36+Rue+Beaurepaire+75010+Paris",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Le Verre Volé",
+      "nameEn": "Le Verre Volé",
+      "localName": "Le Verre Volé",
+      "localAddress": "67 Rue de Lancry, 75010 Paris",
+      "metro": "地鐵 5 號線 Jacques Bonsergent 站步行約 3 分鐘",
+      "metroEn": "Metro Line 5 Jacques Bonsergent Station (~3-min walk)",
+      "category": "運河必吃・自然酒餐酒館始祖",
+      "categoryEn": "Canal Saint-Martin · Pioneer Natural Wine Bistro",
+      "curation": "巴黎自然酒餐酒館（Cave à Manger）風潮的先驅名店，牆面排滿精選自然酒瓶，餐單隨當日市場食材每日更換，水準紮實且每日皆有供應午餐（約 12:30–14:30）與晚餐（約 19:30–01:00），建議提前訂位。",
+      "curationEn": "Paris's pioneering natural-wine shop and bistro serving a tight, market-driven blackboard menu alongside bottles from floor-to-ceiling racks. Open daily for lunch (~12:30–14:30) and dinner (~19:30–01:00); book ahead.",
+      "mapHref": "https://maps.apple.com/?q=Le+Verre+Vole+67+Rue+de+Lancry+75010+Paris",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "瑪黑區 Le Marais vs 聖馬丁運河：美食風格與休店陷阱比較表",
+      "paragraphs": [
+        {
+          "text": "瑪黑區（第 3／4 區）與聖馬丁運河（第 10 區）只隔一個共和廣場（Place de la République），步行約 15–20 分鐘就能走完，但在街區節奏、人潮密度與「星期幾休店」上有截然不同的遊戲規則："
+        }
+      ],
+      "table": {
+        "caption": "巴黎瑪黑區 Le Marais vs 聖馬丁運河 Canal Saint-Martin 美食比較表",
+        "columns": [
+          "比較維度",
+          "瑪黑區（Le Marais, 3e/4e）",
+          "聖馬丁運河（Canal Saint-Martin, 10e）"
+        ],
+        "rows": [
+          [
+            "整體街區氣氛",
+            "歷史貴族宅邸、設計師選物店、美術館與高密度經典餐飲",
+            "梧桐樹運河水岸、獨立咖啡館、在地居民與年輕自然酒餐飲聚落"
+          ],
+          [
+            "核心地鐵站",
+            "1 號線 Saint-Paul；8 號線 Chemin Vert／Filles du Calvaire",
+            "5 號線 Jacques Bonsergent；République 多線轉乘；11 號線 Goncourt"
+          ],
+          [
+            "必記休店與即時警訊",
+            "猶太街名店 L'As du Fallafel 與 Miznon 週六公休；紅孩兒市場（Marché des Enfants Rouges）因 2026 年底火災暫時關閉",
+            "神級烘焙 Du Pain et des Idées 週六與週日公休；但 Ten Belles、Chez Prune、Le Verre Volé 每日皆開"
+          ],
+          [
+            "觀光客密度",
+            "中高（週末下午 Rue des Rosiers 與主街非常擁擠）",
+            "低至中，水岸散步與在地酒館體驗更從容"
+          ],
+          [
+            "經典必吃型態",
+            "猶太口袋餅、布列塔尼蕎麥薄餅（Breizh Café）、普羅旺斯小酒館（Chez Janou）",
+            "開心果蝸牛捲烘焙、精品手沖、街角咖啡座（Chez Prune）與自然酒小酒館（Le Verre Volé）"
+          ],
+          [
+            "最適合誰",
+            "想把逛街、孚日廣場散步與經典巴黎名店一次串聯的旅人",
+            "想躲開觀光人潮、重度熱愛烘焙、咖啡與自然酒餐酒館的旅人"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "最順的一日右岸雙區散步動線（避開紅孩兒市場關閉與週六公休）",
+      "paragraphs": [
+        {
+          "text": "若選在週一至週五，強烈建議早上從聖馬丁運河起跑：從 Jacques Bonsergent 站步行 2 分鐘衝 Du Pain et des Idées 買剛出爐的開心果巧克力蝸牛捲，再散步 5 分鐘到 Ten Belles 買杯手沖咖啡坐在運河邊享用。"
+        },
+        {
+          "text": "中午往南步行約 15–20 分鐘經共和廣場進入上瑪黑與下瑪黑：在 Breizh Café 吃布列塔尼鹹可麗餅，或往薔薇街吃 L'As du Fallafel／Miznon（週六請改訂 Chez Janou 或 Breizh Café）。特別提醒：許多舊攻略必推的瑪黑區「紅孩兒市場（Marché des Enfants Rouges, 39 Rue de Bretagne）」於 2026 年底發生火災而暫時關閉，近期出發請先查官方重開消息，別直接空腹衝去。傍晚可走回運河邊在 Chez Prune 喝一杯開胃酒，或提前訂位在 Le Verre Volé 用自然酒與季節菜收尾。"
+        }
+      ]
+    },
+    {
+      "heading": "在巴黎避開觀光餐館與廚房午休的實戰心法",
+      "paragraphs": [
+        {
+          "text": "巴黎正統小酒館多半嚴守「午餐 12:00–14:30、晚餐 19:30 起」的供餐節奏（如 Le Verre Volé）；在觀光熱區看到標榜全天供應法式洋蔥湯、油封鴨且菜單印滿英文與圖片的店，多半屬於高價中央廚房加熱餐。若剛好落在下午三點到六點之間肚子餓，最聰明的做法是去瑪黑的 Miznon、運河的 Chez Prune，或直接買一顆優質烘焙配咖啡，把胃留給真正用心做菜的晚間小酒館。"
+        }
+      ]
+    },
+    {
+      "heading": "巴黎博物館門票、右岸住宿與法國 eSIM 預訂比較",
+      "paragraphs": [
+        {
+          "text": "瑪黑區與聖馬丁運河幾乎全面支援感應式信用卡或 Apple Pay；同時規劃羅浮宮、奧賽美術館免排隊門票（以及艾菲爾鐵塔行程）、第 3／4／10 區步行飯店與法國上網 eSIM 時，可比較以下平台："
+        }
+      ],
+      "table": {
+        "caption": "巴黎右岸美食行程門票、住宿與法國 eSIM 預訂管道比較",
+        "columns": [
+          "平台／管道",
+          "主要優勢",
+          "推薦搭配項目",
+          "適合對象"
+        ],
+        "rows": [
+          [
+            "Klook",
+            "中文介面、熱門美術館時段票免排隊",
+            "羅浮宮、奧賽美術館、塞納河遊船與艾菲爾鐵塔票券",
+            "逛完瑪黑區順步走去羅浮宮與塞納河畔的旅人"
+          ],
+          [
+            "KKday",
+            "戴高樂機場專車與巴黎通票選擇豐富",
+            "CDG 機場接送、巴黎博物館通票與凡爾賽宮一日遊",
+            "帶大件行李下機想直達瑪黑或運河飯店的旅客"
+          ],
+          [
+            "Trip.com",
+            "依巴黎行政區精準篩選飯店與歐洲之星車票",
+            "第 3／4 區（瑪黑）或第 10 區（聖馬丁運河）步行飯店",
+            "想早起下樓步行買烘焙、晚上吃小酒館免趕地鐵的人"
+          ],
+          [
+            "Trip.com eSIM",
+            "免換實體 SIM 卡、落地即開高速上網",
+            "法國／歐洲多國高速旅遊數據 eSIM",
+            "查巴黎地鐵即時動態、小酒館訂位與巷弄步行導航"
+          ]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "q": "瑪黑區跟聖馬丁運河走路會很遠嗎？可以排在同一天嗎？",
+      "a": "非常近！兩區步行僅約 15–20 分鐘（經 Place de la République），最適合週一至週五早上先在聖馬丁運河買 Du Pain et des Idées 麵包配 Ten Belles 咖啡，下午逛瑪黑區選物與吃口袋餅或可麗餅，晚上回到運河吃自然酒餐酒館。"
+    },
+    {
+      "q": "週六去瑪黑區或聖馬丁運河會遇到哪些人氣店公休？",
+      "a": "週六是兩大知名休店重疊日：瑪黑猶太區的 L'As du Fallafel 與 Miznon 因安息日（Shabbat）週六公休；聖馬丁運河的 Du Pain et des Idées 則週六、週日兩天皆公休。週六建議改吃 Breizh Café、Chez Janou、Ten Belles、Chez Prune 與 Le Verre Volé。"
+    },
+    {
+      "q": "瑪黑區的紅孩兒市場（Marché des Enfants Rouges）現在有開嗎？",
+      "a": "請特別注意：紅孩兒市場（39 Rue de Bretagne, 75003）因 2026 年底火災而暫時關閉，許多舊部落格仍將它列為瑪黑首站，出發前務必先確認巴黎官方最新重新開放公告，並優先安排文中其他營業中的瑪黑與運河名店。"
+    },
+    {
+      "q": "在巴黎逛瑪黑區怎麼避開觀光客雷店？",
+      "a": "避開全天供應油封鴨、洋蔥湯且門口有人招攬或多語圖片菜單的餐館；優先選有明確午晚餐時段（12:30–14:30／19:30 後）、菜單精簡隨季節變動的店（如 Le Verre Volé、Chez Janou 或 Breizh Café），並提前訂位。"
+    }
+  ],
+  "en": {
+    "title": "Le Marais vs Canal Saint-Martin for Food in Paris (2026): Where to Eat & Avoid Tourist Bistros",
+    "region": "France",
+    "city": "Paris",
+    "description": "Choose Le Marais (Metro Saint-Paul / Filles du Calvaire) for boutique shopping paired with Rue des Rosiers falafel, Breton galettes, and classic bistros; choose Canal Saint-Martin (Jacques Bonsergent / République) for fewer tourists, cult bakeries, specialty coffee, and natural wine bars—a 15–20 minute walk apart. Watch Saturday closures and Marché des Enfants Rouges' temporary closure.",
+    "tldr": [
+      "Easy Right Bank pairing: Le Marais and Canal Saint-Martin sit only a 15–20 minute walk apart via Place de la République—combine Canal Saint-Martin mornings with Le Marais shopping or Canal evening wine bars.",
+      "Critical closure & live status traps: Rue des Rosiers icons L'As du Fallafel and Miznon close Saturdays (Shabbat); Du Pain et des Idées closes Saturdays and Sundays; and Marché des Enfants Rouges (39 Rue de Bretagne) is temporarily closed following a late-2026 fire.",
+      "Respect Parisian kitchen hours: top bistros like Le Verre Volé serve focused lunch (~12:30–14:30) and dinner (~19:30+) windows—use cafés like Chez Prune or casual pita spots for afternoon hunger rather than all-day tourist-trap brasseries."
+    ],
+    "sections": [
+      {
+        "heading": "Le Marais vs. Canal Saint-Martin for Food: Side-by-Side Comparison",
+        "paragraphs": [
+          {
+            "text": "Both neighborhoods anchor Right Bank eating in Paris, yet they attract very different crowds and operate on tricky closure schedules. Compare transit, atmosphere, and weekend traps before planning your day:"
+          }
+        ],
+        "table": {
+          "caption": "Paris Right Bank Food Comparison: Le Marais vs. Canal Saint-Martin",
+          "columns": [
+            "Factor",
+            "Le Marais (3rd & 4th Arr.)",
+            "Canal Saint-Martin (10th Arr.)"
+          ],
+          "rows": [
+            [
+              "Vibe",
+              "Historic courtyards, galleries, fashion boutiques & high-density iconic dining",
+              "Tree-lined canal footbridges, independent coffee roasters & local natural-wine culture"
+            ],
+            [
+              "Nearest Metro",
+              "Line 1 Saint-Paul; Line 8 Chemin Vert & Filles du Calvaire",
+              "Line 5 Jacques Bonsergent; République hub; Line 11 Goncourt"
+            ],
+            [
+              "Closure & live traps",
+              "L'As du Fallafel & Miznon close Saturdays (Shabbat); Marché des Enfants Rouges temporarily closed after late-2026 fire",
+              "Du Pain et des Idées closes Sat & Sun; Ten Belles, Chez Prune & Le Verre Volé open daily"
+            ],
+            [
+              "Tourist density",
+              "Moderate to high (packed weekends around Rue des Rosiers)",
+              "Lower — feels distinctly neighborhood-driven along the water"
+            ],
+            [
+              "Signature food stops",
+              "Falafel & roasted cauliflower (Rue des Rosiers), Breton galettes (Breizh Café), Provençal bistro (Chez Janou)",
+              "Cult viennoiserie (Du Pain et des Idées), third-wave coffee (Ten Belles), canal cafés (Chez Prune) & natural wine (Le Verre Volé)"
+            ],
+            [
+              "Best for",
+              "Combining shopping, Place des Vosges & classic Parisian dining in one stroll",
+              "Bakery/coffee obsessives, natural-wine lovers & travelers escaping peak crowds"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "The Ideal Right Bank Walking Loop (And What to Do on Weekends)",
+        "paragraphs": [
+          {
+            "text": "On Monday through Friday, start your morning at Canal Saint-Martin: exit Metro Line 5 at Jacques Bonsergent, walk 2 minutes to Du Pain et des Idées (34 Rue Yves Toudic) for a warm pistachio-chocolate escargot pastry, then pick up a flat white or filter coffee 5 minutes away at Ten Belles (10 Rue de la Grange aux Belles) to drink along the canal."
+          },
+          {
+            "text": "Around midday, stroll 15–20 minutes south through Place de la République into Le Marais. Note the live warning that Marché des Enfants Rouges (39 Rue de Bretagne) suffered a late-2026 fire and is temporarily closed—skip it until official reopening is confirmed. Instead, sit down for buckwheat galettes and cider at Breizh Café (109 Rue Vieille du Temple), grab falafel or roasted cauliflower along Rue des Rosiers (Sun–Fri only; closed Saturdays), or reserve dinner at Provençal staple Chez Janou near Place des Vosges. Prefer a relaxed evening by the water? Loop back north to Canal Saint-Martin for an aperitivo at Chez Prune and a booked natural-wine dinner at Le Verre Volé."
+          }
+        ]
+      },
+      {
+        "heading": "How to Avoid Tourist-Trap Bistros in Le Marais & Central Paris",
+        "paragraphs": [
+          {
+            "text": "In heavily visited pockets of the 3rd and 4th arrondissements, avoid brasseries advertising all-day French onion soup and duck confit on huge English photo menus—these typically reheat industrial prep. Authentic kitchens run tight lunch (~12:30–14:30) and dinner (~19:30 onward) services with short, seasonal blackboards (such as Le Verre Volé) and reward booking ahead. When hungry between 15:00 and 18:30, lean on bakeries, Miznon (Sun–Thu), or an iconic all-day corner café like Chez Prune."
+          }
+        ]
+      },
+      {
+        "heading": "Paris Museums, Right Bank Hotels & France eSIM Booking Comparison",
+        "paragraphs": [
+          {
+            "text": "Contactless cards and Apple Pay work almost everywhere across Le Marais and Canal Saint-Martin. If you are also pairing this food walk with the Louvre, Musée d'Orsay, Right Bank hotels, or France mobile data, compare these platforms:"
+          }
+        ],
+        "table": {
+          "caption": "Paris Food Walk Museum Tickets, Hotels & France eSIM Comparison",
+          "columns": [
+            "Platform",
+            "Strengths",
+            "Best Used For",
+            "Why It Fits This Route"
+          ],
+          "rows": [
+            [
+              "Klook",
+              "Instant mobile QR tickets · International cards & Apple Pay",
+              "Louvre Museum, Musée d'Orsay, Seine River Cruise & Eiffel Tower tickets",
+              "Walk straight from Le Marais to the Louvre and Seine riverbanks"
+            ],
+            [
+              "KKday",
+              "Airport transfers, museum passes & Versailles day trips",
+              "CDG Airport private pickups, Paris Museum Pass & Versailles tours",
+              "Skip RER luggage stairs on arrival into Right Bank hotels"
+            ],
+            [
+              "Trip.com",
+              "Arrondissement hotel filtering plus Eurostar & TGV rail",
+              "Walkable stays in Le Marais (3rd/4th) or Canal Saint-Martin (10th)",
+              "Step outside for fresh pastries and walk home from late bistros"
+            ],
+            [
+              "Trip.com eSIM",
+              "Instant QR setup · Keep your home SIM active",
+              "High-speed France & Europe multi-country travel eSIM",
+              "Navigate Paris Metro transfers, bistro reservations & street maps"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Can you walk between Le Marais and Canal Saint-Martin?",
+        "a": "Yes—they are only about 15 to 20 minutes apart on foot via Place de la République, making it easy to pair morning pastries and coffee at Canal Saint-Martin with afternoon exploring and dining in Le Marais."
+      },
+      {
+        "q": "What popular spots in Le Marais and Canal Saint-Martin close on Saturdays?",
+        "a": "Two major closures overlap on Saturdays: Rue des Rosiers icons L'As du Fallafel and Miznon close Saturdays for Shabbat, and Canal Saint-Martin's Du Pain et des Idées closes both Saturday and Sunday. On Saturdays, rely on Breizh Café, Chez Janou, Ten Belles, Chez Prune, and Le Verre Volé."
+      },
+      {
+        "q": "Is Marché des Enfants Rouges in Le Marais currently open?",
+        "a": "Check live official announcements before going—Marché des Enfants Rouges (39 Rue de Bretagne, 75003) experienced a late-2026 fire and is temporarily closed, even though older guides still list it as an automatic stop."
+      },
+      {
+        "q": "Which neighborhood feels less touristy for dinner—Le Marais or Canal Saint-Martin?",
+        "a": "Canal Saint-Martin feels noticeably less touristy and more neighborhood-driven in the evenings, anchored by local institutions like Chez Prune and natural-wine pioneer Le Verre Volé. Le Marais has excellent restaurants too (like Chez Janou and Breizh Café), but requires booking ahead and filtering out tourist brasseries."
+      }
+    ]
+  }
+}

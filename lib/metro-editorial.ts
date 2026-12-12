@@ -1,7 +1,8 @@
-import type { FoodStation } from "./metro";
+import type { FoodShop, FoodStation } from "./metro";
 import { findSocialPlaceForMetroShop } from "./social-places";
 import {
   TAIPEI_LINE_BY_CODE,
+  getLineStations,
   getRelatedStationSlugs,
   getStationLines,
   type TaipeiLineCode,
@@ -12,11 +13,17 @@ import {
   compactPrice,
   extractPriceRange,
   extractStationExits,
+  formatExitsEn,
+  formatPriceEn,
   guideDescription,
+  guideHeadingEn,
   guideStationName,
+  guideUpdatedAt,
   sanitizeDishForDescription,
   shopAnchor,
+  shopPhoto,
   splitAuditField,
+  stationNameEn,
 } from "./metro-guide.mjs";
 
 const TOURIST_HUB_SLUGS = new Set([
@@ -132,11 +139,11 @@ const choices: Record<string, { intro: string; meals?: string[]; scenes?: string
   shuanglian: { intro: "從雙連站出來，早上先找 1 號出口旁的蚵仔麵線，平日午餐可以去赤峰街吃陽春麵。這篇整理 5 家小吃與甜點，週日下午最容易排的是燒麻糬和麵茶刨冰。", meals: ["早餐", "午餐", "下午茶"], scenes: ["一人餐", "銅板小吃", "甜點"] },
   dongmen: { intro: "在永康街先決定要坐下吃一餐，還是拿著走。牛肉麵適合當正餐，天津蔥抓餅只做外帶，想吃冰再留時間給思慕昔。", meals: ["午餐", "下午茶", "晚餐"], scenes: ["小吃", "甜點"] },
   houshanpi: { intro: "早上先看永吉涼麵，午餐想吃熱的可挑珍好鍋貼。鍋貼店下午有空檔，趕時間時先對一下營業時段。", meals: ["早餐", "午餐"], scenes: ["一人餐", "銅板小吃"] },
-  shilin: { intro: "早上去買手工蛋餅。傍晚再選藥燉排骨、生煎包或小碗涼麵。海友的筆記營業到午夜，想晚一點吃熱湯可以先看它。", meals: ["早餐", "晚餐", "宵夜"], scenes: ["一人餐", "銅板小吃"] },
+  shilin: { intro: "從士林捷運站 2 號出口步行約 1 分鐘就能先買手工蛋餅，傍晚沿 2 號出口周邊串起藥燉排骨、上海生煎包或小碗涼麵，1 號出口還有紅豆餅。海友十全排骨營業到午夜，想吃宵夜熱湯優先排它。", meals: ["早餐", "晚餐", "宵夜"], scenes: ["一人餐", "銅板小吃"] },
   gongguan: { intro: "手上只想拿一份小吃，選割包或豬血糕。要吃一頓飯就看滑蛋牛肉燴飯；想去 17 食堂，記得排在平日。", meals: ["午餐", "晚餐"], scenes: ["小吃"] },
   "nanjing-fuxing": { intro: "上班日午餐先看海南雞飯，週末則要避開。過了正餐時間想吃麵，可看筆記標為 24 小時的福德涼麵，也別忘了週二休。", meals: ["午餐", "晚餐", "宵夜"], scenes: ["小吃"] },
   "zhongxiao-fuxing": { intro: "韭菜盒和涼麵適合想簡單吃一份的時候。想點熱食就看木須炒麵或鍋貼，木須麵配合午晚兩段營業時間再出發。", meals: ["午餐", "晚餐"], scenes: ["小吃"] },
-  ximen: { intro: "逛西門想先吃點鹹的，可挑大腸麵線或滷肉飯加蛋。吃完再去喝楊桃冰，下午到西門時比較容易排進同一趟。", meals: ["午餐", "下午茶", "晚餐"], scenes: ["小吃", "甜點"] },
+  ximen: { intro: "從西門捷運站 6 號出口步行 2–5 分鐘就能走完 5 家在地老店：先挑阿宗大腸麵線、天天利滷肉飯加蛋或鴨肉扁吃鹹食，順路買老天祿滷味，最後用成都楊桃冰解膩收尾。", meals: ["午餐", "下午茶", "晚餐"], scenes: ["小吃", "甜點"] },
   daan: { intro: "早上用燒餅油條或酥皮蛋餅開場，午餐再挑豬腳麵或切仔麵配黑白切。想分著吃，清單還有脆皮雞半隻。", meals: ["早餐", "午餐"], scenes: ["小吃", "聚餐"] },
   guting: { intro: "從紫米飯糰、炸醬麵到臭豆腐，適合各自挑一份。想和朋友坐下吃一頓，把酸菜白肉鍋留給那餐。", meals: ["早餐"], scenes: ["小吃", "聚餐"] },
   zhongshan: { intro: "身邊有人想吃酸辣粉或螺螄粉，就從這兩碗比較。想吃湯或一份米飯，清單裡還有魷魚羹和排骨飯。" },
@@ -144,7 +151,7 @@ const choices: Record<string, { intro: string; meals?: string[]; scenes?: string
   "chiang-kai-shek-memorial-hall": { intro: "早上先挑鹹豆漿，想吃正餐可看番茄牛肉麵。另一種排法是先買胡椒餅，再找一碗羊肉湯。", meals: ["早餐"], scenes: ["小吃"] },
   "taipei-city-hall": { intro: "想喝湯可以挑蛤蠣米粉湯，想吃麵有濃味烏龍和皮蛋乾麵。若吃飯比吃麵方便，清單還有魯肉飯。", meals: ["午餐"], scenes: ["小吃"] },
   nangang: { intro: "等車前想吃麵，可先比較牛腩麵和涼麵。要換口味，這站也有煙燻牛胸漢堡和巨無霸水餃。" },
-  "taipei-101-world-trade-center": { intro: "看展前後想吃飯，可以從雞肉飯、米糕和臘味煲仔飯挑。這站的兩種麵則是炒麵和紅油皮蛋麵。", meals: ["午餐"] },
+  "taipei-101-world-trade-center": { intro: "不想只吃百貨美食街或排鼎泰豐，從台北 101／世貿站 2 號出口步行 5–7 分鐘往吳興街與南村一帶走，就能找到在地人常吃的雞肉飯、米糕、煲仔飯、炒麵與紅油皮蛋麵。", meals: ["午餐"] },
   "taipei-main-station": { intro: "趕搭車時，先看飯糰或小碗魯肉飯。若能留一餐坐下吃，再挑紅燒牛肉麵、椒麻拌麵或豬排飯。", scenes: ["小吃"] },
   "longshan-temple": { intro: "到艋舺想吃傳統小吃，可挑滷肉飯、刈包配四神湯，或炸紅燒肉配肉粥。最後再看包起司的燒麻糬。", scenes: ["小吃", "甜點"] },
   "sun-yat-sen-memorial-hall": { intro: "想幾個人分食可以先看比薩或串燒。各吃一份的話，清燉牛肉麵、宜賓燃麵和鰻重是三種方向。", scenes: ["聚餐"] },
@@ -183,8 +190,16 @@ const SHANGHAI_EN_INTROS: Record<string, string> = {
   "shanghai-xujiahui": "Stop in for yellow croaker wontons solo, or share Shanghainese braised pork, Sichuan mapo tofu, and Cantonese claypot dishes.",
 };
 
+const TAIPEI_EN_INTROS: Record<string, string> = {
+  ximen: "Step out of Ximen MRT Exit 6 and hit five heritage Taipei institutions within a 2–5 minute walk: Ah-Chung rice vermicelli, Tian Tian Li braised pork rice with runny egg, Ya Rou Bian smoked goose, Lao Tian Lu braised snacks, and Chengdu starfruit ice.",
+  shilin: "Start just 1 minute from Shilin MRT Exit 2 with handmade egg crepes, grab red bean cakes near Exit 1, and circle back after dusk for herbal pork rib soup, pan-fried buns, or cold noodles.",
+  "taipei-101-world-trade-center": "Skip the mall food court and Din Tai Fung lines: walk 5–7 minutes from Taipei 101 / World Trade Center Exit 2 toward Wuxing Street for local stir-fried noodles, chili century-egg noodles, poached chicken rice, and claypot rice.",
+  "raohe-songshan": "Enter Raohe Street Night Market from Songshan MRT Exit 5 for street snacks, savory crepes, and crispy pineapple buns, with Keelung River Park one minute away if you want a place to sit and eat.",
+  shuanglian: "Walk out of Shuanglian MRT Exit 1 for morning oyster vermicelli and Chifeng Street weekday noodles, or visit in the afternoon for hot sesame mochi and roasted-flour shaved ice.",
+};
+
 export function stationIntroEn(station: FoodStation): string {
-  return SHANGHAI_EN_INTROS[station.slug] ?? "";
+  return SHANGHAI_EN_INTROS[station.slug] ?? TAIPEI_EN_INTROS[station.slug] ?? "";
 }
 
 export function topDishesLabel(station: FoodStation): string {
@@ -392,4 +407,572 @@ export const shuanglianPlans = [
 
 export function stationRelatedLabel(station: FoodStation) {
   return `${guideStationName(station)}美食`;
+}
+
+export type StationLineNeighbors = {
+  line: StationLineBadge;
+  prev: FoodStation | null;
+  next: FoodStation | null;
+};
+
+/**
+ * Deterministic Prev <- Current Station -> Next topological neighbors along each MRT line
+ * using `lib/metro-lines-network.mjs` (handling Taipei R/G/O branches cleanly).
+ */
+export function stationPrevNextByLine(
+  station: FoodStation,
+  allStations: FoodStation[],
+): StationLineNeighbors[] {
+  const bySlug = new Map(allStations.map((s) => [s.slug, s]));
+  const badges = stationLineBadges(station);
+
+  if (station.city === "taipei") {
+    const results: StationLineNeighbors[] = [];
+    for (const badge of badges) {
+      const code = badge.code as TaipeiLineCode;
+      if (!(code in TAIPEI_LINE_BY_CODE)) continue;
+      const lineStations = getLineStations(code);
+      if (lineStations.length === 0) continue;
+
+      let orderedSlugs: string[];
+      if (code === "R") {
+        if (station.slug === "xinbeitou") {
+          orderedSlugs = ["beitou", "xinbeitou"];
+        } else {
+          orderedSlugs = lineStations
+            .filter((s) => s.slug !== "xinbeitou")
+            .map((s) => s.slug);
+        }
+      } else if (code === "G") {
+        if (station.slug === "xiaobitan") {
+          orderedSlugs = ["qizhang", "xiaobitan"];
+        } else {
+          orderedSlugs = lineStations
+            .filter((s) => s.slug !== "xiaobitan")
+            .map((s) => s.slug);
+        }
+      } else if (code === "O") {
+        const curNet = lineStations.find((s) => s.slug === station.slug);
+        const curOrder = curNet?.lineOrder?.O ?? 0;
+        if (curOrder >= 50) {
+          orderedSlugs = [
+            "daqiaotou",
+            ...lineStations
+              .filter((s) => (s.lineOrder?.O ?? 0) >= 50)
+              .map((s) => s.slug),
+          ];
+        } else {
+          orderedSlugs = lineStations
+            .filter((s) => (s.lineOrder?.O ?? 0) < 50)
+            .map((s) => s.slug);
+        }
+      } else {
+        orderedSlugs = lineStations.map((s) => s.slug);
+      }
+
+      const idx = orderedSlugs.indexOf(station.slug);
+      if (idx === -1) continue;
+
+      let prev: FoodStation | null = null;
+      for (let i = idx - 1; i >= 0; i -= 1) {
+        const candidate = bySlug.get(orderedSlugs[i]);
+        if (candidate && candidate.slug !== station.slug) {
+          prev = candidate;
+          break;
+        }
+      }
+
+      let next: FoodStation | null = null;
+      for (let i = idx + 1; i < orderedSlugs.length; i += 1) {
+        const candidate = bySlug.get(orderedSlugs[i]);
+        if (candidate && candidate.slug !== station.slug) {
+          next = candidate;
+          break;
+        }
+      }
+
+      if (prev || next) {
+        results.push({ line: badge, prev, next });
+      }
+    }
+    return results;
+  }
+
+  // Shanghai: deterministic Prev/Next across curated Shanghai Metro stations (deduped by slug)
+  const shanghaiSeen = new Set<string>();
+  const shanghaiOrdered = allStations
+    .filter((s) => {
+      if (s.city !== "shanghai" || shanghaiSeen.has(s.slug)) return false;
+      shanghaiSeen.add(s.slug);
+      return true;
+    })
+    .sort((a, b) => a.n - b.n);
+  const idx = shanghaiOrdered.findIndex((s) => s.slug === station.slug);
+  if (idx === -1) return [];
+  const prev = idx > 0 ? shanghaiOrdered[idx - 1] : null;
+  const next = idx + 1 < shanghaiOrdered.length ? shanghaiOrdered[idx + 1] : null;
+  if (!prev && !next) return [];
+  const primaryBadge = badges[0] ?? {
+    code: "SH",
+    name: "上海地鐵",
+    nameEn: "Shanghai Metro",
+    shortName: "上海地鐵",
+    shortNameEn: "Shanghai Metro",
+    color: "#52525b",
+    textColor: "#ffffff",
+  };
+  return [{ line: primaryBadge, prev, next }];
+}
+
+function stationTitleSubjectEn(station: FoodStation): string {
+  const enName = stationNameEn(station.slug, station.name_en);
+  const shanghai = station.city === "shanghai";
+  const city = shanghai ? "Shanghai" : "Taipei";
+  const transit = shanghai ? "Metro" : "MRT";
+  const hasStation = /\bstation$/i.test(enName);
+  const hasCity = enName.toLowerCase().includes(city.toLowerCase());
+  const stationPart = hasStation ? enName : `${enName} ${transit} Station`;
+  return hasCity ? stationPart : `${stationPart}, ${city}`;
+}
+
+/**
+ * Pure English `<title>` for `/en/metro/[slug]` (zero CJK characters, unique across all 117 stations).
+ */
+export function enStationTitle(station: FoodStation): string {
+  const subject = stationTitleSubjectEn(station);
+  const count = station.shops.length;
+  const spotWord = count === 1 ? "Spot" : "Spots";
+  return `Best Local Food Near ${subject} (${count} ${spotWord}) | Savvy`;
+}
+
+/**
+ * Pure English intro paragraph for `/en/metro/[slug]` header.
+ */
+export function enStationIntro(station: FoodStation): string {
+  const curated = stationIntroEn(station);
+  if (curated) return curated;
+  const enName = stationNameEn(station.slug, station.name_en);
+  const shanghai = station.city === "shanghai";
+  const city = shanghai ? "Shanghai" : "Taipei";
+  const transit = shanghai ? "Metro" : "MRT";
+  const count = station.shops.length;
+  const { label: exitsZh } = extractStationExits(station, 3);
+  const exitsEn = formatExitsEn(exitsZh);
+  const { rangeLabel } = extractPriceRange(station);
+  const priceEn = formatPriceEn(rangeLabel);
+  const dishes = topDishesEn(station);
+  const lineNames = stationLineBadges(station)
+    .map((b) => b.nameEn)
+    .slice(0, 2)
+    .join(" & ");
+
+  const parts: string[] = [
+    `Curated local food guide near ${enName} ${transit} Station in ${city} with ${count} verified ${count === 1 ? "spot" : "spots"}`,
+  ];
+  if (lineNames) parts[0] += ` on the ${lineNames}`;
+  if (exitsEn) parts.push(`centered around ${exitsEn}`);
+  if (priceEn) parts.push(`reference prices ${priceEn}`);
+  let text = `${parts.join(", ")}.`;
+  if (dishes) {
+    text += ` Local highlights include ${dishes}.`;
+  }
+  return text;
+}
+
+/**
+ * Pure English `<meta description>` for `/en/metro/[slug]` (~115-165 chars, zero CJK characters).
+ */
+export function enStationDescription(station: FoodStation): string {
+  const enName = stationNameEn(station.slug, station.name_en);
+  const shanghai = station.city === "shanghai";
+  const city = shanghai ? "Shanghai" : "Taipei";
+  const transit = shanghai ? "Metro" : "MRT";
+  const count = station.shops.length;
+  const { label: exitsZh } = extractStationExits(station, 2);
+  const exitsEn = formatExitsEn(exitsZh);
+  const { rangeLabel } = extractPriceRange(station);
+  const priceEn = formatPriceEn(rangeLabel);
+  const dishes = topDishesEn(station);
+
+  const lead = `Best local eats near ${enName} ${transit} Station, ${city}: ${count} verified ${count === 1 ? "spot" : "spots"}`;
+  const details: string[] = [];
+  if (exitsEn) details.push(exitsEn);
+  if (priceEn) details.push(priceEn);
+  let desc = details.length > 0 ? `${lead} (${details.join(" · ")}).` : `${lead}.`;
+
+  if (dishes && desc.length + dishes.length + 18 <= 165) {
+    desc += ` Must-try: ${dishes}.`;
+  } else {
+    const suffix = " Exit walk cues, local menu names & map links.";
+    if (desc.length + suffix.length <= 165) desc += suffix;
+  }
+  return desc;
+}
+
+const EN_PRICE_NUM_RE =
+  /(?<![-−A-Za-z])(?:(?:NT|US|HK|TW)?\$|¥|￥|RMB\s*)\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?![\d,])(?:\s*[–—\-~～]\s*(?:(?:(?:NT|US|HK|TW)?\$|¥|￥|RMB\s*)\s*)?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?![\d,]))?|(?<![\d,\-−])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?![\d,])(?:\s*[–—\-~～]\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?![\d,]))?\s*(?:元|塊)/giu;
+
+function parseShopPriceNumbers(raw?: string | null): number[] {
+  if (typeof raw !== "string" || !raw.trim()) return [];
+  const nums: number[] = [];
+  for (const match of raw.matchAll(EN_PRICE_NUM_RE)) {
+    for (const candidate of [match[1], match[2], match[3], match[4]]) {
+      if (!candidate) continue;
+      const n = Number(candidate.replace(/,/g, ""));
+      if (Number.isFinite(n) && n >= 1 && n <= 10000) nums.push(n);
+    }
+  }
+  return nums;
+}
+
+/**
+ * Formats a single shop's verified numeric price in English without inventing prices.
+ */
+export function formatShopPriceEn(
+  raw?: string | null,
+  city: "taipei" | "shanghai" = "taipei",
+): string {
+  const nums = parseShopPriceNumbers(raw);
+  if (nums.length === 0) return "";
+  const min = Math.min(...nums);
+  const max = Math.max(...nums);
+  const currency = city === "shanghai" ? "¥" : "NT$";
+  return max > min ? `${currency}${min}–${max}` : `${currency}${min}`;
+}
+
+/**
+ * Formats a single shop's verified exit & walking cue in English.
+ */
+export function formatShopExitEn(
+  raw?: string | null,
+  city: "taipei" | "shanghai" = "taipei",
+): string {
+  const cleaned = compactExitWalk(raw);
+  if (!cleaned) return "";
+
+  const exitMatch =
+    cleaned.match(/([0-9A-Za-z]+(?:\s*[、,・]\s*[0-9A-Za-z]+)*)\s*號?\s*出口/u) ??
+    cleaned.match(/([0-9A-Za-z]+(?:\s*[、,・]\s*[0-9A-Za-z]+)*)\s*號口/u) ??
+    cleaned.match(/\(([0-9A-Za-z]+)口\)/u);
+
+  const exitLabel = exitMatch
+    ? formatExitsEn(`${exitMatch[1]}${city === "shanghai" ? "號口" : "號出口"}`)
+    : "";
+
+  const walkMatch =
+    cleaned.match(/(?:步行約?|走約?|約)\s*([0-9]+(?:[–—-][0-9]+)?)\s*分鐘/u) ??
+    cleaned.match(/([0-9]+(?:[–—-][0-9]+)?)\s*分鐘/u);
+  const walkLabel = walkMatch ? `~${walkMatch[1]} min walk` : "";
+
+  const distMatch = cleaned.match(/([0-9]+)\s*(?:公尺|米)/u);
+  const distLabel = !walkLabel && distMatch ? `~${distMatch[1]} m walk` : "";
+
+  return [exitLabel, walkLabel || distLabel].filter(Boolean).join(" · ");
+}
+
+const DAY_MAP_EN: Record<string, string> = {
+  一: "Mon",
+  二: "Tue",
+  三: "Wed",
+  四: "Thu",
+  五: "Fri",
+  六: "Sat",
+  日: "Sun",
+  天: "Sun",
+};
+
+/**
+ * Formats verified opening hours & closed-day notes into concise English without inventing hours.
+ */
+export function formatShopHoursEn(raw?: string | null): string {
+  const cleaned = compactHours(raw);
+  if (!cleaned) return "";
+
+  const parts: string[] = [];
+  if (/24\s*小時/u.test(cleaned)) {
+    parts.push("Open 24 hours");
+  } else {
+    const timeWindows = [...cleaned.matchAll(/\b(\d{1,2}:\d{2}\s*[–—-]\s*\d{1,2}:\d{2})\b/g)]
+      .map((m) => m[1].replace(/\s+/g, ""))
+      .slice(0, 2);
+    if (timeWindows.length > 0) {
+      parts.push(timeWindows.join(", "));
+    }
+  }
+
+  const closedMatches = [
+    ...cleaned.matchAll(/週([一二三四五六日天](?:[、,與及]週?[一二三四五六日天])*)\s*(?:公休|休)/gu),
+  ];
+  const closedDays: string[] = [];
+  for (const m of closedMatches) {
+    for (const ch of m[1]) {
+      const enDay = DAY_MAP_EN[ch];
+      if (enDay && !closedDays.includes(enDay)) closedDays.push(enDay);
+    }
+  }
+  if (closedDays.length > 0) {
+    parts.push(`Closed ${closedDays.join(" & ")}`);
+  } else if (/無固定休|全年無休/u.test(cleaned)) {
+    parts.push("Open daily");
+  }
+
+  return parts.join(" · ");
+}
+
+export function enShopMapLabel(station: FoodStation): string {
+  return station.city === "shanghai" ? "Open in Amap" : "Open in Apple Maps";
+}
+
+export function enShopDisplayName(shop: FoodShop, enLocalizedName?: string | null): string {
+  const local = shop.name?.trim() || "Local Spot";
+  const en = enLocalizedName?.trim();
+  if (en && en.toLowerCase() !== local.toLowerCase()) {
+    return `${en} (${local})`;
+  }
+  return local;
+}
+
+/**
+ * Strictly factual English FAQs generated from verified station shop fields
+ * so visible FAQ content and `FAQPage` JSON-LD match 1:1 on every `/en/metro/[slug]`.
+ */
+export function stationFaqEn(station: FoodStation): { question: string; answer: string }[] {
+  const shops = station.shops ?? [];
+  if (shops.length === 0) return [];
+
+  const enName = stationNameEn(station.slug, station.name_en);
+  const shanghai = station.city === "shanghai";
+  const transit = shanghai ? "Metro" : "MRT";
+  const city = shanghai ? "Shanghai" : "Taipei";
+  const faqs: { question: string; answer: string }[] = [];
+  const resolvedShops = shops.map((s) => {
+    const matched = findSocialPlaceForMetroShop(station.city, { name: s.name, address: s.address });
+    return { shop: s, displayName: enShopDisplayName(s, matched?.localized_names?.en) };
+  });
+
+  // Q1: Best exits & walking access
+  const { label: exitLabelZh } = extractStationExits(station, 3);
+  const exitsEn = formatExitsEn(exitLabelZh);
+  const shopsWithExit = resolvedShops
+    .map(({ shop, displayName }) => {
+      const exitCue = formatShopExitEn(shop.exit_walk, station.city);
+      return exitCue ? `${displayName} (${exitCue})` : "";
+    })
+    .filter(Boolean);
+
+  if (exitsEn && shopsWithExit.length > 0) {
+    faqs.push({
+      question: `Which ${enName} ${transit} exit has the best local food?`,
+      answer: `Most of the ${shops.length} curated spots near ${enName} ${transit} Station are clustered around ${exitsEn}, including ${shopsWithExit.slice(0, 3).join(", ")}. Tap each shop's map link above for exact walking directions.`,
+    });
+  }
+
+  // Q2: Price range (only when verified numeric prices exist)
+  const priceRange = extractPriceRange(station);
+  const priceEn = formatPriceEn(priceRange.rangeLabel);
+  if (priceRange.min !== null && priceEn) {
+    const currencyName = shanghai ? "CNY" : "TWD";
+    const pricedSamples = resolvedShops
+      .map(({ shop, displayName }) => {
+        const p = formatShopPriceEn(shop.price, station.city);
+        return p && shop.name ? `${displayName} (${p})` : "";
+      })
+      .filter(Boolean)
+      .slice(0, 3);
+    faqs.push({
+      question: `How much does local food cost near ${enName} ${transit} Station?`,
+      answer: `Verified reference menu prices on this page range around ${priceEn} (${currencyName})${pricedSamples.length ? `, including ${pricedSamples.join(", ")}` : ""}. Historical and delivery prices are for reference only; verify current in-store pricing on site.`,
+    });
+  }
+
+  // Q3: What to try & visiting tips
+  const dishesEn = topDishesEn(station);
+  const linesText = stationLineBadges(station)
+    .map((b) => `${b.nameEn} (${b.shortNameEn})`)
+    .join(" and ");
+  const shopNames = resolvedShops
+    .slice(0, 3)
+    .map(({ displayName }) => displayName)
+    .join(", ");
+
+  faqs.push({
+    question: `What should I eat near ${enName} ${transit} Station in ${city}?`,
+    answer: `${enName} ${transit} Station${linesText ? ` (${linesText})` : ""} features ${shops.length} local picks including ${shopNames}${dishesEn ? `, known for ${dishesEn}` : ""}. Hours and weekly rest days can change, so confirm same-day opening hours before heading out.`,
+  });
+
+  return faqs;
+}
+
+/**
+ * English JSON-LD (`Article` + `BreadcrumbList` + `ItemList` with `Restaurant` entries + `FAQPage`,
+ * all `inLanguage: "en"`) for `/en/metro/[slug]`.
+ */
+export function guideStructuredDataEn(
+  station: FoodStation,
+  origin: string,
+  faqs: { question: string; answer: string }[] = [],
+): Record<string, unknown> {
+  const url = `${origin}/en/metro/${station.slug}`;
+  const images = (station.images?.photos ?? []).map((path) => `${origin}${path}`);
+  const enName = stationNameEn(station.slug, station.name_en);
+  const heading = guideHeadingEn(station);
+  const description = enStationDescription(station);
+  const cuisine = station.city === "shanghai" ? "Shanghainese" : "Taiwanese";
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${url}#article`,
+        headline: heading,
+        description,
+        url,
+        mainEntityOfPage: url,
+        datePublished: station.date,
+        dateModified: guideUpdatedAt(station),
+        inLanguage: "en",
+        author: { "@type": "Organization", name: "Savvy", url: origin },
+        publisher: { "@type": "Organization", name: "Savvy", url: origin },
+        ...(images.length ? { image: images } : {}),
+        mainEntity: { "@id": `${url}#shops` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Savvy", item: `${origin}/` },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Taipei & Shanghai MRT Food Guide",
+            item: `${origin}/en/metro`,
+          },
+          { "@type": "ListItem", position: 3, name: heading, item: url },
+        ],
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${url}#shops`,
+        name: `Best Local Food Near ${enName} Station`,
+        numberOfItems: station.shops.length,
+        itemListElement: station.shops.map((shop, index) => {
+          const matched = findSocialPlaceForMetroShop(station.city, {
+            name: shop.name,
+            address: shop.address,
+          });
+          const displayName = enShopDisplayName(shop, matched?.localized_names?.en);
+          const photo = shopPhoto(station, shop);
+          const hasGeo =
+            typeof shop.lat === "number" &&
+            Number.isFinite(shop.lat) &&
+            typeof shop.lng === "number" &&
+            Number.isFinite(shop.lng);
+
+          return {
+            "@type": "ListItem",
+            position: index + 1,
+            name: displayName,
+            url: `${url}#${shopAnchor(shop, index)}`,
+            ...(shop.name && shop.address
+              ? {
+                  item: {
+                    "@type": "Restaurant",
+                    name: displayName,
+                    servesCuisine: cuisine,
+                    url: `${url}#${shopAnchor(shop, index)}`,
+                    ...(photo ? { image: `${origin}${photo}` } : {}),
+                    address: {
+                      "@type": "PostalAddress",
+                      streetAddress: shop.address,
+                      addressLocality: station.city === "shanghai" ? "Shanghai" : "Taipei",
+                      addressCountry: station.city === "shanghai" ? "CN" : "TW",
+                    },
+                    ...(hasGeo
+                      ? {
+                          geo: {
+                            "@type": "GeoCoordinates",
+                            latitude: shop.lat,
+                            longitude: shop.lng,
+                          },
+                        }
+                      : {}),
+                  },
+                }
+              : {}),
+          };
+        }),
+      },
+      ...(faqs.length
+        ? [
+            {
+              "@type": "FAQPage",
+              "@id": `${url}#faq`,
+              inLanguage: "en",
+              mainEntity: faqs.map(({ question, answer }) => ({
+                "@type": "Question",
+                name: question,
+                acceptedAnswer: { "@type": "Answer", text: answer },
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
+}
+
+/**
+ * English `CollectionPage` + `ItemList` + `BreadcrumbList` JSON-LD for `/en/metro`.
+ */
+export function enMetroHubSchema({
+  origin,
+  title,
+  description,
+  stations,
+}: {
+  origin: string;
+  title: string;
+  description: string;
+  stations: readonly FoodStation[];
+}): Record<string, unknown> {
+  const url = `${origin}/en/metro`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#collection`,
+        name: title,
+        description,
+        url,
+        inLanguage: "en",
+        mainEntity: { "@id": `${url}#itemlist` },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${url}#itemlist`,
+        name: "Taipei & Shanghai MRT Food Guide Stations",
+        numberOfItems: stations.length,
+        itemListElement: stations.map((station, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: guideHeadingEn(station),
+          url: `${origin}/en/metro/${station.slug}`,
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Savvy", item: `${origin}/` },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Taipei & Shanghai MRT Food Guide",
+            item: url,
+          },
+        ],
+      },
+    ],
+  };
 }

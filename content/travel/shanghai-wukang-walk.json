@@ -172,5 +172,150 @@
       "q": "武康路、安福路、愚園路和思南路哪一條最值得先去？",
       "a": "第一次來首推「武康路＋安福路」經典組合，建築地標與咖啡小店密度最高；若還有半天時間，可再搭地鐵去思南路或愚園路。"
     }
-  ]
+  ],
+  "en": {
+    "title": "Shanghai Wukang Road & Anfu Road Walking Guide: Best Route + 4 Former French Concession Streets",
+    "region": "China",
+    "city": "Shanghai",
+    "description": "Walk Shanghai's Former French Concession without backtracking: start at Jiaotong University Metro Exit 7 for the Wukang Mansion photo corner, stroll up plane-tree-lined Wukang Road into Anfu Road cafes, plus 4 bonus historic street starts.",
+    "tldr": [
+      "Best classic half-day route: take Shanghai Metro Line 10 or 11 to Jiaotong University Station (Exit 7), shoot the Wukang Mansion prow corner, walk north along Wukang Road, and turn onto Anfu Road for cafes and boutiques.",
+      "Pick just 1–2 streets per half-day: pair Wukang + Anfu first, then add Yuyuan Road (indie shops) or Sinan Road (heritage villas) only if you have another afternoon.",
+      "Arrive before 10:00 on a weekday at the diagonal crosswalk opposite Wukang Mansion to photograph the landmark cleanly before crowds build."
+    ],
+    "sections": [
+      {
+        "heading": "Wukang Road (武康路): Wukang Mansion to Anfu Road",
+        "paragraphs": [
+          {
+            "text": "Start at the iconic ship-prow corner of Wukang Mansion (武康大樓) and stroll north under London plane trees past historic brick villas toward the Anfu Road intersection.",
+            "links": [
+              {
+                "label": "Open Wukang Mansion start in Apple Maps",
+                "href": "https://maps.apple.com/?q=%E4%B8%8A%E6%B5%B7+%E6%AD%A6%E5%BA%B7%E5%A4%A7%E6%A8%93"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Anfu Road (安福路): Wukang Intersection to Middle Wulumuqi Road",
+        "paragraphs": [
+          {
+            "text": "Turn east onto Anfu Road and slow down between Wukang Road and Middle Wulumuqi Road for specialty coffee bars, bakeries, select shops, and storefront people-watching.",
+            "links": [
+              {
+                "label": "Open Anfu Road start in Apple Maps",
+                "href": "https://maps.apple.com/?q=%E4%B8%8A%E6%B5%B7+%E6%AD%A6%E5%BA%B7%E8%B7%AF%E5%8F%A3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "4 Bonus Historic Shanghai Walking Streets",
+        "paragraphs": [
+          {
+            "text": "Yuyuan Road (愚園路 · Jiangsu Rd to Dingxi Rd): Flower shops, neighborhood cafes, and red-brick lane houses.",
+            "links": [
+              {
+                "label": "Open Yuyuan Rd start",
+                "href": "https://maps.apple.com/?q=%E4%B8%8A%E6%B5%B7+%E6%B1%9F%E8%98%87%E8%B7%AF"
+              }
+            ]
+          },
+          {
+            "text": "Sinan Road (思南路 · Middle Huaihai Rd to Middle Fuxing Rd): Quiet tree-lined avenues with classic red-tiled eaves and Sinan Mansions.",
+            "links": [
+              {
+                "label": "Open Sinan Rd start",
+                "href": "https://maps.apple.com/?q=%E4%B8%8A%E6%B5%B7+%E6%B7%AE%E6%B5%B7%E4%B8%AD%E8%B7%AF"
+              }
+            ]
+          },
+          {
+            "text": "Xinhua Road (新華路 · Foreign Lane to Panyu Rd): Shifting architectural styles from garden villas toward Shanghai Film Art Center.",
+            "links": [
+              {
+                "label": "Open Xinhua Rd start",
+                "href": "https://maps.apple.com/?q=%E4%B8%8A%E6%B5%B7+%E5%A4%96%E5%9C%8B%E5%BC%84%E5%A0%82"
+              }
+            ]
+          },
+          {
+            "text": "Duolun Road (多倫路 · North Sichuan Rd to Lu Xun Park): Cobblestone cultural lane lined with 1930s literary heritage facades.",
+            "links": [
+              {
+                "label": "Open Duolun Rd start",
+                "href": "https://maps.apple.com/?q=%E4%B8%8A%E6%B5%B7+%E5%9B%9B%E5%B7%9D%E5%8C%97%E8%B7%AF%E4%B8%80%E7%AB%AF"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Self-Guided Walk vs. Guided City Walk & Connectivity Comparison",
+        "paragraphs": [
+          {
+            "text": "Walking Wukang Road and Anfu Road is completely free. Compare your options if you want a guided architectural tour, boutique hotel nearby, or an unthrottled China travel eSIM:"
+          }
+        ],
+        "table": {
+          "caption": "Shanghai Former French Concession Walk & Booking Options",
+          "columns": [
+            "Option / Platform",
+            "Language & Payment",
+            "Best Used For",
+            "Who Should Choose It"
+          ],
+          "rows": [
+            [
+              "Self-guided walk",
+              "Free · Tap Metro with Alipay / transit card",
+              "Wukang Rd, Anfu Rd, and Sinan Rd exteriors & cafes",
+              "Independent travelers who prefer their own coffee-stop pace"
+            ],
+            [
+              "Trip.com",
+              "English UI · International cards",
+              "Boutique hotels near Jing'an, Middle Huaihai Rd & Hengshan Rd",
+              "Visitors who want to wake up within walking distance of Wukang Mansion"
+            ],
+            [
+              "Klook",
+              "English UI · Apple Pay & international cards",
+              "Former French Concession city-walk tours & photography experiences",
+              "Travelers who want historical context behind the 1920s–30s villas"
+            ],
+            [
+              "KKday",
+              "English UI · Instant voucher confirmation",
+              "Private Shanghai day-charters & airport transfers linking the Bund and French Concession",
+              "Small groups or family travelers minimizing Metro transfers"
+            ],
+            [
+              "Trip.com eSIM",
+              "English UI · Instant QR install",
+              "Unthrottled Mainland China roaming data eSIM",
+              "Staying connected to maps and ride-hailing without extra VPN friction"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "How long does it take to walk Wukang Road and Anfu Road?",
+        "a": "Walking straight through takes 30–40 minutes, but allowing 2.5 to 3 hours gives you time for photos at Wukang Mansion, browsing boutiques, and a relaxed cafe stop on Anfu Road."
+      },
+      {
+        "q": "Which Shanghai Metro station is closest to Wukang Mansion?",
+        "a": "Take Shanghai Metro Line 10 or Line 11 to Jiaotong University Station (交通大學站) and walk 3–5 minutes from Exit 7 to reach the diagonal photo corner opposite Wukang Mansion."
+      },
+      {
+        "q": "Which Former French Concession street should I prioritize if I only have half a day?",
+        "a": "Start with the Wukang Road + Anfu Road pairing — it combines Shanghai's most recognizable historic architecture with the highest density of cafes and independent shops."
+      }
+    ]
+  }
 }
