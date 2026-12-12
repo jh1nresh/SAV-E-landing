@@ -641,15 +641,54 @@ export function formatShopPriceEn(
   return max > min ? `${currency}${min}–${max}` : `${currency}${min}`;
 }
 
+const SHANGHAI_SIMPLIFIED_TO_TRAD: Record<string, string> = {
+  豫园: "豫園",
+  打浦桥: "打浦橋",
+  静安寺: "靜安寺",
+  陆家嘴: "陸家嘴",
+  交通大学: "交通大學",
+  黄陂南路: "黃陂南路",
+  徐家汇: "徐家匯",
+};
+
+const NEIGHBOR_STATION_EN: Record<string, string> = {
+  "一大會址・新天地": "Xintiandi Station",
+  "一大会址・新天地": "Xintiandi Station",
+  "一大会址·新天地": "Xintiandi Station",
+  淮海中路: "Middle Huaihai Road Station",
+  常熟路: "Changshu Road Station",
+  衡山路: "Hengshan Road Station",
+  嘉善路: "Jiashan Road Station",
+};
+
+function normalizeStationStem(name: string): string {
+  const stem = name.trim().replace(/站$/u, "");
+  return SHANGHAI_SIMPLIFIED_TO_TRAD[stem] ?? stem;
+}
+
 /**
- * Formats a single shop's verified exit & walking cue in English.
+ * Formats a single shop's verified exit & walking cue in English, preserving the
+ * originating station name whenever directions start from a neighboring station.
  */
 export function formatShopExitEn(
   raw?: string | null,
   city: "taipei" | "shanghai" = "taipei",
+  currentStationZh?: string | null,
 ): string {
   const cleaned = compactExitWalk(raw);
   if (!cleaned) return "";
+
+  const originMatch = cleaned.match(/([\u4e00-\u9fff・·]{2,12})站/u);
+  let originPrefix = "";
+  if (originMatch) {
+    const originRaw = originMatch[1];
+    const originNorm = normalizeStationStem(originRaw);
+    const currentNorm = currentStationZh ? normalizeStationStem(currentStationZh) : "";
+    if (!currentNorm || (!currentNorm.includes(originNorm) && !originNorm.includes(currentNorm))) {
+      const originEn = NEIGHBOR_STATION_EN[originRaw] ?? NEIGHBOR_STATION_EN[originNorm];
+      originPrefix = originEn ? `From ${originEn}` : `From ${originRaw} Station`;
+    }
+  }
 
   const exitMatch =
     cleaned.match(/([0-9A-Za-z]+(?:\s*[、,・]\s*[0-9A-Za-z]+)*)\s*號?\s*出口/u) ??
@@ -668,7 +707,8 @@ export function formatShopExitEn(
   const distMatch = cleaned.match(/([0-9]+)\s*(?:公尺|米)/u);
   const distLabel = !walkLabel && distMatch ? `~${distMatch[1]} m walk` : "";
 
-  return [exitLabel, walkLabel || distLabel].filter(Boolean).join(" · ");
+  const exitPart = originPrefix && exitLabel ? `${originPrefix} ${exitLabel}` : (exitLabel || originPrefix);
+  return [exitPart, walkLabel || distLabel].filter(Boolean).join(" · ");
 }
 
 const DAY_MAP_EN: Record<string, string> = {
@@ -790,7 +830,7 @@ export function stationFaqEn(station: FoodStation): { question: string; answer: 
   const exitsEn = formatExitsEn(exitLabelZh);
   const shopsWithExit = resolvedShops
     .map(({ shop, displayName }) => {
-      const exitCue = formatShopExitEn(shop.exit_walk, station.city);
+      const exitCue = formatShopExitEn(shop.exit_walk, station.city, guideStationName(station));
       return exitCue ? `${displayName} (${exitCue})` : "";
     })
     .filter(Boolean);

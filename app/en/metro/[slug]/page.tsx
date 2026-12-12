@@ -29,6 +29,7 @@ import {
   formatExitsEn,
   formatPriceEn,
   guideHeadingEn,
+  guideStationName,
   guideUpdatedAt,
   safeJsonLd,
   sanitizeDishForDescription,
@@ -176,7 +177,7 @@ export default async function EnglishStationPage({
     const localDish = sanitizeDishForDescription(shop.dish) || shop.dish?.trim() || "";
     const dishPrimary = consensusDishesEn.length > 0 ? consensusDishesEn.join(" · ") : localDish;
     const priceEn = formatShopPriceEn(shop.price, station.city);
-    const exitEn = formatShopExitEn(shop.exit_walk, station.city);
+    const exitEn = formatShopExitEn(shop.exit_walk, station.city, guideStationName(station));
     const hoursEn = formatShopHoursEn(shop.hours);
     const photo = shopPhoto(station, shop);
     const map = shopMapLink(station, shop);

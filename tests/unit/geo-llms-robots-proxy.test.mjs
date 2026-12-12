@@ -406,6 +406,25 @@ test("formatShopHoursEn preserves weekday/weekend qualifiers on split schedules"
   );
 });
 
+test("formatShopExitEn preserves originating station when directions start at a neighboring station", () => {
+  assert.equal(
+    metroEditorialMod.formatShopExitEn("嘉善路站5號口，393公尺，步行約5分鐘", "shanghai", "打浦橋站"),
+    "From Jiashan Road Station Exit 5 · ~5 min walk",
+  );
+  assert.equal(
+    metroEditorialMod.formatShopExitEn("一大會址・新天地站5號口，步行約330公尺", "shanghai", "黃陂南路站"),
+    "From Xintiandi Station Exit 5 · ~330 m walk",
+  );
+  assert.equal(
+    metroEditorialMod.formatShopExitEn("打浦桥站1號口，370公尺，步行約5分鐘", "shanghai", "打浦橋站"),
+    "Exit 1 · ~5 min walk",
+  );
+  assert.equal(
+    metroEditorialMod.formatShopExitEn("1號出口步行3分鐘", "taipei", "行天宮站"),
+    "Exit 1 · ~3 min walk",
+  );
+});
+
 test("all 117 English station titles/descriptions/prices/JSON-LD are unique, CJK-free, and zero-Google-URL", () => {
   const all = [...metroMod.getFoodStations(), ...metroMod.getShanghaiFoodStations()];
   const CJK_RE = /[\u4e00-\u9fff]/;

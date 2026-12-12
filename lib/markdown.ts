@@ -632,7 +632,7 @@ ${resources}
         .join(", ");
       const dish = sanitizeDishForDescription(shop.dish) || shop.dish?.trim();
       const price = formatShopPriceEn(shop.price, station.city) || compactPrice(shop.price);
-      const exitWalk = formatShopExitEn(shop.exit_walk, station.city) || compactExitWalk(shop.exit_walk);
+      const exitWalk = formatShopExitEn(shop.exit_walk, station.city, guideStationName(station)) || compactExitWalk(shop.exit_walk);
       const hours = formatShopHoursEn(shop.hours) || compactHours(shop.hours);
       const map = shopMapLink(station, shop);
       const details = [
