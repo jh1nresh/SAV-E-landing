@@ -77,17 +77,70 @@ html[lang="en"] .legal h1.h {
 }
 
 .guide-shell .guide-header--index {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  /* Zone 1: compact editorial masthead. Flat paper band (no card chrome),
+     bled to the viewport edges with a single hairline underneath. */
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 16px;
+  margin-block: 0 8px;
+  padding: 12px 0 16px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 0 0 100vmax var(--sakura-paper), 0 1px 0 100vmax var(--sakura-line);
+  clip-path: inset(0 -100vmax -1px);
 }
 
-.guide-shell .guide-header-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 12px;
+.guide-shell .guide-header--index .guide-header-top {
+  display: contents;
+}
+
+.guide-shell .guide-header--index .guide-eyebrow {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+}
+
+.guide-shell .guide-header--index .guide-title {
+  grid-column: 1;
+  grid-row: 2;
+  font-size: clamp(1.65rem, 3vw, 2.15rem);
+}
+
+.guide-shell .guide-header--index .guide-header-count {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  white-space: nowrap;
+}
+
+.guide-shell .guide-header--index .guide-lead,
+.guide-shell .guide-header--index .guide-small {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.guide-shell .guide-header--index .guide-lead {
+  max-width: 76ch;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.guide-shell .guide-header--index .guide-small {
+  margin-block-start: 4px;
+  font-size: 0.85rem;
+}
+
+.guide-shell:has(.guide-header--index) {
+  padding-block-start: 14px;
+}
+
+.guide-shell:has(.guide-header--index) .guide-back {
+  min-height: 32px;
+  margin-block-end: 8px;
+  padding-block: 4px;
+  font-size: 0.8125rem;
 }
 
 .guide-shell .guide-header-count {
@@ -142,21 +195,31 @@ html[lang="en"] .legal h1.h {
 
 /* Inline Quick-Links inside or beneath Index Headers (Tier 3) */
 .guide-shell .guide-related--inline {
+  /* Zone 1b: borderless single-row sub-bar under the masthead hairline. */
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 8px;
-  margin-block: 0 24px;
-  padding-top: 0;
+  gap: 6px;
+  margin-block: 0 4px;
+  padding: 10px 4px 8px;
   border-top: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.guide-shell .guide-related--inline::-webkit-scrollbar {
+  display: none;
 }
 
 .guide-shell .guide-related--inline a {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  min-height: 36px;
+  min-height: 34px;
   margin-inline-end: 0;
-  padding: 6px 14px;
+  padding: 5px 13px;
+  white-space: nowrap;
   border: 1px solid transparent;
   border-radius: 9999px;
   background: var(--sakura-wash);
@@ -275,53 +338,65 @@ html[lang="en"] .legal h1.h {
   color: #faf9f4;
 }
 
-/* Designed Editorial Monogram Plate (when no authentic city photo exists on disk) */
+/* Zone 2: archival stamp header for cards without a real photograph.
+   A tight typographic strip (~56px) replaces the old 16/10 empty plate. */
 .guide-shell .guide-card-plate {
   position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  flex-shrink: 0;
   display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 18px 20px;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  min-width: 0;
+  min-height: 56px;
+  padding: 10px 20px;
+  overflow: hidden;
   background: var(--plate-bg, #f2efe9);
   color: var(--plate-ink, #1e1d1b);
-  border-bottom: 1px solid var(--editorial-hairline-subtle);
+  border-bottom: 1px solid var(--ink-accent);
+}
+
+@supports (color: color-mix(in srgb, red 50%, transparent)) {
+  .guide-shell .guide-card-plate {
+    border-bottom-color: color-mix(in srgb, var(--ink-accent) 55%, transparent);
+  }
 }
 
 .guide-shell .guide-card-plate::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(var(--plate-dot, rgba(30, 29, 27, 0.1)) 1px, transparent 1px);
-  background-size: 18px 18px;
-  opacity: 0.45;
-  pointer-events: none;
+  content: none;
 }
 
 .guide-shell .guide-card-plate-code {
-  position: relative;
-  z-index: 1;
+  order: 1;
+  flex: none;
+  padding-inline-end: 12px;
+  border-inline-end: 1px solid var(--ink-accent);
   font-family: var(--editorial-serif);
-  font-size: 2.35rem;
+  font-size: 1.5rem;
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.06em;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
   color: var(--plate-accent, #1e1d1b);
-  opacity: 0.92;
   font-variant-numeric: tabular-nums;
 }
 
+.guide-shell .guide-card-plate .guide-card-tag {
+  /* The city label lives in the stamp code + subtitle; the pill is photo-only. */
+  display: none;
+}
+
 .guide-shell .guide-card-plate-sub {
-  position: relative;
-  z-index: 1;
-  margin-top: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--plate-ink, #1e1d1b);
-  opacity: 0.8;
+  order: 2;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--plate-ink, var(--sakura-ink));
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .guide-shell .guide-card-plate[data-tone="coastal"] {
@@ -413,6 +488,21 @@ html[lang="en"] .legal h1.h {
   transition: color 140ms ease;
 }
 
+.guide-shell .guide-card--visual:has(.guide-card-plate) .guide-card-body {
+  justify-content: center;
+  padding-block: 20px;
+}
+
+.guide-shell .guide-card--visual:has(.guide-card-plate) .guide-card-body :is(h2, h3) {
+  font-size: 1.3rem;
+  line-height: 1.34;
+}
+
+.guide-shell .guide-card--visual:has(.guide-card-plate) .guide-card-desc {
+  font-size: 0.94rem;
+  -webkit-line-clamp: 5;
+}
+
 .guide-shell .guide-card-desc {
   margin: 0;
   font-size: 0.9rem;
@@ -490,38 +580,65 @@ html[lang="en"] .legal h1.h {
   }
 }
 
-.guide-shell .guide-toc--pills {
-  padding: 0;
-  margin-bottom: 12px;
+.guide-shell .guide-grid--stagger {
+  /* Mixed photo + typographic cards flow as a masonry so neither kind is
+     stretched into hollow space. */
+  display: block;
+  column-count: 3;
+  column-gap: 20px;
+}
+
+.guide-shell .guide-grid--stagger > .guide-card {
+  display: flex;
+  height: auto;
+  margin-block-end: 20px;
+  break-inside: avoid;
+}
+
+@media (max-width: 960px) {
+  .guide-shell .guide-grid--stagger {
+    column-count: 2;
+  }
+}
+
+@media (max-width: 680px) {
+  .guide-shell .guide-grid--stagger {
+    column-count: 1;
+  }
+}
+
+.guide-shell .guide-toc.guide-toc--pills {
+  padding: 10px 0 0;
+  margin-bottom: 4px;
   background: transparent;
   border: 0;
   box-shadow: none;
 }
 
-.guide-shell .guide-toc--pills + .guide-section {
-  padding-top: 16px;
+.guide-shell .guide-toc.guide-toc--pills + .guide-section {
+  padding-top: 8px;
 }
 
-.guide-shell .guide-toc--pills ul {
+.guide-shell .guide-toc.guide-toc--pills ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.guide-shell .guide-toc--pills li {
+.guide-shell .guide-toc.guide-toc--pills li {
   margin: 0;
   padding: 0;
 }
 
-.guide-shell .guide-toc--pills a {
+.guide-shell .guide-toc.guide-toc--pills a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-block-size: 36px;
-  padding: 6px 14px;
+  min-block-size: 34px;
+  padding: 4px 13px;
   border: 1px solid transparent;
   border-radius: 9999px;
   background: var(--sakura-wash);
@@ -532,14 +649,14 @@ html[lang="en"] .legal h1.h {
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-.guide-shell .guide-toc--pills .pill-count {
+.guide-shell .guide-toc.guide-toc--pills .pill-count {
   color: var(--sakura-muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
 @media (hover: hover) {
-  .guide-shell .guide-toc--pills a:hover {
+  .guide-shell .guide-toc.guide-toc--pills a:hover {
     background: var(--sakura-paper);
     border-color: var(--sakura-line);
     color: var(--ink-accent);

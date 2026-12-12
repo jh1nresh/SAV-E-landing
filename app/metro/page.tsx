@@ -136,7 +136,6 @@ export default function MetroFoodPage() {
       </LangHref>
 
       <header className="guide-header metro-hub-header">
-        <p className="guide-eyebrow">SAVVY · TAIPEI MRT FOOD GUIDES</p>
         <h1 className="guide-title">
           <LocalizedText
             zh="台北捷運美食攻略：依路線與出口找在地餐廳（2026）"
@@ -148,32 +147,14 @@ export default function MetroFoodPage() {
         </h1>
         <p className="guide-lead">
           <LocalizedText
-            zh={`收錄台北捷運 ${taipeiStations.length} 個熱門站點、共 ${totalShops} 家精選小吃與在地餐廳。輸入站名或想吃的料理快速搜尋，或依捷運路線直接挑出口餐廳。`}
-            zhHans={`收录台北捷运 ${taipeiStations.length} 个热门站点、共 ${totalShops} 家精选小吃与地道餐厅。输入站名或想吃的料理快速搜索，或按捷运线路直接挑选出口餐厅。`}
-            en={`Curated local eateries across ${taipeiStations.length} Taipei MRT stations (${totalShops} restaurants & street-food spots). Search by station or dish, or filter by MRT line to pick right outside the exit.`}
-            ja={`台北MRT ${taipeiStations.length}駅・計${totalShops}件の厳選グルメ＆ローカル店を収録。駅名や食べたい料理で検索、または路線から出口すぐのお店を探せます。`}
-            ko={`타이베이 MRT ${taipeiStations.length}개 역, 총 ${totalShops}곳의 엄선된 로컬 식당과 길거리 음식을 모았습니다. 역 이름이나 메뉴로 검색하거나 노선별로 바로 찾아보세요.`}
-          />
-        </p>
-        <p className="guide-small">
-          <LocalizedText
-            zh={FOOD_DISCLAIMER}
-            zhHans={FOOD_DISCLAIMER_BY_LANG['zh-Hans']}
-            en={FOOD_DISCLAIMER_EN}
-            ja={FOOD_DISCLAIMER_BY_LANG.ja}
-            ko={FOOD_DISCLAIMER_BY_LANG.ko}
+            zh={`收錄 ${taipeiStations.length} 站、${totalShops} 家在地餐廳，輸入站名或料理搜尋，或依路線挑出口美食。`}
+            zhHans={`收录 ${taipeiStations.length} 站、${totalShops} 家地道餐厅，输入站名或料理搜索，或按线路挑出口美食。`}
+            en={`${taipeiStations.length} stations · ${totalShops} local eateries. Search by station or dish, or browse by line.`}
+            ja={`${taipeiStations.length}駅・${totalShops}店を収録。駅名や料理で検索、路線から出口すぐの店も探せます。`}
+            ko={`${taipeiStations.length}개 역 · ${totalShops}곳 수록. 역·메뉴로 검색하거나 노선별로 찾아보세요.`}
           />
         </p>
         <nav className="food-city-index" aria-label="台北站點導覽與城市切換">
-          <a href="#taipei">
-            <LocalizedText
-              zh={`各線站點總覽（${taipeiStations.length} 站）`}
-              zhHans={`各线站点总览（${taipeiStations.length} 站）`}
-              en={`Browse All Lines (${taipeiStations.length} stations)`}
-              ja={`全路線・駅一覧（${taipeiStations.length}駅）`}
-              ko={`전체 노선 보기 (${taipeiStations.length}개 역)`}
-            />
-          </a>
           <LangHref className="metro-city-switch-link" href="/shanghai">
             <LocalizedText
               zh={`上海地鐵美食攻略（${shanghaiCount} 站）→`}
@@ -212,6 +193,16 @@ export default function MetroFoodPage() {
         cityLabelKo="타이베이 MRT"
         totalLiveCount={taipeiStations.length}
       />
+
+      <p className="guide-small metro-hub-disclaimer">
+        <LocalizedText
+          zh={FOOD_DISCLAIMER}
+          zhHans={FOOD_DISCLAIMER_BY_LANG['zh-Hans']}
+          en={FOOD_DISCLAIMER_EN}
+          ja={FOOD_DISCLAIMER_BY_LANG.ja}
+          ko={FOOD_DISCLAIMER_BY_LANG.ko}
+        />
+      </p>
 
       <section className="food-plan metro-hub-crosslink" aria-labelledby="shanghai-crosslink-heading">
         <h2 id="shanghai-crosslink-heading">
