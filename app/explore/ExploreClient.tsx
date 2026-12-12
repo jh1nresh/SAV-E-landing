@@ -393,6 +393,9 @@ export default function ExploreClient({
   const [remoteTotal, setRemoteTotal] = useState<number | null>(null);
   const [isLoadingRemote, setIsLoadingRemote] = useState<boolean>(false);
   const [isLoadingCityShard, setIsLoadingCityShard] = useState<boolean>(false);
+  const [directoryPlaces, setDirectoryPlaces] = useState<SocialPlaceWithLinks[]>([]);
+  const [directoryTotalMatches, setDirectoryTotalMatches] = useState<number>(0);
+  const [isLoadingDirectory, setIsLoadingDirectory] = useState<boolean>(false);
   const [isResolvingCreatorParam, setIsResolvingCreatorParam] = useState<boolean>(false);
   const [isLoadingCreatorShards, setIsLoadingCreatorShards] = useState<boolean>(false);
   const [refreshingIds, setRefreshingIds] = useState<Record<string, boolean>>({});
@@ -944,9 +947,70 @@ export default function ExploreClient({
     [places, selectedCity, selectedCreator, onlyChinaKit, query, searchIndex],
   );
 
+  // Search full 98k Tier-3 map directory whenever a user enters a query (strictly ranked after verified places)
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 2 || selectedCreator !== "all") {
+      setDirectoryPlaces([]);
+      setDirectoryTotalMatches(0);
+      setIsLoadingDirectory(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      setIsLoadingDirectory(true);
+      const params = new URLSearchParams();
+      params.set("q", trimmed);
+      params.set("limit", "18");
+      if (selectedCity !== "all") params.set("city", selectedCity);
+      if (onlyChinaKit) params.set("china_only", "true");
+
+      void fetch(`/api/v1/places/directory?${params.toString()}`, {
+        headers: { Accept: "application/json" },
+        signal: controller.signal,
+      })
+        .then((res) =>
+          res.ok
+            ? (res.json() as Promise<{ places?: SocialPlaceWithLinks[]; total_matches?: number }>)
+            : null,
+        )
+        .then((payload) => {
+          if (controller.signal.aborted || !payload) return;
+          setDirectoryPlaces(Array.isArray(payload.places) ? payload.places : []);
+          setDirectoryTotalMatches(
+            typeof payload.total_matches === "number" ? payload.total_matches : 0,
+          );
+        })
+        .catch(() => {
+          /* keep verified results gracefully if directory endpoint is aborted or unavailable */
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) {
+            setIsLoadingDirectory(false);
+          }
+        });
+    }, 180);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, selectedCity, selectedCreator, onlyChinaKit]);
+
+  const displayPlaces = useMemo(() => {
+    if (query.trim().length < 2 || selectedCreator !== "all" || directoryPlaces.length === 0) {
+      return filteredPlaces;
+    }
+    const seen = new Set(filteredPlaces.map((p) => p.savvy_place_id));
+    const extras = directoryPlaces.filter((p) => !seen.has(p.savvy_place_id));
+    if (extras.length === 0) return filteredPlaces;
+    return [...filteredPlaces, ...extras];
+  }, [filteredPlaces, directoryPlaces, query, selectedCreator]);
+
   const mapPins = useMemo(() => {
-    if (selectedCity === "all" || filteredPlaces.length === 0) return [];
-    const validPlaces = filteredPlaces.filter(
+    if ((selectedCity === "all" && query.trim().length < 2) || displayPlaces.length === 0) return [];
+    const validPlaces = displayPlaces.filter(
       (p) =>
         p.canonical_wgs84 &&
         Number.isFinite(p.canonical_wgs84.lat) &&
@@ -973,7 +1037,7 @@ export default function ExploreClient({
         y: Math.round(36 + normY * 144 + jitterY),
       };
     });
-  }, [filteredPlaces, selectedCity]);
+  }, [displayPlaces, selectedCity, query]);
 
   const visibleCreators = useMemo(() => {
     if (
@@ -1300,15 +1364,21 @@ export default function ExploreClient({
                     : lang === "zh-Hans"
                       ? `加载 ${selectedCreator !== "all" ? selectedCreator : "创作者"} 无广核实地点中…`
                       : `載入 ${selectedCreator !== "all" ? selectedCreator : "創作者"} 無業配核實地點中…`
-              : lang === "en"
-                ? `Showing ${filteredPlaces.length} verified ${filteredPlaces.length === 1 ? "place" : "places"}`
-                : lang === "ja"
-                  ? `認証済みスポット ${filteredPlaces.length}件を表示中`
-                  : lang === "ko"
-                    ? `검증된 장소 ${filteredPlaces.length}곳 표시 중`
-                    : lang === "zh-Hans"
-                      ? `当前显示 ${filteredPlaces.length} 处无广核实地点`
-                      : `目前顯示 ${filteredPlaces.length} 處無業配核實地點`}
+              : directoryTotalMatches > 0 && query.trim().length >= 2
+                ? lang === "en"
+                  ? `Showing ${filteredPlaces.length} verified + ${displayPlaces.length - filteredPlaces.length} map directory (${directoryTotalMatches} directory matches)`
+                  : lang === "zh-Hans"
+                    ? `显示 ${filteredPlaces.length} 处核实口碑 + ${displayPlaces.length - filteredPlaces.length} 处全量地图目录`
+                    : `顯示 ${filteredPlaces.length} 處核實口碑 + ${displayPlaces.length - filteredPlaces.length} 處全量地圖目錄`
+                : lang === "en"
+                  ? `Showing ${displayPlaces.length} verified ${displayPlaces.length === 1 ? "place" : "places"}`
+                  : lang === "ja"
+                    ? `認証済みスポット ${displayPlaces.length}件を表示中`
+                    : lang === "ko"
+                      ? `검증된 장소 ${displayPlaces.length}곳 표시 중`
+                      : lang === "zh-Hans"
+                        ? `当前显示 ${displayPlaces.length} 处无广核实地点`
+                        : `目前顯示 ${displayPlaces.length} 處無業配核實地點`}
         </span>
         {(selectedCity !== "all" || selectedCreator !== "all" || query || onlyChinaKit) && (
           <button
@@ -1329,10 +1399,10 @@ export default function ExploreClient({
         )}
       </div>
 
-      {filteredPlaces.length === 0 ? (
+      {displayPlaces.length === 0 ? (
         <div className="explore-empty">
           <p>
-            {isLoadingCityShard || isResolvingCreatorParam || isLoadingCreatorShards
+            {isLoadingCityShard || isLoadingDirectory || isResolvingCreatorParam || isLoadingCreatorShards
               ? pickLang(EXPLORE_COPY.loadingPlaces, lang)
               : pickLang(EXPLORE_COPY.emptyState, lang)}
           </p>
@@ -1340,13 +1410,46 @@ export default function ExploreClient({
       ) : (
         <>
           <div className="explore-grid">
-            {filteredPlaces.slice(0, visibleCount).map((place) => {
+            {displayPlaces.slice(0, visibleCount).map((place) => {
             const cityLabel = getCityDisplayLabel(place.city);
             const categoryLabel =
               EXPLORE_CATEGORY_LABELS[place.category] ?? EXPLORE_CATEGORY_LABELS.other;
             const precisionLabel =
               EXPLORE_PRECISION_LABELS[place.coord_precision] ??
               EXPLORE_PRECISION_LABELS.city_centroid;
+            const trustTierLabel =
+              place.unbiased_consensus.source_count === 0
+                ? pickLang(
+                    {
+                      "zh-Hant": "地圖收錄 · 尚無實測",
+                      "zh-Hans": "地图收录 · 尚无实测",
+                      en: "Directory · unreviewed",
+                      ja: "マップ収録・未検証",
+                      ko: "지도 수록 · 미검증",
+                    },
+                    lang,
+                  )
+                : place.unbiased_consensus.creator_count >= 2
+                  ? pickLang(
+                      {
+                        "zh-Hant": "多來源共識",
+                        "zh-Hans": "多来源共识",
+                        en: "Multi-source",
+                        ja: "複数ソース一致",
+                        ko: "다중 출처 일치",
+                      },
+                      lang,
+                    )
+                  : pickLang(
+                      {
+                        "zh-Hant": "單一來源參考",
+                        "zh-Hans": "单一来源参考",
+                        en: "1 external ref",
+                        ja: "外部参考1件",
+                        ko: "외부 참고 1건",
+                      },
+                      lang,
+                    );
             const secondaryName = preferEn
               ? place.localized_names.zh_hant ?? place.localized_names.zh_hans
               : place.localized_names.en;
@@ -1387,6 +1490,9 @@ export default function ExploreClient({
                   </span>
                   <span className="explore-tag">
                     {pickCatOrPrec(categoryLabel, lang)}
+                  </span>
+                  <span className="explore-tag">
+                    {trustTierLabel}
                   </span>
                   {place.region_jurisdiction === "CN_MAINLAND" && (
                     <span className="explore-tag explore-tag--cn">
@@ -1523,26 +1629,26 @@ export default function ExploreClient({
             );
           })}
           </div>
-          {(filteredPlaces.length > visibleCount || remoteNextOffset !== null) && (
+          {(displayPlaces.length > visibleCount || remoteNextOffset !== null) && (
             <div style={{ display: "flex", justifyContent: "center", gap: "12px", marginTop: "24px", flexWrap: "wrap" }}>
-              {filteredPlaces.length > visibleCount && (
+              {displayPlaces.length > visibleCount && (
                 <button
                   type="button"
                   className="explore-pill"
                   onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
                 >
                   {lang === "en"
-                    ? `Load more (${filteredPlaces.length - visibleCount} remaining)`
+                    ? `Load more (${displayPlaces.length - visibleCount} remaining)`
                     : lang === "ja"
-                      ? `もっと見る（残り ${filteredPlaces.length - visibleCount}件）`
+                      ? `もっと見る（残り ${displayPlaces.length - visibleCount}件）`
                       : lang === "ko"
-                        ? `더 보기 (${filteredPlaces.length - visibleCount}곳 남음)`
+                        ? `더 보기 (${displayPlaces.length - visibleCount}곳 남음)`
                         : lang === "zh-Hans"
-                          ? `加载更多无广地点（还有 ${filteredPlaces.length - visibleCount} 处）`
-                          : `載入更多無業配地點（還有 ${filteredPlaces.length - visibleCount} 處）`}
+                          ? `加载更多地点（还有 ${displayPlaces.length - visibleCount} 处）`
+                          : `載入更多地點（還有 ${displayPlaces.length - visibleCount} 處）`}
                 </button>
               )}
-              {remoteNextOffset !== null && filteredPlaces.length <= visibleCount + PAGE_SIZE && (
+              {remoteNextOffset !== null && displayPlaces.length <= visibleCount + PAGE_SIZE && (
                 <button
                   type="button"
                   className="explore-pill"
