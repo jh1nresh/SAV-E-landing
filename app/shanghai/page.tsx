@@ -123,7 +123,6 @@ export default function ShanghaiPage() {
       </LangHref>
 
       <header className="guide-header metro-hub-header">
-        <p className="guide-eyebrow">SAVVY · SHANGHAI METRO FOOD GUIDES</p>
         <h1 className="guide-title">
           <LocalizedText
             zh="上海地鐵美食攻略（2026）"
@@ -135,32 +134,14 @@ export default function ShanghaiPage() {
         </h1>
         <p className="guide-lead">
           <LocalizedText
-            zh={`收錄上海地鐵 ${shanghaiStations.length} 個熱門站點、共 ${totalShops} 家本幫菜館、湯包麵食與商場餐廳，附地鐵出口步行與人民幣參考價位。`}
-            zhHans={`收录上海地铁 ${shanghaiStations.length} 个热门站点、共 ${totalShops} 家本帮菜馆、汤包面食与商场餐厅，附地铁出口步行与人民币参考价位。`}
-            en={`Curated local restaurants across ${shanghaiStations.length} popular Shanghai Metro stations (${totalShops} Shanghainese diners, soup-dumpling spots & noodle houses) with metro exits and CNY reference prices.`}
-            ja={`上海地下鉄の人気 ${shanghaiStations.length}駅・計${totalShops}件の上海料理店・小籠包・麺処を収録。地下鉄出口からの徒歩案内と人民元の目安価格付きです。`}
-            ko={`상하이 지하철 인기 ${shanghaiStations.length}개 역, 총 ${totalShops}곳의 본방 요리·샤오롱바오·면 맛집을 지하철 출구 안내 및 위안화 참고 가격과 함께 정리했습니다.`}
-          />
-        </p>
-        <p className="guide-small">
-          <LocalizedText
-            zh={FOOD_DISCLAIMER}
-            zhHans={FOOD_DISCLAIMER_BY_LANG["zh-Hans"]}
-            en={FOOD_DISCLAIMER_EN}
-            ja={FOOD_DISCLAIMER_BY_LANG.ja}
-            ko={FOOD_DISCLAIMER_BY_LANG.ko}
+            zh={`收錄 ${shanghaiStations.length} 站、${totalShops} 家本幫菜與人氣小館，附地鐵出口步行與人民幣參考價。`}
+            zhHans={`收录 ${shanghaiStations.length} 站、${totalShops} 家本帮菜与人气小馆，附地铁出口步行与人民币参考价。`}
+            en={`${shanghaiStations.length} stations · ${totalShops} local eateries, with metro exit walks and CNY reference prices.`}
+            ja={`${shanghaiStations.length}駅・${totalShops}店を収録。地下鉄出口からの徒歩案内と人民元の目安価格付き。`}
+            ko={`${shanghaiStations.length}개 역 · ${totalShops}곳 수록. 지하철 출구 도보 안내와 위안화 참고 가격 포함.`}
           />
         </p>
         <nav className="food-city-index" aria-label="上海站點導覽">
-          <a href="#shanghai">
-            <LocalizedText
-              zh={`全部上海地鐵站點（${shanghaiStations.length}）`}
-              zhHans={`全部上海地铁站点（${shanghaiStations.length}）`}
-              en={`All Shanghai Metro Stations (${shanghaiStations.length})`}
-              ja={`すべての上海地下鉄駅（${shanghaiStations.length}駅）`}
-              ko={`상하이 지하철 전체 역 (${shanghaiStations.length}개)`}
-            />
-          </a>
           <LangHref className="metro-city-switch-link" href="/metro">
             <LocalizedText
               zh={`台北捷運美食攻略（${taipeiCount} 站）→`}
@@ -208,6 +189,16 @@ export default function ShanghaiPage() {
         placeholderKo="상하이 지하철 역 이름 또는 메뉴 검색 (예: 루자쭈이, 징안쓰, 샤오롱바오)"
         totalLiveCount={shanghaiStations.length}
       />
+
+      <p className="guide-small metro-hub-disclaimer">
+        <LocalizedText
+          zh={FOOD_DISCLAIMER}
+          zhHans={FOOD_DISCLAIMER_BY_LANG["zh-Hans"]}
+          en={FOOD_DISCLAIMER_EN}
+          ja={FOOD_DISCLAIMER_BY_LANG.ja}
+          ko={FOOD_DISCLAIMER_BY_LANG.ko}
+        />
+      </p>
     </main>
   );
 }

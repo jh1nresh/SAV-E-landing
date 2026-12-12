@@ -366,3 +366,360 @@
     padding: 1rem;
   }
 }
+
+/* ==========================================================================
+   Wave 2 — /planner as a calm, borderless 3-zone editorial workspace
+   Zone 1: compact masthead strip (H1 + muted pitch + inline hairline stats)
+           over a proportional spotlight + weekly-picks desk
+   Zone 2: hairline-divided sections (explore, metro, my trips) on the canvas
+   Zone 3: calm drawers; every surface uses the warm-paper hairline grammar
+   Markup is untouched (SSR and savvy-workspace.js templates stay in sync).
+   ========================================================================== */
+html:root #workspace .trip-dashboard {
+  gap: clamp(1.25rem, 2.2vw, 1.75rem);
+}
+
+/* --- Zone 3: quiet hairline footer strip (was a boxed promo wall; sits at the bottom of #trips) --- */
+html:root #workspace .trip-dashboard .home-value-banner {
+  order: 99;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin: 0;
+  padding: 1.1rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--sakura-line, rgba(30, 29, 27, 0.14));
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html:root #workspace .trip-dashboard .home-value-copy {
+  flex: 1 1 28rem;
+}
+
+html:root #workspace .trip-dashboard .home-value-copy h1 {
+  margin: 0;
+  font-family: var(--editorial-serif, "Iowan Old Style", "Palatino Linotype", "Songti TC", "STSong", "Noto Serif TC", Georgia, serif);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--sakura-ink, #1e1d1b);
+}
+
+html:root #workspace .trip-dashboard .home-value-pitch {
+  max-width: 46rem;
+  margin: 0.2rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--sakura-muted, #5f5b55);
+}
+
+html:root #workspace .trip-dashboard .home-value-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  flex: 0 1 auto;
+}
+
+html:root #workspace .trip-dashboard .home-metric {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.2rem 0.95rem;
+  border: 0;
+  border-left: 1px solid var(--sakura-line, rgba(30, 29, 27, 0.14));
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  text-align: left;
+}
+
+html:root #workspace .trip-dashboard .home-metric:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+html:root #workspace .trip-dashboard .home-metric:last-child {
+  padding-right: 0;
+}
+
+html:root #workspace .trip-dashboard .home-metric strong {
+  font-family: var(--editorial-serif, "Iowan Old Style", "Palatino Linotype", "Songti TC", "STSong", "Noto Serif TC", Georgia, serif);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+html:root #workspace .trip-dashboard .home-metric span {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--sakura-muted, #5f5b55);
+}
+
+html:root #workspace .trip-dashboard .home-metric:hover {
+  background: transparent;
+  border-color: var(--sakura-line, rgba(30, 29, 27, 0.14));
+  transform: none;
+}
+
+html:root #workspace .trip-dashboard .home-metric:hover span {
+  color: var(--sakura-ink, #1e1d1b);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+html:root #workspace .trip-dashboard .home-metric:first-child:hover,
+html:root #workspace .trip-dashboard .home-metric:first-child {
+  border-left: 0;
+}
+
+html:root[data-theme="dark"] #workspace .trip-dashboard .home-value-banner {
+  border: 0;
+  border-top: 1px solid var(--sakura-line, rgba(255, 255, 255, 0.11));
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* --- Zone 1b: proportional spotlight + borderless weekly rail --- */
+html:root #workspace .trip-dashboard .home-desk {
+  grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 1fr);
+  gap: clamp(1.25rem, 2.4vw, 2rem);
+}
+
+html:root #workspace .trip-dashboard .home-desk-rail {
+  gap: 1.25rem;
+}
+
+html:root #workspace .trip-dashboard .trip-feature .trip-spot {
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+html:root #workspace .trip-dashboard .trip-window {
+  min-height: clamp(14.5rem, 19vw, 18.5rem);
+  padding: clamp(1rem, 1.6vw, 1.5rem);
+}
+
+html:root #workspace .trip-dashboard .trip-window h2 {
+  margin-top: 0.4rem;
+  font-family: var(--editorial-serif, "Iowan Old Style", "Palatino Linotype", "Songti TC", "STSong", "Noto Serif TC", Georgia, serif);
+  font-size: clamp(1.5rem, 1.05rem + 1.5vw, 2.3rem);
+  line-height: 1.2;
+}
+
+html:root #workspace .trip-dashboard .trip-window .trip-lead {
+  margin-top: 0.35rem;
+  font-size: clamp(0.8125rem, 0.95vw, 0.9rem);
+}
+
+html:root #workspace .trip-dashboard .trip-feature .trip-ticket {
+  padding: 0.7rem 0.2rem;
+}
+
+html:root #workspace .trip-dashboard .home-weekly,
+html:root #workspace .trip-dashboard .home-metro-quick,
+html:root[data-theme="dark"] #workspace .trip-dashboard .home-weekly,
+html:root[data-theme="dark"] #workspace .trip-dashboard .home-metro-quick {
+  padding: 0.9rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--sakura-line, rgba(30, 29, 27, 0.14));
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html:root #workspace .trip-dashboard .home-weekly-head {
+  margin: 0 0 0.35rem;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+html:root #workspace .trip-dashboard .home-weekly-head h2,
+html:root #workspace .trip-dashboard .home-metro-quick-head h2 {
+  font-family: var(--editorial-serif, "Iowan Old Style", "Palatino Linotype", "Songti TC", "STSong", "Noto Serif TC", Georgia, serif);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+html:root #workspace .trip-dashboard .home-pick-row {
+  gap: 0.75rem;
+  margin-inline: -0.4rem;
+  padding: 0.4rem 0.4rem;
+  border-top-color: var(--sakura-line, rgba(30, 29, 27, 0.14));
+  border-radius: 0;
+}
+
+html:root #workspace .trip-dashboard .home-weekly-list {
+  justify-content: flex-start;
+  gap: 0;
+}
+
+html:root #workspace .trip-dashboard .home-pick-row:first-child {
+  padding-top: 0.45rem;
+}
+
+html:root #workspace .trip-dashboard .home-pick-row:last-child {
+  padding-bottom: 0.45rem;
+}
+
+html:root #workspace .trip-dashboard .home-pick-thumb {
+  width: 48px;
+  height: 48px;
+  border: 0;
+}
+
+html:root #workspace .trip-dashboard .home-metro-quick-head {
+  margin-bottom: 0.6rem;
+}
+
+html:root #workspace .trip-dashboard .home-metro-quick-btn {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 9999px;
+  background: var(--sakura-wash, #f2efe9);
+}
+
+/* --- Zone 2: hairline-divided sections with serif display headings --- */
+html:root #workspace .trip-dashboard :is(.home-explore, .home-metro-section, .trip-others) {
+  padding-top: clamp(1.25rem, 2.2vw, 1.75rem);
+  border-top: 1px solid var(--sakura-line, rgba(30, 29, 27, 0.14));
+}
+
+html:root #workspace .trip-dashboard :is(.home-explore-head h2, .home-section-head h2, .trip-others h2) {
+  font-family: var(--editorial-serif, "Iowan Old Style", "Palatino Linotype", "Songti TC", "STSong", "Noto Serif TC", Georgia, serif);
+  font-size: clamp(1.3rem, 1.05rem + 0.9vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+html:root #workspace .trip-dashboard .home-explore-grid,
+html:root #workspace .trip-dashboard .home-metro-grid {
+  gap: clamp(1rem, 1.6vw, 1.25rem);
+}
+
+html:root #workspace .trip-dashboard .home-explore-card,
+html:root #workspace .trip-dashboard .home-metro-card,
+html:root[data-theme="dark"] #workspace .trip-dashboard .home-explore-card,
+html:root[data-theme="dark"] #workspace .trip-dashboard .home-metro-card,
+html:root #workspace .trip-dashboard .trip-mini,
+html:root #workspace .trip-dashboard .trip-create {
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+html:root #workspace .trip-dashboard .home-explore-card,
+html:root #workspace .trip-dashboard .home-metro-card {
+  background: var(--sakura-paper, #ffffff);
+}
+
+html:root #workspace .trip-dashboard .home-explore-media {
+  aspect-ratio: 16 / 9;
+}
+
+html:root #workspace .trip-dashboard .home-metro-visual {
+  aspect-ratio: 2 / 1;
+}
+
+html:root #workspace .trip-dashboard .home-explore-card-body {
+  gap: 0.4rem;
+  padding: 0.9rem 1.1rem 1.1rem;
+}
+
+html:root #workspace .trip-dashboard .home-metro-body {
+  gap: 0.6rem;
+  padding: 0.9rem 1.1rem 1.1rem;
+}
+
+html:root #workspace .trip-dashboard .home-explore-card-body h3 {
+  font-family: var(--editorial-serif, "Iowan Old Style", "Palatino Linotype", "Songti TC", "STSong", "Noto Serif TC", Georgia, serif);
+  font-size: 1.0625rem;
+}
+
+/* Calm hover: hairline darkens, no lift, no drop shadow */
+@media (hover: hover) and (pointer: fine) {
+  html:root #workspace .trip-dashboard .trip-feature .trip-spot:hover,
+  html:root #workspace .trip-dashboard .home-explore-card:hover,
+  html:root #workspace .trip-dashboard .home-metro-card:hover,
+  html:root #workspace .trip-dashboard .trip-mini:hover,
+  html:root[data-theme="dark"] #workspace .trip-dashboard .trip-feature .trip-spot:hover,
+  html:root[data-theme="dark"] #workspace .trip-dashboard .home-explore-card:hover,
+  html:root[data-theme="dark"] #workspace .trip-dashboard .home-metro-card:hover,
+  html:root[data-theme="dark"] #workspace .trip-dashboard .trip-mini:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--sakura-edge, rgba(30, 29, 27, 0.22));
+  }
+  html:root #workspace .trip-dashboard .home-explore-card:hover .home-explore-card-body h3 {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+}
+
+/* --- Zone 3: calm drawers (hairline rules instead of boxed cards) --- */
+html:root #workspace .trip-dashboard .home-drawers {
+  gap: 0;
+  border-bottom: 1px solid var(--sakura-line, rgba(30, 29, 27, 0.14));
+}
+
+html:root #workspace .trip-dashboard .trip-tools-drawer,
+html:root #workspace .trip-dashboard .home-drawers .home-seo-drawer,
+html:root[data-theme="dark"] #workspace .trip-dashboard .trip-tools-drawer,
+html:root[data-theme="dark"] #workspace .trip-dashboard .home-drawers .home-seo-drawer {
+  border: 0;
+  border-top: 1px solid var(--sakura-line, rgba(30, 29, 27, 0.14));
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html:root #workspace .trip-dashboard .trip-tools-drawer > summary,
+html:root #workspace .trip-dashboard .home-drawers .home-seo-drawer > summary {
+  padding: 0.95rem 0.25rem;
+}
+
+html:root #workspace .trip-dashboard .trip-tools-drawer-body {
+  padding: 1rem 0.25rem 1.25rem;
+}
+
+/* --- Responsive --- */
+@media (max-width: 62rem) {
+  html:root #workspace .trip-dashboard .home-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 42rem) {
+  html:root #workspace .trip-dashboard .home-value-banner {
+    padding-top: 0.9rem;
+  }
+  html:root #workspace .trip-dashboard .home-value-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    row-gap: 0.4rem;
+  }
+  html:root #workspace .trip-dashboard .home-metric:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  html:root #workspace .trip-dashboard .home-metric:nth-child(even) {
+    padding-right: 0;
+  }
+  html:root #workspace .trip-dashboard .trip-window {
+    height: 16rem;
+    min-height: 16rem;
+    max-height: 16rem;
+  }
+}

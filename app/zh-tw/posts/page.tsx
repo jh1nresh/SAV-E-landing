@@ -94,7 +94,7 @@ export default function PostsIndex() {
               <h2>{name}</h2>
               <span className="guide-section-count">{postsInGroup.length} 篇</span>
             </div>
-            <div className="guide-grid">
+            <div className="guide-grid guide-grid--stagger">
               {postsInGroup.map((post) => {
                 const cover = getPostCover(post);
                 const isEager = renderedIndex < 3;
