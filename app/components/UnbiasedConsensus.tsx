@@ -207,7 +207,56 @@ export default function UnbiasedConsensus({
       link.anti_shill_flags.length === 0,
   );
 
-  if (verifiedLinks.length === 0) return null;
+  // Fail-closed: if a place declared sources or had links that were all stripped/quarantined, render nothing.
+  // For genuine Tier-3 98k directory listings (source_count === 0 && links.length === 0), render honest unreviewed card + feedback strip.
+  if (verifiedLinks.length === 0) {
+    if (consensus.source_count > 0 || links.length > 0) return null;
+    const directoryHeading = pickLang(
+      {
+        "zh-Hant": "地圖收錄 · 尚無實測口碑",
+        "zh-Hans": "地图收录 · 尚无实测口碑",
+        en: "Map directory · awaiting first review",
+        ja: "マップ収録・最初の実体験募集中",
+        ko: "지도 수록 · 첫 실방문 후기 대기 중",
+      },
+      activeLang,
+    );
+    const directoryBadge = pickLang(
+      {
+        "zh-Hant": "成為首位實測者",
+        "zh-Hans": "成为首位实测者",
+        en: "Be first to verify",
+        ja: "最初の検証者になる",
+        ko: "첫 검증자 되기",
+      },
+      activeLang,
+    );
+    const dirSummary =
+      preferEnBody && consensus.summary_en ? consensus.summary_en : consensus.summary;
+    return (
+      <section
+        className={`consensus-box${compact ? " consensus-box--compact" : ""}`}
+        aria-label={directoryHeading}
+      >
+        <div className="consensus-box__head">
+          <div className="consensus-box__heading-group">
+            <span className="consensus-box__eyebrow">{directoryHeading}</span>
+            <span className="consensus-box__badge" data-zero-ad="false">
+              <span>{directoryBadge}</span>
+            </span>
+          </div>
+        </div>
+        {dirSummary && <p className="consensus-box__summary">{dirSummary}</p>}
+        {savvyPlaceId && (
+          <PlaceFeedbackStrip
+            savvyPlaceId={savvyPlaceId}
+            regionJurisdiction={regionJurisdiction ?? "GLOBAL"}
+            lang={activeLang}
+          />
+        )}
+      </section>
+    );
+  }
 
   const summaryText =
     preferEnBody && consensus.summary_en ? consensus.summary_en : consensus.summary;

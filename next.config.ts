@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
+  outputFileTracingIncludes: {
+    "/api/v1/places/directory": ["./lib/places-directory.public.json.gz"],
+  },
   async redirects() {
     return [
       // Preserve image URLs shared before the coffee gallery switched to WebP.

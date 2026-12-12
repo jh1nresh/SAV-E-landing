@@ -62,6 +62,7 @@ export function proxy(request: NextRequest) {
     }
     return NextResponse.next();
   }
+  if (path === "/api/v1" || path.startsWith("/api/v1/")) return NextResponse.next();
   if (!["GET", "HEAD"].includes(request.method)) return NextResponse.next();
   // Leave Next's transport, well-known metadata, and fixed-format resources to their existing handlers.
   if (path === "/.well-known" || path.startsWith("/.well-known/")) return NextResponse.next();
