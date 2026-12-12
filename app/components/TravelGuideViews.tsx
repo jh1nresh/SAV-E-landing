@@ -352,8 +352,11 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
     ],
   };
 
+  const isChineseRegion = guide.region === "中國" || guide.region === "台灣";
   const placesHeading = isEn
-    ? "Curated Places (with Local Chinese Taxi Addresses)"
+    ? isChineseRegion
+      ? "Curated Places (with Local Chinese Taxi Addresses)"
+      : "Curated Places (with Local Addresses & Transit)"
     : "精選地點清單（含當地地址與導航）";
   const merchantOpts = isEn ? { locale: "en" as const } : undefined;
 
@@ -453,10 +456,17 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                     <p className="guide-place-curation">{isEn ? place.curationEn : place.curation}</p>
                     <p className="guide-place-local">
                       {isEn ? (
-                        <>
-                          <strong>Show driver / Amap:</strong>{" "}
-                          <span lang="zh">{place.localName} · {place.localAddress}</span>
-                        </>
+                        isChineseRegion ? (
+                          <>
+                            <strong>Show driver / Amap:</strong>{" "}
+                            <span lang="zh">{place.localName} · {place.localAddress}</span>
+                          </>
+                        ) : (
+                          <>
+                            <strong>Address:</strong>{" "}
+                            <span>{place.localName} · {place.localAddress}</span>
+                          </>
+                        )
                       ) : (
                         <>
                           <strong>當地店名與地址（計程車／導航）：</strong>

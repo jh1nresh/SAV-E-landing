@@ -21,7 +21,19 @@ for (const width of [390, 1280]) {
         await expect(page.locator("h1")).toBeVisible();
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${origin}${path}`);
         await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.+/);
-        await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
+        if (path === root) {
+          await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+            "href",
+            `${origin}/en/guides`,
+          );
+        } else if (path === `${root}/food-map-apps-comparison-2026`) {
+          await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+            "href",
+            `${origin}/en/guides/best-apps-save-restaurants-from-instagram-reels-to-map`,
+          );
+        } else {
+          await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
+        }
         const overflow = await page.evaluate(() => ({ page: document.documentElement.scrollWidth > innerWidth, elements: [...document.querySelectorAll("main *")].filter(el => {
           const r = el.getBoundingClientRect(); return r.width > 0 && (r.left < -1 || r.right > innerWidth + 1);
         }).map(el => el.tagName) }));
@@ -70,7 +82,10 @@ test("guide links, keyboard navigation and sitemap use only public canonical pag
   for (const slug of ["taipei", "shanghai", "tokyo", "seoul", "hong_kong", "sydney", "new_york"]) {
     expect(exploreCityUrls).toContain(`${origin}/explore/${slug}`);
   }
-  expect(urls.filter(url => !metroUrls.includes(url) && !exploreCityUrls.includes(url) && !/\/(?:zh-tw\/(?:travel|posts)|en\/travel)(?:\/|$)/.test(url))).toEqual([`${origin}/`, `${origin}/shanghai`, ...["about", "contact", "earlyaccess", "explore", "privacy", "support", "docs"].map(path => `${origin}/${path}`), ...paths.map(path => origin + path)].sort());
+  expect(urls.filter(url => !metroUrls.includes(url) && !exploreCityUrls.includes(url) && !/\/(?:zh-tw\/(?:travel|posts)|en\/(?:travel|guides|metro))(?:\/|$)/.test(url))).toEqual([`${origin}/`, `${origin}/shanghai`, ...["about", "contact", "earlyaccess", "explore", "privacy", "support", "docs"].map(path => `${origin}/${path}`), ...paths.map(path => origin + path)].sort());
+  expect(urls).toContain(`${origin}/en/guides`);
+  expect(urls).toContain(`${origin}/en/guides/best-apps-save-restaurants-from-instagram-reels-to-map`);
+  expect(urls).toContain(`${origin}/en/metro`);
   expect(urls.some((url) => new URL(url).pathname === "/taipei")).toBe(false);
   expect(urls.some(url => /\?|token|\/p\/|\/trip\/|\/list|\/r\/|\/u\/|\/my\//.test(url))).toBe(false);
   const robots = await request.get("/robots.txt");

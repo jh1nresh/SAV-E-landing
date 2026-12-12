@@ -50,3 +50,29 @@ test('JSON-LD serialization cannot terminate its script element', () => {
   assert.ok(!serialized.includes('<'));
   assert.deepEqual(JSON.parse(serialized), value);
 });
+
+test('all published English guides emit valid Article, BreadcrumbList, HowTo and FAQPage JSON-LD', () => {
+  const enGuides = JSON.parse(readFileSync(new URL('../../app/en/guides/guides-en.json', import.meta.url)));
+  assert.ok(enGuides.length >= 1, 'expected at least 1 English guide');
+  for (const guide of enGuides) {
+    const { '@graph': graph } = organizingGuideSchema(guide, origin, { locale: 'en' });
+    const article = graph.find(node => node['@type'] === 'Article');
+    assert.equal(article.inLanguage, 'en');
+    assert.equal(article.headline, guide.title.replace(/\s*\|\s*Savvy$/, ''));
+    assert.equal(article.url, `${origin}/en/guides/${guide.slug}`);
+    assert.equal(article.dateModified, guide.updatedAt);
+    assert.match(article.datePublished, /^\d{4}-\d{2}-\d{2}$/);
+    const breadcrumbs = graph.find(node => node['@type'] === 'BreadcrumbList').itemListElement;
+    assert.deepEqual(breadcrumbs.map(item => item.position), [1, 2, 3]);
+    assert.equal(breadcrumbs[1].name, 'Guides');
+    assert.equal(breadcrumbs[1].item, `${origin}/en/guides`);
+    assert.equal(breadcrumbs.at(-1).item, article.url);
+    const steps = graph.find(node => node['@type'] === 'HowTo').step.flatMap(section => section.itemListElement);
+    const expectedSteps = guide.sections.flatMap(section => section.blocks.flatMap(block => block.items || []));
+    assert.deepEqual(steps.map(step => step.text), expectedSteps);
+    const expectedQuestions = guide.sections.flatMap(section => section.blocks.filter(block => block.type === 'question').map(block => block.text));
+    const faq = graph.find(node => node['@type'] === 'FAQPage');
+    assert.equal(faq.inLanguage, 'en');
+    assert.deepEqual(faq.mainEntity.map(question => question.name), expectedQuestions);
+  }
+});

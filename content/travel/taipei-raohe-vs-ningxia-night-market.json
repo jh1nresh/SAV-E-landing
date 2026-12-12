@@ -1,0 +1,378 @@
+{
+  "slug": "taipei-raohe-vs-ningxia-night-market",
+  "title": "饒河夜市 vs 寧夏夜市怎麼選？捷運出口、必吃名店與人潮動線完整比較",
+  "region": "台灣",
+  "city": "台北",
+  "date": "2026-12-12",
+  "description": "台北只有一晚該去饒河夜市還是寧夏夜市？從捷運出口步行分鐘、動線擁擠度、米其林必比登名店（福州世祖胡椒餅、陳董藥燉排骨、劉芋仔、豬肝榮仔）到基隆河濱坐著吃秘訣，一張表幫你快速決定。",
+  "tldr": [
+    "第一次來台北想看經典紅燈籠、慈祐宮地標與多元小吃氛圍，選「饒河街觀光夜市」（捷運松山站 5 號出口步行約 2 分鐘，買完走 1 分鐘還能到基隆河河濱公園坐著吃）。",
+    "只想高效率專攻台北老字號美食、幾乎不想看到衣服雜貨攤，選「寧夏夜市」（捷運雙連站 1 號出口步行約 8 分鐘或中山站 5 號出口步行約 10 分鐘）。",
+    "兩個夜市搭台北捷運只差約 20 分鐘（綠線松山站 ↔ 中山站／紅線雙連站），若在台北待兩晚以上，非常推薦拆兩天各排一個。"
+  ],
+  "places": [
+    {
+      "name": "福州世祖胡椒餅（饒河夜市）",
+      "nameEn": "Fuzhou Black Pepper Bun (Raohe)",
+      "localName": "福州世祖胡椒餅（饒河街）",
+      "localAddress": "台北市松山區饒河街249號",
+      "metro": "捷運松山新店線松山站 5 號出口步行約 2 分鐘（慈祐宮牌樓入口）",
+      "metroEn": "MRT Green Line Songshan Station Exit 5 (2-min walk, Ciyou Temple entrance)",
+      "category": "饒河必吃・米其林必比登",
+      "categoryEn": "Raohe · Bib Gourmand",
+      "curation": "饒河夜市入口最具代表性的貼爐炭烤胡椒餅，現烤出爐外殼酥脆、蔥肉餡胡椒香氣濃烈；排隊人龍雖長但多爐同步出爐，推進速度通常很快，剛咬下小心滾燙肉汁。",
+      "curationEn": "Raohe's iconic clay-oven pepper bun right inside the Ciyou Temple gate — crisp sesame crust packed with heavily peppered scallion pork. The line looks long but moves fast as fresh batches leave the barrel ovens.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E7%A6%8F%E5%B7%9E%E4%B8%96%E7%A5%96%E8%83%A1%E6%A4%92%E9%A4%85+%E9%A5%92%E6%B2%B3%E8%A1%97249%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "陳董藥燉排骨（饒河夜市）",
+      "nameEn": "Chen Tung Pork Rib Medicinal Soup (Raohe)",
+      "localName": "陳董藥燉排骨（饒河街）",
+      "localAddress": "台北市松山區饒河街160號",
+      "metro": "捷運松山新店線松山站 5 號出口步行約 4 分鐘",
+      "metroEn": "MRT Green Line Songshan Station Exit 5 (4-min walk)",
+      "category": "饒河必吃・米其林必比登",
+      "categoryEn": "Raohe · Bib Gourmand",
+      "curation": "連年入選米其林必比登的饒河老字號，以中藥材慢熬出的湯頭溫潤回甘不苦澀，排骨肉嫩好啃，搭一碗滷肉飯最暖胃，適合想在夜市裡找座位坐下來吃熱湯的旅人。",
+      "curationEn": "Perennial Michelin Bib Gourmand sit-down staple in Raohe serving deeply aromatic, mildly sweet Chinese herbal pork rib broth — ideal when you want a hot seated bowl mid-crawl.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E9%99%B3%E8%91%A3%E8%97%A5%E7%87%89%E6%8E%92%E9%AA%A8+%E9%A5%92%E6%B2%B3%E8%A1%97160%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "劉芋仔蛋黃芋餅（寧夏夜市）",
+      "nameEn": "Liu Yu Zai Fried Taro Balls (Ningxia)",
+      "localName": "劉芋仔蛋黃芋餅（寧夏夜市）",
+      "localAddress": "台北市大同區寧夏路（寧夏夜市內第091攤）",
+      "metro": "捷運淡水信義線雙連站 1 號出口步行約 8 分鐘",
+      "metroEn": "MRT Red Line Shuanglian Station Exit 1 (8-min walk)",
+      "category": "寧夏必吃・米其林必比登",
+      "categoryEn": "Ningxia · Bib Gourmand",
+      "curation": "寧夏夜市最具指標性的必比登排隊攤，只賣「蛋黃芋餅」（包鹹蛋黃與肉鬆）與「香酥芋丸」兩種，現炸外酥內綿、甜鹹平衡，建議一進夜市先排這攤最省時。",
+      "curationEn": "Ningxia's marquee Michelin Bib Gourmand stall frying two snacks only: pure mashed taro balls and savory versions stuffed with salted egg yolk and pork floss. Queue here first before peak dinner rush.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E5%8A%89%E8%8A%8B%E4%BB%94%E8%9B%8B%E9%BB%83%E8%8A%8B%E9%A4%85+%E5%AF%A7%E5%A4%8F%E5%A4%9C%E5%B8%82",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "豬肝榮仔（寧夏夜市）",
+      "nameEn": "Rong's Pork Liver Soup (Ningxia)",
+      "localName": "豬肝榮仔（寧夏夜市）",
+      "localAddress": "台北市大同區寧夏路（寧夏夜市內第010攤）",
+      "metro": "捷運淡水信義線雙連站 1 號出口步行約 8 分鐘",
+      "metroEn": "MRT Red Line Shuanglian Station Exit 1 (8-min walk)",
+      "category": "寧夏必吃・米其林必比登",
+      "categoryEn": "Ningxia · Bib Gourmand",
+      "curation": "經營數十年的必比登老攤，現煮豬肝湯熟度精準、脆嫩無腥味，湯底清甜帶冬菜與薑絲香氣，配上一顆傳統肉粽就是老台北人最經典的宵夜組合。",
+      "curationEn": "Decades-old Michelin Bib Gourmand heritage stall prized for tender, crisp-edged pork liver poached to order in a clean, light savory broth alongside traditional rice dumplings.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E8%B1%AC%E8%82%9D%E6%A6%AE%E4%BB%94+%E5%AF%A7%E5%A4%8F%E5%A4%9C%E5%B8%82",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "圓環邊蚵仔煎（寧夏夜市）",
+      "nameEn": "Yuan Huan Bian Oyster Omelette (Ningxia)",
+      "localName": "圓環邊蚵仔煎",
+      "localAddress": "台北市大同區寧夏路46號",
+      "metro": "捷運淡水信義線雙連站 1 號出口步行約 8 分鐘",
+      "metroEn": "MRT Red Line Shuanglian Station Exit 1 (8-min walk)",
+      "category": "寧夏必吃・老字號內用店",
+      "categoryEn": "Ningxia · Heritage Sit-Down",
+      "curation": "從老圓環時期傳承下來的名店，邊緣煎得微焦帶脆、蚵仔鮮甜飽滿，搭配微甜海山醬與排骨酥湯或蒜頭蛤蜊雞湯，內用翻桌快。",
+      "curationEn": "Historic sit-down shop dating back to Taipei's old circle market, frying crisp-edged oyster omelettes served with sweet-savory sauce and herbal garlic clam soup.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E5%9C%93%E7%92%B0%E9%82%8A%E8%9A%B5%E4%BB%94%E7%85%8E+%E5%AF%A7%E5%A4%8F%E8%B7%AF46%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "環記麻油雞（寧夏夜市）",
+      "nameEn": "Huanji Sesame Oil Chicken (Ningxia)",
+      "localName": "環記麻油雞",
+      "localAddress": "台北市大同區寧夏路44號",
+      "metro": "捷運淡水信義線雙連站 1 號出口步行約 8 分鐘",
+      "metroEn": "MRT Red Line Shuanglian Station Exit 1 (8-min walk)",
+      "category": "寧夏必吃・暖胃補湯",
+      "categoryEn": "Ningxia · Sesame Oil Soup",
+      "curation": "緊鄰圓環邊蚵仔煎的店面老字號，麻油與米酒香氣濃厚，現煮麻油雞、麻油腰子與麵線在微涼夜晚特別受在地人歡迎，有室內座位不需端著吃。",
+      "curationEn": "Neighborhood sit-down shop right next door specializing in aromatic black-sesame oil and rice-wine chicken soup, pork kidney, and vermicelli — a comforting indoor stop on cool evenings.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E7%92%B0%E8%A8%98%E9%BA%BB%E6%B2%B9%E9%9B%9E+%E5%AF%A7%E5%A4%8F%E8%B7%AF44%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "饒河夜市 vs 寧夏夜市：核心差異一張表看懂",
+      "paragraphs": [
+        {
+          "text": "如果只有一個晚上，選「饒河」拿經典夜市氛圍與河濱坐位空間，選「寧夏」拿最高密度的純粹台北古早味小吃。兩者在捷運距離、動線寬度與攤位組成上差異非常明顯："
+        }
+      ],
+      "table": {
+        "caption": "台北饒河街觀光夜市 vs 寧夏夜市決策比較表",
+        "columns": [
+          "比較維度",
+          "饒河街觀光夜市（Raohe）",
+          "寧夏夜市（Ningxia）"
+        ],
+        "rows": [
+          [
+            "最適合誰",
+            "第一次來台北、想同時拍慈祐宮與紅燈籠經典夜景的旅人",
+            "純粹吃貨、想在最短步行距離內連刷多家老字號小吃的人"
+          ],
+          [
+            "最近捷運出口",
+            "松山站（綠線）5 號出口步行約 2 分鐘，出站即達",
+            "雙連站（紅線）1 號出口步行約 8 分鐘；中山站 5 號出口約 10 分鐘"
+          ],
+          [
+            "街區動線與擁擠度",
+            "約 600 公尺長直街、中間雙排攤位，尖峰易塞；但北側巷子走 1 分鐘就能到基隆河濱公園坐著吃",
+            "短而集中、走道偏窄，週末 19:00–21:00 非常擁擠且名攤排隊較長"
+          ],
+          [
+            "非飲食攤位比例",
+            "中等（夾雜遊戲攤、襪子配件與生活小物）",
+            "極低（幾乎整條街都是重複率極低的飲食老攤）"
+          ],
+          [
+            "代表必吃名店",
+            "福州世祖胡椒餅、陳董藥燉排骨、炭烤玉米、酥炸魷魚",
+            "劉芋仔蛋黃芋餅、豬肝榮仔、圓環邊蚵仔煎、環記麻油雞"
+          ],
+          [
+            "順遊配對區域",
+            "松山文創園區、五分埔、台北 101／信義區",
+            "大稻埕碼頭夕陽、迪化街老城區、赤峰街／中山站"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "饒河夜市怎麼逛最順？內行人都在用的「河濱公園坐著吃」秘訣",
+      "paragraphs": [
+        {
+          "text": "從捷運松山站 5 號出口出站，面向慈祐宮從東側牌樓進入是最順的動線：先排入口處的福州世祖胡椒餅，接著往西邊沿右側一路逛到街尾、再從另一側折返。許多在地常客的小撇步是買完熱食後，從北側巷道走約 1 分鐘出基四號疏散門到基隆河河濱公園（彩虹橋旁），吹河風坐著慢慢吃，完全避開主街肩併肩的人潮。"
+        }
+      ]
+    },
+    {
+      "heading": "寧夏夜市為什麼被稱為「台北人的胃」？",
+      "paragraphs": [
+        {
+          "text": "寧夏夜市雖然路段比饒河短，但攤商管理嚴謹、重複品項極少，短短一條街就聚集了多家經營超過半世紀的家族攤位與米其林必比登推介（劉芋仔、豬肝榮仔等）。因為走道較窄、週末尖峰容易排長龍，建議在傍晚剛開攤不久入場，先買外帶排隊攤（如劉芋仔），再進兩側店面坐下來吃蚵仔煎或麻油雞。"
+        }
+      ]
+    },
+    {
+      "heading": "同一趟台北行可以兩個夜市都去嗎？",
+      "paragraphs": [
+        {
+          "text": "非常容易，但不要硬塞在同一晚。饒河（松山站）與寧夏（雙連／中山站）搭台北捷運只差約 20 分鐘，最好的排法是拆成兩天：一天下午逛大稻埕迪化街與碼頭看夕陽、晚上走去寧夏夜市；另一天逛完信義區台北 101 或松菸後，搭綠線或公車直接去饒河夜市。"
+        }
+      ]
+    },
+    {
+      "heading": "台北夜市行程交通票券與住宿上網預訂比較",
+      "paragraphs": [
+        {
+          "text": "逛饒河或寧夏夜市現場小吃仍以台幣現金為主；若同時規劃台北住宿、桃園機場捷運接送、北北基好玩卡或台灣旅遊上網 eSIM，可比較以下平台提前預訂："
+        }
+      ],
+      "table": {
+        "caption": "台北自由行票券、住宿與旅遊上網管道比較",
+        "columns": [
+          "平台／管道",
+          "主要優勢",
+          "推薦預訂項目",
+          "適合對象"
+        ],
+        "rows": [
+          [
+            "Klook",
+            "繁體中文介面、QR 憑證即買即用",
+            "桃園機場捷運車票、台北 101 觀景台門票、北北基好玩卡",
+            "想把饒河夜市與信義區景點一次串聯的旅人"
+          ],
+          [
+            "KKday",
+            "在地一日遊與機場接送選擇豐富",
+            "九份十分一日遊（回程順路逛饒河夜市）、桃園機場專車接送",
+            "想省轉乘體力或同行有長輩的旅客"
+          ],
+          [
+            "Trip.com",
+            "飯店與高鐵聯票比價直覺",
+            "中山／雙連站（近寧夏）或松山／信義區（近饒河）飯店",
+            "想住夜市步行圈內、逛完直接回飯店的旅人"
+          ],
+          [
+            "Trip.com eSIM",
+            "落地掃碼即連、免換實體 SIM 卡",
+            "台灣 5G 旅遊數據 eSIM",
+            "海外旅客查捷運出口、排隊資訊與地圖導航"
+          ]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "q": "在台北只有一晚，饒河夜市跟寧夏夜市該選哪一個？",
+      "a": "想要完整體驗「經典台灣夜市氛圍＋紅燈籠＋慈祐宮地標＋出站即達」選饒河；如果完全不逛雜貨遊戲、只想把胃留給最高密度的傳統台味老攤，選寧夏。"
+    },
+    {
+      "q": "週末晚上哪一個夜市比較不會擠到沒地方吃東西？",
+      "a": "兩者在週五、週六 19:00–21:00 都非常擁擠，但饒河有明顯優勢：從北側巷子走 1 分鐘就能抵達基隆河河濱公園與彩虹橋，有寬敞座位區可以坐著吃；寧夏走道較窄，外帶邊走邊吃會更貼身。"
+    },
+    {
+      "q": "第一次去台北，需要把士林夜市換成饒河或寧夏嗎？",
+      "a": "如果你的主要目標是吃道地台灣小吃，多數台北在地人與回訪旅客會優先推薦饒河或寧夏；士林夜市規模大但偏重服飾、遊戲與大型觀光客群，美食命中率與步行效率通常不如前兩者。"
+    }
+  ],
+  "en": {
+    "title": "Raohe vs Ningxia Night Market in Taipei (2026): Which One Should You Visit?",
+    "region": "Taiwan",
+    "city": "Taipei",
+    "description": "Raohe or Ningxia Night Market in Taipei? Compare MRT exits, crowd flow, Michelin Bib Gourmand stalls (Fuzhou Pepper Bun, Chen Tung, Liu Yu Zai, Rong's Pork Liver), and riverside seating tips to pick the right market.",
+    "tldr": [
+      "Choose Raohe Street Night Market if it is your first Taipei night market and you want classic red-lantern atmosphere, Ciyou Temple views, 2-minute MRT access (Songshan Exit 5), and easy riverside seating.",
+      "Choose Ningxia Night Market if you are purely on a culinary mission and want a high density of heritage Taiwanese food stalls with almost zero clothing or trinket filler.",
+      "Both markets sit roughly 20 minutes apart by Taipei MRT, making it easy to visit both across two separate evenings instead of rushing both in one night."
+    ],
+    "sections": [
+      {
+        "heading": "Raohe vs. Ningxia Night Market: Side-by-Side Comparison",
+        "paragraphs": [
+          {
+            "text": "Choose Raohe for the quintessential first-timer night market atmosphere and easy MRT access; choose Ningxia for pure, concentrated Taiwanese street food with minimal non-food distraction. Here is how they compare on layout, transit, crowds, and iconic dishes:"
+          }
+        ],
+        "table": {
+          "caption": "Taipei Raohe Street vs. Ningxia Night Market Comparison",
+          "columns": [
+            "Factor",
+            "Raohe Street Night Market (饒河街觀光夜市)",
+            "Ningxia Night Market (寧夏夜市)"
+          ],
+          "rows": [
+            [
+              "Best for",
+              "First-timers wanting classic lanterns, Ciyou Temple backdrop & iconic snacks",
+              "Dedicated foodies hunting heritage family stalls in a compact strip"
+            ],
+            [
+              "Nearest MRT exit",
+              "Songshan Station (Green Line) Exit 5 — ~2-min walk",
+              "Shuanglian Station (Red Line) Exit 1 (~8-min walk) or Zhongshan Exit 5 (~10-min walk)"
+            ],
+            [
+              "Layout & crowd escape",
+              "~600m linear corridor; can bottleneck, but Keelung River Park is 1 min away to sit and eat",
+              "Short, narrow food-only street; feels very tight on Fri–Sat evenings with longer peak queues"
+            ],
+            [
+              "Non-food stalls",
+              "Moderate (games, socks, phone accessories mixed in)",
+              "Minimal — almost 100% curated food vendors with low duplication"
+            ],
+            [
+              "Must-eat icons",
+              "Fuzhou Black Pepper Bun (福州世祖胡椒餅), Chen Tung Herbal Pork Ribs (陳董藥燉排骨), charcoal corn",
+              "Liu Yu Zai Fried Taro Balls (劉芋仔蛋黃芋餅), Rong's Pork Liver Soup (豬肝榮仔), Yuan Huan Bian Oyster Omelette, Huanji Sesame Oil Chicken"
+            ],
+            [
+              "Easy neighborhood pairing",
+              "Taipei 101 / Xinyi District or Songshan Cultural Park",
+              "Dadaocheng Wharf sunset, Dihua Street, or Zhongshan / Chifeng Street"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "What Should You Eat First at Raohe Night Market?",
+        "paragraphs": [
+          {
+            "text": "Enter from Songshan MRT Exit 5 at the illuminated Ciyou Temple archway and queue immediately for Fuzhou Black Pepper Buns (福州世祖胡椒餅)—the line moves surprisingly fast as fresh batches leave the clay barrel ovens. Continue down the corridor for a seated bowl of Michelin Bib Gourmand Chen Tung Herbal Pork Rib Soup (陳董藥燉排骨) and charcoal-grilled corn. Insider move: slip through the north side alleys 1 minute to Keelung River Riverside Park near Rainbow Bridge to eat your snacks comfortably away from the crowd."
+          }
+        ]
+      },
+      {
+        "heading": "Why Do Locals Call Ningxia 'Taipei's Stomach'?",
+        "paragraphs": [
+          {
+            "text": "Ningxia packs decades-old Taiwanese street-food specialists onto one compact Datong District block with almost no filler stalls. Start early at Liu Yu Zai (劉芋仔蛋黃芋餅) for crisp salted-egg-yolk taro balls before the queue snakes down the lane, then follow up with Rong's Pork Liver Soup (豬肝榮仔) and sit-down classics along the outer edge like Yuan Huan Bian Oyster Omelette (圓環邊蚵仔煎) or Huanji Sesame Oil Chicken (環記麻油雞)."
+          }
+        ]
+      },
+      {
+        "heading": "Can You Visit Both Raohe and Ningxia on One Trip?",
+        "paragraphs": [
+          {
+            "text": "Yes—Raohe (Songshan Station) and Ningxia (Shuanglian / Zhongshan Station) are only about 20 minutes apart by MRT. Split them across two evenings rather than stuffing both into one night: pair Ningxia with an afternoon stroll through historic Dihua Street and Dadaocheng Wharf, and pair Raohe with Taipei 101 or Xinyi District."
+          }
+        ]
+      },
+      {
+        "heading": "Taipei Transit Passes, Hotels & eSIM Booking Comparison",
+        "paragraphs": [
+          {
+            "text": "Bring New Taiwan Dollar cash for night-market stalls themselves; for airport transit, Taipei 101 tickets, central MRT hotels, and instant Taiwan data, compare these booking platforms before you fly:"
+          }
+        ],
+        "table": {
+          "caption": "Taipei Night Market Trip Transit, Hotel & eSIM Comparison",
+          "columns": [
+            "Platform",
+            "Language & Payment",
+            "Best Used For",
+            "Why It Fits This Itinerary"
+          ],
+          "rows": [
+            [
+              "Klook",
+              "English UI · Apple Pay & international cards",
+              "Taoyuan Airport MRT tickets, Taipei 101 Observatory & Taipei Fun Pass",
+              "Easy pairing with an evening visit to Raohe Street Night Market"
+            ],
+            [
+              "KKday",
+              "English UI · Instant mobile vouchers",
+              "Jiufen & Shifen day tours (often dropping off near Raohe) & airport transfers",
+              "Skip extra transfers if combining northern coast sightseeing with Raohe"
+            ],
+            [
+              "Trip.com",
+              "English UI · International credit cards",
+              "Hotels near Zhongshan/Shuanglian (Ningxia) or Songshan/Xinyi (Raohe)",
+              "Stay within walking distance of your preferred night market and MRT line"
+            ],
+            [
+              "Trip.com eSIM",
+              "Instant QR install · Keep home SIM active",
+              "High-speed Taiwan 5G travel data eSIM",
+              "Check MRT exits, stall queues, and walking maps on the go"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Is Raohe or Ningxia better if I only have one night in Taipei?",
+        "a": "Choose Raohe if you want the full visual night market experience (Ciyou Temple, red lanterns, effortless 2-minute MRT access, and riverside seating) alongside great snacks. Choose Ningxia if you only care about maximizing traditional Taiwanese food density with minimal walking."
+      },
+      {
+        "q": "Which night market is less overwhelming on Friday and Saturday nights?",
+        "a": "Both get heavily crowded between 19:00 and 21:00 on weekends, but Raohe has an easy pressure-release valve: Keelung River Park is a 1-minute walk from the main alley for open-air seated eating, whereas Ningxia's narrow corridor stays tightly packed."
+      },
+      {
+        "q": "Should I skip Shilin Night Market for Raohe or Ningxia?",
+        "a": "If eating well is your priority, yes. Taipei locals and repeat visitors overwhelmingly prefer Raohe and Ningxia for food quality and efficiency, while Shilin skews heavier toward shopping, carnival games, and large tour groups."
+      }
+    ]
+  }
+}

@@ -1,0 +1,447 @@
+{
+  "slug": "london-borough-vs-maltby-street-market",
+  "title": "倫敦波羅市場 vs 麥芽街市集怎麼選？週一公休陷阱、週末雙連走法與雨天室內備案",
+  "region": "英國",
+  "city": "倫敦",
+  "date": "2026-12-12",
+  "description": "倫敦只有一天該去波羅市場（Borough Market）還是麥芽街市集（Maltby Street Market）？平日來請選週二至週日營業的波羅市場（留意通常週一公休），週末想避開中午人潮或順走啤酒街就搭麥芽街市集（僅限週六日）；遇週一或倫敦下雨，直接轉戰每天營業的教堂室內市集 Mercato Mayfair。",
+  "tldr": [
+    "看日子決定一切：波羅市場（Borough Market）平日通常週一公休（週二至週日營業）；麥芽街市集（Maltby Street Market）僅限週六與週日營業，平日白跑一定撲空。",
+    "兩座市集都在倫敦東南一區（SE1），沿鐵道拱橋向東散步約 15 分鐘就能串聯：週六上午 09:30 先進波羅市場喝 Monmouth Coffee、吃 Kappacasein 或 Mei Mei，11:30 散步到麥芽街與 St. John Bakery 買甜甜圈最順。",
+    "波羅市場中午極度擁擠且幾乎沒有座位；若想坐下來吃熱食可排市場旁的 Padella 線上候位，若遇到週一或下大雨，直接改去 Bond Street 站旁的教堂室內美食殿堂 Mercato Mayfair。"
+  ],
+  "places": [
+    {
+      "name": "波羅市場（Borough Market）",
+      "nameEn": "Borough Market",
+      "localName": "Borough Market",
+      "localAddress": "8 Southwark Street, London, SE1 1TL",
+      "metro": "地鐵 London Bridge 站（Jubilee / Northern 線與國鐵，步行約 3 分鐘）",
+      "metroEn": "London Bridge Station (Jubilee / Northern lines & National Rail, ~3-min walk)",
+      "category": "經典美食市集・週二至週日",
+      "categoryEn": "Historic Food Market · Tue–Sun",
+      "curation": "倫敦歷史最悠久的指標性美食市集，匯聚歐洲起司、烘焙、熱食與農產攤商。平時週二至週五 10:00–17:00、週六 09:00–17:00、週日 10:00–16:00 營業，通常週一公休（國定假日或聖誕檔期偶有例外，出發前務必看官網公告）；建議 10:30 前進場避開中午水洩不通的人潮。",
+      "curationEn": "London's landmark food market packed with cheesemongers, bakeries, produce, and hot street food. Normally open Tue–Fri 10:00–17:00, Sat 09:00–17:00, and Sun 10:00–16:00; normally closed Mondays (check the official site for festive or bank-holiday exceptions). Arrive before 10:30 AM to beat midday gridlock.",
+      "mapHref": "https://maps.apple.com/?q=Borough+Market+8+Southwark+Street+London+SE1+1TL",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Kappacasein Dairy（波羅市場熱融起司）",
+      "nameEn": "Kappacasein Dairy",
+      "localName": "Kappacasein Dairy",
+      "localAddress": "1 Stoney Street, London, SE1 9AA",
+      "metro": "地鐵 London Bridge 站步行約 3 分鐘（波羅市場內）",
+      "metroEn": "London Bridge Station (~3-min walk, inside Borough Market)",
+      "category": "波羅必吃・經典熱融起司",
+      "categoryEn": "Borough Classic · Raclette & Toastie",
+      "curation": "波羅市場最受在地人與常客認可的招牌攤位之一，主打現刮熱融瑞可雷特起司淋馬鈴薯，以及使用自家乳酪與酸種麵包煎製的熱壓起司三明治，建議剛開市不久先買免久候。",
+      "curationEn": "One of Borough Market's most enduring staples, famous for freshly scraped melted raclette over baby potatoes with cornichons and its deeply crisp sourdough toasted cheese sandwich. Queue early before lunch peaks.",
+      "mapHref": "https://maps.apple.com/?q=Kappacasein+Dairy+1+Stoney+Street+London+SE1+9AA",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Mei Mei（波羅市場星馬料理）",
+      "nameEn": "Mei Mei",
+      "localName": "Mei Mei",
+      "localAddress": "Unit 52, Rochester Walk, Borough Market, London, SE1 9AF",
+      "metro": "地鐵 London Bridge 站步行約 3 分鐘（波羅市場 Rochester Walk）",
+      "metroEn": "London Bridge Station (~3-min walk, Rochester Walk inside Borough Market)",
+      "category": "波羅必吃・星馬口碑名攤",
+      "categoryEn": "Borough Favorite · Singaporean Kopitiam",
+      "curation": "在 Reddit 倫敦討論區評價極高的星馬咖啡店式攤位，主打椰漿飯（Nasi Lemak）與海南雞飯，味道紮實不觀光化，是想避開網紅高價攤、直接吃一頓正餐的聰明選擇。",
+      "curationEn": "A Singaporean kopitiam-style stall consistently praised by London locals for deeply flavorful nasi lemak and poached Hainanese chicken rice—one of the highest-signal savory meals inside Borough Market.",
+      "mapHref": "https://maps.apple.com/?q=Mei+Mei+Unit+52+Rochester+Walk+Borough+Market+London+SE1+9AF",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Monmouth Coffee Company（波羅店）",
+      "nameEn": "Monmouth Coffee Company",
+      "localName": "Monmouth Coffee Company",
+      "localAddress": "2 Park Street, London, SE1 9AB",
+      "metro": "地鐵 London Bridge 站步行約 3 分鐘（波羅市場轉角）",
+      "metroEn": "London Bridge Station (~3-min walk, corner of Borough Market)",
+      "category": "波羅周邊・老牌精品咖啡",
+      "categoryEn": "Borough Corner · Heritage Coffee Roaster",
+      "curation": "緊鄰波羅市場的倫敦老牌精品烘豆名店，現煮手沖與拿鐵穩定度極高，非常適合作為週六 09:30 開市前的第一站，趁主街人潮湧入前先來杯熱咖啡提神。",
+      "curationEn": "London's heritage specialty coffee roaster right on the corner of Borough Market. Stop here around 09:30 AM for a filter coffee or flat white before the market lanes fill up.",
+      "mapHref": "https://maps.apple.com/?q=Monmouth+Coffee+Company+2+Park+Street+London+SE1+9AB",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Padella（波羅市場旁手工義麵）",
+      "nameEn": "Padella",
+      "localName": "Padella",
+      "localAddress": "6 Southwark Street, London, SE1 1TQ",
+      "metro": "地鐵 London Bridge 站步行約 2 分鐘（緊鄰波羅市場）",
+      "metroEn": "London Bridge Station (~2-min walk, next to Borough Market)",
+      "category": "波羅周邊・坐下來吃首選",
+      "categoryEn": "Borough Sit-Down · Fresh Pasta Bar",
+      "curation": "波羅市場正旁邊的超人氣現桿手工義大利麵餐廳，採用現場登記線上虛擬候位（Virtual Queue）。如果想找有座椅、不用站在人堆裡端著盤子吃的正餐，可以先抽號再繞進市場逛一圈。",
+      "curationEn": "Acclaimed fresh hand-rolled pasta bar immediately beside Borough Market operating a walk-in virtual queue. Join the digital line first, browse nearby stalls, and return for a proper seated meal away from standing crowds.",
+      "mapHref": "https://maps.apple.com/?q=Padella+6+Southwark+Street+London+SE1+1TQ",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "麥芽街市集（Maltby Street Market）",
+      "nameEn": "Maltby Street Market",
+      "localName": "Maltby Street Market",
+      "localAddress": "The Ropewalk, Maltby Street, London, SE1 3PA",
+      "metro": "地鐵 London Bridge 站或 Bermondsey 站（Jubilee 線）步行約 10–15 分鐘；從波羅市場步行約 15 分鐘",
+      "metroEn": "London Bridge or Bermondsey Station (Jubilee Line, ~10–15-min walk; ~15-min walk east from Borough Market)",
+      "category": "鐵道拱橋市集・僅限週六日",
+      "categoryEn": "Railway-Arch Street Food · Sat–Sun Only",
+      "curation": "藏身柏蒙西（Bermondsey）百年維多利亞鐵道拱橋下的精華美食小巷（The Ropewalk），匯聚 Duck Frites、Gyoza Guys、The Beefsteaks 等人氣熟食攤，往東一步就是 Bermondsey Beer Mile 精釀啤酒街。務必注意僅限週六（約 10:00–17:00）與週日（約 11:00–16:00）營業（少數季節有週五晚場）。",
+      "curationEn": "An atmospheric Victorian railway-arch street-food lane along The Ropewalk in Bermondsey featuring standouts like Duck Frites, Gyoza Guys, and The Beefsteaks, right at the start of the Bermondsey Beer Mile. Open Saturdays (~10:00–17:00) and Sundays (~11:00–16:00) only (plus occasional seasonal Friday evenings).",
+      "mapHref": "https://maps.apple.com/?q=Maltby+Street+Market+The+Ropewalk+Maltby+Street+London+SE1+3PA",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "St. John Bakery（Druid Street 拱橋店）",
+      "nameEn": "St. John Bakery (Druid Street Arch)",
+      "localName": "St. John Bakery",
+      "localAddress": "72 Druid Street, London, SE1 2HQ",
+      "metro": "從麥芽街市集步行約 3 分鐘（Bermondsey 鐵道拱橋區）",
+      "metroEn": "~3-min walk from Maltby Street Market (Bermondsey railway arches)",
+      "category": "麥芽街必配・傳奇甜甜圈烘焙",
+      "categoryEn": "Maltby Essential · Cult Bakery",
+      "curation": "倫敦餐飲迷朝聖必買的鐵道拱橋烘焙工坊，招牌爆漿卡士達與果醬甜甜圈、天然酸種麵包極具口碑。從麥芽街走過來只要約 3 分鐘，熱門口味午後常售罄，建議排在 11:30–12:30 買最保險。",
+      "curationEn": "Cult railway-arch bakery turning out pillowy custard and jam doughnuts alongside crusty sourdough just a 3-minute walk from Maltby Street Market. Popular flavours can sell out by mid-afternoon, so go late morning.",
+      "mapHref": "https://maps.apple.com/?q=St+John+Bakery+72+Druid+Street+London+SE1+2HQ",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "40 Maltby Street",
+      "nameEn": "40 Maltby Street",
+      "localName": "40 Maltby Street",
+      "localAddress": "40 Maltby Street, London, SE1 3PG",
+      "metro": "就在麥芽街市集旁（London Bridge 或 Bermondsey 站步行約 10–15 分鐘）",
+      "metroEn": "Directly on Maltby Street (~10–15-min walk from London Bridge or Bermondsey Station)",
+      "category": "麥芽街坐吃・自然酒與季節小盤",
+      "categoryEn": "Maltby Sit-Down · Wine Bar & Small Plates",
+      "curation": "與麥芽街同名的自然酒倉兼吧台餐館，供應隨季節更換的英國小盤料理與單杯自然酒。當你想從戶外立食切換成舒適的室內吧台用餐，這裡是最順路的在地名單。",
+      "curationEn": "Neighborhood natural-wine warehouse and seasonal small-plates counter right on Maltby Street—an ideal indoor seated stop when you want to step out of the busy alley for wine and British plates.",
+      "mapHref": "https://maps.apple.com/?q=40+Maltby+Street+London+SE1+3PG",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Mercato Mayfair（教堂室內美食市集）",
+      "nameEn": "Mercato Mayfair",
+      "localName": "Mercato Mayfair",
+      "localAddress": "St. Mark's Church, North Audley Street, London, W1K 6ZA",
+      "metro": "地鐵 Bond Street 站（Central / Jubilee / Elizabeth 線，步行約 5 分鐘）",
+      "metroEn": "Bond Street Station (Central / Jubilee / Elizabeth lines, ~5-min walk)",
+      "category": "週一／雨天備案・每日室內座位",
+      "categoryEn": "Monday & Rainy-Day Backup · Indoor Hall",
+      "curation": "改建自一級歷史古蹟聖馬可教堂（St. Mark's Church）的室內美食空間，每天營業（早晨供應咖啡，主要餐飲攤位多自中午起開至深夜），擁有寬敞室內座席與挑高彩繪玻璃穹頂，完美解決週一波羅市場公休、平日麥芽街沒開與倫敦下雨三大痛點。",
+      "curationEn": "Set inside restored Grade I-listed St. Mark's Church near Bond Street, Mercato Mayfair is open daily with generous indoor seating (coffee from morning; main food traders generally from midday until late night). It directly solves Monday Borough closures, weekday Maltby closures, and London rain.",
+      "mapHref": "https://maps.apple.com/?q=Mercato+Mayfair+St+Marks+Church+North+Audley+Street+London+W1K+6ZA",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "一張表先選對：波羅市場 vs 麥芽街市集 vs Mercato Mayfair",
+      "paragraphs": [
+        {
+          "text": "挑倫敦美食市集先看「星期幾」與「天氣」：週二到週五只能去波羅市場（麥芽街平日休市）；週六、週日最適合上午先逛波羅市場再散步 15 分鐘去麥芽街；若剛好遇到週一（波羅市場通常公休）或倫敦下大雨、想找大量室內座位，直接去每天營業的 Mercato Mayfair 最省心。"
+        }
+      ],
+      "table": {
+        "caption": "倫敦三大美食市集決策比較表（營業時間偶因國定假日或季節微調，出發前請核對各市集官網）",
+        "columns": [
+          "比較維度",
+          "波羅市場（Borough Market）",
+          "麥芽街市集（Maltby Street）",
+          "Mercato Mayfair（室內備案）"
+        ],
+        "rows": [
+          [
+            "營業日（避坑關鍵）",
+            "週二至週日（通常週一公休；假日偶有例外）",
+            "僅限週六、週日（少數季節加開週五晚場）",
+            "每日營業（早晨咖啡，多數熟食自中午至深夜）"
+          ],
+          [
+            "最近地鐵站",
+            "London Bridge 站（步行約 3 分鐘）",
+            "London Bridge 或 Bermondsey 站（步行約 10–15 分鐘）",
+            "Bond Street 站（步行約 5 分鐘）"
+          ],
+          [
+            "攤位規模與風格",
+            "超大型百年市集：生鮮農產、起司、烘焙與各國熱食齊全",
+            "精緻鐵道拱橋熟食小巷，純吃現做街頭美食＋精釀啤酒街入口",
+            "歷史教堂改建多國熟食、披薩、甜點與酒吧"
+          ],
+          [
+            "人潮與動線擁擠度",
+            "平日中午與週六 11:30–14:30 極度擁擠，通道易塞車",
+            "狹長小巷週六午後同樣熱鬧，但整體尺度小、較具在地週末氣氛",
+            "用餐尖峰人多，但多樓層與中殿空間比戶外市集好走"
+          ],
+          [
+            "座位與雨天友善度",
+            "座位極少（多站著吃）；半露天遮雨棚但邊緣仍會濕冷",
+            "幾乎全戶外與拱橋邊立食，下雨天體驗大幅打折",
+            "全室內、大量座席，完全不受倫敦風雨影響"
+          ],
+          [
+            "最適合誰",
+            "初訪倫敦、平日想逛大型指標市集與買伴手禮的旅人",
+            "週末想一次連走市集、St. John 甜甜圈與 Bermondsey 精釀街的吃貨",
+            "行程剛好卡週一、下大雨、或帶長輩小孩需要室內座位的人"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "內行人的週六雙市集連走動線（09:30–13:30 不卡人潮）",
+      "paragraphs": [
+        {
+          "text": "網路上常見「波羅市場跟麥芽街二選一」其實不必硬拆——兩者都位於泰晤士河南岸的 SE1 區，步行只需約 15 分鐘，關鍵在於週六早上把順序排對。"
+        },
+        {
+          "text": "建議 09:30 從 London Bridge 站出站，先在轉角的 Monmouth Coffee Company 買一杯熱咖啡，接著趁 10:30 前人潮還沒塞滿波羅市場主通道時，迅速鎖定 Kappacasein Dairy 的熱融起司或 Mei Mei 的椰漿飯／海南雞飯。如果想坐下來吃義大利麵，也可順手抽旁邊 Padella 的線上虛擬候位。"
+        },
+        {
+          "text": "大約 11:00–11:15 離開即將進入尖峰堵車的波羅市場，沿著鐵道拱橋往東散步約 15 分鐘前往柏蒙西：先拐進 72 Druid Street 的 St. John Bakery 搶爆漿卡士達甜甜圈，接著步入麥芽街市集（The Ropewalk）挑一份鴨肉薯條或街頭熟食，午後想坐下來小酌就轉進 40 Maltby Street 或接著走 Bermondsey Beer Mile。"
+        }
+      ]
+    },
+    {
+      "heading": "週一、平日或遇到倫敦下雨怎麼辦？",
+      "paragraphs": [
+        {
+          "text": "Reddit 倫敦旅遊板最常見的兩個崩潰踩雷，一是週一興沖沖搭地鐵去波羅市場吃閉門羹（平時週一公休，僅偶爾在聖誕或國定假日開放），二是週三或週四跑去麥芽街發現整條 Ropewalk 鐵門緊閉（週末限定）。"
+        },
+        {
+          "text": "如果你的行程剛好落在週一，或當天倫敦陰雨綿綿不想端著紙盒淋雨站著吃，直接搭 Elizabeth 線或 Central 線到 Bond Street 站，步行約 5 分鐘走進聖馬可教堂改建的 Mercato Mayfair：全室內彩繪玻璃空間、每天開放且座位充足，點餐完全不用跟天氣賭運氣。"
+        }
+      ]
+    },
+    {
+      "heading": "倫敦自由行交通票券、住宿與英國 eSIM 預訂比較",
+      "paragraphs": [
+        {
+          "text": "波羅市場與麥芽街現場攤商幾乎全面支援感應式信用卡或 Apple Pay（無需大量英鎊現鈔）；若同步規劃倫敦橋周邊步行飯店、希斯洛機場快線、倫敦塔／倫敦眼門票與英國行動上網 eSIM，可比較以下平台提前預訂："
+        }
+      ],
+      "table": {
+        "caption": "倫敦美食市集自由行門票、飯店與英國 eSIM 預訂管道比較",
+        "columns": [
+          "平台／管道",
+          "主要優勢",
+          "推薦搭配項目",
+          "適合對象"
+        ],
+        "rows": [
+          [
+            "Klook",
+            "繁體中文介面、手機 QR 電子票即買即用",
+            "倫敦塔、倫敦眼、泰晤士河遊船與倫敦景點通票",
+            "逛完波羅市場想順遊倫敦塔橋與南岸景點的旅人"
+          ],
+          [
+            "KKday",
+            "機場交通與近郊中文／英文一日遊齊全",
+            "希斯洛機場快線車票、溫莎／巨石陣／科茲窩一日遊",
+            "想一次打包機場接駁與倫敦近郊行程的旅客"
+          ],
+          [
+            "Trip.com",
+            "飯店位置篩選直覺，支援多數房型免費取消",
+            "倫敦橋（London Bridge）、南華克（Southwark）與柏蒙西步行飯店",
+            "想住 SE1 區、週末早上走路 5–10 分鐘搶先逛市集的人"
+          ],
+          [
+            "Trip.com eSIM",
+            "下機掃碼即連線、保留原門號收簡訊",
+            "英國／歐洲多國高速旅遊數據 eSIM",
+            "隨時查倫敦地鐵即時改道、Padella 線上候位與地圖導航"
+          ]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "q": "波羅市場（Borough Market）週一有開嗎？",
+      "a": "平常週一是公休的。波羅市場正常營業時間為週二至週五 10:00–17:00、週六 09:00–17:00、週日 10:00–16:00，僅在少數聖誕旺季或國定假日可能加開週一，安排行程前務必先查官網公告；若行程卡週一，建議改去每天營業的 Mercato Mayfair。"
+    },
+    {
+      "q": "麥芽街市集（Maltby Street Market）平日去有攤位嗎？",
+      "a": "沒有。麥芽街市集的熟食攤位僅在週六（約 10:00–17:00）與週日（約 11:00–16:00）出攤（少數季節可能加開週五晚間）。如果你是週二至週五到訪倫敦，請直接去波羅市場或 Mercato Mayfair。"
+    },
+    {
+      "q": "波羅市場跟麥芽街市集走路要多久？可以同一天排在一起嗎？",
+      "a": "非常推薦在週六排在一起！兩地相距步行約 15 分鐘。最佳順序是週六 09:30 先趁人少逛波羅市場、喝 Monmouth Coffee 並吃 Kappacasein 或 Mei Mei，11:15 左右往東步行經過 St. John Bakery 買甜甜圈，再進麥芽街市集續攤。"
+    },
+    {
+      "q": "波羅市場太擠沒座位、或倫敦下雨天有什麼替代美食市集？",
+      "a": "如果已經在波羅市場旁邊想坐下來吃熱食，可以登記 Padella 的線上虛擬候位；在麥芽街可選室內吧台 40 Maltby Street；若想找全室內、每天營業且有大量座位的多國美食殿堂，搭地鐵到 Bond Street 站步行約 5 分鐘的 Mercato Mayfair 是最穩妥的雨天與週一備案。"
+    }
+  ],
+  "en": {
+    "title": "Borough Market vs Maltby Street Market in London (2026): Which One to Visit & How to Do Both",
+    "region": "United Kingdom",
+    "city": "London",
+    "description": "Visiting London on a weekday? Go to Borough Market (Tue–Sun; normally closed Mondays) because Maltby Street Market only opens Saturdays and Sundays. On a weekend, do both in one 15-minute walk—hit Borough at 09:30 AM before noon gridlock, then walk east to Maltby Street and St. John Bakery; on Mondays or rainy days, use indoor Mercato Mayfair.",
+    "tldr": [
+      "Check the day of the week first: Borough Market is normally closed on Mondays (open Tue–Sun), while Maltby Street Market is strictly a Saturday–Sunday market (with occasional seasonal Friday evenings).",
+      "On Saturday, you do not have to choose one: start at Borough Market at 09:30 AM (Monmouth Coffee, Kappacasein Dairy, or Mei Mei) before midday crowds peak, then walk ~15 minutes east to St. John Bakery and Maltby Street Market around 11:30 AM.",
+      "Neither Borough nor Maltby offers abundant indoor seating. For a seated meal beside Borough try Padella's virtual queue; for Mondays, rain, or indoor tables, head to Mercato Mayfair inside St. Mark's Church near Bond Street."
+    ],
+    "sections": [
+      {
+        "heading": "Borough Market vs. Maltby Street vs. Mercato Mayfair: Side-by-Side Comparison",
+        "paragraphs": [
+          {
+            "text": "Picking the right London food market comes down to two traps travelers regularly miss: opening days and seating. Borough Market runs Tuesday through Sunday (normally closed Mondays), Maltby Street Market runs Saturday and Sunday only, and Mercato Mayfair stays open daily indoors when London rain or a Monday itinerary hits."
+          }
+        ],
+        "table": {
+          "caption": "London Food Market Decision Matrix: Borough Market vs. Maltby Street vs. Mercato Mayfair (always confirm seasonal/bank-holiday hours on official sites)",
+          "columns": [
+            "Factor",
+            "Borough Market",
+            "Maltby Street Market",
+            "Mercato Mayfair (Backup)"
+          ],
+          "rows": [
+            [
+              "Opening days (key trap)",
+              "Tue–Fri 10:00–17:00, Sat 09:00–17:00, Sun 10:00–16:00; normally closed Mondays",
+              "Saturday (~10:00–17:00) & Sunday (~11:00–16:00) ONLY (occasional seasonal Fri eve)",
+              "Open daily (coffee from morning; main food stalls generally midday until late night)"
+            ],
+            [
+              "Nearest Tube",
+              "London Bridge (Jubilee / Northern / National Rail, ~3-min walk)",
+              "London Bridge or Bermondsey (Jubilee Line, ~10–15-min walk)",
+              "Bond Street (Central / Jubilee / Elizabeth lines, ~5-min walk)"
+            ],
+            [
+              "Vibe & stall mix",
+              "Historic landmark market: cheesemongers, bakeries, produce & global street food",
+              "Compact Victorian railway-arch street-food lane + gateway to Bermondsey Beer Mile",
+              "Restored Grade I-listed church housing global food stalls, bakery & bars"
+            ],
+            [
+              "Crowds",
+              "Very packed weekday lunchtimes and Sat 11:30–14:30; slow moving aisles",
+              "Narrow alley gets busy Sat midday, but smaller scale feels more neighborhood-led",
+              "Busy at peak lunch/dinner, yet multi-level hall flows better than outdoor alleys"
+            ],
+            [
+              "Seating & rain cover",
+              "Very limited seating (mostly standing); covered roofs but cold/damp on edges",
+              "Mostly outdoor standing along railway arches; tough in heavy rain",
+              "Fully indoors with generous tables—ideal for rain, families, or resting legs"
+            ],
+            [
+              "Best for",
+              "First-time London visitors, weekday visits & gourmet ingredients",
+              "Weekend street-food crawls paired with St. John doughnuts & craft breweries",
+              "Mondays, rainy days, evening dinners & travelers wanting indoor seating"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "The Saturday Double-Crawl Route (Walk Both in 15 Minutes Without Noon Gridlock)",
+        "paragraphs": [
+          {
+            "text": "Older travel blogs frame Borough Market versus Maltby Street Market as an either/or choice, but both sit in London SE1 roughly 15 minutes apart on foot. On Saturday morning, combining them in the right order beats the worst crowds at both."
+          },
+          {
+            "text": "Exit London Bridge Station at 09:30 AM and start with a coffee at Monmouth Coffee Company (2 Park Street) right on the corner of Borough Market. Step into the market before 10:30 AM while lanes are still breathable for Kappacasein Dairy's melted raclette or toasted cheese sandwich, or head down Rochester Walk to Mei Mei for Singaporean nasi lemak and Hainanese chicken rice. If you want a proper seated pasta lunch instead of standing, join Padella's virtual queue next door on Southwark Street."
+          },
+          {
+            "text": "Around 11:00–11:15 AM—right as Borough turns shoulder-to-shoulder—walk east beneath the railway viaducts for ~15 minutes toward Bermondsey. Detour 3 minutes to St. John Bakery (72 Druid Street) before popular custard and jam doughnuts sell out, then continue onto The Ropewalk at Maltby Street Market for hot street food (such as Duck Frites, Gyoza Guys, or The Beefsteaks). Finish with a seated glass of wine and small plates at 40 Maltby Street or continue east along the Bermondsey Beer Mile."
+          }
+        ]
+      },
+      {
+        "heading": "Avoid the Monday & Rainy-Day Traps: Why Mercato Mayfair Belongs on Your Map",
+        "paragraphs": [
+          {
+            "text": "Two itinerary mistakes pop up constantly in London travel threads: arriving at Borough Market on a Monday when stalls are closed (outside occasional festive/bank-holiday exceptions), or walking down to Maltby Street on a Wednesday afternoon to find locked railway arches."
+          },
+          {
+            "text": "If your food-market day falls on a Monday—or London rain makes eating standing up in an open alley miserable—take the Elizabeth, Central, or Jubilee line to Bond Street Station and walk 5 minutes to Mercato Mayfair inside St. Mark's Church (North Audley Street, W1K 6ZA). You get daily opening hours, dramatic church architecture, and real indoor seating without gambling on the weather."
+          }
+        ]
+      },
+      {
+        "heading": "London Attractions, Hotels & UK eSIM Booking Comparison",
+        "paragraphs": [
+          {
+            "text": "Stalls across Borough Market, Maltby Street, and Mercato Mayfair overwhelmingly accept contactless cards and Apple Pay—no large cash withdrawals needed. If you are also booking nearby London Bridge stays, Tower of London tickets, Heathrow Express rail, or UK travel data, compare these platforms before departure:"
+          }
+        ],
+        "table": {
+          "caption": "London Food-Market Trip Tickets, Walkable Hotels & UK eSIM Comparison",
+          "columns": [
+            "Platform",
+            "Strengths",
+            "Best Used For",
+            "Why It Fits This Route"
+          ],
+          "rows": [
+            [
+              "Klook",
+              "Instant mobile QR vouchers · International cards & Apple Pay",
+              "Tower of London, London Eye, Thames River Cruise & London passes",
+              "Easy walking loop from Borough Market across Tower Bridge"
+            ],
+            [
+              "KKday",
+              "Airport rail transfers & curated regional day excursions",
+              "Heathrow Express tickets, Windsor Castle, Stonehenge & Cotswolds tours",
+              "Bundle airport transit and out-of-city days cleanly"
+            ],
+            [
+              "Trip.com",
+              "Filter central hotels with flexible free-cancellation options",
+              "Walkable stays around London Bridge, Southwark & Bermondsey (SE1)",
+              "Roll out of bed 5–10 minutes from Borough Market before 10:00 AM crowds"
+            ],
+            [
+              "Trip.com eSIM",
+              "Instant QR activation · Keep your home SIM active",
+              "High-speed UK & Europe travel data eSIM",
+              "Check live Tube status, Padella's virtual queue & walking maps"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Is Borough Market open on Mondays?",
+        "a": "Normally no. Borough Market's standard trading schedule is Tuesday–Friday 10:00–17:00, Saturday 09:00–17:00, and Sunday 10:00–16:00, with Mondays closed outside occasional festive or bank-holiday exceptions. Check the official Borough Market website before a Monday visit, or go to daily-open Mercato Mayfair instead."
+      },
+      {
+        "q": "Is Maltby Street Market open on weekdays?",
+        "a": "No. Maltby Street Market's street-food stalls along The Ropewalk trade on Saturdays (~10:00–17:00) and Sundays (~11:00–16:00) only, with occasional seasonal Friday evenings. For Tuesday–Friday visits, stick to Borough Market or Mercato Mayfair."
+      },
+      {
+        "q": "Can you walk between Borough Market and Maltby Street Market on the same day?",
+        "a": "Yes—on Saturdays and Sundays they are an easy ~15-minute walk apart in SE1. Start at Borough Market around 09:30 AM (Monmouth Coffee, Kappacasein Dairy, or Mei Mei) before midday gridlock, then walk east around 11:15 AM to catch St. John Bakery doughnuts and Maltby Street Market."
+      },
+      {
+        "q": "Where can I sit down indoors if Borough Market is too crowded or it rains?",
+        "a": "Right next to Borough Market, join Padella's walk-in virtual queue for seated fresh pasta; on Maltby Street, step into 40 Maltby Street for indoor counter seating. If you want a full multi-vendor indoor food hall open daily with generous tables, head to Mercato Mayfair (5-min walk from Bond Street Station)."
+      }
+    ]
+  }
+}

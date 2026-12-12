@@ -41,7 +41,7 @@ const HUB_TITLE_JA = '台北MRTグルメガイド（2026）路線・出口別の
 const HUB_TITLE_KO = '타이베이 MRT 맛집 가이드 (2026) — 노선·출구별 로컬 맛집 | Savvy';
 const HUB_DESCRIPTION = `依台北捷運淡水信義線、板南線、松山新店線、中和新蘆線、文湖線整理各站出口美食攻略：收錄 ${taipeiStations.length} 站、${totalShops} 家在地餐廳、招牌必點、參考價位與出口步行距離。`;
 
-export const metadata = guideMetadata(HUB_TITLE, HUB_DESCRIPTION, '/metro');
+export const metadata = guideMetadata(HUB_TITLE, HUB_DESCRIPTION, '/metro', '/en/metro');
 
 export default function MetroFoodPage() {
   const liveBySlug = new Map(taipeiStations.map(station => [station.slug, station]));

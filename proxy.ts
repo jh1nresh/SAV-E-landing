@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { negotiate } from "./lib/negotiate.mjs";
 import { publicProblem } from "./lib/public-api";
-import { getLlmsText, markdownFor, notFoundMarkdown } from "./lib/markdown";
+import { getLlmsFullText, getLlmsText, markdownFor, notFoundMarkdown } from "./lib/markdown";
 
 const PUBLIC_STATIC_PATHS = [
   "/BingSiteAuth.xml",
@@ -15,6 +15,7 @@ const PUBLIC_STATIC_PATHS = [
 ];
 
 export const PUBLIC_HTML_CACHE = "public, s-maxage=3600, stale-while-revalidate=86400";
+export const PUBLIC_DOC_CACHE = "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400";
 
 export function isPublicCacheableHtmlPath(path: string): boolean {
   return (
@@ -67,18 +68,40 @@ export function proxy(request: NextRequest) {
   if (path === "/.well-known" || path.startsWith("/.well-known/")) return NextResponse.next();
   if (/^\/posts\/[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9-]+\.(webp|png|jpg)$/.test(path)) return NextResponse.next();
   if (request.headers.has("rsc") || PUBLIC_STATIC_PATHS.includes(path)) return NextResponse.next();
-  const respond = (body: string, status: number, type = "text/markdown") => new NextResponse(request.method === "HEAD" ? null : body, {
-    status, headers: { "Content-Type": `${type}; charset=utf-8`, "Vary": "Accept", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Link": '</llms.txt>; rel="describedby"' },
-  });
-  if (path === "/llms.txt") return respond(getLlmsText(), 200, "text/plain");
+  const respond = (
+    body: string,
+    status: number,
+    type = "text/markdown",
+    cacheControl = "private, no-store",
+  ) =>
+    new NextResponse(request.method === "HEAD" ? null : body, {
+      status,
+      headers: {
+        "Content-Type": `${type}; charset=utf-8`,
+        "Vary": "Accept",
+        "Cache-Control": cacheControl,
+        "X-Content-Type-Options": "nosniff",
+        "Link": '</llms.txt>; rel="describedby"',
+      },
+    });
+  if (path === "/llms.txt") return respond(getLlmsText(), 200, "text/plain", PUBLIC_DOC_CACHE);
+  if (path === "/llms-full.txt") return respond(getLlmsFullText(), 200, "text/plain", PUBLIC_DOC_CACHE);
   const explicit = path.endsWith(".md");
   const format = explicit ? "markdown" : negotiate(request.headers.get("accept"));
   if (!explicit && format !== "markdown" && isAppShareRewritePath(path)) return NextResponse.next();
   if (format === null) return respond("Available representations: text/html and text/markdown.\n", 406, "text/plain");
   if (format === "markdown") {
-    const canonicalPath = path === "/index.md" ? "/" : explicit ? path.slice(0, -3) : path;
-    const body = markdownFor(canonicalPath.replace(/\/$/, "") || "/");
-    return respond(body ?? notFoundMarkdown, body ? 200 : 404);
+    const normalized =
+      path === "/index.md"
+        ? "/"
+        : explicit
+          ? path.endsWith("/.md") ? "" : path.slice(0, -3)
+          : path === "/"
+            ? "/"
+            : path.replace(/\/$/, "");
+    const body = normalized ? markdownFor(normalized) : null;
+    const cacheControl = body && explicit ? PUBLIC_DOC_CACHE : "private, no-store";
+    return respond(body ?? notFoundMarkdown, body ? 200 : 404, "text/markdown", cacheControl);
   }
   const response = NextResponse.next();
   response.headers.set("Vary", "Accept");

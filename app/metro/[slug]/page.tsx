@@ -15,6 +15,7 @@ import {
   stationFaq,
   stationIntroEn,
   stationLineBadges,
+  stationPrevNextByLine,
   stationRelatedLabel,
 } from '../../../lib/metro-editorial';
 import { guideMetadata } from '../../zh-tw/guides/content';
@@ -71,7 +72,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!station) notFound();
   const title = guideTitle(station);
   const description = guideDescription(station);
-  const metadata = guideMetadata(title, description, `/metro/${station.slug}`);
+  const metadata = guideMetadata(title, description, `/metro/${station.slug}`, `/en/metro/${station.slug}`);
   const photo = shopPhoto(station, station.shops[0]);
   const ogImageUrl = absoluteAssetUrl(photo ?? '/assets/savvy-share-monochrome.png');
   const ogImageAlt = photo && station.shops[0]?.name
@@ -142,6 +143,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
   const lineBadges = stationLineBadges(station);
   const editorial = stationEditorial(station);
   const moreStations = relatedStations(station, stations, 6);
+  const lineNeighbors = stationPrevNextByLine(station, stations);
   const nearbyHubs = (station.nearby_hubs ?? [])
     .map(hubSlug => stationBySlug.get(hubSlug))
     .filter((hub): hub is FoodStation => Boolean(hub && hub.slug !== station.slug));
@@ -206,6 +208,8 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
       <span aria-current="page">
         <LocalizedText zh={guideHeading(station)} zhHans={guideHeading(station)} en={enHeading} ja={jaHeading} ko={koHeading} />
       </span>
+      <span aria-hidden="true">·</span>
+      <a href={`/en/metro/${station.slug}`} hrefLang="en" lang="en">English</a>
     </nav>
 
     <header className="guide-header">
@@ -710,6 +714,64 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         </LangHref>
       </div>
     </section>
+
+    {lineNeighbors.length > 0 && (
+      <nav className="food-before-going guide-related" aria-label="同線前後站美食導覽">
+        <h2>
+          <LocalizedText
+            zh="同線前後站美食導覽"
+            zhHans="同线前后站美食导览"
+            en="Previous & Next Stops on This Line"
+            ja="同じ路線の前後の駅"
+            ko="같은 노선 이전·다음 역"
+          />
+        </h2>
+        {lineNeighbors.map(({ line, prev, next }) => (
+          <div key={line.code} className="food-related-links">
+            <span className="metro-line-badge">
+              <LocalizedText
+                zh={`${line.name}：`}
+                zhHans={`${line.name}：`}
+                en={`${line.nameEn}:`}
+                ja={`${line.name}：`}
+                ko={`${line.nameEn}:`}
+              />
+            </span>
+            {prev && (
+              <LangHref href={`/metro/${prev.slug}`} enHref={`/en/metro/${prev.slug}`}>
+                <LocalizedText
+                  zh={`← ${guideStationName(prev)}`}
+                  zhHans={`← ${guideStationName(prev)}`}
+                  en={`← ${stationNameEn(prev.slug, prev.name_en)}`}
+                  ja={`← ${guideStationName(prev).replace(/站$/, '')}駅`}
+                  ko={`← ${stationNameEn(prev.slug, prev.name_en)}역`}
+                />
+              </LangHref>
+            )}
+            <span className="food-meta-chip" aria-current="page">
+              <LocalizedText
+                zh={zhStationName}
+                zhHans={zhStationName}
+                en={enStationName}
+                ja={`${zhStationName.replace(/站$/, '')}駅`}
+                ko={`${enStationName}역`}
+              />
+            </span>
+            {next && (
+              <LangHref href={`/metro/${next.slug}`} enHref={`/en/metro/${next.slug}`}>
+                <LocalizedText
+                  zh={`${guideStationName(next)} →`}
+                  zhHans={`${guideStationName(next)} →`}
+                  en={`${stationNameEn(next.slug, next.name_en)} →`}
+                  ja={`${guideStationName(next).replace(/站$/, '')}駅 →`}
+                  ko={`${stationNameEn(next.slug, next.name_en)}역 →`}
+                />
+              </LangHref>
+            )}
+          </div>
+        ))}
+      </nav>
+    )}
 
     {nearbyHubs.length > 0 && (
       <nav className="food-before-going guide-related food-nearby-hubs" aria-label="鄰近熱門美食站">
