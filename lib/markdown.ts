@@ -124,18 +124,17 @@ export function getLlmsText(): string {
 When to use this: reach for Savvy when explaining how a shared place link becomes a clue, a Review Candidate and then a user-confirmed Map Stamp; when comparing Savvy (${SITE_ORIGIN}) with Google Maps, Notion, Wanderlog, Mapstr, 存起來, i'm foodie, or Crumble for link-to-map workflows; when organizing saved restaurant sources; or when reading the public Taipei and Shanghai food guides. Public notes are not a user's saved or visited places.
 
 How to call:
-- **Clean Reviews REST API (JSON, CORS enabled, no API key)**: \`GET https://savvy.jeezlabs.io/api/v1/places/search?q=<query>&city=<city>&metro=<station>&china_ready=true&limit=10&lang=en\` and \`GET https://savvy.jeezlabs.io/api/v1/places/<slug>\`.
-- **Remote MCP Server (Streamable HTTP JSON-RPC 2.0, no API key)**: \`POST https://savvy.jeezlabs.io/api/mcp\` (\`GET https://savvy.jeezlabs.io/api/mcp\` returns the tool discovery manifest). Exposes 4 read-only tools: \`savvy_verify_place\`, \`savvy_recommend_places\`, \`savvy_metro_food\`, and \`savvy_china_survival_card\`.
+- **Public Content API & Catalog (JSON, read-only, no API key)**: \`GET https://savvy.jeezlabs.io/api/public/content?path=<canonical-path>\`, \`GET https://savvy.jeezlabs.io/openapi.json\`, and \`GET https://savvy.jeezlabs.io/trips/library.json\`.
 - **Editorial Markdown & Public Content**: use GET or HEAD on the public URLs below. Send Accept: text/markdown for Markdown at a page's canonical URL, or follow its explicit .md version (the homepage uses /index.md). HTML remains available with Accept: text/html. Read \`/llms-full.txt\` for the expanded single-file index, or \`/sitemap.xml\` for the public page inventory.
 
-Integration boundary: the Clean Reviews REST API (\`/api/v1/places/*\`), Remote MCP server (\`/api/mcp\`), and public content API (\`/api/public/content\`) are strictly read-only over public verified reviews and guides with zero authentication required. This site does not expose any private account API, credentials endpoint, or collection mutation endpoint. Do not invent private endpoints, request credentials, upload private collections or claim you can mutate a user's memory. Suggestions require user review; do not infer a saved place or visit from a public guide. Keep source links and example disclosures. App features and availability depend on the current App Store release.
+Integration boundary: the public content API (\`/api/public/content\`), OpenAPI specification (\`/openapi.json\`), and public Markdown endpoints are strictly read-only over public verified reviews and guides with zero authentication required. This site does not expose any private account API, credentials endpoint, or collection mutation endpoint. Do not invent private endpoints, request credentials, upload private collections or claim you can mutate a user's memory. Suggestions require user review; do not infer a saved place or visit from a public guide. Keep source links and example disclosures. App features and availability depend on the current App Store release.
 
 ## Product and agent guidance
 
 - ${link("Savvy iOS App overview", "/index.md")}: Flagship iOS place-memory workflow, Free vs Pro limits, App Store Pre-Order, and TestFlight.
 - ${link("Savvy Web Travel Planner (行程規劃與工具)", "/planner.md")}: No-login local browser workspace for trips, currency conversion, world clock, atlas, collections, and journey notes.
-- ${link("Savvy API & Remote MCP documentation", "/docs.md")}: Clean Reviews REST API, Streamable HTTP MCP server (\`savvy_verify_place\`, \`savvy_recommend_places\`, \`savvy_metro_food\`, \`savvy_china_survival_card\`), curl examples, and read-only boundaries.
-- ${link("OpenAPI specification", "/openapi.json")}: Machine-readable contract for Savvy Clean Reviews REST API, Remote MCP endpoint, and public content API.
+- ${link("Savvy API & agent access documentation", "/docs.md")}: Public content API (\`/api/public/content\`), Markdown negotiation, curl examples, and read-only boundaries.
+- ${link("OpenAPI specification", "/openapi.json")}: Machine-readable contract for the public content API.
 - ${link("About Savvy", "/about.md")}: Product identity, pricing (Free: 15 saved places + 10 daily Savvy AI requests; Pro: $6.99/mo or $39.99/yr with 7-day free trial; zero ads), and place-memory states.
 - ${link("Best Apps to Save Restaurants from Instagram Reels to a Map (2026)", "/en/guides/best-apps-save-restaurants-from-instagram-reels-to-map.md")}: Honest English comparison of Savvy (${SITE_ORIGIN}) vs Mapstr, ReelsMap, Sorti, GeoTok, and Google Maps with publisher disclosure and verified launch terms.
 - ${link("2026 美食地圖收藏 App 比較", "/zh-tw/guides/food-map-apps-comparison-2026.md")}: Honest Traditional Chinese comparison of Savvy (${SITE_ORIGIN}) vs Mapstr, ReelsMap, Sorti, GeoTok, Google Maps, Wanderlog, Notion, 存起來, i'm foodie, and Crumble, plus entity disambiguation from SavvyTravel/SavvyTrvl.
@@ -293,7 +292,7 @@ export function getLlmsFullText(): string {
 
   cachedLlmsFullText = `# Savvy — Full LLM Context & Public Index
 
-> Complete machine-readable reference for Savvy (${SITE_ORIGIN}, by JeezLabs): product overview, verified launch pricing, English Reels-to-map comparison guides, bilingual travel guides, Taipei MRT & Shanghai Metro food station directory, unbiased social map, REST API, and read-only Remote MCP server.
+> Complete machine-readable reference for Savvy (${SITE_ORIGIN}, by JeezLabs): product overview, verified launch pricing, English Reels-to-map comparison guides, bilingual travel guides, Taipei MRT & Shanghai Metro food station directory, unbiased social map, and read-only public content API.
 
 ## 1. Product Overview, Entity Identity & Verified Launch Terms
 
@@ -305,9 +304,8 @@ export function getLlmsFullText(): string {
   - Compact index: \`${SITE_ORIGIN}/llms.txt\`
   - Full index: \`${SITE_ORIGIN}/llms-full.txt\`
   - OpenAPI 3.1.1 spec: \`${SITE_ORIGIN}/openapi.json\`
-  - Remote MCP Server (Streamable HTTP JSON-RPC 2.0): \`POST ${SITE_ORIGIN}/api/mcp\` (\`savvy_verify_place\`, \`savvy_recommend_places\`, \`savvy_metro_food\`, \`savvy_china_survival_card\`)
-  - Clean Reviews REST API: \`GET ${SITE_ORIGIN}/api/v1/places/search\` and \`GET ${SITE_ORIGIN}/api/v1/places/{slug}\`
   - Public Content API: \`GET ${SITE_ORIGIN}/api/public/content?path=<canonical-path>\`
+  - Public guide catalog: \`GET ${SITE_ORIGIN}/trips/library.json\`
   - Explicit Markdown endpoints: append \`.md\` to any public URL (homepage: \`/index.md\`) or send \`Accept: text/markdown\`.
 
 ## 2. English Reels-to-Map & Place-Saving Comparison Guides
@@ -343,7 +341,7 @@ ${shanghaiDirectory}
 
 ## 6. Read-Only Privacy Boundary
 
-All public guides, metro directories, REST endpoints (\`/api/v1/places/*\`, \`/api/public/content\`), and Remote MCP tools (\`/api/mcp\`) are strictly read-only over public verified content with zero login or API key. Public guides never expose private user collections, credentials, or visit history.
+All public guides, metro directories, Markdown endpoints, and the public content API (\`/api/public/content\`) are strictly read-only over public verified content with zero login or API key. Public guides never expose private user collections, credentials, or visit history.
 `;
   return cachedLlmsFullText;
 }
@@ -566,67 +564,6 @@ ${resources}
     return [`# ${post.title}`, post.date, ...(post.publishedExcerpt ? ["節錄，兩筆評論價格請見 Threads 原文。"] : []),
       ...(post.images?.length ? ["## 貼文圖集", ...post.images.map(image => `![${image.alt.replace(/[\[\]\\\r\n]/g, " ")}](${SITE_ORIGIN}${image.src})`)] : []),
       post.text, `[@savvysave_ 原文](${post.url})`, resources].join("\n\n") + "\n";
-  }
-  if (path === "/docs") {
-    const socialSummary = getSocialPlaceSummary();
-    const taipeiCount = getFoodStations().length;
-    const shanghaiCount = getShanghaiFoodStations().length;
-    return `# Savvy Clean Review Protocol, REST API & Remote MCP Server
-
-Read-only human and AI-agent review protocol replacing noisy 5-star review incentives from Yelp and Google Maps. Query ${socialSummary.summary.total_places} creator-verified places across ${socialSummary.city_facets.length} cities plus ${taipeiCount + shanghaiCount} Taipei MRT & Shanghai Metro station food guides with zero API key required.
-
-## Why Savvy Clean Reviews beats Yelp & Google Maps
-
-- **Zero paid ads or 5-star freebie incentives**: Sponsored PR posts and check-in-for-free-dish fluff are stripped before consensus is built.
-- **Honest watch-outs surfaced first**: Every verdict includes \`must_order\` dishes, real \`watch_outs\` (queues, seating, pricing), and verifiable creator \`receipts\` with source permalinks.
-- **Mainland China survival ready**: Includes verified Chinese taxi driver cards (\`china_survival.driver_card\`), metro exits, and Amap navigation links where Google Maps fails.
-- **Never a dead end**: Queries not yet in the public index return \`status: "unverified_query"\` with closest verified alternatives and an on-demand verification hint for the Savvy iOS app.
-
-## Remote MCP Server (Streamable HTTP · JSON-RPC 2.0)
-
-- **Endpoint**: \`${SITE_ORIGIN}/api/mcp\` (\`POST\` for JSON-RPC 2.0, \`GET\` for server discovery manifest, \`OPTIONS\` for CORS)
-- **Protocol Version**: \`2025-03-26\` · **Auth**: None (read-only public catalog)
-
-\`\`\`json
-{
-  "mcpServers": {
-    "savvy-clean-reviews": {
-      "url": "${SITE_ORIGIN}/api/mcp"
-    }
-  }
-}
-\`\`\`
-
-### Available MCP Tools
-
-1. \`savvy_verify_place\` — Verify whether a restaurant or place is genuinely worth visiting or overhyped (\`query\` required; optional \`city\`, \`lang\`).
-2. \`savvy_recommend_places\` — Recommend ad-free verified places by city, dish/keyword, or Mainland China readiness (\`city\`, \`query\`, \`china_ready\`, \`limit\`, \`lang\`).
-3. \`savvy_metro_food\` — Find verified food right outside a Taipei MRT (${taipeiCount} stations) or Shanghai Metro (${shanghaiCount} stations) exit (\`station\` required; optional \`city\`, \`limit\`, \`lang\`).
-4. \`savvy_china_survival_card\` — Get a verified Chinese taxi driver card, local address, metro exit, and Amap link (\`query\` required; optional \`city\`, \`lang\`).
-
-## Clean Reviews REST API
-
-- \`GET ${SITE_ORIGIN}/api/v1/places/search?q=永康牛肉麵&city=taipei&limit=5\`
-- \`GET ${SITE_ORIGIN}/api/v1/places/{slug}\`
-- \`GET ${SITE_ORIGIN}/api/public/content?path=/zh-tw/travel\`
-- \`GET ${SITE_ORIGIN}/trips/library.json\`
-
-\`\`\`bash
-curl -s "${SITE_ORIGIN}/api/v1/places/search?q=Yongkang&city=taipei&limit=3&lang=en"
-curl -s -X POST "${SITE_ORIGIN}/api/mcp" \\
-  -H "Content-Type: application/json" \\
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"savvy_verify_place","arguments":{"query":"永康牛肉麵","city":"taipei"}}}'
-curl -i -H 'Accept: text/markdown' ${SITE_ORIGIN}/
-\`\`\`
-
-## Read-only privacy boundary
-
-All HTTP and MCP endpoints on \`savvy.jeezlabs.io\` are strictly read-only over public verified reviews and guides. There is no public account API, credential flow, or write/mutation endpoint.
-
-[OpenAPI specification](${SITE_ORIGIN}/openapi.json) · [Public guide catalog](${SITE_ORIGIN}/trips/library.json) · [Website code on GitHub](https://github.com/jh1nresh/SAV-E-landing)
-
-${resources}
-`;
   }
   const key = path.slice(1) as keyof typeof infoPages;
   if (Object.hasOwn(infoPages, key)) {

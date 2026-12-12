@@ -498,7 +498,7 @@ export function stationPrevNextByLine(
     return results;
   }
 
-  // Shanghai: deterministic Prev/Next across curated Shanghai Metro stations (deduped by slug)
+  // Shanghai: deterministic Prev/Next strictly within each shared Shanghai Metro line
   const shanghaiSeen = new Set<string>();
   const shanghaiOrdered = allStations
     .filter((s) => {
@@ -507,21 +507,22 @@ export function stationPrevNextByLine(
       return true;
     })
     .sort((a, b) => a.n - b.n);
-  const idx = shanghaiOrdered.findIndex((s) => s.slug === station.slug);
-  if (idx === -1) return [];
-  const prev = idx > 0 ? shanghaiOrdered[idx - 1] : null;
-  const next = idx + 1 < shanghaiOrdered.length ? shanghaiOrdered[idx + 1] : null;
-  if (!prev && !next) return [];
-  const primaryBadge = badges[0] ?? {
-    code: "SH",
-    name: "上海地鐵",
-    nameEn: "Shanghai Metro",
-    shortName: "上海地鐵",
-    shortNameEn: "Shanghai Metro",
-    color: "#52525b",
-    textColor: "#ffffff",
-  };
-  return [{ line: primaryBadge, prev, next }];
+  if (!shanghaiOrdered.some((s) => s.slug === station.slug)) return [];
+
+  const shanghaiResults: StationLineNeighbors[] = [];
+  for (const badge of badges) {
+    const onLine = shanghaiOrdered.filter((s) =>
+      stationLineBadges(s).some((b) => b.code === badge.code),
+    );
+    const idx = onLine.findIndex((s) => s.slug === station.slug);
+    if (idx === -1) continue;
+    const prev = idx > 0 ? onLine[idx - 1] : null;
+    const next = idx + 1 < onLine.length ? onLine[idx + 1] : null;
+    if (prev || next) {
+      shanghaiResults.push({ line: badge, prev, next });
+    }
+  }
+  return shanghaiResults;
 }
 
 function stationTitleSubjectEn(station: FoodStation): string {
@@ -681,8 +682,36 @@ const DAY_MAP_EN: Record<string, string> = {
   天: "Sun",
 };
 
+function translateZhDayQualifier(raw: string): string {
+  const s = raw.trim();
+  if (!s) return "";
+  if (s === "平日") return "Mon–Fri";
+  if (s === "週末" || s === "假日") return "Sat–Sun";
+  if (s === "每日" || s === "每天") return "Daily";
+
+  const rangeMatch = s.match(/^週([一二三四五六日天])\s*[至到~～–—-]\s*週?([一二三四五六日天])$/u);
+  if (rangeMatch) {
+    const start = DAY_MAP_EN[rangeMatch[1]];
+    const end = DAY_MAP_EN[rangeMatch[2]];
+    if (start && end) return `${start}–${end}`;
+  }
+
+  const listMatch = s.match(/^週([一二三四五六日天](?:[、,與及]?週?[一二三四五六日天])*)$/u);
+  if (listMatch) {
+    const days: string[] = [];
+    for (const ch of listMatch[1]) {
+      const en = DAY_MAP_EN[ch];
+      if (en && !days.includes(en)) days.push(en);
+    }
+    if (days.length === 2 && days[0] === "Sat" && days[1] === "Sun") return "Sat–Sun";
+    if (days.length > 0) return days.join("/");
+  }
+  return "";
+}
+
 /**
- * Formats verified opening hours & closed-day notes into concise English without inventing hours.
+ * Formats verified opening hours & closed-day notes into concise English without inventing hours
+ * or dropping weekday/weekend qualifiers on split schedules.
  */
 export function formatShopHoursEn(raw?: string | null): string {
   const cleaned = compactHours(raw);
@@ -692,11 +721,17 @@ export function formatShopHoursEn(raw?: string | null): string {
   if (/24\s*小時/u.test(cleaned)) {
     parts.push("Open 24 hours");
   } else {
-    const timeWindows = [...cleaned.matchAll(/\b(\d{1,2}:\d{2}\s*[–—-]\s*\d{1,2}:\d{2})\b/g)]
-      .map((m) => m[1].replace(/\s+/g, ""))
-      .slice(0, 2);
-    if (timeWindows.length > 0) {
-      parts.push(timeWindows.join(", "));
+    const QUALIFIED_WINDOW_RE =
+      /(?:(平日|週末|假日|每日|每天|週[一二三四五六日天]\s*[至到~～–—-]\s*週?[一二三四五六日天]|週[一二三四五六日天](?:[、,與及]?週?[一二三四五六日天])*)\s*)?(\d{1,2}:\d{2}\s*[–—-]\s*\d{1,2}:\d{2})/gu;
+    const windows: string[] = [];
+    for (const m of cleaned.matchAll(QUALIFIED_WINDOW_RE)) {
+      const dayLabel = m[1] ? translateZhDayQualifier(m[1]) : "";
+      const timeRange = m[2].replace(/\s+/g, "");
+      windows.push(dayLabel ? `${dayLabel} ${timeRange}` : timeRange);
+    }
+    if (windows.length > 0) {
+      const hasDayQualifiers = windows.some((w) => /^[A-Z]/.test(w));
+      parts.push(windows.slice(0, hasDayQualifiers ? 3 : 2).join(hasDayQualifiers ? " · " : ", "));
     }
   }
 

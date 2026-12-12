@@ -191,6 +191,16 @@ test("markdown.ts syncs 12/21 launch pricing (zero stale '50 saved places') acro
     assert.match(body, /zero ads/i, `${label} missing zero ads`);
   }
 
+  // Verify unshipped /api/mcp and /api/v1/places/* endpoints are not advertised in LLM indexes or /docs.md
+  for (const [label, body] of [
+    ["/llms.txt", llms],
+    ["/llms-full.txt", llmsFull],
+    ["/docs.md", markdownMod.markdownFor("/docs")],
+  ]) {
+    assert.ok(body, `${label} should be non-null`);
+    assert.doesNotMatch(body, /\/api\/mcp|\/api\/v1\/places\//, `${label} must not advertise unshipped /api/mcp or /api/v1 endpoints`);
+  }
+
   // Every markdown link in /llms.txt must target /openapi.json or a live .md route
   for (const [, url] of llms.matchAll(/\]\((https:\/\/savvy\.jeezlabs\.io[^)]+)\)/g)) {
     const pathname = new URL(url).pathname;
@@ -351,13 +361,49 @@ test("stationPrevNextByLine invariants hold across all 117 stations, termini, br
   const dupShanghai = [...shanghai, ...shanghai];
   for (const s of shanghai) {
     const groups = metroEditorialMod.stationPrevNextByLine(s, dupShanghai);
-    for (const { prev, next } of groups) {
-      if (prev) assert.notEqual(prev.slug, s.slug, `duplicate input caused self-loop on ${s.slug}`);
-      if (next) assert.notEqual(next.slug, s.slug, `duplicate input caused self-loop on ${s.slug}`);
+    for (const { line, prev, next } of groups) {
+      if (prev) {
+        assert.notEqual(prev.slug, s.slug, `duplicate input caused self-loop on ${s.slug}`);
+        assert.ok(
+          metroEditorialMod.stationLineBadges(prev).some((b) => b.code === line.code),
+          `Shanghai ${s.slug} prev ${prev.slug} must share displayed line ${line.code}`,
+        );
+      }
+      if (next) {
+        assert.notEqual(next.slug, s.slug, `duplicate input caused self-loop on ${s.slug}`);
+        assert.ok(
+          metroEditorialMod.stationLineBadges(next).some((b) => b.code === line.code),
+          `Shanghai ${s.slug} next ${next.slug} must share displayed line ${line.code}`,
+        );
+      }
     }
+  }
+  const jiaotong = metroEditorialMod.stationPrevNextByLine(bySlug.get("shanghai-jiaotong-university"), all);
+  for (const { prev, next } of jiaotong) {
+    assert.notEqual(prev?.slug, "shanghai-dapuqiao");
+    assert.notEqual(next?.slug, "shanghai-dapuqiao");
   }
   const fakeStation = { ...bySlug.get("xingtian-temple"), slug: "unknown-ghost-station", lines: ["R"] };
   assert.deepEqual(metroEditorialMod.stationPrevNextByLine(fakeStation, all), []);
+});
+
+test("formatShopHoursEn preserves weekday/weekend qualifiers on split schedules", () => {
+  assert.equal(
+    metroEditorialMod.formatShopHoursEn("週一至五 11:30–21:30、週日 12:15–20:30（週六休）"),
+    "Mon–Fri 11:30–21:30 · Sun 12:15–20:30 · Closed Sat",
+  );
+  assert.equal(
+    metroEditorialMod.formatShopHoursEn("平日 11:00–20:30、週末 10:30–20:30（現以外帶為主）"),
+    "Mon–Fri 11:00–20:30 · Sat–Sun 10:30–20:30",
+  );
+  assert.equal(
+    metroEditorialMod.formatShopHoursEn("週一至週五 18:00–00:00、週六日 17:30–00:00"),
+    "Mon–Fri 18:00–00:00 · Sat–Sun 17:30–00:00",
+  );
+  assert.equal(
+    metroEditorialMod.formatShopHoursEn("12:00–14:00、17:00–21:00（週日、週一休）"),
+    "12:00–14:00, 17:00–21:00 · Closed Sun & Mon",
+  );
 });
 
 test("all 117 English station titles/descriptions/prices/JSON-LD are unique, CJK-free, and zero-Google-URL", () => {
