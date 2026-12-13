@@ -1084,7 +1084,7 @@ function searchDirectoryEntries(
   maxResults: number,
   excludeSlugs: Set<string>,
 ): { totalMatches: number; top: DirectoryEntry[] } {
-  if (!qCompact || maxResults <= 0) return { totalMatches: 0, top: [] };
+  if (!qCompact || maxResults < 0) return { totalMatches: 0, top: [] };
   const pool = getNormalizedDirectoryPool(city);
   if (pool.length === 0) return { totalMatches: 0, top: [] };
 
@@ -1099,7 +1099,7 @@ function searchDirectoryEntries(
     const score = scoreDirectoryEntry(entry, qNorm, qCompact, tokens, metroCompact);
     if (score <= 0) continue;
     totalMatches += 1;
-    if (top.length < maxResults || score > minTopScore) {
+    if (maxResults > 0 && (top.length < maxResults || score > minTopScore)) {
       top.push({ entry, score });
       if (top.length > maxResults * 2) {
         top.sort((a, b) => b.score - a.score || a.entry.name.localeCompare(b.entry.name));
@@ -1109,6 +1109,7 @@ function searchDirectoryEntries(
     }
   }
 
+  if (maxResults === 0) return { totalMatches, top: [] };
   top.sort((a, b) => b.score - a.score || a.entry.name.localeCompare(b.entry.name));
   return { totalMatches, top: top.slice(0, maxResults).map((x) => x.entry) };
 }
@@ -1423,6 +1424,8 @@ function isSafeUpstreamOrigin(raw: string): string | null {
 async function queryOptionalUpstreamBackend(
   q: string,
   city: string | null,
+  chinaReady: boolean,
+  metroCompact: string,
   limit: number,
   lang: SiteLang,
 ): Promise<CleanReviewVerdict[]> {
@@ -1435,6 +1438,7 @@ async function queryOptionalUpstreamBackend(
   params.set("q", q);
   params.set("limit", String(limit));
   if (city) params.set("city", city);
+  if (chinaReady) params.set("china_only", "true");
 
   try {
     const res = await fetch(`${origin}/public/v0/places?${params.toString()}`, {
@@ -1476,8 +1480,19 @@ async function queryOptionalUpstreamBackend(
     });
     const joined = joinPlacesWithLinks(cleanPack);
     return joined
+      .map((place) => buildSocialEntry(place))
+      .filter((entry) => {
+        if (chinaReady && !entry.chinaReady) return false;
+        if (metroCompact) {
+          const stationMatch =
+            entry.stationCompact.includes(metroCompact) ||
+            (entry.stationSlug ? compactSearchText(entry.stationSlug).includes(metroCompact) : false);
+          if (!stationMatch) return false;
+        }
+        return true;
+      })
       .slice(0, limit)
-      .map((place) => toVerdict(buildSocialEntry(place), lang, "live_upstream"));
+      .map((entry) => toVerdict(entry, lang, "live_upstream"));
   } catch {
     return [];
   }
@@ -1568,8 +1583,9 @@ export async function searchCleanReviews(
     const verifiedTop = scored.slice(0, limit).map((s) => toVerdict(s.entry, lang));
     let results = verifiedTop;
     let totalMatches = scored.length;
-    if (qCompact && verifiedTop.length < limit) {
-      const seenSlugs = new Set(verifiedTop.map((r) => r.slug));
+    if (qCompact) {
+      const seenSlugs = new Set(scored.map((s) => s.entry.slug));
+      const remainingSlots = Math.max(0, limit - verifiedTop.length);
       const dirRes = searchDirectoryEntries(
         qNorm,
         qCompact,
@@ -1577,15 +1593,15 @@ export async function searchCleanReviews(
         city,
         metroCompact,
         chinaReady,
-        limit - verifiedTop.length,
+        remainingSlots,
         seenSlugs,
       );
+      totalMatches += dirRes.totalMatches;
       if (dirRes.top.length > 0) {
         results = [
           ...verifiedTop,
           ...dirRes.top.map((d) => directoryEntryToVerdict(d, lang)),
         ];
-        totalMatches += dirRes.totalMatches;
       }
     }
     return {
@@ -1642,7 +1658,14 @@ export async function searchCleanReviews(
 
   // Optional live upstream fallback when configured and local search has zero matches
   if (query && options.allowUpstreamFallback !== false) {
-    const upstream = await queryOptionalUpstreamBackend(query, city, limit, lang);
+    const upstream = await queryOptionalUpstreamBackend(
+      query,
+      city,
+      chinaReady,
+      metroCompact,
+      limit,
+      lang,
+    );
     if (upstream.length > 0) {
       return {
         status: "verified",

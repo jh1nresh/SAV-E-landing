@@ -443,4 +443,9 @@ test("98k 3-Tier Directory Search: indexes all 98,021 places, ranks verified rev
       );
     }
   }
+
+  // 4. Invariant: total_matches must be independent of caller limit
+  const lim1 = await engine.searchCleanReviews({ q: "永康", city: "taipei", limit: 1, allowUpstreamFallback: false });
+  const lim25 = await engine.searchCleanReviews({ q: "永康", city: "taipei", limit: 25, allowUpstreamFallback: false });
+  assert.equal(lim1.total_matches, lim25.total_matches, "total_matches must not depend on limit");
 });
