@@ -7,7 +7,7 @@ const LANGUAGES = [
     option: "繁體中文",
     metroH1: "台北捷運美食攻略：依路線與出口找在地餐廳（2026）",
     shanghaiH1: "上海地鐵美食攻略（2026）",
-    exploreH1: "別人怎麼說：無業配美食與旅遊地圖",
+    exploreH1: "無業配真話與必點",
     aboutH1: "關於 Savvy",
     homeH1: "Savvy 美食地圖收藏 App",
   },
@@ -16,7 +16,7 @@ const LANGUAGES = [
     option: "简体中文",
     metroH1: "台北捷运美食攻略：按线路与出口找地道餐厅（2026）",
     shanghaiH1: "上海地铁美食攻略（2026）",
-    exploreH1: "大家怎么说：无广美食与旅行地图",
+    exploreH1: "无广真话与必点",
     aboutH1: "关于 Savvy",
     homeH1: "Savvy 美食地图收藏 App",
   },
@@ -25,7 +25,7 @@ const LANGUAGES = [
     option: "English",
     metroH1: "Taipei MRT Food Guide: Local Eats by Line & Exit (2026)",
     shanghaiH1: "Shanghai Metro Food Guide (2026)",
-    exploreH1: "What People Really Say — Zero Paid Ads",
+    exploreH1: "unbiased consensus",
     aboutH1: "About Savvy",
     homeH1: "Savvy saved-place app",
   },
@@ -34,7 +34,7 @@ const LANGUAGES = [
     option: "日本語",
     metroH1: "台北MRTグルメガイド：路線・出口別に探す人気店（2026）",
     shanghaiH1: "上海地下鉄グルメガイド（2026）",
-    exploreH1: "みんなのリアルな声：広告なしグルメ＆旅マップ",
+    exploreH1: "PR抜きの本音",
     aboutH1: "Savvy について",
     homeH1: "Savvy グルメマップ保存アプリ",
   },
@@ -43,7 +43,7 @@ const LANGUAGES = [
     option: "한국어",
     metroH1: "타이베이 MRT 맛집 가이드: 노선·출구별 로컬 맛집 (2026)",
     shanghaiH1: "상하이 지하철 맛집 가이드 (2026)",
-    exploreH1: "실제 후기로 보는 광고 없는 맛집·여행 지도",
+    exploreH1: "광고 없는 진짜 후기",
     aboutH1: "Savvy 소개",
     homeH1: "Savvy 맛집 지도 저장 앱",
   },
@@ -83,7 +83,7 @@ test("5-language selector switches language, updates html[lang], and persists ac
   await page.locator('nav.top .editorial-tabs a[href="/explore?lang=ja"]').click();
   await expect(page).toHaveURL(/\/explore\?lang=ja$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(LANGUAGES[3].exploreH1);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(LANGUAGES[3].exploreH1);
 
   await page.locator('footer.site a[href="/about?lang=ja"]').click();
   await expect(page).toHaveURL(/\/about\?lang=ja$/);

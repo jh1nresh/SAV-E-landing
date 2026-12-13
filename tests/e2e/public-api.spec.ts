@@ -19,14 +19,23 @@ test("official Savvy API resources are discoverable and describe live read opera
   const spec = await resource.json();
   expect(spec.openapi).toBe("3.1.1");
   expect(spec.servers[0].url).toBe("https://savvy.jeezlabs.io");
-  expect(Object.keys(spec.paths).sort()).toEqual(["/api/public/content", "/trips/library.json"]);
+  expect(Object.keys(spec.paths).sort()).toEqual([
+    "/api/mcp",
+    "/api/public/content",
+    "/api/v1/places/search",
+    "/api/v1/places/{slug}",
+    "/trips/library.json",
+  ]);
   const ids = new Set();
   for (const operations of Object.values(spec.paths)) {
-    const { get } = operations as { get: { operationId: string; description: string } };
-    expect(get.operationId).toBeTruthy();
-    expect(get.description).toBeTruthy();
-    expect(ids.has(get.operationId)).toBe(false);
-    ids.add(get.operationId);
+    const ops = operations as Record<string, { operationId: string; description: string }>;
+    expect(ops.get).toBeTruthy();
+    for (const op of Object.values(ops)) {
+      expect(op.operationId).toBeTruthy();
+      expect(op.description).toBeTruthy();
+      expect(ids.has(op.operationId)).toBe(false);
+      ids.add(op.operationId);
+    }
   }
 
   const catalog = await request.get("/trips/library.json", { headers: { Accept: "application/json" } });
