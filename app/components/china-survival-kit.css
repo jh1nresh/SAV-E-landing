@@ -1,32 +1,81 @@
+/* Compact hairline-separated China Survival Kit — Build 253 monochrome drawer */
 .cn-kit {
-  margin-top: 14px;
-  padding: 14px 16px;
-  background: var(--sakura-paper, #ffffff);
-  border: 1px dashed var(--sakura-edge, rgba(30, 29, 27, 0.22));
-  border-radius: 12px;
+  margin-top: 8px;
+  padding: 0;
+  border-top: 1px solid var(--savvy-hairline, #e5e5ea);
 }
 
-.cn-kit__head {
+.cn-kit__summary {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 0;
+  cursor: pointer;
+  list-style: none;
+  color: var(--savvy-ink, #111111);
+  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cn-kit__summary::-webkit-details-marker,
+.cn-kit__summary::marker {
+  display: none;
+  content: "";
+}
+
+.cn-kit__summary::after {
+  content: "+";
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--savvy-muted, #52525b);
+  flex-shrink: 0;
+}
+
+.cn-kit__details[open] > .cn-kit__summary::after {
+  content: "−";
+}
+
+.cn-kit__summary:focus-visible {
+  outline: 2.5px solid var(--savvy-focus, #c93b1e);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.cn-kit__summary-main {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  min-width: 0;
+  flex: 1;
 }
 
-.cn-kit__eyebrow {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  color: var(--sakura-brand, #1e1d1b);
-}
-
-.cn-kit__amap {
-  font-size: 13px;
+.cn-kit__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
   font-weight: 700;
-  color: var(--sakura-brand, #1e1d1b);
-  text-underline-offset: 4px;
+  color: var(--savvy-ink, #111111);
+  flex-shrink: 0;
+}
+
+.cn-kit__icon {
+  flex: none;
+  color: var(--savvy-muted, #52525b);
+}
+
+.cn-kit__preview {
+  font-size: 0.875rem;
+  color: var(--savvy-muted, #52525b);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.cn-kit__body {
+  padding: 6px 0 10px;
 }
 
 .cn-kit__grid {
@@ -36,17 +85,17 @@
 }
 
 .cn-kit__row dt {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--sakura-muted, #5f5b55);
-  margin-bottom: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--savvy-muted, #52525b);
+  margin-bottom: 3px;
 }
 
 .cn-kit__row dd {
   margin: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.55;
-  color: var(--sakura-ink, #1e1d1b);
+  color: var(--savvy-ink, #111111);
 }
 
 .cn-kit__taxi {
@@ -56,12 +105,13 @@
   justify-content: space-between;
   gap: 8px 12px;
   padding: 10px 12px;
-  background: var(--sakura-wash, #f2efe9);
-  border-radius: 10px;
+  background: var(--savvy-surface, #f4f4f5);
+  border: 1px solid var(--savvy-hairline, #e5e5ea);
+  border-radius: 12px;
 }
 
 .cn-kit__taxi-text {
-  font-size: 15px;
+  font-size: 1rem;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -73,71 +123,83 @@
 }
 
 .cn-kit__btn {
-  min-height: 44px;
+  min-height: 40px;
   padding: 6px 14px;
   border-radius: 9999px;
-  border: 1px solid var(--sakura-primary, #1e1d1b);
-  background: var(--sakura-primary, #1e1d1b);
-  color: var(--sakura-action-ink, #faf9f4);
+  border: 1px solid var(--savvy-primary, #111111);
+  background: var(--savvy-primary, #111111);
+  color: var(--savvy-action-ink, #ffffff);
   font: inherit;
-  font-size: 13px;
-  font-weight: 750;
+  font-size: 0.875rem;
+  font-weight: 700;
   cursor: pointer;
+  transition:
+    opacity 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cn-kit__btn:hover {
+    opacity: 0.88;
+  }
 }
 
 .cn-kit__btn--ghost {
-  background: var(--sakura-paper, #ffffff);
-  border-color: var(--sakura-line, rgba(30, 29, 27, 0.14));
-  color: var(--sakura-ink, #1e1d1b);
+  background: var(--savvy-canvas, #ffffff);
+  border-color: var(--savvy-hairline, #e5e5ea);
+  color: var(--savvy-ink, #111111);
 }
 
-.cn-kit__pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+@media (hover: hover) and (pointer: fine) {
+  .cn-kit__btn--ghost:hover {
+    opacity: 1;
+    background: var(--savvy-surface-hover, #ebebee);
+  }
 }
 
-.cn-kit__pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--sakura-wash, #f2efe9);
-  border: 1px solid var(--sakura-line, rgba(30, 29, 27, 0.14));
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--sakura-ink, #1e1d1b);
-}
-
-.cn-kit__pill--muted {
-  background: transparent;
-  color: var(--sakura-muted, #5f5b55);
+.cn-kit__payment-line {
+  font-size: 0.875rem;
+  color: var(--savvy-ink, #111111);
 }
 
 .cn-kit__unknown {
-  color: var(--sakura-muted, #5f5b55);
-  font-size: 13px;
+  color: var(--savvy-muted, #52525b);
+  font-size: 0.875rem;
+}
+
+.cn-kit__foot {
+  margin-top: 8px;
+}
+
+.cn-kit__amap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--savvy-ink, #111111);
+  text-underline-offset: 4px;
 }
 
 .cn-kit__dialog {
   max-width: min(34rem, calc(100vw - 2rem));
   width: 100%;
   padding: 24px;
-  border: 1px solid var(--sakura-edge, rgba(30, 29, 27, 0.22));
-  border-radius: 16px;
-  background: var(--sakura-paper, #ffffff);
-  color: var(--sakura-ink, #1e1d1b);
-  box-shadow: 0 12px 32px var(--sakura-shadow, rgba(30, 29, 27, 0.16));
+  border: 1px solid var(--savvy-edge, rgba(17, 17, 17, 0.2));
+  border-radius: 20px;
+  background: var(--savvy-canvas, #ffffff);
+  color: var(--savvy-ink, #111111);
+  box-shadow: 0 16px 40px var(--savvy-shadow, rgba(17, 17, 17, 0.16));
 }
 
 .cn-kit__dialog::backdrop {
-  background: rgba(10, 10, 9, 0.72);
+  background: rgba(10, 10, 10, 0.72);
 }
 
 .cn-kit__dialog-prompt {
   margin: 0 0 12px;
-  font-size: 16px;
-  color: var(--sakura-muted, #5f5b55);
+  font-size: 1rem;
+  color: var(--savvy-muted, #52525b);
 }
 
 .cn-kit__dialog-card {
@@ -145,14 +207,14 @@
   font-size: clamp(24px, 6vw, 34px);
   font-weight: 800;
   line-height: 1.4;
-  color: var(--sakura-ink, #1e1d1b);
+  color: var(--savvy-ink, #111111);
   overflow-wrap: anywhere;
 }
 
 .cn-kit__dialog-sub {
   margin: 0 0 18px;
-  font-size: 15px;
-  color: var(--sakura-brand, #1e1d1b);
+  font-size: 1rem;
+  color: var(--savvy-ink, #111111);
   font-weight: 700;
 }
 
@@ -161,4 +223,11 @@
   flex-wrap: wrap;
   gap: 10px;
   justify-content: flex-end;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cn-kit__summary,
+  .cn-kit__btn {
+    transition: none;
+  }
 }

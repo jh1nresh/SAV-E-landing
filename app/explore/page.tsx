@@ -10,12 +10,14 @@ import {
   buildExploreIndexSchema,
 } from "../../lib/explore-seo.mjs";
 import { safeJsonLd } from "../../lib/metro-guide.mjs";
+import { getFoodStations, getShanghaiFoodStations } from "../../lib/metro";
 import { SITE_ORIGIN } from "../../lib/site-content";
 import {
   getInitialFeaturedSocialPlaces,
   getSocialPlaceSummary,
 } from "../../lib/social-places";
 import { guideMetadata } from "../zh-tw/guides/content";
+import { travelGuides } from "../zh-tw/travel/content";
 import ExploreClient from "./ExploreClient";
 import "../zh-tw/guides/guides.css";
 import "./explore.css";
@@ -38,6 +40,9 @@ export default function ExplorePage() {
   }));
   const creators = socialSummary.top_creators;
   const cities = socialSummary.city_facets;
+  const taipeiMetroCount = getFoodStations().length;
+  const shanghaiMetroCount = getShanghaiFoodStations().length;
+  const travelGuideCount = travelGuides.length;
 
   // Only serialize the unique affiliate seed buckets (~8 keys) instead of duplicating
   // fallback arrays per city — keeps explore.html well under 500 KB even at 73+ cities.
@@ -70,21 +75,33 @@ export default function ExplorePage() {
         cities={cities}
         summary={socialSummary.summary}
         affiliatesByCity={affiliatesByCity}
+        taipeiMetroCount={taipeiMetroCount}
+        shanghaiMetroCount={shanghaiMetroCount}
+        travelGuideCount={travelGuideCount}
       >
         <nav
+          id="explore-all-cities"
           className="explore-city-hubs"
           aria-label={`Browse all ${cities.length} ad-free city food guides`}
         >
           <h2>
-            Browse All {cities.length} Ad-Free City Guides · 依城市看無業配專頁
+            依城市瀏覽無業配美食專頁 · {cities.length} Cities
           </h2>
 
-          {regionGroups.map(({ region, cities: groupCities }) => (
-            <div key={region.id}>
-              <h3 className="explore-city-hubs__subhead">
-                {region.labelEn} ({groupCities.length}{" "}
-                {groupCities.length === 1 ? "City" : "Cities"} · {region.labelZh})
-              </h3>
+          {regionGroups.map(({ region, cities: groupCities }, idx) => (
+            <details
+              key={region.id}
+              className="explore-region-group"
+              open={idx < 2}
+            >
+              <summary className="explore-region-group__summary">
+                <span>
+                  {region.labelZh} · {region.labelEn}{" "}
+                  <span className="explore-region-group__meta">
+                    ({groupCities.length})
+                  </span>
+                </span>
+              </summary>
               <ul className="explore-city-hubs__grid">
                 {groupCities.map((city) => (
                   <li key={city.id}>
@@ -93,33 +110,37 @@ export default function ExplorePage() {
                       href={`/explore/${city.id}`}
                     >
                       <span>
-                        {city.labelEn} · {city.labelZh}
+                        {city.labelZh} · {city.labelEn}
                       </span>
-                      <span className="explore-pill__count">{city.count}</span>
+                      <span className="explore-city-hubs__count">{city.count}</span>
                     </a>
                   </li>
                 ))}
               </ul>
-            </div>
+            </details>
           ))}
         </nav>
 
         <section className="explore-faq" aria-labelledby="explore-faq-heading">
           <h2 id="explore-faq-heading">
-            Frequently Asked Questions · 關於無業配創作者地圖
+            常見問題 · Frequently Asked Questions
           </h2>
-          <dl className="explore-faq__list">
-            {faqs.map((faq) => (
-              <div key={faq.question} className="explore-faq__item">
-                <dt className="explore-faq__q" lang="en">
-                  {faq.question}
-                </dt>
-                <dd className="explore-faq__a" lang="en">
+          <div className="explore-faq__list">
+            {faqs.map((faq, idx) => (
+              <details
+                key={faq.question}
+                className="explore-faq__item"
+                open={idx === 0}
+              >
+                <summary className="explore-faq__q" lang="en">
+                  <span>{faq.question}</span>
+                </summary>
+                <p className="explore-faq__a" lang="en">
                   {faq.answer}
-                </dd>
-              </div>
+                </p>
+              </details>
             ))}
-          </dl>
+          </div>
         </section>
       </ExploreClient>
     </>
