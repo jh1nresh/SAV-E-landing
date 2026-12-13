@@ -1,11 +1,11 @@
 {
   "openapi": "3.1.1",
   "info": {
-    "title": "Savvy Public Content API",
-    "version": "1.0.0",
-    "description": "Read-only access to Savvy travel guides, metro food guides and public Threads notes. Authentication is not required. The API does not access personal trips, saved places or accounts.",
+    "title": "Savvy Clean Reviews & Public Content API",
+    "version": "1.1.0",
+    "description": "Read-only access to Savvy's ad-free Clean Review Engine (5,127+ creator-verified places across 73 cities and 117 Taipei/Shanghai metro stations), Streamable HTTP Remote MCP Server, travel guides, and public Threads posts. Authentication is not required. The API does not access personal trips, saved places or accounts.",
     "contact": {
-      "name": "Savvy API documentation",
+      "name": "Savvy API & MCP documentation",
       "url": "https://savvy.jeezlabs.io/docs"
     }
   },
@@ -16,7 +16,7 @@
     }
   ],
   "externalDocs": {
-    "description": "Savvy API documentation",
+    "description": "Savvy API & Remote MCP documentation",
     "url": "https://savvy.jeezlabs.io/docs"
   },
   "paths": {
@@ -24,7 +24,7 @@
       "get": {
         "operationId": "listPublicGuidesAndPosts",
         "summary": "List public guides and posts",
-        "description": "Returns Savvy’s published guide and post index, newest first. Each entry links to its public page. Threads entries also link to the original post.",
+        "description": "Returns Savvy's published guide and post index, newest first. Each entry links to its public page. Threads entries also link to the original post.",
         "security": [],
         "responses": {
           "200": {
@@ -97,6 +97,221 @@
           }
         ]
       }
+    },
+    "/api/v1/places/search": {
+      "get": {
+        "operationId": "searchCleanReviews",
+        "summary": "Search ad-free verified places and metro station restaurants",
+        "description": "Full-catalog free-text search across Savvy's 5,127+ social consensus places and 117 Taipei/Shanghai metro station food guides. Returns structured Clean Review verdicts with sponsored PR posts and 5-star review incentives stripped, plus helpful nearby suggestions when a query is not yet verified.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Free-text query matching shop name (Traditional/Simplified Chinese, English, aliases), dish, neighborhood, metro station, or creator handle.",
+            "example": "永康牛肉麵",
+            "schema": {
+              "type": "string",
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "description": "Optional city slug or name (e.g. taipei, shanghai, tokyo, seoul). Omit or pass all to search across all 73 cities.",
+            "example": "taipei",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "metro",
+            "in": "query",
+            "required": false,
+            "description": "Optional Taipei MRT or Shanghai Metro station name or slug (e.g. 雙連, shuanglian, 靜安寺).",
+            "example": "shuanglian",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "china_ready",
+            "in": "query",
+            "required": false,
+            "description": "Filter to Mainland China spots that include Chinese taxi driver cards and Amap navigation links.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum verdicts to return (default 10, clamped to 25).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 25,
+              "default": 10
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "Preferred verdict language (zh-Hant, zh-Hans, en, ja, ko).",
+            "schema": {
+              "type": "string",
+              "enum": ["zh-Hant", "zh-Hans", "en", "ja", "ko"],
+              "default": "zh-Hant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search verdicts or unverified_query fallback suggestions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanReviewSearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/places/{slug}": {
+      "get": {
+        "operationId": "getCleanReviewBySlug",
+        "summary": "Get a single Savvy Clean Review verdict by slug",
+        "description": "Direct lookup of a verified Savvy Clean Review verdict by its canonical slug (e.g. svp_taipei_poi_05776f90 or metro_shuanglian_...).",
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "Canonical place slug from /api/v1/places/search.",
+            "example": "svp_taipei_poi_05776f90",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,120}$"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "Preferred verdict language (zh-Hant, zh-Hans, en, ja, ko).",
+            "schema": {
+              "type": "string",
+              "enum": ["zh-Hant", "zh-Hans", "en", "ja", "ko"],
+              "default": "zh-Hant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified Clean Review verdict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanReviewVerdict"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid slug format.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No verified place exists for the given slug.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp": {
+      "get": {
+        "operationId": "getMcpDiscoveryManifest",
+        "summary": "Get Savvy Remote MCP server discovery manifest",
+        "description": "Returns transport metadata, protocol version (2025-03-26), live catalog statistics, and JSON Schema definitions for all 4 read-only Savvy Clean Reviews MCP tools.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "MCP server discovery manifest.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpDiscoveryManifest"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "invokeMcpJsonRpc",
+        "summary": "Invoke Savvy Remote MCP server over Streamable HTTP JSON-RPC 2.0",
+        "description": "Handles MCP JSON-RPC 2.0 methods: initialize, notifications/initialized, ping, tools/list, and tools/call (savvy_verify_place, savvy_recommend_places, savvy_metro_food, savvy_china_survival_card).",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonRpcRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC 2.0 response payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRpcResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted JSON-RPC notification (no response body)."
+          },
+          "400": {
+            "description": "Malformed JSON or invalid JSON-RPC request."
+          }
+        }
+      }
     }
   },
   "components": {
@@ -167,6 +382,185 @@
           }
         }
       },
+      "TrustSignals": {
+        "type": "object",
+        "required": [
+          "creator_count",
+          "source_count",
+          "sponsored_filtered",
+          "ad_free_verified",
+          "noise_policy"
+        ],
+        "properties": {
+          "creator_count": { "type": "integer", "minimum": 0 },
+          "source_count": { "type": "integer", "minimum": 0 },
+          "sponsored_filtered": { "type": "integer", "minimum": 0 },
+          "ad_free_verified": { "type": "boolean" },
+          "noise_policy": {
+            "type": "string",
+            "const": "stripped_pr_and_five_star_incentives"
+          }
+        }
+      },
+      "ChinaSurvivalCard": {
+        "type": "object",
+        "required": ["driver_card", "tips"],
+        "properties": {
+          "driver_card": { "type": "string" },
+          "address": { "type": ["string", "null"] },
+          "nearest_metro_exit": { "type": ["string", "null"] },
+          "amap_url": { "type": ["string", "null"], "format": "uri" },
+          "tips": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      },
+      "CreatorReceipt": {
+        "type": "object",
+        "required": ["platform", "creator", "url", "excerpt"],
+        "properties": {
+          "platform": { "type": "string" },
+          "creator": { "type": "string" },
+          "url": { "type": "string", "format": "uri" },
+          "excerpt": { "type": "string" }
+        }
+      },
+      "CleanReviewVerdict": {
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "city",
+          "category",
+          "verdict",
+          "trust_signals",
+          "must_order",
+          "highlights",
+          "watch_outs",
+          "china_survival",
+          "receipts",
+          "savvy_url"
+        ],
+        "properties": {
+          "slug": { "type": "string" },
+          "name": { "type": "string" },
+          "name_en": { "type": ["string", "null"] },
+          "city": { "type": "string" },
+          "city_label": {
+            "type": "object",
+            "properties": {
+              "zh": { "type": "string" },
+              "en": { "type": "string" }
+            }
+          },
+          "district": { "type": ["string", "null"] },
+          "category": { "type": "string" },
+          "transit_exit": { "type": ["string", "null"] },
+          "coordinates": {
+            "type": ["object", "null"],
+            "properties": {
+              "lat": { "type": "number" },
+              "lng": { "type": "number" }
+            }
+          },
+          "cover_image": { "type": ["string", "null"] },
+          "verdict": { "type": "string" },
+          "trust_signals": { "$ref": "#/components/schemas/TrustSignals" },
+          "must_order": { "type": "array", "items": { "type": "string" } },
+          "highlights": { "type": "array", "items": { "type": "string" } },
+          "watch_outs": { "type": "array", "items": { "type": "string" } },
+          "china_survival": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/ChinaSurvivalCard" },
+              { "type": "null" }
+            ]
+          },
+          "receipts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CreatorReceipt" }
+          },
+          "savvy_url": { "type": "string", "format": "uri" },
+          "source_catalog": {
+            "type": "string",
+            "enum": ["social_consensus", "metro_guide", "hybrid", "live_upstream"]
+          }
+        }
+      },
+      "CleanReviewSearchResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "query",
+          "filters",
+          "catalog_stats",
+          "total_matches",
+          "results",
+          "suggestions",
+          "can_verify_in_app",
+          "verify_hint",
+          "verify_app_url",
+          "latency_ms"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["verified", "unverified_query"]
+          },
+          "query": { "type": "string" },
+          "filters": { "type": "object" },
+          "catalog_stats": { "type": "object" },
+          "total_matches": { "type": "integer", "minimum": 0 },
+          "results": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CleanReviewVerdict" }
+          },
+          "suggestions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CleanReviewVerdict" }
+          },
+          "can_verify_in_app": { "type": "boolean" },
+          "verify_hint": { "type": ["string", "null"] },
+          "verify_app_url": { "type": "string", "format": "uri" },
+          "latency_ms": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "McpDiscoveryManifest": {
+        "type": "object",
+        "required": ["name", "version", "protocolVersion", "transport", "endpoint", "capabilities", "tools"],
+        "properties": {
+          "name": { "type": "string" },
+          "version": { "type": "string" },
+          "protocolVersion": { "type": "string" },
+          "transport": { "type": "string", "const": "streamable-http" },
+          "endpoint": { "type": "string", "format": "uri" },
+          "description": { "type": "string" },
+          "capabilities": { "type": "object" },
+          "tools": { "type": "array", "items": { "type": "object" } },
+          "read_only": { "type": "boolean" },
+          "auth_required": { "type": "boolean" }
+        }
+      },
+      "JsonRpcRequest": {
+        "type": "object",
+        "required": ["jsonrpc", "method"],
+        "properties": {
+          "jsonrpc": { "type": "string", "const": "2.0" },
+          "id": { "type": ["string", "number", "null"] },
+          "method": { "type": "string" },
+          "params": { "type": "object" }
+        }
+      },
+      "JsonRpcResponse": {
+        "type": "object",
+        "required": ["jsonrpc", "id"],
+        "properties": {
+          "jsonrpc": { "type": "string", "const": "2.0" },
+          "id": { "type": ["string", "number", "null"] },
+          "result": { "type": "object" },
+          "error": { "type": "object" }
+        }
+      },
       "PublicApiProblem": {
         "type": "object",
         "required": [
@@ -199,7 +593,13 @@
               "invalid_path",
               "content_not_found",
               "endpoint_not_found",
-              "method_not_allowed"
+              "method_not_allowed",
+              "invalid_query",
+              "invalid_city",
+              "invalid_limit",
+              "invalid_parameter",
+              "invalid_slug",
+              "place_not_found"
             ]
           },
           "detail": {

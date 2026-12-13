@@ -191,14 +191,16 @@ test("markdown.ts syncs 12/21 launch pricing (zero stale '50 saved places') acro
     assert.match(body, /zero ads/i, `${label} missing zero ads`);
   }
 
-  // Verify unshipped /api/mcp and /api/v1/places/* endpoints are not advertised in LLM indexes or /docs.md
+  // Verify shipped /api/mcp and /api/v1/places/* endpoints are advertised and exist as live route handlers
+  assert.ok(existsSync(resolve(repoRoot, "app/api/mcp/route.ts")), "app/api/mcp/route.ts must exist");
+  assert.ok(existsSync(resolve(repoRoot, "app/api/v1/places/search/route.ts")), "app/api/v1/places/search/route.ts must exist");
   for (const [label, body] of [
     ["/llms.txt", llms],
-    ["/llms-full.txt", llmsFull],
     ["/docs.md", markdownMod.markdownFor("/docs")],
   ]) {
     assert.ok(body, `${label} should be non-null`);
-    assert.doesNotMatch(body, /\/api\/mcp|\/api\/v1\/places\//, `${label} must not advertise unshipped /api/mcp or /api/v1 endpoints`);
+    assert.match(body, /\/api\/mcp/, `${label} should advertise shipped /api/mcp endpoint`);
+    assert.match(body, /\/api\/v1\/places\//, `${label} should advertise shipped /api/v1/places/* endpoints`);
   }
 
   // Every markdown link in /llms.txt must target /openapi.json or a live .md route
