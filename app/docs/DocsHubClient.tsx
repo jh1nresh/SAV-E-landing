@@ -7,6 +7,8 @@ import { useSiteLang } from "../SiteChrome";
 
 export interface DocsCatalogStats {
   verified_places: number;
+  directory_places?: number;
+  total_catalog_places?: number;
   metro_stations: number;
   verified_sources: number;
   sponsored_filtered_total: number;
@@ -50,16 +52,19 @@ const CONFIG_SNIPPETS: Record<ConfigTab, string> = {
   }'`,
 };
 
-const REST_CURL_SNIPPET = `# 1. Full-catalog ad-free search (5,127+ places + 117 MRT/Metro stations)
+const REST_CURL_SNIPPET = `# 1. Full-catalog 3-tier search (verified reviews first + 98,021-place directory)
 curl -s "${SITE_ORIGIN}/api/v1/places/search?q=Yongkang&city=taipei&limit=3&lang=en"
 
 # 2. Direct Clean Review verdict lookup by slug
 curl -s "${SITE_ORIGIN}/api/v1/places/svp_taipei_poi_05776f90?lang=en"
 
-# 3. Remote MCP discovery manifest
+# 3. Tier-3 98,021-place map directory search (unreviewed catalog listings)
+curl -s "${SITE_ORIGIN}/api/v1/places/directory?q=coffee&city=taipei&limit=5"
+
+# 4. Remote MCP discovery manifest
 curl -s "${SITE_ORIGIN}/api/mcp"
 
-# 4. Editorial Markdown negotiation
+# 5. Editorial Markdown negotiation
 curl -i -H 'Accept: text/markdown' "${SITE_ORIGIN}/"`;
 
 const MCP_TOOL_CARDS = [
@@ -348,8 +353,19 @@ export function DocsHubClient({ stats }: { stats: DocsCatalogStats }) {
             </div>
             <p className="docs-rest-desc">
               {isZh
-                ? "全文搜尋全部 5,127+ 處核實口碑與 117 座捷運站出口餐廳（支援繁簡中文、英文、料理名、站名與創作者帳號）。未收錄查詢回傳 status: unverified_query 與鄰近核實推薦。"
-                : "Full-catalog free-text search across 5,127+ verified places and 117 metro stations (Traditional/Simplified Chinese, English, dishes, stations, creators). Unlisted queries return status: unverified_query plus verified nearby suggestions."}
+                ? `全文搜尋全部 ${stats.verified_places.toLocaleString()}+ 處核實口碑、117 座捷運站出口餐廳與 ${(stats.total_catalog_places ?? 98021).toLocaleString()} 筆三層全量目錄（支援繁簡中文、英文、料理名、站名與創作者帳號）。核實口碑一律排在未實測目錄之前。`
+                : `Full-catalog 3-tier search across ${stats.verified_places.toLocaleString()}+ verified places, 117 metro stations, and Savvy's ${(stats.total_catalog_places ?? 98021).toLocaleString()}-place map directory (Traditional/Simplified Chinese, English, dishes, stations, creators). Verified reviews always rank ahead of unreviewed directory listings.`}
+            </p>
+          </div>
+          <div className="docs-rest-row">
+            <div className="docs-rest-top">
+              <span className="docs-method">GET</span>
+              <code className="docs-route-code">/api/v1/places/directory?q=&amp;city=&amp;china_only=&amp;limit=</code>
+            </div>
+            <p className="docs-rest-desc">
+              {isZh
+                ? `直接查詢 Savvy ${(stats.total_catalog_places ?? 98021).toLocaleString()} 筆三層地圖目錄中的 ${(stats.directory_places ?? 92550).toLocaleString()}+ 筆 Tier-3 未實測店家基本座標、地址與最近出口（支援 china_only=true 篩選中國大陸含 GCJ-02 座標與高德連結之地點；limit 預設 12、上限 30）。`
+                : `Search ${(stats.directory_places ?? 92550).toLocaleString()}+ unreviewed Tier-3 listings in Savvy's ${(stats.total_catalog_places ?? 98021).toLocaleString()}-place directory for WGS-84 coordinates, addresses, and transit exits (supports china_only=true for Mainland China GCJ-02 coordinates and Amap links; default limit 12, max 30).`}
             </p>
           </div>
           <div className="docs-rest-row">
