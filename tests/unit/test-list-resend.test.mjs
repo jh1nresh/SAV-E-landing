@@ -32,6 +32,7 @@ function fakeResend({
 } = {}) {
   let contact = existing, member = false, marker;
   const calls = [];
+  const seenEmailPayloadsByKey = new Map();
   const request = async (url, options) => {
     assert.equal(new URL(url).origin, "https://api.resend.com");
     const path = new URL(url).pathname;
@@ -54,9 +55,23 @@ function fakeResend({
     if (path === "/emails") {
       const idempotencyKey = options.headers["Idempotency-Key"] ?? "";
       if (idempotencyKey.startsWith("savvy-page-link/")) {
-        assert.ok(member && marker === config.segment, "page-link delivery requires confirmed segment membership");
+        assert.ok(
+          member && (marker === config.segment || marker?.startsWith("pending/")),
+          "page-link delivery requires pending or confirmed segment membership",
+        );
       } else {
         assert.ok(member && marker?.startsWith("pending/"), "save the signup and retry window before requesting confirmation");
+      }
+      // Enforce Resend's 1-to-1 Idempotency-Key -> immutable payload invariant across every send.
+      const fingerprint = JSON.stringify({ subject: body.subject, html: body.html, text: body.text });
+      if (seenEmailPayloadsByKey.has(idempotencyKey)) {
+        assert.equal(
+          seenEmailPayloadsByKey.get(idempotencyKey),
+          fingerprint,
+          `Idempotency-Key ${idempotencyKey} reused with conflicting email payload`,
+        );
+      } else {
+        seenEmailPayloadsByKey.set(idempotencyKey, fingerprint);
       }
       assert.equal(body.from, config.from);
       assert.deepEqual(body.to, [email]);
@@ -366,6 +381,39 @@ test("returning confirmed subscriber skips duplicate signup confirmation without
     await registerForTesting(email, config, wrappedRequest, Date.now, { pagePath: "/zh-tw/posts/taipei-coffee" }),
     "confirmation_pending",
   );
+});
+
+test("pending signup retries stay bound 1-to-1 to their pagePath idempotency key and never conflict across guides", async () => {
+  const { request, calls } = fakeResend({ writeStatus: 503 });
+  const initial = Date.UTC(2026, 10, 25);
+  const atHour = (hours) => () => initial + hours * 3_600_000;
+
+  // 1) First signup on Guide A succeeds POST /emails, then final marker PATCH fails (503 -> stays pending).
+  assert.equal(
+    await registerForTesting(email, config, request, atHour(0), { pagePath: "/metro/shuanglian" }),
+    "confirmed",
+  );
+
+  // 2) Submitting Guide B while contact is still pending uses Guide B's own distinct page-link key (zero payload conflict).
+  assert.equal(
+    await registerForTesting(email, config, request, atHour(1), { pagePath: "/zh-tw/posts/taipei-coffee" }),
+    "confirmed",
+  );
+
+  // 3) Retrying Guide A reuses Guide A's exact idempotency key and identical payload.
+  assert.equal(
+    await registerForTesting(email, config, request, atHour(2), { pagePath: "/metro/shuanglian" }),
+    "confirmed",
+  );
+
+  const emailCalls = calls.filter((c) => c.path === "/emails");
+  assert.equal(emailCalls.length, 3);
+  assert.match(emailCalls[0].key, /^savvy-page-link\/[a-f0-9]{64}$/);
+  assert.match(emailCalls[1].key, /^savvy-page-link\/[a-f0-9]{64}$/);
+  assert.notEqual(emailCalls[0].key, emailCalls[1].key, "Guide A and Guide B must never share an Idempotency-Key");
+  assert.equal(emailCalls[2].key, emailCalls[0].key, "Retrying Guide A must reuse Guide A's exact Idempotency-Key");
+  assert.ok(emailCalls[0].body.html.includes("https://savvy.jeezlabs.io/metro/shuanglian"));
+  assert.ok(emailCalls[1].body.html.includes("https://savvy.jeezlabs.io/zh-tw/posts/taipei-coffee"));
 });
 
 test("signup rate limiter evicts oldest IP when full instead of locking out all new visitors", () => {
