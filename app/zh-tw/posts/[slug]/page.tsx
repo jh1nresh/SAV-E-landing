@@ -5,6 +5,7 @@ import { getFoodStations, getShanghaiFoodStations } from "../../../../lib/metro"
 import { SITE_ORIGIN } from "../../../../lib/site-content";
 import { guideHeading, safeJsonLd } from "../../../../lib/metro-guide.mjs";
 import BookingCta from "../../../components/BookingCta";
+import EmailCaptureBar from "../../../components/EmailCaptureBar";
 import PostGallery from "../../../components/PostGallery";
 import "../../guides/guides.css";
 import "../post-gallery.css";
@@ -189,6 +190,7 @@ export default async function PostPage(props: Props) {
       {!hasCustomCta && (
         <BookingCta surface="post" slug={post.slug} variant="footer" />
       )}
+      <EmailCaptureBar source="post-footer" guideSlug={post.slug} city={post.city} lang="zh-Hant" />
       {relatedPosts.length > 0 && (
         <nav className="guide-related" aria-label="相關貼文">
           <h2>更多{post.city === "跨城市" ? post.region : post.city}貼文</h2>

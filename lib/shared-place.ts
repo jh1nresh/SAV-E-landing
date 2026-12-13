@@ -83,7 +83,7 @@ export function escapeHtml(value: string): string {
   return value.replace(HTML_ESCAPE_RE, (ch) => HTML_ENTITIES[ch]);
 }
 
-function truncateCodePoints(value: string, maxUnits: number): string {
+export function truncateCodePoints(value: string, maxUnits: number): string {
   if (value.length <= maxUnits) return value;
   let end = maxUnits;
   // Never split a UTF-16 surrogate pair (high surrogate 0xD800..0xDBFF at slice boundary).
@@ -94,7 +94,7 @@ function truncateCodePoints(value: string, maxUnits: number): string {
   return value.slice(0, end);
 }
 
-function sanitizeText(value: unknown, maxLen: number, multiline = false): string | null {
+export function sanitizeText(value: unknown, maxLen: number, multiline = false): string | null {
   if (typeof value !== "string") return null;
   const cleaned = value.replace(CONTROL_AND_BIDI_RE, "");
   const normalized = multiline ? cleaned.trim() : cleaned.replace(/\s+/g, " ").trim();
@@ -389,12 +389,54 @@ export function buildSavvyDeepLink(code: string): string {
   return `savvy://p/${encodeURIComponent(code)}`;
 }
 
-function buildLineExternalUrl(canonicalUrl: string): string {
+export function buildLineExternalUrl(canonicalUrl: string): string {
   const separator = canonicalUrl.includes("?") ? "&" : "?";
   return `${canonicalUrl}${separator}openExternalBrowser=1`;
 }
 
-const SHARED_PLACE_CSS = `
+export function renderInAppBrowserNotice(
+  browser: InAppBrowserKind,
+  canonicalUrl: string,
+  en: boolean,
+  copy?: {
+    lineBodyEn?: string;
+    lineBodyZh?: string;
+  },
+): string {
+  if (browser === "line") {
+    const lineBody = en
+      ? (copy?.lineBodyEn ?? "Open in Safari to save this pin in the Savvy App or App Clip.")
+      : (copy?.lineBodyZh ?? "切換到 Safari 即可用 Savvy App 直接收藏這個地點。");
+    return `<aside class="notice" data-browser-hint="line">
+          <strong>${en ? "Opened inside LINE" : "正在 LINE 內建瀏覽器檢視"}</strong>
+          <span>${escapeHtml(lineBody)}</span>
+          <a class="btn btn-accent" href="${escapeHtml(buildLineExternalUrl(canonicalUrl))}">${
+            en ? "Open in Safari" : "用 Safari 開啟預覽"
+          }</a>
+        </aside>`;
+  }
+  if (browser === "instagram" || browser === "wechat") {
+    return `<aside class="notice" data-browser-hint="${browser}">
+            <strong>${
+              browser === "instagram"
+                ? en
+                  ? "Opened inside Instagram"
+                  : "正在 Instagram 內建瀏覽器檢視"
+                : en
+                  ? "Opened inside WeChat"
+                  : "正在微信內建瀏覽器檢視"
+            }</strong>
+            <span>${
+              en
+                ? "If “Open in Savvy” does not jump directly, tap ⋯ in the top corner → Open in external browser (Safari)."
+                : "如果點「在 Savvy 中打開」沒有直接跳轉，請點右上角 ⋯ →「在外部瀏覽器開啟」即可在 Safari 開啟 Savvy。"
+            }</span>
+          </aside>`;
+  }
+  return "";
+}
+
+export const SHARED_PLACE_CSS = `
 :root {
   color-scheme: light dark;
   --canvas: #ffffff;
@@ -852,37 +894,7 @@ export function renderSharedPlaceHtml(options: RenderSharedPlaceOptions): {
       }</p>`
     : "";
 
-  const inAppNotice =
-    browser === "line"
-      ? `<aside class="notice" data-browser-hint="line">
-          <strong>${en ? "Opened inside LINE" : "正在 LINE 內建瀏覽器檢視"}</strong>
-          <span>${
-            en
-              ? "Open in Safari to save this pin in the Savvy App or App Clip."
-              : "切換到 Safari 即可用 Savvy App 直接收藏這個地點。"
-          }</span>
-          <a class="btn btn-accent" href="${escapeHtml(buildLineExternalUrl(receipt.url))}">${
-            en ? "Open in Safari" : "用 Safari 開啟預覽"
-          }</a>
-        </aside>`
-      : browser === "instagram" || browser === "wechat"
-        ? `<aside class="notice" data-browser-hint="${browser}">
-            <strong>${
-              browser === "instagram"
-                ? en
-                  ? "Opened inside Instagram"
-                  : "正在 Instagram 內建瀏覽器檢視"
-                : en
-                  ? "Opened inside WeChat"
-                  : "正在微信內建瀏覽器檢視"
-            }</strong>
-            <span>${
-              en
-                ? "If “Open in Savvy” does not jump directly, tap ⋯ in the top corner → Open in external browser (Safari)."
-                : "如果點「在 Savvy 中打開」沒有直接跳轉，請點右上角 ⋯ →「在外部瀏覽器開啟」即可在 Safari 開啟 Savvy。"
-            }</span>
-          </aside>`
-        : "";
+  const inAppNotice = renderInAppBrowserNotice(browser, receipt.url, en);
 
   const mainHtml = `<article class="card">
       <h1>${escapeHtml(payload.name)}</h1>

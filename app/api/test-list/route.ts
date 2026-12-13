@@ -61,6 +61,8 @@ export async function POST(request: Request) {
   if (!host || request.headers.get("Origin") !== `${scheme}//${host}`) return json("unavailable", 403);
   if (request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== "application/json") return json("invalid", 415);
   const input = await readSignup(request);
+  // Silent honeypot: bots filling hidden `website` receive a benign 200 without hitting Resend.
+  if (typeof input?.website === "string" && input.website.trim().length > 0) return json("confirmed");
   const email = typeof input?.email === "string" ? input.email.trim().toLowerCase() : "";
   if (email.length > 254 || !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email)) return json("invalid", 400);
   const attribution = normalizeSignupAttribution(input);
