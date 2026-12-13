@@ -416,6 +416,32 @@ test("pending signup retries stay bound 1-to-1 to their pagePath idempotency key
   assert.ok(emailCalls[1].body.html.includes("https://savvy.jeezlabs.io/zh-tw/posts/taipei-coffee"));
 });
 
+test("expired (>23h) pending marker blocks generic confirmation replay but still delivers a new pagePath map link", async () => {
+  const { request, calls } = fakeResend({ writeStatus: 503 });
+  const initial = Date.UTC(2026, 10, 25);
+  const atHour = (hours) => () => initial + hours * 3_600_000;
+
+  // 1) Initial generic signup succeeds POST /emails, then final marker PATCH fails (503 -> pending at t=0).
+  assert.equal(await registerForTesting(email, config, request, atHour(0)), "confirmed");
+  assert.equal(calls.filter((c) => c.path === "/emails").length, 1);
+
+  // 2) >23h later without pagePath: still blocked as confirmation_unknown (zero replay).
+  assert.equal(await registerForTesting(email, config, request, atHour(25)), "confirmation_unknown");
+  assert.equal(calls.filter((c) => c.path === "/emails").length, 1);
+
+  // 3) >23h later WITH a new pagePath: delivers the requested map link under its own savvy-page-link key.
+  assert.equal(
+    await registerForTesting(email, config, request, atHour(25), { pagePath: "/zh-tw/posts/taipei-coffee" }),
+    "confirmed",
+  );
+  const emailCalls = calls.filter((c) => c.path === "/emails");
+  assert.equal(emailCalls.length, 2);
+  assert.match(emailCalls[0].key, /^savvy-test-list\/[a-f0-9]{64}$/);
+  assert.match(emailCalls[1].key, /^savvy-page-link\/[a-f0-9]{64}$/);
+  assert.ok(emailCalls[1].body.html.includes('href="https://savvy.jeezlabs.io/zh-tw/posts/taipei-coffee"'));
+  assert.ok(emailCalls[1].body.text.includes("https://savvy.jeezlabs.io/zh-tw/posts/taipei-coffee"));
+});
+
 test("signup rate limiter evicts oldest IP when full instead of locking out all new visitors", () => {
   const allow = createSignupRateLimiter({ maxPerWindow: 2, windowMs: 60_000, maxEntries: 3 });
   const t0 = 1_000_000;
