@@ -1,4 +1,20 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
+
+const PAGE_SIZE = 24;
+
+function expectedFirstPageCountForCreator(creatorId: string): number {
+  const pack = JSON.parse(
+    readFileSync(resolve(process.cwd(), "lib/social-places.public.json"), "utf8"),
+  ) as { social_links?: Array<{ creator_id?: string; trust_tier?: string; savvy_place_id?: string }> };
+  const placeIds = new Set(
+    (pack.social_links ?? [])
+      .filter((l) => l.creator_id === creatorId && l.trust_tier !== "quarantine" && l.savvy_place_id)
+      .map((l) => l.savvy_place_id),
+  );
+  return Math.min(PAGE_SIZE, placeIds.size);
+}
 
 test.describe("Explore creator deep links, live search API, and 0 B default mount", () => {
   test("default /explore mount fetches zero shard or full-pack JSON and opens with fill-in-the-blank sentence + Trust Lens", async ({ page }) => {
@@ -95,8 +111,10 @@ test.describe("Explore creator deep links, live search API, and 0 B default moun
     const creatorChip = page.locator(".explore-pill[aria-pressed='true']", {
       hasText: "@fattsai",
     });
+    const expectedCount = expectedFirstPageCountForCreator("fattsai");
+    expect(expectedCount).toBeGreaterThan(16);
     await expect(creatorChip).toBeVisible();
-    await expect(page.locator(".explore-card")).toHaveCount(22);
+    await expect(page.locator(".explore-card")).toHaveCount(expectedCount);
     expect(assetRequests).toContain("/assets/explore/creator-cities.json");
     expect(assetRequests).toContain("/assets/explore/kaohsiung.json");
     expect(assetRequests).not.toContain("/assets/social-places.public.json");
@@ -141,11 +159,12 @@ test.describe("Explore creator deep links, live search API, and 0 B default moun
         await blankInput.fill("牛肉麵");
         await blankInput.press("Enter");
         await expect(page.locator(".explore-card").first()).toBeVisible();
-        const firstCardBox = await page.locator(".explore-card").first().boundingBox();
-        expect(
-          firstCardBox && firstCardBox.y < 760,
-          "first search result .explore-card must be visible above the fold at 1280x800",
-        ).toBe(true);
+        await expect
+          .poll(
+            async () => (await page.locator(".explore-card").first().boundingBox())?.y ?? Infinity,
+            { message: "first search result .explore-card must be visible above the fold at 1280x800" },
+          )
+          .toBeLessThan(760);
       }
     }
   });

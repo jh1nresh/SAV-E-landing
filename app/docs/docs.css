@@ -18,7 +18,7 @@
   line-height: 1.62;
   color: var(--savvy-muted, #52525b);
   max-width: 66ch;
-  margin: 0 0 24px;
+  margin: 0;
 }
 
 .docs-stats-row {

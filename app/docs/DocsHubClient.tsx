@@ -137,34 +137,36 @@ export function DocsHubClient({ stats }: { stats: DocsCatalogStats }) {
   }
 
   return (
-    <div className="docs-hub" lang={activeLang}>
-      <h1 className="docs-hero-title">
-        {pickLang(
-          {
-            "zh-Hant": "最乾淨的人類與 AI Agent 口碑協議",
-            "zh-Hans": "最干净的人类与 AI Agent 口碑协议",
-            en: "The Cleanest Review Protocol for Humans & AI Agents",
-            ja: "人間と AI エージェントのための広告なし口コミプロトコル",
-            ko: "사람과 AI 에이전트를 위한 무광고 리뷰 프로토콜",
-          },
-          activeLang,
-        )}
-      </h1>
+    <div className="docs-hub guide-shell" lang={activeLang}>
+      <header className="guide-header">
+        <h1 className="docs-hero-title">
+          {pickLang(
+            {
+              "zh-Hant": "最乾淨的人類與 AI Agent 口碑協議",
+              "zh-Hans": "最干净的人类与 AI Agent 口碑协议",
+              en: "The Cleanest Review Protocol for Humans & AI Agents",
+              ja: "人間と AI エージェントのための広告なし口コミプロトコル",
+              ko: "사람과 AI 에이전트를 위한 무광고 리뷰 프로토콜",
+            },
+            activeLang,
+          )}
+        </h1>
 
-      <p className="docs-hero-lead">
-        {pickLang(
-          {
-            "zh-Hant":
-              "Yelp 與 Google Maps 評論已被打卡送小菜與公關業配稀釋。Savvy 公開唯讀 Clean Reviews REST API 與 Streamable HTTP Remote MCP Server，讓開發者與 AI Agent 免金鑰直接查詢 73 座城市與 117 座捷運站出口的零業配口碑共識、必點菜色、老實說避雷點與創作者原始來源。",
-            "zh-Hans":
-              "Yelp 与 Google Maps 评论已被打卡送小菜和公关广子稀释。Savvy 开放只读 Clean Reviews REST API 与 Streamable HTTP Remote MCP Server，让开发者与 AI Agent 免密钥直接查询 73 座城市与 117 座地铁站出口的无广口碑共识、必点菜品、避雷提醒与创作者原始出处。",
-            en: "Yelp and Google Maps reviews are flooded with PR campaigns and free-dish 5-star incentives. Savvy exposes a zero-auth, read-only Clean Reviews REST API and Streamable HTTP Remote MCP Server covering 73 cities and 117 Taipei/Shanghai metro stations with sponsored noise stripped, honest watch-outs surfaced first, and verifiable creator receipts.",
-            ja: "Yelp や Google Maps の口コミは PR 投稿や星5特典で薄まっています。Savvy は認証不要・読み取り専用の Clean Reviews REST API と Streamable HTTP Remote MCP サーバーを公開し、73都市と117駅出口の広告なし評判・必食メニュー・正直な注意点を返します。",
-            ko: "Yelp와 Google Maps 리뷰는 협찬과 별점 5점 이벤트로 오염되었습니다. Savvy는 인증 없는 읽기 전용 Clean Reviews REST API와 Streamable HTTP Remote MCP 서버를 제공해 73개 도시와 117개 역 출구의 무광고 리뷰, 추천 메뉴, 솔직한 주의사항을 반환합니다.",
-          },
-          activeLang,
-        )}
-      </p>
+        <p className="docs-hero-lead">
+          {pickLang(
+            {
+              "zh-Hant":
+                "Yelp 與 Google Maps 評論已被打卡送小菜與公關業配稀釋。Savvy 公開唯讀 Clean Reviews REST API 與 Streamable HTTP Remote MCP Server，讓開發者與 AI Agent 免金鑰直接查詢 73 座城市與 117 座捷運站出口的零業配口碑共識、必點菜色、老實說避雷點與創作者原始來源。",
+              "zh-Hans":
+                "Yelp 与 Google Maps 评论已被打卡送小菜和公关广子稀释。Savvy 开放只读 Clean Reviews REST API 与 Streamable HTTP Remote MCP Server，让开发者与 AI Agent 免密钥直接查询 73 座城市与 117 座地铁站出口的无广口碑共识、必点菜品、避雷提醒与创作者原始出处。",
+              en: "Yelp and Google Maps reviews are flooded with PR campaigns and free-dish 5-star incentives. Savvy exposes a zero-auth, read-only Clean Reviews REST API and Streamable HTTP Remote MCP Server covering 73 cities and 117 Taipei/Shanghai metro stations with sponsored noise stripped, honest watch-outs surfaced first, and verifiable creator receipts.",
+              ja: "Yelp や Google Maps の口コミは PR 投稿や星5特典で薄まっています。Savvy は認証不要・読み取り専用の Clean Reviews REST API と Streamable HTTP Remote MCP サーバーを公開し、73都市と117駅出口の広告なし評判・必食メニュー・正直な注意点を返します。",
+              ko: "Yelp와 Google Maps 리뷰는 협찬과 별점 5점 이벤트로 오염되었습니다. Savvy는 인증 없는 읽기 전용 Clean Reviews REST API와 Streamable HTTP Remote MCP 서버를 제공해 73개 도시와 117개 역 출구의 무광고 리뷰, 추천 메뉴, 솔직한 주의사항을 반환합니다.",
+            },
+            activeLang,
+          )}
+        </p>
+      </header>
 
       <div className="docs-stats-row">
         <div className="docs-stat-card">
