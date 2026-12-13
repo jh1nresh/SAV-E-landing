@@ -78,8 +78,6 @@ const LAUNCH_PRICING_EN =
   "Free includes 15 saved places and 10 daily Savvy AI requests (zero ads); optional Savvy Pro ($6.99/mo or $39.99/yr US base, 7-day free trial) unlocks unlimited saved places and AI requests.";
 const LAUNCH_PRICING_ZH =
   "免費版含 15 個收藏地點與每日 10 次 Savvy AI 請求（零廣告）；Pro 版（美區定價 $6.99/月 或 $39.99/年，含 7 天免費試用）解鎖無限收藏地點與 AI 請求。";
-const STALE_ABOUT_PRICING_TEXT =
-  "Free keeps up to 50 saved places and Pro unlocks unlimited saved places; AI place extraction is available on Free and is not a Pro-only feature.";
 
 const resources = `## Public resources\n\n${[
   ["About Savvy", "/about"], ["Contact Savvy", "/contact"], ["Privacy", "/privacy"],
@@ -570,13 +568,7 @@ ${resources}
   const key = path.slice(1) as keyof typeof infoPages;
   if (Object.hasOwn(infoPages, key)) {
     const page = infoPages[key];
-    const pageSections = key === "about"
-      ? page.sections.map((section) => ({
-        ...section,
-        text: section.text.replace(STALE_ABOUT_PRICING_TEXT, LAUNCH_PRICING_EN),
-      }))
-      : page.sections;
-    return `# ${page.title}\n\n${page.description}\n\n${sections(pageSections)}\n\n${key === "docs" ? `## Clean Reviews REST API & Remote MCP Server\n\n- Search API: \`GET ${SITE_ORIGIN}/api/v1/places/search?q=永康牛肉麵&city=taipei\`\n- Place lookup: \`GET ${SITE_ORIGIN}/api/v1/places/{slug}\`\n- Remote MCP Server (Streamable HTTP): \`POST ${SITE_ORIGIN}/api/mcp\` (\`savvy_verify_place\`, \`savvy_recommend_places\`, \`savvy_metro_food\`, \`savvy_china_survival_card\`)\n\n\`curl -i -H 'Accept: text/markdown' ${SITE_ORIGIN}/\`\n\n[OpenAPI specification](https://savvy.jeezlabs.io/openapi.json) · [Public guide catalog](https://savvy.jeezlabs.io/trips/library.json)\n\n[Website code on GitHub](https://github.com/jh1nresh/SAV-E-landing)\n\n` : ""}${resources}\n`;
+    return `# ${page.title}\n\n${page.description}\n\n${sections(page.sections)}\n\n${key === "docs" ? `## Clean Reviews REST API & Remote MCP Server\n\n- Search API: \`GET ${SITE_ORIGIN}/api/v1/places/search?q=永康牛肉麵&city=taipei\`\n- Place lookup: \`GET ${SITE_ORIGIN}/api/v1/places/{slug}\`\n- Remote MCP Server (Streamable HTTP): \`POST ${SITE_ORIGIN}/api/mcp\` (\`savvy_verify_place\`, \`savvy_recommend_places\`, \`savvy_metro_food\`, \`savvy_china_survival_card\`)\n\n\`curl -i -H 'Accept: text/markdown' ${SITE_ORIGIN}/\`\n\n[OpenAPI specification](https://savvy.jeezlabs.io/openapi.json) · [Public guide catalog](https://savvy.jeezlabs.io/trips/library.json)\n\n[Website code on GitHub](https://github.com/jh1nresh/SAV-E-landing)\n\n` : ""}${resources}\n`;
   }
   if (path === "/privacy") return `# Savvy Privacy Policy\n\nSavvy is your private place memory. Places you confirm and save stay yours by default. We do not sell your map. ${LAUNCH_PRICING_EN}\n\n${sections(privacyGuidance)}\n\n${resources}\n`;
   if (path === "/support") return `# Savvy Support\n\nRead ${link("the HTML support page", "/support")} for the existing published support channel. Share a short, redacted problem description rather than passwords, tokens or an entire place collection.\n\n- [Pre-Order Savvy on the App Store](${APP_STORE_URL})\n- [Public TestFlight invitation (Try Now)](${TESTFLIGHT_URL})\n\nAvailability and version are determined by Apple and the current build.\n\n${resources}\n`;
