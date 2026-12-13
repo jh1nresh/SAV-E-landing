@@ -430,6 +430,7 @@ export function DocsHubClient({ stats }: { stats: DocsCatalogStats }) {
         <a href={hrefWithLang("/explore", lang)}>{isZh ? "即時試用 /explore 搜尋" : "Try live search on /explore"}</a>
         <a href={hrefWithLang("/support", lang)}>{isZh ? "支援" : "Support"}</a>
         <a href={hrefWithLang("/privacy", lang)}>{isZh ? "隱私權政策" : "Privacy"}</a>
+        <a href={hrefWithLang("/terms", lang)}>{isZh ? "服務條款" : "Terms"}</a>
         <a href="https://github.com/jh1nresh/SAV-E-landing">GitHub</a>
       </nav>
     </div>

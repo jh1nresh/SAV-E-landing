@@ -53,7 +53,14 @@ import {
 } from "./metro-editorial";
 import { FOOD_DISCLAIMER, foodShopRows } from "./metro-logic.mjs";
 import { APP_STORE_URL, METRO_MAP_COPY, TESTFLIGHT_URL } from "../app/site";
-import { infoPages, privacyGuidance, SITE_ORIGIN } from "./site-content";
+import { infoPages, SITE_ORIGIN } from "./site-content";
+import {
+  APPLE_MANAGE_SUBSCRIPTIONS_URL,
+  APPLE_STANDARD_EULA_URL,
+  PRIVACY_DOC_BY_LANG,
+  TERMS_DOC_BY_LANG,
+  renderLegalMarkdown,
+} from "./legal-content";
 import {
   findSocialPlaceForMetroShop,
   getSocialCities,
@@ -82,7 +89,7 @@ const STALE_ABOUT_PRICING_TEXT =
   "Free keeps up to 50 saved places and Pro unlocks unlimited saved places; AI place extraction is available on Free and is not a Pro-only feature.";
 
 const resources = `## Public resources\n\n${[
-  ["About Savvy", "/about"], ["Contact Savvy", "/contact"], ["Privacy", "/privacy"],
+  ["About Savvy", "/about"], ["Contact Savvy", "/contact"], ["Privacy", "/privacy"], ["Terms of Use", "/terms"],
   ["Savvy API documentation and agent access", "/docs"], ["Savvy iOS App homepage", "/"],
   ["Savvy Web Travel Planner", "/planner"],
   ["無業配創作者美食地圖", "/explore"],
@@ -172,7 +179,8 @@ ${guides.map(guide => `- ${link(guide.label, `${guidePath(guide.slug)}.md`)}: ${
 ## Support and privacy
 
 - ${link("Contact guidance", "/contact.md")}: Find help without sending private collections.
-- ${link("Privacy", "/privacy.md")}: Public website and private-memory boundaries.
+- ${link("Privacy", "/privacy.md")}: iOS app and public website privacy policy, processors, and account deletion.
+- ${link("Terms of Use", "/terms.md")}: Savvy Pro subscriptions, Apple App Store terms, and AI/map disclaimers.
 `;
   return cachedLlmsText;
 }
@@ -578,7 +586,12 @@ ${resources}
       : page.sections;
     return `# ${page.title}\n\n${page.description}\n\n${sections(pageSections)}\n\n${key === "docs" ? `## Clean Reviews REST API & Remote MCP Server\n\n- Search API: \`GET ${SITE_ORIGIN}/api/v1/places/search?q=永康牛肉麵&city=taipei\`\n- Place lookup: \`GET ${SITE_ORIGIN}/api/v1/places/{slug}\`\n- Remote MCP Server (Streamable HTTP): \`POST ${SITE_ORIGIN}/api/mcp\` (\`savvy_verify_place\`, \`savvy_recommend_places\`, \`savvy_metro_food\`, \`savvy_china_survival_card\`)\n\n\`curl -i -H 'Accept: text/markdown' ${SITE_ORIGIN}/\`\n\n[OpenAPI specification](https://savvy.jeezlabs.io/openapi.json) · [Public guide catalog](https://savvy.jeezlabs.io/trips/library.json)\n\n[Website code on GitHub](https://github.com/jh1nresh/SAV-E-landing)\n\n` : ""}${resources}\n`;
   }
-  if (path === "/privacy") return `# Savvy Privacy Policy\n\nSavvy is your private place memory. Places you confirm and save stay yours by default. We do not sell your map. ${LAUNCH_PRICING_EN}\n\n${sections(privacyGuidance)}\n\n${resources}\n`;
+  if (path === "/privacy") {
+    return `${renderLegalMarkdown(PRIVACY_DOC_BY_LANG.en)}\n\n${link("Terms of Use", "/terms")} · ${link("Savvy Support", "/support")} · [Manage Apple Subscriptions](${APPLE_MANAGE_SUBSCRIPTIONS_URL})\n\n${resources}\n`;
+  }
+  if (path === "/terms") {
+    return `${renderLegalMarkdown(TERMS_DOC_BY_LANG.en)}\n\n${link("Privacy Policy", "/privacy")} · ${link("Savvy Support", "/support")} · [Manage Apple Subscriptions](${APPLE_MANAGE_SUBSCRIPTIONS_URL}) · [Apple Standard EULA](${APPLE_STANDARD_EULA_URL})\n\n${resources}\n`;
+  }
   if (path === "/support") return `# Savvy Support\n\nRead ${link("the HTML support page", "/support")} for the existing published support channel. Share a short, redacted problem description rather than passwords, tokens or an entire place collection.\n\n- [Pre-Order Savvy on the App Store](${APP_STORE_URL})\n- [Public TestFlight invitation (Try Now)](${TESTFLIGHT_URL})\n\nAvailability and version are determined by Apple and the current build.\n\n${resources}\n`;
   if (path === EN_GUIDE_ROOT) return `# Savvy Place-Saving & Food Map Guides\n\nHonest comparisons and practical workflows for saving restaurants from Instagram Reels, TikTok, Threads, Xiaohongshu, and screenshots onto a private map.\n\n${enGuides.map(guide => `- ${link(guide.label, enGuidePath(guide.slug))}: ${guide.description}`).join("\n")}\n\n${resources}\n`;
   const enGuide = enGuides.find(entry => path === enGuidePath(entry.slug));

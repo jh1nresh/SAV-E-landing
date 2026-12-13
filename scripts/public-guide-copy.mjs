@@ -22,6 +22,9 @@ export function hasUnapprovedVendorMention(text) {
   // Next embeds the same link twice in HTML, with an escaped ampersand in RSC.
   const citations = text.replace(/https:\/\/(?:\\u0026|[^\s"'<>\\])+/g,
     (url) => isPublicMapCitation(url) ? "" : url);
-  const editorial = citations.replace(/Google Maps|Google Takeout|Google地圖|import-google-maps-saves/g, "");
+  const editorial = citations.replace(
+    /Google Maps|Google Takeout|Google Places|Google Gemini|Google Sign-In|Sign in with Google|Google地圖|Google 帳號|Google 账号|Google アカウント|Google 계정|import-google-maps-saves/g,
+    "",
+  );
   return /google/i.test(editorial);
 }

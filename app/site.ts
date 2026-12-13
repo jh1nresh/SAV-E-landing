@@ -159,8 +159,8 @@ export const LANG_BOOT_SCRIPT = `(() => {
     }
   } catch {}
   const aliases = Object.assign(Object.create(null), {
-    "zh-hant": "zh-Hant", "zh-tw": "zh-Hant", "zh-hk": "zh-Hant", "zh-mo": "zh-Hant",
-    "zh-hans": "zh-Hans", "zh-cn": "zh-Hans", "zh-sg": "zh-Hans",
+    "zh-hant": "zh-Hant", "zh-hant-tw": "zh-Hant", "zh-hant-hk": "zh-Hant", "zh-hant-mo": "zh-Hant", "zh-tw": "zh-Hant", "zh-hk": "zh-Hant", "zh-mo": "zh-Hant",
+    "zh-hans": "zh-Hans", "zh-hans-cn": "zh-Hans", "zh-hans-sg": "zh-Hans", "zh-cn": "zh-Hans", "zh-sg": "zh-Hans",
     "en": "en", "en-us": "en", "en-gb": "en",
     "ja": "ja", "ja-jp": "ja", "jp": "ja",
     "ko": "ko", "ko-kr": "ko", "kr": "ko"

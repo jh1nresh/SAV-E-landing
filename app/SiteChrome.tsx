@@ -655,6 +655,15 @@ function SiteFooter() {
             ko="Savvy 개인정보처리방침"
           />
         </a>
+        <a href={hrefWithLang("/terms", lang)}>
+          <BilingualText
+            zh="Savvy 服務條款"
+            zhHans="Savvy 服务条款"
+            en="Savvy Terms of Use"
+            ja="Savvy 利用規約"
+            ko="Savvy 이용약관"
+          />
+        </a>
         <a href={hrefWithLang("/support", lang)}>
           <BilingualText
             zh="Savvy 支援"
