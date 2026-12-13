@@ -90,7 +90,7 @@ function EnStationCard({
   const priceEn = formatPriceEn(floorLabel);
   const dishesEn = topDishesEn(station);
   const photo = shopPhoto(station, station.shops[0]);
-  const primaryColor = badges[0]?.color ?? "var(--savvy-ink, #111111)";
+  const primaryColor = badges[0]?.color ?? "var(--sakura-ink, #1e1d1b)";
   const spotLabel = `${station.shops.length} ${station.shops.length === 1 ? "spot" : "spots"}`;
 
   return (
@@ -174,6 +174,10 @@ export default function EnglishMetroDirectoryPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
       />
+
+      <a className="guide-back" href="/?lang=en">
+        ← Back to Savvy
+      </a>
 
       <header className="guide-header metro-hub-header">
         <p className="guide-eyebrow">SAVVY METRO FOOD GUIDE</p>

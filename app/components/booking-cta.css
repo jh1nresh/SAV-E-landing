@@ -46,6 +46,22 @@
   text-wrap: balance;
 }
 
+.booking-cta--card {
+  background: var(--sakura-wash);
+}
+
+.booking-cta__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: var(--sakura-paper);
+  border: 1px solid var(--sakura-line);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--sakura-muted);
+}
+
 .booking-cta__reassurance {
   display: inline-flex;
   align-items: center;
@@ -405,19 +421,19 @@
 /* Dark Mode Support (:root[data-theme="dark"]) */
 :root[data-theme="dark"] .booking-cta__item,
 :root[data-theme="dark"] .booking-cta a.booking-cta__pill {
-  background: var(--savvy-canvas, #0a0a0a);
+  background: var(--sakura-paper);
 }
 
 :root[data-theme="dark"] .booking-cta__action,
 :root[data-theme="dark"] .booking-cta__pill-action {
-  background: var(--savvy-surface-hover, #1c1c1e);
+  background: var(--sakura-petal);
 }
 
 :root[data-theme="dark"] .booking-cta__action--primary,
 :root[data-theme="dark"] .booking-cta__pill--primary .booking-cta__pill-action {
-  background: var(--savvy-primary, #f5f5f7);
-  border-color: var(--savvy-primary, #f5f5f7);
-  color: var(--savvy-action-ink, #0a0a0a);
+  background: var(--sakura-primary);
+  border-color: var(--sakura-primary);
+  color: var(--sakura-action-ink);
 }
 
 @media (max-width: 760px) {

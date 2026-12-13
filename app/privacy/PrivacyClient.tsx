@@ -1,7 +1,7 @@
 "use client";
 
 import { privacyGuidanceByLang } from "../../lib/site-content";
-import { SUPPORT_EMAIL, pickLang } from "../site";
+import { SUPPORT_EMAIL, hrefWithLang, pickLang } from "../site";
 import { useSiteLang } from "../SiteChrome";
 
 const COPY = {
@@ -69,6 +69,17 @@ export function PrivacyClient() {
 
   return (
     <main className="legal">
+      <a className="guide-back" href={hrefWithLang("/", lang)}>
+        {lang === "zh-Hant"
+          ? "← 回到 Savvy"
+          : lang === "zh-Hans"
+            ? "← 返回 Savvy"
+            : lang === "ja"
+              ? "← Savvy ホームへ"
+              : lang === "ko"
+                ? "← Savvy 홈으로"
+                : "← Back to Savvy"}
+      </a>
       <h1 className="h">{pickLang(COPY.title, lang)}</h1>
       <p>{pickLang(COPY.intro, lang)}</p>
       <p>{pickLang(COPY.plans, lang)}</p>
