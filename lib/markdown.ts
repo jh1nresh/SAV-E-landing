@@ -63,7 +63,7 @@ import {
   getVerifiedSocialPlaceBySlug,
   getVerifiedSocialPlaces,
 } from "./social-places";
-import { getExploreCityLabel, groupCitiesByRegion } from "./explore-cities.mjs";
+import { groupCitiesByRegion } from "./explore-cities.mjs";
 import {
   CITY_HUB_SSR_LIMIT,
   buildCityHubFaq,
@@ -78,6 +78,7 @@ import {
   buildPlaceMeta,
   cleanPlaceCaveats,
   cleanPlaceHighlights,
+  resolvePlaceCityFacet,
 } from "./place-seo.mjs";
 
 const link = (name: string, path: string) => `[${name}](${SITE_ORIGIN}${path})`;
@@ -527,15 +528,7 @@ ${resources}
     const place = getVerifiedSocialPlaceBySlug(slug);
     if (!place) return null;
     const socialSummary = getSocialPlaceSummary();
-    const cityFacet = getSocialCityById(place.city) ?? {
-      id: place.city,
-      labelZh: getExploreCityLabel(place.city).zh,
-      labelEn: getExploreCityLabel(place.city).en,
-      count: 1,
-      isMainland: place.region_jurisdiction === "CN_MAINLAND",
-      regionId: place.region_jurisdiction === "CN_MAINLAND" ? "cn" : "tw",
-      countryCode: place.region_jurisdiction === "CN_MAINLAND" ? "CN" : "TW",
-    };
+    const cityFacet = resolvePlaceCityFacet(place, getSocialCityById(place.city));
     const highlights = cleanPlaceHighlights(place);
     const caveats = cleanPlaceCaveats(place);
     const meta = buildPlaceMeta({ origin: SITE_ORIGIN, place, city: cityFacet });

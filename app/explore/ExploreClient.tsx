@@ -299,7 +299,7 @@ function verdictToSocialPlace(v: CleanReviewVerdictPublic): SocialPlaceWithLinks
       freshness_updated_at: "2026-01-01T00:00:00Z",
       freshness_score: 1,
     },
-    pack_version: "v1-api",
+    pack_version: v.source_catalog === "live_upstream" ? "live-upstream-v1" : "v1-api",
     updated_at: "2026-01-01T00:00:00Z",
     links,
   };
@@ -794,6 +794,7 @@ function isVerifiedPlacePageEligible(place: SocialPlaceWithLinks): boolean {
   return (
     place.savvy_place_id.startsWith("svp_") &&
     place.pack_version !== "directory-98k-v1" &&
+    place.pack_version !== "live-upstream-v1" &&
     place.unbiased_consensus.source_count > 0 &&
     place.links.length > 0
   );

@@ -13,8 +13,7 @@ import {
   travelPath,
 } from "./zh-tw/travel/content";
 import { threadPosts, postPath } from "./zh-tw/posts/content";
-import { getSocialPlaceSummary, getVerifiedSocialPlaces } from "../lib/social-places";
-import { isVerifiedPlaceEligible } from "../lib/place-seo.mjs";
+import { getSocialPlaceSummary, getVerifiedEligibleSocialPlaces } from "../lib/social-places";
 
 function maxDate(dates: readonly (string | undefined)[]): string | undefined {
   let latest: string | undefined;
@@ -24,8 +23,11 @@ function maxDate(dates: readonly (string | undefined)[]): string | undefined {
   return latest;
 }
 
+let cachedSitemap: MetadataRoute.Sitemap | null = null;
+
 // Explicit public-content allowlist. Never derive entries from user/share data.
 export default function sitemap(): MetadataRoute.Sitemap {
+  if (cachedSitemap) return cachedSitemap;
   const taipeiStations = getFoodStations();
   const shanghaiStations = getShanghaiFoodStations();
   const allStations = [...taipeiStations, ...shanghaiStations];
@@ -39,11 +41,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const enGuidesLastMod = maxDate(enGuides.map((g) => g.updatedAt));
   const socialSummary = getSocialPlaceSummary();
   const exploreCities = socialSummary.city_facets;
-  const verifiedPlaces = getVerifiedSocialPlaces().filter(isVerifiedPlaceEligible);
+  const verifiedPlaces = getVerifiedEligibleSocialPlaces();
   const exploreLastMod = socialSummary.generated_at.slice(0, 10);
   const homeLastMod = maxDate([metroLastMod, travelLastMod, postsLastMod, guidesLastMod, enGuidesLastMod, exploreLastMod]);
 
-  return [
+  cachedSitemap = [
     { url: `${SITE_ORIGIN}/`, lastModified: homeLastMod },
     { url: `${SITE_ORIGIN}/explore`, lastModified: exploreLastMod },
     ...exploreCities.map((city) => ({ url: `${SITE_ORIGIN}/explore/${city.id}`, lastModified: exploreLastMod })),
@@ -68,4 +70,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_ORIGIN}${EN_GUIDE_ROOT}`, lastModified: enGuidesLastMod },
     ...enGuides.map((guide) => ({ url: `${SITE_ORIGIN}${enGuidePath(guide.slug)}`, lastModified: guide.updatedAt })),
   ];
+  return cachedSitemap;
 }

@@ -1,14 +1,12 @@
-import type { CityFacet, SocialPlaceWithLinks } from "./social-places";
+import type {
+  CityFacet,
+  PlaceSocialLinkPublic,
+  SocialPlaceWithLinks,
+} from "./social-places";
 import type { ExploreFaqItem } from "./explore-seo.mjs";
 
 export const PLACE_STATIC_LIMIT: number;
 export const PLACE_SLUG_RE: RegExp;
-
-export interface CleanedConsensusList {
-  en: string[];
-  zh: string[];
-  primary: string[];
-}
 
 export interface PlacePageMeta {
   title: string;
@@ -30,9 +28,24 @@ export interface PlacePageMeta {
 
 export function isValidPlaceSlug(slug: unknown): slug is string;
 
+export function isSafeExternalUrl(url: unknown): url is string;
+
+export function isSafeImageUrl(url: unknown): url is string;
+
+export function formatOfficialSocialLabel(url: string): string;
+
+export function getVerifiedPlaceLinks(
+  place: SocialPlaceWithLinks | null | undefined,
+): PlaceSocialLinkPublic[];
+
 export function isVerifiedPlaceEligible(
   place: SocialPlaceWithLinks | null | undefined,
 ): place is SocialPlaceWithLinks;
+
+export function resolvePlaceCityFacet(
+  place: SocialPlaceWithLinks,
+  existingCityFacet: CityFacet | null,
+): CityFacet;
 
 export function scorePlaceSignal(place: SocialPlaceWithLinks): number;
 
@@ -44,19 +57,12 @@ export function rankPlacesForStaticGen(
 export function cleanPlaceHighlights(
   place: SocialPlaceWithLinks,
   maxItems?: number,
-): CleanedConsensusList;
+): string[];
 
 export function cleanPlaceCaveats(
   place: SocialPlaceWithLinks,
   maxItems?: number,
-): CleanedConsensusList;
-
-export function formatPlaceHeadlineName(place: SocialPlaceWithLinks): {
-  canonical: string;
-  enName: string | null;
-  hasDistinctEn: boolean;
-  bilingual: string;
-};
+): string[];
 
 export function buildPlaceMeta(input: {
   origin: string;
@@ -68,8 +74,8 @@ export function buildPlaceFaq(input: {
   place: SocialPlaceWithLinks;
   city: CityFacet;
   meta: PlacePageMeta;
-  highlights: CleanedConsensusList;
-  caveats: CleanedConsensusList;
+  highlights: readonly string[];
+  caveats: readonly string[];
 }): ExploreFaqItem[];
 
 export function buildPlaceSchema(input: {
@@ -87,8 +93,8 @@ export function buildPlaceMarkdown(input: {
   city: CityFacet;
   meta: PlacePageMeta;
   faqs: readonly ExploreFaqItem[];
-  highlights: CleanedConsensusList;
-  caveats: CleanedConsensusList;
+  highlights: readonly string[];
+  caveats: readonly string[];
   generatedAt: string;
   resourcesBlock?: string;
 }): string;

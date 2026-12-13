@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getExploreCityLabel } from "../../../lib/explore-cities.mjs";
-import {
-  EXPLORE_PRECISION_LABELS,
-} from "../../../lib/explore-seo.mjs";
+import { cache } from "react";
+import { EXPLORE_PRECISION_LABELS } from "../../../lib/explore-seo.mjs";
 import { safeJsonLd } from "../../../lib/metro-guide.mjs";
 import {
   PLACE_STATIC_LIMIT,
@@ -12,6 +10,11 @@ import {
   buildPlaceSchema,
   cleanPlaceCaveats,
   cleanPlaceHighlights,
+  formatOfficialSocialLabel,
+  getVerifiedPlaceLinks,
+  isSafeExternalUrl,
+  isSafeImageUrl,
+  resolvePlaceCityFacet,
 } from "../../../lib/place-seo.mjs";
 import { SITE_ORIGIN } from "../../../lib/site-content";
 import {
@@ -21,13 +24,11 @@ import {
   getSocialPlaceSummary,
   getTopVerifiedSocialPlacesForStaticGen,
   getVerifiedSocialPlaceBySlug,
-  type CityFacet,
   type PlaceSocialLinkPublic,
 } from "../../../lib/social-places";
 import { APP_STORE_URL, TESTFLIGHT_URL } from "../../site";
 import ChinaSurvivalKit from "../../components/ChinaSurvivalKit";
 import "../../components/unbiased-consensus.css";
-import "../../components/china-survival-kit.css";
 import "../../zh-tw/guides/guides.css";
 import "../../explore/explore.css";
 import "../place.css";
@@ -41,44 +42,13 @@ export function generateStaticParams() {
   }));
 }
 
-function resolveCityFacet(cityId: string, isMainland: boolean): CityFacet {
-  const existing = getSocialCityById(cityId);
-  if (existing) return existing;
-  const label = getExploreCityLabel(cityId);
-  return {
-    id: cityId,
-    labelZh: label.zh,
-    labelEn: label.en,
-    count: 1,
-    isMainland,
-    regionId: isMainland ? "cn" : "tw",
-    countryCode: isMainland ? "CN" : "TW",
-  };
-}
-
-function resolvePlaceContext(rawSlug: string) {
+const resolvePlaceBase = cache((rawSlug: string) => {
   const place = getVerifiedSocialPlaceBySlug(rawSlug);
   if (!place) return null;
-
-  const summary = getSocialPlaceSummary();
-  const city = resolveCityFacet(place.city, place.region_jurisdiction === "CN_MAINLAND");
-  const highlights = cleanPlaceHighlights(place);
-  const caveats = cleanPlaceCaveats(place);
+  const city = resolvePlaceCityFacet(place, getSocialCityById(place.city));
   const meta = buildPlaceMeta({ origin: SITE_ORIGIN, place, city });
-  const faqs = buildPlaceFaq({ place, city, meta, highlights, caveats });
-  const related = getRelatedVerifiedPlacesInCity(place, 6);
-
-  return {
-    place,
-    city,
-    highlights,
-    caveats,
-    meta,
-    faqs,
-    related,
-    generatedAt: summary.generated_at,
-  };
-}
+  return { place, city, meta };
+});
 
 function formatPlatformDisplay(link: PlaceSocialLinkPublic): string {
   if (link.canonical_url.startsWith("https://www.ptt.cc/")) return "PTT Food";
@@ -104,34 +74,21 @@ function formatPlatformDisplay(link: PlaceSocialLinkPublic): string {
   }
 }
 
-function formatOfficialLabel(url: string): string {
-  try {
-    const host = new URL(url).hostname.toLowerCase();
-    if (host.includes("instagram.com")) return "Official Instagram ↗";
-    if (host.includes("threads.com") || host.includes("threads.net")) return "Official Threads ↗";
-    if (host.includes("facebook.com") || host.includes("fb.com")) return "Official Facebook ↗";
-    if (host.includes("youtube.com") || host.includes("youtu.be")) return "Official YouTube ↗";
-    if (host.includes("line.me") || host.includes("lin.ee")) return "Official LINE ↗";
-  } catch {
-    /* ignore malformed URL */
-  }
-  return "Official Social ↗";
-}
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const ctx = resolvePlaceContext(slug);
-  if (!ctx) notFound();
+  const base = resolvePlaceBase(slug);
+  if (!base) notFound();
 
-  const { meta, place } = ctx;
-  const ogImageUrl = place.cover_image?.url
-    ? place.cover_image.url.startsWith("/")
-      ? `${SITE_ORIGIN}${place.cover_image.url}`
-      : place.cover_image.url
+  const { meta, place, city } = base;
+  const coverUrl = isSafeImageUrl(place.cover_image?.url) ? place.cover_image!.url : null;
+  const ogImageUrl = coverUrl
+    ? coverUrl.startsWith("/")
+      ? `${SITE_ORIGIN}${coverUrl}`
+      : coverUrl
     : `${SITE_ORIGIN}/assets/savvy-share-monochrome.png`;
 
   return {
@@ -153,7 +110,7 @@ export async function generateMetadata({
           url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: `${meta.bilingualName} — ${ctx.city.labelEn} | Savvy`,
+          alt: `${meta.bilingualName} — ${city.labelEn} | Savvy`,
         },
       ],
     },
@@ -172,10 +129,15 @@ export default async function VerifiedPlacePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const ctx = resolvePlaceContext(slug);
-  if (!ctx) notFound();
+  const base = resolvePlaceBase(slug);
+  if (!base) notFound();
 
-  const { place, city, highlights, caveats, meta, faqs, related, generatedAt } = ctx;
+  const { place, city, meta } = base;
+  const generatedAt = getSocialPlaceSummary().generated_at;
+  const highlights = cleanPlaceHighlights(place);
+  const caveats = cleanPlaceCaveats(place);
+  const faqs = buildPlaceFaq({ place, city, meta, highlights, caveats });
+  const related = getRelatedVerifiedPlacesInCity(place, 6);
   const schema = buildPlaceSchema({
     origin: SITE_ORIGIN,
     place,
@@ -189,15 +151,31 @@ export default async function VerifiedPlacePage({
   const precLabel =
     EXPLORE_PRECISION_LABELS[place.coord_precision] ?? EXPLORE_PRECISION_LABELS.street;
   const mustOrder = consensus.must_order ?? [];
-  const verifiedLinks = place.links.filter(
-    (link) =>
-      (link.trust_tier === "verified_creator" || link.trust_tier === "verified_viral") &&
-      link.anti_shill_flags.length === 0,
-  );
+  const verifiedLinks = getVerifiedPlaceLinks(place);
   const appleMapsUrl = buildAppleMapsLink(place);
   const updatedDate = (place.updated_at || generatedAt).slice(0, 10);
+  const lat = place.canonical_wgs84?.lat;
+  const lng = place.canonical_wgs84?.lng;
   const hasValidCoords =
-    Number.isFinite(place.canonical_wgs84?.lat) && Number.isFinite(place.canonical_wgs84?.lng);
+    typeof lat === "number" &&
+    typeof lng === "number" &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    lat >= -90 &&
+    lat <= 90 &&
+    lng >= -180 &&
+    lng <= 180;
+  const safeCoverUrl = isSafeImageUrl(place.cover_image?.url) ? place.cover_image!.url : null;
+  const safeAmapUrl =
+    meta.isMainland && isSafeExternalUrl(place.inbound_china_kit?.amap_map_url)
+      ? place.inbound_china_kit!.amap_map_url!
+      : null;
+  const safeWebsiteUrl = isSafeExternalUrl(place.place_info?.website)
+    ? place.place_info!.website!
+    : null;
+  const safeOfficialSocials = (place.place_info?.official_socials ?? [])
+    .filter(isSafeExternalUrl)
+    .slice(0, 4);
 
   return (
     <>
@@ -233,7 +211,7 @@ export default async function VerifiedPlacePage({
               <span aria-hidden="true">✓</span>
               <span>{consensus.anti_ad_badge.label_en}</span>
             </span>
-            {place.region_jurisdiction === "CN_MAINLAND" && place.inbound_china_kit && (
+            {meta.isMainland && place.inbound_china_kit && (
               <span className="explore-tag explore-tag--cn">China Survival Kit</span>
             )}
           </div>
@@ -268,17 +246,16 @@ export default async function VerifiedPlacePage({
             >
               Open in Apple Maps ↗
             </a>
-            {place.region_jurisdiction === "CN_MAINLAND" &&
-              place.inbound_china_kit?.amap_map_url && (
-                <a
-                  className="explore-funnel__secondary"
-                  href={place.inbound_china_kit.amap_map_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open in Amap 高德地圖 ↗
-                </a>
-              )}
+            {safeAmapUrl && (
+              <a
+                className="explore-funnel__secondary"
+                href={safeAmapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open in Amap 高德地圖 ↗
+              </a>
+            )}
             <a
               className="explore-funnel__secondary"
               href={`/explore?city=${city.id}&place=${place.savvy_place_id}`}
@@ -321,15 +298,15 @@ export default async function VerifiedPlacePage({
           </div>
         </header>
 
-        {place.cover_image?.url && (
+        {safeCoverUrl && (
           <figure className="place-cover">
             <img
-              src={place.cover_image.url}
+              src={safeCoverUrl}
               alt={meta.bilingualName}
               width={960}
               height={540}
             />
-            {place.cover_image.attribution && (
+            {place.cover_image?.attribution && (
               <figcaption>{place.cover_image.attribution}</figcaption>
             )}
           </figure>
@@ -381,27 +358,25 @@ export default async function VerifiedPlacePage({
               <div className="place-fact">
                 <dt>WGS-84 Coordinates · 座標</dt>
                 <dd>
-                  {place.canonical_wgs84.lat.toFixed(6)}, {place.canonical_wgs84.lng.toFixed(6)} (
-                  {precLabel.en})
+                  {lat.toFixed(6)}, {lng.toFixed(6)} ({precLabel.en})
                 </dd>
               </div>
             )}
           </dl>
 
-          {(place.place_info?.website ||
-            (place.place_info?.official_socials?.length ?? 0) > 0) && (
+          {(safeWebsiteUrl || safeOfficialSocials.length > 0) && (
             <div className="place-official-row">
-              {place.place_info?.website && (
+              {safeWebsiteUrl && (
                 <a
                   className="explore-card__official-link"
-                  href={place.place_info.website}
+                  href={safeWebsiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   Official Website ↗
                 </a>
               )}
-              {(place.place_info?.official_socials ?? []).slice(0, 4).map((socialUrl) => (
+              {safeOfficialSocials.map((socialUrl) => (
                 <a
                   key={socialUrl}
                   className="explore-card__official-link"
@@ -409,7 +384,7 @@ export default async function VerifiedPlacePage({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  {formatOfficialLabel(socialUrl)}
+                  {formatOfficialSocialLabel(socialUrl)}
                 </a>
               ))}
             </div>
@@ -454,9 +429,9 @@ export default async function VerifiedPlacePage({
           <div className="place-consensus-cols">
             <div className="place-consensus-col">
               <h3>Highlights · 好評亮點</h3>
-              {highlights.primary.length > 0 ? (
+              {highlights.length > 0 ? (
                 <ul>
-                  {highlights.primary.map((item) => (
+                  {highlights.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
@@ -470,9 +445,9 @@ export default async function VerifiedPlacePage({
 
             <div className="place-consensus-col place-consensus-col--caveats">
               <h3>Honest Watch-Outs · 老實說避雷</h3>
-              {caveats.primary.length > 0 ? (
+              {caveats.length > 0 ? (
                 <ul>
-                  {caveats.primary.map((item) => (
+                  {caveats.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
@@ -485,7 +460,7 @@ export default async function VerifiedPlacePage({
           </div>
         </section>
 
-        {place.region_jurisdiction === "CN_MAINLAND" && place.inbound_china_kit && (
+        {meta.isMainland && place.inbound_china_kit && (
           <div className="place-china-wrap">
             <ChinaSurvivalKit
               kit={place.inbound_china_kit}
