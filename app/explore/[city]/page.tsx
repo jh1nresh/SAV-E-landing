@@ -281,7 +281,14 @@ export default async function ExploreCityHubPage({
                     <span className="explore-tag">{precLabel.en}</span>
                   </div>
 
-                  <h3 className="explore-card__title">{place.canonical_name}</h3>
+                  <h3 className="explore-card__title">
+                    <a
+                      className="explore-card__title-link"
+                      href={`/place/${place.savvy_place_id}`}
+                    >
+                      {place.canonical_name}
+                    </a>
+                  </h3>
                   {showSecondaryEn && (
                     <p className="explore-card__sub" lang="en">
                       {enName}
@@ -450,6 +457,12 @@ export default async function ExploreCityHubPage({
                           Amap 高德地圖 ↗
                         </a>
                       )}
+                    <a
+                      className="explore-card__action-link"
+                      href={`/place/${place.savvy_place_id}`}
+                    >
+                      Place Guide →
+                    </a>
                     <a
                       className="explore-card__action-link"
                       href={`/explore?city=${city.id}#${place.savvy_place_id}`}

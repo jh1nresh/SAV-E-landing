@@ -13,7 +13,8 @@ import {
   travelPath,
 } from "./zh-tw/travel/content";
 import { threadPosts, postPath } from "./zh-tw/posts/content";
-import { getSocialPlaceSummary } from "../lib/social-places";
+import { getSocialPlaceSummary, getVerifiedSocialPlaces } from "../lib/social-places";
+import { isVerifiedPlaceEligible } from "../lib/place-seo.mjs";
 
 function maxDate(dates: readonly (string | undefined)[]): string | undefined {
   let latest: string | undefined;
@@ -38,6 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const enGuidesLastMod = maxDate(enGuides.map((g) => g.updatedAt));
   const socialSummary = getSocialPlaceSummary();
   const exploreCities = socialSummary.city_facets;
+  const verifiedPlaces = getVerifiedSocialPlaces().filter(isVerifiedPlaceEligible);
   const exploreLastMod = socialSummary.generated_at.slice(0, 10);
   const homeLastMod = maxDate([metroLastMod, travelLastMod, postsLastMod, guidesLastMod, enGuidesLastMod, exploreLastMod]);
 
@@ -45,6 +47,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_ORIGIN}/`, lastModified: homeLastMod },
     { url: `${SITE_ORIGIN}/explore`, lastModified: exploreLastMod },
     ...exploreCities.map((city) => ({ url: `${SITE_ORIGIN}/explore/${city.id}`, lastModified: exploreLastMod })),
+    ...verifiedPlaces.map((place) => ({
+      url: `${SITE_ORIGIN}/place/${place.savvy_place_id}`,
+      lastModified: place.updated_at?.slice(0, 10) || exploreLastMod,
+    })),
     { url: `${SITE_ORIGIN}/shanghai`, lastModified: shanghaiLastMod },
     ...["about", "contact", "privacy", "support", "docs", "earlyaccess"].map(path => ({ url: `${SITE_ORIGIN}/${path}` })),
     { url: `${SITE_ORIGIN}/metro`, lastModified: metroLastMod },

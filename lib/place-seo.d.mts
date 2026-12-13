@@ -1,0 +1,94 @@
+import type { CityFacet, SocialPlaceWithLinks } from "./social-places";
+import type { ExploreFaqItem } from "./explore-seo.mjs";
+
+export const PLACE_STATIC_LIMIT: number;
+export const PLACE_SLUG_RE: RegExp;
+
+export interface CleanedConsensusList {
+  en: string[];
+  zh: string[];
+  primary: string[];
+}
+
+export interface PlacePageMeta {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  canonicalUrl: string;
+  displayName: string;
+  englishName: string | null;
+  hasDistinctEnglishName: boolean;
+  bilingualName: string;
+  categoryLabelEn: string;
+  categoryLabelZh: string;
+  regionId: string;
+  countryCode: string;
+  countryNameEn: string;
+  countryNameZh: string;
+  isMainland: boolean;
+}
+
+export function isValidPlaceSlug(slug: unknown): slug is string;
+
+export function isVerifiedPlaceEligible(
+  place: SocialPlaceWithLinks | null | undefined,
+): place is SocialPlaceWithLinks;
+
+export function scorePlaceSignal(place: SocialPlaceWithLinks): number;
+
+export function rankPlacesForStaticGen(
+  places: readonly SocialPlaceWithLinks[],
+  limit?: number,
+): SocialPlaceWithLinks[];
+
+export function cleanPlaceHighlights(
+  place: SocialPlaceWithLinks,
+  maxItems?: number,
+): CleanedConsensusList;
+
+export function cleanPlaceCaveats(
+  place: SocialPlaceWithLinks,
+  maxItems?: number,
+): CleanedConsensusList;
+
+export function formatPlaceHeadlineName(place: SocialPlaceWithLinks): {
+  canonical: string;
+  enName: string | null;
+  hasDistinctEn: boolean;
+  bilingual: string;
+};
+
+export function buildPlaceMeta(input: {
+  origin: string;
+  place: SocialPlaceWithLinks;
+  city: CityFacet;
+}): PlacePageMeta;
+
+export function buildPlaceFaq(input: {
+  place: SocialPlaceWithLinks;
+  city: CityFacet;
+  meta: PlacePageMeta;
+  highlights: CleanedConsensusList;
+  caveats: CleanedConsensusList;
+}): ExploreFaqItem[];
+
+export function buildPlaceSchema(input: {
+  origin: string;
+  place: SocialPlaceWithLinks;
+  city: CityFacet;
+  meta: PlacePageMeta;
+  faqs: readonly ExploreFaqItem[];
+  generatedAt: string;
+}): Record<string, unknown>;
+
+export function buildPlaceMarkdown(input: {
+  origin: string;
+  place: SocialPlaceWithLinks;
+  city: CityFacet;
+  meta: PlacePageMeta;
+  faqs: readonly ExploreFaqItem[];
+  highlights: CleanedConsensusList;
+  caveats: CleanedConsensusList;
+  generatedAt: string;
+  resourcesBlock?: string;
+}): string;

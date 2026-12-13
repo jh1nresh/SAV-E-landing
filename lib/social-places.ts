@@ -13,6 +13,12 @@ import {
   type SocialPlacePackPublic,
 } from "./social-places-filter.mjs";
 import {
+  PLACE_STATIC_LIMIT,
+  isValidPlaceSlug,
+  isVerifiedPlaceEligible,
+  rankPlacesForStaticGen,
+} from "./place-seo.mjs";
+import {
   buildAppleMapsLink,
   getCityDisplayLabel,
   hydrateCityShardPlaces,
@@ -63,6 +69,7 @@ let cachedPack: SocialPlacePackPublic | null = null;
 let cachedSummary: SocialPlaceSummaryPublic | null = null;
 let cachedPlacesWithLinks: SocialPlaceWithLinks[] | null = null;
 let cachedPlacesByCity: Map<string, SocialPlaceWithLinks[]> | null = null;
+let cachedPlacesBySlug: Map<string, SocialPlaceWithLinks> | null = null;
 let cachedCities: CityFacet[] | null = null;
 let cachedCityById: Map<string, CityFacet> | null = null;
 let cachedCreators: CreatorProfilePublic[] | null = null;
@@ -152,11 +159,14 @@ export function getSocialPlaceSummary(): SocialPlaceSummaryPublic {
 function ensurePlaceIndexes(): {
   all: SocialPlaceWithLinks[];
   byCity: Map<string, SocialPlaceWithLinks[]>;
+  bySlug: Map<string, SocialPlaceWithLinks>;
 } {
-  if (!cachedPlacesWithLinks || !cachedPlacesByCity) {
+  if (!cachedPlacesWithLinks || !cachedPlacesByCity || !cachedPlacesBySlug) {
     const all = joinPlacesWithLinks(getSocialPlacePack());
     const byCity = new Map<string, SocialPlaceWithLinks[]>();
+    const bySlug = new Map<string, SocialPlaceWithLinks>();
     for (const place of all) {
+      bySlug.set(place.savvy_place_id, place);
       let bucket = byCity.get(place.city);
       if (!bucket) {
         bucket = [];
@@ -166,8 +176,57 @@ function ensurePlaceIndexes(): {
     }
     cachedPlacesWithLinks = all;
     cachedPlacesByCity = byCity;
+    cachedPlacesBySlug = bySlug;
   }
-  return { all: cachedPlacesWithLinks, byCity: cachedPlacesByCity };
+  return {
+    all: cachedPlacesWithLinks,
+    byCity: cachedPlacesByCity,
+    bySlug: cachedPlacesBySlug,
+  };
+}
+
+/**
+ * Tier-1 / Tier-2 verified-only place lookup by slug (`savvy_place_id`).
+ * Strictly never falls back to Tier-3 `places-directory.public.json.gz`.
+ */
+export function getVerifiedSocialPlaceBySlug(slug: string): SocialPlaceWithLinks | null {
+  if (!isValidPlaceSlug(slug)) return null;
+  const { bySlug } = ensurePlaceIndexes();
+  const place = bySlug.get(slug);
+  if (!place || !isVerifiedPlaceEligible(place)) return null;
+  return place;
+}
+
+export function getTopVerifiedSocialPlacesForStaticGen(
+  limit = PLACE_STATIC_LIMIT,
+): SocialPlaceWithLinks[] {
+  const { all } = ensurePlaceIndexes();
+  return rankPlacesForStaticGen(all, limit);
+}
+
+export function getRelatedVerifiedPlacesInCity(
+  place: SocialPlaceWithLinks,
+  limit = 6,
+): SocialPlaceWithLinks[] {
+  const safeLimit = Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : 6;
+  const { byCity } = ensurePlaceIndexes();
+  const cityPlaces = byCity.get(place.city) ?? [];
+  const sameDistrict: SocialPlaceWithLinks[] = [];
+  const otherDistrict: SocialPlaceWithLinks[] = [];
+  const targetDistrict = place.district?.trim().toLowerCase() ?? "";
+
+  for (const candidate of cityPlaces) {
+    if (candidate.savvy_place_id === place.savvy_place_id) continue;
+    if (!isVerifiedPlaceEligible(candidate)) continue;
+    if (targetDistrict && candidate.district?.trim().toLowerCase() === targetDistrict) {
+      sameDistrict.push(candidate);
+    } else {
+      otherDistrict.push(candidate);
+    }
+    if (sameDistrict.length >= safeLimit) break;
+  }
+
+  return [...sameDistrict, ...otherDistrict].slice(0, safeLimit);
 }
 
 export function getVerifiedSocialPlaces(filters?: {

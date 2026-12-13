@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/v1/places/*": ["./lib/places-directory.public.json.gz"],
     "/api/mcp": ["./lib/places-directory.public.json.gz"],
+    "/place/[slug]": [
+      "./lib/social-places.public.json",
+      "./lib/social-places-summary.public.json",
+    ],
   },
   async redirects() {
     return [
@@ -89,6 +93,7 @@ const nextConfig: NextConfig = {
       },
       { source: "/explore", headers: publicHtmlHeaders },
       { source: "/explore/:path*", headers: publicHtmlHeaders },
+      { source: "/place/:path*", headers: publicHtmlHeaders },
       { source: "/metro", headers: publicHtmlHeaders },
       { source: "/metro/:path*", headers: publicHtmlHeaders },
       { source: "/shanghai", headers: publicHtmlHeaders },
