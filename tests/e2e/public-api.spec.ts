@@ -33,6 +33,14 @@ test("official Savvy API resources are discoverable and describe live read opera
   expect(dirParams).toEqual(["q", "city", "china_only", "limit"]);
   const docsHtml = await (await request.get("/docs")).text();
   expect(docsHtml).toContain("/api/v1/places/directory");
+  expect(docsHtml).not.toContain("73 cities");
+  expect(docsHtml).not.toContain("5,127+");
+  const docsMd = await (await request.get("/docs.md")).text();
+  expect(docsMd).toContain("/api/v1/places/directory");
+  expect(docsMd).not.toMatch(/no supported public account API,\s*MCP server/i);
+  const mcpManifest = await (await request.get("/api/mcp")).json();
+  expect(mcpManifest.description).toContain(`${mcpManifest.catalog_stats.cities_covered} cities`);
+  expect(docsHtml).toContain(`${mcpManifest.catalog_stats.cities_covered} cities`);
   const ids = new Set();
   for (const operations of Object.values(spec.paths)) {
     const ops = operations as Record<string, { operationId: string; description: string }>;

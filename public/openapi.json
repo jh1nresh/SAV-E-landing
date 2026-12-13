@@ -3,7 +3,7 @@
   "info": {
     "title": "Savvy Clean Reviews & Public Content API",
     "version": "1.2.0",
-    "description": "Read-only access to Savvy's 98,021-place 3-tier catalog — combining the ad-free Clean Review Engine (creator-verified places across 73+ cities and 117 Taipei/Shanghai metro stations) with 92,550+ unreviewed Tier-3 map directory listings — plus the Streamable HTTP Remote MCP Server, travel guides, and public Threads posts. Authentication is not required. The API does not access personal trips, saved places or accounts.",
+    "description": "Read-only access to Savvy's 98,021-place 3-tier catalog — combining the ad-free Clean Review Engine (7,356+ creator-verified places across 81 cities and 117 Taipei/Shanghai metro stations) with 92,550+ unreviewed Tier-3 map directory listings — plus the Streamable HTTP Remote MCP Server, travel guides, and public Threads posts. Authentication is not required. The API does not access personal trips, saved places or accounts.",
     "contact": {
       "name": "Savvy API & MCP documentation",
       "url": "https://savvy.jeezlabs.io/docs"
@@ -102,7 +102,7 @@
       "get": {
         "operationId": "searchCleanReviews",
         "summary": "Search ad-free verified places and metro station restaurants",
-        "description": "Full-catalog free-text search across Savvy's 5,127+ social consensus places and 117 Taipei/Shanghai metro station food guides. Returns structured Clean Review verdicts with sponsored PR posts and 5-star review incentives stripped, plus helpful nearby suggestions when a query is not yet verified.",
+        "description": "Full-catalog free-text search across Savvy's 7,356+ verified places across 81 cities, 117 Taipei/Shanghai metro station food guides, and 92,550+ Tier-3 directory listings in the 98,021-place 3-tier catalog. Verified reviews always rank ahead of unreviewed directory listings, with sponsored PR posts and 5-star review incentives stripped and helpful nearby suggestions when a query is not yet listed.",
         "security": [],
         "parameters": [
           {
@@ -120,7 +120,7 @@
             "name": "city",
             "in": "query",
             "required": false,
-            "description": "Optional city slug or name (e.g. taipei, shanghai, tokyo, seoul). Omit or pass all to search across all 73 cities.",
+            "description": "Optional city slug or name (e.g. taipei, shanghai, tokyo, seoul). Omit or pass all to search across all 81 cities.",
             "example": "taipei",
             "schema": {
               "type": "string",
@@ -217,7 +217,7 @@
             "name": "city",
             "in": "query",
             "required": false,
-            "description": "Optional city slug or name (e.g. taipei, shanghai, tokyo). Normalized to a canonical city slug; omit or pass all to search across all covered cities.",
+            "description": "Optional city slug (e.g. taipei, shanghai, tokyo, hong_kong; case-insensitive, alias hongkong -> hong_kong). Omit or pass all to search across all covered cities.",
             "example": "taipei",
             "schema": {
               "type": "string",

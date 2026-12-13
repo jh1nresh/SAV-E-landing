@@ -6,8 +6,10 @@ import { DocsHubClient } from "./DocsHubClient";
 import "./docs.css";
 
 const DOCS_TITLE = "Savvy Clean Review Protocol, REST API & Remote MCP Server";
-const DOCS_DESCRIPTION =
-  "Read-only Clean Reviews REST API and Streamable HTTP Remote MCP Server covering 5,127+ ad-free verified places across 73 cities and 117 Taipei/Shanghai metro stations. OpenAPI 3.1.1 spec, MCP tools, and cURL quickstart.";
+
+function buildDocsDescription(stats = getCatalogStats()): string {
+  return `Read-only Clean Reviews REST API and Streamable HTTP Remote MCP Server covering ${stats.verified_places.toLocaleString()}+ ad-free verified places across ${stats.cities_covered} cities and ${stats.metro_stations} Taipei/Shanghai metro stations, plus ${stats.directory_places.toLocaleString()}+ Tier-3 listings in Savvy's ${stats.total_catalog_places.toLocaleString()}-place 3-tier catalog. OpenAPI 3.1.1 spec, MCP tools, and cURL quickstart.`;
+}
 
 const ORG_SAME_AS = [
   "https://www.threads.com/@savvysave_",
@@ -17,23 +19,26 @@ const ORG_SAME_AS = [
   "https://github.com/jh1nresh/SAV-E-landing",
 ];
 
-export const metadata: Metadata = {
-  title: DOCS_TITLE,
-  description: DOCS_DESCRIPTION,
-  alternates: {
-    canonical: `${SITE_ORIGIN}/docs`,
-    types: { "text/markdown": `${SITE_ORIGIN}/docs.md` },
-  },
-  openGraph: {
+export function generateMetadata(): Metadata {
+  const description = buildDocsDescription();
+  return {
     title: DOCS_TITLE,
-    description: DOCS_DESCRIPTION,
-    url: `${SITE_ORIGIN}/docs`,
-    type: "website",
-    images: [{ url: "/assets/savvy-share-monochrome.png", width: 1200, height: 630, alt: "Savvy" }],
-  },
-};
+    description,
+    alternates: {
+      canonical: `${SITE_ORIGIN}/docs`,
+      types: { "text/markdown": `${SITE_ORIGIN}/docs.md` },
+    },
+    openGraph: {
+      title: DOCS_TITLE,
+      description,
+      url: `${SITE_ORIGIN}/docs`,
+      type: "website",
+      images: [{ url: "/assets/savvy-share-monochrome.png", width: 1200, height: 630, alt: "Savvy" }],
+    },
+  };
+}
 
-function docsStructuredData() {
+function docsStructuredData(description: string) {
   const url = `${SITE_ORIGIN}/docs`;
   const orgId = `${SITE_ORIGIN}/#organization`;
   return {
@@ -51,7 +56,7 @@ function docsStructuredData() {
         "@type": "TechArticle",
         "@id": `${url}#article`,
         headline: DOCS_TITLE,
-        description: DOCS_DESCRIPTION,
+        description,
         url,
         inLanguage: "en",
         author: { "@id": orgId },
@@ -71,11 +76,12 @@ function docsStructuredData() {
 
 export default function Docs() {
   const stats = getCatalogStats();
+  const description = buildDocsDescription(stats);
   return (
     <main>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(docsStructuredData()) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(docsStructuredData(description)) }}
       />
       <DocsHubClient stats={stats} />
     </main>

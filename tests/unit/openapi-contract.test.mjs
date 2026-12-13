@@ -27,9 +27,24 @@ registerHooks({
     }
     return nextResolve(specifier, context);
   },
+  load(url, context, nextLoad) {
+    if (url.startsWith("file:") && url.endsWith(".json")) {
+      return {
+        format: "json",
+        source: readFileSync(fileURLToPath(url), "utf8"),
+        shortCircuit: true,
+      };
+    }
+    return nextLoad(url, context);
+  },
 });
 
 const directoryRoute = await import("../../app/api/v1/places/directory/route.ts");
+const directoryMod = await import("../../lib/places-directory.ts");
+const engineMod = await import("../../lib/clean-review-engine.ts");
+const mcpRoute = await import("../../app/api/mcp/route.ts");
+const markdownMod = await import("../../lib/markdown.ts");
+const siteContentMod = await import("../../lib/site-content.ts");
 
 function resolveRef(spec, ref) {
   assert.ok(ref.startsWith("#/components/schemas/"), `unsupported $ref: ${ref}`);
@@ -310,4 +325,200 @@ test("/docs hub client documents GET /api/v1/places/directory in both REST list 
   assert.match(docsSrc, /\/api\/v1\/places\/directory\?q=&amp;city=&amp;china_only=&amp;limit=/);
   assert.match(docsSrc, /\/api\/v1\/places\/directory\?q=coffee&city=taipei&limit=5/);
   assert.match(docsSrc, /className="guide-header"/);
+  assert.doesNotMatch(docsSrc, /\b73\s*(?:cities|座城市|都市|개 도시)/, "DocsHubClient.tsx must not hardcode stale 73 cities");
+  assert.doesNotMatch(docsSrc, /5,127\+/, "DocsHubClient.tsx must not hardcode stale 5,127+ places");
+});
+
+test("cross-surface invariant: /docs.md, /llms.txt, /api/mcp, /docs metadata, site-content, and /openapi.json agree on live city counts and never claim MCP is unshipped", async () => {
+  const stats = engineMod.getCatalogStats();
+  const cityCountStr = String(stats.cities_covered);
+  const totalCatalogStr = stats.total_catalog_places.toLocaleString();
+  const spec = JSON.parse(readFileSync(join(repoRoot, "public/openapi.json"), "utf8"));
+
+  // 1. OpenAPI static descriptions match live catalog stats (catches future drift in CI)
+  assert.ok(spec.info.description.includes(`${cityCountStr} cities`), `openapi.json info.description must cite ${cityCountStr} cities`);
+  assert.ok(spec.info.description.includes(totalCatalogStr), `openapi.json info.description must cite ${totalCatalogStr}`);
+  const searchOp = spec.paths["/api/v1/places/search"].get;
+  assert.ok(searchOp.description.includes(`${cityCountStr} cities`), "openapi.json search description must match live city count");
+  const searchCityParam = searchOp.parameters.find((p) => p.name === "city");
+  assert.ok(searchCityParam.description.includes(`${cityCountStr} cities`), "openapi.json search city param must match live city count");
+  assert.doesNotMatch(JSON.stringify(spec), /\b73\+?\s*cities|5,127\+/);
+
+  // 2. /api/mcp GET discovery & POST initialize instructions match live catalog_stats
+  const mcpGetBody = await mcpRoute.GET().json();
+  assert.equal(mcpGetBody.catalog_stats.cities_covered, stats.cities_covered);
+  assert.ok(mcpGetBody.description.includes(`${cityCountStr} cities`), "MCP GET description must match catalog_stats.cities_covered");
+  assert.doesNotMatch(mcpGetBody.description, /\b73\s*cities/);
+
+  const mcpInitRes = await mcpRoute.POST(
+    new Request("https://savvy.jeezlabs.io/api/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "test", version: "1.0" } },
+      }),
+    }),
+  );
+  const mcpInitBody = await mcpInitRes.json();
+  assert.ok(mcpInitBody.result.instructions.includes(`${cityCountStr} cities`), "MCP initialize.instructions must match live city count");
+  assert.doesNotMatch(mcpInitBody.result.instructions, /\b73\s*cities/);
+
+  // 3. /llms.txt, /docs.md, and / markdown match live counts and never claim MCP is unshipped
+  const llmsTxt = markdownMod.getLlmsText();
+  const docsMd = markdownMod.markdownFor("/docs");
+  const homeMd = markdownMod.markdownFor("/");
+  assert.ok(llmsTxt.includes(`${cityCountStr} cities`), "/llms.txt must cite live city count");
+  assert.ok(llmsTxt.includes(totalCatalogStr), "/llms.txt must cite live total catalog count");
+  assert.doesNotMatch(llmsTxt, /5,471\+|\b73\s*cities/);
+
+  assert.ok(docsMd && docsMd.includes(`${cityCountStr} cities`), "/docs.md must cite live city count");
+  assert.ok(docsMd.includes("/api/v1/places/directory"), "/docs.md must document /api/v1/places/directory");
+  assert.ok(docsMd.includes("/api/mcp"), "/docs.md must document /api/mcp");
+  assert.doesNotMatch(docsMd, /no supported public account API,\s*MCP server/i, "/docs.md must not contradict shipped MCP server");
+
+  assert.ok(homeMd && homeMd.includes(`${cityCountStr} 城`), "/ markdown must cite live city count");
+  assert.doesNotMatch(homeMd, /73 城/);
+
+  // 4. app/docs/page.tsx derives metadata description dynamically from getCatalogStats()
+  const docsPageSrc = readFileSync(join(repoRoot, "app/docs/page.tsx"), "utf8");
+  assert.match(docsPageSrc, /getCatalogStats\(\)/);
+  assert.match(docsPageSrc, /stats\.cities_covered/);
+  assert.doesNotMatch(docsPageSrc, /\b73\s*cities|5,127\+/);
+
+  // 5. All 5 locales in lib/site-content.ts never claim MCP server is unavailable
+  const forbiddenMcpDenial = [
+    /no supported public account API,\s*MCP server/i,
+    /未提供公開帳號 API、MCP 伺服器/,
+    /不提供公开账号 API、MCP 服务器/,
+    /公開アカウント API・MCP サーバー・SDK・CLI は提供していません/,
+    /공개 계정 API,\s*MCP 서버,\s*SDK,\s*CLI는 제공하지 않습니다/,
+  ];
+  for (const [locale, pages] of Object.entries(siteContentMod.infoPagesByLang)) {
+    const docsBlob = JSON.stringify(pages.docs);
+    for (const pattern of forbiddenMcpDenial) {
+      assert.doesNotMatch(docsBlob, pattern, `site-content.ts (${locale}) must not claim MCP server is unshipped`);
+    }
+    assert.ok(docsBlob.includes("/api/mcp"), `site-content.ts (${locale}) docs should reference /api/mcp`);
+  }
+});
+
+test("parameterized boundary matrix for GET /api/v1/places/directory covers q, city, china_only, limit, and unknown params", async () => {
+  const spec = JSON.parse(readFileSync(join(repoRoot, "public/openapi.json"), "utf8"));
+  const successSchema = spec.paths["/api/v1/places/directory"].get.responses["200"].content["application/json"].schema;
+  const problemSchema = spec.paths["/api/v1/places/directory"].get.responses["400"].content["application/problem+json"].schema;
+
+  // Valid boundary cases -> 200 conforming to PlacesDirectorySearchResponse
+  const validCases = [
+    { qs: "", check: (b) => assert.equal(b.places.length, 0) },
+    { qs: "q=%20%20%20", check: (b) => assert.equal(b.places.length, 0) },
+    { qs: "q=...", check: (b) => assert.equal(b.places.length, 0) },
+    { qs: `q=${"a".repeat(160)}`, check: (b) => assert.equal(b.query.length, 160) },
+    { qs: `q=%20%20${"a".repeat(160)}%20%20`, check: (b) => assert.equal(b.query.length, 160) },
+    { qs: "q=coffee&city=all&limit=2", check: (b) => assert.equal(b.city, null) },
+    { qs: "q=coffee&city=ALL&limit=2", check: (b) => assert.equal(b.city, null) },
+    { qs: "q=%E5%92%96%E5%95%A1&city=TAIPEI&limit=2", check: (b) => assert.equal(b.city, "taipei") },
+    { qs: "q=coffee&city=hongkong&limit=2", check: (b) => assert.equal(b.city, "hong_kong") },
+    { qs: "q=coffee&city=atlantis&limit=5", check: (b) => assert.equal(b.total_matches, 0) },
+    { qs: `q=coffee&city=${"c".repeat(64)}`, check: (b) => assert.equal(b.places.length, 0) },
+    { qs: "q=%E5%92%96%E5%95%A1&china_only=TRUE&limit=3", check: (b) => assert.ok(b.places.every((p) => p.region_jurisdiction === "CN_MAINLAND")) },
+    { qs: "q=%E5%92%96%E5%95%A1&china_only=1&limit=3", check: (b) => assert.ok(b.places.every((p) => p.region_jurisdiction === "CN_MAINLAND")) },
+    { qs: "q=%E5%92%96%E5%95%A1&city=taipei&china_only=yes&limit=2", check: (b) => assert.ok(b.places.length >= 1) },
+    { qs: "q=%E5%92%96%E5%95%A1&limit=1", check: (b) => assert.equal(b.places.length, 1) },
+    { qs: "q=%E5%92%96%E5%95%A1&limit=30", check: (b) => assert.equal(b.places.length, 30) },
+    { qs: "q=%E5%92%96%E5%95%A1&limit=31", check: (b) => assert.equal(b.places.length, 30) },
+    { qs: "q=%E5%92%96%E5%95%A1&limit=999999999999", check: (b) => assert.equal(b.places.length, 30) },
+    { qs: "q=%E5%92%96%E5%95%A1&city=taipei&limit=2&offset=25", check: (b) => assert.equal(b.places.length, 2) },
+  ];
+
+  for (const { qs, check } of validCases) {
+    const res = await directoryRoute.GET(new Request(`https://savvy.jeezlabs.io/api/v1/places/directory?${qs}`));
+    assert.equal(res.status, 200, `expected 200 for ?${qs}`);
+    const body = await res.json();
+    validateAgainstSchema(spec, successSchema, body, `valid(?${qs.slice(0, 40)})`);
+    check(body);
+  }
+
+  // Invalid boundary cases -> 400 Problem Details
+  const invalidCases = [
+    ["limit=0", "invalid_limit"],
+    ["limit=-1", "invalid_limit"],
+    ["limit=abc", "invalid_limit"],
+    ["limit=12.5", "invalid_limit"],
+    ["limit=1e2", "invalid_limit"],
+    ["limit=%2B5", "invalid_limit"],
+    [`limit=${"9".repeat(400)}`, "invalid_limit"],
+    [`q=${"a".repeat(161)}`, "invalid_query"],
+    [`city=${"c".repeat(65)}`, "invalid_city"],
+  ];
+
+  for (const [qs, expectedCode] of invalidCases) {
+    const res = await directoryRoute.GET(new Request(`https://savvy.jeezlabs.io/api/v1/places/directory?${qs}`));
+    assert.equal(res.status, 400, `expected 400 for ?${qs.slice(0, 40)}`);
+    assert.match(res.headers.get("Content-Type") ?? "", /application\/problem\+json/i);
+    const problem = await res.json();
+    validateAgainstSchema(spec, problemSchema, problem, `invalid(?${qs.slice(0, 40)})`);
+    assert.equal(problem.code, expectedCode);
+  }
+});
+
+test("property invariant: searchPlacesDirectory preserves prefix consistency and total_matches across limits, and stats match gzip metadata", async () => {
+  const { gunzipSync } = await import("node:zlib");
+  const spec = JSON.parse(readFileSync(join(repoRoot, "public/openapi.json"), "utf8"));
+  const placeSchema = spec.components.schemas.DirectoryPlace;
+
+  // 1. Directory stats match gzip metadata 100%
+  const stats = directoryMod.getDirectoryStats();
+  const fullParsed = JSON.parse(
+    gunzipSync(readFileSync(join(repoRoot, "lib/places-directory.public.json.gz"))).toString("utf8"),
+  );
+  assert.equal(stats.total_catalog_places, fullParsed.total_catalog_places);
+  assert.equal(stats.directory_only_count, fullParsed.directory_only_count);
+  assert.equal(stats.cities_covered, fullParsed.cities_covered);
+  assert.equal(stats.generated_at, fullParsed.generated_at);
+
+  // 2. Prefix consistency & total_matches invariance across diverse queries & limits
+  // Includes the previously failing counterexample: { q: "coffee", city: "taipei" }
+  const queries = [
+    { q: "coffee", city: "taipei", chinaOnly: false },
+    { q: "咖啡", city: "taipei", chinaOnly: false },
+    { q: "牛肉麵", city: "taipei", chinaOnly: false },
+    { q: "牛肉面", city: "taipei", chinaOnly: false },
+    { q: "cafe", city: "shanghai", chinaOnly: true },
+    { q: "咖啡", city: null, chinaOnly: true },
+    { q: "ramen", city: null, chinaOnly: false },
+    { q: "sushi", city: null, chinaOnly: false },
+    { q: "永康", city: "taipei", chinaOnly: false },
+    { q: "bubble tea", city: null, chinaOnly: false },
+  ];
+  const limits = [1, 3, 5, 10, 25];
+
+  for (const opts of queries) {
+    const baseline = directoryMod.searchPlacesDirectory({ ...opts, limit: 25 });
+    const baseIds = baseline.places.map((p) => p.savvy_place_id);
+    for (const place of baseline.places.slice(0, 3)) {
+      validateAgainstSchema(spec, placeSchema, place, `prop(${opts.q})`);
+    }
+    for (const limit of limits) {
+      const res = directoryMod.searchPlacesDirectory({ ...opts, limit });
+      assert.equal(
+        res.total_matches,
+        baseline.total_matches,
+        `total_matches drifted for ${JSON.stringify(opts)} at limit=${limit}`,
+      );
+      assert.equal(
+        res.places.length,
+        Math.min(limit, baseline.total_matches),
+        `places.length mismatch for ${JSON.stringify(opts)} at limit=${limit}`,
+      );
+      const ids = res.places.map((p) => p.savvy_place_id);
+      assert.deepEqual(
+        ids,
+        baseIds.slice(0, limit),
+        `prefix consistency violated for ${JSON.stringify(opts)} at limit=${limit}`,
+      );
+    }
+  }
 });
