@@ -59,7 +59,7 @@ Savvy 社群|Savvy 社交账号|Savvy on social media|Savvy 公式SNS|Savvy 공�
 取得 TestFlight 連結|获取 TestFlight 链接|Get TestFlight Link|TestFlight リンクを受け取る|TestFlight 링크 받기
 加入測試名單|加入测试名单|Get early access|先行アクセスに登録|얼리 액세스 신청
 把想去的地方，排進下一趟行程。|把想去的地方，排进下一趟行程。|Turn places you save into places you go.|保存した場所を、次の旅プランへ。|저장한 장소를 다음 여행 일정으로.
-滑到一家想吃的店？把貼文連結分享給 Savvy，確認是哪一家，再存到自己的地圖。免費版可保存 50 個地點且 AI 地點擷取免費開放，Pro 版無上限。|刷到一家想吃的店？把帖子链接分享给 Savvy，确认是哪一家，再存到自己的地图。免费版可保存 50 个地点且 AI 地点提取免费开放，Pro 版无上限。|Found somewhere you want to eat? Share the post with Savvy, confirm the spot, and save it to your map. Free keeps 50 saved places with free AI place extraction; Pro unlocks unlimited places.|気になるお店を見つけたら、投稿リンクを Savvy に共有してお店を確認し、自分の地図に保存。無料版は50か所まで保存可能で AI 場所抽出も無料、Pro 版は無制限です。|가고 싶은 가게를 발견했다면 게시물 링크를 Savvy에 공유해 지점을 확인하고 내 지도에 저장하세요. 무료 플랜은 50곳 저장과 AI 장소 추출을 무료로 제공하며, Pro는 무제한입니다.
+滑到一家想吃的店？把貼文連結分享給 Savvy，確認是哪一家，再存到自己的地圖。免費版可保存 15 個地點且 AI 地點擷取免費開放，Pro 版無上限（年訂享 7 天試用）。|刷到一家想吃的店？把帖子链接分享给 Savvy，确认是哪一家，再存到自己的地图。免费版可保存 15 个地点且 AI 地点提取免费开放，Pro 版无上限（年订享 7 天试用）。|Found somewhere you want to eat? Share the post with Savvy, confirm the spot, and save it to your map. Free keeps 15 saved places with free AI place extraction; Pro unlocks unlimited places with a 7-day annual free trial.|気になるお店を見つけたら、投稿リンクを Savvy に共有してお店を確認し、自分の地図に保存。無料版は15か所まで保存可能で AI 場所抽出も無料、Pro 版は無制限（年額7日間無料試用）です。|가고 싶은 가게를 발견했다면 게시물 링크를 Savvy에 공유해 지점을 확인하고 내 지도에 저장하세요. 무료 플랜은 15곳 저장과 AI 장소 추출을 무료로 제공하며, Pro는 무제한(연간 7일 무료 체험)입니다.
 前往 App Store 下載 Savvy|前往 App Store 下载 Savvy|Download Savvy on the App Store|App Store で Savvy をダウンロード|App Store에서 Savvy 다운로드
 2026 美食地圖 App 比較|2026 美食地图 App 对比|2026 food-map app comparison|2026年 グルメマップアプリ比較|2026 맛집 지도 앱 비교
 App 介面示意|App 界面预览|App preview|アプリ画面プレビュー|앱 미리보기
@@ -148,7 +148,7 @@ Savvy Pocket City 地圖：在台北城市地圖上探索收藏的地點。|Savv
 捷運美食地圖快捷入口|地铁美食地图快捷入口|Metro food map quick links|駅グルメマップへのショートカット|지하철 맛집 지도 바로가기
 台北捷運|台北捷运|Taipei Metro|台北MRT|타이베이 MRT
 Savvy 簡介與站內規模|Savvy 简介与站内规模|About Savvy and library stats|Savvy 概要と収録数|Savvy 소개 및 수록 현황
-存下 IG、Threads 與小紅書美食貼文並核對分店；免登入即可在瀏覽器試排行程，免費版可存 50 處地點且 AI 擷取免費不鎖 Pro。|存下 IG、Threads 与小红书美食帖子并核对分店；免登录即可在浏览器试排行程，免费版可存 50 处地点且 AI 提取免费不锁 Pro。|Save IG, Threads & RedNote food links with branch checks; plan in the browser with no login, and save up to 50 places free with free AI extraction.|IG・Threads・RED のグルメ投稿を保存して支店を確認。ログイン不要でブラウザから旅程作成でき、無料版は50か所保存・AI抽出も無料です。|IG·Threads·샤오홍슈 맛집 게시물을 저장하고 지점을 확인하세요. 로그인 없이 브라우저에서 일정을 짜고, 무료로 50곳 저장과 AI 추출을 이용할 수 있습니다.
+存下 IG、Threads 與小紅書美食貼文並核對分店；免登入即可在瀏覽器試排行程，免費版可存 15 處地點且 AI 擷取免費不鎖 Pro。|存下 IG、Threads 与小红书美食帖子并核对分店；免登录即可在浏览器试排行程，免费版可存 15 处地点且 AI 提取免费不锁 Pro。|Save IG, Threads & RedNote food links with branch checks; plan in the browser with no login, and save up to 15 places free with free AI extraction.|IG・Threads・RED のグルメ投稿を保存して支店を確認。ログイン不要でブラウザから旅程作成でき、無料版は15か所保存・AI抽出も無料です。|IG·Threads·샤오홍슈 맛집 게시물을 저장하고 지점을 확인하세요. 로그인 없이 브라우저에서 일정을 짜고, 무료로 15곳 저장과 AI 추출을 이용할 수 있습니다.
 全站收錄規模|全站收录规模|Site library scale|サイト全体の収録数|사이트 수록 규모
 捷運站美食|地铁站美食|Metro stations|駅グルメ|지하철역 맛집
 整理指南|整理指南|Saving guides|整理ガイド|정리 가이드
