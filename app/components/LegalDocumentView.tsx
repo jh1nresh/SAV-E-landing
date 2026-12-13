@@ -1,31 +1,49 @@
 "use client";
 
-import {
-  APPLE_MANAGE_SUBSCRIPTIONS_URL,
-  APPLE_STANDARD_EULA_URL,
-  LEGAL_CONTACT_EMAIL,
-  LEGAL_LINK_LABELS,
-  PRIVACY_DOC_BY_LANG,
-  TERMS_DOC_BY_LANG,
-} from "../../lib/legal-content";
-import { hrefWithLang, pickLang } from "../site";
+import type { LegalDocument } from "../../lib/legal-content";
+import { hrefWithLang, pickLang, type SiteLang } from "../site";
 import { DocumentTitleSync, useSiteLang } from "../SiteChrome";
 
 export type LegalDocKind = "privacy" | "terms";
 
-export function LegalDocumentView({ kind }: { kind: LegalDocKind }) {
+export interface LegalDocumentViewProps {
+  kind: LegalDocKind;
+  docsByLang: Record<SiteLang, LegalDocument>;
+  effectiveDate: string;
+  operatorName: string;
+  contactEmail: string;
+  manageSubscriptionsUrl: string;
+  appleStandardEulaUrl: string;
+  linkLabels: {
+    readonly privacy: Readonly<Record<SiteLang, string>>;
+    readonly terms: Readonly<Record<SiteLang, string>>;
+    readonly support: Readonly<Record<SiteLang, string>>;
+    readonly manageSubscriptions: Readonly<Record<SiteLang, string>>;
+    readonly appleEula: Readonly<Record<SiteLang, string>>;
+  };
+}
+
+export function LegalDocumentView({
+  kind,
+  docsByLang,
+  effectiveDate,
+  operatorName,
+  contactEmail,
+  manageSubscriptionsUrl,
+  appleStandardEulaUrl,
+  linkLabels,
+}: LegalDocumentViewProps) {
   const { lang } = useSiteLang();
-  const byLang = kind === "privacy" ? PRIVACY_DOC_BY_LANG : TERMS_DOC_BY_LANG;
-  const doc = byLang[lang];
+  const doc = docsByLang[lang];
 
   return (
     <main className="legal" lang={lang} data-legal-doc={kind}>
       <DocumentTitleSync
-        zh={byLang["zh-Hant"].title}
-        zhHans={byLang["zh-Hans"].title}
-        en={byLang.en.title}
-        ja={byLang.ja.title}
-        ko={byLang.ko.title}
+        zh={docsByLang["zh-Hant"].title}
+        zhHans={docsByLang["zh-Hans"].title}
+        en={docsByLang.en.title}
+        ja={docsByLang.ja.title}
+        ko={docsByLang.ko.title}
       />
 
       <h1 className="h">{doc.title}</h1>
@@ -34,17 +52,17 @@ export function LegalDocumentView({ kind }: { kind: LegalDocKind }) {
         <div>
           <dt>{doc.effectiveLabel}</dt>
           <dd>
-            <time dateTime={doc.effectiveDate}>{doc.effectiveDate}</time>
+            <time dateTime={effectiveDate}>{effectiveDate}</time>
           </dd>
         </div>
         <div>
           <dt>{doc.operatorLabel}</dt>
-          <dd>{doc.operatorValue}</dd>
+          <dd>{operatorName}</dd>
         </div>
         <div>
           <dt>{doc.contactLabel}</dt>
           <dd>
-            <a href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</a>
+            <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
           </dd>
         </div>
       </dl>
@@ -94,33 +112,33 @@ export function LegalDocumentView({ kind }: { kind: LegalDocKind }) {
       <nav className="legal-links" aria-label={doc.relatedLinksLabel}>
         {kind === "privacy" ? (
           <a href={hrefWithLang("/terms", lang)}>
-            {pickLang(LEGAL_LINK_LABELS.terms, lang)}
+            {pickLang(linkLabels.terms, lang)}
           </a>
         ) : (
           <a href={hrefWithLang("/privacy", lang)}>
-            {pickLang(LEGAL_LINK_LABELS.privacy, lang)}
+            {pickLang(linkLabels.privacy, lang)}
           </a>
         )}
         <a href={hrefWithLang("/support", lang)}>
-          {pickLang(LEGAL_LINK_LABELS.support, lang)}
+          {pickLang(linkLabels.support, lang)}
         </a>
         <a
-          href={APPLE_MANAGE_SUBSCRIPTIONS_URL}
+          href={manageSubscriptionsUrl}
           target="_blank"
           rel="noopener noreferrer"
         >
-          {pickLang(LEGAL_LINK_LABELS.manageSubscriptions, lang)}
+          {pickLang(linkLabels.manageSubscriptions, lang)}
         </a>
         {kind === "terms" && (
           <a
-            href={APPLE_STANDARD_EULA_URL}
+            href={appleStandardEulaUrl}
             target="_blank"
             rel="noopener noreferrer"
           >
-            {pickLang(LEGAL_LINK_LABELS.appleEula, lang)}
+            {pickLang(linkLabels.appleEula, lang)}
           </a>
         )}
-        <a href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</a>
+        <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
       </nav>
     </main>
   );

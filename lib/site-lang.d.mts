@@ -7,8 +7,10 @@ export interface SiteLangOption {
   readonly htmlLang: SiteLang;
 }
 
+export const SUPPORT_EMAIL: string;
 export const SITE_LANGS: readonly SiteLang[];
 export const SITE_LANG_OPTIONS: readonly SiteLangOption[];
+export const SITE_LANG_ALIASES: Readonly<Record<string, SiteLang>>;
 
 export function isSiteLang(value: unknown): value is SiteLang;
 export function parseSiteLang(value: string | null | undefined): SiteLang;

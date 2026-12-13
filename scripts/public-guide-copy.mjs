@@ -18,13 +18,13 @@ function isPublicMapCitation(value) {
   }
 }
 
+const APPROVED_VENDOR_PHRASES_RE =
+  /(?<![A-Za-z0-9_])(?:(?:Google Maps|Google Takeout|Google Places|Google Gemini|Google Sign-In|Sign in with Google)(?![A-Za-z0-9_])|Google地圖|Google 帳號|Google 账号|Google アカウント|Google 계정)|(?<![A-Za-z0-9])import-google-maps-saves(?![A-Za-z0-9])/g;
+
 export function hasUnapprovedVendorMention(text) {
   // Next embeds the same link twice in HTML, with an escaped ampersand in RSC.
   const citations = text.replace(/https:\/\/(?:\\u0026|[^\s"'<>\\])+/g,
     (url) => isPublicMapCitation(url) ? "" : url);
-  const editorial = citations.replace(
-    /Google Maps|Google Takeout|Google Places|Google Gemini|Google Sign-In|Sign in with Google|Google地圖|Google 帳號|Google 账号|Google アカウント|Google 계정|import-google-maps-saves/g,
-    "",
-  );
+  const editorial = citations.replace(APPROVED_VENDOR_PHRASES_RE, "");
   return /google/i.test(editorial);
 }

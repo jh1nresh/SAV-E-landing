@@ -1,6 +1,9 @@
+import { SITE_LANG_ALIASES } from "../lib/site-lang.mjs";
 export {
   SITE_LANGS,
   SITE_LANG_OPTIONS,
+  SITE_LANG_ALIASES,
+  SUPPORT_EMAIL,
   hrefWithLang,
   isSiteLang,
   parseSiteLang,
@@ -81,8 +84,6 @@ export function applyWorkspaceDownloadUrls(
   return out;
 }
 
-export const SUPPORT_EMAIL = "support@sav-e.app";
-
 export const SITE_TITLE_ZH = "Savvy：把連結存成地圖上的點";
 export const SITE_DESCRIPTION_ZH =
   "Savvy 是地點記憶：存連結、確認地點、蓋在地圖上。另有台北與上海捷運美食。";
@@ -158,13 +159,7 @@ export const LANG_BOOT_SCRIPT = `(() => {
       });
     }
   } catch {}
-  const aliases = Object.assign(Object.create(null), {
-    "zh-hant": "zh-Hant", "zh-hant-tw": "zh-Hant", "zh-hant-hk": "zh-Hant", "zh-hant-mo": "zh-Hant", "zh-tw": "zh-Hant", "zh-hk": "zh-Hant", "zh-mo": "zh-Hant",
-    "zh-hans": "zh-Hans", "zh-hans-cn": "zh-Hans", "zh-hans-sg": "zh-Hans", "zh-cn": "zh-Hans", "zh-sg": "zh-Hans",
-    "en": "en", "en-us": "en", "en-gb": "en",
-    "ja": "ja", "ja-jp": "ja", "jp": "ja",
-    "ko": "ko", "ko-kr": "ko", "kr": "ko"
-  });
+  const aliases = Object.assign(Object.create(null), ${JSON.stringify(SITE_LANG_ALIASES)});
   const rawLang = (query.get("lang") || "").trim().toLowerCase().replace(/_/g, "-");
   const queryLang = Object.hasOwn(aliases, rawLang) ? aliases[rawLang] : "";
   const pathEn = location.pathname === "/en" || location.pathname.startsWith("/en/");

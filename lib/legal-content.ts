@@ -1,8 +1,8 @@
-import type { SiteLang } from "./site-lang.mjs";
+import { SUPPORT_EMAIL, type SiteLang } from "./site-lang.mjs";
 
+export { SUPPORT_EMAIL };
 export const LEGAL_EFFECTIVE_DATE = "2026-12-13";
 export const LEGAL_OPERATOR_NAME = "Savvy / JeezLabs";
-export const LEGAL_CONTACT_EMAIL = "support@sav-e.app";
 export const APPLE_STANDARD_EULA_URL =
   "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
 export const APPLE_MANAGE_SUBSCRIPTIONS_URL =
@@ -28,9 +28,7 @@ export interface LegalSection {
 export interface LegalDocument {
   title: string;
   effectiveLabel: string;
-  effectiveDate: string;
   operatorLabel: string;
-  operatorValue: string;
   contactLabel: string;
   lead: string;
   sections: readonly LegalSection[];
@@ -79,9 +77,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
   en: {
     title: "Savvy Privacy Policy",
     effectiveLabel: "Effective & Last Updated",
-    effectiveDate: LEGAL_EFFECTIVE_DATE,
     operatorLabel: "Data Controller / Operator",
-    operatorValue: LEGAL_OPERATOR_NAME,
     contactLabel: "Privacy Contact",
     lead: "Savvy is your private place-memory app and travel workspace, operated by Savvy / JeezLabs. This Privacy Policy explains what information we collect, how we use and protect it, and the privacy choices you have across both the Savvy iOS app (including its Share Extension and App Clip) and our website at savvy.jeezlabs.io.",
     relatedLinksLabel: "Related policies and support",
@@ -102,7 +98,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
           "User Content & Features: Saved places (Map Stamps and Review Candidates), check-ins, personal travel remarks, collaborative lists, explicitly created shared links, social-post URLs you submit (such as Instagram, Threads, Xiaohongshu, TikTok, or YouTube), and screenshots or photos you upload for OCR and AI place extraction.",
           "AI & Search Queries: Text queries, pasted links, voice transcriptions, and selected screenshots sent to our place-resolution and AI providers to identify branches, extract places, or answer your travel questions.",
           "Website Browser Workspace: On savvy.jeezlabs.io/planner, trips, collections, visit progress, and journal entries are stored locally in your browser storage and do not sync automatically to the Savvy iOS app.",
-          "Early-Access & Support Emails: When you join the beta or early-access list, we use Resend to store your email address and send confirmations or testing invitations. When you email support@sav-e.app, we process only the information you send to help resolve your request.",
+          `Early-Access & Support Emails: When you join the beta or early-access list, we use Resend to store your email address and send confirmations or testing invitations. When you email ${SUPPORT_EMAIL}, we process only the information you send to help resolve your request.`,
         ],
       },
       {
@@ -199,7 +195,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         ],
         bullets: [
           "In-App Account Deletion (Recommended): Open the Savvy iOS app, go to Profile → Delete Account, and confirm. This permanently deletes your account and associated personal data from our active systems.",
-          "Email Deletion Fallback: You may also email support@sav-e.app from your account email address to request account deletion or removal of a web early-access signup.",
+          `Email Deletion Fallback: You may also email ${SUPPORT_EMAIL} from your account email address to request account deletion or removal of a web early-access signup.`,
           "Subscriptions & Browser Storage: Deleting your Savvy account does not automatically cancel an active Apple App Store subscription—manage or cancel subscriptions in iOS Account Settings. Clearing your browser site data removes local web workspace storage.",
         ],
       },
@@ -221,7 +217,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         id: "children-privacy",
         heading: "8. Children's Privacy",
         paragraphs: [
-          "Savvy is not directed to children under 13 (or the higher minimum digital consent age required in your jurisdiction), and we do not knowingly collect personal information from children under 13. If you believe a child has provided personal data to Savvy, please contact support@sav-e.app and we will promptly delete it.",
+          `Savvy is not directed to children under 13 (or the higher minimum digital consent age required in your jurisdiction), and we do not knowingly collect personal information from children under 13. If you believe a child has provided personal data to Savvy, please contact ${SUPPORT_EMAIL} and we will promptly delete it.`,
         ],
       },
       {
@@ -229,7 +225,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         heading: "9. Data Controller, Policy Changes & Contact",
         paragraphs: [
           "Savvy is operated by Savvy / JeezLabs (savvy.jeezlabs.io). We may update this Privacy Policy as our app or applicable laws evolve; any update will carry a new Effective & Last Updated date on this page.",
-          "For privacy questions, data rights requests, or deletion support, contact support@sav-e.app. Please avoid sending passwords, access tokens, or unrelated private archives in support emails.",
+          `For privacy questions, data rights requests, or deletion support, contact ${SUPPORT_EMAIL}. Please avoid sending passwords, access tokens, or unrelated private archives in support emails.`,
         ],
       },
     ],
@@ -237,9 +233,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
   "zh-Hant": {
     title: "Savvy 隱私權政策",
     effectiveLabel: "生效與最後更新日期",
-    effectiveDate: LEGAL_EFFECTIVE_DATE,
     operatorLabel: "資料控制者／營運方",
-    operatorValue: LEGAL_OPERATOR_NAME,
     contactLabel: "隱私聯絡信箱",
     lead: "Savvy 是由 Savvy / JeezLabs 營運的私人地點記憶 App 與旅遊工作區。本隱私權政策說明我們在 Savvy iOS App（包含 Share Extension 與 App Clip）以及官方網站 savvy.jeezlabs.io 中蒐集哪些資料、如何使用與保護，以及你享有的隱私權利。",
     relatedLinksLabel: "相關條款與支援",
@@ -260,7 +254,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
           "使用者內容與功能資料：你收藏的地點（Map Stamps 與待確認候選）、打卡紀錄、個人筆記、協作清單、你主動建立的分享連結、貼上的社群貼文網址（如 Instagram、Threads、小紅書、TikTok、YouTube），以及你主動上傳用於 OCR 與 AI 地點擷取的截圖或照片。",
           "AI 與搜尋查詢：你輸入的搜尋文字、貼上連結、語音轉錄文字與選取的截圖，會傳送至地點解析與 AI 服務商，以辨識正確分店、擷取地點或回答旅遊問題。",
           "網頁版旅遊工作區：於 savvy.jeezlabs.io/planner 建立的行程、收藏、造訪進度與遊記僅儲存於你的瀏覽器本機空間，目前不會自動同步至 Savvy iOS App。",
-          "搶先體驗與客服信件：當你報名測試或搶先體驗名單時，我們透過 Resend 保存你填寫的 Email 以寄送確認與試用邀請；寄信至 support@sav-e.app 時，我們僅處理你提供的內容以協助解決問題。",
+          `搶先體驗與客服信件：當你報名測試或搶先體驗名單時，我們透過 Resend 保存你填寫的 Email 以寄送確認與試用邀請；寄信至 ${SUPPORT_EMAIL} 時，我們僅處理你提供的內容以協助解決問題。`,
         ],
       },
       {
@@ -357,7 +351,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         ],
         bullets: [
           "App 內立即刪除帳號（建議方式）：打開 Savvy iOS App → 前往「個人檔案（Profile）」→ 選擇「刪除帳號（Delete Account）」並確認，即可永久刪除你的帳號與關聯個人資料。",
-          "Email 備援刪除管道：你也可以從帳號電子郵件寄信至 support@sav-e.app 申請刪除帳號，或要求移除官網搶先體驗／測試名單的 Email。",
+          `Email 備援刪除管道：你也可以從帳號電子郵件寄信至 ${SUPPORT_EMAIL} 申請刪除帳號，或要求移除官網搶先體驗／測試名單的 Email。`,
           "訂閱與瀏覽器本機資料提醒：刪除 Savvy 帳號不會自動取消進行中的 Apple App Store 訂閱，請至 iOS 帳號設定取消訂閱；清除瀏覽器網站資料即可移除網頁版工作區的本機紀錄。",
         ],
       },
@@ -379,7 +373,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         id: "children-privacy",
         heading: "8. 兒童隱私保護",
         paragraphs: [
-          "Savvy 並非以未滿 13 歲兒童（或當地法律規定之較高數位同意年齡）為對象，我們不會刻意蒐集未滿 13 歲兒童的個人資料。若你認為有兒童誤向我們提供資料，請來信 support@sav-e.app，我們將立即刪除。",
+          `Savvy 並非以未滿 13 歲兒童（或當地法律規定之較高數位同意年齡）為對象，我們不會刻意蒐集未滿 13 歲兒童的個人資料。若你認為有兒童誤向我們提供資料，請來信 ${SUPPORT_EMAIL}，我們將立即刪除。`,
         ],
       },
       {
@@ -387,7 +381,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         heading: "9. 資料控制者、政策更新與聯絡方式",
         paragraphs: [
           "Savvy 由 Savvy / JeezLabs（savvy.jeezlabs.io）營運並擔任資料控制者。我們可能隨產品功能或法令變動修訂本政策，並於本頁標示最新的生效與更新日期。",
-          "如有任何隱私疑問、個資權利請求或刪除需求，請寄信至 support@sav-e.app。來信時請勿附上密碼、存取權杖或無關的完整私人檔案。",
+          `如有任何隱私疑問、個資權利請求或刪除需求，請寄信至 ${SUPPORT_EMAIL}。來信時請勿附上密碼、存取權杖或無關的完整私人檔案。`,
         ],
       },
     ],
@@ -395,9 +389,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
   "zh-Hans": {
     title: "Savvy 隐私政策",
     effectiveLabel: "生效与最后更新日期",
-    effectiveDate: LEGAL_EFFECTIVE_DATE,
     operatorLabel: "数据控制者／运营方",
-    operatorValue: LEGAL_OPERATOR_NAME,
     contactLabel: "隐私联系邮箱",
     lead: "Savvy 是由 Savvy / JeezLabs 运营的私人地点记忆 App 与旅行工作区。本隐私政策说明我们在 Savvy iOS App（包括 Share Extension 与 App Clip）以及官网 savvy.jeezlabs.io 中收集哪些信息、如何使用与保护，以及你享有的隐私权利。",
     relatedLinksLabel: "相关条款与支持",
@@ -418,7 +410,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
           "用户内容与功能数据：你收藏的地点（Map Stamps 与待确认候选）、打卡记录、个人随笔、协作清单、你主动创建的分享链接、提交的社媒帖子链接（如 Instagram、Threads、小红书、TikTok、YouTube），以及你主动上传用于 OCR 与 AI 地点提取的截图或照片。",
           "AI 与搜索查询：你输入的搜索词、粘贴链接、语音转写文本与所选截图会发送至地点解析与 AI 服务商，用于识别门店、提取地点或回答旅行问题。",
           "网页版旅行工作区：在 savvy.jeezlabs.io/planner 中创建的行程、收藏、到访进度与游记仅保存在你的浏览器本地，目前不会自动同步到 Savvy iOS App。",
-          "内测报名与支持邮件：报名测试或抢先体验时，我们使用 Resend 保存你的邮箱并发送确认与邀请邮件；发邮件至 support@sav-e.app 时，我们仅处理你提供的信息以协助解决问题。",
+          `内测报名与支持邮件：报名测试或抢先体验时，我们使用 Resend 保存你的邮箱并发送确认与邀请邮件；发邮件至 ${SUPPORT_EMAIL} 时，我们仅处理你提供的信息以协助解决问题。`,
         ],
       },
       {
@@ -515,7 +507,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         ],
         bullets: [
           "App 内一键删除账号（推荐）：打开 Savvy iOS App → 进入「个人主页（Profile）」→ 选择「删除账号（Delete Account）」并确认，即可永久删除账号及关联个人数据。",
-          "邮件备选删除方式：你也可使用注册邮箱发信至 support@sav-e.app 申请删除账号，或移除官网抢先体验／内测名单邮箱。",
+          `邮件备选删除方式：你也可使用注册邮箱发信至 ${SUPPORT_EMAIL} 申请删除账号，或移除官网抢先体验／内测名单邮箱。`,
           "订阅与浏览器本地数据提示：删除 Savvy 账号不会自动取消生效中的 Apple App Store 订阅，请前往 iOS 账号设置取消；清除浏览器站点数据即可删除网页工作区的本地数据。",
         ],
       },
@@ -537,7 +529,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         id: "children-privacy",
         heading: "8. 儿童隐私保护",
         paragraphs: [
-          "Savvy 不面向 13 周岁以下儿童（或当地法律规定的更高数字同意年龄），我们不会明知而收集 13 周岁以下儿童的个人数据。如你认为有儿童向我们提供了信息，请联系 support@sav-e.app，我们将及时删除。",
+          `Savvy 不面向 13 周岁以下儿童（或当地法律规定的更高数字同意年龄），我们不会明知而收集 13 周岁以下儿童的个人数据。如你认为有儿童向我们提供了信息，请联系 ${SUPPORT_EMAIL}，我们将及时删除。`,
         ],
       },
       {
@@ -545,7 +537,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         heading: "9. 数据控制者、政策更新与联系方式",
         paragraphs: [
           "Savvy 由 Savvy / JeezLabs（savvy.jeezlabs.io）运营并担任数据控制者。我们可能随产品或法规调整更新本隐私政策，并在本页标明最新的生效与更新日期。",
-          "如有任何隐私疑问、数据权利请求或删除需求，请发送邮件至 support@sav-e.app。联系时请勿发送密码、访问令牌或无关的完整私人导出包。",
+          `如有任何隐私疑问、数据权利请求或删除需求，请发送邮件至 ${SUPPORT_EMAIL}。联系时请勿发送密码、访问令牌或无关的完整私人导出包。`,
         ],
       },
     ],
@@ -553,9 +545,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
   ja: {
     title: "Savvy プライバシーポリシー",
     effectiveLabel: "発効日・最終更新日",
-    effectiveDate: LEGAL_EFFECTIVE_DATE,
     operatorLabel: "データ管理者・運営者",
-    operatorValue: LEGAL_OPERATOR_NAME,
     contactLabel: "プライバシー窓口",
     lead: "Savvy は、Savvy / JeezLabs が運営するプライベートな場所メモリーアプリおよび旅行ワークスペースです。本ポリシーでは、Savvy iOS アプリ（Share Extension・App Clip を含む）およびウェブサイト savvy.jeezlabs.io において収集する情報、利用目的、保護措置、ならびにユーザーの権利を説明します。",
     relatedLinksLabel: "関連規約とサポート",
@@ -576,7 +566,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
           "ユーザーコンテンツと機能データ：保存したスポット（Map Stamps・確認候補）、チェックイン履歴、個人メモ、共同リスト、明示的に作成した共有リンク、送信した SNS 投稿 URL（Instagram、Threads、小紅書、TikTok、YouTube など）、ならびに OCR・AI スポット抽出のためにアップロードしたスクリーンショットや写真。",
           "AI・検索クエリ：店舗特定や旅行相談のために送信された検索テキスト、リンク、音声認識テキスト、選択済みスクリーンショット。",
           "Web ワークスペース：savvy.jeezlabs.io/planner で作成した旅程・コレクション・訪問進捗・旅行記はブラウザのローカルストレージに保存され、iOS アプリへ自動同期されません。",
-          "アーリーアクセス・サポート連絡：ベータ版や先行案内への登録時には Resend を用いてメールアドレスを保管し確認・招待メールを送信します。support@sav-e.app への連絡内容は対応のみに利用します。",
+          `アーリーアクセス・サポート連絡：ベータ版や先行案内への登録時には Resend を用いてメールアドレスを保管し確認・招待メールを送信します。${SUPPORT_EMAIL} への連絡内容は対応のみに利用します。`,
         ],
       },
       {
@@ -673,7 +663,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         ],
         bullets: [
           "アプリ内でのアカウント削除（推奨）：Savvy iOS アプリを開き、「Profile（プロフィール）→ Delete Account（アカウント削除）」から確認すると、アカウントと関連個人データが完全に削除されます。",
-          "メールによる削除申請：登録メールアドレスから support@sav-e.app へ連絡いただくことで、アカウント削除や Web 先行登録の削除も申請できます。",
+          `メールによる削除申請：登録メールアドレスから ${SUPPORT_EMAIL} へ連絡いただくことで、アカウント削除や Web 先行登録の削除も申請できます。`,
           "サブスクリプション・ブラウザデータのご注意：Savvy アカウントを削除しても有効な Apple App Store サブスクリプションは自動解約されません。iOS のアカウント設定から解約してください。Web ワークスペースのデータはブラウザのサイトデータ削除で消去できます。",
         ],
       },
@@ -695,7 +685,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         id: "children-privacy",
         heading: "8. 子どものプライバシー",
         paragraphs: [
-          "Savvy は 13 歳未満の子ども（または居住地域の法令で定めるより高いデジタル同意年齢未満の方）を対象としておらず、13 歳未満の子どもから故意に個人情報を収集しません。該当データが提供されたと思われる場合は support@sav-e.app までご連絡ください。速やかに削除します。",
+          `Savvy は 13 歳未満の子ども（または居住地域の法令で定めるより高いデジタル同意年齢未満の方）を対象としておらず、13 歳未満の子どもから故意に個人情報を収集しません。該当データが提供されたと思われる場合は ${SUPPORT_EMAIL} までご連絡ください。速やかに削除します。`,
         ],
       },
       {
@@ -703,7 +693,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         heading: "9. データ管理者・改定・お問い合わせ",
         paragraphs: [
           "データ管理者・運営者：Savvy / JeezLabs（savvy.jeezlabs.io）。本ポリシーは機能や法令の変更に応じて更新される場合があり、更新時は本ページの発効日・最終更新日を改定します。",
-          "プライバシーに関するご質問、権利行使、削除依頼は support@sav-e.app までご連絡ください。パスワードやアクセストークン、不要な個人データ一式は送信しないでください。",
+          `プライバシーに関するご質問、権利行使、削除依頼は ${SUPPORT_EMAIL} までご連絡ください。パスワードやアクセストークン、不要な個人データ一式は送信しないでください。`,
         ],
       },
     ],
@@ -711,9 +701,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
   ko: {
     title: "Savvy 개인정보처리방침",
     effectiveLabel: "시행일 및 최종 업데이트",
-    effectiveDate: LEGAL_EFFECTIVE_DATE,
     operatorLabel: "개인정보 처리자 / 운영사",
-    operatorValue: LEGAL_OPERATOR_NAME,
     contactLabel: "개인정보 문의",
     lead: "Savvy는 Savvy / JeezLabs가 운영하는 개인 장소 기억 앱 및 여행 워크스페이스입니다. 본 개인정보처리방침은 Savvy iOS 앱(Share Extension 및 App Clip 포함)과 웹사이트 savvy.jeezlabs.io에서 수집하는 정보, 이용 및 보호 방식, 그리고 사용자의 개인정보 권리를 설명합니다.",
     relatedLinksLabel: "관련 약관 및 지원",
@@ -734,7 +722,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
           "사용자 콘텐츠 및 기능 데이터: 저장한 장소(Map Stamps 및 검토 후보), 체크인 기록, 개인 메모, 공동 리스트, 명시적으로 생성한 공유 링크, 제출한 소셜 게시물 URL(Instagram, Threads, 샤오홍슈, TikTok, YouTube 등), OCR 및 AI 장소 추출을 위해 업로드한 스크린샷 또는 사진.",
           "AI 및 검색 질의: 지점 확인, 장소 추출 또는 여행 질문 답변을 위해 장소·AI 서비스에 전송되는 검색어, 링크, 음성 인식 텍스트 및 선택한 스크린샷.",
           "웹 브라우저 워크스페이스: savvy.jeezlabs.io/planner의 일정, 컬렉션, 방문 기록, 여행기는 브라우저 로컬 저장소에 보관되며 Savvy iOS 앱과 자동 동기화되지 않습니다.",
-          "얼리 액세스 및 지원 이메일: 베타·사전 체험 신청 시 Resend를 통해 이메일을 보관하고 확인 및 초대 메일을 발송합니다. support@sav-e.app로 보낸 문의 내용은 요청 처리에만 사용됩니다.",
+          `얼리 액세스 및 지원 이메일: 베타·사전 체험 신청 시 Resend를 통해 이메일을 보관하고 확인 및 초대 메일을 발송합니다. ${SUPPORT_EMAIL}로 보낸 문의 내용은 요청 처리에만 사용됩니다.`,
         ],
       },
       {
@@ -831,7 +819,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         ],
         bullets: [
           "앱 내 계정 삭제(권장): Savvy iOS 앱에서 Profile(프로필) → Delete Account(계정 삭제)를 선택하고 확인하면 계정과 관련 개인정보가 영구 삭제됩니다.",
-          "이메일 삭제 요청: 계정 이메일 주소로 support@sav-e.app에 연락해 계정 삭제 또는 웹 얼리 액세스 신청 삭제를 요청할 수 있습니다.",
+          `이메일 삭제 요청: 계정 이메일 주소로 ${SUPPORT_EMAIL}에 연락해 계정 삭제 또는 웹 얼리 액세스 신청 삭제를 요청할 수 있습니다.`,
           "구독 및 브라우저 저장소 안내: Savvy 계정을 삭제해도 활성 Apple App Store 구독이 자동 해지되지 않으므로 iOS 계정 설정에서 해지해야 합니다. 브라우저 사이트 데이터를 삭제하면 웹 워크스페이스 로컬 데이터가 제거됩니다.",
         ],
       },
@@ -853,7 +841,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         id: "children-privacy",
         heading: "8. 아동의 개인정보 보호",
         paragraphs: [
-          "Savvy는 만 13세 미만 아동(또는 거주 지역 법률에서 정한 더 높은 디지털 동의 연령 미만)을 대상으로 하지 않으며, 만 13세 미만 아동의 개인정보를 고의로 수집하지 않습니다. 아동의 정보가 제공되었다고 판단되면 support@sav-e.app로 연락해 주시면 즉시 삭제하겠습니다.",
+          `Savvy는 만 13세 미만 아동(또는 거주 지역 법률에서 정한 더 높은 디지털 동의 연령 미만)을 대상으로 하지 않으며, 만 13세 미만 아동의 개인정보를 고의로 수집하지 않습니다. 아동의 정보가 제공되었다고 판단되면 ${SUPPORT_EMAIL}로 연락해 주시면 즉시 삭제하겠습니다.`,
         ],
       },
       {
@@ -861,7 +849,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         heading: "9. 개인정보 처리자, 방침 변경 및 문의",
         paragraphs: [
           "개인정보 처리자 / 운영사: Savvy / JeezLabs (savvy.jeezlabs.io). 서비스나 법령 변경에 따라 본 방침을 업데이트할 수 있으며, 변경 시 본 페이지의 시행일 및 최종 업데이트 날짜를 갱신합니다.",
-          "개인정보 문의, 권리 행사 또는 삭제 요청은 support@sav-e.app로 보내 주세요. 문의 시 비밀번호, 액세스 토큰 또는 불필요한 전체 백업 파일은 포함하지 마세요.",
+          `개인정보 문의, 권리 행사 또는 삭제 요청은 ${SUPPORT_EMAIL}로 보내 주세요. 문의 시 비밀번호, 액세스 토큰 또는 불필요한 전체 백업 파일은 포함하지 마세요.`,
         ],
       },
     ],
@@ -872,9 +860,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
   en: {
     title: "Savvy Terms of Use",
     effectiveLabel: "Effective & Last Updated",
-    effectiveDate: LEGAL_EFFECTIVE_DATE,
     operatorLabel: "Operator",
-    operatorValue: LEGAL_OPERATOR_NAME,
     contactLabel: "Support Contact",
     lead: "These Terms of Use govern your access to and use of the Savvy iOS application (including its Share Extension and App Clip) and the Savvy website at savvy.jeezlabs.io, operated by Savvy / JeezLabs. By downloading, accessing, or using Savvy, you agree to these Terms and our Privacy Policy.",
     relatedLinksLabel: "Related policies and Apple links",
@@ -947,7 +933,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         id: "termination-and-deletion",
         heading: "7. Account Deletion & Termination",
         paragraphs: [
-          "You may stop using Savvy at any time and permanently delete your account inside the iOS app via Profile → Delete Account, or by emailing support@sav-e.app. Deleting your account does not automatically cancel an active Apple App Store subscription; cancel subscriptions in iOS Account Settings.",
+          `You may stop using Savvy at any time and permanently delete your account inside the iOS app via Profile → Delete Account, or by emailing ${SUPPORT_EMAIL}. Deleting your account does not automatically cancel an active Apple App Store subscription; cancel subscriptions in iOS Account Settings.`,
           "Savvy / JeezLabs may suspend or terminate access if you materially breach these Terms, abuse service infrastructure, or create security or legal risk for other users or the service.",
         ],
       },
@@ -957,7 +943,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         paragraphs: [
           "We may revise these Terms from time to time by updating this page and its Effective & Last Updated date. Continued use of Savvy after updated Terms take effect constitutes acceptance of the revised Terms.",
           "These Terms are governed by the laws of Taiwan (Republic of China), without regard to conflict-of-law principles, without limiting any mandatory, non-waivable consumer protection rights under the laws of your jurisdiction of residence.",
-          "Developer & Operator: Savvy / JeezLabs (savvy.jeezlabs.io). For questions, complaints, or support regarding these Terms or the Savvy app, contact support@sav-e.app.",
+          `Developer & Operator: Savvy / JeezLabs (savvy.jeezlabs.io). For questions, complaints, or support regarding these Terms or the Savvy app, contact ${SUPPORT_EMAIL}.`,
         ],
       },
     ],
@@ -965,9 +951,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
   "zh-Hant": {
     title: "Savvy 服務條款",
     effectiveLabel: "生效與最後更新日期",
-    effectiveDate: LEGAL_EFFECTIVE_DATE,
     operatorLabel: "營運方",
-    operatorValue: LEGAL_OPERATOR_NAME,
     contactLabel: "支援信箱",
     lead: "本服務條款規範你使用由 Savvy / JeezLabs 營運的 Savvy iOS 應用程式（包含 Share Extension 與 App Clip）以及官方網站 savvy.jeezlabs.io。下載、存取或使用 Savvy，即表示你同意本服務條款與我們的隱私權政策。",
     relatedLinksLabel: "相關政策與 Apple 連結",
@@ -1040,7 +1024,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         id: "termination-and-deletion",
         heading: "7. 帳號刪除與服務終止",
         paragraphs: [
-          "你可隨時停止使用 Savvy，並在 iOS App 內透過「個人檔案（Profile）→ 刪除帳號（Delete Account）」永久刪除帳號，或來信 support@sav-e.app 申請。刪除帳號不會自動取消生效中的 Apple App Store 訂閱，請至 iOS 帳號設定取消。",
+          `你可隨時停止使用 Savvy，並在 iOS App 內透過「個人檔案（Profile）→ 刪除帳號（Delete Account）」永久刪除帳號，或來信 ${SUPPORT_EMAIL} 申請。刪除帳號不會自動取消生效中的 Apple App Store 訂閱，請至 iOS 帳號設定取消。`,
           "若你重大違反本條款、濫用服務基礎設施或造成安全與法律風險，Savvy / JeezLabs 得暫停或終止你的帳號存取權。",
         ],
       },
@@ -1050,7 +1034,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         paragraphs: [
           "我們可能不定期更新本條款，並於本頁更新生效與最後更新日期。更新生效後繼續使用 Savvy，即表示你同意修訂後的條款。",
           "本條款以中華民國（台灣）法律為準據法（不適用涉外法律衝突原則），且不影響你居住地法律所賦予之強制性不可拋棄消費者保護權利。",
-          "開發者與營運方：Savvy / JeezLabs（savvy.jeezlabs.io）。如對本條款或 Savvy App 有任何疑問、申訴或支援需求，請聯繫 support@sav-e.app。",
+          `開發者與營運方：Savvy / JeezLabs（savvy.jeezlabs.io）。如對本條款或 Savvy App 有任何疑問、申訴或支援需求，請聯繫 ${SUPPORT_EMAIL}。`,
         ],
       },
     ],
@@ -1058,9 +1042,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
   "zh-Hans": {
     title: "Savvy 服务条款",
     effectiveLabel: "生效与最后更新日期",
-    effectiveDate: LEGAL_EFFECTIVE_DATE,
     operatorLabel: "运营方",
-    operatorValue: LEGAL_OPERATOR_NAME,
     contactLabel: "支持邮箱",
     lead: "本服务条款规范你使用由 Savvy / JeezLabs 运营的 Savvy iOS 应用（包括 Share Extension 与 App Clip）以及官网 savvy.jeezlabs.io。下载、访问或使用 Savvy，即表示你同意本服务条款与我们的隐私政策。",
     relatedLinksLabel: "相关政策与 Apple 链接",
@@ -1133,7 +1115,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         id: "termination-and-deletion",
         heading: "7. 账号删除与终止",
         paragraphs: [
-          "你可随时停止使用 Savvy，并在 iOS App 内通过「个人主页（Profile）→ 删除账号（Delete Account）」永久删除账号，或发信至 support@sav-e.app 申请。删除账号不会自动取消生效中的 Apple App Store 订阅，请在 iOS 账号设置中取消。",
+          `你可随时停止使用 Savvy，并在 iOS App 内通过「个人主页（Profile）→ 删除账号（Delete Account）」永久删除账号，或发信至 ${SUPPORT_EMAIL} 申请。删除账号不会自动取消生效中的 Apple App Store 订阅，请在 iOS 账号设置中取消。`,
           "若你严重违反本条款、滥用服务资源或带来安全与法律风险，Savvy / JeezLabs 可暂停或终止你的访问权限。",
         ],
       },
@@ -1143,7 +1125,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         paragraphs: [
           "我们可能不时修订本条款并更新本页的生效与最后更新日期。修订生效后继续使用 Savvy 即视为接受更新后的条款。",
           "本条款受台湾地区法律管辖（不适用法律冲突规则），但不影响你居住地法律赋予的强制性不可放弃消费者保护权利。",
-          "开发者与运营方：Savvy / JeezLabs（savvy.jeezlabs.io）。如对本条款或 Savvy 应用有任何疑问、投诉或支持需求，请联系 support@sav-e.app。",
+          `开发者与运营方：Savvy / JeezLabs（savvy.jeezlabs.io）。如对本条款或 Savvy 应用有任何疑问、投诉或支持需求，请联系 ${SUPPORT_EMAIL}。`,
         ],
       },
     ],
@@ -1151,9 +1133,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
   ja: {
     title: "Savvy 利用規約",
     effectiveLabel: "発効日・最終更新日",
-    effectiveDate: LEGAL_EFFECTIVE_DATE,
     operatorLabel: "運営者",
-    operatorValue: LEGAL_OPERATOR_NAME,
     contactLabel: "サポート窓口",
     lead: "本利用規約は、Savvy / JeezLabs が運営する Savvy iOS アプリ（Share Extension・App Clip を含む）およびウェブサイト savvy.jeezlabs.io の利用条件を定めるものです。Savvy をダウンロード、閲覧、または利用することにより、本規約およびプライバシーポリシーに同意したものとみなされます。",
     relatedLinksLabel: "関連ポリシーおよび Apple リンク",
@@ -1226,7 +1206,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         id: "termination-and-deletion",
         heading: "7. アカウント削除および利用停止",
         paragraphs: [
-          "ユーザーはいつでも Savvy の利用を中止し、iOS アプリ内の「Profile（プロフィール）→ Delete Account（アカウント削除）」または support@sav-e.app への連絡によりアカウントを完全削除できます。アカウント削除では有効な Apple App Store サブスクリプションは自動解約されないため、iOS のアカウント設定から解約してください。",
+          `ユーザーはいつでも Savvy の利用を中止し、iOS アプリ内の「Profile（プロフィール）→ Delete Account（アカウント削除）」または ${SUPPORT_EMAIL} への連絡によりアカウントを完全削除できます。アカウント削除では有効な Apple App Store サブスクリプションは自動解約されないため、iOS のアカウント設定から解約してください。`,
           "本規約への重大な違反、不正利用、またはサービス・他ユーザーへのセキュリティ上のリスクが確認された場合、Savvy / JeezLabs はアクセスを停止または終了できるものとします。",
         ],
       },
@@ -1236,7 +1216,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         paragraphs: [
           "本規約は必要に応じて改定されることがあり、改定時は本ページの発効日・最終更新日を更新します。改定発効後に Savvy を継続利用した場合、改定後の規約に同意したものとみなされます。",
           "本規約は台湾法を準拠法とします（抵触法の原則を除く）。ただし、居住地の強行消費者保護法規に基づく放棄不可能な権利は妨げられません。",
-          "開発者・運営者：Savvy / JeezLabs（savvy.jeezlabs.io）。本規約やアプリに関するご質問・ご要望は support@sav-e.app までご連絡ください。",
+          `開発者・運営者：Savvy / JeezLabs（savvy.jeezlabs.io）。本規約やアプリに関するご質問・ご要望は ${SUPPORT_EMAIL} までご連絡ください。`,
         ],
       },
     ],
@@ -1244,9 +1224,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
   ko: {
     title: "Savvy 이용약관",
     effectiveLabel: "시행일 및 최종 업데이트",
-    effectiveDate: LEGAL_EFFECTIVE_DATE,
     operatorLabel: "운영사",
-    operatorValue: LEGAL_OPERATOR_NAME,
     contactLabel: "지원 이메일",
     lead: "본 이용약관은 Savvy / JeezLabs가 운영하는 Savvy iOS 앱(Share Extension 및 App Clip 포함)과 웹사이트 savvy.jeezlabs.io의 이용 조건을 규정합니다. Savvy를 다운로드, 접속 또는 이용하면 본 이용약관과 개인정보처리방침에 동의하게 됩니다.",
     relatedLinksLabel: "관련 정책 및 Apple 링크",
@@ -1319,7 +1297,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         id: "termination-and-deletion",
         heading: "7. 계정 삭제 및 이용 종료",
         paragraphs: [
-          "사용자는 언제든 Savvy 이용을 중단하고 iOS 앱 내 Profile(프로필) → Delete Account(계정 삭제) 또는 support@sav-e.app 문의를 통해 계정을 영구 삭제할 수 있습니다. 계정 삭제만으로 활성 Apple App Store 구독이 자동 해지되지 않으므로 iOS 계정 설정에서 해지해 주세요.",
+          `사용자는 언제든 Savvy 이용을 중단하고 iOS 앱 내 Profile(프로필) → Delete Account(계정 삭제) 또는 ${SUPPORT_EMAIL} 문의를 통해 계정을 영구 삭제할 수 있습니다. 계정 삭제만으로 활성 Apple App Store 구독이 자동 해지되지 않으므로 iOS 계정 설정에서 해지해 주세요.`,
           "본 약관의 중대한 위반, 서비스 인프라 악용 또는 보안·법적 위험 발생 시 Savvy / JeezLabs는 이용을 일시 중지하거나 종료할 수 있습니다.",
         ],
       },
@@ -1329,7 +1307,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         paragraphs: [
           "당사는 본 페이지와 시행일 및 최종 업데이트 날짜를 갱신하여 본 약관을 수시로 변경할 수 있습니다. 변경 효력 발생 후 Savvy를 계속 이용하면 개정된 약관에 동의한 것으로 간주됩니다.",
           "본 약관은 국제사법 원칙을 제외한 대만 법률의 적용을 받으며, 거주 지역 법률상 포기할 수 없는 강행 소비자 보호 권리는 제한되지 않습니다.",
-          "개발자 및 운영사: Savvy / JeezLabs (savvy.jeezlabs.io). 본 약관 또는 Savvy 앱에 관한 문의·민원·지원 요청은 support@sav-e.app로 연락해 주세요.",
+          `개발자 및 운영사: Savvy / JeezLabs (savvy.jeezlabs.io). 본 약관 또는 Savvy 앱에 관한 문의·민원·지원 요청은 ${SUPPORT_EMAIL}로 연락해 주세요.`,
         ],
       },
     ],
@@ -1339,7 +1317,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
 export function renderLegalMarkdown(doc: LegalDocument): string {
   const blocks: string[] = [
     `# ${doc.title}`,
-    `${doc.effectiveLabel}: ${doc.effectiveDate} · ${doc.operatorLabel}: ${doc.operatorValue} · ${doc.contactLabel}: ${LEGAL_CONTACT_EMAIL}`,
+    `${doc.effectiveLabel}: ${LEGAL_EFFECTIVE_DATE} · ${doc.operatorLabel}: ${LEGAL_OPERATOR_NAME} · ${doc.contactLabel}: ${SUPPORT_EMAIL}`,
     doc.lead,
   ];
 
@@ -1353,7 +1331,7 @@ export function renderLegalMarkdown(doc: LegalDocument): string {
     }
     if (section.processors) {
       const [h1, h2, h3] = section.processors.headers;
-      const esc = (v: string) => v.replaceAll("|", "\\|");
+      const esc = (v: string) => v.replaceAll("|", "\\|").replace(/\r?\n/g, " ");
       const table = [
         `| ${esc(h1)} | ${esc(h2)} | ${esc(h3)} |`,
         "| --- | --- | --- |",

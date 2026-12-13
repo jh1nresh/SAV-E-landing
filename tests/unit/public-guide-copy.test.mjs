@@ -7,18 +7,37 @@ test("only explicit editorial names and the guide slug are exempt", () => {
     "Google Maps 收藏",
     "Google Takeout 檔案",
     "Google Places place resolution",
+    "Google Places、Google Gemini AI",
     "Google Gemini AI extraction",
-    "Sign in with Google",
+    "（Sign in with Google）",
     "Google Sign-In",
     "Google 帳號",
     "Google 账号",
     "Google アカウント",
     "Google 계정",
     "/zh-tw/guides/import-google-maps-saves",
+    "guide_import-google-maps-saves_klook",
   ]) {
     assert.equal(hasUnapprovedVendorMention(text), false, text);
   }
-  for (const text of ["Google Maps https://maps.googleapis.com", "maps.google.com", "fonts.googleapis.com", "Google private source", "google.com/token", "GOOGLE"]) assert.equal(hasUnapprovedVendorMention(text), true);
+  for (const text of [
+    "Google Maps https://maps.googleapis.com",
+    "maps.google.com",
+    "fonts.googleapis.com",
+    "Google private source",
+    "google.com/token",
+    "GOOGLE",
+    "FakeGoogle Places",
+    "Google PlacesAPI",
+    "Google Gemini_API_KEY",
+    "Sign in with GoogleBot",
+    "unapprovedGoogle Sign-In",
+    "myGoogle Maps",
+    "Google Maps2",
+    "Google Places https://google.com/secret",
+  ]) {
+    assert.equal(hasUnapprovedVendorMention(text), true, text);
+  }
 });
 
 test("public map citations stay distinct from service URLs and private source text", () => {

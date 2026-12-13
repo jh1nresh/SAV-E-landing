@@ -55,7 +55,7 @@ test("every public sitemap page has raw HTML, canonical identity and matching Ma
   expect(sitemap.status()).toBe(200);
   expect(sitemap.headers()["content-type"]).toMatch(/xml/);
   const urls = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
-  for (const path of ["/", "/about", "/contact", "/privacy", "/support", "/docs", "/metro", "/zh-tw/guides"]) expect(urls).toContain(origin + path);
+  for (const path of ["/", "/about", "/contact", "/privacy", "/terms", "/support", "/docs", "/metro", "/zh-tw/guides"]) expect(urls).toContain(origin + path);
   for (const url of urls) {
     expect(url).toMatch(/^https:\/\/savvy\.jeezlabs\.io\//);
     const path = new URL(url).pathname;
@@ -86,6 +86,7 @@ test("every public sitemap page has raw HTML, canonical identity and matching Ma
   expect(text).toMatch(/^# Savvy\n\n> /);
   expect(text).toContain("When to use this:");
   expect(text).toContain("How to call:");
+  expect(text).not.toContain("savvy@muse.ai");
   expect(text).not.toContain("support@sav-e.app");
   for (const [, url] of text.matchAll(/\]\((https:\/\/savvy\.jeezlabs\.io[^)]+)\)/g)) {
     const response = await request.get(new URL(url).pathname);
@@ -131,7 +132,11 @@ test("no-JS metro hub and trust pages expose meaningful content and metadata", a
           await trust.goto(path);
           expect((await trust.locator("main").innerText()).length, path).toBeGreaterThanOrEqual(500);
           expect(await trust.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${path} at ${width}`).toBe(true);
-          if (path !== "/privacy") expect(await trust.locator("main").innerText()).not.toContain("support@sav-e.app");
+          if (path !== "/privacy") {
+            const inner = await trust.locator("main").innerText();
+            expect(inner).not.toContain("savvy@muse.ai");
+            expect(inner).not.toContain("support@sav-e.app");
+          }
         } finally {
           await trust.close();
         }

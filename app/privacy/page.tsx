@@ -1,6 +1,15 @@
 import type { Metadata } from "next";
+import {
+  APPLE_MANAGE_SUBSCRIPTIONS_URL,
+  APPLE_STANDARD_EULA_URL,
+  LEGAL_EFFECTIVE_DATE,
+  LEGAL_LINK_LABELS,
+  LEGAL_OPERATOR_NAME,
+  PRIVACY_DOC_BY_LANG,
+  SUPPORT_EMAIL,
+} from "../../lib/legal-content";
 import { SITE_ORIGIN } from "../../lib/site-content";
-import { PrivacyClient } from "./PrivacyClient";
+import { LegalDocumentView } from "../components/LegalDocumentView";
 
 export const metadata: Metadata = {
   title: "Savvy Privacy Policy",
@@ -10,5 +19,16 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPage() {
-  return <PrivacyClient />;
+  return (
+    <LegalDocumentView
+      kind="privacy"
+      docsByLang={PRIVACY_DOC_BY_LANG}
+      effectiveDate={LEGAL_EFFECTIVE_DATE}
+      operatorName={LEGAL_OPERATOR_NAME}
+      contactEmail={SUPPORT_EMAIL}
+      manageSubscriptionsUrl={APPLE_MANAGE_SUBSCRIPTIONS_URL}
+      appleStandardEulaUrl={APPLE_STANDARD_EULA_URL}
+      linkLabels={LEGAL_LINK_LABELS}
+    />
+  );
 }
