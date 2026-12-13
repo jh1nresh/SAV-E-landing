@@ -1768,32 +1768,50 @@
 
 /* City Mini-map */
 .explore-minimap {
-  margin: 0 0 18px;
-  padding: 16px;
+  margin: 0 0 14px;
+  padding: 10px 16px;
   background: var(--savvy-surface, #f4f4f5);
   border: 1px solid var(--savvy-hairline, #e5e5ea);
+  border-radius: 14px;
+}
+
+.explore-minimap.is-open {
+  padding: 16px;
   border-radius: 18px;
 }
 
 .explore-minimap__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 6px 12px;
+}
+
+.explore-minimap.is-open .explore-minimap__head {
   margin-bottom: 10px;
 }
 
 .explore-minimap__title {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   color: var(--savvy-ink, #111111);
 }
 
-.explore-minimap__hint {
-  font-size: 0.875rem;
-  color: var(--savvy-muted, #52525b);
+.explore-minimap__toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--savvy-hairline, #e5e5ea);
+  border-radius: 999px;
+  background: var(--savvy-canvas, #ffffff);
+  color: var(--savvy-ink, #111111);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .explore-minimap__svg {

@@ -1032,6 +1032,7 @@ export default function ExploreClient({
   const [liveSearchFilterKey, setLiveSearchFilterKey] = useState<string>("");
   const [isLoadingLiveSearch, setIsLoadingLiveSearch] = useState<boolean>(false);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [minimapOpen, setMinimapOpen] = useState<boolean>(false);
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const [remoteNextOffset, setRemoteNextOffset] = useState<number | null>(null);
   const [remoteTotal, setRemoteTotal] = useState<number | null>(null);
@@ -2875,7 +2876,7 @@ export default function ExploreClient({
         <>
           {mapPins.length > 0 && (
             <section
-              className="explore-minimap"
+              className={`explore-minimap${minimapOpen ? " is-open" : ""}`}
               aria-label={pickLang(
                 {
                   "zh-Hant": "城市座標總覽",
@@ -2899,77 +2900,97 @@ export default function ExploreClient({
                           ? `${activeCityText}无广核实点位（${mapPins.length} 处）`
                           : `${activeCityLabel.zh}無業配核實點位（${mapPins.length} 處）`}
                 </h2>
-                <span className="explore-minimap__hint">
-                  {pickLang(
+                <button
+                  type="button"
+                  className="explore-minimap__toggle"
+                  aria-expanded={minimapOpen}
+                  aria-controls="explore-minimap-canvas"
+                  onClick={() => setMinimapOpen((prev) => !prev)}
+                >
+                  {minimapOpen
+                    ? pickLang(
+                        {
+                          "zh-Hant": "收合座標圖",
+                          "zh-Hans": "收起坐标图",
+                          en: "Hide pin map",
+                          ja: "マップを閉じる",
+                          ko: "지도 접기",
+                        },
+                        lang,
+                      )
+                    : pickLang(
+                        {
+                          "zh-Hant": "展開座標圖",
+                          "zh-Hans": "展开坐标图",
+                          en: "Show pin map",
+                          ja: "マップを開く",
+                          ko: "지도 펼치기",
+                        },
+                        lang,
+                      )}
+                </button>
+              </div>
+              {minimapOpen && (
+                <svg
+                  id="explore-minimap-canvas"
+                  className="explore-minimap__svg"
+                  viewBox="0 0 640 220"
+                  role="img"
+                  aria-label={pickLang(
                     {
-                      "zh-Hant": "點擊座標跳至卡片",
-                      "zh-Hans": "点击坐标跳至卡片",
-                      en: "Click any pin to jump to its card",
-                      ja: "ピンをタップして該当カードへ移動",
-                      ko: "핀을 눌러 해당 카드로 이동",
+                      "zh-Hant": `${activeCityLabel.zh} ${mapPins.length} 處核實地點相對位置示意圖`,
+                      "zh-Hans": `${activeCityText} ${mapPins.length} 处核实地点相对位置示意图`,
+                      en: `Relative map coordinates of ${mapPins.length} verified places in ${activeCityLabel.en}`,
+                      ja: `${activeCityText}の認証済みスポット${mapPins.length}件の位置マップ`,
+                      ko: `${activeCityText} 검증된 장소 ${mapPins.length}곳의 상대 위치 지도`,
                     },
                     lang,
                   )}
-                </span>
-              </div>
-              <svg
-                className="explore-minimap__svg"
-                viewBox="0 0 640 220"
-                role="img"
-                aria-label={pickLang(
-                  {
-                    "zh-Hant": `${activeCityLabel.zh} ${mapPins.length} 處核實地點相對位置示意圖`,
-                    "zh-Hans": `${activeCityText} ${mapPins.length} 处核实地点相对位置示意图`,
-                    en: `Relative map coordinates of ${mapPins.length} verified places in ${activeCityLabel.en}`,
-                    ja: `${activeCityText}の認証済みスポット${mapPins.length}件の位置マップ`,
-                    ko: `${activeCityText} 검증된 장소 ${mapPins.length}곳의 상대 위치 지도`,
-                  },
-                  lang,
-                )}
-              >
-                <g stroke="currentColor" strokeOpacity="0.1" strokeWidth="1">
-                  <line x1="0" y1="55" x2="640" y2="55" />
-                  <line x1="0" y1="110" x2="640" y2="110" />
-                  <line x1="0" y1="165" x2="640" y2="165" />
-                  <line x1="160" y1="0" x2="160" y2="220" />
-                  <line x1="320" y1="0" x2="320" y2="220" />
-                  <line x1="480" y1="0" x2="480" y2="220" />
-                </g>
-                {mapPins.map(({ place, x, y }) => {
-                  const isSelected = highlightedId === place.savvy_place_id;
-                  return (
-                    <g
-                      key={place.savvy_place_id}
-                      className="explore-minimap__pin"
-                      transform={`translate(${x}, ${y})`}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={place.canonical_name}
-                      onClick={() => focusPlace(place.savvy_place_id)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          focusPlace(place.savvy_place_id);
-                        }
-                      }}
-                    >
-                      <circle
-                        r={isSelected ? 8.5 : 6}
-                        fill={
-                          isSelected
-                            ? "var(--savvy-focus, #c93b1e)"
-                            : "var(--savvy-primary, #111111)"
-                        }
-                        stroke="var(--savvy-canvas, #ffffff)"
-                        strokeWidth="2"
-                      />
-                      <text x="11" y="4">
-                        {place.canonical_name.slice(0, 10)}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
+                >
+                  <g stroke="currentColor" strokeOpacity="0.1" strokeWidth="1">
+                    <line x1="0" y1="55" x2="640" y2="55" />
+                    <line x1="0" y1="110" x2="640" y2="110" />
+                    <line x1="0" y1="165" x2="640" y2="165" />
+                    <line x1="160" y1="0" x2="160" y2="220" />
+                    <line x1="320" y1="0" x2="320" y2="220" />
+                    <line x1="480" y1="0" x2="480" y2="220" />
+                  </g>
+                  {mapPins.map(({ place, x, y }) => {
+                    const isSelected = highlightedId === place.savvy_place_id;
+                    return (
+                      <g
+                        key={place.savvy_place_id}
+                        className="explore-minimap__pin"
+                        transform={`translate(${x}, ${y})`}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={place.canonical_name}
+                        onClick={() => focusPlace(place.savvy_place_id)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            focusPlace(place.savvy_place_id);
+                          }
+                        }}
+                      >
+                        <circle
+                          r={isSelected ? 8.5 : 6}
+                          fill={
+                            isSelected
+                              ? "var(--savvy-focus, #c93b1e)"
+                              : "var(--savvy-primary, #111111)"
+                          }
+                          stroke="var(--savvy-canvas, #ffffff)"
+                          strokeWidth="2"
+                        />
+                        <text x="11" y="4">
+                          {place.canonical_name.slice(0, 10)}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+              )}
             </section>
           )}
 
