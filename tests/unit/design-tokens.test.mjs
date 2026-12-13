@@ -353,3 +353,43 @@ test("negative probe: hairline token, --ease-out, and prefers-reduced-motion dri
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("negative probe: CSS @keyframes/animation without prefers-reduced-motion guard fails while guarded or animation:none passes", () => {
+  const badDir = makeSyntheticRepo({
+    "app/keyframes-bad.css": `@keyframes pulse {\n  from { opacity: 0.4; }\n  to { opacity: 1; }\n}\n`,
+    "app/anim-bad.css": `.badge {\n  animation: pulse 200ms ease;\n}\n`,
+  });
+  try {
+    const res = runDesignTokenChecks(badDir);
+    assert.equal(res.ok, false);
+    assert.ok(
+      res.violations.some(
+        (v) =>
+          v.includes("app/keyframes-bad.css:1:") &&
+          v.includes("prefers-reduced-motion: reduce"),
+      ),
+      `Expected @keyframes reduced-motion violation, got: ${res.violations.join("; ")}`,
+    );
+    assert.ok(
+      res.violations.some(
+        (v) =>
+          v.includes("app/anim-bad.css:2:") &&
+          v.includes("prefers-reduced-motion: reduce"),
+      ),
+      `Expected animation reduced-motion violation, got: ${res.violations.join("; ")}`,
+    );
+  } finally {
+    rmSync(badDir, { recursive: true, force: true });
+  }
+
+  const goodDir = makeSyntheticRepo({
+    "app/anim-good.css": `@keyframes pulse {\n  from { opacity: 0.4; }\n  to { opacity: 1; }\n}\n.badge { animation: pulse 200ms ease; }\n@media (prefers-reduced-motion: reduce) { .badge { animation: none; } }\n`,
+    "app/anim-none.css": `/* animation: pulse 200ms ease; */\n.static { animation: none; }\n`,
+  });
+  try {
+    const res = runDesignTokenChecks(goodDir);
+    assert.equal(res.ok, true, `Unexpected violations: ${res.violations.join("; ")}`);
+  } finally {
+    rmSync(goodDir, { recursive: true, force: true });
+  }
+});

@@ -36,6 +36,9 @@ const COMIC_SHADOW_RE = /\b(?:2px\s+3px\s+0|3px\s+4px\s+0|4px\s+5px\s+0)\b/gi;
 const PURPLE_TW_RE =
   /(?<![a-zA-Z0-9_-])(?:bg-purple-|text-purple-|bg-violet-|bg-indigo-)[a-zA-Z0-9[\]/.:-]*/g;
 const TRANSITION_ALL_RE = /\btransition\s*:\s*all\b/gi;
+const CSS_ANIMATION_RE =
+  /(?:@keyframes\b|(?<![A-Za-z0-9_-])animation(?:-name)?\s*:[ \t]*(?!none\b)[^\s;}\n][^;}\n]*)/i;
+const REDUCED_MOTION_RE = /@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/i;
 
 const CLIENT_BANNED_JSON_RE = /(?:^|\/)social-places\.public\.json$/;
 const CLIENT_BANNED_MODULE_RE =
@@ -199,7 +202,7 @@ function checkSakuraThemeParity(rootDir, colors, motion, violations) {
     }
   }
 
-  if (!/@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/i.test(css)) {
+  if (!REDUCED_MOTION_RE.test(css)) {
     violations.push(
       `${relPath}:1: missing @media (prefers-reduced-motion: reduce) guard (DESIGN.md)`,
     );
@@ -488,6 +491,16 @@ export function runDesignTokenChecks(rootDir) {
           const lineNo = lineNumberAt(src, m.index);
           violations.push(`${relPath}:${lineNo}: disallowed "transition: all" in CSS`);
         }
+      }
+      const uncommented = src.replace(/\/\*[\s\S]*?\*\//g, (block) =>
+        block.replace(/[^\n]/g, " "),
+      );
+      const animMatch = CSS_ANIMATION_RE.exec(uncommented);
+      if (animMatch && !REDUCED_MOTION_RE.test(uncommented)) {
+        const lineNo = lineNumberAt(src, animMatch.index);
+        violations.push(
+          `${relPath}:${lineNo}: CSS defines @keyframes/animation without @media (prefers-reduced-motion: reduce) guard`,
+        );
       }
       checkCssSpecificRules(relPath, src, violations);
     }
