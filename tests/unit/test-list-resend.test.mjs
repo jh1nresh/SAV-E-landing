@@ -253,15 +253,20 @@ test("signup rate limiter evicts oldest IP when full instead of locking out all 
   assert.equal(allow("4.4.4.4", t0), true);
 });
 
-test("/earlyaccess deep-links directly into the homepage waitlist modal with caching and sitemap wiring", () => {
-  const routePath = join(process.cwd(), "app", "earlyaccess", "route.ts");
-  assert.ok(existsSync(routePath), "app/earlyaccess/route.ts must exist");
-  const routeSource = readFileSync(routePath, "utf8");
-  assert.ok(routeSource.includes("public/trips/index.html"));
-  assert.ok(routeSource.includes("https://savvy.jeezlabs.io/earlyaccess"));
-  const motionSource = readFileSync(join(process.cwd(), "public", "trips", "savvy-workspace-motion.js"), "utf8");
-  assert.ok(motionSource.includes("'/earlyaccess'"));
+test("/earlyaccess App Router page wires TestFlight signup, canonical metadata, CDN caching, and sitemap", () => {
+  const pagePath = join(process.cwd(), "app", "earlyaccess", "page.tsx");
+  const legacyRoutePath = join(process.cwd(), "app", "earlyaccess", "route.ts");
+  assert.ok(existsSync(pagePath), "app/earlyaccess/page.tsx must exist");
+  assert.equal(existsSync(legacyRoutePath), false, "legacy app/earlyaccess/route.ts must be removed");
+  const pageSource = readFileSync(pagePath, "utf8");
+  assert.ok(pageSource.includes("`${SITE_ORIGIN}/earlyaccess`"));
+  assert.ok(pageSource.includes("`${SITE_ORIGIN}/earlyaccess.md`"));
+  assert.ok(pageSource.includes("EarlyAccessPageClient"));
+  const clientSource = readFileSync(join(process.cwd(), "app", "landing", "LandingClient.tsx"), "utf8");
+  assert.ok(clientSource.includes('action="/api/test-list"'));
+  assert.ok(clientSource.includes('guideSlug="earlyaccess"'));
   assert.ok(readFileSync(join(process.cwd(), "proxy.ts"), "utf8").includes('"/earlyaccess"'));
   assert.ok(readFileSync(join(process.cwd(), "vercel.json"), "utf8").includes("earlyaccess"));
+  assert.ok(readFileSync(join(process.cwd(), "next.config.ts"), "utf8").includes('"/earlyaccess"'));
   assert.ok(readFileSync(join(process.cwd(), "app", "sitemap.ts"), "utf8").includes('"earlyaccess"'));
 });
