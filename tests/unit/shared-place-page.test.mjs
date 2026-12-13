@@ -88,7 +88,7 @@ test("renders instant-paint zero-JS SSR HTML with full Savvy OG/Twitter/SmartBan
     html,
     new RegExp(`<meta name="apple-itunes-app" content="${SMART_APP_BANNER_CONTENT.replaceAll(".", "\\.")}" />`),
   );
-  assert.doesNotMatch(html, /app-clip-display/);
+  assert.match(html, /app-clip-display=card/);
 
   assert.match(html, /<h1>COFFEE XOVER 咖啡手搖概念店<\/h1>/);
   assert.match(html, /10449台灣臺北市中山區錦西街31號1樓/);
