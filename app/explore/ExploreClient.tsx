@@ -2830,7 +2830,7 @@ export default function ExploreClient({
               </div>
               <div className="explore-metro-card__media" aria-hidden="true">
                 <img
-                  src="/assets/editorial/metro-taipei-banner.webp"
+                  src="/trips/news-assets/metro-taipei-preview.webp"
                   alt=""
                   width={336}
                   height={189}
@@ -2855,7 +2855,7 @@ export default function ExploreClient({
               </div>
               <div className="explore-metro-card__media" aria-hidden="true">
                 <img
-                  src="/assets/editorial/metro-shanghai-banner.webp"
+                  src="/trips/news-assets/metro-shanghai-preview.webp"
                   alt=""
                   width={336}
                   height={189}

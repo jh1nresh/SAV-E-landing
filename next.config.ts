@@ -101,6 +101,7 @@ const nextConfig: NextConfig = {
       { source: "/contact", headers: publicHtmlHeaders },
       { source: "/privacy", headers: publicHtmlHeaders },
       { source: "/support", headers: publicHtmlHeaders },
+      { source: "/planner", headers: publicHtmlHeaders },
     ];
   },
 };
