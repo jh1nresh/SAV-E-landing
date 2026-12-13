@@ -1188,10 +1188,10 @@ nav.top .editorial-tabs {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.top .chip, .editorial-theme, .guide-button, .test-list-launch, .test-list-actions button, .guide-place-ticket, .guide-table-cta, .guide-place-link, .mobile-sticky-ticket-bar__cta, .mobile-sticky-ticket-bar__dismiss) {
+  :is(.top .chip:not(.lang-trigger), .editorial-theme, .guide-button, .test-list-launch, .test-list-actions button, .guide-place-ticket, .guide-table-cta, .guide-place-link, .mobile-sticky-ticket-bar__cta, .mobile-sticky-ticket-bar__dismiss) {
     transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
   }
-  :is(.top .chip, .editorial-theme, .guide-button, .test-list-launch, .test-list-actions button, .guide-place-ticket, .guide-table-cta, .guide-place-link, .mobile-sticky-ticket-bar__cta, .mobile-sticky-ticket-bar__dismiss):active:not(:disabled) {
+  :is(.top .chip:not(.lang-trigger), .editorial-theme, .guide-button, .test-list-launch, .test-list-actions button, .guide-place-ticket, .guide-table-cta, .guide-place-link, .mobile-sticky-ticket-bar__cta, .mobile-sticky-ticket-bar__dismiss):active:not(:disabled) {
     transform: scale(0.97);
   }
 }
