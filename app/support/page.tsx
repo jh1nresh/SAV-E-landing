@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { APP_STORE_URL, SUPPORT_EMAIL, TESTFLIGHT_URL } from "../site";
 import { SITE_ORIGIN } from "../../lib/site-content";
+import { LangHref } from "../LangHref";
 import { BilingualText } from "../SiteChrome";
 
 export const metadata: Metadata = {
@@ -13,6 +14,15 @@ export const metadata: Metadata = {
 export default function SupportPage() {
   return (
     <main className="legal">
+      <LangHref className="guide-back" href="/">
+        <BilingualText
+          zh="← 回到 Savvy"
+          zhHans="← 返回 Savvy"
+          en="← Back to Savvy"
+          ja="← Savvy ホームへ"
+          ko="← Savvy 홈으로"
+        />
+      </LangHref>
       <h1 className="h">
         <BilingualText
           zh="Savvy 地點記憶 App 支援"

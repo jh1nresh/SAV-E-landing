@@ -203,56 +203,6 @@ export default function MetroFoodPage() {
           ko={FOOD_DISCLAIMER_BY_LANG.ko}
         />
       </p>
-
-      <section className="food-plan metro-hub-crosslink" aria-labelledby="shanghai-crosslink-heading">
-        <h2 id="shanghai-crosslink-heading">
-          <LocalizedText
-            zh="也在找上海地鐵美食嗎？"
-            zhHans="也在找上海地铁美食吗？"
-            en="Also exploring Shanghai Metro eats?"
-            ja="上海地下鉄のグルメもお探しですか？"
-            ko="상하이 지하철 맛집도 찾고 계신가요?"
-          />
-        </h2>
-        <p>
-          <LocalizedText
-            zh={`另外收錄 ${shanghaiCount} 個上海地鐵站（豫園、靜安寺、陸家嘴、打浦橋、南京西路、徐家匯等）周邊本幫菜與人氣小館攻略。`}
-            zhHans={`另外收录 ${shanghaiCount} 个上海地铁站（豫园、静安寺、陆家嘴、打浦桥、南京西路、徐家汇等）周边本帮菜与人气小馆攻略。`}
-            en={`Browse ${shanghaiCount} Shanghai Metro stations (Yuyuan Garden, Jing'an Temple, Lujiazui, Dapuqiao, Nanjing West Road, Xujiahui & more) with local Shanghainese restaurants and exit walks.`}
-            ja={`上海地下鉄 ${shanghaiCount}駅（豫園・静安寺・陸家嘴・打浦橋・南京西路・徐家匯など）周辺の上海料理＆人気店の出口ガイドも収録しています。`}
-            ko={`상하이 지하철 ${shanghaiCount}개 주요 역(위위안, 징안쓰, 루자쭈이, 다푸차오, 난징시루, 쉬자후이 등) 주변 상하이 본방 요리와 인기 맛집 가이드도 함께 확인하세요.`}
-          />
-        </p>
-        <div className="food-map-actions">
-          <LangHref className="food-search-link" href="/shanghai">
-            <LocalizedText
-              zh="前往上海地鐵美食攻略 →"
-              zhHans="前往上海地铁美食攻略 →"
-              en="Shanghai Metro Food Guide →"
-              ja="上海地下鉄グルメガイドを見る →"
-              ko="상하이 지하철 맛집 가이드 →"
-            />
-          </LangHref>
-          <LangHref className="food-search-link" href="/explore">
-            <LocalizedText
-              zh="看無業配創作者地圖 →"
-              zhHans="看无广创作者地图 →"
-              en="Browse Ad-Free Creator Map →"
-              ja="広告なしマップを見る →"
-              ko="광고 없는 크리에이터 지도 →"
-            />
-          </LangHref>
-          <LangHref className="food-search-link" href="/zh-tw/travel" enHref="/en/travel">
-            <LocalizedText
-              zh="看台北與上海旅行攻略 →"
-              zhHans="看台北与上海旅行攻略 →"
-              en="Taipei & Shanghai Travel Guides →"
-              ja="台北・上海の旅行ガイドを見る →"
-              ko="타이베이·상하이 여행 가이드 →"
-            />
-          </LangHref>
-        </div>
-      </section>
     </main>
   );
 }
