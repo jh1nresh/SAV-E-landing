@@ -1606,13 +1606,25 @@ export default function ExploreClient({
   function handleInspectLiveVerdict(verdict: CleanReviewVerdictPublic) {
     setOpenPopover(null);
     setLiveLensVerdict(verdict);
+    setDraftCity(verdict.city);
+    setDraftCityTouched(true);
     setDraftQuery(verdict.name);
     setSelectedCity(verdict.city);
     setQuery(verdict.name);
     setDeepLinkPlaceId(verdict.slug);
     setHighlightedId(verdict.slug);
+    const isDirectoryVerdict =
+      verdict.source_catalog === "catalog_directory" ||
+      verdict.trust_signals.source_count === 0;
+    const isMainlandVerdict =
+      Boolean(cityMetaById.get(verdict.city)?.isMainland) || Boolean(verdict.china_survival);
+    const nextOnlyChina = isMainlandVerdict ? onlyChinaKit : false;
+    if (!isMainlandVerdict) {
+      setOnlyChinaKit(false);
+    }
+    setLiveSearchFilterKey(`${verdict.name}|${verdict.city}|${nextOnlyChina ? "1" : "0"}`);
     setLiveSearchResponse({
-      status: "verified",
+      status: isDirectoryVerdict ? "directory_only" : "verified",
       query: verdict.name,
       total_matches: 1,
       results: [verdict],
@@ -1684,17 +1696,25 @@ export default function ExploreClient({
       return;
     }
 
+    setLiveSearchResponse(null);
+    setLiveSearchFilterKey("");
+    setDeepLinkPlaceId(null);
+
     if (wantsChina) {
       const targetCity = draftCityTouched && cityMetaById.get(draftCity)?.isMainland ? draftCity : "shanghai";
-      handleSelectCity(targetCity);
+      setDraftCity(targetCity);
+      handleSelectCity(targetCity, "");
       setOnlyChinaKit(true);
       return;
     }
 
     if (draftCity !== "all") {
-      handleSelectCity(draftCity);
+      handleSelectCity(draftCity, "");
       return;
     }
+
+    setQuery("");
+    syncUrl("all", selectedCreator, "");
 
     // "All 73 cities" submitted with no query -> jump smoothly to the full city directory
     const dir = document.getElementById("explore-all-cities");
@@ -1832,8 +1852,11 @@ export default function ExploreClient({
     };
   }, [openPopover]);
 
-  function handleSelectCity(city: string) {
+  function handleSelectCity(city: string, nextQuery?: string) {
     setSelectedCity(city);
+    if (nextQuery !== undefined) {
+      setQuery(nextQuery);
+    }
     setVisibleCount(PAGE_SIZE);
     const cityMeta = cityMetaById.get(city);
     const nextHasMainland =
@@ -1847,7 +1870,7 @@ export default function ExploreClient({
     if (!nextHasMainland) {
       setOnlyChinaKit(false);
     }
-    syncUrl(city, selectedCreator);
+    syncUrl(city, selectedCreator, nextQuery);
   }
 
   function handleSelectCreator(handle: string) {
