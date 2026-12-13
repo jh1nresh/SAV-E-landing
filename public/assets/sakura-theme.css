@@ -152,6 +152,16 @@
   background: var(--sakura-paper);
   box-shadow: 0 12px 28px var(--sakura-shadow);
   transform-origin: top right;
+  transition: transform 180ms var(--ease-out), opacity 160ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .lang-menu:not([hidden]) {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
 }
 
 .lang-menu[hidden] {
