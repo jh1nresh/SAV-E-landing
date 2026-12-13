@@ -4,10 +4,7 @@ Next.js landing site and metro/editorial guides for Savvy.
 
 ## Verification
 
-- Content + static guards: `npm run check` (`prepare:content`, `check-forbidden`, `check-glyphs`, `check-output`)
-- Typecheck: `npm run typecheck`
-- Unit tests: `npm run test:unit`
-- Full build / E2E: `npm run build` / `npm test`
+Run `npm run check`, `npm run typecheck`, `npm run test:unit`, and `npm run build` / `npm test`.
 
 ## Boundaries
 

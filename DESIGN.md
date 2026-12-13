@@ -81,21 +81,15 @@ components:
 
 ## Visual Direction
 
-Savvy Web aligns directly with the iOS **Ink Notebook** aesthetic and the **G4-D** interlocking geometric `S` brand mark. The chrome is strictly monochrome (warm paper `#FAF9F4` + deep ink `#1E1D1B` in light mode; `#0A0A09` + `#141413` + `#FAF9F4` in dark mode) so **real iOS Ink Notebook screens and real city/food photography** carry all visual warmth and color.
+Savvy Web aligns with the iOS **Ink Notebook** aesthetic and the **G4-D** interlocking geometric `S` brand mark. Chrome stays strictly monochrome so **real iOS Ink Notebook screens and real city/food photography** carry all visual warmth and color.
 
 ## Hierarchy & Two-Tone Rhythm
 
-- Headlines (`h1`, `h2`) use a two-tone split: primary ink (`{colors.primary}` / `{colors.darkInk}`) on the first clause, muted ink (`{colors.secondary}` / `{colors.darkMuted}`) on the second clause.
+- Headlines (`h1`, `h2`) use a two-tone split: primary ink on the first clause, muted ink on the second clause.
 - Sections open directly with their heading — no decorative `ALL CAPS` eyebrow kickers, no fake status pills, and no nested card-in-card cages.
 - Body copy and bullet lists stay on a single readable scale (`1rem` / `16px`), with `tabular-nums` for step numbers and counts.
 
-## Color & Contrast Rules
+## Accent & Interaction Boundaries
 
-- **Light mode**: Canvas `{colors.neutral}`, elevated cards `{colors.surface}`, `1px` hairlines at `rgba(30, 29, 27, 0.14)`.
-- **Dark mode**: Canvas `{colors.darkCanvas}`, elevated cards `{colors.darkSurface}`, `1px` hairlines at `rgba(255, 255, 255, 0.11)`, inverted primary CTA `{colors.darkInk}` with `{colors.darkCanvas}` text.
 - **Vermilion Stamp Accent (`{colors.tertiary}` / `{colors.darkAccent}`)**: Reserved exclusively for focus rings and arrival-stamp ("我到了") moments.
-
-## Controls & Motion
-
-- All primary and secondary actions use `{rounded.pill}` with `>= 44px` hit targets.
-- Interactive transitions animate explicit properties (`transform`, `opacity`, `background-color`, `border-color`) within `150ms–240ms` and honor `prefers-reduced-motion: reduce`.
+- Primary and secondary actions use pill radii with `>= 44px` hit targets; interactive transitions animate explicit properties within `150ms–240ms` and honor `prefers-reduced-motion: reduce` (token parity, hairlines, `--ease-out`, and `no transition: all` are enforced by `scripts/check-design-tokens.mjs`).
