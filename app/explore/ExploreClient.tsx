@@ -81,14 +81,14 @@ const EXAMPLE_SEARCH_PRESETS: readonly ExampleSearchPreset[] = [
     cityHint: "taipei",
     label: {
       "zh-Hant": "寧夏夜市",
-      "zh-Hans": "外滩",
+      "zh-Hans": "宁夏夜市",
       en: "Ningxia Night Market",
       ja: "寧夏夜市",
       ko: "닝샤 야시장",
     },
     query: {
       "zh-Hant": "寧夏夜市",
-      "zh-Hans": "外灘",
+      "zh-Hans": "宁夏夜市",
       en: "Ningxia Night Market",
       ja: "寧夏夜市",
       ko: "Ningxia Night Market",
@@ -266,7 +266,7 @@ function verdictToSocialPlace(v: CleanReviewVerdictPublic): SocialPlaceWithLinks
       ? {
           zh_taxi_card: v.china_survival.driver_card ?? "unknown",
           nearest_metro_exit: v.china_survival.nearest_metro_exit ?? v.transit_exit ?? "unknown",
-          payment_support: ["alipay_foreign_card", "wechat_pay_foreign_card"],
+          payment_support: ["unknown"],
           ordering_mode: "unknown",
           booking_friction: "unknown",
           amap_map_url: v.china_survival.amap_url ?? null,
@@ -1659,9 +1659,7 @@ export default function ExploreClient({
     setOpenPopover(null);
     const trimmed = draftQuery.trim();
     const wantsChina = draftLens === "china_kit";
-    if (wantsChina) {
-      setOnlyChinaKit(true);
-    }
+    setOnlyChinaKit(wantsChina);
 
     if (trimmed.length > 0) {
       const targetCity = draftCity;
