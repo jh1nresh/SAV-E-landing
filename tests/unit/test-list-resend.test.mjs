@@ -52,7 +52,12 @@ function fakeResend({
       return Response.json({ id: "test-contact" });
     }
     if (path === "/emails") {
-      assert.ok(member && marker?.startsWith("pending/"), "save the signup and retry window before requesting confirmation");
+      const idempotencyKey = options.headers["Idempotency-Key"] ?? "";
+      if (idempotencyKey.startsWith("savvy-page-link/")) {
+        assert.ok(member && marker === config.segment, "page-link delivery requires confirmed segment membership");
+      } else {
+        assert.ok(member && marker?.startsWith("pending/"), "save the signup and retry window before requesting confirmation");
+      }
       assert.equal(body.from, config.from);
       assert.deepEqual(body.to, [email]);
       assert.equal(body.subject, confirmationSubject);
@@ -293,6 +298,74 @@ test("registerForTesting embeds validated same-origin pagePath in email HTML/tex
   const defaultHtml = confirmationHtml(SAVVY_ICON_URL);
   assert.equal(defaultHtml.includes("你剛才瀏覽的實拍地圖"), false);
   assert.equal(confirmationText.includes("開啟你剛才瀏覽的 Savvy 實拍地圖"), false);
+});
+
+test("returning confirmed subscriber skips duplicate signup confirmation without pagePath, but receives new pagePath map links with per-page idempotency keys", async () => {
+  const { request, calls } = fakeResend();
+
+  // 1) Initial signup (no pagePath) sends one-time confirmation email.
+  assert.equal(await registerForTesting(email, config, request), "confirmed");
+  assert.equal(calls.filter((c) => c.path === "/emails").length, 1);
+  assert.match(calls.find((c) => c.path === "/emails").key, /^savvy-test-list\/[a-f0-9]{64}$/);
+
+  // 2) Returning confirmed subscriber WITHOUT pagePath does NOT re-send signup confirmation.
+  assert.equal(await registerForTesting(email, config, request), "confirmed");
+  assert.equal(calls.filter((c) => c.path === "/emails").length, 1);
+
+  // 3) Returning confirmed subscriber WITH a new pagePath DOES receive that page's clickable map link.
+  assert.equal(
+    await registerForTesting(email, config, request, Date.now, { pagePath: "/metro/shuanglian" }),
+    "confirmed",
+  );
+  const afterFirstPage = calls.filter((c) => c.path === "/emails");
+  assert.equal(afterFirstPage.length, 2);
+  const shuanglianEmail = afterFirstPage[1];
+  assert.match(shuanglianEmail.key, /^savvy-page-link\/[a-f0-9]{64}$/);
+  assert.ok(shuanglianEmail.body.html.includes('href="https://savvy.jeezlabs.io/metro/shuanglian"'));
+  assert.ok(shuanglianEmail.body.text.includes("https://savvy.jeezlabs.io/metro/shuanglian"));
+
+  // 4) Re-requesting the SAME pagePath uses the exact same deterministic per-page idempotency key (Resend deduplicates).
+  assert.equal(
+    await registerForTesting(email, config, request, Date.now, { pagePath: "/metro/shuanglian" }),
+    "confirmed",
+  );
+  const afterRepeatPage = calls.filter((c) => c.path === "/emails");
+  assert.equal(afterRepeatPage.length, 3);
+  assert.equal(afterRepeatPage[2].key, shuanglianEmail.key);
+
+  // 5) Requesting a DIFFERENT pagePath uses a DISTINCT per-page idempotency key and delivers the new page link.
+  assert.equal(
+    await registerForTesting(email, config, request, Date.now, { pagePath: "/list?c=ListCode99" }),
+    "confirmed",
+  );
+  const afterSecondPage = calls.filter((c) => c.path === "/emails");
+  assert.equal(afterSecondPage.length, 4);
+  const listEmail = afterSecondPage[3];
+  assert.match(listEmail.key, /^savvy-page-link\/[a-f0-9]{64}$/);
+  assert.notEqual(listEmail.key, shuanglianEmail.key);
+  assert.ok(listEmail.body.html.includes('href="https://savvy.jeezlabs.io/list?c=ListCode99"'));
+  assert.ok(listEmail.body.text.includes("https://savvy.jeezlabs.io/list?c=ListCode99"));
+
+  // 6) Hostile pagePath on a returning confirmed subscriber is rejected and does NOT trigger an email send.
+  assert.equal(
+    await registerForTesting(email, config, request, Date.now, { pagePath: "https://evil.com/phish" }),
+    "confirmed",
+  );
+  assert.equal(calls.filter((c) => c.path === "/emails").length, 4);
+
+  // 7) If Resend rejects the returning subscriber's page-link email (429), report confirmation_pending honestly.
+  let failEmail = false;
+  const wrappedRequest = async (url, options) => {
+    if (failEmail && new URL(url).pathname === "/emails") {
+      return Response.json({ message: "rate limited" }, { status: 429 });
+    }
+    return request(url, options);
+  };
+  failEmail = true;
+  assert.equal(
+    await registerForTesting(email, config, wrappedRequest, Date.now, { pagePath: "/zh-tw/posts/taipei-coffee" }),
+    "confirmation_pending",
+  );
 });
 
 test("signup rate limiter evicts oldest IP when full instead of locking out all new visitors", () => {
