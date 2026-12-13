@@ -3,7 +3,7 @@ export const DEFAULT_SAVVY_API_BASE_URL = "https://save-backend-production.up.ra
 export const DEFAULT_SHARE_OG_IMAGE_URL = `${SITE_ORIGIN}/assets/savvy-share-monochrome.png`;
 export const APP_STORE_ID = "6769216556";
 export const APP_CLIP_BUNDLE_ID = "com.wanderly.app.Clip";
-export const SMART_APP_BANNER_CONTENT = `app-id=${APP_STORE_ID}, app-clip-bundle-id=${APP_CLIP_BUNDLE_ID}`;
+export const SMART_APP_BANNER_CONTENT = `app-id=${APP_STORE_ID}, app-clip-bundle-id=${APP_CLIP_BUNDLE_ID}, app-clip-display=card`;
 export const DEFAULT_APP_STORE_URL = `https://apps.apple.com/app/savvy-turn-links-into-pins/id${APP_STORE_ID}`;
 
 const SHORT_CODE_RE = /^[A-Za-z0-9_-]{6,32}$/;
