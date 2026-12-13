@@ -155,12 +155,19 @@ const UI_COPY = {
     ja: "中国本土お役立ちガイド",
     ko: "중국 본토 여행 실용 가이드",
   },
-  eyebrow: {
+  label: {
     "zh-Hant": "進大陸安心條",
-    "zh-Hans": "内地出行实用贴士",
-    en: "MAINLAND CHINA SURVIVAL KIT",
-    ja: "中国本土お役立ちキット",
-    ko: "중국 본토 여행 키트",
+    "zh-Hans": "内地出行贴士",
+    en: "China Survival Kit",
+    ja: "中国本土ガイド",
+    ko: "중국 본토 키트",
+  },
+  summaryHint: {
+    "zh-Hant": "打車卡・支付・地鐵",
+    "zh-Hans": "打车卡 · 支付 · 地铁",
+    en: "Taxi card · Payment · Metro",
+    ja: "タクシーカード・決済・地下鉄",
+    ko: "택시 카드 · 결제 · 지하철",
   },
   amap: {
     "zh-Hant": "高德地圖開啟 ↗",
@@ -179,9 +186,9 @@ const UI_COPY = {
   showDriver: {
     "zh-Hant": "放大給司機看",
     "zh-Hans": "放大给司机看",
-    en: "Show Driver",
+    en: "Show driver",
     ja: "運転手に見せる",
-    ko: "기사님께 크게 보여주기",
+    ko: "기사님께 보여주기",
   },
   copied: {
     "zh-Hant": "已複製",
@@ -207,14 +214,14 @@ const UI_COPY = {
   addrUnknown: {
     "zh-Hant": "詳細地址待核對（未編造）",
     "zh-Hans": "详细地址待核实（未编造）",
-    en: "Address unverified (not invented)",
+    en: "Address unverified",
     ja: "詳細住所は未確認",
     ko: "상세 주소 미확인",
   },
   nearestMetro: {
     "zh-Hant": "最近地鐵出口",
     "zh-Hans": "最近地铁出口",
-    en: "Nearest Metro Exit",
+    en: "Nearest metro exit",
     ja: "最寄り地下鉄出口",
     ko: "가장 가까운 지하철 출구",
   },
@@ -228,7 +235,7 @@ const UI_COPY = {
   paymentOrdering: {
     "zh-Hant": "支付與點餐",
     "zh-Hans": "支付与点餐",
-    en: "Payment & Ordering",
+    en: "Payment & ordering",
     ja: "決済・注文方法",
     ko: "결제 및 주문",
   },
@@ -272,6 +279,24 @@ export default function ChinaSurvivalKit({
   const hasTaxiCard = kit.zh_taxi_card && kit.zh_taxi_card !== "unknown";
   const hasMetroExit = kit.nearest_metro_exit && kit.nearest_metro_exit !== "unknown";
 
+  const paymentItems = [
+    ...kit.payment_support.map((method) =>
+      PAYMENT_LABELS[method] ? pickLang(PAYMENT_LABELS[method], lang) : method,
+    ),
+    ORDERING_LABELS[kit.ordering_mode]
+      ? pickLang(ORDERING_LABELS[kit.ordering_mode], lang)
+      : kit.ordering_mode,
+    BOOKING_LABELS[kit.booking_friction]
+      ? pickLang(BOOKING_LABELS[kit.booking_friction], lang)
+      : kit.booking_friction,
+  ];
+
+  const previewText = hasTaxiCard
+    ? kit.zh_taxi_card
+    : hasMetroExit
+      ? kit.nearest_metro_exit
+      : pickLang(UI_COPY.summaryHint, lang);
+
   async function copyTaxiCard() {
     if (!hasTaxiCard) return;
     try {
@@ -285,91 +310,100 @@ export default function ChinaSurvivalKit({
 
   return (
     <section className="cn-kit" aria-label={pickLang(UI_COPY.aria, lang)}>
-      <div className="cn-kit__head">
-        <span className="cn-kit__eyebrow">{pickLang(UI_COPY.eyebrow, lang)}</span>
-        {kit.amap_map_url && (
-          <a
-            className="cn-kit__amap"
-            href={kit.amap_map_url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {pickLang(UI_COPY.amap, lang)}
-          </a>
-        )}
-      </div>
-
-      <dl className="cn-kit__grid">
-        <div className="cn-kit__row">
-          <dt>{pickLang(UI_COPY.taxiCard, lang)}</dt>
-          <dd>
-            {hasTaxiCard ? (
-              <div className="cn-kit__taxi">
-                <span className="cn-kit__taxi-text" lang="zh-Hans">
-                  {kit.zh_taxi_card}
-                </span>
-                <div className="cn-kit__taxi-actions">
-                  <button
-                    type="button"
-                    className="cn-kit__btn"
-                    onClick={() => dialogRef.current?.showModal()}
-                  >
-                    {pickLang(UI_COPY.showDriver, lang)}
-                  </button>
-                  <button
-                    type="button"
-                    className="cn-kit__btn cn-kit__btn--ghost"
-                    onClick={copyTaxiCard}
-                  >
-                    {copied ? pickLang(UI_COPY.copied, lang) : pickLang(UI_COPY.copy, lang)}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <span className="cn-kit__unknown">{pickLang(UI_COPY.addrUnknown, lang)}</span>
-            )}
-          </dd>
-        </div>
-
-        <div className="cn-kit__row">
-          <dt>{pickLang(UI_COPY.nearestMetro, lang)}</dt>
-          <dd>
-            {hasMetroExit ? (
-              <span>{kit.nearest_metro_exit}</span>
-            ) : (
-              <span className="cn-kit__unknown">{pickLang(UI_COPY.metroUnknown, lang)}</span>
-            )}
-          </dd>
-        </div>
-
-        <div className="cn-kit__row">
-          <dt>{pickLang(UI_COPY.paymentOrdering, lang)}</dt>
-          <dd className="cn-kit__pills">
-            {kit.payment_support.map((method) => (
-              <span
-                key={method}
-                className={`cn-kit__pill${method === "unknown" ? " cn-kit__pill--muted" : ""}`}
+      <details className="cn-kit__details">
+        <summary className="cn-kit__summary">
+          <span className="cn-kit__summary-main">
+            <span className="cn-kit__title">
+              <svg
+                className="cn-kit__icon"
+                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
               >
-                {PAYMENT_LABELS[method] ? pickLang(PAYMENT_LABELS[method], lang) : method}
-              </span>
-            ))}
-            <span
-              className={`cn-kit__pill${kit.ordering_mode === "unknown" ? " cn-kit__pill--muted" : ""}`}
-            >
-              {ORDERING_LABELS[kit.ordering_mode]
-                ? pickLang(ORDERING_LABELS[kit.ordering_mode], lang)
-                : kit.ordering_mode}
+                <rect x="2" y="4.5" width="12" height="7" rx="1.8" />
+                <path d="M5 4.5V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1.5" />
+                <circle cx="5.2" cy="8.2" r="0.8" fill="currentColor" stroke="none" />
+                <circle cx="10.8" cy="8.2" r="0.8" fill="currentColor" stroke="none" />
+                <path d="M3.5 11.5v1.5M12.5 11.5v1.5" />
+              </svg>
+              <span>{pickLang(UI_COPY.label, lang)}</span>
             </span>
-            <span
-              className={`cn-kit__pill${kit.booking_friction === "unknown" ? " cn-kit__pill--muted" : ""}`}
-            >
-              {BOOKING_LABELS[kit.booking_friction]
-                ? pickLang(BOOKING_LABELS[kit.booking_friction], lang)
-                : kit.booking_friction}
-            </span>
-          </dd>
+            <span className="cn-kit__preview">{previewText}</span>
+          </span>
+        </summary>
+
+        <div className="cn-kit__body">
+          <dl className="cn-kit__grid">
+            <div className="cn-kit__row">
+              <dt>{pickLang(UI_COPY.taxiCard, lang)}</dt>
+              <dd>
+                {hasTaxiCard ? (
+                  <div className="cn-kit__taxi">
+                    <span className="cn-kit__taxi-text" lang="zh-Hans">
+                      {kit.zh_taxi_card}
+                    </span>
+                    <div className="cn-kit__taxi-actions">
+                      <button
+                        type="button"
+                        className="cn-kit__btn"
+                        onClick={() => dialogRef.current?.showModal()}
+                      >
+                        {pickLang(UI_COPY.showDriver, lang)}
+                      </button>
+                      <button
+                        type="button"
+                        className="cn-kit__btn cn-kit__btn--ghost"
+                        onClick={copyTaxiCard}
+                      >
+                        {copied ? pickLang(UI_COPY.copied, lang) : pickLang(UI_COPY.copy, lang)}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <span className="cn-kit__unknown">{pickLang(UI_COPY.addrUnknown, lang)}</span>
+                )}
+              </dd>
+            </div>
+
+            <div className="cn-kit__row">
+              <dt>{pickLang(UI_COPY.nearestMetro, lang)}</dt>
+              <dd>
+                {hasMetroExit ? (
+                  <span>{kit.nearest_metro_exit}</span>
+                ) : (
+                  <span className="cn-kit__unknown">{pickLang(UI_COPY.metroUnknown, lang)}</span>
+                )}
+              </dd>
+            </div>
+
+            <div className="cn-kit__row">
+              <dt>{pickLang(UI_COPY.paymentOrdering, lang)}</dt>
+              <dd className="cn-kit__payment-line">
+                {paymentItems.join(" · ")}
+              </dd>
+            </div>
+          </dl>
+
+          {kit.amap_map_url && (
+            <div className="cn-kit__foot">
+              <a
+                className="cn-kit__amap"
+                href={kit.amap_map_url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {pickLang(UI_COPY.amap, lang)}
+              </a>
+            </div>
+          )}
         </div>
-      </dl>
+      </details>
 
       {hasTaxiCard && (
         <dialog
