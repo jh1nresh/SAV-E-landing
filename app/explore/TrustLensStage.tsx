@@ -509,7 +509,7 @@ export default function TrustLensStage({
       trust_signals: {
         creators: activeVerdict.trust_signals.creator_count,
         sponsored_filtered: activeVerdict.trust_signals.sponsored_filtered,
-        ad_free_verified: true,
+        ad_free_verified: activeVerdict.trust_signals.ad_free_verified,
       },
       must_order: activeVerdict.must_order.slice(0, 3),
       watch_outs: activeVerdict.watch_outs.slice(0, 1),

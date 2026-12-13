@@ -1029,6 +1029,7 @@ export default function ExploreClient({
   const [isLoadingTypeahead, setIsLoadingTypeahead] = useState<boolean>(false);
   const [liveLensVerdict, setLiveLensVerdict] = useState<CleanReviewVerdictPublic | null>(null);
   const [liveSearchResponse, setLiveSearchResponse] = useState<LiveSearchApiResponse | null>(null);
+  const [liveSearchFilterKey, setLiveSearchFilterKey] = useState<string>("");
   const [isLoadingLiveSearch, setIsLoadingLiveSearch] = useState<boolean>(false);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
@@ -1750,15 +1751,20 @@ export default function ExploreClient({
     };
   }, [draftQuery, draftCity, draftCityTouched, draftLens, lang]);
 
+  const currentLiveSearchKey = `${query.trim()}|${selectedCity}|${onlyChinaKit ? "1" : "0"}|${lang}`;
+
   // Full live catalog search via GET /api/v1/places/search whenever an active query is entered
   useEffect(() => {
     const trimmed = query.trim();
+    // Always invalidate previous live search results when filters change so stale results never linger
+    setLiveSearchResponse(null);
+    setLiveSearchFilterKey("");
     if (!trimmed || selectedCreator !== "all") {
-      setLiveSearchResponse(null);
       setIsLoadingLiveSearch(false);
       return;
     }
 
+    const requestKey = `${trimmed}|${selectedCity}|${onlyChinaKit ? "1" : "0"}|${lang}`;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       setIsLoadingLiveSearch(true);
@@ -1775,11 +1781,20 @@ export default function ExploreClient({
       })
         .then((res) => (res.ok ? (res.json() as Promise<LiveSearchApiResponse>) : null))
         .then((payload) => {
-          if (controller.signal.aborted || !payload) return;
+          if (controller.signal.aborted) return;
+          if (!payload) {
+            setLiveSearchResponse(null);
+            setLiveSearchFilterKey("");
+            return;
+          }
           setLiveSearchResponse(payload);
+          setLiveSearchFilterKey(requestKey);
         })
         .catch(() => {
-          /* gracefully retain local client search fallback */
+          if (!controller.signal.aborted) {
+            setLiveSearchResponse(null);
+            setLiveSearchFilterKey("");
+          }
         })
         .finally(() => {
           if (!controller.signal.aborted) {
@@ -2024,6 +2039,7 @@ export default function ExploreClient({
       query.trim().length > 0 &&
       selectedCreator === "all" &&
       liveSearchResponse &&
+      liveSearchFilterKey === currentLiveSearchKey &&
       (liveSearchResponse.status === "verified" || liveSearchResponse.status === "directory_only") &&
       liveSearchResponse.results.length > 0
     ) {
@@ -2048,7 +2064,7 @@ export default function ExploreClient({
     const exact = baseList.find((p) => p.savvy_place_id === deepLinkPlaceId);
     if (!exact) return baseList;
     return [exact, ...baseList.filter((p) => p.savvy_place_id !== deepLinkPlaceId)];
-  }, [filteredPlaces, places, query, selectedCreator, liveSearchResponse, deepLinkPlaceId]);
+  }, [filteredPlaces, places, query, selectedCreator, liveSearchResponse, liveSearchFilterKey, currentLiveSearchKey, deepLinkPlaceId]);
 
   const unverifiedSuggestionPlaces = useMemo(() => {
     if (
@@ -2252,19 +2268,24 @@ export default function ExploreClient({
               <p className="explore-popover__heading">
                 {isLoadingTypeahead
                   ? pickLang(EXPLORE_COPY.liveSearching, lang)
-                  : typeaheadResponse?.status === "verified" &&
+                  : (typeaheadResponse?.status === "verified" ||
+                        typeaheadResponse?.status === "directory_only") &&
                       typeaheadResponse.results.length > 0
                     ? `${pickLang(EXPLORE_COPY.liveMatchesHeading, lang)} (${typeaheadResponse.total_matches})`
                     : pickLang(EXPLORE_COPY.unverifiedPopoverHint, lang)}
               </p>
               <div className="explore-popover__list" role="listbox">
-                {(typeaheadResponse?.status === "verified" &&
+                {((typeaheadResponse?.status === "verified" ||
+                  typeaheadResponse?.status === "directory_only") &&
                 typeaheadResponse.results.length > 0
                   ? typeaheadResponse.results
                   : typeaheadResponse?.suggestions ?? []
                 ).map((item) => {
                   const cityLabelText = preferEn ? item.city_label.en : item.city_label.zh;
                   const dishHint = item.must_order[0] || item.transit_exit || null;
+                  const isDirectoryItem =
+                    item.source_catalog === "catalog_directory" ||
+                    item.trust_signals.source_count === 0;
                   return (
                     <button
                       key={item.slug}
@@ -2284,9 +2305,20 @@ export default function ExploreClient({
                         </span>
                       </span>
                       <span className="explore-popover__option-meta">
-                        {item.trust_signals.sponsored_filtered > 0
-                          ? `-${item.trust_signals.sponsored_filtered} PR`
-                          : `${item.trust_signals.creator_count}✓`}
+                        {isDirectoryItem
+                          ? pickLang(
+                              {
+                                "zh-Hant": "地圖目錄",
+                                "zh-Hans": "地图目录",
+                                en: "Directory",
+                                ja: "未検証",
+                                ko: "디렉토리",
+                              },
+                              lang,
+                            )
+                          : item.trust_signals.sponsored_filtered > 0
+                            ? `-${item.trust_signals.sponsored_filtered} PR`
+                            : `${item.trust_signals.creator_count}✓`}
                       </span>
                     </button>
                   );
