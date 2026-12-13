@@ -13,7 +13,12 @@ export const SAVVY_SOCIAL_LINKS: ReadonlyArray<{
 }>;
 export const confirmationSubject: string;
 export const confirmationText: string;
-export function confirmationTextFor(testflightUrl?: string, appStoreUrl?: string): string;
+export function normalizeSameOriginPagePath(value: unknown): string | null;
+export function confirmationTextFor(
+  testflightUrl?: string,
+  appStoreUrl?: string,
+  pagePath?: string | null,
+): string;
 export function confirmationHtml(
   iconUrl?: string,
   options?: {
@@ -21,5 +26,6 @@ export function confirmationHtml(
     socialIconUrls?: Partial<Record<SavvySocialPlatform, string>>;
     appStoreUrl?: string;
     testflightUrl?: string;
+    pagePath?: string | null;
   },
 ): string;

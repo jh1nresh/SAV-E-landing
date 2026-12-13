@@ -12,6 +12,7 @@ export type SignupAttribution = {
   guideSlug?: string;
   source?: string;
   lang?: "zh-Hant" | "zh-Hans" | "en" | "ja" | "ko";
+  pagePath?: string;
 };
 
 export function normalizeSignupAttribution(input: unknown): SignupAttribution | null;

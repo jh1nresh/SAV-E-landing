@@ -18,14 +18,13 @@ import {
 } from "./shared-place";
 
 export const LIST_SMART_APP_BANNER_CONTENT = SMART_APP_BANNER_CONTENT;
+export const MAX_LIST_TOKEN_CHARS = 7600;
 
 const SHORT_CODE_RE = /^[A-Za-z0-9_-]{6,32}$/;
 const ALLOWED_ROLES = new Set(["viewer", "editor", "owner"] as const);
-const MAX_LIST_TOKEN_CHARS = 96 * 1024;
 const MAX_LIST_PAYLOAD_BYTES = 64 * 1024;
 const MAX_LIST_ITEMS = 50;
 const VISIBLE_ITEM_LIMIT = 12;
-const MAX_PRESERVED_DATA_HREF_CHARS = 7600;
 const DEFAULT_FETCH_TIMEOUT_MS = 3500;
 
 export type SharedListRole = "viewer" | "editor" | "owner";
@@ -246,9 +245,11 @@ export function decodeEmbeddedListToken(
   token: string,
   roleOverride?: SharedListRole | null,
 ): SharedListData | null {
-  if (!token || token.length > MAX_LIST_TOKEN_CHARS) return null;
+  if (typeof token !== "string") return null;
+  const trimmed = token.trim();
+  if (!trimmed || trimmed.length > MAX_LIST_TOKEN_CHARS) return null;
   // Query parsing turns unescaped "+" in standard base64 into spaces; normalize both standard & base64url.
-  const normalized = token.trim().replaceAll(" ", "+").replaceAll("-", "+").replaceAll("_", "/");
+  const normalized = trimmed.replaceAll(" ", "+").replaceAll("-", "+").replaceAll("_", "/");
   if (!normalized || !/^[A-Za-z0-9+/]+={0,2}$/.test(normalized)) return null;
   try {
     const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
@@ -325,7 +326,7 @@ function buildPreservedParams(
   } else if (
     options.includeValidatedData &&
     query.rawData &&
-    query.rawData.length <= MAX_PRESERVED_DATA_HREF_CHARS
+    query.rawData.length <= MAX_LIST_TOKEN_CHARS
   ) {
     params.set("d", query.rawData);
   }
@@ -545,7 +546,7 @@ const LIST_CRM_SCRIPT = `(() => {
   const msgs = en
     ? {
         submitting: "Sending…",
-        confirmed: "You’re in! Check your inbox for your Savvy map & TestFlight invite.",
+        confirmed: "You’re in! Check your inbox for your Savvy map link & TestFlight invite.",
         preview: "Local preview complete (no email sent).",
         confirmation_pending: "Received! Email delivery is queued — try again shortly if needed.",
         confirmation_unknown: "Received! Contact Savvy if no email arrives.",
@@ -555,7 +556,7 @@ const LIST_CRM_SCRIPT = `(() => {
       }
     : {
         submitting: "送出中…",
-        confirmed: "已登記成功！實拍地圖與 TestFlight 試用信已寄出，請收信。",
+        confirmed: "已登記成功！地圖連結與 TestFlight 試用邀請已寄出，請收信。",
         preview: "本機測試完成（未實際寄信）。",
         confirmation_pending: "已收到登記，寄信確認中，可稍後重試。",
         confirmation_unknown: "已收到登記，若未收到請聯絡 Savvy。",
@@ -582,6 +583,7 @@ const LIST_CRM_SCRIPT = `(() => {
           source: form.dataset.source || "shared-list",
           guideSlug: form.dataset.guideSlug || "shared-list",
           lang: form.dataset.lang || (en ? "en" : "zh-Hant"),
+          ...(form.dataset.pagePath ? { pagePath: form.dataset.pagePath } : {}),
           ...(hp && hp.value ? { website: hp.value } : {}),
         }),
       });
@@ -639,19 +641,30 @@ function collectListOgImage(list: SharedListData, supabaseHost?: string | null):
 }
 
 function renderEmailCaptureSection(en: boolean, resolvedCode: string | null): string {
-  const slug =
-    resolvedCode && SHORT_CODE_RE.test(resolvedCode)
-      ? `list-${resolvedCode.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`.slice(0, 64)
-      : "shared-list";
-  const copy = en
-    ? "Not on iOS or installing later? Drop your email for this photo map + Friday’s ad-free Taipei spots radar."
-    : "非 iOS 或晚點再裝？留 Email 領這篇實拍地圖＋每週五《台北無業配新店雷達》";
+  const hasShortCode = Boolean(resolvedCode && SHORT_CODE_RE.test(resolvedCode));
+  const slug = hasShortCode
+    ? `list-${resolvedCode!.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`.slice(0, 64)
+    : "shared-list";
+  const pagePath = hasShortCode ? `/list?c=${resolvedCode}` : "/explore";
+  const copy = hasShortCode
+    ? en
+      ? "Not on iOS or installing later? Email yourself this list link + Friday’s ad-free Taipei spots radar."
+      : "非 iOS 或晚點再裝？留 Email 把這份清單連結寄給自己＋每週五《台北無業配新店雷達》"
+    : en
+      ? "Not on iOS or installing later? Email yourself Savvy’s ad-free photo map link + Friday’s Taipei spots radar."
+      : "非 iOS 或晚點再裝？留 Email 領 Savvy 實拍美食地圖連結＋每週五《台北無業配新店雷達》";
   const placeholder = en ? "you@example.com" : "輸入你的 Email";
-  const submitLabel = en ? "Send me the map" : "免費領取";
+  const submitLabel = hasShortCode
+    ? en
+      ? "Email list link"
+      : "寄給我"
+    : en
+      ? "Send map link"
+      : "免費領取";
 
   return `<section class="list-crm" aria-label="${en ? "Email updates" : "留 Email 領地圖"}">
       <p class="list-crm-copy">${escapeHtml(copy)}</p>
-      <form class="list-crm-form" method="post" action="/api/test-list" data-savvy-list-crm data-source="shared-list" data-guide-slug="${escapeHtml(slug)}" data-lang="${en ? "en" : "zh-Hant"}">
+      <form class="list-crm-form" method="post" action="/api/test-list" data-savvy-list-crm data-source="shared-list" data-guide-slug="${escapeHtml(slug)}" data-page-path="${escapeHtml(pagePath)}" data-lang="${en ? "en" : "zh-Hant"}">
         <label class="sr-only" for="list-crm-email">Email</label>
         <input class="sr-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <input class="list-crm-input" id="list-crm-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" required placeholder="${escapeHtml(placeholder)}" />
@@ -763,8 +776,8 @@ function fallbackCardContent(
     title: en ? "Shared list unavailable | Savvy" : "找不到這個分享清單｜Savvy",
     heading: en ? "This shared list link is unavailable" : "找不到這個分享清單連結",
     body: en
-      ? "The list link may be incomplete or malformed. You can still get Savvy for iOS or explore our curated maps."
-      : "清單連結可能不完整或格式有誤。你仍可直接前往 App Store 下載 Savvy，或瀏覽無業配美食地圖。",
+      ? "This list link may be too long, incomplete, or malformed. Ask your friend to re-share a short link from Savvy, or get Savvy for iOS below."
+      : "清單連結可能過長、不完整或格式有誤。請朋友從 Savvy 重新分享短連結，或直接下載 Savvy iOS App 瀏覽無業配美食地圖。",
   };
 }
 

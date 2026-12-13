@@ -56,18 +56,18 @@ const BAR_COPY = {
 
 const FEEDBACK: Record<string, LangMap> = {
   submitting: {
-    "zh-Hant": "正在登記並寄出實拍地圖與邀請信…",
-    "zh-Hans": "正在登记并发送实拍地图与邀请邮件…",
-    en: "Sending your map & invite…",
-    ja: "実写マップと招待メールを送信しています…",
-    ko: "실사 지도와 초대 메일을 보내는 중…",
+    "zh-Hant": "正在登記並寄出這頁地圖連結與邀請信…",
+    "zh-Hans": "正在登记并发送本页地图链接与邀请邮件…",
+    en: "Sending this page’s map link & invite…",
+    ja: "このページのマップリンクと招待メールを送信しています…",
+    ko: "이 페이지의 지도 링크와 초대 메일을 보내는 중…",
   },
   confirmed: {
-    "zh-Hant": "已登記成功！實拍地圖與 iOS 試用邀請已寄出，請查看信箱。",
-    "zh-Hans": "登记成功！实拍地图与 iOS 试用邀请已发送，请查收邮箱。",
-    en: "You’re in! Check your inbox for this map and your Savvy iOS invite.",
-    ja: "登録完了しました！実写マップと iOS 招待メールをご確認ください。",
-    ko: "등록되었습니다! 이메일함에서 실사 지도와 iOS 초대장을 확인해 주세요.",
+    "zh-Hant": "已登記成功！這頁地圖連結與 iOS 試用邀請已寄出，請查看信箱。",
+    "zh-Hans": "登记成功！本页地图链接与 iOS 试用邀请已发送，请查收邮箱。",
+    en: "You’re in! Check your inbox for this page’s map link and your Savvy iOS invite.",
+    ja: "登録完了しました！このページのマップリンクと iOS 招待メールをご確認ください。",
+    ko: "등록되었습니다! 이메일함에서 이 페이지의 지도 링크와 iOS 초대장을 확인해 주세요.",
   },
   preview: {
     "zh-Hant": "已完成本機測試（未實際寄信）。",
@@ -117,6 +117,7 @@ export type EmailCaptureBarProps = {
   source: string;
   guideSlug?: string;
   city?: string;
+  pagePath?: string;
   lang?: SiteLang;
 };
 
@@ -124,6 +125,7 @@ export default function EmailCaptureBar({
   source,
   guideSlug,
   city,
+  pagePath,
   lang,
 }: EmailCaptureBarProps) {
   const { lang: siteLang } = useSiteLang();
@@ -152,6 +154,9 @@ export default function EmailCaptureBar({
     const payload: Record<string, string> = { email, source };
     if (city) payload.city = city;
     if (guideSlug) payload.guideSlug = guideSlug;
+    const resolvedPagePath =
+      pagePath ?? (typeof window !== "undefined" ? window.location.pathname : undefined);
+    if (resolvedPagePath) payload.pagePath = resolvedPagePath;
     if (website) payload.website = website;
     payload.lang = activeLang;
 

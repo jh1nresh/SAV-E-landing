@@ -10,6 +10,8 @@ import {
   confirmationHtml,
   confirmationSubject,
   confirmationText,
+  confirmationTextFor,
+  normalizeSameOriginPagePath,
 } from "../../lib/test-list-email.mjs";
 import {
   createSignupRateLimiter,
@@ -239,6 +241,58 @@ test("normalizes optional guide attribution and falls back cleanly if Resend rej
   assert.equal(recordedProps[0].savvy_signup_guide, "shanghai-bib-gourmand");
   assert.equal(recordedProps[0].savvy_signup_lang, "zh-Hant");
   rejectCustom = false;
+});
+
+test("registerForTesting embeds validated same-origin pagePath in email HTML/text and rejects hostile URLs", async () => {
+  // 1) Valid same-origin pagePath -> clickable https://savvy.jeezlabs.io<pagePath> in HTML and text
+  for (const pagePath of ["/metro/shuanglian", "/zh-tw/posts/taipei-coffee", "/list?c=ListCode99"]) {
+    const { request, calls } = fakeResend();
+    assert.equal(
+      await registerForTesting(email, config, request, Date.now, {
+        source: "metro-footer",
+        guideSlug: "shuanglian",
+        pagePath,
+      }),
+      "confirmed",
+    );
+    const emailCall = calls.find((call) => call.path === "/emails");
+    const expectedUrl = `https://savvy.jeezlabs.io${pagePath}`;
+    assert.ok(emailCall?.body?.html.includes(`href="${expectedUrl}"`), `HTML must include ${expectedUrl}`);
+    assert.ok(emailCall?.body?.text.includes(expectedUrl), `text must include ${expectedUrl}`);
+  }
+
+  // 2) Hostile / external / XSS pagePath values -> rejected everywhere, never leak into HTML or text
+  for (const hostile of [
+    "https://evil.com/metro/shuanglian",
+    "//evil.com/metro/shuanglian",
+    "javascript:alert(1)",
+    "/metro/shuanglian/../../secret",
+    "/metro/shuanglian?redirect=https://evil.com",
+    "/zh-tw/posts/bad\r\nX-Injected:1",
+  ]) {
+    assert.equal(normalizeSameOriginPagePath(hostile), null);
+    const html = confirmationHtml(SAVVY_ICON_URL, { pagePath: hostile });
+    const text = confirmationTextFor(TESTFLIGHT_URL, APP_STORE_URL, hostile);
+    assert.equal(html.includes(hostile), false, `hostile pagePath leaked in HTML: ${hostile}`);
+    assert.equal(text.includes(hostile), false, `hostile pagePath leaked in text: ${hostile}`);
+    assert.equal(html.includes("你剛才瀏覽的實拍地圖"), false);
+    assert.equal(text.includes("開啟你剛才瀏覽的 Savvy 實拍地圖"), false);
+
+    const { request, calls } = fakeResend();
+    assert.equal(
+      await registerForTesting(email, config, request, Date.now, { pagePath: hostile }),
+      "confirmed",
+    );
+    const emailCall = calls.find((call) => call.path === "/emails");
+    assert.equal(emailCall?.body?.html.includes(hostile), false);
+    assert.equal(emailCall?.body?.text.includes(hostile), false);
+    assert.equal(emailCall?.body?.html.includes("你剛才瀏覽的實拍地圖"), false);
+  }
+
+  // 3) Omitted pagePath preserves default email output without map-link block
+  const defaultHtml = confirmationHtml(SAVVY_ICON_URL);
+  assert.equal(defaultHtml.includes("你剛才瀏覽的實拍地圖"), false);
+  assert.equal(confirmationText.includes("開啟你剛才瀏覽的 Savvy 實拍地圖"), false);
 });
 
 test("signup rate limiter evicts oldest IP when full instead of locking out all new visitors", () => {

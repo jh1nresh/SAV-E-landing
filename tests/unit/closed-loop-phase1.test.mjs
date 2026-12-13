@@ -37,6 +37,7 @@ const testListResendMod = await import("../../lib/test-list-resend.mjs");
 
 const {
   LIST_SMART_APP_BANNER_CONTENT,
+  MAX_LIST_TOKEN_CHARS,
   buildAttributedListAppStoreUrl,
   buildListCanonicalUrl,
   buildSavvyListDeepLink,
@@ -233,9 +234,155 @@ test("/list SSR resolves short-code (?c=), renders OG + app-clip-display=card + 
   assert.ok(html.includes("ct=threads_taipei_coffee_reel01"));
   assert.ok(html.includes("mt=8"));
 
-  // Inline CRM email capture form posts to /api/test-list with honeypot.
-  assert.match(html, /<form[^>]*action="\/api\/test-list"[^>]*data-source="shared-list"/);
+  // Inline CRM email capture form posts to /api/test-list with honeypot and short-code pagePath.
+  assert.match(
+    html,
+    /<form[^>]*action="\/api\/test-list"[^>]*data-source="shared-list"[^>]*data-page-path="\/list\?c=ListCode99"/,
+  );
   assert.match(html, /name="website"/);
+});
+
+test("/list SSR enforces consistent ?d= token budget: <= MAX_LIST_TOKEN_CHARS preserves d everywhere, > limit degrades explicitly without dropping d on a success page", async () => {
+  assert.equal(MAX_LIST_TOKEN_CHARS, 7600);
+
+  // Build a valid base64url payload whose encoded token is EXACTLY 7,600 chars (5,700 UTF-8 bytes).
+  const baseObj = {
+    list: {
+      id: "boundary-list",
+      title: "台北大安週末咖啡地圖",
+      note: "",
+      ownerDisplayName: "Savvy",
+      viewerRole: "viewer",
+      items: [
+        {
+          id: "spot-1",
+          title: "COFFEE XOVER",
+          subtitle: "台北市中山區錦西街31號1樓",
+          latitude: 25.0604519,
+          longitude: 121.5207306,
+          category: "Cafe",
+          rating: 4.8,
+          reviewCount: 128,
+          photoURLs: [],
+          note: "手沖單品",
+        },
+      ],
+    },
+    role: "viewer",
+  };
+  const targetBytes = (MAX_LIST_TOKEN_CHARS / 4) * 3; // 5700 bytes -> exactly 7600 base64url chars
+  // Spread padding across clean items so payload stays valid after item/note caps.
+  const exactItems = [];
+  let idx = 0;
+  while (Buffer.byteLength(JSON.stringify({ ...baseObj, list: { ...baseObj.list, items: exactItems } }), "utf8") < targetBytes - 260) {
+    idx += 1;
+    exactItems.push({
+      id: `spot-${idx}`,
+      title: `Place ${String(idx).padStart(2, "0")}`,
+      subtitle: "123 Taipei Street, Da'an District",
+      latitude: 25.033 + idx * 0.0001,
+      longitude: 121.543 + idx * 0.0001,
+      category: "Cafe",
+      rating: 4.7,
+      reviewCount: 50 + idx,
+      photoURLs: [],
+      note: "A".repeat(80),
+    });
+  }
+  const exactPayload = { ...baseObj, list: { ...baseObj.list, items: exactItems } };
+  const remaining = targetBytes - Buffer.byteLength(JSON.stringify(exactPayload), "utf8");
+  assert.ok(remaining >= 0 && remaining <= 400, `unexpected padding delta: ${remaining}`);
+  exactPayload.list.note = "N".repeat(remaining);
+  assert.equal(Buffer.byteLength(JSON.stringify(exactPayload), "utf8"), targetBytes);
+
+  const exactToken = encodeBase64Url(exactPayload);
+  assert.equal(exactToken.length, MAX_LIST_TOKEN_CHARS);
+
+  // 1) Exact boundary (=== 7,600 chars): decodes, renders 200, and preserves `d` in savvy://list, canonical, and LINE escape.
+  const exactQuery = parseSharedListQuery(new URLSearchParams({ d: exactToken, utm_source: "line" }));
+  assert.equal(exactQuery.rawData, exactToken);
+  const exactRes = await resolveSharedList(exactQuery);
+  assert.equal(exactRes.kind, "ok");
+
+  const { status: exactStatus, html: exactHtml } = renderSharedListHtml({
+    query: exactQuery,
+    resolution: exactRes,
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari Line/14.20.0",
+    acceptLanguage: "zh-TW,zh;q=0.9",
+  });
+  assert.equal(exactStatus, 200);
+  const expectedCanonical = buildListCanonicalUrl(exactQuery, { includeValidatedData: true });
+  const expectedDeepLink = buildSavvyListDeepLink(exactQuery, { includeValidatedData: true });
+  assert.ok(expectedCanonical.includes(`d=${exactToken}`), "canonical must preserve d at exact limit");
+  assert.ok(expectedDeepLink.includes(`d=${exactToken}`), "deep link must preserve d at exact limit");
+  assert.ok(
+    exactHtml.includes(`href="${expectedDeepLink.replaceAll("&", "&amp;")}"`),
+    "primary CTA must include full savvy://list?d=... at exact limit",
+  );
+  assert.ok(
+    exactHtml.includes(`<link rel="canonical" href="${expectedCanonical.replaceAll("&", "&amp;")}" />`),
+    "canonical link must preserve d at exact limit",
+  );
+  assert.ok(
+    exactHtml.includes(`${expectedCanonical.replaceAll("&", "&amp;")}&amp;openExternalBrowser=1`),
+    "LINE escape link must preserve d at exact limit",
+  );
+  assert.match(exactHtml, /data-page-path="\/explore"/, "embedded ?d= list CRM form uses safe /explore pagePath");
+
+  // 2) Just over boundary (20-place payload exceeding 7,600 chars, reproducing Codex P2 #1):
+  const oversizedPayload = {
+    list: {
+      id: "oversized-20-places",
+      title: "台北 20 間口袋名單",
+      note: "完整備註與地址",
+      ownerDisplayName: "JhiNResH",
+      viewerRole: "viewer",
+      items: Array.from({ length: 20 }, (_, i) => ({
+        id: `place-${i + 1}`,
+        title: `台北無業配實拍餐廳第 ${i + 1} 號分店`,
+        subtitle: `台北市大安區忠孝東路四段 ${100 + i} 巷 ${10 + i} 號 1 樓（捷運忠孝敦化站步行 4 分鐘）`,
+        latitude: 25.041 + i * 0.001,
+        longitude: 121.551 + i * 0.001,
+        category: "Restaurant",
+        rating: 4.7,
+        reviewCount: 240 + i,
+        photoURLs: [],
+        note: `必點招牌餐點與訂位提醒：建議提前兩週預約晚間時段，現金或行動支付皆可（第 ${i + 1} 間）。`,
+      })),
+    },
+    role: "viewer",
+  };
+  const oversizedToken = encodeBase64Url(oversizedPayload);
+  assert.ok(oversizedToken.length > MAX_LIST_TOKEN_CHARS, `expected oversized token > ${MAX_LIST_TOKEN_CHARS}, got ${oversizedToken.length}`);
+  assert.equal(decodeEmbeddedListToken(oversizedToken), null, "decodeEmbeddedListToken must reject > limit");
+
+  const overQuery = parseSharedListQuery(new URLSearchParams({ d: oversizedToken, utm_source: "line" }));
+  assert.equal(overQuery.hasData, true);
+  assert.equal(overQuery.rawData, null, "parseSharedListQuery must drop oversized rawData consistently");
+
+  const overRes = await resolveSharedList(overQuery);
+  assert.equal(overRes.kind, "invalid");
+
+  for (const [acceptLanguage, copyRe] of [
+    ["zh-TW,zh;q=0.9", /過長|不完整/],
+    ["en-US,en;q=0.9", /too long|incomplete/i],
+  ]) {
+    const { status: overStatus, html: overHtml } = renderSharedListHtml({
+      query: overQuery,
+      resolution: overRes,
+      userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari Line/14.20.0",
+      acceptLanguage,
+    });
+    assert.equal(overStatus, 404, "oversized ?d= must never render a 200 success list page");
+    assert.match(overHtml, copyRe, "fallback must explain the list link may be too long or incomplete");
+    assert.doesNotMatch(overHtml, /savvy:\/\/list/, "fallback must not emit bare savvy://list CTA without list data");
+    assert.equal(overHtml.includes(oversizedToken), false, "oversized token must never be echoed into HTML");
+  }
+
+  // 3) Single-char boundary above limit (7,601 chars) is also rejected.
+  const plusOneQuery = parseSharedListQuery(`d=${"A".repeat(MAX_LIST_TOKEN_CHARS + 1)}`);
+  assert.equal(plusOneQuery.rawData, null);
+  assert.equal((await resolveSharedList(plusOneQuery)).kind, "invalid");
 });
 
 test("/list SSR decodes both standard base64 (including space-for-plus) and base64url ?d= payloads with ?r= override", async () => {
@@ -481,16 +628,55 @@ test("POST /api/test-list validates emails, enforces Content-Type/Origin, suppor
   assert.equal(hpRes.status, 200);
   assert.deepEqual(await hpRes.json(), { state: "confirmed" });
 
-  // Source attribution normalization
+  // Source attribution & same-origin pagePath normalization
   assert.deepEqual(
     testListResendMod.normalizeSignupAttribution({
       city: "台北",
       guideSlug: "shuanglian",
       source: "metro-footer",
       lang: "zh-Hant",
+      pagePath: "/metro/shuanglian",
     }),
-    { city: "台北", guideSlug: "shuanglian", source: "metro-footer", lang: "zh-Hant" },
+    {
+      city: "台北",
+      guideSlug: "shuanglian",
+      source: "metro-footer",
+      lang: "zh-Hant",
+      pagePath: "/metro/shuanglian",
+    },
   );
+  for (const validPath of [
+    "/zh-tw/posts/taipei-zhongshan-coffee",
+    "/metro/shuanglian",
+    "/list",
+    "/list?c=ListCode99",
+    "/p/AbCd1234",
+    "/explore",
+  ]) {
+    assert.deepEqual(
+      testListResendMod.normalizeSignupAttribution({ pagePath: validPath }),
+      { pagePath: validPath },
+      `expected valid same-origin pagePath to pass: ${validPath}`,
+    );
+  }
+  for (const hostilePath of [
+    "https://evil.com/metro/shuanglian",
+    "http://evil.com/list",
+    "//evil.com/metro/shuanglian",
+    "javascript:alert(1)",
+    "/metro/shuanglian/../../etc/passwd",
+    "/metro/shuanglian?next=https://evil.com",
+    "/list?d=eyJ0aXRsZSI6IkEifQ==",
+    "/zh-tw/posts/foo\r\nBcc:victim@example.com",
+    "/zh-tw/posts/foo%0d%0aX:1",
+    "/metro/foo\"><script>alert(1)</script>",
+  ]) {
+    assert.equal(
+      testListResendMod.normalizeSignupAttribution({ pagePath: hostilePath }),
+      null,
+      `expected hostile pagePath to be rejected: ${hostilePath}`,
+    );
+  }
   assert.equal(
     testListResendMod.normalizeSignupAttribution({
       source: "<script>bad</script>",
@@ -499,7 +685,7 @@ test("POST /api/test-list validates emails, enforces Content-Type/Origin, suppor
   );
 });
 
-test("EmailCaptureBar is mounted on /zh-tw/posts/[slug] and /metro/[slug] and honors Emil Design Engineering CSS craft", () => {
+test("EmailCaptureBar is mounted on /zh-tw/posts/[slug] and /metro/[slug] with pagePath and honors Emil Design Engineering CSS craft", () => {
   const barTsx = readFileSync(resolve(repoRoot, "app/components/EmailCaptureBar.tsx"), "utf8");
   const barCss = readFileSync(resolve(repoRoot, "app/components/email-capture-bar.css"), "utf8");
   const postPage = readFileSync(resolve(repoRoot, "app/zh-tw/posts/[slug]/page.tsx"), "utf8");
@@ -507,6 +693,7 @@ test("EmailCaptureBar is mounted on /zh-tw/posts/[slug] and /metro/[slug] and ho
 
   assert.match(barTsx, /^"use client";/);
   assert.ok(barTsx.includes('fetch("/api/test-list"'));
+  assert.ok(barTsx.includes("payload.pagePath = resolvedPagePath"), "EmailCaptureBar must forward pagePath");
   assert.ok(barTsx.includes("非 iOS 或晚點再裝？留 Email 領這篇實拍地圖＋每週五《台北無業配新店雷達》"));
   assert.ok(barTsx.includes('name="website"'), "honeypot input required");
   assert.ok(barTsx.includes('role="status"'), "accessible status region required");
@@ -519,7 +706,7 @@ test("EmailCaptureBar is mounted on /zh-tw/posts/[slug] and /metro/[slug] and ho
   assert.match(barCss, /@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)/);
   assert.match(barCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 
-  // Mounted in both target pages without touching Home or SiteChrome
-  assert.match(postPage, /<EmailCaptureBar\s+source="post-footer"/);
-  assert.match(metroPage, /<EmailCaptureBar\s+source="metro-footer"/);
+  // Mounted in both target pages with explicit pagePath without touching Home or SiteChrome
+  assert.match(postPage, /<EmailCaptureBar\s+source="post-footer"[^>]*pagePath=\{postPath\(post\)\}/);
+  assert.match(metroPage, /<EmailCaptureBar\s+source="metro-footer"[^>]*pagePath=\{`\/metro\/\$\{station\.slug\}`\}/);
 });

@@ -716,7 +716,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
       </div>
     </section>
 
-    <EmailCaptureBar source="metro-footer" guideSlug={station.slug} city={station.city} />
+    <EmailCaptureBar source="metro-footer" guideSlug={station.slug} city={station.city} pagePath={`/metro/${station.slug}`} />
 
     {lineNeighbors.length > 0 && (
       <nav className="food-before-going guide-related" aria-label="同線前後站美食導覽">
