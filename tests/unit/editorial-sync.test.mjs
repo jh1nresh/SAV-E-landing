@@ -597,7 +597,9 @@ test('buildTravelGuideFromPack preserves main copy in copy-only packs regardless
         const offers = getAffiliatesForPage('travel', guide.slug, { locale });
         assert.ok(offers.length >= 3, `${tc.name}: expected >= 3 offers (${locale})`);
       }
-      assert.equal(getTravelMerchantLink(guide.slug, 'Airalo'), null);
+      const airaloLink = getTravelMerchantLink(guide.slug, 'Airalo');
+      assert.ok(airaloLink, `${tc.name}: expected active Airalo table link (p=8310)`);
+      assert.equal(new URL(airaloLink.href).searchParams.get('p'), '8310');
       let linkedMerchantRows = 0;
       const seenTableSubIds = new Set();
       for (const section of guide.sections) {

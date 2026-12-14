@@ -38,8 +38,10 @@ export type AffiliateResolveOptions = {
   tripcomAllianceId?: string;
   tripcomSid?: string;
   locale?: AffiliateLocale;
+  subIdPrefix?: string;
 };
 
+export const AIRALO_ESIM_URLS: Readonly<Record<string, string>>;
 export const TRAVELPAYOUTS_MARKER: string;
 export const TRAVELPAYOUTS_TRS: string;
 export const TRIPCOM_ALLIANCE_ID: string;
@@ -78,6 +80,11 @@ export function resolveExploreAffiliateBucket(city: string): string;
 export function getActiveMerchants(): AffiliateMerchant[];
 
 export function getExploreAffiliatesForCity(
+  city: string,
+  options?: AffiliateResolveOptions,
+): AffiliateItem[];
+
+export function getExploreTopAffiliatesForCity(
   city: string,
   options?: AffiliateResolveOptions,
 ): AffiliateItem[];

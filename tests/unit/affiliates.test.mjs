@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import {
+  AIRALO_ESIM_URLS,
   TRAVELPAYOUTS_MARKER,
   TRAVELPAYOUTS_PROGRAMS,
   TRAVELPAYOUTS_TRS,
@@ -12,6 +13,7 @@ import {
   detectPostCity,
   getAffiliatesForPage,
   getExploreAffiliatesForCity,
+  getExploreTopAffiliatesForCity,
   getTravelMerchantLink,
   hasCustomPostAffiliates,
   localizeAffiliateTargetUrl,
@@ -111,16 +113,6 @@ function assertOfferQualityInvariants(items, contextLabel, { checkPlatformFirst 
   );
 
   for (const item of items) {
-    assert.notEqual(
-      item.merchant,
-      "airalo",
-      `retired merchant airalo must not be emitted in ${contextLabel} (${item.subId})`,
-    );
-    assert.equal(
-      item.href.toLowerCase().includes("airalo"),
-      false,
-      `retired airalo URL must not be emitted in ${contextLabel}: ${item.href}`,
-    );
     assert.equal(
       typeof item.label === "string" && item.label.trim().length > 0,
       true,
@@ -139,9 +131,15 @@ function assertOfferQualityInvariants(items, contextLabel, { checkPlatformFirst 
       `expected concise action-verb ctaText for ${item.subId}, got "${item.ctaText}"`,
     );
     if (item.subId.endsWith("_esim")) {
-      assert.equal(item.merchant, "tripcom", `eSIM offer must use tripcom: ${item.subId}`);
+      assert.equal(item.merchant, "airalo", `eSIM offer must use active Airalo program: ${item.subId}`);
       assert.match(item.ctaText, /eSIM/i, `eSIM offer ctaText must mention eSIM: ${item.subId}`);
       assert.notEqual(item.ctaText, "查周邊空房", `eSIM offer fell back to hotel ctaText: ${item.subId}`);
+      const tpUrl = new URL(item.href);
+      assert.equal(tpUrl.origin + tpUrl.pathname, "https://tp.media/r");
+      assert.equal(tpUrl.searchParams.get("p"), TRAVELPAYOUTS_PROGRAMS.airalo.id);
+      const destUrl = new URL(tpUrl.searchParams.get("u") ?? "");
+      assert.equal(destUrl.hostname, "www.airalo.com");
+      assert.match(destUrl.pathname, /^\/[a-z-]+-esim$/);
     }
   }
 }
@@ -307,17 +305,17 @@ test("zh-Hant Taipei local posts and Taipei metro pages pitch local exhibitions/
       `expected KKday Taipei dining/experience offer on ${surface}/${slug}`,
     );
     const esimOffer = items.find(
-      (item) => item.merchant === "tripcom" && item.subId.endsWith("_esim"),
+      (item) => item.merchant === "airalo" && item.subId.endsWith("_esim"),
     );
     assert.ok(
       esimOffer,
-      `expected Trip.com outbound eSIM offer on ${surface}/${slug}`,
+      `expected Airalo outbound eSIM offer on ${surface}/${slug}`,
     );
     const esimUrl = new URL(esimOffer.href);
-    assert.equal(esimUrl.hostname, "tw.trip.com");
-    assert.equal(esimUrl.pathname, "/things-to-do/list");
-    assert.match(esimUrl.searchParams.get("keyword") ?? "", /eSIM/);
-    assert.equal(esimUrl.searchParams.get("trip_sub1"), esimOffer.subId);
+    assert.equal(esimUrl.origin + esimUrl.pathname, "https://tp.media/r");
+    assert.equal(esimUrl.searchParams.get("p"), "8310");
+    assert.equal(esimUrl.searchParams.get("sub_id"), esimOffer.subId);
+    assert.equal(esimUrl.searchParams.get("u"), AIRALO_ESIM_URLS.asia);
   }
 });
 
@@ -354,26 +352,23 @@ test("env vars control Trip.com native Allianceid/SID and optional Travelpayouts
   }
 });
 
-test("china-hot-pot-top-10 routes to China offers (Trip.com eSIM + China passes) instead of Taipei", () => {
+test("china-hot-pot-top-10 routes to China offers (Airalo China eSIM + China passes) instead of Taipei", () => {
   assert.equal(detectPostCity("china-hot-pot-top-10"), "china");
-  for (const [locale, expectedHost, expectedKeyword] of [
-    ["zh-Hant", "tw.trip.com", "中國 eSIM"],
-    ["en", "www.trip.com", "China eSIM"],
-  ]) {
+  for (const locale of ["zh-Hant", "en"]) {
     const items = getAffiliatesForPage("post", "china-hot-pot-top-10", { locale });
     assertOfferQualityInvariants(items, `post/china-hot-pot-top-10/${locale}`);
     assert.ok(items.length >= 3, "expected at least 3 China offers");
     const esimOffer = items.find(
-      (item) => item.merchant === "tripcom" && item.subId === "post_china-hot-pot-top-10_tripcom_esim",
+      (item) => item.merchant === "airalo" && item.subId === "post_china-hot-pot-top-10_airalo_esim",
     );
-    assert.ok(esimOffer, `expected Trip.com China eSIM offer (${locale}) on china-hot-pot-top-10`);
+    assert.ok(esimOffer, `expected Airalo China eSIM offer (${locale}) on china-hot-pot-top-10`);
     const esimUrl = new URL(esimOffer.href);
-    assert.equal(esimUrl.hostname, expectedHost);
-    assert.equal(esimUrl.pathname, "/things-to-do/list");
-    assert.equal(esimUrl.searchParams.get("keyword"), expectedKeyword);
-    assert.equal(esimUrl.searchParams.get("Allianceid"), TRIPCOM_ALLIANCE_ID);
-    assert.equal(esimUrl.searchParams.get("SID"), TRIPCOM_SID);
-    assert.equal(esimUrl.searchParams.get("trip_sub1"), "post_china-hot-pot-top-10_tripcom_esim");
+    assert.equal(esimUrl.origin + esimUrl.pathname, "https://tp.media/r");
+    assert.equal(esimUrl.searchParams.get("marker"), TRAVELPAYOUTS_MARKER);
+    assert.equal(esimUrl.searchParams.get("trs"), TRAVELPAYOUTS_TRS);
+    assert.equal(esimUrl.searchParams.get("p"), "8310");
+    assert.equal(esimUrl.searchParams.get("sub_id"), "post_china-hot-pot-top-10_airalo_esim");
+    assert.equal(esimUrl.searchParams.get("u"), AIRALO_ESIM_URLS.china);
     assert.ok(
       items.every((item) => !item.label.includes("台北") && !item.href.includes("taipei")),
       "china-hot-pot-top-10 must not receive Taipei offers",
@@ -442,11 +437,15 @@ test("all published travel guides emit zero unsubscribed tp.media links, exactly
       }
     }
 
-    assert.equal(
-      getTravelMerchantLink(guide.slug, "Airalo"),
-      null,
-      `retired Airalo table cell in ${guide.slug} must not link`,
-    );
+    const airaloTableLink = getTravelMerchantLink(guide.slug, "Airalo");
+    if (getAffiliatesForPage("travel", guide.slug).some((item) => item.merchant === "airalo")) {
+      assert.ok(
+        airaloTableLink,
+        `active Airalo program should link Airalo table cell in ${guide.slug}`,
+      );
+      assertValidOfferHref(airaloTableLink);
+      assert.equal(airaloTableLink.subId, `travel_${guide.slug}_table_airalo_esim`);
+    }
 
     const localeTables = [
       ["zh-Hant", guide.sections, "tw.trip.com"],
@@ -533,7 +532,7 @@ test("Trip.com comparison-table links use attraction/ticket destinations on tick
   }
 });
 
-test("all published posts, all metro stations, all guides, and all explore cities emit unique subIds, zero airalo links, valid Trip.com eSIM URLs, and zero banned tp.media URLs in both zh-Hant and en", () => {
+test("all published posts, all metro stations, all guides, and all explore cities emit unique subIds, valid Airalo eSIM links (p=8310), and zero banned tp.media URLs in both zh-Hant and en", () => {
   assert.ok(
     editorial.threads.length >= 51,
     `expected >= 51 threads posts, got ${editorial.threads.length}`,
@@ -553,16 +552,15 @@ test("all published posts, all metro stations, all guides, and all explore citie
           assert.equal(bannedPrograms.has(url.searchParams.get("p")), false);
         }
         if (item.subId.endsWith("_esim")) {
-          assert.equal(
-            url.hostname,
-            locale === "en" ? "www.trip.com" : "tw.trip.com",
-            `unexpected Trip.com eSIM host for ${surface}/${slug}/${locale}: ${item.href}`,
-          );
-          assert.equal(url.pathname, "/things-to-do/list");
-          assert.match(url.searchParams.get("keyword") ?? "", /eSIM/);
-          assert.equal(url.searchParams.get("Allianceid"), TRIPCOM_ALLIANCE_ID);
-          assert.equal(url.searchParams.get("SID"), TRIPCOM_SID);
-          assert.equal(url.searchParams.get("trip_sub1"), item.subId);
+          assert.equal(item.merchant, "airalo");
+          assert.equal(url.origin + url.pathname, "https://tp.media/r");
+          assert.equal(url.searchParams.get("marker"), TRAVELPAYOUTS_MARKER);
+          assert.equal(url.searchParams.get("trs"), TRAVELPAYOUTS_TRS);
+          assert.equal(url.searchParams.get("p"), "8310");
+          assert.equal(url.searchParams.get("sub_id"), item.subId);
+          const dest = new URL(url.searchParams.get("u") ?? "");
+          assert.equal(dest.hostname, "www.airalo.com");
+          assert.match(dest.pathname, /^\/[a-z-]+-esim$/);
         }
       }
     }
@@ -603,16 +601,35 @@ test("all published posts, all metro stations, all guides, and all explore citie
     "kaohsiung",
     "taichung",
     "hsinchu",
+    "macau",
+    "hong_kong",
+    "tokyo",
+    "seoul",
+    "sydney",
+    "new_york",
     "other-city",
   ];
   for (const city of exploreCities) {
-    assertSurfaceOffers("explore", city, { checkPlatformFirst: false });
+    assertSurfaceOffers("explore", city);
     for (const locale of ["zh-Hant", "en"]) {
       const items = getExploreAffiliatesForCity(city, { locale });
       assert.ok(
-        items.some((item) => item.merchant === "tripcom" && item.subId === `explore_${city}_tripcom_esim`),
-        `expected Trip.com eSIM offer for explore/${city} (${locale})`,
+        items.some((item) => item.merchant === "airalo" && item.subId === `explore_${city}_airalo_esim`),
+        `expected Airalo eSIM offer for explore/${city} (${locale})`,
       );
+      const topItems = getExploreTopAffiliatesForCity(city, { locale });
+      assert.equal(topItems.length, 2, `expected 2 top-strip offers for explore/${city} (${locale})`);
+      assert.deepEqual(
+        topItems.map((i) => i.merchant),
+        ["klook", "airalo"],
+        `expected top strip to prioritize klook + airalo for explore/${city}`,
+      );
+      const bottomSubIds = new Set(items.map((i) => i.subId));
+      for (const topItem of topItems) {
+        assertValidOfferHref(topItem);
+        assert.ok(topItem.subId.startsWith("top_"), `top strip subId must have top_ prefix: ${topItem.subId}`);
+        assert.equal(bottomSubIds.has(topItem.subId), false, `duplicate subId between top strip and bottom card: ${topItem.subId}`);
+      }
     }
   }
 });
@@ -633,23 +650,25 @@ test("Cross-strait launch guides materialize direct Trip.com and active Klook CT
 
     const zhTrip = zhItems.find((item) => item.merchant === "tripcom" && !item.subId.endsWith("_esim"));
     const enTrip = enItems.find((item) => item.merchant === "tripcom" && !item.subId.endsWith("_esim"));
-    const zhTripEsim = zhItems.find((item) => item.merchant === "tripcom" && item.subId.endsWith("_esim"));
-    const enTripEsim = enItems.find((item) => item.merchant === "tripcom" && item.subId.endsWith("_esim"));
-    assert.ok(zhTrip && enTrip && zhTripEsim && enTripEsim);
+    const zhAiraloEsim = zhItems.find((item) => item.merchant === "airalo" && item.subId.endsWith("_esim"));
+    const enAiraloEsim = enItems.find((item) => item.merchant === "airalo" && item.subId.endsWith("_esim"));
+    assert.ok(zhTrip && enTrip && zhAiraloEsim && enAiraloEsim);
     assertValidOfferHref(zhTrip);
     assertValidOfferHref(enTrip);
-    assertValidOfferHref(zhTripEsim);
-    assertValidOfferHref(enTripEsim);
+    assertValidOfferHref(zhAiraloEsim);
+    assertValidOfferHref(enAiraloEsim);
     assert.equal(new URL(zhTrip.href).hostname, "tw.trip.com");
     assert.equal(new URL(enTrip.href).hostname, "www.trip.com");
-    assert.equal(new URL(zhTripEsim.href).hostname, "tw.trip.com");
-    assert.equal(new URL(enTripEsim.href).hostname, "www.trip.com");
-    assert.equal(new URL(zhTripEsim.href).pathname, "/things-to-do/list");
-    assert.equal(new URL(enTripEsim.href).pathname, "/things-to-do/list");
-    assert.notEqual(zhTrip.subId, zhTripEsim.subId);
-    assert.notEqual(enTrip.subId, enTripEsim.subId);
+    assert.equal(new URL(zhAiraloEsim.href).searchParams.get("p"), "8310");
+    assert.equal(new URL(enAiraloEsim.href).searchParams.get("p"), "8310");
+    assert.equal(
+      new URL(zhAiraloEsim.href).searchParams.get("u"),
+      slug.startsWith("shanghai-") ? AIRALO_ESIM_URLS.china : AIRALO_ESIM_URLS.taiwan,
+    );
+    assert.notEqual(zhTrip.subId, zhAiraloEsim.subId);
+    assert.notEqual(enTrip.subId, enAiraloEsim.subId);
     assert.equal(PLATFORM_FIRST_RE.test(enTrip.label), false);
-    assert.equal(PLATFORM_FIRST_RE.test(enTripEsim.label), false);
+    assert.equal(PLATFORM_FIRST_RE.test(enAiraloEsim.label), false);
 
     const enTableTrip = getTravelMerchantLink(slug, "Trip.com", { locale: "en" });
     assert.ok(enTableTrip);
@@ -687,7 +706,7 @@ test("Cross-strait launch guides materialize direct Trip.com and active Klook CT
   );
 });
 
-test("5 newly synced travel guides obey merchant routing (Trip.com China + Klook/KKday/Trip.com eSIM Taiwan, zero airalo, zero Taipei city=617 on taipei-winter-sweet-soup)", () => {
+test("5 newly synced travel guides obey merchant routing (Trip.com China + Klook/KKday/Airalo eSIM Taiwan, zero Taipei city=617 on taipei-winter-sweet-soup)", () => {
   const shanghaiZh = getAffiliatesForPage("travel", "shanghai-disneyland-guide", { locale: "zh-Hant" });
   const shanghaiEn = getAffiliatesForPage("travel", "shanghai-disneyland-guide", { locale: "en" });
   assertOfferQualityInvariants(shanghaiZh, "travel/shanghai-disneyland-guide/zh-Hant");
@@ -718,7 +737,7 @@ test("5 newly synced travel guides obey merchant routing (Trip.com China + Klook
       assertOfferQualityInvariants(items, `travel/${slug}/${locale}`);
       assert.ok(items.some((item) => item.merchant === "klook"));
       assert.ok(items.some((item) => item.merchant === "kkday"));
-      assert.ok(items.some((item) => item.merchant === "tripcom" && item.subId.endsWith("_esim")));
+      assert.ok(items.some((item) => item.merchant === "airalo" && item.subId.endsWith("_esim")));
     }
   }
 });
