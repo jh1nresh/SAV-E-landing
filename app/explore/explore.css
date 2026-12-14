@@ -2697,6 +2697,46 @@
   padding: 8px 0 0;
 }
 
+.explore-planner__alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--savvy-accent);
+  background: var(--savvy-surface);
+  color: var(--savvy-ink);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.explore-planner__alert p {
+  margin: 0;
+}
+
+.explore-planner__alert-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--savvy-hairline);
+  border-radius: 9999px;
+  background: var(--savvy-canvas);
+  color: var(--savvy-ink);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.explore-planner__alert-close:focus-visible {
+  outline: 2px solid var(--savvy-focus);
+  outline-offset: 2px;
+}
+
 .explore-planner__head {
   display: flex;
   flex-wrap: wrap;

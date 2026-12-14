@@ -343,6 +343,20 @@ const PLANNER_COPY = {
     ja: "認証スポットを探す →",
     ko: "검증된 맛집 둘러보기 →",
   },
+  storageError: {
+    "zh-Hant": "瀏覽器儲存空間無法寫入或已滿，這次修改尚未儲存。請檢查私密瀏覽設定或清理空間後再試。",
+    "zh-Hans": "浏览器存储空间无法写入或已满，本次修改尚未保存。请检查无痕模式设置或清理空间后再试。",
+    en: "Browser storage is unavailable or full, so this change could not be saved. Check private-browsing settings or free up space and try again.",
+    ja: "ブラウザの保存領域が利用できないか上限に達しているため、変更を保存できませんでした。プライベートブラウズ設定や空き容量を確認してください。",
+    ko: "브라우저 저장소를 사용할 수 없거나 용량이 가득 차 변경 사항을 저장하지 못했습니다. 시크릿 모드 설정이나 저장 공간을 확인한 뒤 다시 시도해 주세요.",
+  },
+  dismissAlert: {
+    "zh-Hant": "關閉提醒",
+    "zh-Hans": "关闭提示",
+    en: "Dismiss warning",
+    ja: "警告を閉じる",
+    ko: "알림 닫기",
+  },
 } as const;
 
 function formatDayLabel(dayIndex: number, lang: SiteLang): string {
@@ -421,6 +435,7 @@ export default function ExplorePlannerPanel({
   );
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [storageError, setStorageError] = useState<boolean>(false);
 
   // Create form state
   const [newTitle, setNewTitle] = useState<string>("");
@@ -480,9 +495,14 @@ export default function ExplorePlannerPanel({
 
   const allLibraryPlaces = useMemo(() => [...placeById.values()], [placeById]);
 
-  function commitTrips(next: PlannerTrip[]) {
+  function commitTrips(next: PlannerTrip[]): boolean {
+    if (!savePlannerTrips(next)) {
+      setStorageError(true);
+      return false;
+    }
+    setStorageError(false);
     setTrips(next);
-    savePlannerTrips(next);
+    return true;
   }
 
   function handleCreateTrip(event: FormEvent<HTMLFormElement>) {
@@ -493,7 +513,7 @@ export default function ExplorePlannerPanel({
       daysCount: newDaysCount,
     });
     if (!created) return;
-    commitTrips(nextTrips);
+    if (!commitTrips(nextTrips)) return;
     setNewTitle("");
     setShowCreateForm(false);
     setActiveTripId(created.id);
@@ -501,21 +521,21 @@ export default function ExplorePlannerPanel({
   }
 
   function handleDeleteTrip(tripId: string) {
-    commitTrips(deletePlannerTrip(trips, tripId));
+    if (!commitTrips(deletePlannerTrip(trips, tripId))) return;
     if (activeTripId === tripId) {
       setActiveTripId(null);
     }
   }
 
   function handleRestoreSamples() {
-    commitTrips(cloneSeedTrips());
+    if (!commitTrips(cloneSeedTrips())) return;
     setActiveTripId(null);
   }
 
   function handleAddSelectedStop(tripId: string, dayIdx: number) {
     const stopId = daySelectValue[dayIdx]?.trim();
     if (!stopId) return;
-    commitTrips(addStopToTripDay(trips, tripId, dayIdx, stopId));
+    if (!commitTrips(addStopToTripDay(trips, tripId, dayIdx, stopId))) return;
     setDaySelectValue((prev) => ({ ...prev, [dayIdx]: "" }));
   }
 
@@ -534,9 +554,16 @@ export default function ExplorePlannerPanel({
       customPlaces,
       { [id]: newPlace },
     );
+    if (!saveCustomPlannerPlaces(nextCustom)) {
+      setStorageError(true);
+      return;
+    }
+    const nextTrips = addStopToTripDay(trips, tripId, dayIdx, id);
+    if (!commitTrips(nextTrips)) {
+      saveCustomPlannerPlaces(customPlaces);
+      return;
+    }
     setCustomPlaces(nextCustom);
-    saveCustomPlannerPlaces(nextCustom);
-    commitTrips(addStopToTripDay(trips, tripId, dayIdx, id));
     setDayCustomInput((prev) => ({ ...prev, [dayIdx]: "" }));
   }
 
@@ -606,6 +633,19 @@ export default function ExplorePlannerPanel({
       data-explore-panel="planner"
       aria-labelledby="explore-planner-heading"
     >
+      {storageError && (
+        <div className="explore-planner__alert" role="alert">
+          <p>{pickLang(PLANNER_COPY.storageError, lang)}</p>
+          <button
+            type="button"
+            className="explore-planner__alert-close"
+            aria-label={pickLang(PLANNER_COPY.dismissAlert, lang)}
+            onClick={() => setStorageError(false)}
+          >
+            ×
+          </button>
+        </div>
+      )}
       {!activeTrip ? (
         <>
           <header className="explore-planner__head">

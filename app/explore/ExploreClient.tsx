@@ -1549,7 +1549,7 @@ export default function ExploreClient({
     displayName: string,
     cityLabel: { zh: string; en: string },
   ) {
-    appendVerifiedPlaceToPlanner({
+    const result = appendVerifiedPlaceToPlanner({
       id: place.savvy_place_id,
       name: displayName,
       nameEn: place.localized_names.en ?? undefined,
@@ -1566,7 +1566,9 @@ export default function ExploreClient({
         ? `/place/${place.savvy_place_id}`
         : `/explore?city=${encodeURIComponent(place.city)}&place=${encodeURIComponent(place.savvy_place_id)}`,
     });
-    setAddedToTripIds((prev) => ({ ...prev, [place.savvy_place_id]: true }));
+    if (result.saved) {
+      setAddedToTripIds((prev) => ({ ...prev, [place.savvy_place_id]: true }));
+    }
   }
 
   useEffect(() => {

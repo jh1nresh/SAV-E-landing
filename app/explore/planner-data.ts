@@ -517,6 +517,66 @@ export const PLANNER_SEED_PLACES: readonly PlannerPlace[] = [
     guideTitle: "第一次吃上海本幫菜，這 7 家怎麼選？",
   },
   {
+    id: "shop-suyi",
+    name: "蘇阿姨比薩屋",
+    nameEn: "Auntie Su's Pizza",
+    city: "台北",
+    cityEn: "Taipei",
+    note: "東貝拉特選松厚（小份）",
+    address: "台北市大安區光復南路300號",
+    image: "/trips/news-assets/sun-yat-sen-memorial-hall.webp",
+    guideUrl: "/metro/sun-yat-sen-memorial-hall#shop-suyi",
+    guideTitle: "國父紀念館站美食攻略",
+  },
+  {
+    id: "shop-qingzhen",
+    name: "清真中國牛肉麵食館",
+    nameEn: "Halal Chinese Beef Noodles",
+    city: "台北",
+    cityEn: "Taipei",
+    note: "招牌清燉牛肉麵",
+    address: "台北市大安區延吉街137巷7弄1號",
+    image: "/trips/news-assets/sun-yat-sen-memorial-hall.webp",
+    guideUrl: "/metro/sun-yat-sen-memorial-hall#shop-qingzhen",
+    guideTitle: "國父紀念館站美食攻略",
+  },
+  {
+    id: "shop-tianfu",
+    name: "天府麵庄",
+    nameEn: "Tianfu Noodles",
+    city: "台北",
+    cityEn: "Taipei",
+    note: "宜賓燃麵",
+    address: "台北市大安區光復南路290巷51號",
+    image: "/trips/news-assets/sun-yat-sen-memorial-hall.webp",
+    guideUrl: "/metro/sun-yat-sen-memorial-hall#shop-tianfu",
+    guideTitle: "國父紀念館站美食攻略",
+  },
+  {
+    id: "shop-kokuraya",
+    name: "小倉屋鰻魚飯 光復本店",
+    nameEn: "Kokuraya Unagi",
+    city: "台北",
+    cityEn: "Taipei",
+    note: "鰻重定食竹",
+    address: "台北市大安區光復南路280巷27號",
+    image: "/trips/news-assets/sun-yat-sen-memorial-hall.webp",
+    guideUrl: "/metro/sun-yat-sen-memorial-hall#shop-kokuraya",
+    guideTitle: "國父紀念館站美食攻略",
+  },
+  {
+    id: "shop-pindu",
+    name: "品都串燒攤 忠孝店",
+    nameEn: "Pindu Skewers",
+    city: "台北",
+    cityEn: "Taipei",
+    note: "串燒",
+    address: "台北市大安區忠孝東路四段299號",
+    image: "/trips/news-assets/sun-yat-sen-memorial-hall.webp",
+    guideUrl: "/metro/sun-yat-sen-memorial-hall#shop-pindu",
+    guideTitle: "國父紀念館站美食攻略",
+  },
+  {
     id: "shop-xiaowang",
     name: "小王煮瓜",
     nameEn: "Wang's Broth",
@@ -546,7 +606,7 @@ export const PLANNER_SEED_PLACES: readonly PlannerPlace[] = [
     nameEn: "Zhouji Meat Porridge",
     city: "台北",
     cityEn: "Taipei",
-    note: "炸紅燒肉配肉粥",
+    note: "炸紅燒肉（可點 $100 一份）配肉粥",
     address: "台北市萬華區廣州街104號",
     image: "/trips/news-assets/longshan-temple.webp",
     guideUrl: "/metro/longshan-temple#shop-zhouji",
@@ -563,6 +623,78 @@ export const PLANNER_SEED_PLACES: readonly PlannerPlace[] = [
     image: "/trips/news-assets/longshan-temple.webp",
     guideUrl: "/metro/longshan-temple#shop-sanliu",
     guideTitle: "龍山寺站美食攻略",
+  },
+  {
+    id: "shop-liangxi",
+    name: "兩喜號 西園店",
+    nameEn: "Liang Xi Hao Squid Soup",
+    city: "台北",
+    cityEn: "Taipei",
+    note: "魷魚羹",
+    address: "台北市萬華區西園路一段194號",
+    image: "/trips/news-assets/longshan-temple.webp",
+    guideUrl: "/metro/longshan-temple#shop-liangxi",
+    guideTitle: "龍山寺站美食攻略",
+  },
+  {
+    id: "shop-liushandong",
+    name: "劉山東小吃店",
+    nameEn: "Liu Shandong Beef Noodles",
+    city: "台北",
+    cityEn: "Taipei",
+    note: "紅燒牛肉麵",
+    address: "台北市中正區開封街一段14巷2號",
+    image: "/trips/news-assets/taipei-main-station.webp",
+    guideUrl: "/metro/taipei-main-station#shop-liushandong",
+    guideTitle: "台北車站美食攻略",
+  },
+  {
+    id: "shop-fantuanba",
+    name: "飯糰霸",
+    nameEn: "Fan Tuan Ba",
+    city: "台北",
+    cityEn: "Taipei",
+    note: "招牌總匯飯糰",
+    address: "台北市中正區許昌街2號",
+    image: "/trips/news-assets/taipei-main-station.webp",
+    guideUrl: "/metro/taipei-main-station#shop-fantuanba",
+    guideTitle: "台北車站美食攻略",
+  },
+  {
+    id: "shop-itouya",
+    name: "伊藤屋",
+    nameEn: "Itouya Tonkatsu",
+    city: "台北",
+    cityEn: "Taipei",
+    note: "厚切豬排飯",
+    address: "台北市中正區懷寧街6號1樓",
+    image: "/trips/news-assets/taipei-main-station.webp",
+    guideUrl: "/metro/taipei-main-station#shop-itouya",
+    guideTitle: "台北車站美食攻略",
+  },
+  {
+    id: "shop-laotaike",
+    name: "老台客食麵",
+    nameEn: "Lao Tai Ke Noodles",
+    city: "台北",
+    cityEn: "Taipei",
+    note: "特製椒麻拌麵",
+    address: "台北市中正區懷寧街42號",
+    image: "/trips/news-assets/taipei-main-station.webp",
+    guideUrl: "/metro/taipei-main-station#shop-laotaike",
+    guideTitle: "台北車站美食攻略",
+  },
+  {
+    id: "shop-beibeiche",
+    name: "北北車魯肉飯",
+    nameEn: "Bei Bei Che Braised Pork Rice",
+    city: "台北",
+    cityEn: "Taipei",
+    note: "魯肉飯（小）",
+    address: "台北市中正區公園路20巷21號",
+    image: "/trips/news-assets/taipei-main-station.webp",
+    guideUrl: "/metro/taipei-main-station#shop-beibeiche",
+    guideTitle: "台北車站美食攻略",
   },
   {
     id: "tokyo-tower",
@@ -921,9 +1053,10 @@ export function appendVerifiedPlaceToPlanner(place: PlannerPlace): {
   tripId: string;
   tripTitle: string;
   alreadyPresent: boolean;
+  saved: boolean;
 } {
   if (!isSafePlannerKey(place.id)) {
-    return { tripId: "", tripTitle: "", alreadyPresent: false };
+    return { tripId: "", tripTitle: "", alreadyPresent: false, saved: false };
   }
   const cleanPlace: PlannerPlace = {
     id: place.id.trim(),
@@ -940,7 +1073,10 @@ export function appendVerifiedPlaceToPlanner(place: PlannerPlace): {
 
   const customPlaces = loadCustomPlannerPlaces();
   customPlaces[cleanPlace.id] = cleanPlace;
-  saveCustomPlannerPlaces(customPlaces);
+  const savedCustom = saveCustomPlannerPlaces(customPlaces);
+  if (!savedCustom) {
+    return { tripId: "", tripTitle: "", alreadyPresent: false, saved: false };
+  }
 
   let trips = loadPlannerTrips();
   if (trips.length === 0) {
@@ -966,6 +1102,7 @@ export function appendVerifiedPlaceToPlanner(place: PlannerPlace): {
 
   const target = trips[targetIdx];
   const alreadyPresent = target.days.some((day) => day.includes(cleanPlace.id));
+  let savedTrips = true;
   if (!alreadyPresent) {
     const openDayIdx = target.days.findIndex((day) => day.length < MAX_STOPS_PER_DAY);
     let updated: PlannerTrip[] = trips;
@@ -975,12 +1112,13 @@ export function appendVerifiedPlaceToPlanner(place: PlannerPlace): {
       const withExtraDay = addDayToTrip(trips, target.id);
       updated = addStopToTripDay(withExtraDay, target.id, target.days.length, cleanPlace.id);
     }
-    savePlannerTrips(updated);
+    savedTrips = savePlannerTrips(updated);
   }
 
   return {
     tripId: target.id,
     tripTitle: target.title,
     alreadyPresent,
+    saved: savedCustom && savedTrips,
   };
 }
