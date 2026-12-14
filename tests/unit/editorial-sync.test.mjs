@@ -20,6 +20,7 @@ import {
   buildTravelGuideFromPack,
   discoverOutputPacks,
   isEnglishOnlyPack,
+  isSelfGuideLink,
   isSimplifiedVariantPack,
   listExistingSyncBranches,
   parseArgs,
@@ -1056,6 +1057,185 @@ test('listExistingSyncBranches combines local and remote origin refs to avoid no
       existingBranches: existing,
     });
     assert.equal(nextBranch, 'content/sync-2026-12-11-3-packs-3');
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test('isSelfGuideLink detects circular guide URLs across locales, casing, suffixes, and query params', () => {
+  const slug = 'shanghai-nye-hotels';
+  const selfUrls = [
+    `https://savvy.jeezlabs.io/travel/${slug}`,
+    `https://savvy.jeezlabs.io/travel/${slug}/`,
+    `https://savvy.jeezlabs.io/zh-tw/travel/${slug}`,
+    `https://savvy.jeezlabs.io/en/travel/${slug}/`,
+    `https://savvy.jeezlabs.io/ja/travel/${slug}.md`,
+    `https://savvy.jeezlabs.io/ko/travel/${slug}?utm_source=threads#section-2`,
+    `https://www.savvy.jeezlabs.io/ZH-TW/TRAVEL/${slug.toUpperCase()}`,
+  ];
+  for (const href of selfUrls) {
+    assert.equal(isSelfGuideLink(href, slug), true, `expected self-link match for ${href}`);
+  }
+
+  const nonSelfUrls = [
+    'https://savvy.jeezlabs.io/zh-tw/travel/shanghai-disney-hotels',
+    `https://savvy.jeezlabs.io/zh-tw/travel/${slug}/extra`,
+    `https://tw.trip.com/hotels/detail/?trip_sub1=${slug}`,
+    `https://example.com/zh-tw/travel/${slug}`,
+    'not-a-valid-url',
+  ];
+  for (const href of nonSelfUrls) {
+    assert.equal(isSelfGuideLink(href, slug), false, `expected non-self match for ${href}`);
+  }
+  assert.equal(isSelfGuideLink(selfUrls[0], ''), false);
+});
+
+test('buildTravelGuideFromPack attaches appendix direct booking links and strips circular self-links', () => {
+  const work = mkdtempSync(join(tmpdir(), 'savvy-appendix-links-'));
+  try {
+    const packDir = join(work, '2026-12-14-sample-nye-hotels');
+    mkdirSync(packDir, { recursive: true });
+    writeFileSync(join(packDir, '01.webp'), makeVp8Webp(1080, 1350));
+    writeFileSync(join(packDir, '02.webp'), makeVp8Webp(1080, 1350));
+    writeFileSync(join(packDir, '03.webp'), makeVp8Webp(1080, 1350));
+
+    writeFileSync(
+      join(packDir, 'slides.json'),
+      JSON.stringify({
+        title: '台北跨年飯店精選',
+        cover: { stamp: '台北', subtitle: '跨年飯店實測比較' },
+        items: [
+          {
+            index: '01',
+            title: '第一飯店',
+            zone: '信義區',
+            hook: '正對煙火',
+            desc: '步行 2 分鐘，細節詳見 https://savvy.jeezlabs.io/zh-tw/travel/sample-nye-hotels 即可。',
+            tag_label: '位置',
+            tag_value: '信義區松壽路',
+          },
+          {
+            index: '02',
+            title: '第二飯店',
+            zone: '大安區',
+            hook: '高空景觀',
+            desc: '避開交管人潮。',
+            tag_label: '位置',
+            tag_value: '大安區敦南',
+          },
+        ],
+      }),
+    );
+
+    writeFileSync(
+      join(packDir, 'threads-copy.md'),
+      [
+        '# 台北跨年飯店精選｜Threads 貼文',
+        '',
+        '> 官網完整攻略頁：`https://savvy.jeezlabs.io/zh-tw/travel/sample-nye-hotels`',
+        '',
+        '```text',
+        '《台北跨年飯店精選》',
+        '01 第一飯店',
+        '02 第二飯店',
+        '```',
+        '',
+        '```text',
+        '・訂房務必認明 101 景觀房名。',
+        '・相關延伸攻略：https://savvy.jeezlabs.io/zh-tw/travel/taipei-dec-2026-exhibitions',
+        '```',
+        '',
+        '```text',
+        '・第一飯店即時房價：https://tw.trip.com/hotels/detail/?cityId=617&hotelId=101&locale=zh-TW',
+        '其他飯店的 Trip 單店直達連結全整理在同一頁，免得這裡貼太多連結洗版：',
+        'https://savvy.jeezlabs.io/zh-tw/travel/sample-nye-hotels',
+        '```',
+        '',
+        '## 四、附錄：飯店 Trip.com 聯盟直達專頁',
+        '',
+        '- 01 第一飯店（`hotelId=101`）：`https://tw.trip.com/hotels/detail/?cityId=617&hotelId=101&trip_sub1=01&locale=zh-TW`',
+        '- 02 第二飯店（`hotelId=202`）：`https://tw.trip.com/hotels/detail/?cityId=617&hotelId=202&trip_sub1=02&locale=zh-TW`',
+        '- 額外交通票券：`https://www.klook.com/zh-TW/activity/12345/`',
+        '- [聯盟佔位提醒] 待補 Trip.com：https://tw.trip.com/hotels/detail/?hotelId=999',
+      ].join('\n'),
+    );
+
+    const parsed = parseCopyMarkdown(readFileSync(join(packDir, 'threads-copy.md'), 'utf8'));
+    assert.equal(parsed.appendixLinks.length, 3);
+    assert.equal(parsed.appendixLinks[0].index, '01');
+    assert.equal(parsed.appendixLinks[1].index, '02');
+    assert.equal(parsed.appendixLinks[2].index, null);
+
+    const [pack] = discoverOutputPacks(work, { folder: '2026-12-14-sample-nye-hotels' });
+    const guide = buildTravelGuideFromPack(pack);
+
+    // Every item paragraph carries its matching appendix Trip.com direct booking link
+    const picksSection = guide.sections.find(s => s.heading.includes('精選 2 大重點'));
+    assert.ok(picksSection);
+    assert.equal(picksSection.paragraphs[0].links?.[0]?.href, 'https://tw.trip.com/hotels/detail/?cityId=617&hotelId=101&trip_sub1=01&locale=zh-TW');
+    assert.equal(picksSection.paragraphs[1].links?.[0]?.href, 'https://tw.trip.com/hotels/detail/?cityId=617&hotelId=202&trip_sub1=02&locale=zh-TW');
+    // Self-link inside item prose was stripped without dropping the item prose
+    assert.ok(picksSection.paragraphs[0].text.includes('第一飯店'));
+    assert.equal(picksSection.paragraphs[0].text.includes('sample-nye-hotels'), false);
+
+    // No section in the entire guide contains a circular self-link
+    const allParagraphs = guide.sections.flatMap(s => s.paragraphs);
+    for (const para of allParagraphs) {
+      assert.equal(para.text.includes('洗版'), false, 'Threads-only self-link bridge text should be dropped');
+      for (const link of para.links ?? []) {
+        assert.equal(isSelfGuideLink(link.href, guide.slug), false, `unexpected self-link ${link.href}`);
+      }
+    }
+
+    // Non-self cross-guide link and unmatched appendix link are both preserved
+    const allHrefs = allParagraphs.flatMap(p => (p.links ?? []).map(l => l.href));
+    assert.ok(allHrefs.includes('https://savvy.jeezlabs.io/zh-tw/travel/taipei-dec-2026-exhibitions'));
+    assert.ok(allHrefs.includes('https://www.klook.com/zh-TW/activity/12345/'));
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test('build-editorial.mjs rejects travel guides containing circular self-links', () => {
+  const work = mkdtempSync(join(tmpdir(), 'savvy-self-link-guard-'));
+  try {
+    mkdirSync(join(work, 'content', 'travel'), { recursive: true });
+    mkdirSync(join(work, 'public', 'posts', 'loop-guide'), { recursive: true });
+    writeFileSync(join(work, 'public', 'posts', 'loop-guide', '01.webp'), makeVp8Webp(1080, 1350));
+    writeFileSync(
+      join(work, 'content', 'travel', 'loop-guide.json'),
+      JSON.stringify({
+        slug: 'loop-guide',
+        title: '測試自連攻略',
+        region: '台灣',
+        city: '台北',
+        date: '2026-12-14',
+        description: '測試循環連結阻擋',
+        images: [{ src: '/posts/loop-guide/01.webp', alt: '封面', width: 1080, height: 1350 }],
+        sections: [
+          {
+            heading: '測試區塊',
+            paragraphs: [
+              {
+                text: '點這裡看完整攻略',
+                links: [{ label: '查看 Savvy 完整攻略', href: 'https://savvy.jeezlabs.io/zh-tw/travel/loop-guide' }],
+              },
+            ],
+          },
+        ],
+      }),
+    );
+
+    const builderScript = join(process.cwd(), 'scripts', 'build-editorial.mjs');
+    assert.throws(
+      () =>
+        execFileSync(process.execPath, [builderScript], {
+          cwd: work,
+          env: { ...process.env, SAVVY_EDITORIAL_FORCE: '1' },
+          stdio: 'pipe',
+        }),
+      /Circular self-link in guide: loop-guide\.json/,
+    );
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

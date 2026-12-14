@@ -82,7 +82,10 @@ test("guide links, keyboard navigation and sitemap use only public canonical pag
   for (const slug of ["taipei", "shanghai", "tokyo", "seoul", "hong_kong", "sydney", "new_york"]) {
     expect(exploreCityUrls).toContain(`${origin}/explore/${slug}`);
   }
-  expect(urls.filter(url => !metroUrls.includes(url) && !exploreCityUrls.includes(url) && !/\/(?:zh-tw\/(?:travel|posts)|en\/(?:travel|guides|metro))(?:\/|$)/.test(url))).toEqual([`${origin}/`, `${origin}/shanghai`, ...["about", "contact", "earlyaccess", "explore", "privacy", "support", "terms", "docs"].map(path => `${origin}/${path}`), ...paths.map(path => origin + path)].sort());
+  const placeUrls = urls.filter(url => url.startsWith(`${origin}/place/`));
+  expect(placeUrls.length).toBeGreaterThanOrEqual(5000);
+  expect(placeUrls.every(url => /^https:\/\/savvy\.jeezlabs\.io\/place\/svp_[a-z0-9_-]+$/i.test(url))).toBe(true);
+  expect(urls.filter(url => !metroUrls.includes(url) && !exploreCityUrls.includes(url) && !placeUrls.includes(url) && !/\/(?:zh-tw\/(?:travel|posts)|en\/(?:travel|guides|metro))(?:\/|$)/.test(url))).toEqual([`${origin}/`, `${origin}/shanghai`, ...["about", "contact", "earlyaccess", "explore", "privacy", "support", "terms", "docs"].map(path => `${origin}/${path}`), ...paths.map(path => origin + path)].sort());
   expect(urls).toContain(`${origin}/en/guides`);
   expect(urls).toContain(`${origin}/en/guides/best-apps-save-restaurants-from-instagram-reels-to-map`);
   expect(urls).toContain(`${origin}/en/metro`);

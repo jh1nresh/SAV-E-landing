@@ -56,8 +56,15 @@ test("every public sitemap page has raw HTML, canonical identity and matching Ma
   expect(sitemap.headers()["content-type"]).toMatch(/xml/);
   const urls = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
   for (const path of ["/", "/about", "/contact", "/privacy", "/terms", "/support", "/docs", "/metro", "/zh-tw/guides"]) expect(urls).toContain(origin + path);
+  const placeUrls = urls.filter(url => url.startsWith(`${origin}/place/`));
+  const nonPlaceUrls = urls.filter(url => !url.startsWith(`${origin}/place/`));
+  expect(placeUrls.length).toBeGreaterThanOrEqual(5000);
+  // Check every non-place URL plus a representative sample of verified /place/ URLs within test timeout.
+  const urlsToFetch = [...nonPlaceUrls, ...placeUrls.slice(0, 10)];
   for (const url of urls) {
     expect(url).toMatch(/^https:\/\/savvy\.jeezlabs\.io\//);
+  }
+  for (const url of urlsToFetch) {
     const path = new URL(url).pathname;
     const html = await request.get(path, { headers: { Accept: "text/html" } });
     expect(html.status(), path).toBe(200);

@@ -13,6 +13,12 @@ import {
   type SocialPlacePackPublic,
 } from "./social-places-filter.mjs";
 import {
+  PLACE_STATIC_LIMIT,
+  isValidPlaceSlug,
+  isVerifiedPlaceEligible,
+  rankPlacesForStaticGen,
+} from "./place-seo.mjs";
+import {
   buildAppleMapsLink,
   getCityDisplayLabel,
   hydrateCityShardPlaces,
@@ -62,7 +68,10 @@ const SUMMARY_PATH = join(process.cwd(), "lib", "social-places-summary.public.js
 let cachedPack: SocialPlacePackPublic | null = null;
 let cachedSummary: SocialPlaceSummaryPublic | null = null;
 let cachedPlacesWithLinks: SocialPlaceWithLinks[] | null = null;
+let cachedEligiblePlaces: SocialPlaceWithLinks[] | null = null;
 let cachedPlacesByCity: Map<string, SocialPlaceWithLinks[]> | null = null;
+let cachedPlacesBySlug: Map<string, SocialPlaceWithLinks> | null = null;
+let cachedRankedPlaces: SocialPlaceWithLinks[] | null = null;
 let cachedCities: CityFacet[] | null = null;
 let cachedCityById: Map<string, CityFacet> | null = null;
 let cachedCreators: CreatorProfilePublic[] | null = null;
@@ -151,12 +160,25 @@ export function getSocialPlaceSummary(): SocialPlaceSummaryPublic {
 
 function ensurePlaceIndexes(): {
   all: SocialPlaceWithLinks[];
+  eligible: SocialPlaceWithLinks[];
   byCity: Map<string, SocialPlaceWithLinks[]>;
+  bySlug: Map<string, SocialPlaceWithLinks>;
 } {
-  if (!cachedPlacesWithLinks || !cachedPlacesByCity) {
+  if (
+    !cachedPlacesWithLinks ||
+    !cachedEligiblePlaces ||
+    !cachedPlacesByCity ||
+    !cachedPlacesBySlug
+  ) {
     const all = joinPlacesWithLinks(getSocialPlacePack());
+    const eligible: SocialPlaceWithLinks[] = [];
     const byCity = new Map<string, SocialPlaceWithLinks[]>();
+    const bySlug = new Map<string, SocialPlaceWithLinks>();
     for (const place of all) {
+      if (isVerifiedPlaceEligible(place)) {
+        eligible.push(place);
+        bySlug.set(place.savvy_place_id, place);
+      }
       let bucket = byCity.get(place.city);
       if (!bucket) {
         bucket = [];
@@ -165,9 +187,65 @@ function ensurePlaceIndexes(): {
       bucket.push(place);
     }
     cachedPlacesWithLinks = all;
+    cachedEligiblePlaces = eligible;
     cachedPlacesByCity = byCity;
+    cachedPlacesBySlug = bySlug;
   }
-  return { all: cachedPlacesWithLinks, byCity: cachedPlacesByCity };
+  return {
+    all: cachedPlacesWithLinks,
+    eligible: cachedEligiblePlaces,
+    byCity: cachedPlacesByCity,
+    bySlug: cachedPlacesBySlug,
+  };
+}
+
+/**
+ * Tier-1 / Tier-2 verified-only place lookup by slug (`savvy_place_id`).
+ * O(1) pre-validated Map lookup; strictly never falls back to Tier-3 `places-directory.public.json.gz`.
+ */
+export function getVerifiedSocialPlaceBySlug(slug: string): SocialPlaceWithLinks | null {
+  if (!isValidPlaceSlug(slug)) return null;
+  return ensurePlaceIndexes().bySlug.get(slug) ?? null;
+}
+
+export function getVerifiedEligibleSocialPlaces(): SocialPlaceWithLinks[] {
+  return ensurePlaceIndexes().eligible;
+}
+
+export function getTopVerifiedSocialPlacesForStaticGen(
+  limit = PLACE_STATIC_LIMIT,
+): SocialPlaceWithLinks[] {
+  const safeLimit = Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : PLACE_STATIC_LIMIT;
+  if (!cachedRankedPlaces) {
+    const { eligible } = ensurePlaceIndexes();
+    cachedRankedPlaces = rankPlacesForStaticGen(eligible, eligible.length);
+  }
+  return cachedRankedPlaces.slice(0, safeLimit);
+}
+
+export function getRelatedVerifiedPlacesInCity(
+  place: SocialPlaceWithLinks,
+  limit = 6,
+): SocialPlaceWithLinks[] {
+  const safeLimit = Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : 6;
+  const { byCity, bySlug } = ensurePlaceIndexes();
+  const cityPlaces = byCity.get(place.city) ?? [];
+  const sameDistrict: SocialPlaceWithLinks[] = [];
+  const otherDistrict: SocialPlaceWithLinks[] = [];
+  const targetDistrict = place.district?.trim().toLowerCase() ?? "";
+
+  for (const candidate of cityPlaces) {
+    if (candidate.savvy_place_id === place.savvy_place_id) continue;
+    if (!bySlug.has(candidate.savvy_place_id)) continue;
+    if (targetDistrict && candidate.district?.trim().toLowerCase() === targetDistrict) {
+      sameDistrict.push(candidate);
+    } else if (otherDistrict.length < safeLimit) {
+      otherDistrict.push(candidate);
+    }
+    if (sameDistrict.length >= safeLimit) break;
+  }
+
+  return [...sameDistrict, ...otherDistrict].slice(0, safeLimit);
 }
 
 export function getVerifiedSocialPlaces(filters?: {

@@ -74,13 +74,41 @@ function writeIfChanged(targetPath, content) {
   return false;
 }
 
-function validateSections(sections, name) {
+const SELF_GUIDE_HOSTS = new Set(["savvy.jeezlabs.io", "www.savvy.jeezlabs.io"]);
+
+function isSelfGuideLink(parsedUrl, slug) {
+  const targetSlug = typeof slug === "string" ? slug.trim().toLowerCase() : "";
+  if (!targetSlug || !SELF_GUIDE_HOSTS.has(parsedUrl.hostname.toLowerCase())) {
+    return false;
+  }
+  const segments = parsedUrl.pathname
+    .toLowerCase()
+    .replace(/^\/+|\/+$/g, "")
+    .split("/")
+    .filter(Boolean);
+  if (segments.length !== 2 && segments.length !== 3) {
+    return false;
+  }
+  const rawSlug = segments[segments.length - 1].replace(/\.md$/i, "");
+  return segments[segments.length - 2] === "travel" && rawSlug === targetSlug;
+}
+
+function validateSections(sections, name, slug = "") {
   if (!sections?.length) throw new Error("Incomplete guide: " + name);
   for (const section of sections) {
     if (!section.heading || !section.paragraphs?.length) throw new Error("Empty section: " + name);
     for (const paragraph of section.paragraphs) {
-      if (!paragraph.text || paragraph.links?.some(link => !link.label || new URL(link.href).protocol !== "https:")) {
+      if (!paragraph.text) {
         throw new Error("Invalid guide paragraph or link: " + name);
+      }
+      for (const link of paragraph.links ?? []) {
+        const parsed = new URL(link.href);
+        if (!link.label || parsed.protocol !== "https:") {
+          throw new Error("Invalid guide paragraph or link: " + name);
+        }
+        if (isSelfGuideLink(parsed, slug)) {
+          throw new Error("Circular self-link in guide: " + name + " -> " + link.href);
+        }
       }
     }
     if (section.table?.rows.some(row => row.length !== section.table.columns.length)) {
@@ -151,7 +179,7 @@ function records(folder, key, pattern) {
       validatePostImages(entry);
     } else {
       if (!entry.city || !entry.description) throw new Error("Incomplete guide: " + name);
-      validateSections(entry.sections, name);
+      validateSections(entry.sections, name, entry.slug);
       validatePlaces(entry.places, name);
       validatePostImages(entry);
       if (entry.enOnly && !entry.en) {
@@ -161,7 +189,7 @@ function records(folder, key, pattern) {
         if (!entry.en.title || !entry.en.region || !entry.en.city || !entry.en.description) {
           throw new Error("Incomplete English guide translation: " + name);
         }
-        validateSections(entry.en.sections, name + " (en)");
+        validateSections(entry.en.sections, name + " (en)", entry.slug);
       }
     }
     return entry;
