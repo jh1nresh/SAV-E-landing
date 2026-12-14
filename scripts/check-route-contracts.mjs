@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { TAIPEI_LINE_SLUGS } from "../lib/metro-lines-network.mjs";
 
 const CODE_EXTENSIONS = new Set([".ts", ".tsx", ".mjs", ".js", ".css", ".html"]);
 
@@ -258,24 +259,18 @@ export function checkRouteHeaderParity(rootDir) {
 const TRAVEL_INTERNAL_LINK_RE =
   /(?:https:\/\/savvy\.jeezlabs\.io|"|\()(\/(?:en\/metro\/lines|en\/metro|metro|en\/travel|zh-tw\/travel)\/[a-z0-9-]+)(?=["')#?\s])/g;
 
-const TAIPEI_LINE_HUB_SLUGS = new Set([
-  "red-line",
-  "blue-line",
-  "green-line",
-  "orange-line",
-  "brown-line",
-  "circular-line",
-]);
+const TAIPEI_LINE_HUB_SLUGS = new Set(TAIPEI_LINE_SLUGS);
 
 /**
  * Verify every internal /metro/*, /en/metro/*, /en/metro/lines/*, /en/travel/*, and /zh-tw/travel/*
- * link inside content/travel/*.json points to a real station, MRT line hub, or published travel guide
- * (and never links /zh-tw/travel/<slug> to an enOnly guide).
+ * link inside content/travel/*.json points to a real station, implemented MRT line hub route,
+ * or published travel guide (and never links /zh-tw/travel/<slug> to an enOnly guide).
  */
 export function checkContentInternalLinks(rootDir) {
   const root = resolve(rootDir);
   const travelDir = join(root, "content/travel");
   const metroPath = join(root, "app/metro/metro.public.json");
+  const hasLineHubRoute = existsSync(join(root, "app/en/metro/lines/[line]/page.tsx"));
   if (!existsSync(travelDir)) {
     return { ok: true, filesScanned: 0, linksChecked: 0, errors: [] };
   }
@@ -323,7 +318,7 @@ export function checkContentInternalLinks(rootDir) {
       const line = lineNumberAt(text, match.index);
       if (target.startsWith("/en/metro/lines/")) {
         const lineSlug = target.slice("/en/metro/lines/".length);
-        if (!TAIPEI_LINE_HUB_SLUGS.has(lineSlug)) {
+        if (!hasLineHubRoute || !TAIPEI_LINE_HUB_SLUGS.has(lineSlug)) {
           errors.push(`${rel}:${line}: dangling MRT line hub link ${target}`);
         }
       } else if (target.startsWith("/en/metro/") || target.startsWith("/metro/")) {

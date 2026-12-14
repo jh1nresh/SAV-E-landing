@@ -279,6 +279,7 @@ test("checkContentInternalLinks catches dangling metro, line-hub, and enOnly zh-
           links: [
             "https://savvy.jeezlabs.io/en/metro/dongmen",
             "https://savvy.jeezlabs.io/en/metro/nonexistent-stop",
+            "https://savvy.jeezlabs.io/en/metro/lines/red-line",
             "https://savvy.jeezlabs.io/en/metro/lines/purple-line",
             "https://savvy.jeezlabs.io/zh-tw/travel/en-only-sample",
             "https://savvy.jeezlabs.io/en/travel/missing-guide",
@@ -286,9 +287,18 @@ test("checkContentInternalLinks catches dangling metro, line-hub, and enOnly zh-
         },
       }),
     );
+    // Without app/en/metro/lines/[line]/page.tsx, even red-line must fail
+    const resWithoutRoute = checkContentInternalLinks(dir);
+    assert.equal(resWithoutRoute.ok, false);
+    assert.equal(resWithoutRoute.errors.length, 5, `expected 5 violations without line route, got:\n${resWithoutRoute.errors.join("\n")}`);
+    assert.ok(resWithoutRoute.errors.some((e) => e.includes("/en/metro/lines/red-line")));
+
+    // Once the implemented line-hub route exists, red-line passes while purple-line still fails
+    mkdirSync(join(dir, "app/en/metro/lines/[line]"), { recursive: true });
+    writeFileSync(join(dir, "app/en/metro/lines/[line]/page.tsx"), "export default function Page() { return null; }\n");
     const res = checkContentInternalLinks(dir);
     assert.equal(res.ok, false);
-    assert.equal(res.errors.length, 4, `expected 4 violations, got:\n${res.errors.join("\n")}`);
+    assert.equal(res.errors.length, 4, `expected 4 violations with line route, got:\n${res.errors.join("\n")}`);
     assert.ok(res.errors.some((e) => e.includes("nonexistent-stop")));
     assert.ok(res.errors.some((e) => e.includes("purple-line")));
     assert.ok(res.errors.some((e) => e.includes("en-only-sample")));
