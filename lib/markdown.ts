@@ -60,6 +60,7 @@ import {
   getSocialCityById,
   getSocialCreators,
   getSocialPlaceSummary,
+  getVerifiedSocialPlaceBySlug,
   getVerifiedSocialPlaces,
 } from "./social-places";
 import { groupCitiesByRegion } from "./explore-cities.mjs";
@@ -71,6 +72,14 @@ import {
   buildExploreIndexFaq,
   computeCityHubStats,
 } from "./explore-seo.mjs";
+import {
+  buildPlaceFaq,
+  buildPlaceMarkdown,
+  buildPlaceMeta,
+  cleanPlaceCaveats,
+  cleanPlaceHighlights,
+  resolvePlaceCityFacet,
+} from "./place-seo.mjs";
 
 const link = (name: string, path: string) => `[${name}](${SITE_ORIGIN}${path})`;
 const sections = (items: readonly { heading: string; text: string }[]) => items.map(item => `## ${item.heading}\n\n${item.text}`).join("\n\n");
@@ -507,6 +516,29 @@ ${resources}
       meta,
       faqs,
       allCities,
+      generatedAt: socialSummary.generated_at,
+      resourcesBlock: resources,
+    });
+  }
+  if (path.startsWith("/place/")) {
+    const slug = path.slice("/place/".length);
+    if (!slug || slug.includes("/")) return null;
+    const place = getVerifiedSocialPlaceBySlug(slug);
+    if (!place) return null;
+    const socialSummary = getSocialPlaceSummary();
+    const cityFacet = resolvePlaceCityFacet(place, getSocialCityById(place.city));
+    const highlights = cleanPlaceHighlights(place);
+    const caveats = cleanPlaceCaveats(place);
+    const meta = buildPlaceMeta({ origin: SITE_ORIGIN, place, city: cityFacet });
+    const faqs = buildPlaceFaq({ place, city: cityFacet, meta, highlights, caveats });
+    return buildPlaceMarkdown({
+      origin: SITE_ORIGIN,
+      place,
+      city: cityFacet,
+      meta,
+      faqs,
+      highlights,
+      caveats,
       generatedAt: socialSummary.generated_at,
       resourcesBlock: resources,
     });

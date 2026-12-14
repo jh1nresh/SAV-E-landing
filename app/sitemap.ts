@@ -13,7 +13,7 @@ import {
   travelPath,
 } from "./zh-tw/travel/content";
 import { threadPosts, postPath } from "./zh-tw/posts/content";
-import { getSocialPlaceSummary } from "../lib/social-places";
+import { getSocialPlaceSummary, getVerifiedEligibleSocialPlaces } from "../lib/social-places";
 
 function maxDate(dates: readonly (string | undefined)[]): string | undefined {
   let latest: string | undefined;
@@ -23,8 +23,11 @@ function maxDate(dates: readonly (string | undefined)[]): string | undefined {
   return latest;
 }
 
+let cachedSitemap: MetadataRoute.Sitemap | null = null;
+
 // Explicit public-content allowlist. Never derive entries from user/share data.
 export default function sitemap(): MetadataRoute.Sitemap {
+  if (cachedSitemap) return cachedSitemap;
   const taipeiStations = getFoodStations();
   const shanghaiStations = getShanghaiFoodStations();
   const allStations = [...taipeiStations, ...shanghaiStations];
@@ -38,13 +41,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const enGuidesLastMod = maxDate(enGuides.map((g) => g.updatedAt));
   const socialSummary = getSocialPlaceSummary();
   const exploreCities = socialSummary.city_facets;
+  const verifiedPlaces = getVerifiedEligibleSocialPlaces();
   const exploreLastMod = socialSummary.generated_at.slice(0, 10);
   const homeLastMod = maxDate([metroLastMod, travelLastMod, postsLastMod, guidesLastMod, enGuidesLastMod, exploreLastMod]);
 
-  return [
+  cachedSitemap = [
     { url: `${SITE_ORIGIN}/`, lastModified: homeLastMod },
     { url: `${SITE_ORIGIN}/explore`, lastModified: exploreLastMod },
     ...exploreCities.map((city) => ({ url: `${SITE_ORIGIN}/explore/${city.id}`, lastModified: exploreLastMod })),
+    ...verifiedPlaces.map((place) => ({
+      url: `${SITE_ORIGIN}/place/${place.savvy_place_id}`,
+      lastModified: place.updated_at?.slice(0, 10) || exploreLastMod,
+    })),
     { url: `${SITE_ORIGIN}/shanghai`, lastModified: shanghaiLastMod },
     ...["about", "contact", "privacy", "support", "docs", "earlyaccess"].map(path => ({ url: `${SITE_ORIGIN}/${path}` })),
     { url: `${SITE_ORIGIN}/metro`, lastModified: metroLastMod },
@@ -62,4 +70,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_ORIGIN}${EN_GUIDE_ROOT}`, lastModified: enGuidesLastMod },
     ...enGuides.map((guide) => ({ url: `${SITE_ORIGIN}${enGuidePath(guide.slug)}`, lastModified: guide.updatedAt })),
   ];
+  return cachedSitemap;
 }
