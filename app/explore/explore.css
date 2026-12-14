@@ -2125,6 +2125,22 @@
   color: var(--savvy-ink, #111111);
 }
 
+.explore-card__title-link,
+.guide-shell .explore-card__title-link {
+  color: inherit;
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .explore-card__title-link:hover,
+  .guide-shell .explore-card__title-link:hover {
+    color: var(--ink-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
 .explore-card__sub {
   margin: 0;
   font-size: 0.875rem;

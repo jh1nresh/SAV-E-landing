@@ -299,7 +299,7 @@ function verdictToSocialPlace(v: CleanReviewVerdictPublic): SocialPlaceWithLinks
       freshness_updated_at: "2026-01-01T00:00:00Z",
       freshness_score: 1,
     },
-    pack_version: "v1-api",
+    pack_version: v.source_catalog === "live_upstream" ? "live-upstream-v1" : "v1-api",
     updated_at: "2026-01-01T00:00:00Z",
     links,
   };
@@ -702,6 +702,13 @@ const EXPLORE_COPY = {
   },
   appleMaps: { "zh-Hant": "Apple 地圖 ↗", "zh-Hans": "Apple 地图 ↗", en: "Apple Maps ↗", ja: "Apple マップ ↗", ko: "Apple 지도 ↗" },
   amap: { "zh-Hant": "高德地圖 ↗", "zh-Hans": "高德地图 ↗", en: "Amap ↗", ja: "高徳地図 ↗", ko: "고덕지도 ↗" },
+  placeDetail: {
+    "zh-Hant": "完整口碑頁 →",
+    "zh-Hans": "完整口碑页 →",
+    en: "Place guide →",
+    ja: "詳細ガイド →",
+    ko: "상세 후기 →",
+  },
   openInSavvy: {
     "zh-Hant": "存進 Savvy 地圖 ↗",
     "zh-Hans": "存进 Savvy 地图 ↗",
@@ -782,6 +789,16 @@ const EXPLORE_COPY = {
     ko: "저장한 장소 정리 가이드 →",
   },
 } as const;
+
+function isVerifiedPlacePageEligible(place: SocialPlaceWithLinks): boolean {
+  return (
+    place.savvy_place_id.startsWith("svp_") &&
+    place.pack_version !== "directory-98k-v1" &&
+    place.pack_version !== "live-upstream-v1" &&
+    place.unbiased_consensus.source_count > 0 &&
+    place.links.length > 0
+  );
+}
 
 function pickCatLabel(
   entry: { zh: string; zhHans?: string; en: string; ja?: string; ko?: string },
@@ -3129,6 +3146,7 @@ export default function ExploreClient({
                         const cityLabel = getCityDisplayLabel(place.city);
                         const cityArtwork = getCityAtlasArtwork(place.city);
                         const locationLine = place.nearest_transit || place.address || null;
+                        const hasPlacePage = isVerifiedPlacePageEligible(place);
                         return (
                           <article key={place.savvy_place_id} className="explore-card">
                             <header className="explore-plate">
@@ -3137,7 +3155,18 @@ export default function ExploreClient({
                                   {preferEn ? cityLabel.en : cityLabel.zh}
                                   {place.district ? ` · ${place.district}` : ""}
                                 </p>
-                                <h3 className="explore-card__title">{place.canonical_name}</h3>
+                                <h3 className="explore-card__title">
+                                  {hasPlacePage ? (
+                                    <a
+                                      className="explore-card__title-link"
+                                      href={`/place/${place.savvy_place_id}`}
+                                    >
+                                      {place.canonical_name}
+                                    </a>
+                                  ) : (
+                                    place.canonical_name
+                                  )}
+                                </h3>
                                 {locationLine && (
                                   <p className="explore-plate__transit">
                                     <span>{locationLine}</span>
@@ -3169,6 +3198,14 @@ export default function ExploreClient({
                               />
                               <div className="explore-card__actions">
                                 <div className="explore-card__action-links">
+                                  {hasPlacePage && (
+                                    <a
+                                      className="explore-card__action-link"
+                                      href={`/place/${place.savvy_place_id}`}
+                                    >
+                                      {pickLang(EXPLORE_COPY.placeDetail, lang)}
+                                    </a>
+                                  )}
                                   <a
                                     className="explore-card__action-link"
                                     href={buildAppleMapsLink(place)}
@@ -3263,6 +3300,7 @@ export default function ExploreClient({
                   : null,
               ].filter(Boolean);
 
+              const hasPlacePage = isVerifiedPlacePageEligible(place);
               const cityArtwork = getCityAtlasArtwork(place.city);
               const coordLabel = formatCoordPair(place.canonical_wgs84);
               const locationLine = place.nearest_transit || place.address || null;
@@ -3314,7 +3352,18 @@ export default function ExploreClient({
 
                       <div className="explore-card__head explore-card__head--photo">
                         <p className="explore-card__meta">{metaParts.join(" · ")}</p>
-                        <h2 className="explore-card__title">{displayName}</h2>
+                        <h2 className="explore-card__title">
+                          {hasPlacePage ? (
+                            <a
+                              className="explore-card__title-link"
+                              href={`/place/${place.savvy_place_id}`}
+                            >
+                              {displayName}
+                            </a>
+                          ) : (
+                            displayName
+                          )}
+                        </h2>
                         {secondaryName && secondaryName !== displayName && (
                           <p className="explore-card__sub">{secondaryName}</p>
                         )}
@@ -3357,7 +3406,18 @@ export default function ExploreClient({
                       </svg>
                       <div className="explore-plate__info">
                         <p className="explore-card__meta">{metaParts.join(" · ")}</p>
-                        <h2 className="explore-card__title">{displayName}</h2>
+                        <h2 className="explore-card__title">
+                          {hasPlacePage ? (
+                            <a
+                              className="explore-card__title-link"
+                              href={`/place/${place.savvy_place_id}`}
+                            >
+                              {displayName}
+                            </a>
+                          ) : (
+                            displayName
+                          )}
+                        </h2>
                         {secondaryName && secondaryName !== displayName && (
                           <p className="explore-card__sub">{secondaryName}</p>
                         )}
@@ -3519,6 +3579,14 @@ export default function ExploreClient({
 
                     <div className="explore-card__actions">
                       <div className="explore-card__action-links">
+                        {hasPlacePage && (
+                          <a
+                            className="explore-card__action-link"
+                            href={`/place/${place.savvy_place_id}`}
+                          >
+                            {pickLang(EXPLORE_COPY.placeDetail, lang)}
+                          </a>
+                        )}
                         <a
                           className="explore-card__action-link"
                           href={buildAppleMapsLink(place)}

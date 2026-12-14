@@ -12,7 +12,12 @@ import {
 } from "../app/zh-tw/travel/content";
 import { canonicalPostPath, postPath, sourceOnlyPosts, threadPosts } from "../app/zh-tw/posts/content";
 import { getFoodStations, getShanghaiFoodStations } from "./metro";
-import { TAIPEI_LINES, getLineStations } from "./metro-lines-network.mjs";
+import {
+  TAIPEI_LINES,
+  getLineStations,
+  getTaipeiLineBySlug,
+  taipeiLineHubPath,
+} from "./metro-lines-network.mjs";
 import {
   compactExitWalk,
   compactHours,
@@ -33,11 +38,16 @@ import {
   stationNameEn,
 } from "./metro-guide.mjs";
 import {
+  TAIPEI_LINE_TRAVEL_SLUGS,
+  enLineHubFaq,
+  enLineHubIntro,
+  enLineHubTitle,
   enShopDisplayName,
   enShopMapLabel,
   formatShopExitEn,
   formatShopHoursEn,
   formatShopPriceEn,
+  getTaipeiLineHubData,
   relatedStations,
   shuanglianComparison,
   shuanglianComparisonHeaders,
@@ -60,6 +70,7 @@ import {
   getSocialCityById,
   getSocialCreators,
   getSocialPlaceSummary,
+  getVerifiedSocialPlaceBySlug,
   getVerifiedSocialPlaces,
 } from "./social-places";
 import { groupCitiesByRegion } from "./explore-cities.mjs";
@@ -71,6 +82,14 @@ import {
   buildExploreIndexFaq,
   computeCityHubStats,
 } from "./explore-seo.mjs";
+import {
+  buildPlaceFaq,
+  buildPlaceMarkdown,
+  buildPlaceMeta,
+  cleanPlaceCaveats,
+  cleanPlaceHighlights,
+  resolvePlaceCityFacet,
+} from "./place-seo.mjs";
 
 const link = (name: string, path: string) => `[${name}](${SITE_ORIGIN}${path})`;
 const sections = (items: readonly { heading: string; text: string }[]) => items.map(item => `## ${item.heading}\n\n${item.text}`).join("\n\n");
@@ -92,6 +111,7 @@ const resources = `## Public resources\n\n${[
 let cachedLlmsText: string | null = null;
 let cachedLlmsFullText: string | null = null;
 let cachedEnMetroMarkdown: string | null = null;
+const cachedEnMetroLineMarkdown = new Map<string, string>();
 const cachedEnMetroSlugMarkdown = new Map<string, string>();
 let cachedAllStations: ReturnType<typeof getFoodStations> | null = null;
 let cachedStationsBySlug: Map<string, ReturnType<typeof getFoodStations>[number]> | null = null;
@@ -144,6 +164,7 @@ Integration boundary: the Clean Reviews REST API (\`/api/v1/places/*\`), Remote 
 - ${link(`Unbiased Social Map (無業配創作者地圖 — ${socialSummary.summary.total_places} places across ${socialCities.length} cities)`, "/explore.md")}: Ad-free multi-creator consensus across ${groupCitiesByRegion(socialCities).map((g) => g.region.labelEn).join(", ")} with English & Traditional Chinese summaries, Point & Order dishes, honest caveats, and Mainland China survival kits.
 ${socialCities.map((city) => `- ${link(`Best ${city.labelEn} Food & Local Reviews (${city.labelZh}無業配美食 — ${city.count} places)`, `/explore/${city.id}.md`)}: Ad-free ${city.labelEn} consensus, Point & Order dishes, and verified coordinates.`).join("\n")}
 - ${link(`Taipei & Shanghai metro food directory (English — ${getFoodStations().length + getShanghaiFoodStations().length} stations)`, "/en/metro.md")}: English line-by-line Taipei MRT and Shanghai Metro station food guides with exits, reference prices, and local addresses.
+${TAIPEI_LINES.map((line) => `- ${link(`Taipei ${line.nameEn} (${line.shortNameEn} Line) Food Hub`, `/en/metro/lines/${line.slug}.md`)}: Ordered Taipei MRT ${line.shortNameEn} Line station directory, top Tier-1 food stops, transfers, and FAQs.`).join("\n")}
 - ${link(`Taipei MRT food directory (${getFoodStations().length} stations across all 5 main lines: R/BL/G/O/BR)`, "/metro.md")}: Full line-by-line Taipei MRT station food index with exits, reference prices, and sources.
 - ${link(`Shanghai metro food directory (${getShanghaiFoodStations().length} stations)`, "/shanghai.md")}: Shanghai metro station food guides (prices in CNY).
 ${getFoodStations().slice(0, 10).map(s => `- ${link(guideHeading(s), `/metro/${s.slug}.md`)}: ${guideDescription(s)}`).join("\n")}
@@ -265,7 +286,7 @@ export function getLlmsFullText(): string {
         .map((net) => taipeiBySlug.get(net.slug))
         .filter((s): s is NonNullable<typeof s> => Boolean(s));
       if (!covered.length) return null;
-      return `### ${line.nameEn} (${line.name} · ${covered.length} stations)\n\n${covered.map((s) => formatStationEnBullet(s)).join("\n")}`;
+      return `### ${link(`${line.nameEn} (${line.shortNameEn} Line)`, `/en/metro/lines/${line.slug}.md`)} (${line.name} · ${covered.length} stations)\n\n${covered.map((s) => formatStationEnBullet(s)).join("\n")}`;
     })
     .filter(Boolean)
     .join("\n\n");
@@ -511,6 +532,29 @@ ${resources}
       resourcesBlock: resources,
     });
   }
+  if (path.startsWith("/place/")) {
+    const slug = path.slice("/place/".length);
+    if (!slug || slug.includes("/")) return null;
+    const place = getVerifiedSocialPlaceBySlug(slug);
+    if (!place) return null;
+    const socialSummary = getSocialPlaceSummary();
+    const cityFacet = resolvePlaceCityFacet(place, getSocialCityById(place.city));
+    const highlights = cleanPlaceHighlights(place);
+    const caveats = cleanPlaceCaveats(place);
+    const meta = buildPlaceMeta({ origin: SITE_ORIGIN, place, city: cityFacet });
+    const faqs = buildPlaceFaq({ place, city: cityFacet, meta, highlights, caveats });
+    return buildPlaceMarkdown({
+      origin: SITE_ORIGIN,
+      place,
+      city: cityFacet,
+      meta,
+      faqs,
+      highlights,
+      caveats,
+      generatedAt: socialSummary.generated_at,
+      resourcesBlock: resources,
+    });
+  }
   if (path === "/shanghai") return metroMapMarkdown("shanghai");
   if (path === EN_TRAVEL_ROOT) {
     const entries = enTravelGuides.map((g) => `- ${link(g.en.title, enTravelPath(g.slug))}: ${g.en.description}`);
@@ -583,19 +627,123 @@ ${resources}
     const taipeiStations = getFoodStations();
     const shanghaiStations = getShanghaiFoodStations();
     const { bySlug } = getAllStationsIndex();
+    const lineHubLinks = TAIPEI_LINES.map((line) => {
+      const coveredCount = getLineStations(line.code).filter((net) => bySlug.has(net.slug)).length;
+      return `- ${link(`Taipei ${line.nameEn} (${line.shortNameEn} Line — ${coveredCount} stations)`, `/en/metro/lines/${line.slug}`)}`;
+    }).join("\n");
     const taipeiLineSections = TAIPEI_LINES
       .map((line) => {
         const covered = getLineStations(line.code)
           .map((net) => bySlug.get(net.slug))
           .filter((s): s is NonNullable<typeof s> => Boolean(s));
         if (!covered.length) return null;
-        return `## ${line.nameEn} — ${line.name} (${covered.length} stations)\n\n${covered.map((s) => formatStationEnBullet(s, { withMdLinks: false })).join("\n")}`;
+        return `## ${link(`${line.nameEn} (${line.shortNameEn} Line)`, `/en/metro/lines/${line.slug}`)} — ${line.name} (${covered.length} stations)\n\n${covered.map((s) => formatStationEnBullet(s, { withMdLinks: false })).join("\n")}`;
       })
       .filter(Boolean)
       .join("\n\n");
     const shanghaiSection = `## Shanghai Metro (${shanghaiStations.length} stations)\n\n${shanghaiStations.map((s) => formatStationEnBullet(s, { withMdLinks: false })).join("\n")}`;
-    cachedEnMetroMarkdown = `# Taipei MRT & Shanghai Metro Food Guides (2026) | Savvy\n\nCurated local food guides for ${taipeiStations.length} Taipei MRT stations across all main lines and ${shanghaiStations.length} Shanghai Metro stations — with station exits, reference prices, local Chinese addresses, and Apple Maps / Amap links.\n\n[閱讀繁體中文版：台北捷運美食攻略](${SITE_ORIGIN}/metro) · [上海地鐵美食攻略](${SITE_ORIGIN}/shanghai)\n\n${taipeiLineSections}\n\n${shanghaiSection}\n\n${resources}\n`;
+    cachedEnMetroMarkdown = `# Taipei MRT & Shanghai Metro Food Guides (2026) | Savvy\n\nCurated local food guides for ${taipeiStations.length} Taipei MRT stations across all lines and ${shanghaiStations.length} Shanghai Metro stations — with station exits, reference prices, local Chinese addresses, and Apple Maps / Amap links.\n\n[閱讀繁體中文版：台北捷運美食攻略](${SITE_ORIGIN}/metro) · [上海地鐵美食攻略](${SITE_ORIGIN}/shanghai)\n\n## Browse by Taipei MRT Line\n\n${lineHubLinks}\n\n${taipeiLineSections}\n\n${shanghaiSection}\n\n${resources}\n`;
     return cachedEnMetroMarkdown;
+  }
+  if (path.startsWith("/en/metro/lines/")) {
+    const lineSlug = path.slice("/en/metro/lines/".length);
+    if (!lineSlug || lineSlug.includes("/")) return null;
+    const cached = cachedEnMetroLineMarkdown.get(lineSlug);
+    if (cached !== undefined) return cached;
+    const line = getTaipeiLineBySlug(lineSlug);
+    if (!line) return null;
+
+    const taipeiStations = getFoodStations();
+    const data = getTaipeiLineHubData(line, taipeiStations);
+    const title = enLineHubTitle(line);
+    const intro = enLineHubIntro(line, data);
+    const faqs = enLineHubFaq(line, data);
+    const travelBySlug = new Map(enTravelGuides.map((g) => [g.slug, g]));
+    const relatedTravel = (TAIPEI_LINE_TRAVEL_SLUGS[line.code] ?? [])
+      .map((slug) => travelBySlug.get(slug))
+      .filter((g): g is (typeof enTravelGuides)[number] => Boolean(g));
+
+    const topStopsBlock = data.topFoodStops
+      .map((entry) => {
+        const dishes = topDishesEn(entry.station);
+        const { floorLabel } = extractPriceRange(entry.station);
+        const price = formatPriceEn(floorLabel);
+        const details = [
+          entry.stationCode,
+          `${entry.station.shops.length} ${entry.station.shops.length === 1 ? "spot" : "spots"}`,
+          price,
+          dishes,
+        ].filter(Boolean).join(" · ");
+        return `- ${link(entry.enName, `/en/metro/${entry.station.slug}`)}: ${details}`;
+      })
+      .join("\n");
+
+    const orderedBlock = data.covered
+      .map((entry) => {
+        const { label: exitsZh } = extractStationExits(entry.station, 2);
+        const exitsEn = formatExitsEn(exitsZh);
+        const { floorLabel } = extractPriceRange(entry.station);
+        const priceEn = formatPriceEn(floorLabel);
+        const dishes = topDishesEn(entry.station);
+        const transfers = entry.transferLines
+          .map((other) => {
+            const href = taipeiLineHubPath(other.code);
+            return href ? link(`${other.shortNameEn} Line`, href) : `${other.shortNameEn} Line`;
+          })
+          .join(", ");
+        const details = [
+          `${entry.station.shops.length} ${entry.station.shops.length === 1 ? "spot" : "spots"}`,
+          entry.tier === 1 ? "Tier 1" : null,
+          exitsEn,
+          priceEn,
+          dishes,
+          transfers ? `Transfers: ${transfers}` : null,
+        ].filter(Boolean).join(" · ");
+        return `- **${entry.stationCode}** ${link(entry.enName, `/en/metro/${entry.station.slug}`)}: ${details}`;
+      })
+      .join("\n");
+
+    const siblingLinesBlock = TAIPEI_LINES.map((sibling) =>
+      `- ${link(`Taipei ${sibling.nameEn} (${sibling.shortNameEn} Line)`, `/en/metro/lines/${sibling.slug}`)}`,
+    ).join("\n");
+
+    const rendered = [
+      `# ${title}`,
+      intro,
+      [
+        `Line: ${line.nameEn} (${line.shortNameEn} Line · ${line.code})`,
+        data.uncoveredCount > 0
+          ? `Coverage: ${data.covered.length} of ${data.totalNetworkStations} stations (${data.totalShops} spots)`
+          : `Coverage: ${data.covered.length} stations (${data.totalShops} spots)`,
+        data.priceRangeEn && `Prices: ${data.priceRangeEn}`,
+        `Updated: ${data.updatedAt}`,
+      ].filter(Boolean).join(" · "),
+      `## Top Food Stops on This Line\n\n${topStopsBlock}`,
+      `## All Covered Stations Along the ${line.nameEn} (In Station Order)\n\n${orderedBlock}${
+        data.uncoveredCount > 0
+          ? `\n\n_Note: Savvy currently publishes station food guides for the ${data.covered.length} major transfer hubs above along the ${data.totalNetworkStations}-station ${line.nameEn}._`
+          : ""
+      }`,
+      ...(relatedTravel.length
+        ? [
+            `## Related English Travel Guides Along This Line\n\n${relatedTravel
+              .map((g) => `- ${link(g.en.title, enTravelPath(g.slug))}: ${g.en.description}`)
+              .join("\n")}`,
+          ]
+        : []),
+      ...(faqs.length
+        ? [
+            `## Frequently Asked Questions\n\n${faqs
+              .map((faq) => `### ${faq.question}\n\n${faq.answer}`)
+              .join("\n\n")}`,
+          ]
+        : []),
+      `## Browse All 6 Taipei MRT Line Food Hubs\n\n${siblingLinesBlock}\n- ${link("All Taipei & Shanghai MRT Food Guides", "/en/metro")}`,
+      resources,
+    ].filter(Boolean).join("\n\n") + "\n";
+
+    cachedEnMetroLineMarkdown.set(lineSlug, rendered);
+    return rendered;
   }
   if (path.startsWith("/en/metro/")) {
     const slug = path.slice("/en/metro/".length);
@@ -606,7 +754,9 @@ ${resources}
     if (!station) return null;
     const enHeading = guideHeadingEn(station);
     const enName = stationNameEn(station.slug, station.name_en);
-    const lineSummaryEn = stationLineBadges(station).map((b) => b.nameEn).join(" / ");
+    const lineSummaryEn = stationLineBadges(station)
+      .map((b) => (b.hubPath ? link(`${b.nameEn} (${b.shortNameEn} Line)`, b.hubPath) : b.nameEn))
+      .join(" / ");
     const { label: exitLabel } = extractStationExits(station, 2);
     const exitEn = formatExitsEn(exitLabel);
     const { floorLabel } = extractPriceRange(station);

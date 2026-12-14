@@ -228,16 +228,31 @@ export default async function EnglishStationPage({
 
         <div className="food-meta-chips" aria-label="Station overview">
           <span className="food-meta-chip">{enCityName}</span>
-          {lineBadges.map((badge) => (
-            <span key={badge.code} className="metro-line-badge">
-              <span
-                className="metro-line-badge-dot"
-                style={{ backgroundColor: badge.color }}
-                aria-hidden="true"
-              />
-              {badge.nameEn} ({badge.shortNameEn})
-            </span>
-          ))}
+          {lineBadges.map((badge) =>
+            badge.hubPath ? (
+              <a
+                key={badge.code}
+                href={badge.hubPath}
+                className="metro-line-badge metro-line-badge--link"
+              >
+                <span
+                  className="metro-line-badge-dot"
+                  style={{ backgroundColor: badge.color }}
+                  aria-hidden="true"
+                />
+                {badge.nameEn} ({badge.shortNameEn})
+              </a>
+            ) : (
+              <span key={badge.code} className="metro-line-badge">
+                <span
+                  className="metro-line-badge-dot"
+                  style={{ backgroundColor: badge.color }}
+                  aria-hidden="true"
+                />
+                {badge.nameEn} ({badge.shortNameEn})
+              </span>
+            ),
+          )}
           <span className="food-meta-chip">
             {station.shops.length} curated {station.shops.length === 1 ? "spot" : "spots"}
           </span>
@@ -483,14 +498,28 @@ export default async function EnglishStationPage({
           <h2>Previous &amp; Next Stops on This Line</h2>
           {lineNeighbors.map(({ line, prev, next }) => (
             <div key={line.code} className="food-related-links">
-              <span className="metro-line-badge">
-                <span
-                  className="metro-line-badge-dot"
-                  style={{ backgroundColor: line.color }}
-                  aria-hidden="true"
-                />
-                {line.nameEn}:
-              </span>
+              {line.hubPath ? (
+                <a
+                  href={line.hubPath}
+                  className="metro-line-badge metro-line-badge--link"
+                >
+                  <span
+                    className="metro-line-badge-dot"
+                    style={{ backgroundColor: line.color }}
+                    aria-hidden="true"
+                  />
+                  {line.nameEn} ({line.shortNameEn} Line)
+                </a>
+              ) : (
+                <span className="metro-line-badge">
+                  <span
+                    className="metro-line-badge-dot"
+                    style={{ backgroundColor: line.color }}
+                    aria-hidden="true"
+                  />
+                  {line.nameEn}:
+                </span>
+              )}
               {prev && (
                 <a href={`/en/metro/${prev.slug}`}>
                   ← {stationNameEn(prev.slug, prev.name_en)}
@@ -502,6 +531,11 @@ export default async function EnglishStationPage({
               {next && (
                 <a href={`/en/metro/${next.slug}`}>
                   {stationNameEn(next.slug, next.name_en)} →
+                </a>
+              )}
+              {line.hubPath && (
+                <a href={line.hubPath}>
+                  All {line.shortNameEn} Line stops →
                 </a>
               )}
             </div>
