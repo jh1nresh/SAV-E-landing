@@ -160,7 +160,7 @@ export default async function EnglishGuidePage({ params }: Props) {
             screenshots, and notes into one private map—confirming every branch before it pins.
             Free includes 15 saved places and 10 daily Savvy AI requests; optional Savvy Pro
             ($6.99/mo or $39.99/yr US base, 7-day free trial) unlocks unlimited places and AI. You
-            can also open the <a href="/planner">no-login browser travel workspace</a> right now.
+            can also open the <a href="/explore?tab=planner">no-login browser trip planner</a> right now.
           </p>
           <div className="food-map-actions">
             <a

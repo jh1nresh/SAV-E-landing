@@ -78,59 +78,58 @@ export default function ExplorePage() {
         taipeiMetroCount={taipeiMetroCount}
         shanghaiMetroCount={shanghaiMetroCount}
         travelGuideCount={travelGuideCount}
-      >
-        <nav
-          id="explore-all-cities"
-          className="explore-city-hubs"
-          aria-label={`Browse all ${cities.length} ad-free city food guides`}
-        >
-          <h2>
-            依城市瀏覽無業配美食專頁 · {cities.length} Cities
-          </h2>
+        cityDirectory={
+          <nav
+            id="explore-all-cities"
+            className="explore-city-hubs"
+            aria-label={`Browse all ${cities.length} ad-free city food guides`}
+          >
+            <h2>
+              依城市瀏覽無業配美食專頁 · {cities.length} Cities
+            </h2>
 
-          {regionGroups.map(({ region, cities: groupCities }, idx) => (
-            <details
-              key={region.id}
-              className="explore-region-group"
-              open={idx === 0}
-            >
-              <summary className="explore-region-group__summary">
-                <span>
-                  {region.labelZh} · {region.labelEn}{" "}
-                  <span className="explore-region-group__meta">
-                    ({groupCities.length})
+            {regionGroups.map(({ region, cities: groupCities }) => (
+              <details
+                key={region.id}
+                className="explore-region-group"
+              >
+                <summary className="explore-region-group__summary">
+                  <span>
+                    {region.labelZh} · {region.labelEn}{" "}
+                    <span className="explore-region-group__meta">
+                      ({groupCities.length})
+                    </span>
                   </span>
-                </span>
-              </summary>
-              <ul className="explore-city-hubs__grid">
-                {groupCities.map((city) => (
-                  <li key={city.id}>
-                    <a
-                      className="explore-city-hubs__link"
-                      href={`/explore/${city.id}`}
-                    >
-                      <span>
-                        {city.labelZh} · {city.labelEn}
-                      </span>
-                      <span className="explore-city-hubs__count">{city.count}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ))}
-        </nav>
-
+                </summary>
+                <ul className="explore-city-hubs__grid">
+                  {groupCities.map((city) => (
+                    <li key={city.id}>
+                      <a
+                        className="explore-city-hubs__link"
+                        href={`/explore/${city.id}`}
+                      >
+                        <span>
+                          {city.labelZh} · {city.labelEn}
+                        </span>
+                        <span className="explore-city-hubs__count">{city.count}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </nav>
+        }
+      >
         <section className="explore-faq" aria-labelledby="explore-faq-heading">
           <h2 id="explore-faq-heading">
             常見問題 · Frequently Asked Questions
           </h2>
           <div className="explore-faq__list">
-            {faqs.map((faq, idx) => (
+            {faqs.map((faq) => (
               <details
                 key={faq.question}
                 className="explore-faq__item"
-                open={idx === 0}
               >
                 <summary className="explore-faq__q" lang="en">
                   <span>{faq.question}</span>

@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TAIPEI_LINE_SLUGS } from "../lib/metro-lines-network.mjs";
+import { EXPLORE_CITY_REGISTRY } from "../lib/explore-cities.mjs";
 
 const CODE_EXTENSIONS = new Set([".ts", ".tsx", ".mjs", ".js", ".css", ".html"]);
 
@@ -343,17 +344,284 @@ export function checkContentInternalLinks(rootDir) {
   return { ok: errors.length === 0, filesScanned: travelFiles.length, linksChecked, errors };
 }
 
+const REQUIRED_PLANNER_301_REDIRECTS = [
+  { source: "/planner", destination: "/explore?tab=planner" },
+  { source: "/planner/", destination: "/explore?tab=planner" },
+  { source: "/planner.md", destination: "/explore.md" },
+  { source: "/trips/index.html", destination: "/explore?tab=planner" },
+];
+
+function escapeRe(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Verify retired standalone /planner workspace is removed and permanently 301-redirected
+ * into /explore?tab=planner (before /:path+/), with zero stale standalone headers.
+ */
+export function checkRetiredPlannerContracts(rootDir) {
+  const root = resolve(rootDir);
+  const errors = [];
+
+  for (const retired of ["app/planner/route.ts", "public/trips/index.html"]) {
+    if (existsSync(join(root, retired))) {
+      errors.push(`${retired}: retired /planner file must not exist`);
+    }
+  }
+
+  const nextConfigPath = join(root, "next.config.ts");
+  if (existsSync(nextConfigPath)) {
+    const src = readFileSync(nextConfigPath, "utf8");
+    const slashRuleMatch = /\{\s*source:\s*["']\/:path\+\/["'][^}]*\}/.exec(src);
+    const slashRuleIdx = slashRuleMatch ? slashRuleMatch.index : Number.POSITIVE_INFINITY;
+    for (const { source, destination } of REQUIRED_PLANNER_301_REDIRECTS) {
+      const ruleRe = new RegExp(
+        `\\{\\s*source:\\s*["']${escapeRe(source)}["']\\s*,\\s*destination:\\s*["']${escapeRe(destination)}["']\\s*,\\s*statusCode:\\s*301\\s*\\}`,
+      );
+      const match = ruleRe.exec(src);
+      if (!match) {
+        errors.push(
+          `next.config.ts: missing strict 301 redirect { source: "${source}", destination: "${destination}", statusCode: 301 }`,
+        );
+      } else if (match.index > slashRuleIdx) {
+        errors.push(
+          `next.config.ts: 301 redirect for "${source}" must appear before "/:path+/" to prevent 308->301 double redirects`,
+        );
+      }
+    }
+    if (/source:\s*["']\/planner["']\s*,\s*headers:\s*publicHtmlHeaders/.test(src)) {
+      errors.push('next.config.ts: retired "/planner" must not stay in publicHtmlHeaders');
+    }
+  }
+
+  const proxyPath = join(root, "proxy.ts");
+  if (existsSync(proxyPath)) {
+    const proxySrc = readFileSync(proxyPath, "utf8");
+    const extracted = extractProxyCacheableSamples(proxySrc);
+    if (extracted.ok && extracted.samples.includes("/planner")) {
+      errors.push('proxy.ts: retired "/planner" must not stay in isPublicCacheableHtmlPath()');
+    }
+  }
+
+  return { ok: errors.length === 0, errors };
+}
+
+const PLANNER_LINK_SCAN_EXTENSIONS = new Set([
+  ".ts",
+  ".tsx",
+  ".mjs",
+  ".js",
+  ".json",
+  ".html",
+  ".css",
+  ".md",
+]);
+
+const RETIRED_PLANNER_HREF_RE =
+  /(?:https:\/\/savvy\.jeezlabs\.io|["'`(])(\/planner(?:\.md)?(?:[/?#][^"'`)\s]*)?)(?=["'`)\s])/g;
+
+function walkFilesByExt(dir, exts, acc = []) {
+  if (!existsSync(dir)) return acc;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === "node_modules" || entry.name === ".git" || entry.name === ".next") {
+      continue;
+    }
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkFilesByExt(full, exts, acc);
+    } else if (entry.isFile() && exts.has(extname(entry.name).toLowerCase())) {
+      acc.push(full);
+    }
+  }
+  return acc;
+}
+
+function isAllowedPlannerFallbackLine(relPath, lineText) {
+  if (relPath === "lib/markdown.ts" && /path\s*===\s*["']\/planner["']/.test(lineText)) {
+    return true;
+  }
+  if (
+    relPath === "lib/app-store-attribution.mjs" &&
+    /startsWith\(\s*["']\/planner["']\s*\)/.test(lineText)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Enforce zero stray /planner hrefs or URLs across app/, lib/, content/, and public/landing/,
+ * allowlisting only explicit legacy fallback handlers.
+ */
+export function checkRetiredPlannerLinks(rootDir) {
+  const root = resolve(rootDir);
+  const files = [
+    ...walkFilesByExt(join(root, "app"), PLANNER_LINK_SCAN_EXTENSIONS),
+    ...walkFilesByExt(join(root, "lib"), PLANNER_LINK_SCAN_EXTENSIONS),
+    ...walkFilesByExt(join(root, "content"), PLANNER_LINK_SCAN_EXTENSIONS),
+    ...walkFilesByExt(join(root, "public/landing"), PLANNER_LINK_SCAN_EXTENSIONS),
+  ];
+
+  const errors = [];
+  for (const file of files) {
+    const rel = toPosix(relative(root, file));
+    if (rel.endsWith(".public.json")) continue;
+    const text = readFileSync(file, "utf8");
+    const lines = text.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i += 1) {
+      const lineText = lines[i];
+      if (!lineText.includes("/planner")) continue;
+      if (isAllowedPlannerFallbackLine(rel, lineText)) continue;
+      RETIRED_PLANNER_HREF_RE.lastIndex = 0;
+      let match;
+      while ((match = RETIRED_PLANNER_HREF_RE.exec(lineText)) !== null) {
+        errors.push(
+          `${rel}:${i + 1}: stray retired /planner link ${match[1]} (use /explore?tab=planner or /explore.md)`,
+        );
+      }
+    }
+  }
+
+  return { ok: errors.length === 0, filesScanned: files.length, errors };
+}
+
+const EXPLORE_CITY_SLUGS = new Set(EXPLORE_CITY_REGISTRY.map((c) => c.id));
+
+/**
+ * Verify all PLANNER_SEED_PLACES[*].guideUrl targets and every POCKET_CITY_SCENES index.html
+ * (plus still.png for POCKET_CITY_STILLS) in app/explore/planner-data.ts resolve cleanly on disk.
+ */
+export function checkPlannerDataContracts(rootDir) {
+  const root = resolve(rootDir);
+  const plannerDataPath = join(root, "app/explore/planner-data.ts");
+  if (!existsSync(plannerDataPath)) {
+    return { ok: true, guidesChecked: 0, scenesChecked: 0, errors: [] };
+  }
+
+  const src = readFileSync(plannerDataPath, "utf8");
+  const errors = [];
+  let scenesChecked = 0;
+  let guidesChecked = 0;
+
+  // 1. Pocket City scene HTML files (POCKET_CITY_SCENES)
+  const scenesBlock = src.match(/const\s+POCKET_CITY_SCENES[\s\S]*?new\s+Map\(\[([\s\S]*?)\]\);/)?.[1] ?? "";
+  const scenes = new Set();
+  for (const m of scenesBlock.matchAll(/\[\s*["'][^"']+["']\s*,\s*["']([^"']+)["']\s*\]/g)) {
+    scenes.add(m[1]);
+  }
+  for (const scene of [...scenes].sort()) {
+    scenesChecked += 1;
+    const htmlRel = `public/trips/pocket-city/${scene}/index.html`;
+    if (!existsSync(join(root, htmlRel))) {
+      errors.push(`app/explore/planner-data.ts: missing Pocket City scene HTML ${htmlRel}`);
+    }
+  }
+
+  // 2. Pocket City still preview PNGs (POCKET_CITY_STILLS)
+  const stillsBlock = src.match(/const\s+POCKET_CITY_STILLS\s*=\s*new\s+Set\(\[([\s\S]*?)\]\);/)?.[1] ?? "";
+  for (const m of stillsBlock.matchAll(/["']([^"']+)["']/g)) {
+    const scene = m[1];
+    const stillRel = `public/trips/pocket-city/${scene}/still.png`;
+    if (!existsSync(join(root, stillRel))) {
+      errors.push(`app/explore/planner-data.ts: missing Pocket City still image ${stillRel}`);
+    }
+  }
+
+  // 3. Seed place guideUrl targets (PLANNER_SEED_PLACES)
+  const metroPath = join(root, "app/metro/metro.public.json");
+  const stationSlugs = new Set();
+  if (existsSync(metroPath)) {
+    const metro = JSON.parse(readFileSync(metroPath, "utf8"));
+    for (const st of [...(metro.foodStations ?? []), ...(metro.shanghaiFoodStations ?? [])]) {
+      if (typeof st?.slug === "string") stationSlugs.add(st.slug);
+    }
+  }
+
+  const guideUrlRe = /guideUrl:\s*["']([^"']+)["']/g;
+  let gm;
+  while ((gm = guideUrlRe.exec(src)) !== null) {
+    const rawUrl = gm[1];
+    const line = lineNumberAt(src, gm.index);
+    const pathname = rawUrl.split(/[?#]/)[0];
+    guidesChecked += 1;
+
+    if (pathname === "/planner" || pathname.startsWith("/planner/")) {
+      errors.push(`app/explore/planner-data.ts:${line}: retired /planner guideUrl ${rawUrl}`);
+    } else if (pathname.startsWith("/zh-tw/travel/")) {
+      const slug = pathname.slice("/zh-tw/travel/".length);
+      const travelFile = join(root, `content/travel/${slug}.json`);
+      if (!existsSync(travelFile)) {
+        errors.push(`app/explore/planner-data.ts:${line}: missing zh-tw travel guide for ${rawUrl}`);
+      } else {
+        try {
+          const parsed = JSON.parse(readFileSync(travelFile, "utf8"));
+          if (parsed?.enOnly) {
+            errors.push(`app/explore/planner-data.ts:${line}: zh-tw guideUrl points to enOnly guide ${rawUrl}`);
+          }
+        } catch {
+          errors.push(`app/explore/planner-data.ts:${line}: invalid JSON in content/travel/${slug}.json`);
+        }
+      }
+    } else if (pathname.startsWith("/en/travel/")) {
+      const slug = pathname.slice("/en/travel/".length);
+      const travelFile = join(root, `content/travel/${slug}.json`);
+      if (!existsSync(travelFile)) {
+        errors.push(`app/explore/planner-data.ts:${line}: missing en travel guide for ${rawUrl}`);
+      } else {
+        try {
+          const parsed = JSON.parse(readFileSync(travelFile, "utf8"));
+          if (!parsed?.en) {
+            errors.push(`app/explore/planner-data.ts:${line}: en guideUrl missing en content in ${slug}.json`);
+          }
+        } catch {
+          errors.push(`app/explore/planner-data.ts:${line}: invalid JSON in content/travel/${slug}.json`);
+        }
+      }
+    } else if (pathname.startsWith("/metro/") || pathname.startsWith("/en/metro/")) {
+      const slug = pathname.split("/").pop();
+      if (stationSlugs.size > 0 && !stationSlugs.has(slug)) {
+        errors.push(`app/explore/planner-data.ts:${line}: unknown metro station slug in guideUrl ${rawUrl}`);
+      }
+    } else if (pathname.startsWith("/explore/")) {
+      const citySlug = pathname.slice("/explore/".length);
+      if (!EXPLORE_CITY_SLUGS.has(citySlug)) {
+        errors.push(`app/explore/planner-data.ts:${line}: unknown explore city slug in guideUrl ${rawUrl}`);
+      }
+    } else if (pathname.startsWith("/trips/")) {
+      if (!existsSync(join(root, "public", pathname))) {
+        errors.push(`app/explore/planner-data.ts:${line}: missing static asset for guideUrl ${rawUrl}`);
+      }
+    } else {
+      errors.push(`app/explore/planner-data.ts:${line}: unrecognized planner guideUrl target ${rawUrl}`);
+    }
+  }
+
+  return { ok: errors.length === 0, guidesChecked, scenesChecked, errors };
+}
+
 export function runRouteContractChecks(rootDir) {
   const assets = checkPublicAssetRefs(rootDir);
   const parity = checkRouteHeaderParity(rootDir);
   const contentLinks = checkContentInternalLinks(rootDir);
-  const errors = [...assets.errors, ...parity.errors, ...contentLinks.errors];
+  const plannerRetirement = checkRetiredPlannerContracts(rootDir);
+  const plannerLinks = checkRetiredPlannerLinks(rootDir);
+  const plannerData = checkPlannerDataContracts(rootDir);
+  const errors = [
+    ...assets.errors,
+    ...parity.errors,
+    ...contentLinks.errors,
+    ...plannerRetirement.errors,
+    ...plannerLinks.errors,
+    ...plannerData.errors,
+  ];
   return {
     ok: errors.length === 0,
     filesScanned: assets.filesScanned,
     refsChecked: assets.refsChecked,
     checkedRoutes: parity.checkedRoutes,
     contentLinksChecked: contentLinks.linksChecked,
+    plannerGuidesChecked: plannerData.guidesChecked,
+    plannerScenesChecked: plannerData.scenesChecked,
     errors,
   };
 }
@@ -371,7 +639,7 @@ if (isCli) {
     process.exit(1);
   }
   console.log(
-    `check-route-contracts: ok (${result.refsChecked} asset refs across ${result.filesScanned} files, ${result.checkedRoutes} cacheable route contracts, ${result.contentLinksChecked} internal content links)`,
+    `check-route-contracts: ok (${result.refsChecked} asset refs across ${result.filesScanned} files, ${result.checkedRoutes} cacheable route contracts, ${result.contentLinksChecked} internal content links, ${result.plannerGuidesChecked} planner guides, ${result.plannerScenesChecked} pocket-city scenes)`,
   );
   // Stop before any statement appended after this call can run.
   process.exit(0);

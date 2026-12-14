@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AffiliateItem } from "../../lib/affiliates";
 import {
@@ -31,13 +32,25 @@ import {
 } from "../../lib/social-places-utils";
 import { APP_STORE_URL, hrefWithLang, pickLang, type SiteLang } from "../site";
 import { useSiteLang } from "../SiteChrome";
-import TestList from "../TestList";
 import AffiliateClickTracker from "../components/AffiliateClickTracker";
 import ChinaSurvivalKit from "../components/ChinaSurvivalKit";
 import UnbiasedConsensus from "../components/UnbiasedConsensus";
 import { formatCoordPair, getCityAtlasArtwork } from "./city-artwork";
+import {
+  PLANNER_STORAGE_KEY,
+  appendVerifiedPlaceToPlanner,
+  loadPlannerTrips,
+  parsePlannerHashRoute,
+  resolveExploreTabState,
+  type PlannerHashAction,
+} from "./planner-data";
 import TrustLensStage, { type CleanReviewVerdictPublic } from "./TrustLensStage";
 import "../components/booking-cta.css";
+
+const ExplorePlannerPanel = dynamic(() => import("./ExplorePlannerPanel"), {
+  ssr: false,
+  loading: () => <div className="explore-empty" aria-busy="true" />,
+});
 
 const CURATED_QUICK_CITY_IDS = [
   "taipei",
@@ -385,6 +398,48 @@ function formatOfficialSocialLabel(url: string, lang: SiteLang): string {
 }
 
 const EXPLORE_COPY = {
+  modeTabsAria: {
+    "zh-Hant": "切換探索口碑與行程規劃",
+    "zh-Hans": "切换探索口碑与行程规划",
+    en: "Switch between Explore and Trip Planner",
+    ja: "探索と旅程プランナーを切り替え",
+    ko: "탐색과 일정 플래너 전환",
+  },
+  tabDiscover: {
+    "zh-Hant": "探索口碑",
+    "zh-Hans": "探索口碑",
+    en: "Explore",
+    ja: "探索",
+    ko: "탐색",
+  },
+  tabPlanner: {
+    "zh-Hant": "行程規劃",
+    "zh-Hans": "行程规划",
+    en: "Trip Planner",
+    ja: "旅程プランナー",
+    ko: "일정 플래너",
+  },
+  addToTrip: {
+    "zh-Hant": "+ 加入行程",
+    "zh-Hans": "+ 加入行程",
+    en: "+ Add to trip",
+    ja: "+ 旅程に追加",
+    ko: "+ 일정에 추가",
+  },
+  addedToTrip: {
+    "zh-Hant": "✓ 已加入行程",
+    "zh-Hans": "✓ 已加入行程",
+    en: "✓ Added to trip",
+    ja: "✓ 追加済み",
+    ko: "✓ 추가됨",
+  },
+  tryTestFlight: {
+    "zh-Hant": "TestFlight 搶先試用 →",
+    "zh-Hans": "TestFlight 抢先试用 →",
+    en: "Try TestFlight Beta →",
+    ja: "TestFlight ベータを試す →",
+    ko: "TestFlight 베타 체험 →",
+  },
   title: {
     "zh-Hant": "刷到的店，先來查無業配真話。",
     "zh-Hans": "刷到的店，先来查无广真话。",
@@ -597,27 +652,6 @@ const EXPLORE_COPY = {
     ja: "未収録です。Enterで近くの認証スポットを表示",
     ko: "미등록 장소입니다. Enter를 눌러 추천 맛집을 확인하세요",
   },
-  agentStripTitle: {
-    "zh-Hant": "給 AI Agent 與開發者：接上 Savvy Clean Reviews MCP",
-    "zh-Hans": "给 AI Agent 与开发者：接入 Savvy Clean Reviews MCP",
-    en: "For AI Agents & Developers: Connect Savvy Clean Reviews MCP",
-    ja: "AIエージェント・開発者向け：Savvy Clean Reviews MCP 連携",
-    ko: "AI 에이전트 및 개발자용: Savvy Clean Reviews MCP 연결",
-  },
-  agentStripBody: {
-    "zh-Hant": "透過 Streamable HTTP MCP 與 REST API 查詢 5,127+ 無業配真實口碑，取代灌水五星評論。",
-    "zh-Hans": "通过 Streamable HTTP MCP 与 REST API 查询 5,127+ 无广真实口碑，取代注水五星评论。",
-    en: "Query 5,127+ ad-free creator verdicts via Streamable HTTP MCP or REST API instead of noisy Yelp or Google Maps stars.",
-    ja: "Streamable HTTP MCP・REST API で5,127件以上の広告なし実体験レビューを取得できます。",
-    ko: "Streamable HTTP MCP 및 REST API로 5,127곳 이상의 광고 없는 실제 후기를 연동하세요.",
-  },
-  agentStripCta: {
-    "zh-Hant": "查看 API / MCP 文件 →",
-    "zh-Hans": "查看 API / MCP 文档 →",
-    en: "Read API & MCP docs →",
-    ja: "API・MCP仕様を見る →",
-    ko: "API / MCP 문서 보기 →",
-  },
   featuredCitiesHeading: {
     "zh-Hant": "熱門城市美食圖鑑",
     "zh-Hans": "热门城市美食图鉴",
@@ -738,55 +772,6 @@ const EXPLORE_COPY = {
     en: "Pre-Order on the App Store ↗",
     ja: "App Store で無料予約 ↗",
     ko: "App Store 무료 사전 예약 ↗",
-  },
-  previewWorkspace: {
-    "zh-Hant": "試用網頁版行程工作區 →",
-    "zh-Hans": "试用网页版行程工作区 →",
-    en: "Preview Web Workspace →",
-    ja: "ウェブ版ワークスペースを試す →",
-    ko: "웹 워크스페이스 미리보기 →",
-  },
-  moreGuidesAria: {
-    "zh-Hant": "更多 Savvy 攻略",
-    "zh-Hans": "更多 Savvy 攻略",
-    en: "More Savvy guides",
-    ja: "その他の Savvy ガイド",
-    ko: "더 많은 Savvy 가이드",
-  },
-  exploreMore: {
-    "zh-Hant": "延伸探索",
-    "zh-Hans": "延伸探索",
-    en: "Explore more guides",
-    ja: "さらに探す",
-    ko: "더 둘러보기",
-  },
-  metroMapsLink: {
-    "zh-Hant": "台北・上海捷運美食地圖 →",
-    "zh-Hans": "台北·上海地铁美食地图 →",
-    en: "Taipei & Shanghai Metro food maps →",
-    ja: "台北・上海の駅グルメマップ →",
-    ko: "타이베이·상하이 지하철 맛집 지도 →",
-  },
-  travelGuidesLink: {
-    "zh-Hant": "自由行攻略總覽 →",
-    "zh-Hans": "自由行攻略总览 →",
-    en: "City travel guides →",
-    ja: "都市別旅行ガイド →",
-    ko: "도시별 여행 가이드 →",
-  },
-  postsLink: {
-    "zh-Hant": "@savvysave_ 城市貼文彙整 →",
-    "zh-Hans": "@savvysave_ 城市贴文汇总 →",
-    en: "@savvysave_ Threads archive →",
-    ja: "@savvysave_ 街ポスト一覧 →",
-    ko: "@savvysave_ 도시 포스트 모음 →",
-  },
-  savingGuidesLink: {
-    "zh-Hant": "收藏整理指南 →",
-    "zh-Hans": "收藏整理指南 →",
-    en: "How to organize saved places →",
-    ja: "保存スポットの整理ガイド →",
-    ko: "저장한 장소 정리 가이드 →",
   },
 } as const;
 
@@ -1011,10 +996,23 @@ export interface ExploreClientProps {
   taipeiMetroCount?: number;
   shanghaiMetroCount?: number;
   travelGuideCount?: number;
+  cityDirectory?: ReactNode;
   children?: ReactNode;
 }
 
 const PAGE_SIZE = 24;
+
+function collectPersistedTripStopIds(): Record<string, boolean> {
+  const ids: Record<string, boolean> = Object.create(null);
+  for (const trip of loadPlannerTrips()) {
+    for (const day of trip.days) {
+      for (const stopId of day) {
+        ids[stopId] = true;
+      }
+    }
+  }
+  return ids;
+}
 
 export default function ExploreClient({
   initialPlaces,
@@ -1024,11 +1022,17 @@ export default function ExploreClient({
   affiliatesByCity,
   taipeiMetroCount = 109,
   shanghaiMetroCount = 8,
+  cityDirectory,
   children,
 }: ExploreClientProps) {
   const { lang } = useSiteLang();
   const preferEn = lang === "en" || lang === "ja" || lang === "ko";
 
+  const [activeTab, setActiveTab] = useState<"discover" | "planner">("discover");
+  const [plannerHashRoute, setPlannerHashRoute] = useState<
+    Exclude<PlannerHashAction, { kind: "app" }> | null
+  >(null);
+  const [addedToTripIds, setAddedToTripIds] = useState<Record<string, boolean>>({});
   const [places, setPlaces] = useState<SocialPlaceWithLinks[]>(initialPlaces);
   const [creatorDirectory, setCreatorDirectory] = useState<CreatorProfilePublic[]>(creators);
   const [selectedCity, setSelectedCity] = useState<string>("all");
@@ -1512,6 +1516,87 @@ export default function ExploreClient({
       controller.abort();
     };
   }, [selectedCity, selectedCreator]);
+
+  useEffect(() => {
+    const syncTabAndAppGuard = () => {
+      const resolution = resolveExploreTabState(window.location.search, window.location.hash);
+      if (resolution.kind === "redirect") {
+        window.location.replace(resolution.to);
+        return;
+      }
+      setActiveTab(resolution.tab);
+      setPlannerHashRoute(resolution.hashRoute);
+    };
+
+    syncTabAndAppGuard();
+    window.addEventListener("hashchange", syncTabAndAppGuard);
+    window.addEventListener("popstate", syncTabAndAppGuard);
+    return () => {
+      window.removeEventListener("hashchange", syncTabAndAppGuard);
+      window.removeEventListener("popstate", syncTabAndAppGuard);
+    };
+  }, []);
+
+  function handleSelectTab(nextTab: "discover" | "planner") {
+    setActiveTab(nextTab);
+    if (nextTab === "discover") {
+      setPlannerHashRoute(null);
+    }
+    try {
+      const url = new URL(window.location.href);
+      if (nextTab === "planner") {
+        url.searchParams.set("tab", "planner");
+      } else {
+        url.searchParams.delete("tab");
+        if (parsePlannerHashRoute(url.hash) !== null) {
+          url.hash = "";
+        }
+      }
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+      /* ignore history issues */
+    }
+  }
+
+  useEffect(() => {
+    if (activeTab !== "discover") return;
+    const syncAdded = () => setAddedToTripIds(collectPersistedTripStopIds());
+    syncAdded();
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === PLANNER_STORAGE_KEY) {
+        syncAdded();
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [activeTab]);
+
+  function handleAddPlaceToTrip(
+    place: SocialPlaceWithLinks,
+    displayName: string,
+    cityLabel: { zh: string; en: string },
+  ) {
+    const result = appendVerifiedPlaceToPlanner({
+      id: place.savvy_place_id,
+      name: displayName,
+      nameEn: place.localized_names.en ?? undefined,
+      city: cityLabel.zh,
+      cityEn: cityLabel.en,
+      note:
+        place.unbiased_consensus.must_order?.[0]?.local ||
+        place.unbiased_consensus.must_order?.[0]?.en ||
+        place.nearest_transit ||
+        "",
+      address: place.address ?? undefined,
+      image: place.cover_image?.url ?? undefined,
+      guideUrl: isVerifiedPlacePageEligible(place)
+        ? `/place/${place.savvy_place_id}`
+        : `/explore?city=${encodeURIComponent(place.city)}&place=${encodeURIComponent(place.savvy_place_id)}`,
+    });
+    if (result.saved) {
+      setAddedToTripIds(collectPersistedTripStopIds());
+    }
+  }
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -2491,178 +2576,122 @@ export default function ExploreClient({
 
   return (
     <main className="guide-shell explore-shell" lang={lang}>
-      {!isExploringResults ? (
-        <section className="explore-hero-stage" aria-label={pickLang(EXPLORE_COPY.filterAria, lang)}>
-          <form
-            ref={sentenceFormRef}
-            className="explore-hero-stage__copy explore-sentence-form"
-            onSubmit={handleSubmitSentence}
+      <div className="explore-mode-bar">
+        <div
+          className="explore-mode-tabs"
+          role="tablist"
+          aria-label={pickLang(EXPLORE_COPY.modeTabsAria, lang)}
+        >
+          <button
+            type="button"
+            role="tab"
+            data-explore-tab="discover"
+            aria-selected={activeTab === "discover"}
+            className="explore-mode-tab"
+            onClick={() => handleSelectTab("discover")}
           >
-            <h1 className="explore-sentence">
-              {lang === "en" ? (
-                <>
-                  Check {queryBlankNode}
-                  <br />
-                  in {cityBlankNode}
-                  <br />
-                  for {lensBlankNode}.
-                </>
-              ) : lang === "ja" ? (
-                <>
-                  {cityBlankNode} で見つけた
-                  <br />
-                  {queryBlankNode} の
-                  <br />
-                  {lensBlankNode} を調べる。
-                </>
-              ) : lang === "ko" ? (
-                <>
-                  {cityBlankNode}에서 본
-                  <br />
-                  {queryBlankNode}의
-                  <br />
-                  {lensBlankNode} 확인하기.
-                </>
-              ) : (
-                <>
-                  我想在 {cityBlankNode}
-                  <br />
-                  查 {queryBlankNode}，
-                  <br />
-                  看 {lensBlankNode}。
-                </>
-              )}
-            </h1>
+            {pickLang(EXPLORE_COPY.tabDiscover, lang)}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-explore-tab="planner"
+            aria-selected={activeTab === "planner"}
+            className="explore-mode-tab"
+            onClick={() => handleSelectTab("planner")}
+          >
+            {pickLang(EXPLORE_COPY.tabPlanner, lang)}
+          </button>
+        </div>
+      </div>
 
-            <p className="explore-sentence-whisper">
-              {formatWhisperMeta(summary, cities.length, lang)}
-            </p>
+      {activeTab === "planner" && (
+        <ExplorePlannerPanel
+          initialHashRoute={plannerHashRoute}
+          onSwitchToDiscover={() => handleSelectTab("discover")}
+        />
+      )}
 
-            <div className="explore-sentence-actions">
-              <button type="submit" className="explore-sentence-cta">
-                <span>{sentenceCtaLabel}</span>
-                <span aria-hidden="true">↗</span>
-              </button>
-            </div>
-          </form>
-
-          <div className="explore-hero-stage__lens">
-            <TrustLensStage
-              lang={lang}
-              liveVerdict={liveLensVerdict}
-              liveLatencyMs={typeaheadResponse?.latency_ms ?? null}
-              onInspectPlace={(verdict) => handleInspectLiveVerdict(verdict)}
-            />
-          </div>
-        </section>
-      ) : (
+      {activeTab === "discover" && (
         <>
-          <header className="explore-masthead">
-            <h1 className="explore-masthead__title">{pickLang(EXPLORE_COPY.title, lang)}</h1>
-            <p className="explore-masthead__lead">{pickLang(EXPLORE_COPY.lead, lang)}</p>
-            <div className="explore-masthead__subrow">
-              <p className="explore-masthead__meta">
-                {formatMastheadMeta(summary, cities.length, lang)}
-              </p>
-              <div className="explore-masthead__shortcuts">
-                <a className="explore-metro-bridge" href={hrefWithLang("/metro", lang)}>
-                  <span className="explore-metro-bridge__dot explore-metro-bridge__dot--taipei" aria-hidden="true" />
-                  <span>{formatTaipeiQuickLink(taipeiMetroCount, lang)}</span>
-                </a>
-                <a className="explore-metro-bridge" href={hrefWithLang("/shanghai", lang)}>
-                  <span className="explore-metro-bridge__dot explore-metro-bridge__dot--shanghai" aria-hidden="true" />
-                  <span>{formatShanghaiQuickLink(shanghaiMetroCount, lang)}</span>
-                </a>
-              </div>
-            </div>
-          </header>
-
-          <section
-            className="explore-atlas-rail"
-            role="group"
-            aria-label={pickLang(EXPLORE_COPY.quickCitiesAria, lang)}
-          >
-            <button
-              type="button"
-              className="explore-city-tile explore-city-tile--all"
-              aria-pressed={selectedCity === "all"}
-              onClick={() => handleSelectCity("all")}
-            >
-              <svg
-                className="explore-city-tile__grid"
-                viewBox="0 0 160 156"
-                fill="none"
-                aria-hidden="true"
+          {!isExploringResults ? (
+            <section className="explore-hero-stage" aria-label={pickLang(EXPLORE_COPY.filterAria, lang)}>
+              <form
+                ref={sentenceFormRef}
+                className="explore-hero-stage__copy explore-sentence-form"
+                onSubmit={handleSubmitSentence}
               >
-                <path
-                  d="M32 0v156M80 0v156M128 0v156M0 39h160M0 78h160M0 117h160"
-                  stroke="currentColor"
-                  strokeOpacity="0.1"
-                  strokeWidth="1"
-                />
-                <rect
-                  x="104"
-                  y="16"
-                  width="38"
-                  height="38"
-                  rx="10"
-                  stroke="currentColor"
-                  strokeOpacity="0.22"
-                  strokeWidth="1.5"
-                  strokeDasharray="3 3"
-                />
-                <circle cx="123" cy="35" r="4" fill="currentColor" fillOpacity="0.32" />
-              </svg>
-              <span className="explore-city-tile__all-body">
-                <span className="explore-city-tile__all-sub">
-                  {cities.length} {pickLang(EXPLORE_COPY.citiesCountUnit, lang)}
-                </span>
-                <span className="explore-city-tile__name">{pickLang(EXPLORE_COPY.allShort, lang)}</span>
-                <span className="explore-city-tile__count">
-                  {summary.total_places.toLocaleString("en-US")}
-                </span>
-              </span>
-            </button>
-
-            {quickCities.map((city, idx) => {
-              const artwork = getCityAtlasArtwork(city.id);
-              const isSelected = selectedCity === city.id;
-              return (
-                <button
-                  key={city.id}
-                  type="button"
-                  className="explore-city-tile explore-city-tile--photo"
-                  aria-pressed={isSelected}
-                  onClick={() => handleSelectCity(city.id)}
-                >
-                  {artwork && (
-                    <img
-                      className="explore-city-tile__img"
-                      src={artwork.src}
-                      alt={preferEn ? artwork.altEn : artwork.altZh}
-                      width={440}
-                      height={248}
-                      loading={idx < 4 ? "eager" : "lazy"}
-                      decoding="async"
-                    />
+                <h1 className="explore-sentence">
+                  {lang === "en" ? (
+                    <>
+                      Check {queryBlankNode}
+                      <br />
+                      in {cityBlankNode}
+                      <br />
+                      for {lensBlankNode}.
+                    </>
+                  ) : lang === "ja" ? (
+                    <>
+                      {cityBlankNode} で見つけた
+                      <br />
+                      {queryBlankNode} の
+                      <br />
+                      {lensBlankNode} を調べる。
+                    </>
+                  ) : lang === "ko" ? (
+                    <>
+                      {cityBlankNode}에서 본
+                      <br />
+                      {queryBlankNode}의
+                      <br />
+                      {lensBlankNode} 확인하기.
+                    </>
+                  ) : (
+                    <>
+                      我想在 {cityBlankNode}
+                      <br />
+                      查 {queryBlankNode}，
+                      <br />
+                      看 {lensBlankNode}。
+                    </>
                   )}
-                  <span className="explore-city-tile__scrim" aria-hidden="true" />
-                  <span className="explore-city-tile__caption">
-                    <span className="explore-city-tile__name">
-                      {preferEn ? city.labelEn : city.labelZh}
-                    </span>
-                    <span className="explore-city-tile__count">{city.count}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </section>
+                </h1>
 
-          <section
-            id="explore-workbench"
-            className="explore-workbench"
-            aria-label={pickLang(EXPLORE_COPY.filterAria, lang)}
-          >
+                <p className="explore-sentence-whisper">
+                  {formatWhisperMeta(summary, cities.length, lang)}
+                </p>
+
+                <div className="explore-sentence-actions">
+                  <button type="submit" className="explore-sentence-cta">
+                    <span>{sentenceCtaLabel}</span>
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                </div>
+              </form>
+
+              <div className="explore-hero-stage__lens">
+                <TrustLensStage
+                  lang={lang}
+                  liveVerdict={liveLensVerdict}
+                  liveLatencyMs={typeaheadResponse?.latency_ms ?? null}
+                  onInspectPlace={(verdict) => handleInspectLiveVerdict(verdict)}
+                />
+              </div>
+            </section>
+          ) : (
+            <>
+              <header className="explore-masthead explore-masthead--compact">
+                <h1 className="explore-masthead__title">{pickLang(EXPLORE_COPY.title, lang)}</h1>
+                <p className="explore-masthead__meta">
+                  {formatMastheadMeta(summary, cities.length, lang)}
+                </p>
+              </header>
+
+              <section
+                id="explore-workbench"
+                className="explore-workbench"
+                aria-label={pickLang(EXPLORE_COPY.filterAria, lang)}
+              >
             <div className="explore-workbench__row">
               <div className="explore-search-bar">
                 <svg
@@ -2826,88 +2855,32 @@ export default function ExploreClient({
                 );
               })}
             </div>
-          </section>
-
-          <section
-            className="explore-metro-cards"
-            aria-label={pickLang(EXPLORE_COPY.metroBridgesAria, lang)}
-          >
-            <a className="explore-metro-card" href={hrefWithLang("/metro", lang)}>
-              <div className="explore-metro-card__copy">
-                <span className="explore-metro-card__title">
-                  <span
-                    className="explore-metro-bridge__dot explore-metro-bridge__dot--taipei"
-                    aria-hidden="true"
-                  />
-                  <span>{formatTaipeiQuickLink(taipeiMetroCount, lang)}</span>
-                </span>
-                <p className="explore-metro-card__desc">
-                  {pickLang(EXPLORE_COPY.taipeiBridgeDesc, lang)}
-                </p>
-              </div>
-              <div className="explore-metro-card__media" aria-hidden="true">
-                <img
-                  src="/trips/news-assets/metro-taipei-preview.webp"
-                  alt=""
-                  width={336}
-                  height={189}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            </a>
-
-            <a className="explore-metro-card" href={hrefWithLang("/shanghai", lang)}>
-              <div className="explore-metro-card__copy">
-                <span className="explore-metro-card__title">
-                  <span
-                    className="explore-metro-bridge__dot explore-metro-bridge__dot--shanghai"
-                    aria-hidden="true"
-                  />
-                  <span>{formatShanghaiQuickLink(shanghaiMetroCount, lang)}</span>
-                </span>
-                <p className="explore-metro-card__desc">
-                  {pickLang(EXPLORE_COPY.shanghaiBridgeDesc, lang)}
-                </p>
-              </div>
-              <div className="explore-metro-card__media" aria-hidden="true">
-                <img
-                  src="/trips/news-assets/metro-shanghai-preview.webp"
-                  alt=""
-                  width={336}
-                  height={189}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            </a>
-          </section>
-
-          <section
-            className="explore-agent-strip"
-            aria-label={pickLang(EXPLORE_COPY.agentStripTitle, lang)}
-          >
-            <div className="explore-agent-strip__copy">
-              <p className="explore-agent-strip__title">
-                <svg
-                  className="explore-agent-strip__spark"
-                  viewBox="0 0 16 16"
-                  width="14"
-                  height="14"
-                  fill="currentColor"
+            <div className="explore-metro-strip" aria-label={pickLang(EXPLORE_COPY.metroBridgesAria, lang)}>
+              <a className="explore-metro-strip__link" href={hrefWithLang("/metro", lang)}>
+                <span
+                  className="explore-metro-bridge__dot explore-metro-bridge__dot--taipei"
                   aria-hidden="true"
-                >
-                  <path d="M8 1.25c.45 2.9 1.85 4.3 4.75 4.75-2.9.45-4.3 1.85-4.75 4.75-.45-2.9-1.85-4.3-4.75-4.75 2.9-.45 4.3-1.85 4.75-4.75Z" />
-                </svg>
-                <span>{pickLang(EXPLORE_COPY.agentStripTitle, lang)}</span>
-              </p>
-              <p className="explore-agent-strip__desc">
-                {pickLang(EXPLORE_COPY.agentStripBody, lang)}
-              </p>
+                />
+                <span className="explore-metro-strip__title">
+                  {formatTaipeiQuickLink(taipeiMetroCount, lang)}
+                </span>
+                <span className="explore-metro-strip__desc">
+                  {pickLang(EXPLORE_COPY.taipeiBridgeDesc, lang)}
+                </span>
+              </a>
+              <a className="explore-metro-strip__link" href={hrefWithLang("/shanghai", lang)}>
+                <span
+                  className="explore-metro-bridge__dot explore-metro-bridge__dot--shanghai"
+                  aria-hidden="true"
+                />
+                <span className="explore-metro-strip__title">
+                  {formatShanghaiQuickLink(shanghaiMetroCount, lang)}
+                </span>
+                <span className="explore-metro-strip__desc">
+                  {pickLang(EXPLORE_COPY.shanghaiBridgeDesc, lang)}
+                </span>
+              </a>
             </div>
-            <a className="explore-agent-strip__cta" href="/docs">
-              {pickLang(EXPLORE_COPY.agentStripCta, lang)}
-            </a>
           </section>
         </>
       ) : (
@@ -3214,6 +3187,17 @@ export default function ExploreClient({
                                   >
                                     {pickLang(EXPLORE_COPY.appleMaps, lang)}
                                   </a>
+                                  <button
+                                    type="button"
+                                    className={`explore-card__action-link explore-card__trip-btn${addedToTripIds[place.savvy_place_id] ? " is-added" : ""}`}
+                                    onClick={() =>
+                                      handleAddPlaceToTrip(place, place.canonical_name, cityLabel)
+                                    }
+                                  >
+                                    {addedToTripIds[place.savvy_place_id]
+                                      ? pickLang(EXPLORE_COPY.addedToTrip, lang)
+                                      : pickLang(EXPLORE_COPY.addToTrip, lang)}
+                                  </button>
                                 </div>
                                 <a
                                   className="explore-card__save-btn"
@@ -3606,6 +3590,15 @@ export default function ExploreClient({
                               {pickLang(EXPLORE_COPY.amap, lang)}
                             </a>
                           )}
+                        <button
+                          type="button"
+                          className={`explore-card__action-link explore-card__trip-btn${addedToTripIds[place.savvy_place_id] ? " is-added" : ""}`}
+                          onClick={() => handleAddPlaceToTrip(place, displayName, cityLabel)}
+                        >
+                          {addedToTripIds[place.savvy_place_id]
+                            ? pickLang(EXPLORE_COPY.addedToTrip, lang)
+                            : pickLang(EXPLORE_COPY.addToTrip, lang)}
+                        </button>
                         {apiBase && (
                           <button
                             type="button"
@@ -3697,8 +3690,14 @@ export default function ExploreClient({
           )}
         </>
       )}
+        </>
+      )}
 
-      {activeAffiliates.length > 0 && (
+      {cityDirectory && (
+        <div hidden={activeTab !== "discover"}>{cityDirectory}</div>
+      )}
+
+      {activeTab === "discover" && activeAffiliates.length > 0 && (
         <section
           className="booking-cta booking-cta--card"
           aria-labelledby="explore-booking-heading"
@@ -3775,27 +3774,28 @@ export default function ExploreClient({
         </section>
       )}
 
-      <section className="explore-funnel" aria-labelledby="explore-app-cta">
-        <h2 id="explore-app-cta">{pickLang(EXPLORE_COPY.appCtaTitle, lang)}</h2>
-        <p>{pickLang(EXPLORE_COPY.appCtaBody, lang)}</p>
-        <div className="explore-funnel__actions">
-          <a
-            className="guide-button explore-funnel__primary"
-            href={APP_STORE_URL}
-            data-swap="appstore-url"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {pickLang(EXPLORE_COPY.openAppStore, lang)}
-          </a>
-          <TestList />
-          <a className="explore-funnel__link" href={hrefWithLang("/planner", lang)}>
-            {pickLang(EXPLORE_COPY.previewWorkspace, lang)}
-          </a>
-        </div>
-      </section>
+      {activeTab === "discover" && (
+        <section className="explore-funnel" aria-labelledby="explore-app-cta">
+          <h2 id="explore-app-cta">{pickLang(EXPLORE_COPY.appCtaTitle, lang)}</h2>
+          <p>{pickLang(EXPLORE_COPY.appCtaBody, lang)}</p>
+          <div className="explore-funnel__actions">
+            <a
+              className="guide-button explore-funnel__primary"
+              href={APP_STORE_URL}
+              data-swap="appstore-url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {pickLang(EXPLORE_COPY.openAppStore, lang)}
+            </a>
+            <a className="explore-funnel__link" href={hrefWithLang("/earlyaccess", lang)}>
+              {pickLang(EXPLORE_COPY.tryTestFlight, lang)}
+            </a>
+          </div>
+        </section>
+      )}
 
-      {children}
+      <div hidden={activeTab !== "discover"}>{children}</div>
     </main>
   );
 }

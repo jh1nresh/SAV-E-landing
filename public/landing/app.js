@@ -3,9 +3,11 @@
 
   const params = new URLSearchParams(window.location.search);
   const isScreenshot = params.get('screenshot') === '1';
-  const LEGACY_WORKSPACE_HASH_RE = /^#(?:app|trips|collection|atlas|journey)(?:\?.*)?$/i;
+  const LEGACY_WORKSPACE_HASH_RE =
+    /^#(?:trips|new-trip|trip\/[^?\s]+|collection|atlas|journey)(?:\?.*)?$/i;
   if (!isScreenshot && LEGACY_WORKSPACE_HASH_RE.test(window.location.hash)) {
-    window.location.replace(`/planner${window.location.search}${window.location.hash}`);
+    params.set('tab', 'planner');
+    window.location.replace(`/explore?${params.toString()}${window.location.hash}`);
     return;
   }
   const forceReduced = params.get('reducedMotion') === '1';
@@ -368,7 +370,7 @@
           travel: '/en/travel',
           posts: '/zh-tw/posts?lang=en',
           guides: '/zh-tw/guides',
-          planner: '/planner?lang=en',
+          planner: '/explore?tab=planner&lang=en',
         }
       : {
           explore: '/explore',
@@ -377,7 +379,7 @@
           travel: '/zh-tw/travel',
           posts: '/zh-tw/posts',
           guides: '/zh-tw/guides',
-          planner: '/planner',
+          planner: '/explore?tab=planner',
         };
     document.querySelectorAll('[data-guide-link]').forEach((link) => {
       const k = link.getAttribute('data-guide-link');

@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 
 const homeTitle = "Savvy · 存了就忘的好店，直接釘上地圖";
 const homeEnglishTitle = "Savvy · Turn Forgotten Saves Into Your Food Map";
-const plannerTitle = "Savvy 美食地圖收藏 App｜把想去的地方存成地圖";
 
 test("homepage HTML and Markdown identify the same app and verified brand profiles", async ({ request }) => {
   const response = await request.get("/");
@@ -36,7 +35,7 @@ test("homepage HTML and Markdown identify the same app and verified brand profil
   expect(markdown).toContain("確認地點");
 });
 
-test("flagship homepage / and /planner keep product titles and visible app labels", async ({ page }) => {
+test("flagship homepage / and /planner redirects keep product titles and visible app labels", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
 
   await page.goto("/");
@@ -51,21 +50,14 @@ test("flagship homepage / and /planner keep product titles and visible app label
   await expect(page.locator("#sk-hero-heading")).toContainText("Your Food Map");
   await expect(page.locator(".sk-hero-sub")).toHaveText("Paste IG, RedNote, or Threads links and walk straight to every spot.");
 
+  // /planner permanently redirects into /explore?tab=planner
   await page.goto("/planner");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Savvy 美食地圖收藏 App");
-  await expect(page.locator(".trip-others h2")).toHaveText("我的行程");
-  await expect(page).toHaveTitle(plannerTitle);
+  await expect(page).toHaveURL(/\/explore\?tab=planner$/);
+  await expect(page.locator('[data-explore-tab="planner"]')).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator('[data-explore-panel="planner"]')).toBeVisible();
+
+  // Legacy /planner#app redirects cleanly to flagship /
   await page.goto("/planner#app");
-  await expect(page.locator(".app-intro-brand")).toHaveText("Savvy 美食地圖收藏 App");
-  await expect(page).toHaveTitle(plannerTitle);
-  await page.locator("#workspace-language").selectOption("en");
-  const englishTitle = "Savvy saved-place app — Keep food and travel finds on your map";
-  await expect(page).toHaveTitle(englishTitle);
-  await expect(page.locator(".app-intro-brand")).toHaveText("Savvy saved-place app");
-  await page.reload();
-  await expect(page).toHaveTitle(englishTitle);
-  await page.goto("/planner#trips");
-  await expect(page).toHaveTitle(englishTitle);
-  await page.locator("#workspace-language").selectOption("zh-Hant");
-  await expect(page).toHaveTitle(plannerTitle);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("#sk-hero-heading")).toContainText("存了就忘的好店");
 });

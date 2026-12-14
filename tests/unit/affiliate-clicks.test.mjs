@@ -228,9 +228,11 @@ test("Supabase migration enables RLS, revokes anon/authenticated access, and use
   assert.match(sql, /revoke all on public\.affiliate_clicks_by_source from anon, authenticated;/i);
 });
 
-test("standalone homepage captures UTM and external referrer attribution into savvy_aff_attr_v1", () => {
-  const html = readFileSync(resolve("public/trips/index.html"), "utf8");
-  assert.match(html, /savvy_aff_attr_v1/);
-  assert.match(html, /utm_source/);
-  assert.match(html, /referrer_host/);
+test("global RootLayout tracker captures UTM and external referrer attribution into savvy_aff_attr_v1", () => {
+  const layout = readFileSync(resolve("app/layout.tsx"), "utf8");
+  const tracker = readFileSync(resolve("app/components/AffiliateClickTracker.tsx"), "utf8");
+  assert.match(layout, /<AffiliateClickTracker\s*\/>/);
+  assert.match(tracker, /savvy_aff_attr_v1/);
+  assert.match(tracker, /utm_source/);
+  assert.match(tracker, /referrer_host/);
 });

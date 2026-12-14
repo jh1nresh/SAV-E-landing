@@ -217,8 +217,9 @@ test("Gate 3: every inner Next.js page enforces single-chrome and canonical <mai
   }
 });
 
-test("Gate 4: 100% of JSX classes in /explore/[city] have matching CSS definitions", () => {
+test("Gate 4: 100% of JSX classes in /explore/[city] and ExplorePlannerPanel have matching CSS definitions", () => {
   const cityPage = readRel("app/explore/[city]/page.tsx");
+  const plannerPanel = readRel("app/explore/ExplorePlannerPanel.tsx");
   const combinedCss = [
     "app/globals.css",
     "app/sakura-editorial.css",
@@ -230,11 +231,18 @@ test("Gate 4: 100% of JSX classes in /explore/[city] have matching CSS definitio
     .map(readRel)
     .join("\n");
 
-  const missing = findUnstyledClasses(cityPage, combinedCss);
+  const missingCity = findUnstyledClasses(cityPage, combinedCss);
   assert.deepEqual(
-    missing,
+    missingCity,
     [],
-    `Found unstyled className tokens in app/explore/[city]/page.tsx:\n${missing.join("\n")}`,
+    `Found unstyled className tokens in app/explore/[city]/page.tsx:\n${missingCity.join("\n")}`,
+  );
+
+  const missingPlanner = findUnstyledClasses(plannerPanel, combinedCss);
+  assert.deepEqual(
+    missingPlanner,
+    [],
+    `Found unstyled className tokens in app/explore/ExplorePlannerPanel.tsx:\n${missingPlanner.join("\n")}`,
   );
 });
 
@@ -263,7 +271,9 @@ test("Gate 6: Home (/) Kree8 Links-to-Pins hero, localized metadata, and legacy 
   const landingClient = readRel("app/landing/LandingClient.tsx");
   assert.match(homePage, /export async function generateMetadata/);
   assert.match(homePage, /LandingClient/);
-  assert.match(homePage, /app\|trips\|collection\|atlas\|journey/);
+  assert.match(homePage, /trips\|new-trip\|trip\\\\\/\[\^\?\\\\s\]\+\|collection\|atlas\|journey/);
+  assert.doesNotMatch(homePage, /location\.replace\(["']\/planner/);
+  assert.doesNotMatch(homePage, /app\|trips/);
   assert.match(landingClient, /id="sk-hero-heading"/);
   assert.match(landingClient, /LinksToPinsConveyor/);
 });

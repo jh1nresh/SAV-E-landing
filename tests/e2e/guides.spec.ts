@@ -90,6 +90,7 @@ test("guide links, keyboard navigation and sitemap use only public canonical pag
   expect(urls).toContain(`${origin}/en/guides/best-apps-save-restaurants-from-instagram-reels-to-map`);
   expect(urls).toContain(`${origin}/en/metro`);
   expect(urls.some((url) => new URL(url).pathname === "/taipei")).toBe(false);
+  expect(urls.some((url) => new URL(url).pathname === "/planner")).toBe(false);
   expect(urls.some(url => /\?|token|\/p\/|\/trip\/|\/list|\/r\/|\/u\/|\/my\//.test(url))).toBe(false);
   const robots = await request.get("/robots.txt");
   expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap.xml`);

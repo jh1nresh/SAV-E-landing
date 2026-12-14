@@ -6,7 +6,10 @@ import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
+  checkPlannerDataContracts,
   checkPublicAssetRefs,
+  checkRetiredPlannerContracts,
+  checkRetiredPlannerLinks,
   checkRouteHeaderParity,
   runRouteContractChecks,
 } from "../../scripts/check-route-contracts.mjs";
@@ -54,7 +57,6 @@ const robotsMod = await import("../../app/robots.ts");
 const proxyMod = await import("../../proxy.ts");
 const markdownMod = await import("../../lib/markdown.ts");
 const nextConfigMod = await import("../../next.config.ts");
-const plannerRouteMod = await import("../../app/planner/route.ts");
 
 function matchesNextHeader(headersList, pathname) {
   for (const rule of headersList) {
@@ -204,19 +206,78 @@ test("every sitemap.ts URL is unique, allowed by robots.ts, non-redirected, cach
   }
 });
 
-test("/planner route handler emits rewritten canonical URL rather than silently keeping homepage canonical", async () => {
-  const res = plannerRouteMod.GET();
-  assert.equal(res.status, 200);
-  const html = await res.text();
-  assert.ok(
-    html.includes('<link rel="canonical" href="https://savvy.jeezlabs.io/planner">'),
-    "app/planner/route.ts failed to rewrite canonical URL to /planner",
-  );
-  assert.equal(
-    html.includes('<link rel="canonical" href="https://savvy.jeezlabs.io/">'),
-    false,
-    "app/planner/route.ts leaked homepage canonical URL",
-  );
+test("retired /planner redirects 301 permanently into /explore?tab=planner before /:path+/ and is absent from sitemap & standalone handlers", async () => {
+  assert.equal(existsSync(join(repoRoot, "app/planner/route.ts")), false);
+  assert.equal(existsSync(join(repoRoot, "public/trips/index.html")), false);
+
+  const redirects = await nextConfigMod.default.redirects();
+  const slashIdx = redirects.findIndex((r) => r.source === "/:path+/");
+  assert.ok(slashIdx > 0, "next.config.ts must keep /:path+/ trailing-slash rule");
+
+  for (const [source, destination] of [
+    ["/planner", "/explore?tab=planner"],
+    ["/planner/", "/explore?tab=planner"],
+    ["/planner.md", "/explore.md"],
+    ["/trips/index.html", "/explore?tab=planner"],
+  ]) {
+    const idx = redirects.findIndex(
+      (r) => r.source === source && r.destination === destination && r.statusCode === 301,
+    );
+    assert.ok(idx !== -1, `next.config.ts missing strict 301 redirect ${source} -> ${destination}`);
+    assert.ok(idx < slashIdx, `redirect ${source} must appear before /:path+/ to avoid 308->301 double-hop`);
+  }
+
+  const sitemapUrls = sitemapMod.default().map((e) => new URL(e.url).pathname);
+  assert.equal(sitemapUrls.includes("/planner"), false, "sitemap must not include redirecting /planner");
+  assert.equal(proxyMod.isPublicCacheableHtmlPath("/planner"), false, "proxy.ts must not mark /planner cacheable");
+
+  // Negotiated Markdown fallback for /planner delegates cleanly to /explore
+  const plannerMd = markdownMod.markdownFor("/planner");
+  assert.equal(plannerMd, markdownMod.markdownFor("/explore"));
+
+  // Negative probe: checkRetiredPlannerContracts catches re-introduced /planner files, misordered redirects, and stale headers
+  const dir = mkdtempSync(join(tmpdir(), "savvy-retired-planner-"));
+  try {
+    mkdirSync(join(dir, "app/planner"), { recursive: true });
+    mkdirSync(join(dir, "public/trips"), { recursive: true });
+    writeFileSync(join(dir, "app/planner/route.ts"), "export function GET() { return new Response('old'); }\n");
+    writeFileSync(join(dir, "public/trips/index.html"), "<!doctype html><title>old</title>\n");
+    writeFileSync(
+      join(dir, "next.config.ts"),
+      `const nextConfig = {
+  async redirects() {
+    return [
+      { source: "/:path+/", destination: "/:path+", permanent: true },
+      { source: "/planner", destination: "/explore?tab=planner", statusCode: 301 },
+    ];
+  },
+  async headers() {
+    return [{ source: "/planner", headers: publicHtmlHeaders }];
+  },
+};
+`,
+    );
+    writeFileSync(
+      join(dir, "proxy.ts"),
+      `export function isPublicCacheableHtmlPath(path: string): boolean {
+  return ["/about", "/planner"].includes(path);
+}
+`,
+    );
+
+    const probe = checkRetiredPlannerContracts(dir);
+    assert.equal(probe.ok, false);
+    assert.ok(probe.errors.some((e) => e.includes("app/planner/route.ts")));
+    assert.ok(probe.errors.some((e) => e.includes("public/trips/index.html")));
+    assert.ok(probe.errors.some((e) => e.includes('"/planner"') && e.includes("before \"/:path+/\"")));
+    assert.ok(probe.errors.some((e) => e.includes('"/planner/"')));
+    assert.ok(probe.errors.some((e) => e.includes('"/planner.md"')));
+    assert.ok(probe.errors.some((e) => e.includes('"/trips/index.html"')));
+    assert.ok(probe.errors.some((e) => e.includes("publicHtmlHeaders")));
+    assert.ok(probe.errors.some((e) => e.includes("proxy.ts")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("every internal page and Markdown URL in /llms.txt and /llms-full.txt resolves cleanly (zero dead links)", () => {
@@ -303,6 +364,72 @@ test("checkContentInternalLinks catches dangling metro, line-hub, and enOnly zh-
     assert.ok(res.errors.some((e) => e.includes("purple-line")));
     assert.ok(res.errors.some((e) => e.includes("en-only-sample")));
     assert.ok(res.errors.some((e) => e.includes("missing-guide")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("checkRetiredPlannerLinks & checkPlannerDataContracts pass live and catch stray /planner hrefs, missing Pocket City files, and dangling planner guideUrls", () => {
+  const liveLinks = checkRetiredPlannerLinks(repoRoot);
+  assert.equal(liveLinks.ok, true, `stray /planner links found:\n${liveLinks.errors.join("\n")}`);
+
+  const livePlannerData = checkPlannerDataContracts(repoRoot);
+  assert.equal(
+    livePlannerData.ok,
+    true,
+    `planner-data contract violations:\n${livePlannerData.errors.join("\n")}`,
+  );
+  assert.ok(livePlannerData.guidesChecked >= 15, `expected >= 15 planner guideUrls, got ${livePlannerData.guidesChecked}`);
+  assert.ok(livePlannerData.scenesChecked >= 9, `expected >= 9 pocket-city scenes, got ${livePlannerData.scenesChecked}`);
+
+  const dir = mkdtempSync(join(tmpdir(), "savvy-planner-contracts-"));
+  try {
+    mkdirSync(join(dir, "app/explore"), { recursive: true });
+    mkdirSync(join(dir, "app/metro"), { recursive: true });
+    mkdirSync(join(dir, "content/travel"), { recursive: true });
+    mkdirSync(join(dir, "public/landing"), { recursive: true });
+    mkdirSync(join(dir, "public/trips/pocket-city/Shanghai"), { recursive: true });
+
+    writeFileSync(join(dir, "app/explore/BadLink.tsx"), '<a href="/planner#app">Old</a>\n');
+    writeFileSync(join(dir, "public/landing/index.html"), '<a href="/planner">Open</a>\n');
+    writeFileSync(
+      join(dir, "app/metro/metro.public.json"),
+      JSON.stringify({ foodStations: [{ slug: "dongmen" }], shanghaiFoodStations: [] }),
+    );
+    writeFileSync(
+      join(dir, "content/travel/en-only-guide.json"),
+      JSON.stringify({ slug: "en-only-guide", enOnly: true, en: { title: "EN" } }),
+    );
+    writeFileSync(join(dir, "public/trips/pocket-city/Shanghai/index.html"), "<!doctype html>\n");
+    writeFileSync(
+      join(dir, "app/explore/planner-data.ts"),
+      `const POCKET_CITY_SCENES: ReadonlyMap<string, string> = new Map([
+  ["上海", "Shanghai"],
+  ["火星", "Mars"],
+]);
+const POCKET_CITY_STILLS = new Set(["Shanghai"]);
+export const PLANNER_SEED_PLACES = [
+  { guideUrl: "/zh-tw/travel/en-only-guide" },
+  { guideUrl: "/metro/nonexistent-station" },
+  { guideUrl: "/explore/atlantis" },
+  { guideUrl: "/planner" },
+];
+`,
+    );
+
+    const linkProbe = checkRetiredPlannerLinks(dir);
+    assert.equal(linkProbe.ok, false);
+    assert.ok(linkProbe.errors.some((e) => e.includes("app/explore/BadLink.tsx:1:") && e.includes("/planner#app")));
+    assert.ok(linkProbe.errors.some((e) => e.includes("public/landing/index.html:1:") && e.includes("/planner")));
+
+    const dataProbe = checkPlannerDataContracts(dir);
+    assert.equal(dataProbe.ok, false);
+    assert.ok(dataProbe.errors.some((e) => e.includes("pocket-city/Mars/index.html")));
+    assert.ok(dataProbe.errors.some((e) => e.includes("pocket-city/Shanghai/still.png")));
+    assert.ok(dataProbe.errors.some((e) => e.includes("enOnly guide")));
+    assert.ok(dataProbe.errors.some((e) => e.includes("nonexistent-station")));
+    assert.ok(dataProbe.errors.some((e) => e.includes("atlantis")));
+    assert.ok(dataProbe.errors.some((e) => e.includes("retired /planner guideUrl")));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
