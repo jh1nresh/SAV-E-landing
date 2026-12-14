@@ -32,7 +32,6 @@ import {
   guideStationName,
   guideUpdatedAt,
   sanitizeDishForDescription,
-  shopAnchor,
   shopMapLink,
   shopSearchHref,
   stationNameEn,
@@ -299,7 +298,7 @@ export function getLlmsFullText(): string {
     );
     return [
       `### ${link(guide.en.title, `${enTravelPath(guide.slug)}.md`)}`,
-      `${guide.en.region} · ${guide.en.city} · Updated ${guide.date} · ${link("繁體中文版", `${travelPath(guide.slug)}.md`)}`,
+      `${guide.en.region} · ${guide.en.city} · Updated ${guide.date}${!guide.enOnly ? ` · ${link("繁體中文版", `${travelPath(guide.slug)}.md`)}` : ""}`,
       guide.en.description,
       ...(placeLines.length ? [placeLines.join("\n")] : []),
     ].join("\n\n");
