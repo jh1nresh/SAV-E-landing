@@ -18,6 +18,7 @@ import {
   formatShopPriceEn,
   guideStructuredDataEn,
   isTouristHub,
+  relatedEnglishTravelGuidesForStation,
   relatedStations,
   stationFaqEn,
   stationLineBadges,
@@ -59,31 +60,6 @@ export function generateStaticParams() {
 
 function absoluteAssetUrl(path: string): string {
   return /^https?:\/\//.test(path) ? path : `${SITE_ORIGIN}${path}`;
-}
-
-const STATION_TRAVEL_SLUGS: Record<string, string[]> = {
-  "xingtian-temple": ["taipei-xingtiangong-food", "taipei-traditional-breakfast"],
-  "raohe-songshan": ["taipei-raohe-vs-ningxia-night-market"],
-  shuanglian: ["taipei-raohe-vs-ningxia-night-market", "taipei-traditional-breakfast"],
-  zhongshan: ["taipei-raohe-vs-ningxia-night-market"],
-  daqiaotou: ["taipei-raohe-vs-ningxia-night-market", "taipei-traditional-breakfast"],
-  "shandao-temple": ["taipei-traditional-breakfast"],
-  daan: ["taipei-traditional-breakfast"],
-  "taipei-101-world-trade-center": ["taipei-dec-2026-exhibitions"],
-  "shanghai-yuyuan": ["shanghai-bib-gourmand", "shanghai-streets-disney"],
-  "shanghai-jingan-temple": ["shanghai-bib-gourmand", "shanghai-wukang-walk"],
-  "shanghai-jiaotong-university": ["shanghai-wukang-walk", "shanghai-bib-gourmand"],
-  "shanghai-dapuqiao": ["shanghai-bib-gourmand", "shanghai-wukang-walk"],
-};
-
-function relatedEnglishTravelGuides(station: FoodStation) {
-  const bySlug = new Map(enTravelGuides.map((g) => [g.slug, g]));
-  const direct = (STATION_TRAVEL_SLUGS[station.slug] ?? [])
-    .map((slug) => bySlug.get(slug))
-    .filter((g): g is (typeof enTravelGuides)[number] => Boolean(g));
-  if (direct.length > 0) return direct;
-  const targetCity = station.city === "shanghai" ? "Shanghai" : "Taipei";
-  return enTravelGuides.filter((g) => g.en.city === targetCity).slice(0, 3);
 }
 
 export async function generateMetadata({
@@ -157,7 +133,7 @@ export default async function EnglishStationPage({
     .map((hubSlug) => stationBySlug.get(hubSlug))
     .filter((hub): hub is FoodStation => Boolean(hub && hub.slug !== station.slug));
   const faqs = stationFaqEn(station);
-  const travelGuides = relatedEnglishTravelGuides(station);
+  const travelGuides = relatedEnglishTravelGuidesForStation(station, enTravelGuides);
 
   const { label: exitSummaryZh } = extractStationExits(station, 3);
   const exitSummaryEn = formatExitsEn(exitSummaryZh);

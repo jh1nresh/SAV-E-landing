@@ -1,0 +1,554 @@
+{
+  "slug": "taipei-shaved-ice-and-douhua-by-mrt",
+  "title": "台北剉冰、雪花冰與豆花捷運攻略（2026）：6 家老字號甜品名店實測比較",
+  "region": "台灣",
+  "city": "台北",
+  "date": "2026-12-14",
+  "description": "搭台北捷運吃遍 6 家實測冰品與傳統豆花名店：東門思慕昔芒果雪花冰、忠孝敦化東區粉圓與騷豆花、劍潭士林辛發亭雪片冰、中山國小晴光丁香豆花與大直愛弟豆花，附實測價格、出口步行與點餐中文。",
+  "tldr": [
+    "快速結論：台北傳統甜品搭捷運就能一次收齊「芒果雪花冰（東門思慕昔 $290）」、「士林老字號花生／牛奶雪片冰（劍潭辛發亭 $90–$120）」、「自選配料粉圓剉冰（忠孝敦化東區粉圓 $75）」與三大派系豆花（忠孝敦化騷豆花 $60、中山國小晴光丁香豆花 $55、大直愛弟檸檬豆花 $45–$55）。",
+    "6 家店全部每天營業且多數開到晚上 21:30–24:00（辛發亭週六日開到 24:00、愛弟豆花開到 23:30、東區粉圓開到 23:00），吃飽正餐或逛完夜市再搭捷運收尾最剛好。",
+    "點豆花跟剉冰最內行的是「選 2–3 種配料＋糖水／冰量客製」：經典必選粉圓（珍珠）、花生、紅豆、芋圓與仙草，冬天還能換成熱薑汁或熱糖水。"
+  ],
+  "places": [
+    {
+      "name": "思慕昔本館",
+      "nameEn": "Smoothie House (Yongkang Street)",
+      "localName": "思慕昔本館",
+      "localAddress": "台北市大安區永康街15號",
+      "metro": "捷運淡水信義線／中和新蘆線東門站 5 號出口直行約 100 公尺",
+      "metroEn": "MRT Red/Orange Line Dongmen Station Exit 5 (~100m straight walk)",
+      "category": "永康街芒果雪花冰",
+      "categoryEn": "Iconic Mango Snowflake Ice",
+      "curation": "永康街最具代表性的芒果雪花冰地標，綿密奶香冰磚刨成細雪、堆滿鮮甜芒果塊與芒果雪酪，份量足夠兩人共享；實測參考價超級雪酪芒果雪花冰 $290，營業時間 11:00–21:00（週五六到 22:00）。",
+      "curationEn": "Yongkang Street's flagship mango snowflake-ice landmark piling shaved milk-ice ribbons with sweet mango chunks and mango sorbet — big enough for two to share. Reference price: NT$290; open 11:00–21:00 (Fri–Sat to 22:00).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E6%80%9D%E6%85%95%E6%98%94%E6%9C%AC%E9%A4%A8+%E6%B0%B8%E5%BA%B7%E8%A1%9715%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "東區粉圓",
+      "nameEn": "Dong Qu Tapioca Balls (216 Alley)",
+      "localName": "東區粉圓",
+      "localAddress": "台北市大安區忠孝東路四段216巷38號",
+      "metro": "捷運板南線忠孝敦化站 3 號出口步行約 4 分鐘",
+      "metroEn": "MRT Blue Line Zhongxiao Dunhua Station Exit 3 (~4-min walk)",
+      "category": "自選配料粉圓冰",
+      "categoryEn": "Customizable Tapioca Shaved Ice",
+      "curation": "台北東區 216 巷開了數十年的經典甜品老店，招牌粉圓 Q 彈有黑糖香，櫥窗一字排開紅豆、芋頭、愛玉、粉粿等配料任選，且免費加碎冰與糖水；實測參考價綜合粉圓冰 $75，營業時間 11:00–23:00。",
+      "curationEn": "Beloved East District institution on Lane 216 serving chewy brown-sugar tapioca pearls with a gleaming counter of customizable toppings (taro, red bean, aiyu jelly, sweet potato balls) and self-serve shaved ice refills. Reference price: NT$75; open 11:00–23:00.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E6%9D%B1%E5%8D%80%E7%B2%89%E5%9C%93+%E5%BF%A0%E5%AD%9D%E6%9D%B1%E8%B7%AF%E5%9B%9B%E6%AE%B5216%E5%B7%B738%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "騷豆花 敦南旗艦店",
+      "nameEn": "Sao Douhua (Dunnan Flagship)",
+      "localName": "騷豆花 敦南旗艦店",
+      "localAddress": "台北市大安區敦化南路一段236巷36號1樓",
+      "metro": "捷運板南線忠孝敦化站 3 號出口步行約 5 分鐘",
+      "metroEn": "MRT Blue Line Zhongxiao Dunhua Station Exit 3 (~5-min walk)",
+      "category": "炭燒焦香手工豆花",
+      "categoryEn": "Smoky Artisanal Tofu Pudding",
+      "curation": "以獨特古早味焦香手工豆花聞名的東區名店，豆香濃郁滑嫩，夏季水果豆花與原味傳統豆花各有擁護者；實測參考價古早味傳統手工豆花 $60，營業時間 11:30–22:00。",
+      "curationEn": "East District favorite famed for silky handmade tofu pudding with a subtle traditional roasted-soy aroma, served classic or topped with seasonal fruit. Reference price: traditional handmade douhua NT$60; open 11:30–22:00.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E9%A8%B7%E8%B1%86%E8%8A%B1+%E6%95%A6%E5%8C%96%E5%8D%97%E8%B7%AF%E4%B8%80%E6%AE%B5236%E5%B7%B736%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "辛發亭冰品名店",
+      "nameEn": "Xin Fa Ting Snow Ice (Shilin)",
+      "localName": "辛發亭冰品名店",
+      "localAddress": "台北市士林區安平街1號",
+      "metro": "捷運淡水信義線劍潭站 1 號出口步行約 5 分鐘",
+      "metroEn": "MRT Red Line Jiantan Station Exit 1 (~5-min walk, Shilin Night Market)",
+      "category": "士林夜市老字號雪片冰",
+      "categoryEn": "Heritage Shilin Snow-Flake Ice",
+      "curation": "士林夜市巷內超人氣老牌雪片冰店，招牌花生雪片冰香氣濃郁、新鮮牛奶雪片冰與抹茶紅豆雪片入口即化；實測參考價雪片冰 $90–$120，營業時間 15:00–23:30（週六、日營業至 24:00）。",
+      "curationEn": "Historic Shilin Night Market parlor shaving paper-thin ribbons of roasted peanut, fresh milk, and matcha red-bean snow ice late into the night. Reference price: NT$90–NT$120; open 15:00–23:30 (Sat–Sun to 24:00).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E8%BE%9B%E7%99%BC%E4%BA%AD%E5%86%B0%E5%93%81%E5%90%8D%E5%BA%97+%E5%AE%89%E5%B9%B3%E8%A1%971%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "晴光丁香豆花",
+      "nameEn": "Qingguang Clove Douhua",
+      "localName": "晴光丁香豆花",
+      "localAddress": "台北市中山區雙城街12巷28號",
+      "metro": "捷運中和新蘆線中山國小站 1 號出口步行約 4 分鐘",
+      "metroEn": "MRT Orange Line Zhongshan Elementary School Exit 1 (~4-min walk)",
+      "category": "布丁口感丁香豆花",
+      "categoryEn": "Custardy Clove-Style Douhua",
+      "curation": "晴光市場周邊老字號甜品店，招牌「丁香豆花」口感介於滑順布丁與豆花之間，也可選傳統花生粉圓豆花；實測參考價 $55（含一種配料），營業時間 11:00–21:30。",
+      "curationEn": "Qingguang Market gem famous for silky pudding-like 'clove douhua' alongside classic peanut-and-tapioca traditional tofu pudding. Reference price: NT$55 (includes 1 topping); open 11:00–21:30.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E6%99%B4%E5%85%89%E4%B8%81%E9%A6%99%E8%B1%86%E8%8A%B1+%E9%9B%99%E5%9F%8E%E8%A1%9712%E5%B7%B728%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "愛弟豆花",
+      "nameEn": "Ai Di Douhua (Dazhi)",
+      "localName": "愛弟豆花",
+      "localAddress": "台北市中山區北安路542號",
+      "metro": "捷運文湖線大直站 3 號出口步行約 2 分鐘",
+      "metroEn": "MRT Brown Line Dazhi Station Exit 3 (~2-min walk)",
+      "category": "清爽檸檬豆花／冬季薑汁",
+      "categoryEn": "Zesty Lemon & Winter Ginger Douhua",
+      "curation": "大直在地人激推的排隊豆花店，夏天必點清爽帶微酸的「檸檬豆花」搭粉圓與花生，冬天換喝暖身薑汁紅豆豆花；實測參考價小杯 $45／大杯 $55，營業時間 10:30–23:30。",
+      "curationEn": "Beloved Dazhi neighborhood shop two minutes from the MRT serving refreshing citrusy lemon douhua with tapioca and peanuts in summer and warming ginger red-bean douhua in winter. Reference price: small NT$45 / large NT$55; open 10:30–23:30.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E6%84%9B%E5%BC%9F%E8%B1%86%E8%8A%B1+%E5%8C%97%E5%AE%89%E8%B7%AF542%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "台北 6 家必吃剉冰、雪花冰與豆花捷運比較表",
+      "paragraphs": [
+        {
+          "text": "台北冰品與豆花甜品不只夏天消暑，許多老店更提供冬季熱糖水與薑汁湯底，全年都能吃。以下 6 家皆取自 Savvy 台北捷運實測名單，涵蓋紅線、藍線、橘線與文湖線，且全部營業到晚上："
+        }
+      ],
+      "table": {
+        "caption": "台北捷運 6 家實測冰品與豆花名店比較表",
+        "columns": [
+          "店家",
+          "捷運站與出口步行",
+          "風格與招牌",
+          "實測參考價",
+          "營業時間／公休日"
+        ],
+        "rows": [
+          [
+            "思慕昔本館",
+            "東門站（紅／橘線）5 號出口直行約 100 公尺",
+            "超級雪酪芒果雪花冰",
+            "$290",
+            "11:00–21:00（週五六到 22:00）"
+          ],
+          [
+            "東區粉圓",
+            "忠孝敦化站（藍線）3 號出口步行約 4 分鐘",
+            "綜合粉圓冰（任選配料）",
+            "$75",
+            "11:00–23:00"
+          ],
+          [
+            "騷豆花 敦南旗艦店",
+            "忠孝敦化站（藍線）3 號出口步行約 5 分鐘",
+            "古早味傳統手工豆花",
+            "$60",
+            "11:30–22:00"
+          ],
+          [
+            "辛發亭冰品名店",
+            "劍潭站（紅線）1 號出口步行約 5 分鐘",
+            "花生雪片冰、新鮮牛奶雪片冰、抹茶紅豆雪片",
+            "雪片冰 $90–$120",
+            "15:00–23:30（週六、日到 24:00）"
+          ],
+          [
+            "晴光丁香豆花",
+            "中山國小站（橘線）1 號出口步行約 4 分鐘",
+            "布丁口感丁香豆花、傳統花生粉圓豆花",
+            "$55（含一種配料）",
+            "11:00–21:30"
+          ],
+          [
+            "愛弟豆花",
+            "大直站（文湖線）3 號出口步行約 2 分鐘",
+            "檸檬豆花（粉圓、花生）、冬季薑汁紅豆豆花",
+            "小杯 $45／大杯 $55",
+            "10:30–23:30"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "點餐中文與發音指南（豆花配料、冰熱與甜度怎麼點）",
+      "paragraphs": [
+        {
+          "text": "走進台北豆花或粉圓冰店時，通常先選底（豆花／剉冰／雪花冰）、再選冷熱與糖水（糖水／薑汁／檸檬），最後從配料台挑 1–4 樣料。記住這 5 句就不會卡關："
+        }
+      ],
+      "table": {
+        "caption": "台北剉冰與豆花點餐中文與拼音速查表",
+        "columns": [
+          "中文說法",
+          "拼音",
+          "意思與點餐秘訣"
+        ],
+        "rows": [
+          [
+            "一碗冰的綜合豆花",
+            "Yī wǎn bīng de zònghé dòuhuā",
+            "冰的綜合豆花（附 2–3 種配料）；想吃熱的把「冰的」換成「熱的（rè de）」。"
+          ],
+          [
+            "要花生、粉圓跟芋圓",
+            "Yào huāshēng, fěnyuán gēn yùyuán",
+            "最經典台灣三寶配料：軟綿花生、Q 彈黑糖粉圓與手工芋圓。"
+          ],
+          [
+            "熱的加薑汁",
+            "Rè de jiā jiāngzhī",
+            "秋冬必點暖胃湯底，微辣黑糖薑汁配軟嫩豆花非常療癒。"
+          ],
+          [
+            "不要太甜／少冰",
+            "Bùyào tài tián / Shǎobīng",
+            "台灣傳統糖水偏香甜，不愛太甜時可請店家調整糖水或碎冰比例。"
+          ],
+          [
+            "一份芒果雪花冰（兩人吃）",
+            "Yī fèn mángguǒ xuěhuābīng",
+            "雪花冰（思慕昔等）份量偏大，兩人分食一盤剛剛好。"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "依捷運路線搭配正餐＋甜品散步＆延伸閱讀",
+      "paragraphs": [
+        {
+          "text": "甜品最適合接在正餐後面順路吃：東門站吃完永康牛肉麵走 100 公尺就是思慕昔本館；忠孝敦化站 3 號出口附近能一次刷完東區粉圓與騷豆花；中山國小站吃完黃記魯肉飯散步 3 分鐘就能吃晴光丁香豆花；晚上逛士林夜市則在劍潭站辛發亭吃花生雪片冰，或搭文湖線去大直站吃愛弟檸檬豆花。查看各站完整美食清單：",
+          "links": [
+            {
+              "label": "東門站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/dongmen"
+            },
+            {
+              "label": "忠孝敦化站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/zhongxiao-dunhua"
+            },
+            {
+              "label": "劍潭站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/jiantan"
+            },
+            {
+              "label": "中山國小站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/zhongshan-elementary-school"
+            },
+            {
+              "label": "大直站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/dazhi"
+            }
+          ]
+        },
+        {
+          "text": "搭配 Savvy 台灣經典正餐小吃捷運系列一起排行程：",
+          "links": [
+            {
+              "label": "台北蛋餅捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-dan-bing-by-mrt"
+            },
+            {
+              "label": "台北滷肉飯捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-lu-rou-fan-by-mrt"
+            },
+            {
+              "label": "台北牛肉麵捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-beef-noodle-soup-by-mrt"
+            },
+            {
+              "label": "台北蚵仔麵線捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-oyster-vermicelli-by-mrt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "台北甜品自由行交通票券、住宿與 eSIM 預訂比較",
+      "paragraphs": [
+        {
+          "text": "傳統豆花與冰店現場多收台幣現金；行前可先比較以下平台安排桃園機場捷運、捷運沿線住宿與台灣上網 eSIM："
+        }
+      ],
+      "table": {
+        "caption": "台北自由行票券、飯店與 eSIM 預訂比較",
+        "columns": [
+          "平台／管道",
+          "主要優勢",
+          "推薦預訂項目",
+          "適合對象"
+        ],
+        "rows": [
+          [
+            "Klook",
+            "繁體中文介面、QR 憑證即買即用",
+            "桃園機場捷運車票、台北 101 觀景台門票、北北基好玩卡",
+            "想串聯東門永康街、忠孝敦化東區與信義區的旅人"
+          ],
+          [
+            "KKday",
+            "在地體驗與機場接送選擇豐富",
+            "桃園機場專車接送、台北夜市與美食散步導覽",
+            "想輕鬆逛劍潭士林夜市並順吃辛發亭雪片冰的旅客"
+          ],
+          [
+            "Trip.com",
+            "大安東區與中山區飯店比價直覺",
+            "忠孝敦化、東門與中山國小站周邊飯店",
+            "晚上 22:00 後還想走路下樓吃豆花宵夜的旅人"
+          ],
+          [
+            "Trip.com eSIM",
+            "免換實體卡、掃碼即時開通",
+            "台灣 5G 旅遊數據 eSIM",
+            "查詢捷運出口、營業時間與導航路線不斷線"
+          ]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "q": "台北的「雪花冰（雪片冰）」跟「傳統剉冰」差在哪裡？",
+      "a": "傳統剉冰（如東區粉圓）是將清冰塊刨成碎冰後淋上黑糖水與自選配料，清爽解渴；雪花冰／雪片冰（如思慕昔、辛發亭）則是直接把牛奶、花生或芒果調味液凍成冰磚再刨成薄片，口感像綿密絲緞且入口即化。"
+    },
+    {
+      "q": "冬天去台北也吃得到這幾家豆花跟冰店嗎？",
+      "a": "可以！東區粉圓、騷豆花、晴光丁香豆花與愛弟豆花都是全年營業的甜品店，冬天多半提供熱豆花、熱甜湯或薑汁湯底（如愛弟豆花的冬季薑汁紅豆豆花），不怕太冷。"
+    },
+    {
+      "q": "哪幾家台北甜品店開到晚上 11 點以後？",
+      "a": "劍潭站「辛發亭冰品名店」開到 23:30（週六、日到 24:00），大直站「愛弟豆花」開到 23:30，忠孝敦化站「東區粉圓」開到 23:00，非常適合當作晚餐或夜市後的壓軸甜品。"
+    },
+    {
+      "q": "晴光「丁香豆花」跟一般傳統豆花有什麼不同？",
+      "a": "丁香豆花的質地比傳統鹽滷或石膏豆花更滑嫩、微帶布丁彈性；晴光丁香豆花同時也有賣傳統花生粉圓豆花，兩人同行可以各點一碗比較口感。"
+    }
+  ],
+  "en": {
+    "title": "Best Shaved Ice & Douhua (Tofu Pudding) in Taipei by MRT (2026)",
+    "region": "Taiwan",
+    "city": "Taipei",
+    "description": "Compare 6 verified Taipei shaved ice, snow ice, and douhua (tofu pudding) parlors by MRT — from Smoothie House mango snow ice and Dong Qu Tapioca to Xin Fa Ting and Ai Di lemon douhua — with verified TWD prices, hours, and exits.",
+    "tldr": [
+      "Quick Answer: Taipei's best desserts span mango snowflake ice (Smoothie House at Dongmen, NT$290), customizable tapioca shaved ice (Dong Qu Tapioca at Zhongxiao Dunhua, NT$75), Shilin peanut/milk snow ice (Xin Fa Ting at Jiantan, NT$90–NT$120), and three styles of douhua — smoky artisanal Sao Douhua (Zhongxiao Dunhua, NT$60), custardy Qingguang Clove Douhua (Zhongshan Elementary School, NT$55), and zesty lemon Ai Di Douhua (Dazhi, NT$45–NT$55).",
+      "All six shops are open daily into the evening, with three serving past 23:00 (Xin Fa Ting to 23:30/24:00, Ai Di to 23:30, Dong Qu Tapioca to 23:00).",
+      "In cooler months, swap crushed ice for warm ginger syrup ('jiāngzhī') at Taipei's douhua parlors for a comforting hot dessert."
+    ],
+    "sections": [
+      {
+        "heading": "Quick Answer & 6 Verified Taipei Shaved Ice & Douhua Shops by MRT",
+        "paragraphs": [
+          {
+            "text": "Whether you want towering mango snowflake ice after beef noodles in Dongmen, chewy brown-sugar tapioca in the East District, or silky tofu pudding (dòuhuā) for under NT$60, every dessert parlor below is verified from Savvy's Taipei MRT directory with exact prices, exits, and late-night hours:"
+          }
+        ],
+        "table": {
+          "caption": "6 Verified Taipei Shaved Ice & Douhua Shops by MRT Station",
+          "columns": [
+            "Shop",
+            "MRT Station & Exit / Walk",
+            "Style & Signature",
+            "Verified Price",
+            "Hours / Closed Day"
+          ],
+          "rows": [
+            [
+              "Smoothie House (思慕昔本館)",
+              "Dongmen (Red/Orange Line) Exit 5 · ~100m straight",
+              "Super Sorbet Mango Snowflake Ice (shareable portion)",
+              "NT$290",
+              "11:00–21:00 (Fri–Sat to 22:00)"
+            ],
+            [
+              "Dong Qu Tapioca Balls (東區粉圓)",
+              "Zhongxiao Dunhua (Blue Line) Exit 3 · ~4-min walk",
+              "Mixed tapioca shaved ice with choice of toppings",
+              "NT$75",
+              "11:00–23:00"
+            ],
+            [
+              "Sao Douhua Dunnan Flagship (騷豆花 敦南旗艦店)",
+              "Zhongxiao Dunhua (Blue Line) Exit 3 · ~5-min walk",
+              "Traditional handmade smoky tofu pudding (douhua)",
+              "NT$60",
+              "11:30–22:00"
+            ],
+            [
+              "Xin Fa Ting Snow Ice (辛發亭冰品名店)",
+              "Jiantan (Red Line) Exit 1 · ~5-min walk",
+              "Peanut snow ice, fresh milk snow ice & matcha red-bean snow ice",
+              "NT$90–NT$120",
+              "15:00–23:30 (Sat–Sun to 24:00)"
+            ],
+            [
+              "Qingguang Clove Douhua (晴光丁香豆花)",
+              "Zhongshan Elementary School (Orange Line) Exit 1 · ~4-min walk",
+              "Pudding-texture clove douhua & traditional peanut-tapioca douhua",
+              "NT$55 (includes 1 topping)",
+              "11:00–21:30"
+            ],
+            [
+              "Ai Di Douhua (愛弟豆花)",
+              "Dazhi (Brown Line) Exit 3 · ~2-min walk",
+              "Lemon douhua (tapioca & peanuts) / winter ginger red-bean douhua",
+              "Small NT$45 / Large NT$55",
+              "10:30–23:30"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "How to Order Shaved Ice & Douhua in Chinese + Pronunciation",
+        "paragraphs": [
+          {
+            "text": "At traditional Taipei dessert counters, you pick your base (douhua or shaved ice), temperature (iced or hot ginger syrup), and toppings behind the glass counter. Use these five Mandarin phrases to order effortlessly:"
+          }
+        ],
+        "table": {
+          "caption": "Essential Mandarin Phrases for Ordering Shaved Ice & Douhua in Taipei",
+          "columns": [
+            "Phrase (Traditional Chinese)",
+            "Pinyin",
+            "English Meaning & Ordering Tip"
+          ],
+          "rows": [
+            [
+              "一碗冰的綜合豆花",
+              "Yī wǎn bīng de zònghé dòuhuā",
+              "One bowl of iced mixed tofu pudding (swap 'bīng de' for 'rè de' to order it hot)."
+            ],
+            [
+              "要花生、粉圓、芋圓",
+              "Yào huāshēng, fěnyuán, yùyuán",
+              "Classic Taiwanese topping trio: soft stewed peanuts, chewy tapioca pearls, and taro balls."
+            ],
+            [
+              "熱的加薑汁",
+              "Rè de jiā jiāngzhī",
+              "Hot with ginger syrup — the cozy autumn/winter upgrade at Taipei douhua shops."
+            ],
+            [
+              "不要太甜／少冰",
+              "Bùyào tài tián / Shǎobīng",
+              "Not too sweet / less ice — useful if you prefer lighter cane-sugar syrup."
+            ],
+            [
+              "一份芒果雪花冰",
+              "Yī fèn mángguǒ xuěhuābīng",
+              "One order of mango snowflake ice — generous enough for two people at Smoothie House."
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "Pair Desserts with Savory MRT Stops & Related Dish Guides",
+        "paragraphs": [
+          {
+            "text": "Each dessert shop pairs naturally with a nearby savory anchor: walk 100 meters from Yong Kang Beef Noodle in Dongmen to Smoothie House; combine Dong Qu Tapioca and Sao Douhua in one Zhongxiao Dunhua stroll; follow Huang Ji Lu Rou Fan with Qingguang Clove Douhua at Zhongshan Elementary School; or cap a Shilin Night Market evening with peanut snow ice at Xin Fa Ting (Jiantan) and late-night lemon douhua at Ai Di (Dazhi). Explore each station's full neighborhood dining guide:",
+            "links": [
+              {
+                "label": "Dongmen MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/dongmen"
+              },
+              {
+                "label": "Zhongxiao Dunhua MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/zhongxiao-dunhua"
+              },
+              {
+                "label": "Jiantan MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/jiantan"
+              },
+              {
+                "label": "Zhongshan Elementary School MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/zhongshan-elementary-school"
+              },
+              {
+                "label": "Dazhi MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/dazhi"
+              }
+            ]
+          },
+          {
+            "text": "Build a complete Taipei MRT food itinerary with Savvy's four savory dish guides:",
+            "links": [
+              {
+                "label": "Best Dan Bing in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-dan-bing-by-mrt"
+              },
+              {
+                "label": "Best Lu Rou Fan in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-lu-rou-fan-by-mrt"
+              },
+              {
+                "label": "Best Beef Noodle Soup in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-beef-noodle-soup-by-mrt"
+              },
+              {
+                "label": "Best Oyster Vermicelli in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-oyster-vermicelli-by-mrt"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Taipei MRT Hotels, Passes & eSIM Booking Comparison",
+        "paragraphs": [
+          {
+            "text": "Bring New Taiwan Dollar cash for traditional douhua counters; compare these booking platforms before your trip for Airport MRT express tickets, central East District hotels, and instant Taiwan data:"
+          }
+        ],
+        "table": {
+          "caption": "Taipei Dessert & Food Trip Transit, Hotel & eSIM Comparison",
+          "columns": [
+            "Platform",
+            "Language & Payment",
+            "Best Used For",
+            "Why It Fits This Itinerary"
+          ],
+          "rows": [
+            [
+              "Klook",
+              "English UI · Apple Pay & international cards",
+              "Taoyuan Airport MRT tickets, Taipei 101 Observatory & Taipei Fun Pass",
+              "Pair Dongmen Yongkang Street & East District desserts with Taipei 101"
+            ],
+            [
+              "KKday",
+              "English UI · Instant mobile vouchers",
+              "TPE airport transfers & Shilin Night Market guided food tours",
+              "Easy evening pairing with Xin Fa Ting snow ice near Jiantan Exit 1"
+            ],
+            [
+              "Trip.com",
+              "English UI · International credit cards",
+              "Hotels near Zhongxiao Dunhua, Dongmen & Zhongshan Elementary School",
+              "Walk downstairs after 22:00 for late-night tapioca ice or douhua"
+            ],
+            [
+              "Trip.com eSIM",
+              "Instant QR install · Keep home SIM active",
+              "High-speed Taiwan 5G travel data eSIM",
+              "Check MRT exits, late-night hours, and Apple Maps walking routes"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "What is the difference between Taiwanese snow ice (xuehuabing) and classic shaved ice (cuobing)?",
+        "a": "Classic shaved ice (cuòbīng, like Dong Qu Tapioca) shaves plain water ice and tops it with brown-sugar syrup and chewy toppings for a crisp, refreshing finish. Snow ice (xuěhuābīng, like Smoothie House and Xin Fa Ting) shaves flavored milk, peanut, or mango ice blocks into feathery, melt-in-your-mouth ribbons."
+      },
+      {
+        "q": "Are Taipei douhua shops worth visiting in winter?",
+        "a": "Absolutely. Year-round parlors such as Dong Qu Tapioca, Sao Douhua, Qingguang Clove Douhua, and Ai Di Douhua serve warm douhua with hot cane-sugar or spicy ginger syrup (such as Ai Di's winter ginger red-bean douhua) when temperatures drop."
+      },
+      {
+        "q": "Which Taipei shaved ice and douhua shops stay open past 23:00?",
+        "a": "Xin Fa Ting near Jiantan Exit 1 stays open until 23:30 (24:00 on Saturdays and Sundays), Ai Di Douhua near Dazhi Exit 3 stays open until 23:30, and Dong Qu Tapioca near Zhongxiao Dunhua Exit 3 stays open until 23:00."
+      },
+      {
+        "q": "How is Qingguang's clove douhua different from regular tofu pudding?",
+        "a": "Clove douhua (dīngxiāng dòuhuā) has a slightly bouncier, custard-pudding texture compared with classic soft tofu pudding — Qingguang Clove Douhua serves both styles so two people can order one of each to compare."
+      }
+    ]
+  }
+}

@@ -1,0 +1,562 @@
+{
+  "slug": "taipei-oyster-vermicelli-by-mrt",
+  "title": "台北蚵仔麵線與大腸麵線捷運攻略（2026）：6 家老字號名店、價格與出口路線",
+  "region": "台灣",
+  "city": "台北",
+  "date": "2026-12-14",
+  "description": "搭台北捷運吃遍 6 家實測麵線名店：西門阿宗麵線、雙連蚵仔麵線、民權西路麵線傳奇、六張犁樂業麵線、後山埤春來蚵仔麵線與新埔油庫口麵線配炭烤香腸，附實測價格、營業時間與點餐中文。",
+  "tldr": [
+    "快速結論：台北麵線一碗實測約 NT$55–NT$85，6 家必吃 MRT 名店各有特色——西門「阿宗麵線」（純滷大腸、柴魚高湯、$65）、雙連「雙連蚵仔麵線」（1 號出口右手邊早場蚵仔麵線、$65／$75）、民權西路「麵線傳奇」（大腸頭＋鮮蚵＋瘦肉三寶、$70／$85）、六張犁「樂業麵線」（大腸蚵仔肉丁綜合、$65 起）、後山埤「春來蚵仔麵線」（1 號出口 1 分鐘、大碗 $80）與板橋新埔「油庫口」（麵線 $55 配 $40 炭烤香腸）。",
+    "留意公休日：雙連、麵線傳奇與樂業麵線皆週日公休，春來週一公休；週末想吃推薦天天營業的西門阿宗麵線（週五至日到 23:00）或新埔油庫口（09:30–19:00）。",
+    "點餐秘訣：先試原味柴魚蒜香湯頭，再加烏醋、蒜泥與一匙辣椒；不吃香菜記得先說「不要香菜」，不吃蚵仔或大腸可點「清麵線」或單料。"
+  ],
+  "places": [
+    {
+      "name": "阿宗麵線",
+      "nameEn": "Ay-Chung Flour-Rice Noodle (Ximen)",
+      "localName": "阿宗麵線",
+      "localAddress": "萬華區峨眉街8-1號",
+      "metro": "捷運板南線／松山新店線西門站 6 號出口步行約 2–3 分鐘",
+      "metroEn": "MRT Blue/Green Line Ximen Station Exit 6 (~2–3-min walk)",
+      "category": "純大腸柴魚麵線",
+      "categoryEn": "Braised Intestine Bonito Vermicelli",
+      "curation": "西門町最具代表性的立食大腸麵線名店（不加蚵仔），濃郁柴魚高湯搭滑順紅麵線與軟嫩滷大腸，自取蒜泥、烏醋與辣油提味；實測參考價 $65，09:00–22:30（週五至日到 23:00，無休）。",
+      "curationEn": "Ximending's iconic standing-room-only vermicelli stall serving smoky bonito broth with tender braised pork intestines (no oysters) and a self-serve garlic, black vinegar, and chili bar. Reference price: NT$65; open 09:00–22:30 (Fri–Sun to 23:00; open daily).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E9%98%BF%E5%AE%97%E9%BA%B5%E7%B7%9A+%E5%B3%A8%E7%9C%89%E8%A1%978-1%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "雙連蚵仔麵線",
+      "nameEn": "Shuanglian Oyster Vermicelli",
+      "localName": "雙連蚵仔麵線",
+      "localAddress": "台北市中山區民生西路66巷1號",
+      "metro": "捷運淡水信義線雙連站 1 號出口右手邊",
+      "metroEn": "MRT Red Line Shuanglian Station Exit 1 (immediately to the right)",
+      "category": "早場出站即達",
+      "categoryEn": "Morning Market Exit-Side Vermicelli",
+      "curation": "一走出雙連站 1 號出口右手邊就能吃到的早場蚵仔麵線，順遊雙連朝市最剛好；實測參考價小碗 NT$65／大碗 NT$75，營業時間 07:30–16:00（週日公休）。",
+      "curationEn": "Right outside Shuanglian MRT Exit 1 next to the morning market — ideal for an early savory Taiwanese breakfast bowl. Reference price: small NT$65 / large NT$75; open 07:30–16:00 (closed Sun).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E9%9B%99%E9%80%A3%E8%9A%B5%E4%BB%94%E9%BA%B5%E7%B7%9A+%E6%B0%91%E7%94%9F%E8%A5%BF%E8%B7%AF66%E5%B7%B71%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "麵線傳奇",
+      "nameEn": "Mianxian Legend (Minquan W. Rd.)",
+      "localName": "麵線傳奇",
+      "localAddress": "台北市中山區天祥路39號",
+      "metro": "捷運淡水信義線／中和新蘆線民權西路站 4 號出口步行約 3 分鐘",
+      "metroEn": "MRT Red/Orange Line Minquan W. Rd. Station Exit 4 (~3-min walk)",
+      "category": "台北三大神級麵線",
+      "categoryEn": "Loaded Trio-Topping Vermicelli",
+      "curation": "台北麵線迷口中的人氣強店，招牌綜合麵線一次鋪滿滷大腸頭、鮮蚵與醃漬瘦肉，配料澎湃且湯頭滑口；實測參考價小 $70／大 $85，營業時間 08:00–17:00（週日公休）。",
+      "curationEn": "Cult Taipei favorite packing every bowl with three generous toppings — braised intestine, plump oysters, and seasoned pork strips — in a silky savory broth. Reference price: small NT$70 / large NT$85; open 08:00–17:00 (closed Sun).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E9%BA%B5%E7%B7%9A%E5%82%B3%E5%A5%87+%E5%A4%A9%E7%A5%A5%E8%B7%AF39%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "樂業麵線",
+      "nameEn": "Leye Vermicelli",
+      "localName": "樂業麵線",
+      "localAddress": "台北市大安區樂業街136號",
+      "metro": "捷運文湖線六張犁站出口步行約 7 分鐘",
+      "metroEn": "MRT Brown Line Liuzhangli Station (~7-min walk)",
+      "category": "大安區高人氣綜合麵線",
+      "categoryEn": "Daan Trio-Topping Favorite",
+      "curation": "六張犁在地人氣排隊麵線，主打綜合麵線一次吃得到大腸、蚵仔與入味肉丁，出餐快且份量紮實；實測參考價小 $65–$70／大 $80–$85，營業時間 09:00–19:00（週日公休）。",
+      "curationEn": "Daan District local favorite combining braised intestines, oysters, and marinated diced pork in a balanced, lightly thickened broth. Reference price: small NT$65–NT$70 / large NT$80–NT$85; open 09:00–19:00 (closed Sun).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E6%A8%82%E6%A5%AD%E9%BA%B5%E7%B7%9A+%E6%A8%82%E6%A5%AD%E8%A1%97136%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "春來蚵仔麵線",
+      "nameEn": "Chun Lai Oyster Vermicelli",
+      "localName": "春來蚵仔麵線",
+      "localAddress": "台北市信義區忠孝東路五段743巷7號",
+      "metro": "捷運板南線後山埤站 1 號出口步行約 1 分鐘",
+      "metroEn": "MRT Blue Line Houshanpi Station Exit 1 (~1-min walk)",
+      "category": "信義區出站 1 分鐘名店",
+      "categoryEn": "One-Minute MRT Exit Oyster Vermicelli",
+      "curation": "後山埤站 1 號出口轉個彎就到的人氣老店，綜合麵線配料實在、湯頭溫潤，從早餐到晚餐時段都吃得到；實測參考價綜合麵線大碗 $80，營業時間 07:30–20:30（週一休）。",
+      "curationEn": "Steps from Houshanpi Exit 1, serving generous bowls of mixed oyster and intestine vermicelli all day from breakfast through dinner. Reference price: large mixed bowl NT$80; open 07:30–20:30 (closed Mon).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E6%98%A5%E4%BE%86%E8%9A%B5%E4%BB%94%E9%BA%B5%E7%B7%9A+%E5%BF%A0%E5%AD%9D%E6%9D%B1%E8%B7%AF%E4%BA%94%E6%AE%B5743%E5%B7%B77%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "油庫口蚵仔麵線（文化店）",
+      "nameEn": "Youkukou Oyster Vermicelli (Wenhua Branch)",
+      "localName": "油庫口蚵仔麵線 文化店",
+      "localAddress": "新北市板橋區文化路一段188巷44號",
+      "metro": "捷運板南線新埔站 2 號出口步行約 6 分鐘",
+      "metroEn": "MRT Blue Line Xinpu Station Exit 2 (~6-min walk)",
+      "category": "麵線配炭烤香腸經典組合",
+      "categoryEn": "Vermicelli + Charcoal-Grilled Sausage",
+      "curation": "板橋最具代表性的「一組（綜合麵線＋炭烤香腸）」吃法發源名店，滑順蚵仔大腸麵線配現烤多汁高粱香腸與生蒜頭超對味；實測參考價綜合麵線 $55／烤香腸 $40，營業時間 09:30–19:00（除夕至初四公休）。",
+      "curationEn": "Banqiao institution famous for the iconic 'one set' pairing: silky oyster-and-intestine vermicelli (NT$55) eaten alongside a smoky charcoal-grilled Taiwanese sausage (NT$40) with raw garlic cloves. Open 09:30–19:00 (closed Lunar New Year Eve–Day 4).",
+      "mapHref": "https://maps.apple.com/?q=%E6%96%B0%E5%8C%97+%E6%B2%B9%E5%BA%AB%E5%8F%A3%E8%9A%B5%E4%BB%94%E9%BA%B5%E7%B7%9A+%E6%96%87%E5%8C%96%E8%B7%AF%E4%B8%80%E6%AE%B5188%E5%B7%B744%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "台北 6 家必吃蚵仔與大腸麵線捷運比較表（實測價格、出口與公休日）",
+      "paragraphs": [
+        {
+          "text": "台灣紅麵線以手工拉製並蒸煮定型，下鍋久煮不爛且帶著柴魚與蒜香微芶芡，是台北從早上 07:30 到深夜 23:00 都能吃到的靈魂小吃。以下 6 家皆取自 Savvy 台北捷運實測資料庫："
+        }
+      ],
+      "table": {
+        "caption": "台北捷運 6 家實測蚵仔／大腸麵線名店比較表",
+        "columns": [
+          "店家",
+          "捷運站與出口步行",
+          "風格與招牌",
+          "實測參考價",
+          "營業時間／公休日"
+        ],
+        "rows": [
+          [
+            "阿宗麵線",
+            "西門站（藍／綠線）6 號出口步行約 2–3 分鐘",
+            "純滷大腸柴魚麵線（無蚵仔、立食體驗）",
+            "$65",
+            "09:00–22:30，週五至日到 23:00（無休）"
+          ],
+          [
+            "雙連蚵仔麵線",
+            "雙連站（紅線）1 號出口右手邊",
+            "早場蚵仔麵線（出站即達）",
+            "小碗 NT$65／大碗 NT$75",
+            "07:30–16:00（週日公休）"
+          ],
+          [
+            "麵線傳奇",
+            "民權西路站（紅／橘線）4 號出口步行約 3 分鐘",
+            "綜合麵線（大腸頭、鮮蚵、瘦肉）",
+            "小 $70／大 $85",
+            "08:00–17:00（週日公休）"
+          ],
+          [
+            "樂業麵線",
+            "六張犁站（文湖線）出口步行約 7 分鐘",
+            "綜合麵線（大腸、蚵仔、肉丁）",
+            "小 $65–$70／大 $80–$85",
+            "09:00–19:00（週日公休）"
+          ],
+          [
+            "春來蚵仔麵線",
+            "後山埤站（藍線）1 號出口步行約 1 分鐘",
+            "綜合麵線（全天供應）",
+            "大碗 $80",
+            "07:30–20:30（週一休）"
+          ],
+          [
+            "油庫口蚵仔麵線（文化店）",
+            "新埔站（藍線）2 號出口步行約 6 分鐘",
+            "綜合蚵仔大腸麵線配炭烤香腸",
+            "$55（綜合麵線）／$40（烤香腸）",
+            "09:30–19:00（除夕至初四公休）"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "點餐中文與發音指南（配料客製、香菜與辣度一次講清楚）",
+      "paragraphs": [
+        {
+          "text": "麵線攤雖然只賣單一品項，但配料（綜合／只加蚵仔／只加大腸／清麵線）與調味（香菜、蒜泥、烏醋、辣椒）都可以客製。記住這 5 句就能點得超精準："
+        }
+      ],
+      "table": {
+        "caption": "台北麵線點餐中文與拼音速查表",
+        "columns": [
+          "中文說法",
+          "拼音",
+          "意思與點餐秘訣"
+        ],
+        "rows": [
+          [
+            "一碗小綜合麵線",
+            "Yī wǎn xiǎo zònghé miànxiàn",
+            "一次吃到蚵仔＋大腸（部分店還加瘦肉丁）的最經典點法。"
+          ],
+          [
+            "只要蚵仔／只要大腸",
+            "Zhǐ yào ézǎi / Zhǐ yào dàcháng",
+            "如果不吃內臟就點「只要蚵仔」；不吃海鮮就點「只要大腸」。"
+          ],
+          [
+            "一碗清麵線",
+            "Yī wǎn qīng miànxiàn",
+            "不加肉與海鮮的純麵線，最便宜也最能品嚐柴魚湯頭與麵體。"
+          ],
+          [
+            "不要香菜／不要蒜泥",
+            "Bùyào xiāngcài / Bùyào suànní",
+            "不吃香菜或大蒜時務必在裝碗前先說，老闆手腳非常快。"
+          ],
+          [
+            "多加烏醋、一點辣",
+            "Duō jiā wūcù, yīdiǎn là",
+            "黑醋提香解膩、辣椒畫龍點睛，阿宗麵線則是結帳後在旁邊自助加。"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "台北麵線捷運串遊動線＆延伸閱讀",
+      "paragraphs": [
+        {
+          "text": "藍線（板南線）一條線就能橫掃三家經典：板橋新埔站（油庫口麵線配香腸）、西門站（阿宗麵線）與東區後山埤站（春來蚵仔麵線）；紅線早上則可連吃雙連站（雙連蚵仔麵線）與隔一站民權西路站（麵線傳奇）；文湖線六張犁站還有樂業麵線。查看各站完整周邊清單：",
+          "links": [
+            {
+              "label": "西門站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/ximen"
+            },
+            {
+              "label": "雙連站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/shuanglian"
+            },
+            {
+              "label": "民權西路站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/minquan-west-road"
+            },
+            {
+              "label": "六張犁站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/liuzhangli"
+            },
+            {
+              "label": "後山埤站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/houshanpi"
+            },
+            {
+              "label": "新埔站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/xinpu"
+            }
+          ]
+        },
+        {
+          "text": "繼續探索 Savvy 台灣經典小吃捷運系列：",
+          "links": [
+            {
+              "label": "台北蛋餅捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-dan-bing-by-mrt"
+            },
+            {
+              "label": "台北滷肉飯捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-lu-rou-fan-by-mrt"
+            },
+            {
+              "label": "台北牛肉麵捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-beef-noodle-soup-by-mrt"
+            },
+            {
+              "label": "台北剉冰與豆花捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-shaved-ice-and-douhua-by-mrt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "台北小吃巡禮交通票券、住宿與 eSIM 預訂比較",
+      "paragraphs": [
+        {
+          "text": "麵線攤多收台幣現金，且幾乎都是用湯匙直接吃的小吃站點；出發前可比較以下平台安排桃園機場捷運、捷運沿線住宿與台灣上網 eSIM："
+        }
+      ],
+      "table": {
+        "caption": "台北自由行交通票券、住宿與 eSIM 預訂比較",
+        "columns": [
+          "平台／管道",
+          "主要優勢",
+          "推薦預訂項目",
+          "適合對象"
+        ],
+        "rows": [
+          [
+            "Klook",
+            "繁體中文介面、QR 憑證即買即用",
+            "桃園機場捷運車票、悠遊卡機場領取、北北基好玩卡",
+            "想靠藍線與紅線一天跑多家台北老店的旅人"
+          ],
+          [
+            "KKday",
+            "機場接送與在地行程選擇豐富",
+            "桃園機場專車接送、西門／大稻埕美食散步導覽",
+            "首次來台北想邊聽在地故事邊吃小吃的旅客"
+          ],
+          [
+            "Trip.com",
+            "西門與雙連周邊飯店比價直覺",
+            "西門站、雙連站與民權西路站捷運出口飯店",
+            "想出門步行 3 分鐘就吃到早場或宵夜麵線的旅人"
+          ],
+          [
+            "Trip.com eSIM",
+            "免換實體卡、掃碼即時開通",
+            "台灣 5G 旅遊數據 eSIM",
+            "隨時確認週日公休日、捷運出口與地圖路線"
+          ]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "q": "為什麼台灣麵線都是用湯匙吃，不用筷子？",
+      "a": "台灣紅麵線細而滑嫩，搭配帶勾芡的柴魚高湯，用湯匙才能同時舀起麵線、湯頭、鮮蚵與滷大腸，連站著吃（像西門阿宗麵線）也方便不噴濺。"
+    },
+    {
+      "q": "阿宗麵線裡面有蚵仔嗎？",
+      "a": "沒有！西門町的「阿宗麵線」只放滷大腸，不放蚵仔；如果想同時吃到鮮蚵與大腸，推薦去雙連蚵仔麵線、麵線傳奇、樂業麵線、春來蚵仔麵線或新埔油庫口。"
+    },
+    {
+      "q": "週日在台北想吃麵線，哪幾家有開？",
+      "a": "雙連蚵仔麵線、麵線傳奇與樂業麵線都在週日公休；週日推薦去西門站「阿宗麵線」（09:00–23:00）、後山埤站「春來蚵仔麵線」（07:30–20:30，週一休）或新埔站「油庫口」（09:30–19:00）。"
+    },
+    {
+      "q": "不吃豬大腸或蚵仔，可以點麵線嗎？",
+      "a": "完全可以。多數麵線攤都能客製「只要蚵仔」、「只要大腸」或不加料的「清麵線」，點餐前直接告知店員即可。"
+    }
+  ],
+  "en": {
+    "title": "Best Oyster Vermicelli (Mianxian) in Taipei by MRT (2026)",
+    "region": "Taiwan",
+    "city": "Taipei",
+    "description": "Compare 6 verified Taipei oyster & intestine vermicelli (ézǎi miànxiàn) stalls by MRT — from Ay-Chung in Ximen and Mianxian Legend to Youkukou's sausage combo — with verified TWD prices, hours, exits, and Mandarin ordering tips.",
+    "tldr": [
+      "Quick Answer: Taipei's best red wheat vermicelli (miànxiàn) runs NT$55–NT$85 across six verified MRT stops — Ay-Chung (Ximen, pork intestine only, NT$65), Shuanglian Oyster Vermicelli (Shuanglian Exit 1, NT$65/NT$75), Mianxian Legend (Minquan W. Rd., trio-topping, NT$70/NT$85), Leye Vermicelli (Liuzhangli, NT$65–NT$85), Chun Lai (Houshanpi Exit 1, NT$80 large), and Youkukou (Xinpu, NT$55 vermicelli + NT$40 charcoal sausage).",
+      "Plan around Sunday closures: Shuanglian, Mianxian Legend, and Leye all close Sundays (Chun Lai closes Mondays), while Ay-Chung and Youkukou stay open all weekend.",
+      "Eat miànxiàn with a spoon, never chopsticks — and tell the vendor before ladling if you want no cilantro ('bùyào xiāngcài') or oysters/intestines only."
+    ],
+    "sections": [
+      {
+        "heading": "Quick Answer & 6 Verified Taipei Oyster Vermicelli Stalls by MRT",
+        "paragraphs": [
+          {
+            "text": "Taiwanese miànxiàn uses steamed amber wheat threads simmered in lightly thickened bonito-garlic broth, topped with plump oysters, braised pork intestines, or both. Every stall below is verified from Savvy's Taipei MRT directory with exact prices, exits, and weekly rest days:"
+          }
+        ],
+        "table": {
+          "caption": "6 Verified Taipei Oyster & Intestine Vermicelli Stalls by MRT",
+          "columns": [
+            "Shop",
+            "MRT Station & Exit / Walk",
+            "Style & Signature",
+            "Verified Price",
+            "Hours / Closed Day"
+          ],
+          "rows": [
+            [
+              "Ay-Chung Flour-Rice Noodle (阿宗麵線)",
+              "Ximen (Blue/Green Line) Exit 6 · ~2–3-min walk",
+              "Braised pork intestine bonito vermicelli (no oysters; standing-only)",
+              "NT$65",
+              "09:00–22:30 (Fri–Sun to 23:00; Open daily)"
+            ],
+            [
+              "Shuanglian Oyster Vermicelli (雙連蚵仔麵線)",
+              "Shuanglian (Red Line) Exit 1 · right outside exit",
+              "Morning-market oyster vermicelli steps from the MRT",
+              "Small NT$65 / Large NT$75",
+              "07:30–16:00 (Closed Sun)"
+            ],
+            [
+              "Mianxian Legend (麵線傳奇)",
+              "Minquan W. Rd. (Red/Orange Line) Exit 4 · ~3-min walk",
+              "Loaded mixed vermicelli (braised intestine, fresh oysters & seasoned pork)",
+              "Small NT$70 / Large NT$85",
+              "08:00–17:00 (Closed Sun)"
+            ],
+            [
+              "Leye Vermicelli (樂業麵線)",
+              "Liuzhangli (Brown Line) · ~7-min walk",
+              "Mixed vermicelli (braised intestine, oysters & diced pork)",
+              "Small NT$65–NT$70 / Large NT$80–NT$85",
+              "09:00–19:00 (Closed Sun)"
+            ],
+            [
+              "Chun Lai Oyster Vermicelli (春來蚵仔麵線)",
+              "Houshanpi (Blue Line) Exit 1 · ~1-min walk",
+              "All-day mixed oyster & intestine vermicelli (large bowl)",
+              "NT$80",
+              "07:30–20:30 (Closed Mon)"
+            ],
+            [
+              "Youkukou Oyster Vermicelli (油庫口蚵仔麵線 文化店)",
+              "Xinpu (Blue Line) Exit 2 · ~6-min walk",
+              "Mixed oyster-intestine vermicelli paired with charcoal-grilled sausage",
+              "Vermicelli NT$55 / Grilled sausage NT$40",
+              "09:30–19:00 (Closed Lunar New Year Eve–Day 4)"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "How to Order Oyster Vermicelli in Chinese + Pronunciation",
+        "paragraphs": [
+          {
+            "text": "Vermicelli stalls ladle bowls in seconds — speak up right as you order if you want specific toppings, no cilantro, or extra black vinegar:"
+          }
+        ],
+        "table": {
+          "caption": "Essential Mandarin Phrases for Ordering Miànxiàn in Taipei",
+          "columns": [
+            "Phrase (Traditional Chinese)",
+            "Pinyin",
+            "English Meaning & Ordering Tip"
+          ],
+          "rows": [
+            [
+              "一碗小綜合麵線",
+              "Yī wǎn xiǎo zònghé miànxiàn",
+              "One small mixed vermicelli — includes oysters and braised intestine (plus seasoned pork at Mianxian Legend & Leye)."
+            ],
+            [
+              "只要蚵仔／只要大腸",
+              "Zhǐ yào ézǎi / Zhǐ yào dàcháng",
+              "Oysters only / pork intestine only — easy customization if you skip shellfish or offal."
+            ],
+            [
+              "一碗清麵線",
+              "Yī wǎn qīng miànxiàn",
+              "Plain vermicelli with no meat or shellfish — highlights the smoky bonito broth."
+            ],
+            [
+              "不要香菜／不要蒜泥",
+              "Bùyào xiāngcài / Bùyào suànní",
+              "No cilantro / no minced garlic — say this before the vendor scoops your bowl."
+            ],
+            [
+              "加烏醋、一點辣",
+              "Jiā wūcù, yīdiǎn là",
+              "Add black vinegar and a little chili — brighten the rich broth to taste."
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "Plan Your MRT Vermicelli Trail & Related Taipei Dish Guides",
+        "paragraphs": [
+          {
+            "text": "The Blue Line connects three distinct classics without a single transfer: Youkukou (Xinpu), Ay-Chung (Ximen), and Chun Lai (Houshanpi). On the Red Line, Shuanglian and Minquan W. Rd. sit one stop apart for a morning double-header (Shuanglian Oyster Vermicelli + Mianxian Legend), while the Brown Line takes you to Leye Vermicelli at Liuzhangli. Browse each station's full neighborhood guide:",
+            "links": [
+              {
+                "label": "Ximen MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/ximen"
+              },
+              {
+                "label": "Shuanglian MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/shuanglian"
+              },
+              {
+                "label": "Minquan W. Rd. MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/minquan-west-road"
+              },
+              {
+                "label": "Liuzhangli MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/liuzhangli"
+              },
+              {
+                "label": "Houshanpi MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/houshanpi"
+              },
+              {
+                "label": "Xinpu MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/xinpu"
+              }
+            ]
+          },
+          {
+            "text": "Continue exploring Taiwan's iconic dishes by Taipei MRT:",
+            "links": [
+              {
+                "label": "Best Dan Bing in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-dan-bing-by-mrt"
+              },
+              {
+                "label": "Best Lu Rou Fan in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-lu-rou-fan-by-mrt"
+              },
+              {
+                "label": "Best Beef Noodle Soup in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-beef-noodle-soup-by-mrt"
+              },
+              {
+                "label": "Best Shaved Ice & Douhua in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-shaved-ice-and-douhua-by-mrt"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Taipei MRT Hotels, Passes & eSIM Booking Comparison",
+        "paragraphs": [
+          {
+            "text": "Carry NT$100 bills and coins for vermicelli stalls; compare these booking platforms before arrival for Airport MRT express tickets, central stays, and instant Taiwan data:"
+          }
+        ],
+        "table": {
+          "caption": "Taipei Street-Food Trip Transit, Hotel & eSIM Comparison",
+          "columns": [
+            "Platform",
+            "Language & Payment",
+            "Best Used For",
+            "Why It Fits This Itinerary"
+          ],
+          "rows": [
+            [
+              "Klook",
+              "English UI · Apple Pay & international cards",
+              "Taoyuan Airport MRT tickets, EasyCard pickup & Taipei Fun Pass",
+              "Hop effortlessly across Blue and Red MRT lines between vermicelli stops"
+            ],
+            [
+              "KKday",
+              "English UI · Instant mobile vouchers",
+              "TPE airport transfers & Old Taipei guided food walks",
+              "Pair guided street-food history with Ximen and Shuanglian market stops"
+            ],
+            [
+              "Trip.com",
+              "English UI · International credit cards",
+              "Hotels near Ximen, Shuanglian & Minquan W. Rd. stations",
+              "Stay within a 3-minute walk of morning and late-evening vermicelli stalls"
+            ],
+            [
+              "Trip.com eSIM",
+              "Instant QR install · Keep home SIM active",
+              "High-speed Taiwan 5G travel data eSIM",
+              "Double-check Sunday rest days, exits, and Apple Maps walking routes"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Why is Taiwanese oyster vermicelli eaten with a spoon instead of chopsticks?",
+        "a": "The silky wheat threads are simmered in a lightly thickened bonito broth so they glide straight onto a spoon along with oysters and braised intestines — making it effortless to eat standing up at stalls like Ay-Chung."
+      },
+      {
+        "q": "Does Ay-Chung Flour-Rice Noodle in Ximen contain oysters?",
+        "a": "No — Ay-Chung serves braised pork intestine vermicelli only (no oysters). If you want oysters or mixed toppings, visit Shuanglian Oyster Vermicelli, Mianxian Legend, Leye Vermicelli, Chun Lai, or Youkukou."
+      },
+      {
+        "q": "Which Taipei oyster vermicelli shops are open on Sundays?",
+        "a": "Shuanglian Oyster Vermicelli, Mianxian Legend, and Leye Vermicelli all close on Sundays. On Sundays, head to Ay-Chung in Ximen (09:00–23:00), Chun Lai at Houshanpi (07:30–20:30, closed Mondays), or Youkukou in Xinpu (09:30–19:00)."
+      },
+      {
+        "q": "Can I order vermicelli without pork intestines or without oysters?",
+        "a": "Yes. Most stalls happily customize your bowl as oysters only ('zhǐ yào ézǎi'), intestines only ('zhǐ yào dàcháng'), or plain broth vermicelli ('qīng miànxiàn')."
+      }
+    ]
+  }
+}

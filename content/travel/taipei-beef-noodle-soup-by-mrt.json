@@ -1,0 +1,562 @@
+{
+  "slug": "taipei-beef-noodle-soup-by-mrt",
+  "title": "台北牛肉麵捷運美食攻略（2026）：6 家紅燒、清燉、番茄刀削與 24 小時名店實測比較",
+  "region": "台灣",
+  "city": "台北",
+  "date": "2026-12-14",
+  "description": "搭台北捷運吃遍 6 家實測牛肉麵名店：東門永康牛肉麵、台北車站劉山東、國父紀念館清真中國牛肉麵食館、北門 24 小時富宏牛肉麵、忠孝新生濟南牛肉麵與南門市場合歡刀削麵館，附實測價格、出口與點餐指南。",
+  "tldr": [
+    "快速結論：台北牛肉麵分成「重口川味紅燒（永康牛肉麵 $300 起、濟南牛肉麵 $230）」、「蒜香清燉／紅燒雙強（劉山東 $240、清真中國牛肉麵外送參考 $265）」、「濃郁番茄刀削麵（合歡刀削麵館 $130–$150）」與「24 小時平價老店（富宏牛肉麵 $110）」，6 家全都在台北捷運步行 3–8 分鐘圈內。",
+    "營業時間跨度涵蓋全天候：早上 08:00 可吃劉山東小吃店（週日休），午間限定看合歡刀削麵館（10:00–15:00，週一休），紅眼班機或半夜宵夜直接搭綠線到北門站吃 24 小時富宏牛肉麵。",
+    "點餐記住三大關鍵詞：湯頭選「紅燒／清燉／番茄」、肉塊選「半筋半肉」、麵體選「寬麵／細麵／刀削麵」，再加一小碟酸菜更提味。"
+  ],
+  "places": [
+    {
+      "name": "永康牛肉麵",
+      "nameEn": "Yong Kang Beef Noodle",
+      "localName": "永康牛肉麵",
+      "localAddress": "台北市大安區永康街2巷7號",
+      "metro": "捷運淡水信義線／中和新蘆線東門站 3 號出口步行約 4 分鐘",
+      "metroEn": "MRT Red/Orange Line Dongmen Station Exit 3 (~4-min walk)",
+      "category": "川味豆瓣紅燒牛肉麵",
+      "categoryEn": "Iconic Spicy-Braised Beef Noodles",
+      "curation": "永康商圈最具國際知名度的紅燒牛肉麵老字號，豆瓣醬湯頭濃郁微辣、燉煮牛腱與牛筋軟嫩入味；實測參考價紅燒牛肉麵小碗 $300 起，每日 11:00–20:30 營業。",
+      "curationEn": "Yongkang Street's world-famous Sichuan-style braised beef noodle institution known for rich fermented-chili-bean broth and fork-tender beef shank. Reference price: small bowl from NT$300; open daily 11:00–20:30.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E6%B0%B8%E5%BA%B7%E7%89%9B%E8%82%89%E9%BA%B5+%E6%B0%B8%E5%BA%B7%E8%A1%972%E5%B7%B77%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "劉山東小吃店",
+      "nameEn": "Liu Shandong Beef Noodles",
+      "localName": "劉山東小吃店",
+      "localAddress": "台北市中正區開封街一段14巷2號",
+      "metro": "捷運淡水信義線／板南線台北車站地下街 Z6 出口步行不到 5 分鐘",
+      "metroEn": "MRT Red/Blue Line Taipei Main Station Underground Mall Exit Z6 (<5-min walk)",
+      "category": "老城巷弄・手工粗麵",
+      "categoryEn": "Heritage Alley Hand-Cut Noodles",
+      "curation": "藏身台北車站旁開封街窄巷數十年的老字號，手工粗麵紮實有咬勁，桌上整碗豆豉與蒜頭隨意加更是特色；實測參考價紅燒牛肉麵 $240，週一至週六自 08:00 營業（週日休），早起就能吃牛肉麵。",
+      "curationEn": "Decades-old Taipei Main Station alley favorite serving springy thick hand-cut noodles in hearty broth with tabletop fermented black beans and whole garlic cloves. Reference price: NT$240; Mon–Sat from 08:00 (closed Sun).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E5%8A%89%E5%B1%B1%E6%9D%B1%E5%B0%8F%E5%90%83%E5%BA%97+%E9%96%8B%E5%B0%81%E8%A1%97%E4%B8%80%E6%AE%B514%E5%B7%B72%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "清真中國牛肉麵食館",
+      "nameEn": "Halal Chinese Beef Noodles",
+      "localName": "清真中國牛肉麵食館",
+      "localAddress": "台北市大安區延吉街137巷7弄1號",
+      "metro": "捷運板南線國父紀念館站 1 號出口步行約 3 分鐘",
+      "metroEn": "MRT Blue Line Sun Yat-sen Memorial Hall Exit 1 (~3-min walk)",
+      "category": "招牌清燉牛肉麵",
+      "categoryEn": "Clear-Broth Halal Beef Noodles",
+      "curation": "主打以牛骨長時間慢熬、清澈甘甜卻香氣飽滿的招牌清燉牛肉麵，適合不吃辣或想喝原味牛骨湯頭的旅人；實測參考價清燉牛肉麵外送 NT$265（現場依店內菜單為準），11:30–14:00、17:00–20:30（週三公休）。",
+      "curationEn": "East District benchmark for crystal-clear slow-simmered beef bone broth (qīngdùn) prized by diners who want pure savory depth without heavy soy or chili. Reference price: NT$265 (delivery menu reference; check in-store); open 11:30–14:00 & 17:00–20:30 (closed Wed).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E6%B8%85%E7%9C%9F%E4%B8%AD%E5%9C%8B%E7%89%9B%E8%82%89%E9%BA%B5%E9%A3%9F%E9%A4%A8+%E5%BB%B6%E5%90%89%E8%A1%97137%E5%B7%B77%E5%BC%841%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "富宏牛肉麵",
+      "nameEn": "Fu Hong Beef Noodles",
+      "localName": "富宏牛肉麵",
+      "localAddress": "台北市萬華區洛陽街67-69號",
+      "metro": "捷運松山新店線北門站 1 號出口步行約 8 分鐘",
+      "metroEn": "MRT Green Line Beimen Station Exit 1 (~8-min walk)",
+      "category": "24 小時高 CP 紅燒",
+      "categoryEn": "24-Hour Value Beef Noodles",
+      "curation": "西門與北門一帶最出名的 24 小時平價牛肉麵名店，小碗紅燒牛肉麵實測只要 $110，桌上辣牛油與酸菜自由加，無論深夜落地或凌晨嘴饞隨時都有熱湯。",
+      "curationEn": "Taipei's famous 24-hour budget beef noodle house near Beimen and Ximen — a small bowl of braised beef noodles is just NT$110 with tabletop chili beef tallow and pickled mustard greens. Open 24 hours.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E5%AF%8C%E5%AE%8F%E7%89%9B%E8%82%89%E9%BA%B5+%E6%B4%9B%E9%99%BD%E8%A1%9767-69%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "濟南牛肉麵",
+      "nameEn": "Jinan Beef Noodles",
+      "localName": "濟南牛肉麵",
+      "localAddress": "台北市中正區濟南路二段60之3號",
+      "metro": "捷運板南線／中和新蘆線忠孝新生站 6 號出口步行約 3 分鐘",
+      "metroEn": "MRT Blue/Orange Line Zhongxiao Xinsheng Exit 6 (~3-min walk)",
+      "category": "上班族激推紅燒名店",
+      "categoryEn": "Rich Soy-Braised Local Favorite",
+      "curation": "忠孝新生站旁深獲在地饕客好評的紅燒牛肉麵老店，湯頭厚實不油膩、肉塊份量有誠意；實測參考價紅燒牛肉麵（小）$230，週一至週五 11:00–21:00、週六 11:00–16:00（週日公休）。",
+      "curationEn": "Neighborhood favorite three minutes from Zhongxiao Xinsheng Exit 6 serving deeply savory braised beef broth and tender chunks without heavy grease. Reference price: NT$230 (small); Mon–Fri 11:00–21:00, Sat 11:00–16:00 (closed Sun).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E6%BF%9F%E5%8D%97%E7%89%9B%E8%82%89%E9%BA%B5+%E6%BF%9F%E5%8D%97%E8%B7%AF%E4%BA%8C%E6%AE%B560%E4%B9%8B3%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "合歡刀削麵館",
+      "nameEn": "He Huan Knife-Cut Noodles",
+      "localName": "合歡刀削麵館",
+      "localAddress": "中正區羅斯福路一段8號2樓",
+      "metro": "捷運淡水信義線／松山新店線中正紀念堂站 2 號出口步行約 3–5 分鐘",
+      "metroEn": "MRT Red/Green Line Chiang Kai-shek Memorial Hall Exit 2 (~3–5-min walk, Nanmen Market 2F)",
+      "category": "番茄煮牛肉刀削麵",
+      "categoryEn": "Tomato Beef Knife-Cut Noodles",
+      "curation": "南門市場二樓美食街排隊王，現削厚實刀削麵極富彈性，招牌「番茄煮牛肉麵」酸甜開胃、價位親民；實測參考價 $130–$150，營業時間 10:00–15:00（週末到 15:30，週一休）。",
+      "curationEn": "Nanmen Market 2F food-court standout shaving thick, bouncy knife-cut noodles straight into bubbling tomato beef broth. Reference price: NT$130–NT$150; open 10:00–15:00 (weekends to 15:30; closed Mon).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E5%90%88%E6%AD%A1%E5%88%80%E5%89%8A%E9%BA%B5%E9%A4%A8+%E7%BE%85%E6%96%AF%E7%A6%8F%E8%B7%AF%E4%B8%80%E6%AE%B58%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "台北 6 家必吃牛肉麵捷運比較表（湯頭、價格與營業時間）",
+      "paragraphs": [
+        {
+          "text": "台北被譽為牛肉麵之都，從 NT$110 的 24 小時平民老店到 NT$300 起的永康街排隊名店各有擁護者。以下 6 家皆為 Savvy 台北捷運實測名單，一次涵蓋紅燒、清燉與番茄刀削三大流派："
+        }
+      ],
+      "table": {
+        "caption": "台北捷運 6 家實測牛肉麵名店比較表",
+        "columns": [
+          "店家",
+          "捷運站與出口步行",
+          "風格與招牌",
+          "實測參考價",
+          "營業時間／公休日"
+        ],
+        "rows": [
+          [
+            "永康牛肉麵",
+            "東門站（紅／橘線）3 號出口步行約 4 分鐘",
+            "川味豆瓣紅燒牛肉麵（小碗）",
+            "$300 起",
+            "每日 11:00–20:30"
+          ],
+          [
+            "劉山東小吃店",
+            "台北車站（紅／藍線）地下街 Z6 出口步行不到 5 分鐘",
+            "紅燒牛肉麵（手工粗麵配豆豉蒜頭）",
+            "$240",
+            "週一至週六自 08:00（週日休）"
+          ],
+          [
+            "清真中國牛肉麵食館",
+            "國父紀念館站（藍線）1 號出口步行約 3 分鐘",
+            "招牌清燉牛肉麵",
+            "外送參考 NT$265",
+            "11:30–14:00、17:00–20:30（週三公休）"
+          ],
+          [
+            "富宏牛肉麵",
+            "北門站（綠線）1 號出口步行約 8 分鐘",
+            "24 小時平價紅燒牛肉麵（小）",
+            "$110",
+            "24 小時營業"
+          ],
+          [
+            "濟南牛肉麵",
+            "忠孝新生站（藍／橘線）6 號出口步行約 3 分鐘",
+            "醇厚紅燒牛肉麵（小）",
+            "$230",
+            "週一至週五 11:00–21:00；週六 11:00–16:00（週日公休）"
+          ],
+          [
+            "合歡刀削麵館",
+            "中正紀念堂站（紅／綠線）2 號出口步行約 3–5 分鐘",
+            "番茄煮牛肉麵（現削刀削麵）",
+            "$130–$150",
+            "10:00–15:00（週末到 15:30，週一休）"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "點餐中文與發音指南（湯頭、半筋半肉與麵條粗細一次選對）",
+      "paragraphs": [
+        {
+          "text": "進台北牛肉麵店通常會需要選三件事：湯頭（紅燒／清燉／番茄）、肉的部位（全肉或半筋半肉）以及麵條種類。以下 5 句中文直接幫你點出最合胃口的一碗："
+        }
+      ],
+      "table": {
+        "caption": "台北牛肉麵點餐中文與拼音速查表",
+        "columns": [
+          "中文說法",
+          "拼音",
+          "意思與點餐秘訣"
+        ],
+        "rows": [
+          [
+            "紅燒半筋半肉麵",
+            "Hóngshāo bànjīn bànròu miàn",
+            "濃郁醬香紅燒湯頭，一半軟嫩牛腱肉＋一半入口即化牛筋，最受歡迎點法。"
+          ],
+          [
+            "清燉牛肉麵",
+            "Qīngdùn niúròumiàn",
+            "清澈鮮甜牛骨高湯、不辣不重鹹，推薦在清真中國牛肉麵食館必點。"
+          ],
+          [
+            "要粗麵／細麵／刀削麵",
+            "Yào cūmiàn / xìmiàn / dāoxiāomiàn",
+            "粗麵與刀削麵最會巴湯且有嚼勁；喜歡滑順口感選細麵。"
+          ],
+          [
+            "不要辣／小辣",
+            "Bùyào là / Xiǎolà",
+            "川味紅燒湯頭本身多帶微辣，怕辣可改點清燉或番茄湯頭。"
+          ],
+          [
+            "一盤小菜（花干／海帶）",
+            "Yī pán xiǎocài (huāgān / hǎidài)",
+            "滷花干吸飽牛骨湯汁超絕配，通常在入口櫃檯自取或劃單。"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "台北牛肉麵捷運路線建議＆延伸閱讀",
+      "paragraphs": [
+        {
+          "text": "藍線（板南線）串聯台北車站（劉山東）、忠孝新生（濟南牛肉麵）與國父紀念館（清真中國牛肉麵食館）；紅線與綠線交會的中正紀念堂站可中午先吃南門市場二樓合歡刀削麵館，隔一站東門站就是永康牛肉麵；半夜想吃則到綠線北門站富宏牛肉麵。查看各站完整美食清單：",
+          "links": [
+            {
+              "label": "東門站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/dongmen"
+            },
+            {
+              "label": "台北車站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/taipei-main-station"
+            },
+            {
+              "label": "國父紀念館站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/sun-yat-sen-memorial-hall"
+            },
+            {
+              "label": "北門站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/beimen"
+            },
+            {
+              "label": "忠孝新生站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/zhongxiao-xinsheng"
+            },
+            {
+              "label": "中正紀念堂站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/chiang-kai-shek-memorial-hall"
+            }
+          ]
+        },
+        {
+          "text": "繼續探索 Savvy 台灣經典小吃捷運系列：",
+          "links": [
+            {
+              "label": "台北蛋餅捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-dan-bing-by-mrt"
+            },
+            {
+              "label": "台北滷肉飯捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-lu-rou-fan-by-mrt"
+            },
+            {
+              "label": "台北蚵仔麵線捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-oyster-vermicelli-by-mrt"
+            },
+            {
+              "label": "台北剉冰與豆花捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-shaved-ice-and-douhua-by-mrt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "台北牛肉麵行程交通票券、住宿與 eSIM 預訂比較",
+      "paragraphs": [
+        {
+          "text": "多數牛肉麵老店現場仍以台幣現金為主；若需安排桃園機場捷運、台北景點套票、藍線／紅線周邊飯店或台灣上網 eSIM，可比較以下管道："
+        }
+      ],
+      "table": {
+        "caption": "台北牛肉麵行程票券、住宿與 eSIM 預訂比較",
+        "columns": [
+          "平台／管道",
+          "主要優勢",
+          "推薦預訂項目",
+          "適合對象"
+        ],
+        "rows": [
+          [
+            "Klook",
+            "繁體中文介面、QR 憑證即買即用",
+            "桃園機場捷運車票、台北 101 觀景台門票、北北基好玩卡",
+            "想把東門永康牛肉麵與信義區景點排在一起的旅人"
+          ],
+          [
+            "KKday",
+            "機場接送與在地行程選擇完整",
+            "桃園機場專車接送、台北老城美食包車導覽",
+            "帶長輩或行李多、落地想直奔飯店放行李的旅客"
+          ],
+          [
+            "Trip.com",
+            "東門、忠孝新生與台北車站飯店比價直覺",
+            "藍線／紅線交會站（台北車站、忠孝新生、東門）飯店",
+            "想住捷運轉乘樞紐、輕鬆吃遍各大名店的旅人"
+          ],
+          [
+            "Trip.com eSIM",
+            "免換實體卡、掃碼即時開通",
+            "台灣 5G 旅遊數據 eSIM",
+            "即時查詢午休時段、公休日與地下街出口導航"
+          ]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "q": "第一次吃台北牛肉麵，紅燒跟清燉應該怎麼選？",
+      "a": "紅燒（如永康牛肉麵、濟南牛肉麵、劉山東）以豆瓣醬、醬油與香料慢燉，風味濃厚帶微辣；清燉（如清真中國牛肉麵食館）強調原味牛骨清湯與甘甜尾韻，不吃辣的人強烈推薦先從清燉或番茄湯頭（合歡刀削麵館）入門。"
+    },
+    {
+      "q": "台北哪一家知名牛肉麵 24 小時營業？",
+      "a": "位於北門站 1 號出口步行約 8 分鐘的「富宏牛肉麵」（萬華區洛陽街 67-69 號）24 小時全年營業，小碗紅燒牛肉麵實測只要 NT$110，非常適合紅眼班機或深夜宵夜。"
+    },
+    {
+      "q": "桌上的酸菜跟辣牛油應該什麼時候加？",
+      "a": "建議先喝兩口原味熱湯感受店家湯底，吃一半再夾一匙酸菜或加少許辣牛油，既不會一開始蓋掉湯頭層次，又能享受兩種不同風味。"
+    },
+    {
+      "q": "早上也能吃到台北名店牛肉麵嗎？",
+      "a": "可以！台北車站地下街 Z6 出口步行不到 5 分鐘的「劉山東小吃店」週一至週六早上 08:00 就開門（週日休），南門市場二樓的「合歡刀削麵館」則自 10:00 開始供應至 15:00（週末到 15:30，週一休）。"
+    }
+  ],
+  "en": {
+    "title": "Best Beef Noodle Soup in Taipei by MRT (2026)",
+    "region": "Taiwan",
+    "city": "Taipei",
+    "description": "Compare 6 verified Taipei beef noodle soup (niúròu miàn) institutions by MRT — braised, clear-broth halal, tomato knife-cut, and 24-hour budget classics — with verified TWD prices, exits, hours, and Mandarin ordering tips.",
+    "tldr": [
+      "Quick Answer: Taipei's best beef noodle soup spans four styles across six MRT stops — Sichuan-braised Yong Kang (Dongmen, from NT$300), alley-side hand-cut Liu Shandong (Taipei Main Station, NT$240), clear-broth Halal Chinese Beef Noodles (Sun Yat-sen Memorial Hall, NT$265 delivery ref.), 24-hour budget Fu Hong (Beimen, NT$110), savory Jinan (Zhongxiao Xinsheng, NT$230), and tomato knife-cut He Huan (CKS Memorial Hall, NT$130–NT$150).",
+      "Timing matters: Liu Shandong opens at 08:00 (Mon–Sat), He Huan is lunch-only (10:00–15:00, closed Mon), Halal Chinese closes Wednesdays with an afternoon break, and Fu Hong never closes.",
+      "Order 'hóngshāo' for rich soy-chili broth, 'qīngdùn' for pure clear bone broth, and 'bànjīn bànròu' for the half-beef, half-tendon cut."
+    ],
+    "sections": [
+      {
+        "heading": "Quick Answer & 6 Verified Taipei Beef Noodle Soup Shops by MRT",
+        "paragraphs": [
+          {
+            "text": "Taipei treats beef noodle soup (niúròu miàn) as a culinary obsession, ranging from NT$110 round-the-clock bowls to NT$300+ Yongkang Street legends. Every shop below comes directly from Savvy's verified Taipei MRT directory with exact reference prices, station exits, and hours:"
+          }
+        ],
+        "table": {
+          "caption": "6 Verified Taipei Beef Noodle Soup Shops by MRT Station",
+          "columns": [
+            "Shop",
+            "MRT Station & Exit / Walk",
+            "Style & Signature",
+            "Verified Price",
+            "Hours / Closed Day"
+          ],
+          "rows": [
+            [
+              "Yong Kang Beef Noodle (永康牛肉麵)",
+              "Dongmen (Red/Orange Line) Exit 3 · ~4-min walk",
+              "Sichuan-style spicy braised beef noodles (small)",
+              "From NT$300",
+              "Daily 11:00–20:30"
+            ],
+            [
+              "Liu Shandong Beef Noodles (劉山東小吃店)",
+              "Taipei Main Station (Red/Blue Line) Underground Exit Z6 · <5-min walk",
+              "Braised beef noodles with thick hand-cut noodles & tabletop garlic",
+              "NT$240",
+              "Mon–Sat from 08:00 (Closed Sun)"
+            ],
+            [
+              "Halal Chinese Beef Noodles (清真中國牛肉麵食館)",
+              "Sun Yat-sen Memorial Hall (Blue Line) Exit 1 · ~3-min walk",
+              "Signature clear-broth (qīngdùn) halal beef noodles",
+              "NT$265 (delivery menu ref.)",
+              "11:30–14:00, 17:00–20:30 (Closed Wed)"
+            ],
+            [
+              "Fu Hong Beef Noodles (富宏牛肉麵)",
+              "Beimen (Green Line) Exit 1 · ~8-min walk",
+              "24-hour budget braised beef noodles (small)",
+              "NT$110",
+              "Open 24 hours"
+            ],
+            [
+              "Jinan Beef Noodles (濟南牛肉麵)",
+              "Zhongxiao Xinsheng (Blue/Orange Line) Exit 6 · ~3-min walk",
+              "Deeply savory braised beef noodles (small)",
+              "NT$230",
+              "Mon–Fri 11:00–21:00; Sat 11:00–16:00 (Closed Sun)"
+            ],
+            [
+              "He Huan Knife-Cut Noodles (合歡刀削麵館)",
+              "Chiang Kai-shek Memorial Hall (Red/Green Line) Exit 2 · ~3–5-min walk",
+              "Tomato beef soup with hand-shaved knife-cut noodles (Nanmen Market 2F)",
+              "NT$130–NT$150",
+              "10:00–15:00 (Weekends to 15:30; Closed Mon)"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "How to Order Beef Noodle Soup in Chinese + Pronunciation",
+        "paragraphs": [
+          {
+            "text": "When ordering beef noodle soup in Taipei, you typically choose broth style, cut of beef, and noodle thickness. Use these five Mandarin phrases to order with confidence:"
+          }
+        ],
+        "table": {
+          "caption": "Essential Mandarin Phrases for Ordering Beef Noodle Soup in Taipei",
+          "columns": [
+            "Phrase (Traditional Chinese)",
+            "Pinyin",
+            "English Meaning & Ordering Tip"
+          ],
+          "rows": [
+            [
+              "紅燒半筋半肉麵",
+              "Hóngshāo bànjīn bànròu miàn",
+              "Braised half-beef, half-tendon noodle soup — rich soy-chili broth with melt-in-your-mouth tendon."
+            ],
+            [
+              "清燉牛肉麵",
+              "Qīngdùn niúròumiàn",
+              "Clear-broth beef noodle soup — delicate, aromatic bone broth with zero chili heat."
+            ],
+            [
+              "粗麵／細麵／刀削麵",
+              "Cūmiàn / Xìmiàn / Dāoxiāomiàn",
+              "Thick noodles / thin noodles / knife-cut noodles — thick and knife-cut hold rich broth best."
+            ],
+            [
+              "不要辣／小辣",
+              "Bùyào là / Xiǎolà",
+              "No spice / mild spice — note that Sichuan-style braised broths have gentle built-in heat."
+            ],
+            [
+              "加點花干／酸菜",
+              "Jiādiǎn huāgān / suāncài",
+              "Order braised spongy tofu (huāgān) as a side, and add pickled mustard greens (suāncài) halfway through."
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "Plan Your MRT Beef Noodle Crawl & Related Dish Guides",
+        "paragraphs": [
+          {
+            "text": "Ride the Blue Line to hit three heavyweights in a single straight line: Liu Shandong (Taipei Main Station), Jinan Beef Noodles (Zhongxiao Xinsheng), and Halal Chinese Beef Noodles (Sun Yat-sen Memorial Hall). Pair CKS Memorial Hall (He Huan at Nanmen Market) with one-stop neighbor Dongmen (Yong Kang Beef Noodle), or drop by Beimen's Fu Hong any time of night. Explore each station's full verified dining guide:",
+            "links": [
+              {
+                "label": "Dongmen MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/dongmen"
+              },
+              {
+                "label": "Taipei Main Station MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/taipei-main-station"
+              },
+              {
+                "label": "Sun Yat-sen Memorial Hall MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/sun-yat-sen-memorial-hall"
+              },
+              {
+                "label": "Beimen MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/beimen"
+              },
+              {
+                "label": "Zhongxiao Xinsheng MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/zhongxiao-xinsheng"
+              },
+              {
+                "label": "Chiang Kai-shek Memorial Hall MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/chiang-kai-shek-memorial-hall"
+              }
+            ]
+          },
+          {
+            "text": "Keep exploring Taipei's signature dishes by MRT with our sibling guides:",
+            "links": [
+              {
+                "label": "Best Dan Bing in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-dan-bing-by-mrt"
+              },
+              {
+                "label": "Best Lu Rou Fan in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-lu-rou-fan-by-mrt"
+              },
+              {
+                "label": "Best Oyster Vermicelli in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-oyster-vermicelli-by-mrt"
+              },
+              {
+                "label": "Best Shaved Ice & Douhua in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-shaved-ice-and-douhua-by-mrt"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Taipei MRT Hotels, Airport Express & eSIM Booking Comparison",
+        "paragraphs": [
+          {
+            "text": "Traditional beef noodle counters are mostly cash-first; before flying, compare these platforms for Airport MRT tickets, Blue/Red Line hotels, and instant Taiwan travel data:"
+          }
+        ],
+        "table": {
+          "caption": "Taipei Beef Noodle Trip Transit, Hotel & eSIM Comparison",
+          "columns": [
+            "Platform",
+            "Language & Payment",
+            "Best Used For",
+            "Why It Fits This Itinerary"
+          ],
+          "rows": [
+            [
+              "Klook",
+              "English UI · Apple Pay & international cards",
+              "Taoyuan Airport MRT tickets, Taipei 101 Observatory & Taipei Fun Pass",
+              "Easy pairing with Yong Kang Beef Noodle in Dongmen and Xinyi sights"
+            ],
+            [
+              "KKday",
+              "English UI · Instant mobile vouchers",
+              "TPE private airport transfers & Taipei culinary day tours",
+              "Ideal for dropping luggage fast before lunch service closes at 14:00"
+            ],
+            [
+              "Trip.com",
+              "English UI · International credit cards",
+              "Hotels near Taipei Main Station, Zhongxiao Xinsheng & Dongmen",
+              "Stay right on the Blue/Red interchange for every bowl on this list"
+            ],
+            [
+              "Trip.com eSIM",
+              "Instant QR install · Keep home SIM active",
+              "High-speed Taiwan 5G travel data eSIM",
+              "Navigate Taipei Main Station Underground Exit Z6 and afternoon breaks"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Should first-timers order braised (hongshao) or clear-broth (qingdun) beef noodles?",
+        "a": "Braised (hóngshāo, like Yong Kang, Jinan, and Liu Shandong) delivers rich soy, fermented chili bean paste, and aromatic spice; clear-broth (qīngdùn, like Halal Chinese Beef Noodles) highlights pure slow-simmered beef bone flavor with no chili heat. If you love tangy-savory comfort, try tomato knife-cut noodles at He Huan."
+      },
+      {
+        "q": "Which famous Taipei beef noodle shop is open 24 hours?",
+        "a": "Fu Hong Beef Noodles (67-69 Luoyang St, ~8-min walk from Beimen MRT Exit 1) runs 24 hours a day and charges just NT$110 for a small braised bowl, making it the go-to choice for late-night arrivals."
+      },
+      {
+        "q": "When should I add the tabletop pickled mustard greens (suancai)?",
+        "a": "Taste the unaltered broth first for a few spoonfuls, then stir in pickled mustard greens (suāncài) and a dab of chili beef oil halfway through so you experience both the pure broth and the tangy-rich finish."
+      },
+      {
+        "q": "Can I eat beef noodle soup for breakfast in Taipei?",
+        "a": "Yes — Liu Shandong Beef Noodles (Taipei Main Station Underground Mall Exit Z6) starts serving at 08:00 Monday through Saturday (closed Sundays), and Fu Hong near Beimen serves around the clock."
+      }
+    ]
+  }
+}

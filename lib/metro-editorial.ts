@@ -1051,3 +1051,113 @@ export function enMetroHubSchema({
     ],
   };
 }
+
+const STATION_TRAVEL_SLUGS: Record<string, readonly string[]> = {
+  "xingtian-temple": ["taipei-xingtiangong-food", "taipei-traditional-breakfast"],
+  "raohe-songshan": ["taipei-raohe-vs-ningxia-night-market"],
+  shuanglian: ["taipei-raohe-vs-ningxia-night-market", "taipei-traditional-breakfast"],
+  zhongshan: ["taipei-raohe-vs-ningxia-night-market"],
+  daqiaotou: ["taipei-raohe-vs-ningxia-night-market", "taipei-traditional-breakfast"],
+  "shandao-temple": ["taipei-traditional-breakfast"],
+  daan: ["taipei-traditional-breakfast"],
+  "taipei-101-world-trade-center": ["taipei-dec-2026-exhibitions"],
+  "shanghai-yuyuan": ["shanghai-bib-gourmand", "shanghai-streets-disney"],
+  "shanghai-jingan-temple": ["shanghai-bib-gourmand", "shanghai-wukang-walk"],
+  "shanghai-jiaotong-university": ["shanghai-wukang-walk", "shanghai-bib-gourmand"],
+  "shanghai-dapuqiao": ["shanghai-bib-gourmand", "shanghai-wukang-walk"],
+};
+
+export type EnglishTravelGuideRef = {
+  slug: string;
+  en: {
+    city: string;
+    sections?: readonly {
+      paragraphs?: readonly {
+        links?: readonly { href: string }[];
+      }[];
+    }[];
+  };
+};
+
+const EN_METRO_PATH_RE = /^\/en\/metro\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/;
+const SAVVY_HOSTS = new Set(["savvy.jeezlabs.io", "www.savvy.jeezlabs.io"]);
+
+function extractLinkedStationSlugs(guide: EnglishTravelGuideRef): string[] {
+  const slugs: string[] = [];
+  for (const section of guide.en.sections ?? []) {
+    for (const paragraph of section.paragraphs ?? []) {
+      for (const link of paragraph.links ?? []) {
+        let pathname: string | null = null;
+        if (link.href.startsWith("/")) {
+          pathname = link.href.split(/[?#]/, 1)[0];
+        } else {
+          try {
+            const parsed = new URL(link.href);
+            if (parsed.protocol === "https:" && SAVVY_HOSTS.has(parsed.hostname.toLowerCase())) {
+              pathname = parsed.pathname;
+            }
+          } catch {
+            continue;
+          }
+        }
+        const match = pathname ? EN_METRO_PATH_RE.exec(pathname) : null;
+        if (match) slugs.push(match[1]);
+      }
+    }
+  }
+  return slugs;
+}
+
+const stationToGuidesCache = new WeakMap<
+  readonly EnglishTravelGuideRef[],
+  Map<string, EnglishTravelGuideRef[]>
+>();
+
+function getReverseStationGuideIndex(
+  guides: readonly EnglishTravelGuideRef[],
+): Map<string, EnglishTravelGuideRef[]> {
+  const cached = stationToGuidesCache.get(guides);
+  if (cached) return cached;
+  const index = new Map<string, EnglishTravelGuideRef[]>();
+  for (const guide of guides) {
+    for (const stationSlug of new Set(extractLinkedStationSlugs(guide))) {
+      const bucket = index.get(stationSlug);
+      if (bucket) bucket.push(guide);
+      else index.set(stationSlug, [guide]);
+    }
+  }
+  stationToGuidesCache.set(guides, index);
+  return index;
+}
+
+/**
+ * Bidirectional station -> English travel guide cross-linker.
+ * Combines automatic reverse links derived from `/en/metro/<slug>` links inside
+ * English travel guides with curated station-to-travel mappings, deduplicated.
+ */
+export function relatedEnglishTravelGuidesForStation<T extends EnglishTravelGuideRef>(
+  station: Pick<FoodStation, "slug" | "city">,
+  guides: readonly T[],
+): T[] {
+  const bySlug = new Map(guides.map((g) => [g.slug, g]));
+  const reverseIndex = getReverseStationGuideIndex(guides);
+  const seen = new Set<string>();
+  const matched: T[] = [];
+
+  const pushUnique = (guide: T | undefined) => {
+    if (!guide || seen.has(guide.slug)) return;
+    seen.add(guide.slug);
+    matched.push(guide);
+  };
+
+  for (const guide of (reverseIndex.get(station.slug) ?? []) as T[]) {
+    pushUnique(guide);
+  }
+  for (const slug of STATION_TRAVEL_SLUGS[station.slug] ?? []) {
+    pushUnique(bySlug.get(slug));
+  }
+
+  if (matched.length > 0) return matched;
+  const targetCity = station.city === "shanghai" ? "Shanghai" : "Taipei";
+  return guides.filter((g) => g.en.city === targetCity).slice(0, 3);
+}
