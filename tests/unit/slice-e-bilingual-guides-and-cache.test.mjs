@@ -38,9 +38,10 @@ test("proxy.ts, next.config.ts, and vercel.json preserve CDN HTML caching, Edge 
   assert.match(proxySource, /path\.startsWith\("\/en\/"\)/);
   assert.match(proxySource, /if \(!isPublicCacheableHtmlPath\(path\)\)/);
   assert.match(nextConfigSource, /s-maxage=3600,\s*stale-while-revalidate=86400/);
+  assert.match(nextConfigSource, /source:\s*"\/"/);
   assert.match(nextConfigSource, /source:\s*"\/explore"/);
   assert.match(nextConfigSource, /source:\s*"\/en\/:path\*"/);
-  assert.ok(Array.isArray(vercelConfig.headers) && vercelConfig.headers.length >= 1);
+  assert.ok(Array.isArray(vercelConfig.headers) && vercelConfig.headers.length >= 2);
   const varyRule = vercelConfig.headers[0];
   assert.match(varyRule.source, /\bexplore\b/);
   assert.match(varyRule.source, /zh-tw\|en/);
@@ -48,5 +49,13 @@ test("proxy.ts, next.config.ts, and vercel.json preserve CDN HTML caching, Edge 
     varyRule.headers.some(
       (h) => h.key === "Vary" && h.value.split(/,\s*/).includes("Accept"),
     ),
+  );
+  const rootVaryRule = vercelConfig.headers.find((r) => r.source === "/");
+  assert.ok(
+    rootVaryRule &&
+      rootVaryRule.headers.some(
+        (h) => h.key === "Vary" && h.value.split(/,\s*/).includes("Accept"),
+      ),
+    "vercel.json must apply Edge Vary: Accept to /",
   );
 });

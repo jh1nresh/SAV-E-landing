@@ -646,6 +646,15 @@ function SiteFooter() {
             ko="상하이 지하철 맛집"
           />
         </a>
+        <a href={hrefWithLang("/planner", lang)}>
+          <BilingualText
+            zh="行程工作台"
+            zhHans="行程工作台"
+            en="Trip Planner"
+            ja="旅程プランナー"
+            ko="여행 플래너"
+          />
+        </a>
         <a href={hrefWithLang("/privacy", lang)}>
           <BilingualText
             zh="Savvy 隱私權政策"

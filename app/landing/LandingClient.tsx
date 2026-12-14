@@ -646,6 +646,8 @@ export function EarlyAccessFormCard({
    Crisp Pure-White Kree8-Inspired Conversion Architecture
    ============================================================================ */
 
+const LEGACY_WORKSPACE_HASH_RE = /^#(?:app|trips|collection|atlas|journey)(?:\?.*)?$/i;
+
 export function LandingClient() {
   const { lang } = useSiteLang();
   const [activeClueIdx, setActiveClueIdx] = useState(0);
@@ -662,6 +664,19 @@ export function LandingClient() {
   const activeClue = DEMO_CLUES[activeClueIdx];
   const isStamped = Boolean(stampedMap[activeClue.id]);
   const activeCraft = CRAFT_SCREENS[activeCraftIdx] ?? CRAFT_SCREENS[0];
+
+  useEffect(() => {
+    const redirectIfLegacyWorkspaceHash = () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("screenshot") === "1") return;
+      if (LEGACY_WORKSPACE_HASH_RE.test(window.location.hash)) {
+        window.location.replace(`/planner${window.location.search}${window.location.hash}`);
+      }
+    };
+    redirectIfLegacyWorkspaceHash();
+    window.addEventListener("hashchange", redirectIfLegacyWorkspaceHash);
+    return () => window.removeEventListener("hashchange", redirectIfLegacyWorkspaceHash);
+  }, []);
 
   useEffect(() => {
     setShowDriverCard(false);

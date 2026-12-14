@@ -91,6 +91,8 @@ export default function RootLayout({
         />
         <script defer src="/trips/vendor/sakuga-vfx/core.js" />
         <script defer src="/assets/sakura-effects.js" />
+        <link rel="service-desc" href="/openapi.json" type="application/json" />
+        <link rel="service-doc" href="/docs" />
         <link rel="describedby" href="/llms.txt" />
         <script dangerouslySetInnerHTML={{ __html: LANG_BOOT_SCRIPT }} />
       </head>
