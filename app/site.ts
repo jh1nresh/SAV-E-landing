@@ -114,7 +114,7 @@ export function applyWorkspaceDownloadUrls(
 
 /**
  * Injects sanitized `<meta name="savvy-apple-pt">` and `<meta name="savvy-funnel-beacon">`
- * tags into standalone static HTML (`/` , `/earlyaccess`, `/planner`) before `</head>`.
+ * tags into standalone static HTML before `</head>`.
  * Invalid, non-HTTPS, or XSS-bearing values are strictly dropped.
  */
 export function injectStaticAttributionMeta(

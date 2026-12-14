@@ -510,9 +510,7 @@ test("launch-domino parity: zero stale 50-place claims across web HTML/JS/TSX su
   const surfaces = [
     "public/landing/index.html",
     "public/landing/app.js",
-    "public/trips/index.html",
-    "public/trips/savvy-workspace.js",
-    "public/trips/savvy-workspace-locale.js",
+    "app/page.tsx",
     "app/privacy/PrivacyClient.tsx",
     "app/TestList.tsx",
     "lib/site-content.ts",

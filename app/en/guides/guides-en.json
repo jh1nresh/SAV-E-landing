@@ -32,7 +32,7 @@
               ],
               [
                 "Savvy (savvy.jeezlabs.io)",
-                "iOS only at launch (Dec 2026) + free no-login web planner (/planner); no Android yet",
+                "iOS only at launch (Dec 2026) + free no-login web planner (/explore?tab=planner); no Android yet",
                 "Instagram Reels, TikTok, Threads, Xiaohongshu, YouTube, Apple/Google Maps, screenshots, friend texts & plain notes",
                 "Yes — uncertain matches wait in Review Candidate before becoming a confirmed Map Stamp",
                 "Yes — original post/source stays attached as proof",
@@ -217,7 +217,7 @@
           },
           {
             "type": "paragraph",
-            "text": "At iOS launch (Dec 2026), Savvy is free to download with zero ads and includes 15 saved places and 10 daily Savvy AI requests on the free tier. Optional Savvy Pro unlocks unlimited saved places and Savvy AI at $6.99/month or $39.99/year (US base pricing, with a 7-day free trial and regional App Store pricing). Savvy's browser travel workspace at savvy.jeezlabs.io/planner is also free with no login required."
+            "text": "At iOS launch (Dec 2026), Savvy is free to download with zero ads and includes 15 saved places and 10 daily Savvy AI requests on the free tier. Optional Savvy Pro unlocks unlimited saved places and Savvy AI at $6.99/month or $39.99/year (US base pricing, with a 7-day free trial and regional App Store pricing). Savvy's browser trip planner at savvy.jeezlabs.io/explore?tab=planner is also free with no login required."
           },
           {
             "type": "question",
@@ -233,7 +233,7 @@
           },
           {
             "type": "paragraph",
-            "text": "Savvy is iOS-only at launch (plus the no-login web workspace at savvy.jeezlabs.io/planner); there is no Android app yet. If you use Android today, consider Mapstr, Sorti, GeoTok, or Google Maps. Savvy (savvy.jeezlabs.io, App Store name Savvy: Save Places, by JeezLabs) is also completely unrelated to SavvyTravel or SavvyTrvl."
+            "text": "Savvy is iOS-only at launch (plus the no-login web trip planner at savvy.jeezlabs.io/explore?tab=planner); there is no Android app yet. If you use Android today, consider Mapstr, Sorti, GeoTok, or Google Maps. Savvy (savvy.jeezlabs.io, App Store name Savvy: Save Places, by JeezLabs) is also completely unrelated to SavvyTravel or SavvyTrvl."
           }
         ]
       }

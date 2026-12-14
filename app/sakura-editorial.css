@@ -1007,8 +1007,8 @@ nav.top .editorial-tabs {
   grid-column: 2;
   justify-self: center;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  inline-size: clamp(24rem, 42vw, 31.5rem);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  inline-size: clamp(20rem, 36vw, 27rem);
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -1075,7 +1075,7 @@ nav.top .editorial-tabs {
     gap: 0.75rem;
   }
   nav.top .editorial-tabs {
-    inline-size: clamp(23rem, 45vw, 28rem);
+    inline-size: clamp(19.5rem, 38vw, 24.5rem);
   }
   .editorial-tabs a {
     font-size: 0.8125rem;
@@ -1096,7 +1096,7 @@ nav.top .editorial-tabs {
     font-size: 0.75rem;
   }
   nav.top .editorial-tabs {
-    inline-size: clamp(21.5rem, 44vw, 25rem);
+    inline-size: clamp(18.5rem, 38vw, 22rem);
   }
   .editorial-tabs a {
     font-size: 0.78rem;

@@ -77,13 +77,15 @@ const ORG_SAME_AS = [
   "https://github.com/jh1nresh/SAV-E-landing",
 ];
 
-// Preserve compatibility redirects for legacy homepage workspace hashes
-// (/#app, /#trips, /#collection, /#atlas, /#journey) before React hydration.
+// Preserve compatibility redirects for legacy homepage planner hashes
+// (/#trips, /#new-trip, /#trip/<id>, /#collection, /#atlas, /#journey) straight into /explore?tab=planner.
+// Legacy /#app stays on flagship / (no redirect loop).
 const LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT = `(() => {
   const params = new URLSearchParams(location.search);
   if (params.get("screenshot") === "1") return;
-  if (/^#(?:app|trips|collection|atlas|journey)(?:\\?.*)?$/i.test(location.hash)) {
-    location.replace("/planner" + location.search + location.hash);
+  if (/^#(?:trips|new-trip|trip\\/[^?\\s]+|collection|atlas|journey)(?:\\?.*)?$/i.test(location.hash)) {
+    params.set("tab", "planner");
+    location.replace("/explore?" + params.toString() + location.hash);
   }
 })();`;
 

@@ -646,7 +646,8 @@ export function EarlyAccessFormCard({
    Crisp Pure-White Kree8-Inspired Conversion Architecture
    ============================================================================ */
 
-const LEGACY_WORKSPACE_HASH_RE = /^#(?:app|trips|collection|atlas|journey)(?:\?.*)?$/i;
+const LEGACY_WORKSPACE_HASH_RE =
+  /^#(?:trips|new-trip|trip\/[^?\s]+|collection|atlas|journey)(?:\?.*)?$/i;
 
 export function LandingClient() {
   const { lang } = useSiteLang();
@@ -670,7 +671,8 @@ export function LandingClient() {
       const params = new URLSearchParams(window.location.search);
       if (params.get("screenshot") === "1") return;
       if (LEGACY_WORKSPACE_HASH_RE.test(window.location.hash)) {
-        window.location.replace(`/planner${window.location.search}${window.location.hash}`);
+        params.set("tab", "planner");
+        window.location.replace(`/explore?${params.toString()}${window.location.hash}`);
       }
     };
     redirectIfLegacyWorkspaceHash();

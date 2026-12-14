@@ -37,7 +37,6 @@ registerHooks({
 });
 
 const siteMod = await import("../../app/site.ts");
-const plannerRoute = await import("../../app/planner/route.ts");
 
 const STATIC_SCRIPT_PATH = resolve(repoRoot, "public/assets/static-attribution.js");
 const STATIC_SCRIPT_SRC = readFileSync(STATIC_SCRIPT_PATH, "utf8");
@@ -245,7 +244,7 @@ function createMockBrowser({
   };
 }
 
-test("standalone HTML route (/planner) loads /assets/static-attribution.js, preserves CDN caching, and sanitizes meta injection while App Router / and /earlyaccess use AffiliateClickTracker", async () => {
+test("static landing HTML loads /assets/static-attribution.js and injectStaticAttributionMeta sanitizes meta injection while App Router / and /earlyaccess use AffiliateClickTracker", async () => {
   const envKeys = [
     "NEXT_PUBLIC_APPLE_APP_STORE_PROVIDER_TOKEN",
     "NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN",
@@ -255,6 +254,13 @@ test("standalone HTML route (/planner) loads /assets/static-attribution.js, pres
   const saved = Object.fromEntries(envKeys.map((k) => [k, process.env[k]]));
 
   try {
+    const landingStaticHtml = readFileSync(resolve(repoRoot, "public/landing/index.html"), "utf8");
+    assert.match(
+      landingStaticHtml,
+      /<script\b[^>]*src="\/assets\/static-attribution\.js"[^>]*>/,
+      "public/landing/index.html must load /assets/static-attribution.js",
+    );
+
     // 1. Valid provider token + valid https funnel beacon URL
     process.env.NEXT_PUBLIC_APPLE_APP_STORE_PROVIDER_TOKEN = "126789012";
     delete process.env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN;
@@ -262,41 +268,22 @@ test("standalone HTML route (/planner) loads /assets/static-attribution.js, pres
       "https://save-backend-production.up.railway.app/v0/analytics/events";
     delete process.env.NEXT_PUBLIC_FUNNEL_BEACON_URL;
 
-    const routeCalls = [
-      ["/planner", () => plannerRoute.GET()],
-    ];
-
-    for (const [label, invoke] of routeCalls) {
-      const res = invoke();
-      assert.equal(res.status, 200, `${label} status`);
-      assert.equal(
-        res.headers.get("Cache-Control"),
-        "public, s-maxage=3600, stale-while-revalidate=86400",
-        `${label} Cache-Control`,
-      );
-      assert.equal(res.headers.get("Vary"), "Accept", `${label} Vary`);
-      const html = await res.text();
-      assert.match(
-        html,
-        /<script\b[^>]*src="\/assets\/static-attribution\.js"[^>]*>/,
-        `${label} must load /assets/static-attribution.js`,
-      );
-      assert.ok(
-        html.includes('<meta name="savvy-apple-pt" content="126789012">'),
-        `${label} must inject sanitized savvy-apple-pt meta tag`,
-      );
-      assert.ok(
-        html.includes(
-          '<meta name="savvy-funnel-beacon" content="https://save-backend-production.up.railway.app/v0/analytics/events">',
-        ),
-        `${label} must inject sanitized savvy-funnel-beacon meta tag`,
-      );
-    }
+    const injectedHtml = siteMod.injectStaticAttributionMeta(landingStaticHtml);
+    assert.ok(
+      injectedHtml.includes('<meta name="savvy-apple-pt" content="126789012">'),
+      "injectStaticAttributionMeta must inject sanitized savvy-apple-pt meta tag",
+    );
+    assert.ok(
+      injectedHtml.includes(
+        '<meta name="savvy-funnel-beacon" content="https://save-backend-production.up.railway.app/v0/analytics/events">',
+      ),
+      "injectStaticAttributionMeta must inject sanitized savvy-funnel-beacon meta tag",
+    );
 
     // 2. Fallback to NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN when primary is empty string
     process.env.NEXT_PUBLIC_APPLE_APP_STORE_PROVIDER_TOKEN = "   ";
     process.env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN = "98765432";
-    const fallbackHtml = await plannerRoute.GET().text();
+    const fallbackHtml = siteMod.injectStaticAttributionMeta(landingStaticHtml);
     assert.ok(fallbackHtml.includes('<meta name="savvy-apple-pt" content="98765432">'));
 
     // 3. XSS / invalid provider tokens & non-HTTPS / credentialed funnel URLs are strictly omitted
@@ -323,7 +310,7 @@ test("standalone HTML route (/planner) loads /assets/static-attribution.js, pres
         process.env.NEXT_PUBLIC_SAVVY_FUNNEL_BEACON_URL = badBeacon;
         delete process.env.NEXT_PUBLIC_FUNNEL_BEACON_URL;
 
-        const html = await plannerRoute.GET().text();
+        const html = siteMod.injectStaticAttributionMeta(landingStaticHtml);
         assert.equal(html.includes('name="savvy-apple-pt"'), false, `rejected pt: ${badPt}`);
         assert.equal(
           html.includes('name="savvy-funnel-beacon"'),

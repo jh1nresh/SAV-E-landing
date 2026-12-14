@@ -94,38 +94,35 @@ test("5-language selector switches language, updates html[lang], and persists ac
   await expect(page.locator('nav.top .editorial-tabs a[href="/en/travel?lang=ja"]')).toBeVisible();
 });
 
-test("planner workspace renders all 5 languages via header popover, #workspace-language, aliases, and #app tab", async ({
+test("/explore?tab=planner renders all 5 languages via header popover, locale aliases, and /planner#app redirects to /", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/planner?lang=ja_JP");
+  await expect(page).toHaveURL(/\/explore\?.*tab=planner/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
-  await expect(page.locator('.workspace-tabs a[href="/en/travel?lang=ja"]')).toBeVisible();
+  await expect(page.locator('[data-explore-tab="planner"]')).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator('[data-explore-panel="planner"]')).toBeVisible();
 
-  await page.goto("/planner");
+  await page.goto("/explore?tab=planner");
   const trigger = page.locator("button[data-lang-trigger]");
-  const menu = page.locator("#workspace-lang-menu");
-  const select = page.locator("#workspace-language");
-  await expect(select.locator("option")).toHaveCount(5);
+  const menu = page.locator("#site-lang-menu");
 
   for (const item of LANGUAGES) {
     await trigger.click();
     await expect(menu).toBeVisible();
     await menu.getByRole("option", { name: item.option, exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", item.code);
-    await expect(select).toHaveValue(item.code);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(item.homeH1);
-    if (item.code === "en") {
-      await expect(page.locator('.workspace-tabs a[href="/zh-tw/posts?lang=en"]')).toBeVisible();
-    }
+    await expect(page.locator('[data-explore-panel="planner"]')).toBeVisible();
     await noHorizontalOverflow(page);
   }
 
-  // Verify #app tab renders visible localized heading in ja/ko/zh-Hans without blanking
+  // Legacy /planner?lang=ko#app redirects cleanly to flagship / preserving language
   await page.goto("/planner?lang=ko#app");
+  await expect(page).toHaveURL(/\/(?:\?lang=ko)?$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ko");
-  await expect(page.locator(".app-hero-title")).toContainText("저장한 맛집을,");
+  await expect(page.locator("#sk-hero-heading")).toContainText("저장만 해둔 맛집을");
 });
 
 test("mobile 320px header fits 5-language selector across all languages", async ({ page }) => {
