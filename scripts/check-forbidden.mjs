@@ -53,6 +53,18 @@ const SECRET_PATTERNS = [
     label: "Hardcoded RESEND_API_KEY token",
     re: /\bRESEND_API_KEY\s*[:=]\s*["']?re_[A-Za-z0-9]{10,}/,
   },
+  {
+    label: "GitHub personal access token",
+    re: /(?<![A-Za-z0-9_])(?:ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{22,})\b/,
+  },
+  {
+    label: "AWS Access Key ID",
+    re: /(?<![A-Za-z0-9_])AKIA[0-9A-Z]{16}\b/,
+  },
+  {
+    label: "LLM API secret key (sk-ant-/sk-proj-)",
+    re: /(?<![A-Za-z0-9_])sk-(?:ant|proj)-[A-Za-z0-9_-]{20,}\b/,
+  },
 ];
 
 const LARGE_FILE_THRESHOLD = 128 * 1024;
@@ -65,6 +77,11 @@ const PRECHECK_BUFFERS = [
   "PRIVATE KEY-----",
   "SUPABASE_SERVICE_ROLE_KEY",
   "RESEND_API_KEY",
+  "ghp_",
+  "github_pat_",
+  "AKIA",
+  "sk-ant-",
+  "sk-proj-",
 ].map((s) => Buffer.from(s, "utf8"));
 const ELEPHANT_BUF = Buffer.from("小象", "utf8");
 const NOTES_DOUBLE_BUF = Buffer.from(`"${"not" + "es"}"`, "utf8");
@@ -220,6 +237,25 @@ export function runForbiddenChecks(rootDir) {
 
     const secrets = findSecretLeaks(text);
     for (const label of secrets) {
+      secretSourceHits.push(`${rel}: ${label}`);
+    }
+  }
+
+  // Secret-only scan over scripts/, .github/, content/, AGENTS.md, and DESIGN.md
+  // (enforces the AGENTS.md "Never commit secrets/credentials" boundary across non-app files).
+  const secretOnlyFiles = [
+    ...walk(join(root, "scripts")),
+    ...walk(join(root, ".github")),
+    ...walk(join(root, "content")),
+    join(root, "AGENTS.md"),
+    join(root, "DESIGN.md"),
+  ].filter((f) => existsSync(f));
+
+  for (const file of secretOnlyFiles) {
+    const text = readTextIfNeeded(file);
+    if (text === null) continue;
+    const rel = relative(root, file).replace(/\\/g, "/");
+    for (const label of findSecretLeaks(text)) {
       secretSourceHits.push(`${rel}: ${label}`);
     }
   }

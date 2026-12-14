@@ -36,6 +36,9 @@ const COMIC_SHADOW_RE = /\b(?:2px\s+3px\s+0|3px\s+4px\s+0|4px\s+5px\s+0)\b/gi;
 const PURPLE_TW_RE =
   /(?<![a-zA-Z0-9_-])(?:bg-purple-|text-purple-|bg-violet-|bg-indigo-)[a-zA-Z0-9[\]/.:-]*/g;
 const TRANSITION_ALL_RE = /\btransition\s*:\s*all\b/gi;
+const CSS_ANIMATION_RE =
+  /(?:@keyframes\b|(?<![A-Za-z0-9_-])animation(?:-name)?\s*:[ \t]*(?!none\b)[^\s;}\n][^;}\n]*)/i;
+const REDUCED_MOTION_RE = /@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/i;
 
 const CLIENT_BANNED_JSON_RE = /(?:^|\/)social-places\.public\.json$/;
 const CLIENT_BANNED_MODULE_RE =
@@ -67,21 +70,38 @@ export function parseDesignFrontmatter(markdown) {
   }
   const frontmatter = fmMatch[1];
   const colors = Object.create(null);
-  let inColors = false;
+  const motion = Object.create(null);
+  let section = null;
+  let motionSub = null;
 
   for (const rawLine of frontmatter.split(/\r?\n/)) {
     const trimmed = rawLine.trim();
     if (!trimmed || trimmed.startsWith("#")) continue;
 
     if (!/^\s/.test(rawLine)) {
-      inColors = /^colors\s*:/.test(rawLine);
+      if (/^colors\s*:/.test(rawLine)) section = "colors";
+      else if (/^motion\s*:/.test(rawLine)) section = "motion";
+      else section = null;
+      motionSub = null;
       continue;
     }
 
-    if (inColors) {
+    if (section === "colors") {
       const m = rawLine.match(/^\s{2}([A-Za-z0-9_-]+)\s*:\s*["']?([^"'#]*#[0-9a-fA-F]{3,8})["']?/);
       if (m) {
         colors[m[1]] = m[2].trim().toLowerCase();
+      }
+    } else if (section === "motion") {
+      const subMatch = rawLine.match(/^\s{2}([A-Za-z0-9_-]+)\s*:\s*$/);
+      if (subMatch) {
+        motionSub = subMatch[1];
+        continue;
+      }
+      if (motionSub) {
+        const kv = rawLine.match(/^\s{4}([A-Za-z0-9_-]+)\s*:\s*["']?([^"']+?)["']?\s*$/);
+        if (kv) {
+          motion[`${motionSub}.${kv[1]}`] = kv[2].trim().toLowerCase();
+        }
       }
     }
   }
@@ -90,7 +110,11 @@ export function parseDesignFrontmatter(markdown) {
   if (missing.length > 0) {
     throw new Error(`DESIGN.md frontmatter missing colors: ${missing.join(", ")}`);
   }
-  return { colors };
+  const easeOut = motion["fast.timingFunction"];
+  if (!easeOut) {
+    throw new Error("DESIGN.md frontmatter missing motion.fast.timingFunction");
+  }
+  return { colors, motion: { easeOut } };
 }
 
 function parseCssBlockVars(cssText, blockRegex) {
@@ -110,7 +134,7 @@ function parseCssBlockVars(cssText, blockRegex) {
   return { vars, line: lineNumberAt(cssText, match.index) };
 }
 
-function checkSakuraThemeParity(rootDir, colors, violations) {
+function checkSakuraThemeParity(rootDir, colors, motion, violations) {
   const relPath = "public/assets/sakura-theme.css";
   const absPath = join(rootDir, relPath);
   if (!existsSync(absPath)) {
@@ -130,11 +154,13 @@ function checkSakuraThemeParity(rootDir, colors, violations) {
       ["--sakura-surface", colors.surface],
       ["--sakura-ink", colors.primary],
       ["--sakura-muted", colors.secondary],
+      ["--sakura-line", "rgba(30, 29, 27, 0.14)"],
       ["--sakura-primary", colors.primary],
       ["--sakura-action-ink", colors.neutral],
       ["--sakura-brand", colors.primary],
       ["--sakura-focus", colors.tertiary],
       ["--ink-accent", colors.tertiary],
+      ["--ease-out", motion.easeOut],
     ];
     for (const [token, expected] of expectedLight) {
       const actual = light.vars[token];
@@ -157,6 +183,7 @@ function checkSakuraThemeParity(rootDir, colors, violations) {
       ["--sakura-surface", colors.darkSurface],
       ["--sakura-ink", colors.darkInk],
       ["--sakura-muted", colors.darkMuted],
+      ["--sakura-line", "rgba(255, 255, 255, 0.11)"],
       ["--sakura-primary", colors.darkInk],
       ["--sakura-action-ink", colors.darkCanvas],
       ["--sakura-brand", colors.darkInk],
@@ -173,6 +200,12 @@ function checkSakuraThemeParity(rootDir, colors, violations) {
         );
       }
     }
+  }
+
+  if (!REDUCED_MOTION_RE.test(css)) {
+    violations.push(
+      `${relPath}:1: missing @media (prefers-reduced-motion: reduce) guard (DESIGN.md)`,
+    );
   }
 }
 
@@ -379,8 +412,9 @@ export function runDesignTokenChecks(rootDir) {
   }
 
   let colors;
+  let motion;
   try {
-    ({ colors } = parseDesignFrontmatter(readFileSync(designPath, "utf8")));
+    ({ colors, motion } = parseDesignFrontmatter(readFileSync(designPath, "utf8")));
   } catch (err) {
     return {
       ok: false,
@@ -390,7 +424,7 @@ export function runDesignTokenChecks(rootDir) {
   }
 
   // 1. Token parity checks across DESIGN.md, sakura-theme.css, tailwind.config.ts, app/site.ts
-  checkSakuraThemeParity(absRoot, colors, violations);
+  checkSakuraThemeParity(absRoot, colors, motion, violations);
   checkTailwindParity(absRoot, colors, violations);
   checkSiteBootThemeColor(absRoot, colors, violations);
 
@@ -457,6 +491,16 @@ export function runDesignTokenChecks(rootDir) {
           const lineNo = lineNumberAt(src, m.index);
           violations.push(`${relPath}:${lineNo}: disallowed "transition: all" in CSS`);
         }
+      }
+      const uncommented = src.replace(/\/\*[\s\S]*?\*\//g, (block) =>
+        block.replace(/[^\n]/g, " "),
+      );
+      const animMatch = CSS_ANIMATION_RE.exec(uncommented);
+      if (animMatch && !REDUCED_MOTION_RE.test(uncommented)) {
+        const lineNo = lineNumberAt(src, animMatch.index);
+        violations.push(
+          `${relPath}:${lineNo}: CSS defines @keyframes/animation without @media (prefers-reduced-motion: reduce) guard`,
+        );
       }
       checkCssSpecificRules(relPath, src, violations);
     }
