@@ -1,0 +1,562 @@
+{
+  "slug": "taipei-dan-bing-by-mrt",
+  "title": "台北蛋餅捷運美食攻略（2026）：6 家粉漿、脆皮、手工現桿蛋餅名店與出口路線",
+  "region": "台灣",
+  "city": "台北",
+  "date": "2026-12-14",
+  "description": "搭台北捷運吃遍 6 家實測蛋餅名店：行天宮軟食力粉漿蛋餅、士林双胞胎手工蛋餅捲、圓山重慶豆漿炸蛋餅、石牌無名手工蛋餅、饒河夜市 Whatever GG 脆皮蛋餅與菜寮上海蛋餅豆漿大王，附實測價格、公休日與捷運出口步行路線。",
+  "tldr": [
+    "快速結論：台北蛋餅依餅皮分成「古早味粉漿（軟食力）」、「手工現桿脆皮（石牌無名、上海蛋餅豆漿大王）」、「膨鬆炸蛋餅（重慶豆漿）」、「捲餅系（士林双胞胎）」與「夜市宵夜脆皮（饒河 Whatever GG）」，6 家店全部搭台北捷運步行 1–10 分鐘即達，單份實測價格落在 NT$45–NT$130。",
+    "多數傳統蛋餅店在中午 11:00–14:00 前收攤且各有固定公休日（軟食力與上海蛋餅休週一、石牌無名休週二、重慶豆漿休週三、士林双胞胎休週日）；若想晚上吃蛋餅，直接搭綠線到松山站 5 號出口逛饒河夜市吃 Whatever GG（17:00–23:30，週三休）。",
+    "點餐多以新台幣現金為主，加點一杯豆漿或花生湯就是最道地的台北早晨組合。"
+  ],
+  "places": [
+    {
+      "name": "軟食力 行天宮店",
+      "nameEn": "Soft Power (Xingtian Temple)",
+      "localName": "軟食力 行天宮店",
+      "localAddress": "台北市中山區民權東路二段135巷30弄21號",
+      "metro": "捷運中和新蘆線行天宮站 3 號出口步行約 6 分鐘",
+      "metroEn": "MRT Orange Line Xingtian Temple Station Exit 3 (~6-min walk)",
+      "category": "古早味粉漿蛋餅",
+      "categoryEn": "Southern-Style Batter Danbing",
+      "curation": "主打外緣煎到酥香恰恰、中心軟 Q 的傳統粉漿蛋餅，招牌五香豆乳雞、雙蛋經典與炸湯圓都很受歡迎；粉漿蛋餅實測參考價 $45–$130，營業時間 07:00–14:00（週一公休）。",
+      "curationEn": "Beloved for traditional Taiwanese batter-poured danbing crisped along the edges with a chewy center — order five-spice fermented-tofu chicken or classic double egg plus fried tangyuan. Reference price: NT$45–NT$130; open 07:00–14:00 (closed Mon).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E8%BB%9F%E9%A3%9F%E5%8A%9B+%E6%B0%91%E6%AC%8A%E6%9D%B1%E8%B7%AF%E4%BA%8C%E6%AE%B5135%E5%B7%B730%E5%BC%8421%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "双胞胎手工蛋餅捲ㄦ",
+      "nameEn": "Shuangbaotai Handmade Danbing Roll",
+      "localName": "双胞胎手工蛋餅捲ㄦ",
+      "localAddress": "台北市士林區中山北路五段505巷29號",
+      "metro": "捷運淡水信義線士林站 2 號出口步行約 1 分鐘",
+      "metroEn": "MRT Red Line Shilin Station Exit 2 (~1-min walk)",
+      "category": "手工蛋餅捲",
+      "categoryEn": "Handmade Danbing Roll",
+      "curation": "就在士林站 2 號出口旁巷內，招牌「双胞胎捲」份量紮實、手桿餅皮有嚼勁，實測參考價 $70；營業時間 06:30–13:00（週日休），很適合早上出發往故宮或陽明山前順手買。",
+      "curationEn": "Tucked one minute from Shilin Exit 2, serving hearty hand-rolled 'Shuangbaotai Roll' egg crepes with a chewy artisanal wrapper. Reference price: NT$70; open 06:30–13:00 (closed Sun).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E5%8F%8C%E8%83%9E%E8%83%8E%E6%89%8B%E5%B7%A5%E8%9B%8B%E9%A4%85%E6%8D%B2+%E4%B8%AD%E5%B1%B1%E5%8C%97%E8%B7%AF%E4%BA%94%E6%AE%B5505%E5%B7%B729%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "重慶豆漿",
+      "nameEn": "Chongqing Soy Milk",
+      "localName": "重慶豆漿",
+      "localAddress": "台北市大同區重慶北路三段335巷32號",
+      "metro": "捷運淡水信義線圓山站 2 號出口步行約 10 分鐘",
+      "metroEn": "MRT Red Line Yuanshan Station Exit 2 (~10-min walk)",
+      "category": "招牌炸蛋餅",
+      "categoryEn": "Deep-Fried Puffy Danbing",
+      "curation": "大龍峒市場周邊人氣老店，招牌炸蛋餅半煎炸到外皮金黃酥鬆、夾入菜脯與蔥蛋，搭一碗鹹豆漿剛剛好；實測參考價炸蛋餅 $45／鹹豆漿 $30，平日 05:30–11:30、週末至 13:00（週三公休）。",
+      "curationEn": "Dalongdong morning staple famous for its puffy deep-fried danbing paired with pickled radish and savory soy milk. Reference price: fried danbing NT$45 / salty soy milk NT$30; Mon–Tue & Thu–Fri 05:30–11:30, Sat–Sun 05:30–13:00 (closed Wed).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E9%87%8D%E6%85%B6%E8%B1%86%E6%BC%BF+%E9%87%8D%E6%85%B6%E5%8C%97%E8%B7%AF%E4%B8%89%E6%AE%B5335%E5%B7%B732%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "石牌無名手工蛋餅",
+      "nameEn": "Shipai Unnamed Handmade Danbing",
+      "localName": "石牌無名手工蛋餅",
+      "localAddress": "台北市北投區實踐街48巷7號",
+      "metro": "捷運淡水信義線石牌站 1 號出口步行約 10 分鐘",
+      "metroEn": "MRT Red Line Shipai Station Exit 1 (~10-min walk)",
+      "category": "現桿手工蛋餅",
+      "categoryEn": "Hand-Rolled Traditional Danbing",
+      "curation": "北投在地人從小排到大的無招牌早餐名店，現場桿皮煎出厚實麵香與微焦脆邊，配一碗暖胃花生湯或飯糰加蛋最內行；手工蛋餅 $45／花生湯 $43–$48，06:00–11:00（週二公休）。",
+      "curationEn": "Iconic signless Beitou breakfast institution hand-rolling dough to order for thick, aromatic crepes best paired with hot peanut soup. Reference price: handmade danbing NT$45 / peanut soup NT$43–NT$48; open 06:00–11:00 (closed Tue).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E7%9F%B3%E7%89%8C%E7%84%A1%E5%90%8D%E6%89%8B%E5%B7%A5%E8%9B%8B%E9%A4%85+%E5%AF%A6%E8%B8%90%E8%A1%9748%E5%B7%B77%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Whatever GG 脆皮蛋餅",
+      "nameEn": "Whatever GG Crispy Danbing (Raohe Night Market)",
+      "localName": "Whatever GG 脆皮蛋餅",
+      "localAddress": "台北市松山區饒河街108號門口",
+      "metro": "捷運松山新店線松山站 5 號出口至夜市入口約 1 分鐘（攤位在夜市西段）",
+      "metroEn": "MRT Green Line Songshan Station Exit 5 (~1-min walk to Raohe Night Market gate, west section)",
+      "category": "夜市脆皮蛋餅",
+      "categoryEn": "Night-Market Crispy Danbing",
+      "curation": "晚上也吃得到的酥脆蛋餅攤，主打三合一蛋餅（$80）與香氣十足的三星蔥蛋餅（$100），煎台外殼酥脆不油膩；營業時間 17:00–23:30（週三休）。",
+      "curationEn": "Rare evening danbing fix inside Raohe Street Night Market serving crisp-shelled Three-in-One Danbing (NT$80) and fragrant Sanxing Scallion Danbing (NT$100). Open 17:00–23:30 (closed Wed).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+Whatever+GG+%E8%84%86%E7%9A%AE%E8%9B%8B%E9%A4%85+%E9%A5%92%E6%B2%B3%E8%A1%97108%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "上海蛋餅豆漿大王",
+      "nameEn": "Shanghai Danbing & Soy Milk King",
+      "localName": "上海蛋餅豆漿大王",
+      "localAddress": "新北市三重區三寧街2號",
+      "metro": "捷運中和新蘆線菜寮站 1 號出口步行約 5 分鐘",
+      "metroEn": "MRT Orange Line Cailiao Station Exit 1 (~5-min walk)",
+      "category": "手工脆皮蛋餅",
+      "categoryEn": "Early-Bird Crispy Danbing",
+      "curation": "凌晨 03:30 就開賣的三重人氣老店，手工脆皮蛋餅餅皮帶層次酥感、搭港式蘿蔔糕銅板價就能吃飽；原味蛋餅 $45／蘿蔔糕 $30，營業時間 03:30–12:00（週一公休）。",
+      "curationEn": "Pre-dawn Sanchong favorite firing griddles from 03:30 for flaky handmade crispy danbing (NT$45) and pan-seared radish cake (NT$30). Open 03:30–12:00 (closed Mon).",
+      "mapHref": "https://maps.apple.com/?q=%E6%96%B0%E5%8C%97+%E4%B8%8A%E6%B5%B7%E8%9B%8B%E9%A4%85%E8%B1%86%E6%BC%BF%E5%A4%A7%E7%8E%8B+%E4%B8%89%E5%AF%A7%E8%A1%972%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "台北 6 家必吃蛋餅捷運比較表（實測價格、出口與公休日）",
+      "paragraphs": [
+        {
+          "text": "想在台北吃到真正與連鎖早餐店截然不同的蛋餅，關鍵在於餅皮工法——從淋漿煎酥的古早味粉漿、厚實有麵香的現桿麵糰，到膨鬆香脆的油炸餅皮。以下 6 家全部來自 Savvy 台北捷運實測資料庫，出站即可步行抵達："
+        }
+      ],
+      "table": {
+        "caption": "台北捷運 6 家實測蛋餅名店比較表",
+        "columns": [
+          "店家",
+          "捷運站與出口步行",
+          "風格與招牌",
+          "實測參考價",
+          "營業時間／公休日"
+        ],
+        "rows": [
+          [
+            "軟食力 行天宮店",
+            "行天宮站（橘線）3 號出口步行約 6 分鐘",
+            "古早味粉漿蛋餅（五香豆乳雞、雙蛋經典）、炸湯圓",
+            "粉漿蛋餅 $45–$130",
+            "07:00–14:00（週一公休）"
+          ],
+          [
+            "双胞胎手工蛋餅捲ㄦ",
+            "士林站（紅線）2 號出口步行約 1 分鐘",
+            "手工蛋餅捲（双胞胎捲）",
+            "$70",
+            "06:30–13:00（週日休）"
+          ],
+          [
+            "重慶豆漿",
+            "圓山站（紅線）2 號出口步行約 10 分鐘",
+            "招牌炸蛋餅、鹹豆漿、飯糰",
+            "炸蛋餅 $45／鹹豆漿 $30",
+            "週一、二、四、五 05:30–11:30；週六、日 05:30–13:00（週三公休）"
+          ],
+          [
+            "石牌無名手工蛋餅",
+            "石牌站（紅線）1 號出口步行約 10 分鐘",
+            "現桿手工蛋餅、花生湯、飯糰加蛋",
+            "手工蛋餅 $45／花生湯 $43–$48",
+            "06:00–11:00（週二公休）"
+          ],
+          [
+            "Whatever GG 脆皮蛋餅",
+            "松山站（綠線）5 號出口→夜市入口約 1 分鐘（夜市西段）",
+            "夜市脆皮蛋餅（三合一蛋餅、三星蔥蛋餅）",
+            "$80、三星蔥 $100",
+            "17:00–23:30（週三休）"
+          ],
+          [
+            "上海蛋餅豆漿大王",
+            "菜寮站（橘線）1 號出口步行約 5 分鐘",
+            "手工脆皮蛋餅與港式蘿蔔糕",
+            "$45（原味蛋餅）／$30（蘿蔔糕）",
+            "03:30–12:00（週一公休）"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "點餐中文與發音指南（外國朋友也能輕鬆點蛋餅）",
+      "paragraphs": [
+        {
+          "text": "台北傳統早餐攤出餐節奏快，把以下 5 句最常用點餐中文記起來，不論要選餅皮口感、加起司或調醬料都能一次點對："
+        }
+      ],
+      "table": {
+        "caption": "台北蛋餅點餐必備中文與拼音速查表",
+        "columns": [
+          "中文說法",
+          "拼音",
+          "意思與點餐秘訣"
+        ],
+        "rows": [
+          [
+            "一份原味蛋餅",
+            "Yī fèn yuánwèi dànbǐng",
+            "最能吃出麵糰或粉漿原味的基本款，初次造訪必點。"
+          ],
+          [
+            "要加起司／加培根",
+            "Yào jiā qǐsī / jiā péigēn",
+            "在原味蛋餅裡追加起司或培根，熱吃最拉絲。"
+          ],
+          [
+            "醬油膏跟辣椒分開",
+            "Jiàngyóugāo gēn làjiāo fēnkāi",
+            "不想讓酥脆蛋餅被淋濕時請店家把醬料另外放或自己沾。"
+          ],
+          [
+            "內用還是外帶？我要內用／外帶",
+            "Nèiyòng / Wàidài",
+            "老闆最常先問的一句，內用（現吃最脆）或外帶（帶走）。"
+          ],
+          [
+            "配一杯溫無糖豆漿",
+            "Wēn wútáng dòujiāng",
+            "溫的無糖豆漿最解油膩；想喝甜的說「冰有糖豆漿」。"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "依台北捷運路線規劃早餐動線＆延伸閱讀",
+      "paragraphs": [
+        {
+          "text": "紅線（淡水信義線）是台北最強蛋餅走廊：往北走能一口氣串聯圓山站（重慶豆漿）、士林站（双胞胎手工蛋餅捲ㄦ）與石牌站（石牌無名手工蛋餅）；橘線（中和新蘆線）則連接行天宮站（軟食力）與菜寮站（上海蛋餅豆漿大王）；晚上想吃則搭綠線到松山站饒河夜市。查看各站完整周邊店家：",
+          "links": [
+            {
+              "label": "行天宮站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/xingtian-temple"
+            },
+            {
+              "label": "士林站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/shilin"
+            },
+            {
+              "label": "圓山站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/yuanshan"
+            },
+            {
+              "label": "石牌站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/shipai"
+            },
+            {
+              "label": "松山饒河站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/raohe-songshan"
+            },
+            {
+              "label": "菜寮站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/cailiao"
+            }
+          ]
+        },
+        {
+          "text": "繼續探索 Savvy 台灣經典小吃捷運系列：",
+          "links": [
+            {
+              "label": "台北滷肉飯捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-lu-rou-fan-by-mrt"
+            },
+            {
+              "label": "台北牛肉麵捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-beef-noodle-soup-by-mrt"
+            },
+            {
+              "label": "台北蚵仔麵線捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-oyster-vermicelli-by-mrt"
+            },
+            {
+              "label": "台北剉冰與豆花捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-shaved-ice-and-douhua-by-mrt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "台北早起吃蛋餅交通票券、住宿與 eSIM 預訂比較",
+      "paragraphs": [
+        {
+          "text": "蛋餅小店現場皆以台幣現金為主；若需提前安排桃園機場捷運、北北基好玩卡、捷運沿線住宿或台灣旅遊 eSIM，可比較以下管道："
+        }
+      ],
+      "table": {
+        "caption": "台北自由行交通票券、飯店與 eSIM 管道比較",
+        "columns": [
+          "平台／管道",
+          "主要優勢",
+          "推薦預訂項目",
+          "適合對象"
+        ],
+        "rows": [
+          [
+            "Klook",
+            "繁體中文介面、QR 憑證即買即用",
+            "桃園機場捷運車票、悠遊卡機場領取、北北基好玩卡",
+            "落地後立刻搭紅線或橘線開吃早餐的旅人"
+          ],
+          [
+            "KKday",
+            "機場接送與在地行程選擇完整",
+            "桃園／松山機場早班機接送、人氣伴手禮配送",
+            "紅眼班機抵達想直接去吃早餐店的旅客"
+          ],
+          [
+            "Trip.com",
+            "捷運站周邊不含早餐房型比價直覺",
+            "行天宮、士林、中山與台北車站周邊飯店",
+            "想把早餐預算留給在地蛋餅名店的旅人"
+          ],
+          [
+            "Trip.com eSIM",
+            "免換實體卡、掃碼即時開通",
+            "台灣 5G 旅遊數據 eSIM",
+            "清晨抵達查捷運出口、公休日與導航"
+          ]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "q": "粉漿蛋餅、手工現桿蛋餅跟炸蛋餅差在哪裡？",
+      "a": "粉漿蛋餅（如軟食力）是把麵糊直接倒上煎台，外緣恰恰酥脆、中間軟 Q；手工現桿蛋餅（如石牌無名、上海蛋餅豆漿大王）用麵糰現桿出紮實麵香與酥皮層次；炸蛋餅（如重慶豆漿）則以多油半煎炸到外殼膨鬆金黃。"
+    },
+    {
+      "q": "台北哪一家蛋餅晚上也吃得到？",
+      "a": "位於饒河街觀光夜市的「Whatever GG 脆皮蛋餅」（捷運松山站 5 號出口步行約 1 分鐘進夜市西段）營業時間為 17:00–23:30（週三休），晚上逛夜市也能吃到現煎脆皮蛋餅。"
+    },
+    {
+      "q": "這些台北蛋餅名店有哪些公休日要避開？",
+      "a": "軟食力行天宮店與上海蛋餅豆漿大王週一公休；石牌無名手工蛋餅週二公休；重慶豆漿與 Whatever GG 週三公休；双胞胎手工蛋餅捲ㄦ週日休。出發前建議先核對當日營業狀況。"
+    },
+    {
+      "q": "蛋餅店最晚幾點前抵達比較保險？",
+      "a": "傳統早餐店多在中午前打烊：石牌無名手工蛋餅只開到 11:00，重慶豆漿平日開到 11:30（週末到 13:00），上海蛋餅豆漿大王到 12:00，建議早上 07:30–09:30 前往最從容。"
+    }
+  ],
+  "en": {
+    "title": "Best Dan Bing (Taiwanese Egg Crepe) in Taipei by MRT (2026)",
+    "region": "Taiwan",
+    "city": "Taipei",
+    "description": "Compare 6 verified Taipei dan bing (Taiwanese egg crepe) shops reachable by MRT — batter-poured, hand-rolled crispy, puffy deep-fried, and night-market styles — with verified TWD prices, hours, exits, and Mandarin ordering tips.",
+    "tldr": [
+      "Quick Answer: Taipei's best dan bing spans five distinct styles along the Red, Orange, and Green MRT lines — batter-poured at Soft Power (Xingtian Temple, NT$45–NT$130), hand-rolled at Shipai Unnamed (Shipai, NT$45) and Shanghai Danbing (Cailiao, NT$45), puffy fried at Chongqing Soy Milk (Yuanshan, NT$45), rolled at Shuangbaotai (Shilin, NT$70), and evening crispy at Whatever GG (Songshan/Raohe, NT$80–NT$100).",
+      "Most morning counters close between 11:00 and 14:00 and observe staggered weekly rest days (Mon: Soft Power & Shanghai Danbing; Tue: Shipai Unnamed; Wed: Chongqing Soy Milk & Whatever GG; Sun: Shuangbaotai).",
+      "Bring NT$100 bills and coins — traditional dan bing counters move fast and are cash-first."
+    ],
+    "sections": [
+      {
+        "heading": "Quick Answer & 6 Verified Taipei Dan Bing Shops by MRT",
+        "paragraphs": [
+          {
+            "text": "The best dan bing in Taipei is defined by its wrapper: southern-style wet batter (Soft Power near Xingtian Temple), hand-rolled artisanal dough (Shipai Unnamed, Shuangbaotai, Shanghai Danbing), puffy deep-fried shells (Chongqing Soy Milk), or late-night crisp crepes (Whatever GG at Raohe Night Market). Every shop below is verified from Savvy's Taipei MRT directory with exact prices, exits, and rest days:"
+          }
+        ],
+        "table": {
+          "caption": "6 Verified Taipei Dan Bing Shops by MRT Station",
+          "columns": [
+            "Shop",
+            "MRT Station & Exit / Walk",
+            "Style & Signature",
+            "Verified Price",
+            "Hours / Closed Day"
+          ],
+          "rows": [
+            [
+              "Soft Power (軟食力 行天宮店)",
+              "Xingtian Temple (Orange Line) Exit 3 · ~6-min walk",
+              "Traditional batter danbing (five-spice chicken, classic double egg), fried tangyuan",
+              "NT$45–NT$130",
+              "07:00–14:00 (Closed Mon)"
+            ],
+            [
+              "Shuangbaotai Handmade Danbing Roll (双胞胎手工蛋餅捲ㄦ)",
+              "Shilin (Red Line) Exit 2 · ~1-min walk",
+              "Chewy handmade rolled danbing (Shuangbaotai Roll)",
+              "NT$70",
+              "06:30–13:00 (Closed Sun)"
+            ],
+            [
+              "Chongqing Soy Milk (重慶豆漿)",
+              "Yuanshan (Red Line) Exit 2 · ~10-min walk",
+              "Signature deep-fried danbing, salty soy milk, rice roll",
+              "Fried danbing NT$45 / Salty soy milk NT$30",
+              "Mon–Tue, Thu–Fri 05:30–11:30; Sat–Sun 05:30–13:00 (Closed Wed)"
+            ],
+            [
+              "Shipai Unnamed Handmade Danbing (石牌無名手工蛋餅)",
+              "Shipai (Red Line) Exit 1 · ~10-min walk",
+              "Freshly hand-rolled danbing, hot peanut soup, rice roll with egg",
+              "Danbing NT$45 / Peanut soup NT$43–NT$48",
+              "06:00–11:00 (Closed Tue)"
+            ],
+            [
+              "Whatever GG Crispy Danbing (Whatever GG 脆皮蛋餅)",
+              "Songshan (Green Line) Exit 5 · ~1 min to Raohe Night Market gate (west section)",
+              "Night-market crispy danbing (Three-in-One, Sanxing scallion)",
+              "NT$80 / Sanxing scallion NT$100",
+              "17:00–23:30 (Closed Wed)"
+            ],
+            [
+              "Shanghai Danbing & Soy Milk King (上海蛋餅豆漿大王)",
+              "Cailiao (Orange Line) Exit 1 · ~5-min walk",
+              "Handmade crispy danbing & pan-fried radish cake",
+              "Original danbing NT$45 / Radish cake NT$30",
+              "03:30–12:00 (Closed Mon)"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "How to Order Dan Bing in Chinese + Pronunciation",
+        "paragraphs": [
+          {
+            "text": "Traditional Taipei breakfast counters move quickly at peak hours. Point to the Traditional Chinese phrases below or read the pinyin aloud to customize fillings, crispiness, and sauces like a local:"
+          }
+        ],
+        "table": {
+          "caption": "Essential Mandarin Phrases for Ordering Dan Bing in Taipei",
+          "columns": [
+            "Phrase (Traditional Chinese)",
+            "Pinyin",
+            "English Meaning & Ordering Tip"
+          ],
+          "rows": [
+            [
+              "一份原味蛋餅",
+              "Yī fèn yuánwèi dànbǐng",
+              "One original egg crepe — the purest way to judge a shop's dough or batter."
+            ],
+            [
+              "加起司／加玉米",
+              "Jiā qǐsī / Jiā yùmǐ",
+              "Add cheese / add sweet corn — classic Taiwanese upgrades inside the crepe."
+            ],
+            [
+              "醬油膏跟辣椒分開",
+              "Jiàngyóugāo gēn làjiāo fēnkāi",
+              "Sweet soy paste and chili sauce on the side so crispy wrappers stay crunchy."
+            ],
+            [
+              "內用／外帶",
+              "Nèiyòng / Wàidài",
+              "Dine in / Takeout — vendors usually ask this first; dine-in keeps the crust crispest."
+            ],
+            [
+              "一杯溫無糖豆漿",
+              "Yī bēi wēn wútáng dòujiāng",
+              "One cup of warm unsweetened soy milk; swap 'wútáng' for 'yǒutáng' if you want it sweetened."
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "Plan Your MRT Dan Bing Route & Related Taipei Dish Guides",
+        "paragraphs": [
+          {
+            "text": "The Red Line links three iconic northern Taipei morning stops — Yuanshan (Chongqing Soy Milk), Shilin (Shuangbaotai), and Shipai (Shipai Unnamed) — while the Orange Line pairs Xingtian Temple (Soft Power) with pre-dawn Sanchong favorite Shanghai Danbing at Cailiao. Craving dan bing after sunset? Ride the Green Line to Songshan Exit 5 for Whatever GG inside Raohe Night Market. Explore each station's full neighborhood food list:",
+            "links": [
+              {
+                "label": "Xingtian Temple MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/xingtian-temple"
+              },
+              {
+                "label": "Shilin MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/shilin"
+              },
+              {
+                "label": "Yuanshan MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/yuanshan"
+              },
+              {
+                "label": "Shipai MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/shipai"
+              },
+              {
+                "label": "Raohe / Songshan MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/raohe-songshan"
+              },
+              {
+                "label": "Cailiao MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/cailiao"
+              }
+            ]
+          },
+          {
+            "text": "Continue your Taipei MRT food crawl with Savvy's companion Taiwan dish guides:",
+            "links": [
+              {
+                "label": "Best Lu Rou Fan in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-lu-rou-fan-by-mrt"
+              },
+              {
+                "label": "Best Beef Noodle Soup in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-beef-noodle-soup-by-mrt"
+              },
+              {
+                "label": "Best Oyster Vermicelli in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-oyster-vermicelli-by-mrt"
+              },
+              {
+                "label": "Best Shaved Ice & Douhua in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-shaved-ice-and-douhua-by-mrt"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Taipei MRT Hotels, Airport Express & eSIM Booking Comparison",
+        "paragraphs": [
+          {
+            "text": "Skip the hotel breakfast buffet and stay near a central MRT interchange so you can reach 06:00–09:00 dan bing counters effortlessly. Compare transit, hotel, and eSIM options before arrival:"
+          }
+        ],
+        "table": {
+          "caption": "Taipei Breakfast Trip Transit, Hotel & eSIM Comparison",
+          "columns": [
+            "Platform",
+            "Language & Payment",
+            "Best Used For",
+            "Why It Fits a Dan Bing Crawl"
+          ],
+          "rows": [
+            [
+              "Klook",
+              "English UI · Apple Pay & international cards",
+              "Taoyuan Airport MRT tickets, EasyCard pickup & Taipei Fun Pass",
+              "Tap straight onto the Red or Orange MRT line for morning stalls"
+            ],
+            [
+              "KKday",
+              "English UI · Instant mobile vouchers",
+              "Early-morning TPE airport transfers & curated northern Taiwan tours",
+              "Convenient for red-eye landings heading straight to breakfast"
+            ],
+            [
+              "Trip.com",
+              "English UI · International credit cards",
+              "Room-only hotels near Xingtian Temple, Shilin, Zhongshan & Taipei Main",
+              "Save on hotel buffets and spend NT$45–NT$100 at real local counters"
+            ],
+            [
+              "Trip.com eSIM",
+              "Instant QR install · Keep home SIM active",
+              "High-speed Taiwan 5G travel data eSIM",
+              "Check MRT exits, rest days, and Apple Maps walking routes at dawn"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "What is the difference between batter, hand-rolled, and fried dan bing in Taipei?",
+        "a": "Batter dan bing (fěnjiāng dànbǐng, like Soft Power) pours wet flour-starch batter straight onto the griddle for lacy crisp edges and a soft chewy interior. Hand-rolled dan bing (like Shipai Unnamed and Shanghai Danbing) uses rolled dough for chewy wheat layers, while fried dan bing (like Chongqing Soy Milk) shallow-fries the wrapper until puffy and shatteringly crisp."
+      },
+      {
+        "q": "Where can I eat dan bing in Taipei at night?",
+        "a": "Visit Whatever GG Crispy Danbing inside Raohe Street Night Market (Songshan MRT Green Line Exit 5, west section). It serves crispy Three-in-One (NT$80) and Sanxing scallion dan bing (NT$100) from 17:00 to 23:30 (closed Wednesdays)."
+      },
+      {
+        "q": "Which days are Taipei's top dan bing shops closed?",
+        "a": "Rest days are staggered across the week: Soft Power and Shanghai Danbing close Mondays; Shipai Unnamed closes Tuesdays; Chongqing Soy Milk and Whatever GG close Wednesdays; Shuangbaotai closes Sundays."
+      },
+      {
+        "q": "How early should I arrive for morning dan bing shops?",
+        "a": "Aim for 07:30–09:30. Shipai Unnamed closes at 11:00, Chongqing Soy Milk closes at 11:30 on weekdays (13:00 on weekends), and Shanghai Danbing closes at 12:00. Popular fillings can sell out before official closing time."
+      }
+    ]
+  }
+}

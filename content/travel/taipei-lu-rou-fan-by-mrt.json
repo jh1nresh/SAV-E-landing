@@ -1,0 +1,562 @@
+{
+  "slug": "taipei-lu-rou-fan-by-mrt",
+  "title": "台北滷肉飯捷運美食攻略（2026）：6 家黑金、半熟蛋與老字號魯肉飯實測比較",
+  "region": "台灣",
+  "city": "台北",
+  "date": "2026-12-14",
+  "description": "搭台北捷運吃遍 6 家實測滷肉飯／魯肉飯名店：中正紀念堂金峰魯肉飯、龍山寺小王煮瓜黑金滷肉飯、西門天天利滷肉飯加蛋、中山國小黃記魯肉飯、北投市場矮仔財與台北車站北北車魯肉飯，附實測價格、營業時間與點餐中文。",
+  "tldr": [
+    "快速結論：台北滷肉飯單碗實測只要 NT$30–NT$50，必吃 6 大派系搭捷運全可直達——金峰魯肉飯（中正紀念堂，經典五香香菇，$35）、小王煮瓜（龍山寺，濃郁黑金滷汁，$40）、天天利美食坊（西門，必加半熟蛋，$50）、黃記魯肉飯（中山國小，肥瘦平衡，$35 起）、矮仔財（北投，早市黑金滷汁，$30 起）與北北車魯肉飯（台北車站，$35）。",
+    "公休日與時段差異極大：矮仔財僅賣早上 07:00–13:00（週一、四休且常提早售完）；金峰、天天利、黃記固定週一休；小王煮瓜週二休；北北車魯肉飯 11:30–20:30 方便轉車順吃。",
+    "在地吃法一定會配一碗湯（瓜仔肉湯、苦瓜排骨湯或花枝羹）加一份滷白菜或油豆腐，兩人預算 NT$200 內就能吃得超滿足。"
+  ],
+  "places": [
+    {
+      "name": "金峰魯肉飯",
+      "nameEn": "Jin Feng Braised Pork Rice",
+      "localName": "金峰魯肉飯",
+      "localAddress": "中正區羅斯福路一段10-1號",
+      "metro": "捷運淡水信義線／松山新店線中正紀念堂站 2 號出口步行約 1 分鐘",
+      "metroEn": "MRT Red/Green Line Chiang Kai-shek Memorial Hall Exit 2 (~1-min walk)",
+      "category": "經典五香香菇魯肉飯",
+      "categoryEn": "Classic Heritage Lu Rou Fan",
+      "curation": "南門市場旁極具代表性的台北魯肉飯老字號，手切帶皮肉燥油亮鹹香、翻桌速度極快；實測參考價魯肉飯 $35，營業時間 11:00–01:00（週日到 23:00，週一休），從午餐一路吃到宵夜都方便。",
+      "curationEn": "Taipei's quintessential high-turnover lu rou fan landmark steps from CKS Memorial Hall Exit 2, serving glossy hand-cut pork belly with fragrant braising sauce until late night. Reference price: NT$35; open 11:00–01:00 (Sun to 23:00; closed Mon).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E9%87%91%E5%B3%B0%E9%AD%AF%E8%82%89%E9%A3%AF+%E7%BE%85%E6%96%AF%E7%A6%8F%E8%B7%AF%E4%B8%80%E6%AE%B510-1%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "小王煮瓜",
+      "nameEn": "Wang's Broth (Xiao Wang Zhu Gua)",
+      "localName": "小王煮瓜",
+      "localAddress": "台北市萬華區華西街17之4號",
+      "metro": "捷運板南線龍山寺站 1 號出口步行約 7 分鐘",
+      "metroEn": "MRT Blue Line Longshan Temple Station Exit 1 (~7-min walk)",
+      "category": "黑金滷肉飯・華西街名店",
+      "categoryEn": "Black-Gold Lu Rou Fan",
+      "curation": "華西街夜市最具知名度的「黑金滷肉飯」，色澤深沉卻不死鹹、充滿膠質黏唇感，配清湯瓜仔肉最經典；實測參考價黑金滷肉飯（小）$40，營業時間 09:30–20:00（週二休）。",
+      "curationEn": "Huaxi Street institution famed for deeply caramelized 'black-gold' braised pork rice that tastes savory and collagen-rich rather than overly salty, paired with pickled-cucumber pork soup. Reference price: NT$40 (small); open 09:30–20:00 (closed Tue).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E5%B0%8F%E7%8E%8B%E7%85%AE%E7%93%9C+%E8%8F%AF%E8%A5%BF%E8%A1%9717%E4%B9%8B4%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "天天利美食坊",
+      "nameEn": "Tian Tian Li Delicacies",
+      "localName": "天天利美食坊",
+      "localAddress": "萬華區漢中街32巷1號",
+      "metro": "捷運板南線／松山新店線西門站 6 號出口步行約 3–5 分鐘",
+      "metroEn": "MRT Blue/Green Line Ximen Station Exit 6 (~3–5-min walk)",
+      "category": "滷肉飯加半熟蛋",
+      "categoryEn": "Lu Rou Fan with Runny Fried Egg",
+      "curation": "西門町人氣排隊小吃店，招牌吃法就是點「滷肉飯加蛋」，戳破半熟荷包蛋讓蛋黃裹上滷汁與白飯最邪惡；實測參考價 $50，營業時間 11:00–22:30（週一休）。",
+      "curationEn": "Ximending cult favorite where everyone orders lu rou fan crowned with a crispy-edged runny fried egg — break the yolk directly over the braised pork. Reference price: NT$50 (with egg); open 11:00–22:30 (closed Mon).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E5%A4%A9%E5%A4%A9%E5%88%A9%E7%BE%8E%E9%A3%9F%E5%9D%8A+%E6%BC%A2%E4%B8%AD%E8%A1%9732%E5%B7%B71%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "黃記魯肉飯",
+      "nameEn": "Huang Ji Braised Pork Rice",
+      "localName": "黃記魯肉飯",
+      "localAddress": "台北市中山區中山北路二段183巷28號",
+      "metro": "捷運中和新蘆線中山國小站 1 號出口步行約 5 分鐘",
+      "metroEn": "MRT Orange Line Zhongshan Elementary School Exit 1 (~5-min walk)",
+      "category": "晴光商圈老字號",
+      "categoryEn": "Balanced Rich Lu Rou Fan",
+      "curation": "晴光市場周邊人氣老店，滷肉肥而不膩、滷汁甘醇，常客必加點蹄膀肉、滷白菜與花枝羹；實測參考價魯肉飯小 $35／大 $45–$55，營業時間 11:30–20:30（週一公休）。",
+      "curationEn": "Qingguang Market stalwart praised for balanced, silky pork belly braise alongside sliced braised pork knuckle, stewed cabbage, and squid soup. Reference price: small NT$35 / large NT$45–NT$55; open 11:30–20:30 (closed Mon).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E9%BB%83%E8%A8%98%E9%AD%AF%E8%82%89%E9%A3%AF+%E4%B8%AD%E5%B1%B1%E5%8C%97%E8%B7%AF%E4%BA%8C%E6%AE%B5183%E5%B7%B728%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "矮仔財滷肉飯",
+      "nameEn": "Ai Zai Cai Braised Pork Rice",
+      "localName": "矮仔財滷肉飯",
+      "localAddress": "台北市北投區磺港路33號（北投中繼市場D區418/419號攤）",
+      "metro": "捷運淡水信義線北投站 1 號出口步行約 8 分鐘",
+      "metroEn": "MRT Red Line Beitou Station Exit 1 (~8-min walk, Beitou Interim Market)",
+      "category": "早市黑金滷肉飯",
+      "categoryEn": "Morning Market Black-Gold Lu Rou Fan",
+      "curation": "北投市場排隊傳奇，黑金老滷肉燥黏口香醇，搭紅燒蹄膀與滷大腸頭是老饕標配；滷肉飯小 $30／大 $40、紅燒蹄膀 $60–$70 起，營業時間 07:00–13:00（週一、週四公休，賣完為止）。",
+      "curationEn": "Legendary morning-market stall in Beitou ladling dark, deeply flavored pork braise alongside braised pork knuckle and intestines. Reference price: small NT$30 / large NT$40 (pork knuckle from NT$60–NT$70); open 07:00–13:00 (closed Mon & Thu, until sold out).",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E7%9F%AE%E4%BB%94%E8%B2%A1%E6%BB%B7%E8%82%89%E9%A3%AF+%E7%A3%BA%E6%B8%AF%E8%B7%AF33%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "北北車魯肉飯",
+      "nameEn": "Bei Bei Che Braised Pork Rice",
+      "localName": "北北車魯肉飯",
+      "localAddress": "台北市中正區公園路20巷21號",
+      "metro": "捷運淡水信義線／板南線台北車站步行約 5 分鐘",
+      "metroEn": "MRT Red/Blue Line Taipei Main Station (~5-min walk)",
+      "category": "北車巷弄人氣老店",
+      "categoryEn": "Taipei Main Station Alley Favorite",
+      "curation": "藏身台北車站南陽街商圈巷內的高人氣平價魯肉飯，出餐迅速、非常適合搭高鐵或機場捷運前後順路吃一碗；實測參考價魯肉飯（小）$35，營業時間 11:30–20:30。",
+      "curationEn": "Convenient alley favorite five minutes from Taipei Main Station — ideal for a fast, affordable bowl right before or after Taoyuan Airport MRT or HSR transfers. Reference price: NT$35 (small); open 11:30–20:30.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97+%E5%8C%97%E5%8C%97%E8%BB%8A%E9%AD%AF%E8%82%89%E9%A3%AF+%E5%85%AC%E5%9C%92%E8%B7%AF20%E5%B7%B721%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "台北 6 家必吃滷肉飯捷運比較表（實測價格、出口與公休日）",
+      "paragraphs": [
+        {
+          "text": "台北滷肉飯（寫作「滷肉飯」或「魯肉飯」皆指同一道手切滷豬肉燥拌白飯）每家的滷汁色澤、甜鹹比例與膠質濃度都不同。以下 6 家全部來自 Savvy 台北捷運實測名單，一碗 NT$30–NT$50 就能吃出台北老字號功力："
+        }
+      ],
+      "table": {
+        "caption": "台北捷運 6 家實測滷肉飯／魯肉飯名店比較表",
+        "columns": [
+          "店家",
+          "捷運站與出口步行",
+          "風格與招牌",
+          "實測參考價",
+          "營業時間／公休日"
+        ],
+        "rows": [
+          [
+            "金峰魯肉飯",
+            "中正紀念堂站（紅／綠線）2 號出口步行約 1 分鐘",
+            "經典帶皮香菇魯肉飯（宵夜友善）",
+            "$35",
+            "11:00–01:00（週日到 23:00，週一休）"
+          ],
+          [
+            "小王煮瓜",
+            "龍山寺站（藍線）1 號出口步行約 7 分鐘",
+            "華西街黑金滷肉飯（小）",
+            "$40",
+            "09:30–20:00（週二休）"
+          ],
+          [
+            "天天利美食坊",
+            "西門站（藍／綠線）6 號出口步行約 3–5 分鐘",
+            "滷肉飯加半熟荷包蛋",
+            "$50",
+            "11:00–22:30（週一休）"
+          ],
+          [
+            "黃記魯肉飯",
+            "中山國小站（橘線）1 號出口步行約 5 分鐘",
+            "招牌魯肉飯、蹄膀肉、滷白菜、花枝羹",
+            "魯肉飯小 $35／大 $45–$55",
+            "11:30–20:30（週一公休）"
+          ],
+          [
+            "矮仔財滷肉飯",
+            "北投站（紅線）1 號出口步行約 8 分鐘（北投中繼市場）",
+            "早市黑金滷肉飯、紅燒蹄膀、大腸頭",
+            "滷肉飯小 $30／大 $40；蹄膀 $60–$70 起",
+            "07:00–13:00（週一、週四公休，賣完為止）"
+          ],
+          [
+            "北北車魯肉飯",
+            "台北車站（紅／藍線）步行約 5 分鐘",
+            "北車巷弄經典魯肉飯（小）",
+            "$35",
+            "11:30–20:30"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "點餐中文與發音指南（滷肉飯＋小菜最內行點法）",
+      "paragraphs": [
+        {
+          "text": "吃滷肉飯的靈魂不只在白飯本身，更在於配菜與熱湯的平衡。以下 5 句中文能讓你在任何台北老店一秒點出在地人標配："
+        }
+      ],
+      "table": {
+        "caption": "台北滷肉飯點餐中文與拼音速查表",
+        "columns": [
+          "中文說法",
+          "拼音",
+          "意思與點餐秘訣"
+        ],
+        "rows": [
+          [
+            "一碗小滷肉飯",
+            "Yī wǎn xiǎo lǔròufàn",
+            "建議先點小碗（約 $30–$40），留胃空間給小菜與熱湯，或連吃兩家名店。"
+          ],
+          [
+            "加一顆半熟荷包蛋",
+            "Jiā yī kē bànshú hébāodàn",
+            "在天天利等店必點，把蛋黃拌進溫熱滷肉飯裡口感立刻升級。"
+          ],
+          [
+            "一份滷白菜跟油豆腐",
+            "Yī fèn lǔ báicài gēn yóudòufu",
+            "最經典解膩配菜組合，吸滿滷汁卻清爽不負擔。"
+          ],
+          [
+            "加一顆滷蛋／筍絲",
+            "Jiā yī kē lǔdàn / sǔnsī",
+            "傳統小菜基本盤，幾乎每家滷肉飯店都有供應。"
+          ],
+          [
+            "不要香菜",
+            "Bùyào xiāngcài",
+            "不吃香菜時記得先說（部分店會在湯或配菜裡加香菜）。"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "依台北捷運路線串聯滷肉飯一日散步＆延伸閱讀",
+      "paragraphs": [
+        {
+          "text": "藍線（板南線）一線就能連吃台北車站（北北車）、西門站（天天利）與龍山寺站（小王煮瓜）；紅線（淡水信義線）早上先去北投市場吃矮仔財、泡完溫泉回中正紀念堂吃金峰魯肉飯；橘線則可安排中山國小站黃記魯肉飯配晴光市場散步。查看各站完整周邊美食：",
+          "links": [
+            {
+              "label": "中正紀念堂站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/chiang-kai-shek-memorial-hall"
+            },
+            {
+              "label": "龍山寺站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/longshan-temple"
+            },
+            {
+              "label": "西門站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/ximen"
+            },
+            {
+              "label": "中山國小站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/zhongshan-elementary-school"
+            },
+            {
+              "label": "北投站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/beitou"
+            },
+            {
+              "label": "台北車站美食攻略",
+              "href": "https://savvy.jeezlabs.io/metro/taipei-main-station"
+            }
+          ]
+        },
+        {
+          "text": "繼續看 Savvy 台灣經典小吃捷運系列：",
+          "links": [
+            {
+              "label": "台北蛋餅捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-dan-bing-by-mrt"
+            },
+            {
+              "label": "台北牛肉麵捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-beef-noodle-soup-by-mrt"
+            },
+            {
+              "label": "台北蚵仔麵線捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-oyster-vermicelli-by-mrt"
+            },
+            {
+              "label": "台北剉冰與豆花捷運攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/taipei-shaved-ice-and-douhua-by-mrt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "台北滷肉飯自由行交通、住宿與 eSIM 預訂比較",
+      "paragraphs": [
+        {
+          "text": "多數傳統滷肉飯老店僅收新台幣現金；行前可先比較以下平台預訂機場捷運、北投溫泉泡湯券、捷運周邊飯店與台灣上網 eSIM："
+        }
+      ],
+      "table": {
+        "caption": "台北自由行票券、住宿與 eSIM 預訂比較",
+        "columns": [
+          "平台／管道",
+          "主要優勢",
+          "推薦預訂項目",
+          "適合對象"
+        ],
+        "rows": [
+          [
+            "Klook",
+            "繁體中文介面、QR 憑證即買即用",
+            "桃園機場捷運車票、北投溫泉泡湯券、北北基好玩卡",
+            "想把北投矮仔財滷肉飯與北投溫泉排在同一天的旅人"
+          ],
+          [
+            "KKday",
+            "在地一日遊與機場接送選擇豐富",
+            "桃園機場專車接送、西門／萬華老城導覽體驗",
+            "想輕鬆串聯龍山寺小王煮瓜與西門町的旅客"
+          ],
+          [
+            "Trip.com",
+            "西門、北車與中正區飯店比價直覺",
+            "西門站、台北車站與中山國小站周邊飯店",
+            "想下樓步行就能吃到半夜宵夜滷肉飯的旅人"
+          ],
+          [
+            "Trip.com eSIM",
+            "免換實體卡、掃碼即時開通",
+            "台灣 5G 旅遊數據 eSIM",
+            "隨時查市場攤位編號、公休日與捷運轉乘"
+          ]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "q": "「滷肉飯」跟「魯肉飯」是一樣的料理嗎？",
+      "a": "在台北幾乎完全相同，都是把帶皮豬肉切丁細火慢燉後淋在白飯上；店家招牌常見「滷」或「魯」兩種寫法（如金峰魯肉飯、小王煮瓜黑金滷肉飯），口感差異在於滷汁配方與肥瘦比例。"
+    },
+    {
+      "q": "週一去台北想吃滷肉飯，哪幾家有開？",
+      "a": "金峰魯肉飯、天天利美食坊、黃記魯肉飯與矮仔財滷肉飯都在週一公休；週一想吃推薦改去龍山寺站的「小王煮瓜」（09:30–20:00，週二休）或台北車站的「北北車魯肉飯」（11:30–20:30）。"
+    },
+    {
+      "q": "深夜宵夜時段哪一家台北滷肉飯還有營業？",
+      "a": "捷運中正紀念堂站 2 號出口旁的「金峰魯肉飯」平日與週六營業至凌晨 01:00（週日到 23:00，週一休），是台北最方便搭捷運吃到的深夜滷肉飯。"
+    },
+    {
+      "q": "北投矮仔財滷肉飯幾點去比較不會撲空？",
+      "a": "矮仔財位於北投中繼市場 D 區 418/419 號攤，營業時間為 07:00–13:00（週一、週四公休，賣完為止），熱門日中午過後容易提早售完，建議早上 08:00–10:30 前抵達。"
+    }
+  ],
+  "en": {
+    "title": "Best Lu Rou Fan (Braised Pork Rice) in Taipei by MRT (2026)",
+    "region": "Taiwan",
+    "city": "Taipei",
+    "description": "Compare 6 verified Taipei lu rou fan (braised pork rice) legends reachable by MRT — from Jin Feng and Wang's Broth black-gold bowls to Tian Tian Li's runny-egg classic — with verified TWD prices, hours, exits, and Mandarin ordering tips.",
+    "tldr": [
+      "Quick Answer: Taipei's best lu rou fan costs just NT$30–NT$50 per bowl across six MRT-accessible icons: Jin Feng (CKS Memorial Hall, NT$35, open to 01:00), Wang's Broth (Longshan Temple, NT$40 black-gold braise), Tian Tian Li (Ximen, NT$50 with fried egg), Huang Ji (Zhongshan Elementary School, NT$35–NT$55), Ai Zai Cai (Beitou morning market, NT$30–NT$40), and Bei Bei Che (Taipei Main Station, NT$35).",
+      "Watch Monday closures closely: Jin Feng, Tian Tian Li, Huang Ji, and Ai Zai Cai all close on Mondays — visit Wang's Broth (closed Tue) or Bei Bei Che on Mondays instead.",
+      "Order a small bowl first and pair it with braised cabbage (lǔ báicài), braised tofu, and soup so you can sample the full Taiwanese comfort-food ritual."
+    ],
+    "sections": [
+      {
+        "heading": "Quick Answer & 6 Verified Taipei Lu Rou Fan Shops by MRT",
+        "paragraphs": [
+          {
+            "text": "Taipei's signature comfort dish — diced pork belly slow-simmered in soy sauce, shallots, and aromatics over steamed rice — varies from glossy caramel-dark 'black-gold' braises (Wang's Broth, Ai Zai Cai) to classic five-spice bowls (Jin Feng) and runny-egg Ximending favorites (Tian Tian Li). Every shop below is verified from Savvy's Taipei MRT directory:"
+          }
+        ],
+        "table": {
+          "caption": "6 Verified Taipei Lu Rou Fan Shops by MRT Station",
+          "columns": [
+            "Shop",
+            "MRT Station & Exit / Walk",
+            "Style & Signature",
+            "Verified Price",
+            "Hours / Closed Day"
+          ],
+          "rows": [
+            [
+              "Jin Feng Braised Pork Rice (金峰魯肉飯)",
+              "Chiang Kai-shek Memorial Hall (Red/Green Line) Exit 2 · ~1-min walk",
+              "Classic heritage hand-cut lu rou fan (late-night friendly)",
+              "NT$35",
+              "11:00–01:00 (Sun to 23:00; Closed Mon)"
+            ],
+            [
+              "Wang's Broth (小王煮瓜)",
+              "Longshan Temple (Blue Line) Exit 1 · ~7-min walk",
+              "Huaxi Street 'black-gold' collagen-rich lu rou fan (small)",
+              "NT$40",
+              "09:30–20:00 (Closed Tue)"
+            ],
+            [
+              "Tian Tian Li (天天利美食坊)",
+              "Ximen (Blue/Green Line) Exit 6 · ~3–5-min walk",
+              "Lu rou fan topped with crispy-edged runny fried egg",
+              "NT$50",
+              "11:00–22:30 (Closed Mon)"
+            ],
+            [
+              "Huang Ji Braised Pork Rice (黃記魯肉飯)",
+              "Zhongshan Elementary School (Orange Line) Exit 1 · ~5-min walk",
+              "Balanced braised pork rice, pork knuckle, braised cabbage & squid soup",
+              "Small NT$35 / Large NT$45–NT$55",
+              "11:30–20:30 (Closed Mon)"
+            ],
+            [
+              "Ai Zai Cai (矮仔財滷肉飯)",
+              "Beitou (Red Line) Exit 1 · ~8-min walk (Beitou Interim Market)",
+              "Morning-market dark braised pork rice, braised pork knuckle & intestines",
+              "Small NT$30 / Large NT$40; Pork knuckle from NT$60–NT$70",
+              "07:00–13:00 (Closed Mon & Thu; until sold out)"
+            ],
+            [
+              "Bei Bei Che (北北車魯肉飯)",
+              "Taipei Main Station (Red/Blue Line) · ~5-min walk",
+              "Fast alley-side classic braised pork rice (small)",
+              "NT$35",
+              "11:30–20:30"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "How to Order Lu Rou Fan in Chinese + Pronunciation",
+        "paragraphs": [
+          {
+            "text": "Most Taipei lu rou fan counters seat you quickly with a paper check-off menu or counter order. Use these five Mandarin phrases to build a proper local meal with side dishes:"
+          }
+        ],
+        "table": {
+          "caption": "Essential Mandarin Phrases for Ordering Lu Rou Fan in Taipei",
+          "columns": [
+            "Phrase (Traditional Chinese)",
+            "Pinyin",
+            "English Meaning & Ordering Tip"
+          ],
+          "rows": [
+            [
+              "一碗小滷肉飯",
+              "Yī wǎn xiǎo lǔròufàn",
+              "One small bowl of braised pork rice — ideal size if you want side dishes or a multi-stop crawl."
+            ],
+            [
+              "加一顆半熟荷包蛋",
+              "Jiā yī kē bànshú hébāodàn",
+              "Add one runny fried egg — the essential upgrade at Tian Tian Li."
+            ],
+            [
+              "一份滷白菜跟油豆腐",
+              "Yī fèn lǔ báicài gēn yóudòufu",
+              "One order of braised Napa cabbage and braised tofu puffs to balance the rich pork."
+            ],
+            [
+              "加一顆滷蛋／筍絲",
+              "Jiā yī kē lǔdàn / sǔnsī",
+              "Add a soy-braised egg / shredded bamboo shoots — classic NT$15–NT$40 sides."
+            ],
+            [
+              "不要香菜",
+              "Bùyào xiāngcài",
+              "No cilantro — handy if you prefer soups and toppings without coriander."
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "Build a Taipei MRT Lu Rou Fan Loop & Explore Sibling Guides",
+        "paragraphs": [
+          {
+            "text": "The Blue Line connects three heavyweights in under 15 minutes — Bei Bei Che (Taipei Main Station), Tian Tian Li (Ximen), and Wang's Broth (Longshan Temple). On the Red Line, start early at Beitou Interim Market for Ai Zai Cai before soaking in Beitou hot springs, then finish with late-night Jin Feng at CKS Memorial Hall. Browse each station's full verified dining guide:",
+            "links": [
+              {
+                "label": "Chiang Kai-shek Memorial Hall MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/chiang-kai-shek-memorial-hall"
+              },
+              {
+                "label": "Longshan Temple MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/longshan-temple"
+              },
+              {
+                "label": "Ximen MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/ximen"
+              },
+              {
+                "label": "Zhongshan Elementary School MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/zhongshan-elementary-school"
+              },
+              {
+                "label": "Beitou MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/beitou"
+              },
+              {
+                "label": "Taipei Main Station MRT Food Guide",
+                "href": "https://savvy.jeezlabs.io/en/metro/taipei-main-station"
+              }
+            ]
+          },
+          {
+            "text": "Pair your braised pork rice stops with Savvy's other Taipei MRT dish guides:",
+            "links": [
+              {
+                "label": "Best Dan Bing in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-dan-bing-by-mrt"
+              },
+              {
+                "label": "Best Beef Noodle Soup in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-beef-noodle-soup-by-mrt"
+              },
+              {
+                "label": "Best Oyster Vermicelli in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-oyster-vermicelli-by-mrt"
+              },
+              {
+                "label": "Best Shaved Ice & Douhua in Taipei by MRT",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-shaved-ice-and-douhua-by-mrt"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Taipei Transit Passes, Hot Springs, Hotels & eSIM Comparison",
+        "paragraphs": [
+          {
+            "text": "Bring New Taiwan Dollar cash for lu rou fan stalls themselves; compare these platforms before arrival for Airport MRT tickets, Beitou hot springs, central MRT hotels, and instant Taiwan data:"
+          }
+        ],
+        "table": {
+          "caption": "Taipei Food Crawl Transit, Hotel & eSIM Comparison",
+          "columns": [
+            "Platform",
+            "Language & Payment",
+            "Best Used For",
+            "Why It Fits This Itinerary"
+          ],
+          "rows": [
+            [
+              "Klook",
+              "English UI · Apple Pay & international cards",
+              "Taoyuan Airport MRT tickets, Beitou hot spring passes & Taipei Fun Pass",
+              "Pair Beitou hot springs directly with a morning bowl at Ai Zai Cai"
+            ],
+            [
+              "KKday",
+              "English UI · Instant mobile vouchers",
+              "TPE airport transfers & Old Taipei Wanhua walking experiences",
+              "Smooth transit from airport to Ximen and Longshan Temple food streets"
+            ],
+            [
+              "Trip.com",
+              "English UI · International credit cards",
+              "Hotels near Ximen, Taipei Main Station & CKS Memorial Hall",
+              "Walk straight from your hotel to late-night Jin Feng or Tian Tian Li"
+            ],
+            [
+              "Trip.com eSIM",
+              "Instant QR install · Keep home SIM active",
+              "High-speed Taiwan 5G travel data eSIM",
+              "Locate market stall numbers, rest days, and MRT exits on the move"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Is there any difference between '滷肉飯' and '魯肉飯' on Taipei menus?",
+        "a": "No — in Taipei both characters refer to the same dish of diced, soy-braised pork belly served over white rice (Jin Feng writes 魯肉飯, while Wang's Broth writes 滷肉飯). Differences come down to each kitchen's spice blend, fat-to-lean ratio, and braise reduction."
+      },
+      {
+        "q": "Which top Taipei lu rou fan shops are open on Mondays?",
+        "a": "Jin Feng, Tian Tian Li, Huang Ji, and Ai Zai Cai all close on Mondays. On Mondays, head to Wang's Broth near Longshan Temple Exit 1 (09:30–20:00, closed Tuesdays) or Bei Bei Che near Taipei Main Station (11:30–20:30)."
+      },
+      {
+        "q": "Where can I eat lu rou fan late at night in Taipei?",
+        "a": "Jin Feng Braised Pork Rice right outside Chiang Kai-shek Memorial Hall Exit 2 stays open until 01:00 Tuesday through Saturday (until 23:00 on Sunday; closed Monday), making it Taipei's easiest late-night MRT lu rou fan stop."
+      },
+      {
+        "q": "What time should I visit Ai Zai Cai in Beitou Market?",
+        "a": "Ai Zai Cai operates 07:00–13:00 (closed Mondays and Thursdays, or until sold out) at Beitou Interim Market Stalls D418/D419. Arrive between 08:00 and 10:30 before braised pork knuckle and rice sell out."
+      }
+    ]
+  }
+}

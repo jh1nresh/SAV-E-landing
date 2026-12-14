@@ -205,7 +205,27 @@ export default function EnglishMetroDirectoryPage() {
         </nav>
       </header>
 
-      <nav className="metro-search-panel" aria-label="Jump to MRT line">
+      <nav className="metro-line-hub-band" aria-label="Browse by Taipei MRT line">
+        <p className="metro-line-hub-band-label">Browse by Taipei MRT Line</p>
+        <div className="metro-line-chips">
+          {taipeiLineGroups.map(({ line, stations }) => (
+            <a
+              key={line.code}
+              className="metro-line-chip"
+              href={`/en/metro/lines/${line.slug}`}
+            >
+              <span
+                className="metro-line-dot"
+                style={{ backgroundColor: line.color }}
+                aria-hidden="true"
+              />
+              {line.shortNameEn} · {line.nameEn} ({stations.length})
+            </a>
+          ))}
+        </div>
+      </nav>
+
+      <nav className="metro-search-panel" aria-label="Jump to MRT line on this page">
         <div className="metro-line-chips">
           {taipeiLineGroups.map(({ line, stations }) => (
             <a key={line.code} className="metro-line-chip" href={`#line-${line.code}`}>
@@ -246,6 +266,12 @@ export default function EnglishMetroDirectoryPage() {
                 <span className="metro-line-count">
                   {stations.length} {stations.length === 1 ? "station" : "stations"}
                 </span>
+                <a
+                  className="metro-line-section-link"
+                  href={`/en/metro/lines/${line.slug}`}
+                >
+                  Full {line.shortNameEn} Line guide →
+                </a>
               </div>
 
               {photoStations.length > 0 && (

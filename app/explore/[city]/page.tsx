@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getExploreAffiliatesForCity } from "../../../lib/affiliates";
+import {
+  getExploreAffiliatesForCity,
+  getExploreTopAffiliatesForCity,
+} from "../../../lib/affiliates";
 import { groupCitiesByRegion } from "../../../lib/explore-cities.mjs";
 import {
   CITY_HUB_SSR_LIMIT,
@@ -127,6 +130,7 @@ export default async function ExploreCityHubPage({
     faqs,
     generatedAt,
   });
+  const topAffiliates = getExploreTopAffiliatesForCity(city.id);
   const affiliates = getExploreAffiliatesForCity(city.id);
 
   const sameRegionCities = allCities.filter(
@@ -225,6 +229,69 @@ export default async function ExploreCityHubPage({
           </div>
         </header>
 
+        {topAffiliates.length > 0 && (
+          <aside
+            className="booking-strip"
+            aria-labelledby="city-top-booking-heading"
+          >
+            <div className="booking-strip__head">
+              <div className="booking-strip__title-row">
+                <span className="booking-strip__eyebrow" id="city-top-booking-heading">
+                  {city.labelEn} Travel Essentials · {city.labelZh}行前快訂
+                </span>
+                <span className="booking-strip__disclosure">
+                  Affiliate · 含合作連結，不影響售價
+                </span>
+              </div>
+              <a className="booking-strip__more" href="#city-booking-heading">
+                All partners ↓
+              </a>
+            </div>
+            <div className="booking-strip__grid">
+              {topAffiliates.map((item, index) => (
+                <a
+                  key={item.subId}
+                  className={
+                    index === 0
+                      ? "booking-strip__card booking-strip__card--primary"
+                      : "booking-strip__card"
+                  }
+                  href={item.href}
+                  target="_blank"
+                  rel="sponsored noopener noreferrer"
+                  data-affiliate-subid={item.subId}
+                  data-affiliate-merchant={item.merchant}
+                  data-affiliate-surface="explore"
+                  data-affiliate-slug={city.id}
+                  data-affiliate-variant="top_strip"
+                  data-affiliate-position={index}
+                  data-affiliate-label={item.label}
+                  data-affiliate-locale="zh-Hant"
+                >
+                  <span className="booking-strip__body">
+                    <span className="booking-strip__meta">
+                      <span className="booking-strip__merchant">{item.merchantLabel}</span>
+                      {item.badge && (
+                        <span className="booking-strip__badge">{item.badge}</span>
+                      )}
+                    </span>
+                    <span className="booking-strip__label">{item.label}</span>
+                  </span>
+                  <span
+                    className={
+                      index === 0
+                        ? "booking-strip__cta booking-strip__cta--primary"
+                        : "booking-strip__cta"
+                    }
+                  >
+                    {item.ctaText ?? "查即時票價"} <span aria-hidden="true">↗</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </aside>
+        )}
+
         <section className="explore-hub-results" aria-labelledby="city-top-places-heading">
           <div className="explore-results-meta">
             <h2 id="city-top-places-heading" className="explore-hub-section-title">
@@ -280,7 +347,14 @@ export default async function ExploreCityHubPage({
                     <span className="explore-tag">{precLabel.en}</span>
                   </div>
 
-                  <h3 className="explore-card__title">{place.canonical_name}</h3>
+                  <h3 className="explore-card__title">
+                    <a
+                      className="explore-card__title-link"
+                      href={`/place/${place.savvy_place_id}`}
+                    >
+                      {place.canonical_name}
+                    </a>
+                  </h3>
                   {showSecondaryEn && (
                     <p className="explore-card__sub" lang="en">
                       {enName}
@@ -451,6 +525,12 @@ export default async function ExploreCityHubPage({
                       )}
                     <a
                       className="explore-card__action-link"
+                      href={`/place/${place.savvy_place_id}`}
+                    >
+                      Place Guide →
+                    </a>
+                    <a
+                      className="explore-card__action-link"
                       href={`/explore?city=${city.id}#${place.savvy_place_id}`}
                     >
                       Interactive View →
@@ -529,7 +609,10 @@ export default async function ExploreCityHubPage({
           >
             <div className="booking-cta__head">
               <h2 className="booking-cta__title" id="city-booking-heading">
-                {city.labelEn} Travel Essentials &amp; No-VPN eSIM · {city.labelZh}行前必備
+                {city.isMainland
+                  ? `${city.labelEn} Travel Essentials & China eSIM`
+                  : `${city.labelEn} Travel Essentials & Instant eSIM`}{" "}
+                · {city.labelZh}行前必備
               </h2>
               <span className="booking-cta__tag">合作預訂｜Active Partners</span>
             </div>
@@ -537,7 +620,11 @@ export default async function ExploreCityHubPage({
               {affiliates.map((item, index) => (
                 <a
                   key={item.subId}
-                  className="booking-cta__item"
+                  className={
+                    index === 0
+                      ? "booking-cta__item booking-cta__item--primary"
+                      : "booking-cta__item"
+                  }
                   href={item.href}
                   target="_blank"
                   rel="sponsored noopener noreferrer"
@@ -548,17 +635,31 @@ export default async function ExploreCityHubPage({
                   data-affiliate-variant="card"
                   data-affiliate-position={index}
                   data-affiliate-label={item.label}
+                  data-affiliate-locale="zh-Hant"
                 >
-                  <span className="booking-cta__item-top">
-                    <span className="booking-cta__merchant">{item.merchantLabel}</span>
-                    {item.badge && (
-                      <span className="booking-cta__badge">{item.badge}</span>
+                  <span className="booking-cta__item-body">
+                    <span className="booking-cta__item-top">
+                      <span className="booking-cta__merchant">{item.merchantLabel}</span>
+                      {item.badge && (
+                        <span className="booking-cta__badge">{item.badge}</span>
+                      )}
+                    </span>
+                    <span className="booking-cta__label">{item.label}</span>
+                    {item.sublabel && (
+                      <span className="booking-cta__sublabel">{item.sublabel}</span>
                     )}
                   </span>
-                  <span className="booking-cta__label">{item.label} ↗</span>
-                  {item.sublabel && (
-                    <span className="booking-cta__sublabel">{item.sublabel}</span>
-                  )}
+                  <span className="booking-cta__item-foot">
+                    <span
+                      className={
+                        index === 0
+                          ? "booking-cta__action booking-cta__action--primary"
+                          : "booking-cta__action"
+                      }
+                    >
+                      {item.ctaText ?? "查看優惠"} <span aria-hidden="true">↗</span>
+                    </span>
+                  </span>
                 </a>
               ))}
             </div>

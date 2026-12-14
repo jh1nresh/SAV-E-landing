@@ -1,4 +1,5 @@
 import { getFoodStations, getShanghaiFoodStations } from "../lib/metro";
+import { TAIPEI_LINES, getLineStations } from "../lib/metro-lines-network.mjs";
 import type { MetadataRoute } from "next";
 import { GUIDE_ROOT, SITE_ORIGIN, guidePath, guides } from "./zh-tw/guides/content";
 import { EN_GUIDE_ROOT, enGuidePath, enGuides } from "./en/guides/content";
@@ -13,7 +14,7 @@ import {
   travelPath,
 } from "./zh-tw/travel/content";
 import { threadPosts, postPath } from "./zh-tw/posts/content";
-import { getSocialPlaceSummary } from "../lib/social-places";
+import { getSocialPlaceSummary, getVerifiedEligibleSocialPlaces } from "../lib/social-places";
 
 function maxDate(dates: readonly (string | undefined)[]): string | undefined {
   let latest: string | undefined;
@@ -23,14 +24,27 @@ function maxDate(dates: readonly (string | undefined)[]): string | undefined {
   return latest;
 }
 
+let cachedSitemap: MetadataRoute.Sitemap | null = null;
+
 // Explicit public-content allowlist. Never derive entries from user/share data.
 export default function sitemap(): MetadataRoute.Sitemap {
+  if (cachedSitemap) return cachedSitemap;
   const taipeiStations = getFoodStations();
+  const taipeiBySlug = new Map(taipeiStations.map((s) => [s.slug, s]));
   const shanghaiStations = getShanghaiFoodStations();
   const allStations = [...taipeiStations, ...shanghaiStations];
 
   const shanghaiLastMod = maxDate(shanghaiStations.map(guideUpdatedAt));
   const metroLastMod = maxDate(allStations.map(guideUpdatedAt));
+  const taipeiLineHubEntries = TAIPEI_LINES.map((line) => {
+    const covered = getLineStations(line.code)
+      .map((net) => taipeiBySlug.get(net.slug))
+      .filter((s): s is NonNullable<typeof s> => Boolean(s));
+    return {
+      url: `${SITE_ORIGIN}/en/metro/lines/${line.slug}`,
+      lastModified: maxDate(covered.map(guideUpdatedAt)) ?? metroLastMod,
+    };
+  });
   const travelLastMod = maxDate(travelGuides.map((g) => g.date));
   const enTravelLastMod = maxDate(enTravelGuides.map((g) => g.date));
   const postsLastMod = maxDate(threadPosts.map((p) => p.date));
@@ -38,18 +52,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const enGuidesLastMod = maxDate(enGuides.map((g) => g.updatedAt));
   const socialSummary = getSocialPlaceSummary();
   const exploreCities = socialSummary.city_facets;
+  const verifiedPlaces = getVerifiedEligibleSocialPlaces();
   const exploreLastMod = socialSummary.generated_at.slice(0, 10);
   const homeLastMod = maxDate([metroLastMod, travelLastMod, postsLastMod, guidesLastMod, enGuidesLastMod, exploreLastMod]);
 
-  return [
+  cachedSitemap = [
     { url: `${SITE_ORIGIN}/`, lastModified: homeLastMod },
     { url: `${SITE_ORIGIN}/explore`, lastModified: exploreLastMod },
     ...exploreCities.map((city) => ({ url: `${SITE_ORIGIN}/explore/${city.id}`, lastModified: exploreLastMod })),
+    ...verifiedPlaces.map((place) => ({
+      url: `${SITE_ORIGIN}/place/${place.savvy_place_id}`,
+      lastModified: place.updated_at?.slice(0, 10) || exploreLastMod,
+    })),
     { url: `${SITE_ORIGIN}/shanghai`, lastModified: shanghaiLastMod },
     ...["about", "contact", "privacy", "support", "docs", "earlyaccess"].map(path => ({ url: `${SITE_ORIGIN}/${path}` })),
     { url: `${SITE_ORIGIN}/metro`, lastModified: metroLastMod },
     ...allStations.map(s => ({ url: `${SITE_ORIGIN}/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
     { url: `${SITE_ORIGIN}/en/metro`, lastModified: metroLastMod },
+    ...taipeiLineHubEntries,
     ...allStations.map(s => ({ url: `${SITE_ORIGIN}/en/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
     { url: `${SITE_ORIGIN}${TRAVEL_ROOT}`, lastModified: travelLastMod },
     ...travelGuides.map(g => ({ url: SITE_ORIGIN + travelPath(g.slug), lastModified: g.date })),
@@ -62,4 +82,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_ORIGIN}${EN_GUIDE_ROOT}`, lastModified: enGuidesLastMod },
     ...enGuides.map((guide) => ({ url: `${SITE_ORIGIN}${enGuidePath(guide.slug)}`, lastModified: guide.updatedAt })),
   ];
+  return cachedSitemap;
 }

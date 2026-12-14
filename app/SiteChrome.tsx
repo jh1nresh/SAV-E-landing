@@ -313,7 +313,10 @@ function SiteNav() {
     const isCurrent =
       (item.key === "home" && pathname === "/") ||
       (item.key === "app" && pathname === "/planner") ||
-      (item.key === "explore" && (pathname === "/explore" || pathname.startsWith("/explore/"))) ||
+      (item.key === "explore" &&
+        (pathname === "/explore" ||
+          pathname.startsWith("/explore/") ||
+          pathname.startsWith("/place/"))) ||
       (item.key === "metro" &&
         (pathname === "/metro" ||
           pathname.startsWith("/metro/") ||

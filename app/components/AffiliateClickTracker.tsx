@@ -248,8 +248,9 @@ function dispatchAppleCtaClick(anchor: HTMLAnchorElement) {
 
   const providerToken =
     win.__SAVVY_APP_STORE_PROVIDER_TOKEN ??
-    process.env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN ??
-    "";
+    (process.env.NEXT_PUBLIC_APPLE_APP_STORE_PROVIDER_TOKEN?.trim() ||
+      process.env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN ||
+      "");
 
   const attributed = appendAppleCampaignParams(anchor.href, attribution, providerToken);
   if (attributed.modified) {
@@ -289,8 +290,9 @@ function dispatchAppleCtaClick(anchor: HTMLAnchorElement) {
 
   const funnelBeaconUrl =
     win.__SAVVY_FUNNEL_BEACON_URL ??
-    process.env.NEXT_PUBLIC_FUNNEL_BEACON_URL ??
-    DEFAULT_FUNNEL_BEACON_URL;
+    (process.env.NEXT_PUBLIC_SAVVY_FUNNEL_BEACON_URL?.trim() ||
+      process.env.NEXT_PUBLIC_FUNNEL_BEACON_URL ||
+      DEFAULT_FUNNEL_BEACON_URL);
   sendNonBlockingJsonBeacon(funnelBeaconUrl, JSON.stringify(analyticsBody), {
     sameOrigin: funnelBeaconUrl.startsWith("/"),
   });
