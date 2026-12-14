@@ -14,6 +14,7 @@ export function compactExitWalk(raw?: string | null): string;
 export function compactHours(raw?: string | null): string;
 export function compactPrice(raw?: string | null): string;
 export function extractStationExits(station: FoodStation, max?: number): { exits: string[]; label: string };
+export function extractPriceNumbers(raw?: string | null): number[];
 export function extractPriceRange(station: FoodStation): {
   min: number | null;
   max: number | null;

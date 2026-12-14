@@ -214,7 +214,7 @@ export default async function EnglishStationPage({
   const trackAccent =
     lineBadges.length > 1
       ? `linear-gradient(90deg, ${lineBadges.map((b) => b.color).join(", ")})`
-      : lineBadges[0]?.color ?? "var(--savvy-ink, #111111)";
+      : lineBadges[0]?.color ?? "var(--sakura-ink, #1e1d1b)";
 
   const schema = guideStructuredDataEn(station, SITE_ORIGIN, faqs);
 

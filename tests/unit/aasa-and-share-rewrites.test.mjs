@@ -38,14 +38,14 @@ test("next.config.ts, vercel.json, and proxy.ts serve AASA as application/json a
     ),
   );
 
-  // /p/[code] is served natively via Next.js SSR Route Handler for instant render + dynamic OG tags.
+  // /p/[code] and /list are served natively via Next.js SSR Route Handlers for instant render + dynamic OG tags.
   assert.ok(existsSync("app/p/[code]/route.ts"), "missing native SSR route handler app/p/[code]/route.ts");
+  assert.ok(existsSync("app/list/route.ts"), "missing native SSR route handler app/list/route.ts");
 
   for (const [source, destSuffix] of [
     ["/_expo/:path*", "/_expo/:path*"],
     ["/trip", "/trip"],
     ["/trip/:path+", "/trip/:path+"],
-    ["/list", "/list"],
     ["/r/:path*", "/r/:path*"],
     ["/u/:path*", "/u/:path*"],
     ["/my/:path*", "/my/:path*"],
@@ -58,11 +58,12 @@ test("next.config.ts, vercel.json, and proxy.ts serve AASA as application/json a
     );
   }
 
-  // Ensure no rewrite inside async rewrites() shadows /trips, /trips/*, or native /p/[code].
+  // Ensure no rewrite inside async rewrites() shadows /trips, /trips/*, native /p/[code], or native /list.
   const rewritesBlock = nextConfigSource.match(/async rewrites\(\)\s*\{[\s\S]*?\n  \},/)?.[0] ?? "";
   assert.ok(rewritesBlock.length > 0, "missing async rewrites() block in next.config.ts");
   assert.doesNotMatch(rewritesBlock, /source:\s*"\/trips(?::|\/|")/);
   assert.doesNotMatch(rewritesBlock, /source:\s*"\/p(?::|\/|")/);
+  assert.doesNotMatch(rewritesBlock, /source:\s*"\/list(?::|\/|")/);
   assert.match(proxySource, /export function isAppShareRewritePath\(path: string\): boolean/);
   assert.match(proxySource, /if \(!explicit && format !== "markdown" && isAppShareRewritePath\(path\)\) return NextResponse\.next\(\);/);
   assert.match(proxySource, /_next\/\|_expo\//);

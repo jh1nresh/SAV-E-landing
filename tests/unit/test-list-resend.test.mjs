@@ -10,6 +10,8 @@ import {
   confirmationHtml,
   confirmationSubject,
   confirmationText,
+  confirmationTextFor,
+  normalizeSameOriginPagePath,
 } from "../../lib/test-list-email.mjs";
 import {
   createSignupRateLimiter,
@@ -30,6 +32,7 @@ function fakeResend({
 } = {}) {
   let contact = existing, member = false, marker;
   const calls = [];
+  const seenEmailPayloadsByKey = new Map();
   const request = async (url, options) => {
     assert.equal(new URL(url).origin, "https://api.resend.com");
     const path = new URL(url).pathname;
@@ -50,7 +53,26 @@ function fakeResend({
       return Response.json({ id: "test-contact" });
     }
     if (path === "/emails") {
-      assert.ok(member && marker?.startsWith("pending/"), "save the signup and retry window before requesting confirmation");
+      const idempotencyKey = options.headers["Idempotency-Key"] ?? "";
+      if (idempotencyKey.startsWith("savvy-page-link/")) {
+        assert.ok(
+          member && (marker === config.segment || marker?.startsWith("pending/")),
+          "page-link delivery requires pending or confirmed segment membership",
+        );
+      } else {
+        assert.ok(member && marker?.startsWith("pending/"), "save the signup and retry window before requesting confirmation");
+      }
+      // Enforce Resend's 1-to-1 Idempotency-Key -> immutable payload invariant across every send.
+      const fingerprint = JSON.stringify({ subject: body.subject, html: body.html, text: body.text });
+      if (seenEmailPayloadsByKey.has(idempotencyKey)) {
+        assert.equal(
+          seenEmailPayloadsByKey.get(idempotencyKey),
+          fingerprint,
+          `Idempotency-Key ${idempotencyKey} reused with conflicting email payload`,
+        );
+      } else {
+        seenEmailPayloadsByKey.set(idempotencyKey, fingerprint);
+      }
       assert.equal(body.from, config.from);
       assert.deepEqual(body.to, [email]);
       assert.equal(body.subject, confirmationSubject);
@@ -239,6 +261,185 @@ test("normalizes optional guide attribution and falls back cleanly if Resend rej
   assert.equal(recordedProps[0].savvy_signup_guide, "shanghai-bib-gourmand");
   assert.equal(recordedProps[0].savvy_signup_lang, "zh-Hant");
   rejectCustom = false;
+});
+
+test("registerForTesting embeds validated same-origin pagePath in email HTML/text and rejects hostile URLs", async () => {
+  // 1) Valid same-origin pagePath -> clickable https://savvy.jeezlabs.io<pagePath> in HTML and text
+  for (const pagePath of ["/metro/shuanglian", "/zh-tw/posts/taipei-coffee", "/list?c=ListCode99"]) {
+    const { request, calls } = fakeResend();
+    assert.equal(
+      await registerForTesting(email, config, request, Date.now, {
+        source: "metro-footer",
+        guideSlug: "shuanglian",
+        pagePath,
+      }),
+      "confirmed",
+    );
+    const emailCall = calls.find((call) => call.path === "/emails");
+    const expectedUrl = `https://savvy.jeezlabs.io${pagePath}`;
+    assert.ok(emailCall?.body?.html.includes(`href="${expectedUrl}"`), `HTML must include ${expectedUrl}`);
+    assert.ok(emailCall?.body?.text.includes(expectedUrl), `text must include ${expectedUrl}`);
+  }
+
+  // 2) Hostile / external / XSS pagePath values -> rejected everywhere, never leak into HTML or text
+  for (const hostile of [
+    "https://evil.com/metro/shuanglian",
+    "//evil.com/metro/shuanglian",
+    "javascript:alert(1)",
+    "/metro/shuanglian/../../secret",
+    "/metro/shuanglian?redirect=https://evil.com",
+    "/zh-tw/posts/bad\r\nX-Injected:1",
+  ]) {
+    assert.equal(normalizeSameOriginPagePath(hostile), null);
+    const html = confirmationHtml(SAVVY_ICON_URL, { pagePath: hostile });
+    const text = confirmationTextFor(TESTFLIGHT_URL, APP_STORE_URL, hostile);
+    assert.equal(html.includes(hostile), false, `hostile pagePath leaked in HTML: ${hostile}`);
+    assert.equal(text.includes(hostile), false, `hostile pagePath leaked in text: ${hostile}`);
+    assert.equal(html.includes("你剛才瀏覽的實拍地圖"), false);
+    assert.equal(text.includes("開啟你剛才瀏覽的 Savvy 實拍地圖"), false);
+
+    const { request, calls } = fakeResend();
+    assert.equal(
+      await registerForTesting(email, config, request, Date.now, { pagePath: hostile }),
+      "confirmed",
+    );
+    const emailCall = calls.find((call) => call.path === "/emails");
+    assert.equal(emailCall?.body?.html.includes(hostile), false);
+    assert.equal(emailCall?.body?.text.includes(hostile), false);
+    assert.equal(emailCall?.body?.html.includes("你剛才瀏覽的實拍地圖"), false);
+  }
+
+  // 3) Omitted pagePath preserves default email output without map-link block
+  const defaultHtml = confirmationHtml(SAVVY_ICON_URL);
+  assert.equal(defaultHtml.includes("你剛才瀏覽的實拍地圖"), false);
+  assert.equal(confirmationText.includes("開啟你剛才瀏覽的 Savvy 實拍地圖"), false);
+});
+
+test("returning confirmed subscriber skips duplicate signup confirmation without pagePath, but receives new pagePath map links with per-page idempotency keys", async () => {
+  const { request, calls } = fakeResend();
+
+  // 1) Initial signup (no pagePath) sends one-time confirmation email.
+  assert.equal(await registerForTesting(email, config, request), "confirmed");
+  assert.equal(calls.filter((c) => c.path === "/emails").length, 1);
+  assert.match(calls.find((c) => c.path === "/emails").key, /^savvy-test-list\/[a-f0-9]{64}$/);
+
+  // 2) Returning confirmed subscriber WITHOUT pagePath does NOT re-send signup confirmation.
+  assert.equal(await registerForTesting(email, config, request), "confirmed");
+  assert.equal(calls.filter((c) => c.path === "/emails").length, 1);
+
+  // 3) Returning confirmed subscriber WITH a new pagePath DOES receive that page's clickable map link.
+  assert.equal(
+    await registerForTesting(email, config, request, Date.now, { pagePath: "/metro/shuanglian" }),
+    "confirmed",
+  );
+  const afterFirstPage = calls.filter((c) => c.path === "/emails");
+  assert.equal(afterFirstPage.length, 2);
+  const shuanglianEmail = afterFirstPage[1];
+  assert.match(shuanglianEmail.key, /^savvy-page-link\/[a-f0-9]{64}$/);
+  assert.ok(shuanglianEmail.body.html.includes('href="https://savvy.jeezlabs.io/metro/shuanglian"'));
+  assert.ok(shuanglianEmail.body.text.includes("https://savvy.jeezlabs.io/metro/shuanglian"));
+
+  // 4) Re-requesting the SAME pagePath uses the exact same deterministic per-page idempotency key (Resend deduplicates).
+  assert.equal(
+    await registerForTesting(email, config, request, Date.now, { pagePath: "/metro/shuanglian" }),
+    "confirmed",
+  );
+  const afterRepeatPage = calls.filter((c) => c.path === "/emails");
+  assert.equal(afterRepeatPage.length, 3);
+  assert.equal(afterRepeatPage[2].key, shuanglianEmail.key);
+
+  // 5) Requesting a DIFFERENT pagePath uses a DISTINCT per-page idempotency key and delivers the new page link.
+  assert.equal(
+    await registerForTesting(email, config, request, Date.now, { pagePath: "/list?c=ListCode99" }),
+    "confirmed",
+  );
+  const afterSecondPage = calls.filter((c) => c.path === "/emails");
+  assert.equal(afterSecondPage.length, 4);
+  const listEmail = afterSecondPage[3];
+  assert.match(listEmail.key, /^savvy-page-link\/[a-f0-9]{64}$/);
+  assert.notEqual(listEmail.key, shuanglianEmail.key);
+  assert.ok(listEmail.body.html.includes('href="https://savvy.jeezlabs.io/list?c=ListCode99"'));
+  assert.ok(listEmail.body.text.includes("https://savvy.jeezlabs.io/list?c=ListCode99"));
+
+  // 6) Hostile pagePath on a returning confirmed subscriber is rejected and does NOT trigger an email send.
+  assert.equal(
+    await registerForTesting(email, config, request, Date.now, { pagePath: "https://evil.com/phish" }),
+    "confirmed",
+  );
+  assert.equal(calls.filter((c) => c.path === "/emails").length, 4);
+
+  // 7) If Resend rejects the returning subscriber's page-link email (429), report confirmation_pending honestly.
+  let failEmail = false;
+  const wrappedRequest = async (url, options) => {
+    if (failEmail && new URL(url).pathname === "/emails") {
+      return Response.json({ message: "rate limited" }, { status: 429 });
+    }
+    return request(url, options);
+  };
+  failEmail = true;
+  assert.equal(
+    await registerForTesting(email, config, wrappedRequest, Date.now, { pagePath: "/zh-tw/posts/taipei-coffee" }),
+    "confirmation_pending",
+  );
+});
+
+test("pending signup retries stay bound 1-to-1 to their pagePath idempotency key and never conflict across guides", async () => {
+  const { request, calls } = fakeResend({ writeStatus: 503 });
+  const initial = Date.UTC(2026, 10, 25);
+  const atHour = (hours) => () => initial + hours * 3_600_000;
+
+  // 1) First signup on Guide A succeeds POST /emails, then final marker PATCH fails (503 -> stays pending).
+  assert.equal(
+    await registerForTesting(email, config, request, atHour(0), { pagePath: "/metro/shuanglian" }),
+    "confirmed",
+  );
+
+  // 2) Submitting Guide B while contact is still pending uses Guide B's own distinct page-link key (zero payload conflict).
+  assert.equal(
+    await registerForTesting(email, config, request, atHour(1), { pagePath: "/zh-tw/posts/taipei-coffee" }),
+    "confirmed",
+  );
+
+  // 3) Retrying Guide A reuses Guide A's exact idempotency key and identical payload.
+  assert.equal(
+    await registerForTesting(email, config, request, atHour(2), { pagePath: "/metro/shuanglian" }),
+    "confirmed",
+  );
+
+  const emailCalls = calls.filter((c) => c.path === "/emails");
+  assert.equal(emailCalls.length, 3);
+  assert.match(emailCalls[0].key, /^savvy-page-link\/[a-f0-9]{64}$/);
+  assert.match(emailCalls[1].key, /^savvy-page-link\/[a-f0-9]{64}$/);
+  assert.notEqual(emailCalls[0].key, emailCalls[1].key, "Guide A and Guide B must never share an Idempotency-Key");
+  assert.equal(emailCalls[2].key, emailCalls[0].key, "Retrying Guide A must reuse Guide A's exact Idempotency-Key");
+  assert.ok(emailCalls[0].body.html.includes("https://savvy.jeezlabs.io/metro/shuanglian"));
+  assert.ok(emailCalls[1].body.html.includes("https://savvy.jeezlabs.io/zh-tw/posts/taipei-coffee"));
+});
+
+test("expired (>23h) pending marker blocks generic confirmation replay but still delivers a new pagePath map link", async () => {
+  const { request, calls } = fakeResend({ writeStatus: 503 });
+  const initial = Date.UTC(2026, 10, 25);
+  const atHour = (hours) => () => initial + hours * 3_600_000;
+
+  // 1) Initial generic signup succeeds POST /emails, then final marker PATCH fails (503 -> pending at t=0).
+  assert.equal(await registerForTesting(email, config, request, atHour(0)), "confirmed");
+  assert.equal(calls.filter((c) => c.path === "/emails").length, 1);
+
+  // 2) >23h later without pagePath: still blocked as confirmation_unknown (zero replay).
+  assert.equal(await registerForTesting(email, config, request, atHour(25)), "confirmation_unknown");
+  assert.equal(calls.filter((c) => c.path === "/emails").length, 1);
+
+  // 3) >23h later WITH a new pagePath: delivers the requested map link under its own savvy-page-link key.
+  assert.equal(
+    await registerForTesting(email, config, request, atHour(25), { pagePath: "/zh-tw/posts/taipei-coffee" }),
+    "confirmed",
+  );
+  const emailCalls = calls.filter((c) => c.path === "/emails");
+  assert.equal(emailCalls.length, 2);
+  assert.match(emailCalls[0].key, /^savvy-test-list\/[a-f0-9]{64}$/);
+  assert.match(emailCalls[1].key, /^savvy-page-link\/[a-f0-9]{64}$/);
+  assert.ok(emailCalls[1].body.html.includes('href="https://savvy.jeezlabs.io/zh-tw/posts/taipei-coffee"'));
+  assert.ok(emailCalls[1].body.text.includes("https://savvy.jeezlabs.io/zh-tw/posts/taipei-coffee"));
 });
 
 test("signup rate limiter evicts oldest IP when full instead of locking out all new visitors", () => {

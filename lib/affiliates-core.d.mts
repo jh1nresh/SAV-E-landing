@@ -73,6 +73,8 @@ export function hasCustomPostAffiliates(slug: string): boolean;
 
 export const EXPLORE_AFFILIATE_BUCKETS: readonly string[];
 
+export function resolveExploreAffiliateBucket(city: string): string;
+
 export function getActiveMerchants(): AffiliateMerchant[];
 
 export function getExploreAffiliatesForCity(

@@ -502,3 +502,39 @@ test("sitemap.ts and bilingual hreflang pairs maintain reciprocal symmetry for g
     }
   }
 });
+
+test("launch-domino parity: zero stale 50-place claims across web HTML/JS/TSX surfaces and ?lang=en SSR works", async () => {
+  const { isEnglishLandingLang, renderLandingHtml } = await import("../../lib/landing-ssr.mjs");
+  const stale50Pattern = /50\s*(?:處|处|spots|places|家|個|个|軒|곳|か所|件)|50-place/i;
+
+  const surfaces = [
+    "public/landing/index.html",
+    "public/landing/app.js",
+    "public/trips/index.html",
+    "public/trips/savvy-workspace.js",
+    "public/trips/savvy-workspace-locale.js",
+    "app/privacy/PrivacyClient.tsx",
+    "app/TestList.tsx",
+    "lib/site-content.ts",
+  ];
+  for (const relPath of surfaces) {
+    const content = readFileSync(resolve(repoRoot, relPath), "utf8");
+    assert.doesNotMatch(content, stale50Pattern, `stale 50-place claim found in ${relPath}`);
+  }
+
+  const baseHtml = readFileSync(resolve(repoRoot, "public/landing/index.html"), "utf8");
+  for (const enParam of ["en", "EN", "en-US", " en-GB "]) {
+    assert.equal(isEnglishLandingLang(enParam), true, `expected ${enParam} to resolve as English`);
+    const enHtml = renderLandingHtml(baseHtml, enParam);
+    assert.match(enHtml, /^<!doctype html>\s*<html lang="en">/i);
+    assert.ok(enHtml.includes("<title>Savvy saved-place app: Keep food and travel finds on your map</title>"));
+    assert.ok(enHtml.includes('<meta property="og:locale" content="en_US">'));
+    assert.ok(enHtml.includes("Turn saved links into places you actually walk."));
+    assert.doesNotMatch(enHtml, stale50Pattern);
+  }
+
+  for (const nonEnParam of [null, undefined, "", "zh", "zh-Hant", "ja", "ko", "fr"]) {
+    assert.equal(isEnglishLandingLang(nonEnParam), false, `expected ${String(nonEnParam)} to stay default zh-Hant`);
+    assert.equal(renderLandingHtml(baseHtml, nonEnParam), baseHtml);
+  }
+});

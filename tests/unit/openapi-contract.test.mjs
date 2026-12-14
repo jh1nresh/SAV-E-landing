@@ -324,7 +324,7 @@ test("/docs hub client documents GET /api/v1/places/directory in both REST list 
   const docsSrc = readFileSync(join(repoRoot, "app/docs/DocsHubClient.tsx"), "utf8");
   assert.match(docsSrc, /\/api\/v1\/places\/directory\?q=&amp;city=&amp;china_only=&amp;limit=/);
   assert.match(docsSrc, /\/api\/v1\/places\/directory\?q=coffee&city=taipei&limit=5/);
-  assert.match(docsSrc, /className="guide-header"/);
+  assert.match(docsSrc, /className="[^"]*\bguide-header\b[^"]*"/);
   assert.doesNotMatch(docsSrc, /\b73\s*(?:cities|座城市|都市|개 도시)/, "DocsHubClient.tsx must not hardcode stale 73 cities");
   assert.doesNotMatch(docsSrc, /5,127\+/, "DocsHubClient.tsx must not hardcode stale 5,127+ places");
 });
