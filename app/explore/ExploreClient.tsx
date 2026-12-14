@@ -2847,7 +2847,7 @@ export default function ExploreClient({
               </div>
               <div className="explore-metro-card__media" aria-hidden="true">
                 <img
-                  src="/assets/editorial/metro-taipei-banner.webp"
+                  src="/trips/news-assets/metro-taipei-preview.webp"
                   alt=""
                   width={336}
                   height={189}
@@ -2872,7 +2872,7 @@ export default function ExploreClient({
               </div>
               <div className="explore-metro-card__media" aria-hidden="true">
                 <img
-                  src="/assets/editorial/metro-shanghai-banner.webp"
+                  src="/trips/news-assets/metro-shanghai-preview.webp"
                   alt=""
                   width={336}
                   height={189}
@@ -3015,10 +3015,10 @@ export default function ExploreClient({
                           r={isSelected ? 8.5 : 6}
                           fill={
                             isSelected
-                              ? "var(--savvy-focus, #c93b1e)"
-                              : "var(--savvy-primary, #111111)"
+                              ? "var(--ink-accent, #b8481f)"
+                              : "var(--sakura-primary, #1e1d1b)"
                           }
-                          stroke="var(--savvy-canvas, #ffffff)"
+                          stroke="var(--sakura-paper, #ffffff)"
                           strokeWidth="2"
                         />
                         <text x="11" y="4">
@@ -3796,24 +3796,6 @@ export default function ExploreClient({
       </section>
 
       {children}
-
-      <nav className="guide-related" aria-label={pickLang(EXPLORE_COPY.moreGuidesAria, lang)}>
-        <h2>{pickLang(EXPLORE_COPY.exploreMore, lang)}</h2>
-        <a href={hrefWithLang("/metro", lang)}>{pickLang(EXPLORE_COPY.metroMapsLink, lang)}</a>
-        <a
-          href={
-            lang === "en"
-              ? "/en/travel"
-              : lang === "ja" || lang === "ko"
-                ? hrefWithLang("/en/travel", lang)
-                : hrefWithLang("/zh-tw/travel", lang)
-          }
-        >
-          {pickLang(EXPLORE_COPY.travelGuidesLink, lang)}
-        </a>
-        <a href={hrefWithLang("/zh-tw/posts", lang)}>{pickLang(EXPLORE_COPY.postsLink, lang)}</a>
-        <a href={hrefWithLang("/zh-tw/guides", lang)}>{pickLang(EXPLORE_COPY.savingGuidesLink, lang)}</a>
-      </nav>
     </main>
   );
 }

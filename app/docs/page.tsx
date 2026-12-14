@@ -3,6 +3,7 @@ import { getCatalogStats } from "../../lib/clean-review-engine";
 import { safeJsonLd } from "../../lib/metro-guide.mjs";
 import { SITE_ORIGIN } from "../../lib/site-content";
 import { DocsHubClient } from "./DocsHubClient";
+import "../zh-tw/guides/guides.css";
 import "./docs.css";
 
 const DOCS_TITLE = "Savvy Clean Review Protocol, REST API & Remote MCP Server";
@@ -72,7 +73,7 @@ function docsStructuredData() {
 export default function Docs() {
   const stats = getCatalogStats();
   return (
-    <main>
+    <main className="guide-shell docs-hub">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(docsStructuredData()) }}

@@ -1,5 +1,5 @@
-.guide-shell { max-width: 1140px; margin: auto; padding: 28px max(40px, env(safe-area-inset-right)) 80px max(40px, env(safe-area-inset-left)); }
-.guide-article { max-width: 840px; }
+.guide-shell { max-width: var(--inner-shell-max, 1180px); margin: auto; padding: 24px max(var(--inner-shell-gutter, 40px), env(safe-area-inset-right)) 80px max(var(--inner-shell-gutter, 40px), env(safe-area-inset-left)); }
+.guide-article { max-width: var(--inner-article-max, 840px); }
 .guide-back { display: inline-flex; align-items: center; gap: 4px; color: var(--forest); padding: 8px 0; font-size: 14px; font-weight: 600; text-decoration: none; text-underline-offset: 4px; }
 @media (hover: hover) and (pointer: fine) {
   .guide-back:hover { text-decoration: underline; }
@@ -11,7 +11,7 @@
 .guide-small { color: var(--muted); font-size: 14px; line-height: 1.7; }
 .guide-version { border-left: 3px solid var(--coral); padding-left: 16px; font-size: 15px; }
 .guide-shell a { color: var(--forest); text-underline-offset: 4px; }
-.guide-shell a:focus-visible, .guide-home a:focus-visible { outline: 2.5px solid var(--sakura-focus); outline-offset: 3px; border-radius: 4px; }
+.guide-shell a:focus-visible { outline: 2.5px solid var(--sakura-focus); outline-offset: 3px; border-radius: 4px; }
 .guide-toc { padding: 20px 24px; background: var(--paper); border: 1px solid var(--editorial-hairline); border-radius: 12px; }
 .guide-toc p { margin: 0; font-weight: 600; }
 .guide-tldr { margin: 0 0 24px; padding: 20px 24px; background: var(--paper); border: 1px solid var(--editorial-hairline); border-left: 3px solid var(--forest); border-radius: 12px; }
@@ -43,9 +43,6 @@
 .guide-card p { color: var(--muted); font-size: 15px; line-height: 1.65; }
 .guide-number { display: inline-flex; align-self: flex-start; align-items: center; padding: 4px 10px; border-radius: 8px; background: var(--editorial-tint); color: var(--forest); font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; }
 .guide-read { display: inline-flex; align-items: center; gap: 4px; color: var(--forest); font-size: 14px; font-weight: 600; text-decoration: none; }
-.guide-home { max-width: 1240px; margin: auto; }
-.guide-home h2 { font-family: var(--sakura-type); font-weight: 700; font-size: 32px; color: var(--ink); }
-.guide-home > a { color: var(--forest); display: inline-block; padding: 12px 0; }
 .guide-lang-switch { margin: 12px 0 0; font-size: 14px; font-weight: 600; }
 .guide-places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 16px 0 8px; }
 .guide-place-card { min-width: 0; padding: 20px; background: var(--paper); border: 1px solid var(--editorial-hairline); border-radius: 14px; box-shadow: var(--editorial-elevation); overflow-wrap: anywhere; }

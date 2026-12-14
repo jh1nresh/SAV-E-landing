@@ -489,11 +489,41 @@ function normalizeInlineText(text, convertSc) {
 }
 
 const BARE_URL_LINE_RE = /^https?:\/\/\S+$/i;
-const HTTPS_URL_RE = /https:\/\/[^\s<>「」『』【】《》（），。、；：！？\u3000-\u303f\uff00-\uffef\u4e00-\u9fff]+/gi;
+const HTTPS_URL_RE = /https:\/\/[^\s<>`「」『』【】《》（），。、；：！？\u3000-\u303f\uff00-\uffef\u4e00-\u9fff]+/gi;
 const SIMPLIFIED_VARIANT_SUFFIX_RE = /(?:^|[-_])(?:sc|zh[-_]cn|zh[-_]hans)$/i;
 const ENGLISH_ONLY_SUFFIX_RE = /(?:^|[-_])en$/i;
 const XHS_TOKEN_RE = /(?:^|[-_])xhs(?:[-_]|$)/i;
 const FORBIDDEN_LINK_HOST_RE = /(?:^|\.)(?:googleapis|gstatic)\.com$|(?:^|\.)maps\.google\./i;
+const SELF_GUIDE_HOSTS = new Set(['savvy.jeezlabs.io', 'www.savvy.jeezlabs.io']);
+
+/**
+ * Returns true when `urlOrHref` points back to the same Savvy travel guide
+ * (`/travel/<slug>` or `/<locale>/travel/<slug>`, with optional `.md` or slash).
+ */
+export function isSelfGuideLink(urlOrHref, slug) {
+  const targetSlug = typeof slug === 'string' ? slug.trim().toLowerCase() : '';
+  if (!targetSlug) return false;
+  let parsed;
+  try {
+    parsed = urlOrHref instanceof URL ? urlOrHref : new URL(String(urlOrHref));
+  } catch {
+    return false;
+  }
+  if (!SELF_GUIDE_HOSTS.has(parsed.hostname.toLowerCase())) {
+    return false;
+  }
+  const segments = parsed.pathname
+    .toLowerCase()
+    .replace(/^\/+|\/+$/g, '')
+    .split('/')
+    .filter(Boolean);
+  if (segments.length !== 2 && segments.length !== 3) {
+    return false;
+  }
+  const travelIdx = segments.length - 2;
+  const rawSlug = segments[segments.length - 1].replace(/\.md$/i, '');
+  return segments[travelIdx] === 'travel' && rawSlug === targetSlug;
+}
 
 function countChar(str, ch) {
   let count = 0;
@@ -555,13 +585,17 @@ function inferLinkLabel(url, isEn = false) {
  * Extract valid HTTPS URLs from paragraph text into structured `links` entries
  * so TravelGuideViews renders clickable anchors instead of raw URL text.
  */
-export function buildParagraphFromText(rawText, { isEn = false } = {}) {
+export function buildParagraphFromText(
+  rawText,
+  { isEn = false, selfSlug = '', dropIfSelfLinkOnly = false } = {},
+) {
   const input = String(rawText ?? '').trim();
   if (!input) {
     return { text: '' };
   }
   const links = [];
   const seenHrefs = new Set();
+  let removedSelfLink = false;
   const stripped = input.replace(HTTPS_URL_RE, match => {
     const candidate = trimTrailingUrlPunctuation(match);
     const trailing = match.slice(candidate.length);
@@ -572,6 +606,10 @@ export function buildParagraphFromText(rawText, { isEn = false } = {}) {
         parsed.hostname.includes('.') &&
         !FORBIDDEN_LINK_HOST_RE.test(parsed.hostname)
       ) {
+        if (isSelfGuideLink(parsed, selfSlug)) {
+          removedSelfLink = true;
+          return trailing;
+        }
         if (!seenHrefs.has(parsed.href)) {
           seenHrefs.add(parsed.href);
           links.push({
@@ -587,8 +625,11 @@ export function buildParagraphFromText(rawText, { isEn = false } = {}) {
     return match;
   });
 
-  if (links.length === 0) {
+  if (links.length === 0 && !removedSelfLink) {
     return { text: input };
+  }
+  if (links.length === 0 && removedSelfLink && dropIfSelfLinkOnly) {
+    return { text: '' };
   }
 
   const cleanedText = stripped
@@ -599,6 +640,10 @@ export function buildParagraphFromText(rawText, { isEn = false } = {}) {
     .replace(/[:：]\s*$/, '')
     .trim();
 
+  if (links.length === 0) {
+    return { text: cleanedText };
+  }
+
   return {
     text: cleanedText || (isEn ? `${links[0].label} (official link)` : `${links[0].label}（官方連結）`),
     links,
@@ -607,11 +652,12 @@ export function buildParagraphFromText(rawText, { isEn = false } = {}) {
 
 /**
  * Parse threads-copy.md / xhs-copy.md / copy.md into structured title,
- * main body text, and practical tip bullets while skipping affiliate placeholders.
+ * main body text, practical tip bullets, and appendix direct booking links
+ * while skipping affiliate placeholders.
  */
 export function parseCopyMarkdown(mdText) {
   if (typeof mdText !== 'string' || !mdText.trim()) {
-    return { heading: '', mainPost: '', tips: [] };
+    return { heading: '', mainPost: '', tips: [], appendixLinks: [] };
   }
   const normalized = mdText.replace(/\r\n/g, '\n');
   const headingMatch = normalized.match(/^#\s+(.+)$/m);
@@ -670,7 +716,55 @@ export function parseCopyMarkdown(mdText) {
     }
   }
 
-  return { heading, mainPost, tips };
+  // Extract structured direct booking/reference links from bullet lists outside code fences
+  // (e.g., `## 四、附錄：6 間酒店 Trip.com 聯盟直達專頁`).
+  const appendixLinks = [];
+  const seenAppendixHrefs = new Set();
+  const outsideFences = normalized.replace(/```[\s\S]*?```/g, '');
+  for (const rawLine of outsideFences.split('\n')) {
+    const trimmed = rawLine.trim();
+    if (!/^[-*•・]\s+/.test(trimmed)) continue;
+    if (/\[聯盟佔位提醒|待補\s*(?:Klook|Trip\.com)|联盟占位提醒/.test(trimmed)) continue;
+    const body = trimmed.replace(/^[-*•・]\s+/, '').trim();
+    const urlMatches = body.match(HTTPS_URL_RE);
+    if (!urlMatches?.length) continue;
+
+    const idxMatch = body.match(/^(\d{1,2})[\s.、．:：\-]+(.+)$/);
+    const index = idxMatch ? String(Number(idxMatch[1])).padStart(2, '0') : null;
+    const label = body
+      .replace(HTTPS_URL_RE, '')
+      .replace(/`/g, '')
+      .replace(/[（(]\s*hotelId\s*=\s*\d+\s*[）)]/gi, '')
+      .replace(/\(\s*\)|（\s*）/g, '')
+      .replace(/^\d{1,2}[\s.、．:：\-]+/, '')
+      .replace(/[:：]\s*$/, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+
+    for (const rawUrl of urlMatches) {
+      const candidate = trimTrailingUrlPunctuation(rawUrl);
+      try {
+        const parsed = new URL(candidate);
+        if (
+          parsed.protocol === 'https:' &&
+          parsed.hostname.includes('.') &&
+          !FORBIDDEN_LINK_HOST_RE.test(parsed.hostname) &&
+          !seenAppendixHrefs.has(parsed.href)
+        ) {
+          seenAppendixHrefs.add(parsed.href);
+          appendixLinks.push({
+            index,
+            label,
+            href: parsed.href,
+          });
+        }
+      } catch {
+        // Ignore malformed URLs in appendix bullets.
+      }
+    }
+  }
+
+  return { heading, mainPost, tips, appendixLinks };
 }
 
 const LOCATION_RULES = [
@@ -1183,11 +1277,8 @@ export function buildTravelGuideFromPack(pack, options = {}) {
 
   const tipParagraphs = [];
   const tipIndexByText = new Map();
-  for (const tip of parsedCopy.tips) {
-    const normalizedTip = normalizeInlineText(tip, convertSc);
-    if (!normalizedTip) continue;
-    const para = buildParagraphFromText(normalizedTip, { isEn });
-    if (!para.text) continue;
+  const pushTipParagraph = para => {
+    if (!para.text) return;
     const existingIdx = tipIndexByText.get(para.text);
     if (existingIdx !== undefined) {
       if (para.links?.length) {
@@ -1202,11 +1293,31 @@ export function buildTravelGuideFromPack(pack, options = {}) {
         }
         existing.links = mergedLinks;
       }
-      continue;
+      return;
     }
     tipIndexByText.set(para.text, tipParagraphs.length);
     tipParagraphs.push(para);
+  };
+
+  for (const tip of parsedCopy.tips) {
+    const normalizedTip = normalizeInlineText(tip, convertSc);
+    if (!normalizedTip) continue;
+    pushTipParagraph(
+      buildParagraphFromText(normalizedTip, { isEn, selfSlug: slug, dropIfSelfLinkOnly: true }),
+    );
   }
+
+  const appendixLinks = (parsedCopy.appendixLinks ?? []).filter(
+    entry => !isSelfGuideLink(entry.href, slug),
+  );
+  const appendixByIndex = new Map();
+  for (const entry of appendixLinks) {
+    if (!entry.index) continue;
+    const bucket = appendixByIndex.get(entry.index) ?? [];
+    bucket.push(entry);
+    appendixByIndex.set(entry.index, bucket);
+  }
+  const attachedAppendixHrefs = new Set();
 
   const tldr = [];
   if (subtitle) tldr.push(isEn ? `Highlights: ${subtitle}.` : `核心亮點：${subtitle}。`);
@@ -1242,6 +1353,7 @@ export function buildTravelGuideFromPack(pack, options = {}) {
   if (Array.isArray(slides?.items) && slides.items.length > 0) {
     const paragraphs = slides.items.map((item, idx) => {
       const num = String(item.index ?? String(idx + 1).padStart(2, '0'));
+      const normalizedIdx = num.replace(/^0+/, '').padStart(2, '0');
       const name = normalizeInlineText(item.title, convertSc);
       const zone = normalizeInlineText(item.zone, convertSc);
       const hook = normalizeInlineText(item.hook, convertSc);
@@ -1250,6 +1362,7 @@ export function buildTravelGuideFromPack(pack, options = {}) {
       const tagValue = normalizeInlineText(item.tag_value, convertSc);
       const contrast = normalizeInlineText(item.contrast_tag, convertSc);
 
+      let para;
       if (isEn) {
         const header = zone ? `${num} ${name} (${zone})` : `${num} ${name}`;
         const pieces = [header];
@@ -1257,23 +1370,57 @@ export function buildTravelGuideFromPack(pack, options = {}) {
         if (contrast) pieces.push(contrast);
         if (desc) pieces.push(desc);
         if (tagValue) pieces.push(`${tagLabel}: ${tagValue}`);
-        return buildParagraphFromText(
+        para = buildParagraphFromText(
           pieces.map(p => p.replace(/[.。]+$/, '')).join('. ') + '.',
-          { isEn: true },
+          { isEn: true, selfSlug: slug },
         );
+      } else {
+        const header = zone ? `${num} ${name}（${zone}）` : `${num} ${name}`;
+        const pieces = [header];
+        if (hook) pieces.push(`主打：${hook}`);
+        if (contrast) pieces.push(contrast);
+        if (desc) pieces.push(desc);
+        if (tagValue) pieces.push(`${tagLabel}：${tagValue}`);
+        para = buildParagraphFromText(pieces.join('。').replace(/。。+/g, '。'), {
+          isEn: false,
+          selfSlug: slug,
+        });
       }
 
-      const header = zone ? `${num} ${name}（${zone}）` : `${num} ${name}`;
-      const pieces = [header];
-      if (hook) pieces.push(`主打：${hook}`);
-      if (contrast) pieces.push(contrast);
-      if (desc) pieces.push(desc);
-      if (tagValue) pieces.push(`${tagLabel}：${tagValue}`);
-      return buildParagraphFromText(pieces.join('。').replace(/。。+/g, '。'));
+      const matchedAppendix = appendixByIndex.get(normalizedIdx) ?? [];
+      if (matchedAppendix.length > 0) {
+        const seenHrefs = new Set((para.links ?? []).map(l => l.href));
+        const mergedLinks = [...(para.links ?? [])];
+        for (const entry of matchedAppendix) {
+          if (!seenHrefs.has(entry.href)) {
+            seenHrefs.add(entry.href);
+            mergedLinks.push({
+              label: inferLinkLabel(new URL(entry.href), isEn),
+              href: entry.href,
+            });
+          }
+          attachedAppendixHrefs.add(entry.href);
+        }
+        if (mergedLinks.length > 0) {
+          para.links = mergedLinks;
+        }
+      }
+
+      return para;
     });
     sections.push({
       heading: isEn ? `All ${slides.items.length} Curated Picks` : `精選 ${slides.items.length} 大重點完整介紹`,
       paragraphs,
+    });
+  }
+
+  for (const entry of appendixLinks) {
+    if (attachedAppendixHrefs.has(entry.href)) continue;
+    const labelText = normalizeInlineText(entry.label, convertSc);
+    const linkLabel = inferLinkLabel(new URL(entry.href), isEn);
+    pushTipParagraph({
+      text: labelText || (isEn ? `${linkLabel} (official link)` : `${linkLabel}（官方連結）`),
+      links: [{ label: linkLabel, href: entry.href }],
     });
   }
 
@@ -1300,7 +1447,7 @@ export function buildTravelGuideFromPack(pack, options = {}) {
             .filter(Boolean)
             .map(p => p.replace(/[.。]+$/, ''))
             .join('. ') + '.',
-          { isEn: true },
+          { isEn: true, selfSlug: slug },
         );
       }
       return buildParagraphFromText(
@@ -1308,6 +1455,7 @@ export function buildTravelGuideFromPack(pack, options = {}) {
           .filter(Boolean)
           .join('。')
           .replace(/。。+/g, '。'),
+        { isEn: false, selfSlug: slug },
       );
     });
     sections.push({
@@ -1321,7 +1469,8 @@ export function buildTravelGuideFromPack(pack, options = {}) {
       .split(/\n{2,}/)
       .map(p => normalizeInlineText(p, convertSc))
       .filter(p => p && !/^#/.test(p))
-      .map(text => buildParagraphFromText(text, { isEn }));
+      .map(text => buildParagraphFromText(text, { isEn, selfSlug: slug }))
+      .filter(p => p.text);
     sections.push({
       heading: isEn ? `${title} Overview` : `${title}重點整理`,
       paragraphs: fallbackParas.length > 0 ? fallbackParas : [{ text: description }],

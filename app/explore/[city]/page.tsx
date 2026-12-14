@@ -22,7 +22,6 @@ import {
   getVerifiedSocialPlaces,
 } from "../../../lib/social-places";
 import { APP_STORE_URL, TESTFLIGHT_URL } from "../../site";
-import AffiliateClickTracker from "../../components/AffiliateClickTracker";
 import "../../components/booking-cta.css";
 import "../../components/unbiased-consensus.css";
 import "../../zh-tw/guides/guides.css";
@@ -226,7 +225,7 @@ export default async function ExploreCityHubPage({
           </div>
         </header>
 
-        <section aria-labelledby="city-top-places-heading">
+        <section className="explore-hub-results" aria-labelledby="city-top-places-heading">
           <div className="explore-results-meta">
             <h2 id="city-top-places-heading" className="explore-hub-section-title">
               Top {topPlaces.length} Verified Spots in {city.labelEn} ({city.labelZh}精選排行)
@@ -264,7 +263,7 @@ export default async function ExploreCityHubPage({
                 <article
                   key={place.savvy_place_id}
                   id={place.savvy_place_id}
-                  className="explore-card"
+                  className="explore-card explore-card--hub"
                 >
                   <div className="explore-card__top">
                     <span className="explore-tag">
@@ -541,7 +540,6 @@ export default async function ExploreCityHubPage({
             className="booking-cta booking-cta--card"
             aria-labelledby="city-booking-heading"
           >
-            <AffiliateClickTracker />
             <div className="booking-cta__head">
               <h2 className="booking-cta__title" id="city-booking-heading">
                 {city.labelEn} Travel Essentials &amp; No-VPN eSIM · {city.labelZh}行前必備

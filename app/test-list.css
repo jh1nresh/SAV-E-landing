@@ -245,3 +245,16 @@
     gap: 0.5rem;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .test-list-launch,
+  .test-list-dialog[open],
+  .test-list-actions .test-list-close,
+  .test-list-dialog a.test-list-download {
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease;
+  }
+
+  .test-list-launch:active {
+    transform: none;
+  }
+}

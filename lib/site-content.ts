@@ -39,7 +39,7 @@ export const infoPages = {
       },
       {
         heading: "Pricing and user control",
-        text: "A list of places stays editable, and a suggestion is not a booking. Check current details with the original place or source before you go. Free keeps up to 50 saved places and Pro unlocks unlimited saved places; AI place extraction is available on Free and is not a Pro-only feature. Savvy is available for iOS App Store Pre-Order and public TestFlight testing (see /earlyaccess and /support) plus the no-login browser workspace, with no Android app yet. Visit Contact for help and Savvy API documentation for the website's read-only agent access.",
+        text: "A list of places stays editable, and a suggestion is not a booking. Check current details with the original place or source before you go. Free keeps up to 15 saved places and 10 daily Savvy AI requests (zero ads), and Pro ($6.99/mo or $39.99/yr US base with a 7-day free trial) unlocks unlimited saved places and Savvy AI; AI place extraction is available on Free and is not a Pro-only feature. Savvy is available for iOS App Store Pre-Order and public TestFlight testing (see /earlyaccess and /support) plus the no-login browser workspace, with no Android app yet. Visit Contact for help and Savvy API documentation for the website's read-only agent access.",
       },
     ],
   },
@@ -109,7 +109,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "方案與使用者自主權",
-          text: "清單隨時可編輯，推薦點位不代表訂位，出發前請與原始店家確認最新資訊。Free 方案免費保存 50 個地點，Pro 解鎖無上限收藏；AI 地點擷取在 Free 方案即可使用，不鎖付費牆。Savvy 目前提供 iOS App Store 免費預購、公開 TestFlight 搶先試用（詳見 /earlyaccess 與 /support）以及免登入網頁工作區，尚無 Android 版本。",
+          text: "清單隨時可編輯，推薦點位不代表訂位，出發前請與原始店家確認最新資訊。Free 方案免費保存 15 個地點與每日 10 次 Savvy AI，Pro 解鎖無上限收藏與無限 AI（年訂享 7 天免費試用）；AI 地點擷取在 Free 方案即可使用，不鎖付費牆。Savvy 目前提供 iOS App Store 免費預購、公開 TestFlight 搶先試用（詳見 /earlyaccess 與 /support）以及免登入網頁工作區，尚無 Android 版本。",
         },
       ],
     },
@@ -175,7 +175,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "方案与用户自主权",
-          text: "清单随时可编辑，推荐点位不代表预订，出发前请与原始店家核实最新信息。Free 方案免费保存 50 个地点，Pro 解锁无限收藏；AI 地点提取在 Free 方案即可使用，不设付费墙。Savvy 目前提供 iOS App Store 免费预订、公开 TestFlight 抢先试用（详见 /earlyaccess 与 /support）以及免登录网页工作区，暂未推出 Android 版本。",
+          text: "清单随时可编辑，推荐点位不代表预订，出发前请与原始店家核实最新信息。Free 方案免费保存 15 个地点与每日 10 次 Savvy AI，Pro 解锁无限收藏与无限 AI（年订享 7 天免费试用）；AI 地点提取在 Free 方案即可使用，不设付费墙。Savvy 目前提供 iOS App Store 免费预订、公开 TestFlight 抢先试用（详见 /earlyaccess 与 /support）以及免登录网页工作区，暂未推出 Android 版本。",
         },
       ],
     },
@@ -241,7 +241,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "料金プランとユーザー管理",
-          text: "リストはいつでも編集可能で、おすすめ表示は予約ではありません。お出かけ前に店舗の最新情報をご確認ください。Free プランは50件まで無料保存でき、AIによるスポット抽出も無料枠で利用可能です。Pro プランでは保存件数が無制限になります。現在は iOS の App Store 予約注文・公開 TestFlight（/earlyaccess・/support）とブラウザ版ワークスペースに対応しており、Android 版は未提供です。",
+          text: "リストはいつでも編集可能で、おすすめ表示は予約ではありません。お出かけ前に店舗の最新情報をご確認ください。Free プランは15件まで無料保存と1日10回の Savvy AI が利用でき、AIによるスポット抽出も無料枠で利用可能です。Pro プラン（年額7日間無料トライアル付き）では保存件数と Savvy AI が無制限になります。現在は iOS の App Store 予約注文・公開 TestFlight（/earlyaccess・/support）とブラウザ版ワークスペースに対応しており、Android 版は未提供です。",
         },
       ],
     },
@@ -308,7 +308,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "요금제와 사용자 제어권",
-          text: "저장 목록은 언제든 편집할 수 있으며 추천 장소는 예약이 아니므로 방문 전 최신 정보를 확인해 주세요. Free 요금제는 최대 50곳까지 무료 저장할 수 있으며 AI 장소 추출도 무료로 제공됩니다. Pro는 무제한 저장을 지원합니다. 현재 iOS App Store 사전 예약·공개 TestFlight(/earlyaccess · /support)와 로그인 없는 웹 워크스페이스를 지원하며 Android 앱은 준비 중입니다.",
+          text: "저장 목록은 언제든 편집할 수 있으며 추천 장소는 예약이 아니므로 방문 전 최신 정보를 확인해 주세요. Free 요금제는 최대 15곳 무료 저장과 하루 10회 Savvy AI를 제공하며 AI 장소 추출도 무료로 이용할 수 있습니다. Pro(연간 7일 무료 체험 포함)는 무제한 저장과 AI를 지원합니다. 현재 iOS App Store 사전 예약·공개 TestFlight(/earlyaccess · /support)와 로그인 없는 웹 워크스페이스를 지원하며 Android 앱은 준비 중입니다.",
         },
       ],
     },

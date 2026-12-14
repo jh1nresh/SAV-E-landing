@@ -64,6 +64,17 @@ export function InfoPageClient({ name }: { name: InfoPageKey }) {
 
   return (
     <div lang={activeLang}>
+      <a className="guide-back" href={hrefWithLang("/", lang)}>
+        {activeLang === "zh-Hant"
+          ? "← 回到 Savvy"
+          : activeLang === "zh-Hans"
+            ? "← 返回 Savvy"
+            : activeLang === "ja"
+              ? "← Savvy ホームへ"
+              : activeLang === "ko"
+                ? "← Savvy 홈으로"
+                : "← Back to Savvy"}
+      </a>
       <h1 className="h">{page.title}</h1>
       {page.sections.map((section) => (
         <div key={section.heading}>

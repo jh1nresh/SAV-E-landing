@@ -1,7 +1,7 @@
 "use client";
 
 import { privacyGuidanceByLang } from "../../lib/site-content";
-import { SUPPORT_EMAIL, pickLang } from "../site";
+import { SUPPORT_EMAIL, hrefWithLang, pickLang } from "../site";
 import { useSiteLang } from "../SiteChrome";
 
 const COPY = {
@@ -22,11 +22,11 @@ const COPY = {
     ko: "Savvy는 나만의 장소 기억 공간입니다. 확인 후 저장한 장소는 기본적으로 본인에게만 보관되며, 사용자의 지도 데이터를 판매하지 않습니다.",
   },
   plans: {
-    "zh-Hant": "免費方案可收藏 50 個地點；Pro 可無限收藏。",
-    "zh-Hans": "免费方案可收藏 50 个地点；Pro 可无限收藏。",
-    en: "Free keeps 50 saved places. Pro is unlimited saved places.",
-    ja: "無料プランでは50件まで保存でき、Pro プランでは無制限に保存できます。",
-    ko: "무료 요금제는 50곳까지 저장할 수 있으며, Pro는 무제한 저장을 지원합니다.",
+    "zh-Hant": "免費方案可收藏 15 個地點與每日 10 次 Savvy AI；Pro 可無限收藏並享年訂 7 天免費試用。",
+    "zh-Hans": "免费方案可收藏 15 个地点与每日 10 次 Savvy AI；Pro 可无限收藏并享年订 7 天免费试用。",
+    en: "Free keeps 15 saved places and 10 daily Savvy AI requests. Pro unlocks unlimited saved places with a 7-day free trial on Annual.",
+    ja: "無料プランでは15件まで保存と1日10回の Savvy AI が利用でき、Pro プランでは無制限保存（年額7日間無料トライアル付き）が利用できます。",
+    ko: "무료 요금제는 15곳 저장과 하루 10회 Savvy AI를 제공하며, Pro는 무제한 저장(연간 7일 무료 체험 포함)을 지원합니다.",
   },
   workspace: {
     "zh-Hant":
@@ -69,6 +69,17 @@ export function PrivacyClient() {
 
   return (
     <main className="legal">
+      <a className="guide-back" href={hrefWithLang("/", lang)}>
+        {lang === "zh-Hant"
+          ? "← 回到 Savvy"
+          : lang === "zh-Hans"
+            ? "← 返回 Savvy"
+            : lang === "ja"
+              ? "← Savvy ホームへ"
+              : lang === "ko"
+                ? "← Savvy 홈으로"
+                : "← Back to Savvy"}
+      </a>
       <h1 className="h">{pickLang(COPY.title, lang)}</h1>
       <p>{pickLang(COPY.intro, lang)}</p>
       <p>{pickLang(COPY.plans, lang)}</p>
