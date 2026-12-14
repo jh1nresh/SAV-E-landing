@@ -81,7 +81,7 @@ export const infoPages = {
       },
       {
         heading: "API, MCP, SDK and CLI availability",
-        text: "This documentation covers the public website's read-only HTTP interface. There is no supported public account API, MCP server, SDK or CLI advertised by this landing site. Do not guess private endpoints, request account credentials, upload private collections, or claim you can save, confirm, delete, book or pay through these pages. This site does not authorize access to any user's private memory.",
+        text: "This landing site exposes read-only, zero-auth HTTP endpoints over public reviews and guides: the Clean Reviews REST API (/api/v1/places/search, /api/v1/places/{slug}, /api/v1/places/directory), the Streamable HTTP Remote MCP Server (/api/mcp), the Public Content API (/api/public/content), and the OpenAPI 3.1.1 spec (/openapi.json). There is no public account API, private-memory mutation API, official SDK, or CLI on this domain. Do not guess private endpoints, request account credentials, upload private collections, or claim you can save, confirm, delete, book or pay through these pages. This site does not authorize access to any user's private memory.",
       },
       {
         heading: "Attribution and safe use",
@@ -150,7 +150,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "API、MCP、SDK 與 CLI 可用範圍",
-          text: "本文件僅涵蓋公開網站的唯讀 HTTP 介面。本網站未提供公開帳號 API、MCP 伺服器、SDK 或 CLI。請勿猜測私有端點、索取帳號憑證、上傳私人收藏，或宣稱可透過這些頁面進行儲存、刪除、訂位或付款操作。",
+          text: "本網站僅提供公開口碑與攻略的唯讀免金鑰 HTTP 介面，包含 Clean Reviews REST API（/api/v1/places/*）、Streamable HTTP Remote MCP 伺服器（/api/mcp）、公開內容 API（/api/public/content）與 OpenAPI 3.1.1 規格（/openapi.json）。本網站不提供公開帳號 API、私人記憶寫入介面、官方 SDK 或 CLI。請勿猜測私有端點、索取帳號憑證、上傳私人收藏，或宣稱可透過這些頁面進行儲存、刪除、訂位或付款操作。",
         },
         {
           heading: "引用規範與安全使用",
@@ -216,7 +216,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "API、MCP、SDK 与 CLI 可用范围",
-          text: "本文档仅涵盖公开网站的只读 HTTP 接口。本网站不提供公开账号 API、MCP 服务器、SDK 或 CLI。请勿猜测私有端点、索取账号凭据、上传私人收藏，或声称可通过这些页面保存、删除、预订或付款。",
+          text: "本网站仅提供公开口碑与攻略的只读免密钥 HTTP 接口，包括 Clean Reviews REST API（/api/v1/places/*）、Streamable HTTP Remote MCP 服务器（/api/mcp）、公开内容 API（/api/public/content）与 OpenAPI 3.1.1 规范（/openapi.json）。本网站不提供公开账号 API、私人记忆写入接口、官方 SDK 或 CLI。请勿猜测私有端点、索取账号凭据、上传私人收藏，或声称可通过这些页面保存、删除、预订或付款。",
         },
         {
           heading: "引用规范与安全使用",
@@ -283,7 +283,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "API・MCP・SDK・CLI の提供範囲",
-          text: "本ドキュメントは公開サイトの読み取り専用 HTTP インターフェースのみを対象としています。公開アカウント API・MCP サーバー・SDK・CLI は提供していません。非公開エンドポイントの推測や認証情報の要求、個人コレクションの送信は行わないでください。",
+          text: "本サイトは公開口コミとガイド向けの読み取り専用・認証不要 HTTP インターフェースとして、Clean Reviews REST API（/api/v1/places/*）、Streamable HTTP Remote MCP サーバー（/api/mcp）、公開コンテンツ API（/api/public/content）、OpenAPI 3.1.1 仕様（/openapi.json）を提供しています。公開アカウント API・個人データ変更 API・公式 SDK・CLI は提供していません。非公開エンドポイントの推測や認証情報の要求、個人コレクションの送信は行わないでください。",
         },
         {
           heading: "出典明記と安全な利用",
@@ -350,7 +350,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "API·MCP·SDK·CLI 제공 범위",
-          text: "이 문서는 공개 웹사이트의 읽기 전용 HTTP 인터페이스만 다룹니다. 공개 계정 API, MCP 서버, SDK, CLI는 제공하지 않습니다. 비공개 엔드포인트를 추측하거나 계정 자격 증명을 요청하지 마세요.",
+          text: "이 사이트는 공개 리뷰와 가이드를 위한 읽기 전용·무인증 HTTP 인터페이스로 Clean Reviews REST API(/api/v1/places/*), Streamable HTTP Remote MCP 서버(/api/mcp), 공개 콘텐츠 API(/api/public/content), OpenAPI 3.1.1 명세(/openapi.json)를 제공합니다. 공개 계정 API, 개인 데이터 변경 API, 공식 SDK 및 CLI는 제공하지 않습니다. 비공개 엔드포인트를 추측하거나 계정 자격 증명을 요청하지 마세요.",
         },
         {
           heading: "출처 표기 및 안전한 사용",

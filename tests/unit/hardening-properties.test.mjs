@@ -43,14 +43,18 @@ import {
   normalizeAffiliateClick,
 } from "../../lib/affiliate-clicks.mjs";
 import {
+  TRAVELPAYOUTS_MARKER,
   TRAVELPAYOUTS_PROGRAMS,
+  TRAVELPAYOUTS_TRS,
   buildTravelpayoutsLink,
   getAffiliatesForPage,
   getExploreAffiliatesForCity,
+  getExploreTopAffiliatesForCity,
   getTravelMerchantLink,
   hasCustomPostAffiliates,
   resolveExploreAffiliateBucket,
 } from "../../lib/affiliates-core.mjs";
+import { EXPLORE_CITY_REGISTRY } from "../../lib/explore-cities.mjs";
 import { scrubFeedbackReason } from "../../lib/place-feedback.mjs";
 import {
   DEFAULT_TESTFLIGHT_URL,
@@ -388,19 +392,63 @@ test("property: Taipei MRT network graph is connected, self-loop free, and neare
 });
 
 test("property: affiliate links & click rate limiter enforce campaign allowlist, PII stripping, and bounded memory", () => {
-  // Unsubscribed campaigns must never be marked active (bug 589b091)
+  // Active campaigns (klook, airalo, kkday) stay active; unsubscribed campaigns stay inactive (bug 589b091)
+  assert.deepEqual(TRAVELPAYOUTS_PROGRAMS.airalo, { id: "8310", active: true, directFallback: false });
   for (const inactive of ["tripcom", "getyourguide", "agoda"]) {
     assert.equal(Boolean(TRAVELPAYOUTS_PROGRAMS[inactive]?.active), false, `${inactive} must stay inactive`);
   }
-  // Explore city affiliates never emit airalo or unsubscribed tp.media campaigns
-  for (const city of ["all", "taipei", "shanghai", "beijing", "shenzhen", "chengdu", "guangzhou"]) {
+  const bannedTpPrograms = new Set(["3778", "3965", "2854"]);
+  // Every Explore city emits valid Airalo (p=8310) + Klook (p=4110) + KKday (p=9074), disjoint top-strip subIds, and valid click payloads
+  for (const city of ["all", ...EXPLORE_CITY_REGISTRY.map((c) => c.id)]) {
     const items = getExploreAffiliatesForCity(city);
-    assert.ok(items.length > 0, `expected offers for ${city}`);
-    for (const item of items) {
+    const topItems = getExploreTopAffiliatesForCity(city);
+    assert.equal(items.length, 3, `expected 3 offers for ${city}`);
+    assert.equal(topItems.length, 2, `expected 2 top-strip offers for ${city}`);
+    const airalo = items.find((i) => i.merchant === "airalo");
+    assert.ok(airalo, `missing Airalo offer for ${city}`);
+    const topSubIds = new Set(topItems.map((i) => i.subId));
+    assert.equal(topSubIds.size, topItems.length, `duplicate top subId for ${city}`);
+    for (const item of [...topItems, ...items]) {
       const parsed = new URL(item.href);
       assert.equal(parsed.protocol, "https:");
-      assert.equal(parsed.hostname.includes("airalo"), false);
-      assert.equal(parsed.href.toLowerCase().includes("airalo"), false);
+      assert.equal(parsed.origin + parsed.pathname, "https://tp.media/r");
+      assert.equal(parsed.searchParams.get("marker"), TRAVELPAYOUTS_MARKER);
+      assert.equal(parsed.searchParams.get("trs"), TRAVELPAYOUTS_TRS);
+      assert.equal(bannedTpPrograms.has(parsed.searchParams.get("p")), false);
+      assert.equal(parsed.searchParams.get("sub_id"), item.subId);
+      if (item.merchant === "airalo") {
+        assert.equal(parsed.searchParams.get("p"), "8310");
+        const dest = new URL(parsed.searchParams.get("u") ?? "");
+        assert.equal(dest.hostname, "www.airalo.com");
+      }
+      const clickRow = normalizeAffiliateClick(
+        {
+          sub_id: item.subId,
+          merchant: item.merchant,
+          surface: "explore",
+          slug: city,
+          variant: item.subId.startsWith("top_") ? "top_strip" : "card",
+          position: 0,
+          label: item.label,
+          locale: "zh-Hant",
+          href: item.href,
+          page: `/explore/${city}`,
+          ts: Date.parse("2026-12-08T00:00:00Z"),
+        },
+        {},
+        () => Date.parse("2026-12-08T00:00:00Z"),
+      );
+      assert.ok(clickRow, `affiliate click rejected for ${city}/${item.subId}`);
+    }
+    const allSubIds = [...topItems, ...items].map((i) => i.subId);
+    assert.equal(new Set(allSubIds).size, allSubIds.length, `overlapping top/bottom subIds for ${city}`);
+  }
+  // Boundary counterexample: empty/whitespace/punctuation subIdPrefix on top strip falls back to "top_" (never collides with bottom)
+  for (const badPrefix of ["", "   ", "___", "!!!"]) {
+    const topSafe = getExploreTopAffiliatesForCity("taipei", { subIdPrefix: badPrefix });
+    assert.equal(topSafe.length, 2);
+    for (const item of topSafe) {
+      assert.ok(item.subId.startsWith("top_"), `empty/hostile prefix ${JSON.stringify(badPrefix)} must fall back to top_: ${item.subId}`);
     }
   }
   // Active Travelpayouts link builder sanitizes sub_id safely

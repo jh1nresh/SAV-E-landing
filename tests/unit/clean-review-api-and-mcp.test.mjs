@@ -348,6 +348,7 @@ test("OpenAPI 3.1.1, /llms.txt, and /docs.md stay aligned with REST API & Remote
   assert.equal(spec.openapi, "3.1.1");
   for (const route of [
     "/api/public/content",
+    "/api/v1/places/directory",
     "/api/v1/places/search",
     "/api/v1/places/{slug}",
     "/api/mcp",

@@ -58,9 +58,9 @@ export function CleanClient(props: { place?: SocialPlaceWithLinks }) {
   return dir;
 }
 
-test("parseDesignFrontmatter extracts all 10 monochrome ink color tokens", () => {
+test("parseDesignFrontmatter extracts all 10 monochrome ink color tokens and motion easing", () => {
   const md = readFileSync(join(REPO_ROOT, "DESIGN.md"), "utf8");
-  const { colors } = parseDesignFrontmatter(md);
+  const { colors, motion } = parseDesignFrontmatter(md);
   assert.equal(colors.primary, "#1e1d1b");
   assert.equal(colors.secondary, "#5f5b55");
   assert.equal(colors.tertiary, "#b8481f");
@@ -71,6 +71,7 @@ test("parseDesignFrontmatter extracts all 10 monochrome ink color tokens", () =>
   assert.equal(colors.darkInk, "#faf9f4");
   assert.equal(colors.darkMuted, "#9e9b95");
   assert.equal(colors.darkAccent, "#d9693e");
+  assert.equal(motion.easeOut, "cubic-bezier(0.23, 1, 0.32, 1)");
 });
 
 test("live repository passes design-token, dark-mode, and client-boundary guard cleanly", () => {
@@ -271,19 +272,124 @@ test("check-forbidden secret-token guards catch leaks without false positives on
   assert.ok(findSecretLeaks(resendAssign).length > 0);
 
   // Full synthetic repo run catches leaked secret in app/ and skips binary .png cleanly.
+  const ghPat = "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8";
+  const awsKey = "AKIA" + "1234567890ABCDEF";
+  const llmKey = "sk-ant-" + "api03_ABCDEFGHIJKLMNOPQRSTUVWX";
+  assert.ok(findSecretLeaks(`const g = "${ghPat}";`).length > 0);
+  assert.ok(findSecretLeaks(`const a = "${awsKey}";`).length > 0);
+  assert.ok(findSecretLeaks(`const l = "${llmKey}";`).length > 0);
+
   const dir = mkdtempSync(join(tmpdir(), "savvy-forbidden-secret-"));
   try {
     mkdirSync(join(dir, "app"), { recursive: true });
     mkdirSync(join(dir, "public"), { recursive: true });
+    mkdirSync(join(dir, "scripts"), { recursive: true });
+    mkdirSync(join(dir, ".github/workflows"), { recursive: true });
     writeFileSync(join(dir, "app/leak.ts"), `export const k = "${resendToken}";\n`, "utf8");
+    writeFileSync(join(dir, "scripts/leak.mjs"), `export const g = "${ghPat}";\n`, "utf8");
+    writeFileSync(join(dir, ".github/workflows/ci.yml"), `env:\n  KEY: ${awsKey}\n`, "utf8");
+    writeFileSync(join(dir, "AGENTS.md"), `# test\n${llmKey}\n`, "utf8");
     writeFileSync(join(dir, "public/test.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47]));
     const res = runForbiddenChecks(dir);
     assert.equal(res.ok, false);
     assert.ok(
       res.errors.some((e) => e.includes("app/leak.ts") && e.includes("Resend API token")),
-      `Expected secret leak error, got: ${res.errors.join("; ")}`,
+      `Expected secret leak error in app/, got: ${res.errors.join("; ")}`,
+    );
+    assert.ok(
+      res.errors.some(
+        (e) => e.includes("scripts/leak.mjs") && e.includes("GitHub personal access token"),
+      ),
+      `Expected secret leak error in scripts/, got: ${res.errors.join("; ")}`,
+    );
+    assert.ok(
+      res.errors.some(
+        (e) => e.includes(".github/workflows/ci.yml") && e.includes("AWS Access Key ID"),
+      ),
+      `Expected secret leak error in .github/, got: ${res.errors.join("; ")}`,
+    );
+    assert.ok(
+      res.errors.some(
+        (e) => e.includes("AGENTS.md") && e.includes("LLM API secret key"),
+      ),
+      `Expected secret leak error in AGENTS.md, got: ${res.errors.join("; ")}`,
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("negative probe: hairline token, --ease-out, and prefers-reduced-motion drift in sakura-theme.css fail", () => {
+  const baseTheme = readFileSync(join(REPO_ROOT, "public/assets/sakura-theme.css"), "utf8");
+  const badTheme = baseTheme
+    .replace("--sakura-line: rgba(30, 29, 27, 0.14);", "--sakura-line: rgba(0, 0, 0, 0.5);")
+    .replace("--sakura-line: rgba(255, 255, 255, 0.11);", "--sakura-line: rgba(255, 255, 255, 0.5);")
+    .replace("--ease-out: cubic-bezier(0.23, 1, 0.32, 1);", "--ease-out: linear;")
+    .replace("@media (prefers-reduced-motion: reduce)", "@media (max-width: 1px)");
+
+  const dir = makeSyntheticRepo({
+    "public/assets/sakura-theme.css": badTheme,
+  });
+  try {
+    const res = runDesignTokenChecks(dir);
+    assert.equal(res.ok, false);
+    assert.ok(
+      res.violations.some((v) => v.includes("light token --sakura-line")),
+      `Missing light --sakura-line violation: ${res.violations.join("; ")}`,
+    );
+    assert.ok(
+      res.violations.some((v) => v.includes("dark token --sakura-line")),
+      `Missing dark --sakura-line violation: ${res.violations.join("; ")}`,
+    );
+    assert.ok(
+      res.violations.some((v) => v.includes("light token --ease-out")),
+      `Missing --ease-out violation: ${res.violations.join("; ")}`,
+    );
+    assert.ok(
+      res.violations.some((v) => v.includes("prefers-reduced-motion: reduce")),
+      `Missing prefers-reduced-motion violation: ${res.violations.join("; ")}`,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("negative probe: CSS @keyframes/animation without prefers-reduced-motion guard fails while guarded or animation:none passes", () => {
+  const badDir = makeSyntheticRepo({
+    "app/keyframes-bad.css": `@keyframes pulse {\n  from { opacity: 0.4; }\n  to { opacity: 1; }\n}\n`,
+    "app/anim-bad.css": `.badge {\n  animation: pulse 200ms ease;\n}\n`,
+  });
+  try {
+    const res = runDesignTokenChecks(badDir);
+    assert.equal(res.ok, false);
+    assert.ok(
+      res.violations.some(
+        (v) =>
+          v.includes("app/keyframes-bad.css:1:") &&
+          v.includes("prefers-reduced-motion: reduce"),
+      ),
+      `Expected @keyframes reduced-motion violation, got: ${res.violations.join("; ")}`,
+    );
+    assert.ok(
+      res.violations.some(
+        (v) =>
+          v.includes("app/anim-bad.css:2:") &&
+          v.includes("prefers-reduced-motion: reduce"),
+      ),
+      `Expected animation reduced-motion violation, got: ${res.violations.join("; ")}`,
+    );
+  } finally {
+    rmSync(badDir, { recursive: true, force: true });
+  }
+
+  const goodDir = makeSyntheticRepo({
+    "app/anim-good.css": `@keyframes pulse {\n  from { opacity: 0.4; }\n  to { opacity: 1; }\n}\n.badge { animation: pulse 200ms ease; }\n@media (prefers-reduced-motion: reduce) { .badge { animation: none; } }\n`,
+    "app/anim-none.css": `/* animation: pulse 200ms ease; */\n.static { animation: none; }\n`,
+  });
+  try {
+    const res = runDesignTokenChecks(goodDir);
+    assert.equal(res.ok, true, `Unexpected violations: ${res.violations.join("; ")}`);
+  } finally {
+    rmSync(goodDir, { recursive: true, force: true });
   }
 });

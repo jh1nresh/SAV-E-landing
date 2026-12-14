@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { applyWorkspaceDownloadUrls } from "../site";
+import { applyWorkspaceDownloadUrls, injectStaticAttributionMeta } from "../site";
 
 const plannerHtml = applyWorkspaceDownloadUrls(
   readFileSync(join(process.cwd(), "public/trips/index.html"), "utf8"),
@@ -10,7 +10,7 @@ const plannerHtml = applyWorkspaceDownloadUrls(
 );
 
 export function GET() {
-  return new Response(plannerHtml, {
+  return new Response(injectStaticAttributionMeta(plannerHtml), {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",

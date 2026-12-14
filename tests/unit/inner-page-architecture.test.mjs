@@ -81,7 +81,13 @@ function findUnstyledClasses(tsxSource, combinedCss) {
   return missing;
 }
 
-function checkPageSingleChromeAndShell(relPath, src, resolvedSources = [src]) {
+function checkPageSingleChromeAndShell(
+  relPath,
+  src,
+  resolvedSources = [src],
+  canonicalMainRe = /<main\b[^>]*className=["'][^"']*\b(?:guide-shell|legal)\b/,
+  canonicalShellLabel = "guide-shell|legal",
+) {
   const errors = [];
   if (/<header[^>]*className=["'][^"']*\bsite-chrome\b/i.test(src)) {
     errors.push(`${relPath}: must not render <header className="site-chrome"> (owned solely by SiteChrome.tsx)`);
@@ -90,13 +96,11 @@ function checkPageSingleChromeAndShell(relPath, src, resolvedSources = [src]) {
     errors.push(`${relPath}: must not render <footer className="site"> (owned solely by SiteChrome.tsx)`);
   }
   if (/<main(?:\s*>|\s+(?!className=)[^>]*>)/.test(src)) {
-    errors.push(`${relPath}: bare <main> without canonical shell className (guide-shell or legal)`);
+    errors.push(`${relPath}: bare <main> without canonical shell className (${canonicalShellLabel})`);
   }
-  const hasCanonicalMain = resolvedSources.some((code) =>
-    /<main\b[^>]*className=["'][^"']*\b(?:guide-shell|legal)\b/.test(code),
-  );
+  const hasCanonicalMain = resolvedSources.some((code) => canonicalMainRe.test(code));
   if (!hasCanonicalMain) {
-    errors.push(`${relPath}: missing canonical <main className="guide-shell|legal"> in page or its delegate view`);
+    errors.push(`${relPath}: missing canonical <main className="${canonicalShellLabel}"> in page or its delegate view`);
   }
   return errors;
 }
@@ -160,6 +164,8 @@ test("Gate 3: every inner Next.js page enforces single-chrome and canonical <mai
   assert.ok(pageFiles.length >= 16, `Expected >=16 inner page.tsx routes, found ${pageFiles.length}`);
 
   const delegateMap = {
+    "app/page.tsx": ["app/landing/LandingClient.tsx"],
+    "app/earlyaccess/page.tsx": ["app/landing/LandingClient.tsx"],
     "app/about/page.tsx": ["app/InfoPage.tsx"],
     "app/contact/page.tsx": ["app/InfoPage.tsx"],
     "app/privacy/page.tsx": ["app/components/LegalDocumentView.tsx"],
@@ -170,12 +176,23 @@ test("Gate 3: every inner Next.js page enforces single-chrome and canonical <mai
     "app/en/travel/page.tsx": ["app/components/TravelGuideViews.tsx"],
     "app/en/travel/[slug]/page.tsx": ["app/components/TravelGuideViews.tsx"],
   };
+  const landingRoutes = new Set(["app/page.tsx", "app/earlyaccess/page.tsx"]);
+  const landingMainRe = /<main\b[^>]*className=["'][^"']*\b(?:sl-page|sl-ea-page)\b/;
 
   const violations = [];
   for (const relPath of pageFiles) {
     const src = readRel(relPath);
     const delegates = (delegateMap[relPath] ?? []).map(readRel);
-    violations.push(...checkPageSingleChromeAndShell(relPath, src, [src, ...delegates]));
+    const isLandingRoute = landingRoutes.has(relPath);
+    violations.push(
+      ...checkPageSingleChromeAndShell(
+        relPath,
+        src,
+        [src, ...delegates],
+        isLandingRoute ? landingMainRe : undefined,
+        isLandingRoute ? "sl-page|sl-ea-page" : "guide-shell|legal",
+      ),
+    );
   }
 
   assert.deepEqual(
@@ -241,12 +258,14 @@ test("Gate 5: Emil Design Engineering motion & reduced-motion invariants across 
   assert.match(sakuraTheme, /@starting-style\s*\{[\s\S]*?\.lang-menu:not\(\[hidden\]\)[\s\S]*?scale\(0\.95\)/);
 });
 
-test("Gate 6: Home (/) Travel Poster hero stays intact and untouched", () => {
-  const homeRoute = readRel("app/route.ts");
-  const landingHtml = readRel("public/landing/index.html");
-  assert.match(homeRoute, /public\/landing\/index\.html/);
-  assert.match(landingHtml, /id="scene-1"/);
-  assert.match(landingHtml, /id="cover-title"[^>]*>SAVVY<\/h1>/);
+test("Gate 6: Home (/) Kree8 Links-to-Pins hero, localized metadata, and legacy hash redirects stay intact", () => {
+  const homePage = readRel("app/page.tsx");
+  const landingClient = readRel("app/landing/LandingClient.tsx");
+  assert.match(homePage, /export async function generateMetadata/);
+  assert.match(homePage, /LandingClient/);
+  assert.match(homePage, /app\|trips\|collection\|atlas\|journey/);
+  assert.match(landingClient, /id="sk-hero-heading"/);
+  assert.match(landingClient, /LinksToPinsConveyor/);
 });
 
 test("Negative-probe self-test: architecture gates reject undefined vars, double chrome, bare <main>, unstyled classes, and bad transitions", () => {

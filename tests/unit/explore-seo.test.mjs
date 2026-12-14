@@ -478,25 +478,31 @@ test("81-city single-source registry: URL validity, zero duplicate labels, exact
     assert.match(md, /^# Best /);
     assert.equal(hasUnapprovedVendorMention(md), false);
 
-    // Every one of the 81 cities resolves destination-appropriate affiliates with unique subIds
+    // Every one of the 81 cities resolves destination-appropriate Airalo eSIM + Klook + KKday affiliates with unique subIds
     const affs = getExploreAffiliatesForCity(entry.id, { locale: "en" });
     assert.equal(affs.length, 3, `${entry.id} expected 3 explore affiliate offers`);
-    const esimOffer = affs.find((a) => a.subId === `explore_${entry.id}_tripcom_esim`);
-    assert.ok(esimOffer, `${entry.id} missing city-specific Trip.com eSIM subId`);
-    const expectedKeywordByRegion = {
-      tw: "Taiwan eSIM",
-      cn: "China eSIM",
-      jp: "Japan eSIM",
-      kr: "South Korea eSIM",
-      hk_mo: "Hong Kong eSIM",
-      au: "Australia eSIM",
-      us: "USA eSIM",
+    const esimOffer = affs.find((a) => a.subId === `explore_${entry.id}_airalo_esim`);
+    assert.ok(esimOffer, `${entry.id} missing city-specific Airalo eSIM subId`);
+    const expectedAiraloPathByCountry = {
+      TW: "/taiwan-esim",
+      CN: "/china-esim",
+      JP: "/japan-esim",
+      KR: "/south-korea-esim",
+      HK: "/hong-kong-esim",
+      MO: "/macau-esim",
+      AU: "/australia-esim",
+      US: "/united-states-esim",
     };
-    const esimUrl = new URL(esimOffer.href);
+    const tpUrl = new URL(esimOffer.href);
+    assert.equal(tpUrl.origin + tpUrl.pathname, "https://tp.media/r");
+    assert.equal(tpUrl.searchParams.get("p"), "8310");
+    assert.equal(tpUrl.searchParams.get("sub_id"), `explore_${entry.id}_airalo_esim`);
+    const airaloUrl = new URL(tpUrl.searchParams.get("u") ?? "");
+    assert.equal(airaloUrl.hostname, "www.airalo.com");
     assert.equal(
-      esimUrl.searchParams.get("keyword"),
-      expectedKeywordByRegion[entry.regionId],
-      `${entry.id} must resolve region-appropriate eSIM keyword`,
+      airaloUrl.pathname,
+      expectedAiraloPathByCountry[entry.countryCode],
+      `${entry.id} must resolve country-appropriate Airalo eSIM path`,
     );
     if (entry.regionId === "us" || entry.regionId === "au") {
       const combinedText = affs.map((a) => `${a.label} ${a.sublabel ?? ""}`).join(" ");

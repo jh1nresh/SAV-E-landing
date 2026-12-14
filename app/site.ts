@@ -18,6 +18,10 @@ export const DEFAULT_APP_STORE_URL =
   `https://apps.apple.com/app/savvy-turn-links-into-pins/id${APP_STORE_ID}`;
 export const DEFAULT_TESTFLIGHT_URL = "https://testflight.apple.com/join/aSVm9hRJ";
 
+const APPLE_PROVIDER_TOKEN_RE = /^\d{4,16}$/;
+const EXISTING_STATIC_ATTR_META_RE =
+  /[ \t]*<meta\s+name="(?:savvy-apple-pt|savvy-funnel-beacon)"\s+content="[^"]*"\s*\/?>\r?\n?/gi;
+
 function resolveHttpsUrl(raw: string | undefined, fallback: string): string {
   const trimmed = (raw ?? "").trim();
   if (!trimmed) return fallback;
@@ -26,6 +30,33 @@ function resolveHttpsUrl(raw: string | undefined, fallback: string): string {
     return parsed.protocol === "https:" ? parsed.toString() : fallback;
   } catch {
     return fallback;
+  }
+}
+
+export function sanitizeAppleProviderToken(raw: string | undefined): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  const trimmed = raw.trim();
+  return APPLE_PROVIDER_TOKEN_RE.test(trimmed) ? trimmed : undefined;
+}
+
+export function sanitizeFunnelBeaconUrl(raw: string | undefined): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 500) return undefined;
+  if (/[\u0000-\u001f\u007f\s"'<>]/.test(trimmed)) return undefined;
+  if (trimmed.startsWith("/")) {
+    if (trimmed.startsWith("//") || trimmed.includes("\\") || trimmed.length > 200) {
+      return undefined;
+    }
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:") return undefined;
+    if (parsed.username || parsed.password) return undefined;
+    return parsed.toString();
+  } catch {
+    return undefined;
   }
 }
 
@@ -84,6 +115,52 @@ export function applyWorkspaceDownloadUrls(
   return out;
 }
 
+/**
+ * Injects sanitized `<meta name="savvy-apple-pt">` and `<meta name="savvy-funnel-beacon">`
+ * tags into standalone static HTML (`/` , `/earlyaccess`, `/planner`) before `</head>`.
+ * Invalid, non-HTTPS, or XSS-bearing values are strictly dropped.
+ */
+export function injectStaticAttributionMeta(
+  html: string,
+  options: {
+    providerToken?: string;
+    funnelBeaconUrl?: string;
+    env?: NodeJS.ProcessEnv;
+  } = {},
+): string {
+  const env = options.env ?? process.env;
+  const rawPt =
+    options.providerToken !== undefined
+      ? options.providerToken
+      : (env.NEXT_PUBLIC_APPLE_APP_STORE_PROVIDER_TOKEN?.trim() ||
+        env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN);
+  const rawFunnel =
+    options.funnelBeaconUrl !== undefined
+      ? options.funnelBeaconUrl
+      : (env.NEXT_PUBLIC_SAVVY_FUNNEL_BEACON_URL?.trim() ||
+        env.NEXT_PUBLIC_FUNNEL_BEACON_URL);
+
+  const safePt = sanitizeAppleProviderToken(rawPt);
+  const safeFunnel = sanitizeFunnelBeaconUrl(rawFunnel);
+
+  const hasExisting = EXISTING_STATIC_ATTR_META_RE.test(html);
+  EXISTING_STATIC_ATTR_META_RE.lastIndex = 0;
+  if (!safePt && !safeFunnel && !hasExisting) return html;
+
+  const cleaned = hasExisting ? html.replace(EXISTING_STATIC_ATTR_META_RE, "") : html;
+  const tags: string[] = [];
+  if (safePt) {
+    tags.push(`  <meta name="savvy-apple-pt" content="${escapeHtmlAttr(safePt)}">`);
+  }
+  if (safeFunnel) {
+    tags.push(`  <meta name="savvy-funnel-beacon" content="${escapeHtmlAttr(safeFunnel)}">`);
+  }
+  if (tags.length === 0) return cleaned;
+
+  const headCloseIdx = cleaned.search(/<\/head>/i);
+  if (headCloseIdx === -1) return cleaned;
+  return `${cleaned.slice(0, headCloseIdx)}${tags.join("\n")}\n${cleaned.slice(headCloseIdx)}`;
+}
 export const SITE_TITLE_ZH = "Savvy：把連結存成地圖上的點";
 export const SITE_DESCRIPTION_ZH =
   "Savvy 是地點記憶：存連結、確認地點、蓋在地圖上。另有台北與上海捷運美食。";

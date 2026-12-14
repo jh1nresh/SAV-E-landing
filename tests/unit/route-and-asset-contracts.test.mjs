@@ -218,3 +218,92 @@ test("/planner route handler emits rewritten canonical URL rather than silently 
     "app/planner/route.ts leaked homepage canonical URL",
   );
 });
+
+test("every internal page and Markdown URL in /llms.txt and /llms-full.txt resolves cleanly (zero dead links)", () => {
+  const llmsCombined = `${markdownMod.getLlmsText()}\n${markdownMod.getLlmsFullText()}`;
+  const STATIC_OR_API_ALLOWLIST = new Set([
+    "/openapi.json",
+    "/sitemap.xml",
+    "/llms.txt",
+    "/llms-full.txt",
+    "/trips/library.json",
+    "/robots.txt",
+  ]);
+  const rawMatches = [...llmsCombined.matchAll(/https:\/\/savvy\.jeezlabs\.io(\/[^\s)\]`"'>]+)/g)].map((m) =>
+    m[1].replace(/[.,;:]+$/, ""),
+  );
+  const uniquePaths = [...new Set(rawMatches)];
+  assert.ok(uniquePaths.length >= 100, `expected >= 100 internal URLs in llms indexes, got ${uniquePaths.length}`);
+
+  const dead = [];
+  for (const p of uniquePaths) {
+    if (p.startsWith("/api/") || p.includes("<") || p.includes("{") || STATIC_OR_API_ALLOWLIST.has(p)) {
+      continue;
+    }
+    if (/\.(png|jpg|jpeg|webp|svg|css|js|json)$/i.test(p)) {
+      const assetPath = join(repoRoot, "public", p);
+      if (!existsSync(assetPath)) dead.push(`missing asset ${p}`);
+      continue;
+    }
+    const canonical = p.endsWith(".md") ? (p === "/index.md" ? "/" : p.slice(0, -3)) : p;
+    const md = markdownMod.markdownFor(canonical);
+    if (typeof md !== "string" || md.trim().length < 50) {
+      dead.push(`dead llms link ${p} (canonical ${canonical})`);
+    }
+  }
+  assert.deepEqual(dead, [], `dead internal links found in llms.txt / llms-full.txt:\n${dead.join("\n")}`);
+});
+
+test("checkContentInternalLinks catches dangling metro, line-hub, and enOnly zh-tw travel links", async () => {
+  const { checkContentInternalLinks } = await import("../../scripts/check-route-contracts.mjs");
+  const { mkdtempSync, mkdirSync, rmSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const dir = mkdtempSync(join(tmpdir(), "savvy-content-links-"));
+  try {
+    mkdirSync(join(dir, "app/metro"), { recursive: true });
+    mkdirSync(join(dir, "content/travel"), { recursive: true });
+    writeFileSync(
+      join(dir, "app/metro/metro.public.json"),
+      JSON.stringify({ foodStations: [{ slug: "dongmen" }], shanghaiFoodStations: [] }),
+    );
+    writeFileSync(
+      join(dir, "content/travel/en-only-sample.json"),
+      JSON.stringify({ slug: "en-only-sample", enOnly: true, en: { title: "EN only" } }),
+    );
+    writeFileSync(
+      join(dir, "content/travel/broken-sample.json"),
+      JSON.stringify({
+        slug: "broken-sample",
+        en: {
+          title: "Broken",
+          links: [
+            "https://savvy.jeezlabs.io/en/metro/dongmen",
+            "https://savvy.jeezlabs.io/en/metro/nonexistent-stop",
+            "https://savvy.jeezlabs.io/en/metro/lines/red-line",
+            "https://savvy.jeezlabs.io/en/metro/lines/purple-line",
+            "https://savvy.jeezlabs.io/zh-tw/travel/en-only-sample",
+            "https://savvy.jeezlabs.io/en/travel/missing-guide",
+          ],
+        },
+      }),
+    );
+    // Without app/en/metro/lines/[line]/page.tsx, even red-line must fail
+    const resWithoutRoute = checkContentInternalLinks(dir);
+    assert.equal(resWithoutRoute.ok, false);
+    assert.equal(resWithoutRoute.errors.length, 5, `expected 5 violations without line route, got:\n${resWithoutRoute.errors.join("\n")}`);
+    assert.ok(resWithoutRoute.errors.some((e) => e.includes("/en/metro/lines/red-line")));
+
+    // Once the implemented line-hub route exists, red-line passes while purple-line still fails
+    mkdirSync(join(dir, "app/en/metro/lines/[line]"), { recursive: true });
+    writeFileSync(join(dir, "app/en/metro/lines/[line]/page.tsx"), "export default function Page() { return null; }\n");
+    const res = checkContentInternalLinks(dir);
+    assert.equal(res.ok, false);
+    assert.equal(res.errors.length, 4, `expected 4 violations with line route, got:\n${res.errors.join("\n")}`);
+    assert.ok(res.errors.some((e) => e.includes("nonexistent-stop")));
+    assert.ok(res.errors.some((e) => e.includes("purple-line")));
+    assert.ok(res.errors.some((e) => e.includes("en-only-sample")));
+    assert.ok(res.errors.some((e) => e.includes("missing-guide")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

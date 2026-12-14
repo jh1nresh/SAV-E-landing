@@ -1,4 +1,5 @@
 export {
+  AIRALO_ESIM_URLS,
   EXPLORE_AFFILIATE_BUCKETS,
   TRAVELPAYOUTS_MARKER,
   TRAVELPAYOUTS_PROGRAMS,
@@ -10,6 +11,7 @@ export {
   getActiveMerchants,
   getAffiliatesForPage,
   getExploreAffiliatesForCity,
+  getExploreTopAffiliatesForCity,
   getTravelMerchantLink,
   hasCustomPostAffiliates,
   localizeAffiliateTargetUrl,

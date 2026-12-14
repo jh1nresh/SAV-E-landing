@@ -201,6 +201,11 @@ test("markdown.ts syncs 12/21 launch pricing (zero stale '50 saved places') acro
     assert.ok(body, `${label} should be non-null`);
     assert.match(body, /\/api\/mcp/, `${label} should advertise shipped /api/mcp endpoint`);
     assert.match(body, /\/api\/v1\/places\//, `${label} should advertise shipped /api/v1/places/* endpoints`);
+    assert.doesNotMatch(
+      body,
+      /no supported public account API,\s*MCP server/i,
+      `${label} must not contradict the shipped /api/mcp server`,
+    );
   }
 
   // Every markdown link in /llms.txt must target /openapi.json or a live .md route

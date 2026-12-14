@@ -91,6 +91,7 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
         ],
       },
+      { source: "/", headers: publicHtmlHeaders },
       { source: "/explore", headers: publicHtmlHeaders },
       { source: "/explore/:path*", headers: publicHtmlHeaders },
       { source: "/place/:path*", headers: publicHtmlHeaders },

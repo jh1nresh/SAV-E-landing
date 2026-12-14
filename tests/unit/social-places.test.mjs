@@ -24,9 +24,11 @@ import {
   submitPlaceFeedback,
 } from "../../lib/place-feedback.mjs";
 import {
-  TRIPCOM_ALLIANCE_ID,
-  TRIPCOM_SID,
+  TRAVELPAYOUTS_MARKER,
+  TRAVELPAYOUTS_PROGRAMS,
+  TRAVELPAYOUTS_TRS,
   getExploreAffiliatesForCity,
+  getExploreTopAffiliatesForCity,
 } from "../../lib/affiliates-core.mjs";
 import { hasUnapprovedVendorMention } from "../../scripts/public-guide-copy.mjs";
 
@@ -361,18 +363,20 @@ test("bundled social-places.public.json passes quarantine, jurisdiction, and ven
   assert.equal(raw.includes('"not' + 'es"'), false);
 });
 
-test("explore affiliates strictly render active Travelpayouts programs plus native Trip.com eSIM (zero airalo/agoda/getyourguide)", () => {
+test("explore affiliates strictly render active Travelpayouts programs (klook, airalo p=8310, kkday; zero agoda/getyourguide) and top strip stays disjoint", () => {
   const affSrc = readFileSync(join(repoRoot, "lib/affiliates-core.mjs"), "utf8");
   assert.match(affSrc, /klook:\s*\{\s*id:\s*"4110",\s*active:\s*true/);
+  assert.match(affSrc, /airalo:\s*\{\s*id:\s*"8310",\s*active:\s*true/);
   assert.match(affSrc, /kkday:\s*\{\s*id:\s*"9074",\s*active:\s*true/);
   assert.match(affSrc, /tripcom:\s*\{\s*id:\s*"3778",\s*active:\s*false,\s*directFallback:\s*true/);
-  // EXPLORE_CITY_SEEDS must never reference retired airalo or unsubscribed non-fallback merchants
+  assert.deepEqual(TRAVELPAYOUTS_PROGRAMS.airalo, { id: "8310", active: true, directFallback: false });
+
+  // EXPLORE_CITY_SEEDS must never reference unsubscribed non-fallback merchants
   const exploreBlock = affSrc.slice(affSrc.indexOf("const EXPLORE_CITY_SEEDS"), affSrc.indexOf("export function getActiveMerchants"));
   assert.ok(exploreBlock.length > 0);
-  assert.equal(/merchant:\s*"(airalo|agoda|getyourguide)"/.test(exploreBlock), false);
-  assert.equal(/airalo/i.test(exploreBlock), false);
+  assert.equal(/merchant:\s*"(agoda|getyourguide)"/.test(exploreBlock), false);
 
-  for (const city of ["all", "shanghai", "taipei", "beijing", "shenzhen", "chengdu", "guangzhou", "tainan"]) {
+  for (const city of ["all", "shanghai", "taipei", "beijing", "shenzhen", "chengdu", "guangzhou", "tainan", "macau", "tokyo", "seoul", "sydney", "new_york"]) {
     for (const locale of ["zh-Hant", "en"]) {
       const items = getExploreAffiliatesForCity(city, { locale });
       assert.equal(items.length, 3, `expected 3 explore offers for ${city}/${locale}`);
@@ -381,21 +385,42 @@ test("explore affiliates strictly render active Travelpayouts programs plus nati
         items.length,
         `duplicate subId in explore/${city}/${locale}`,
       );
-      assert.equal(
-        items.some((item) => item.merchant === "airalo" || item.href.toLowerCase().includes("airalo")),
-        false,
-        `retired airalo leaked in explore/${city}/${locale}`,
-      );
-      const esim = items.find((item) => item.merchant === "tripcom" && item.subId === `explore_${city}_tripcom_esim`);
-      assert.ok(esim, `expected Trip.com eSIM offer for explore/${city}/${locale}`);
+      const esim = items.find((item) => item.merchant === "airalo" && item.subId === `explore_${city}_airalo_esim`);
+      assert.ok(esim, `expected Airalo eSIM offer for explore/${city}/${locale}`);
       const url = new URL(esim.href);
-      assert.equal(url.hostname, locale === "en" ? "www.trip.com" : "tw.trip.com");
-      assert.equal(url.pathname, "/things-to-do/list");
-      assert.equal(url.searchParams.get("Allianceid"), TRIPCOM_ALLIANCE_ID);
-      assert.equal(url.searchParams.get("SID"), TRIPCOM_SID);
-      assert.equal(url.searchParams.get("trip_sub1"), `explore_${city}_tripcom_esim`);
+      assert.equal(url.origin + url.pathname, "https://tp.media/r");
+      assert.equal(url.searchParams.get("marker"), TRAVELPAYOUTS_MARKER);
+      assert.equal(url.searchParams.get("trs"), TRAVELPAYOUTS_TRS);
+      assert.equal(url.searchParams.get("p"), "8310");
+      assert.equal(url.searchParams.get("sub_id"), `explore_${city}_airalo_esim`);
+      const dest = new URL(url.searchParams.get("u") ?? "");
+      assert.equal(dest.hostname, "www.airalo.com");
+      assert.match(dest.pathname, /^\/[a-z-]+-esim$/);
+
+      const topItems = getExploreTopAffiliatesForCity(city, { locale });
+      assert.equal(topItems.length, 2, `expected 2 top-strip offers for explore/${city}/${locale}`);
+      assert.deepEqual(
+        topItems.map((i) => i.merchant),
+        ["klook", "airalo"],
+      );
+      const combinedSubIds = [...topItems, ...items].map((i) => i.subId);
+      assert.equal(
+        new Set(combinedSubIds).size,
+        combinedSubIds.length,
+        `top strip and bottom cards must never share subIds on explore/${city}/${locale}`,
+      );
     }
   }
+
+  // Verify /explore/[city]/page.tsx renders above-the-fold booking-strip BEFORE place results
+  const cityPageSrc = readFileSync(join(repoRoot, "app/explore/[city]/page.tsx"), "utf8");
+  const topStripIdx = cityPageSrc.indexOf('className="booking-strip"');
+  const resultsIdx = cityPageSrc.indexOf('className="explore-hub-results"');
+  const bottomCtaIdx = cityPageSrc.indexOf('className="booking-cta booking-cta--card"');
+  assert.ok(topStripIdx > 0 && resultsIdx > topStripIdx && bottomCtaIdx > resultsIdx);
+  assert.match(cityPageSrc, /getExploreTopAffiliatesForCity\(city\.id\)/);
+  assert.match(cityPageSrc, /data-affiliate-variant="top_strip"/);
+  assert.match(cityPageSrc, /data-affiliate-surface="explore"/);
 });
 
 test("place feedback helper enforces zero-PII contract, allowed enum, and graceful local fallback", async () => {

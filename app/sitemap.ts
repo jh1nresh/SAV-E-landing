@@ -1,4 +1,5 @@
 import { getFoodStations, getShanghaiFoodStations } from "../lib/metro";
+import { TAIPEI_LINES, getLineStations } from "../lib/metro-lines-network.mjs";
 import type { MetadataRoute } from "next";
 import { GUIDE_ROOT, SITE_ORIGIN, guidePath, guides } from "./zh-tw/guides/content";
 import { EN_GUIDE_ROOT, enGuidePath, enGuides } from "./en/guides/content";
@@ -29,11 +30,21 @@ let cachedSitemap: MetadataRoute.Sitemap | null = null;
 export default function sitemap(): MetadataRoute.Sitemap {
   if (cachedSitemap) return cachedSitemap;
   const taipeiStations = getFoodStations();
+  const taipeiBySlug = new Map(taipeiStations.map((s) => [s.slug, s]));
   const shanghaiStations = getShanghaiFoodStations();
   const allStations = [...taipeiStations, ...shanghaiStations];
 
   const shanghaiLastMod = maxDate(shanghaiStations.map(guideUpdatedAt));
   const metroLastMod = maxDate(allStations.map(guideUpdatedAt));
+  const taipeiLineHubEntries = TAIPEI_LINES.map((line) => {
+    const covered = getLineStations(line.code)
+      .map((net) => taipeiBySlug.get(net.slug))
+      .filter((s): s is NonNullable<typeof s> => Boolean(s));
+    return {
+      url: `${SITE_ORIGIN}/en/metro/lines/${line.slug}`,
+      lastModified: maxDate(covered.map(guideUpdatedAt)) ?? metroLastMod,
+    };
+  });
   const travelLastMod = maxDate(travelGuides.map((g) => g.date));
   const enTravelLastMod = maxDate(enTravelGuides.map((g) => g.date));
   const postsLastMod = maxDate(threadPosts.map((p) => p.date));
@@ -58,6 +69,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_ORIGIN}/metro`, lastModified: metroLastMod },
     ...allStations.map(s => ({ url: `${SITE_ORIGIN}/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
     { url: `${SITE_ORIGIN}/en/metro`, lastModified: metroLastMod },
+    ...taipeiLineHubEntries,
     ...allStations.map(s => ({ url: `${SITE_ORIGIN}/en/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
     { url: `${SITE_ORIGIN}${TRAVEL_ROOT}`, lastModified: travelLastMod },
     ...travelGuides.map(g => ({ url: SITE_ORIGIN + travelPath(g.slug), lastModified: g.date })),
