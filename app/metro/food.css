@@ -1097,6 +1097,311 @@
   color: var(--sakura-muted, var(--muted));
 }
 
+/* MRT Line Hubs & Enriched Station Detail Elements */
+.metro-detail-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  margin-bottom: 14px;
+}
+
+.metro-detail-topbar .food-breadcrumbs {
+  margin-bottom: 0;
+}
+
+.metro-detail-header {
+  --metro-track: var(--ink-accent, #b8481f);
+  position: relative;
+  overflow: hidden;
+}
+
+.metro-detail-track {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 4px;
+  background: var(--metro-track, var(--ink-accent, #b8481f));
+}
+
+.metro-detail-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 18px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--editorial-hairline-subtle, rgba(30, 29, 27, 0.07));
+}
+
+.metro-detail-meta-bar .guide-small {
+  margin: 0;
+}
+
+.metro-line-badge-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  margin-inline-end: 6px;
+  flex-shrink: 0;
+}
+
+.metro-line-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.metro-line-badge--link {
+  background: var(--sakura-wash, #f2efe9);
+  color: var(--sakura-ink, var(--ink));
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .metro-line-badge--link:hover {
+    background: var(--sakura-petal, #efece6);
+    border-color: var(--sakura-line, rgba(30, 29, 27, 0.14));
+    color: var(--ink-accent, #b8481f);
+  }
+}
+
+.metro-station-card--photo {
+  padding: 0;
+  overflow: hidden;
+}
+
+.metro-card-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--sakura-wash, #f2efe9);
+  border-bottom: 1px solid var(--sakura-line, rgba(30, 29, 27, 0.1));
+}
+
+.metro-card-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.metro-station-card--photo .metro-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 7px;
+  padding: 14px 16px;
+}
+
+.metro-station-card--compact .metro-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 7px;
+}
+
+.metro-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 22px;
+  padding: 1px 8px;
+  border-radius: 9999px;
+  background: var(--sakura-wash, #f2efe9);
+  color: var(--ink-accent, #b8481f);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.metro-line-directory-section {
+  margin-top: 36px;
+}
+
+.metro-line-hub-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.metro-line-hub-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 14px 16px;
+  background: var(--sakura-paper, var(--paper));
+  border: 1px solid var(--sakura-line, rgba(30, 29, 27, 0.14));
+  border-radius: 12px;
+  transition: border-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .metro-line-hub-row:hover {
+    border-color: var(--sakura-edge, rgba(30, 29, 27, 0.22));
+  }
+}
+
+.metro-line-hub-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.metro-line-hub-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.metro-station-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  border: 1.5px solid var(--sakura-line, rgba(30, 29, 27, 0.18));
+  background: var(--sakura-wash, #f2efe9);
+  color: var(--sakura-ink, var(--ink));
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.metro-line-hub-station-link {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--sakura-ink, var(--ink));
+  text-decoration: none;
+  text-underline-offset: 4px;
+  transition: color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .metro-line-hub-station-link:hover {
+    color: var(--ink-accent, #b8481f);
+    text-decoration: underline;
+  }
+}
+
+.metro-line-hub-row-meta {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--sakura-muted, var(--muted));
+  overflow-wrap: anywhere;
+}
+
+.metro-line-hub-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  flex-shrink: 0;
+}
+
+.metro-line-hub-transfers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.metro-line-hub-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--sakura-ink, var(--ink));
+  text-decoration: none;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .metro-line-hub-cta:hover {
+    color: var(--ink-accent, #b8481f);
+    text-decoration: underline;
+  }
+}
+
+.metro-line-hub-note {
+  margin: 14px 0 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--sakura-wash, #f2efe9);
+  color: var(--sakura-muted, var(--muted));
+}
+
+.metro-line-hub-strip {
+  margin-top: 10px;
+}
+
+.metro-line-hub-strip .metro-line-chip[aria-current="page"] {
+  background: var(--sakura-primary, #1e1d1b);
+  border-color: var(--sakura-primary, #1e1d1b);
+  color: var(--sakura-action-ink, #faf9f4);
+  font-weight: 700;
+}
+
+.metro-line-hub-band {
+  margin: 14px 0 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--sakura-line, rgba(30, 29, 27, 0.14));
+  border-radius: 12px;
+  background: var(--sakura-paper, var(--paper));
+}
+
+.metro-line-hub-band-label {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sakura-muted, var(--muted));
+}
+
+.metro-line-section-link {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-accent, #b8481f);
+  text-decoration: none;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .metro-line-section-link:hover {
+    text-decoration: underline;
+  }
+}
+
+:root[data-theme="dark"] .metro-line-hub-row,
+:root[data-theme="dark"] .metro-line-hub-band {
+  background: var(--sakura-paper, #141413);
+  border-color: var(--sakura-line, rgba(255, 255, 255, 0.11));
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .metro-line-chip,
   .metro-search-clear,
@@ -1142,7 +1447,11 @@
   .food-search-link,
   .metro-nearest-link,
   .metro-explore-link,
-  .food-sources summary {
+  .food-sources summary,
+  .metro-line-badge--link,
+  .metro-line-hub-row,
+  .metro-line-hub-station-link,
+  .metro-line-hub-cta {
     transition: none;
   }
 
