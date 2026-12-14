@@ -137,9 +137,16 @@ export function DocsHubClient({ stats }: { stats: DocsCatalogStats }) {
   }
 
   return (
-    <div className="docs-hub guide-shell" lang={activeLang}>
-      <header className="guide-header">
-        <h1 className="docs-hero-title">
+    <div lang={activeLang}>
+      <a className="guide-back" href={hrefWithLang("/", lang)}>
+        {isZh ? "← 回到 Savvy" : "← Back to Savvy"}
+      </a>
+      <header className="guide-header guide-header--index">
+        <div className="guide-header-top">
+          <p className="guide-eyebrow">SAVVY CLEAN REVIEW PROTOCOL</p>
+          <span className="guide-header-count">REST API · Remote MCP</span>
+        </div>
+        <h1 className="guide-title">
           {pickLang(
             {
               "zh-Hant": "最乾淨的人類與 AI Agent 口碑協議",
@@ -152,7 +159,7 @@ export function DocsHubClient({ stats }: { stats: DocsCatalogStats }) {
           )}
         </h1>
 
-        <p className="docs-hero-lead">
+        <p className="guide-lead">
           {pickLang(
             {
               "zh-Hant":
@@ -186,8 +193,6 @@ export function DocsHubClient({ stats }: { stats: DocsCatalogStats }) {
           <span className="docs-stat-label">{isZh ? "可回溯原始貼文收據" : "Verifiable creator receipts"}</span>
         </div>
       </div>
-
-      <div className="docs-luminous-bar" aria-hidden="true" />
 
       <section className="docs-section" aria-labelledby="docs-mcp-heading">
         <h2 id="docs-mcp-heading" className="docs-section-title">
@@ -428,9 +433,6 @@ export function DocsHubClient({ stats }: { stats: DocsCatalogStats }) {
         <a href="/llms.txt">{isZh ? "Agent 說明文件 (/llms.txt)" : "Agent instructions (/llms.txt)"}</a>
         <a href="/trips/library.json">{isZh ? "公開攻略目錄 (JSON)" : "Public guide catalog (JSON)"}</a>
         <a href={hrefWithLang("/explore", lang)}>{isZh ? "即時試用 /explore 搜尋" : "Try live search on /explore"}</a>
-        <a href={hrefWithLang("/support", lang)}>{isZh ? "支援" : "Support"}</a>
-        <a href={hrefWithLang("/privacy", lang)}>{isZh ? "隱私權政策" : "Privacy"}</a>
-        <a href="https://github.com/jh1nresh/SAV-E-landing">GitHub</a>
       </nav>
     </div>
   );

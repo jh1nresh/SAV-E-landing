@@ -1,0 +1,198 @@
+/* EmailCaptureBar — Compact Monochrome Ink single-line CRM capture bar */
+
+.ecb-bar {
+  margin-block: 24px;
+  padding: 16px 18px;
+  background: var(--sakura-surface, #ffffff);
+  border: 1px solid var(--sakura-line, rgba(30, 29, 27, 0.14));
+  border-radius: 16px;
+  color: var(--sakura-ink, #1e1d1b);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.ecb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+.ecb-lead {
+  margin: 0;
+  flex: 1 1 260px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--sakura-ink, #1e1d1b);
+}
+
+.ecb-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 360px;
+  min-width: 0;
+  position: relative;
+}
+
+.ecb-input {
+  box-sizing: border-box;
+  flex: 1 1 200px;
+  min-width: 0;
+  min-block-size: 44px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 9999px;
+  border: 1px solid var(--sakura-edge, rgba(30, 29, 27, 0.22));
+  background: var(--sakura-canvas, #faf9f4);
+  color: var(--sakura-ink, #1e1d1b);
+  font: inherit;
+  font-size: max(0.9375rem, 16px);
+  transition:
+    border-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    background-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.ecb-input::placeholder {
+  color: var(--sakura-muted, #5f5b55);
+}
+
+.ecb-input:focus {
+  background: var(--sakura-surface, #ffffff);
+  border-color: var(--sakura-ink, #1e1d1b);
+}
+
+.ecb-input[aria-invalid="true"] {
+  border-color: var(--sakura-focus, #b8481f);
+}
+
+.ecb-submit {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  padding: 0 1.15rem;
+  border-radius: 9999px;
+  border: 1px solid var(--sakura-primary, #1e1d1b);
+  background: var(--sakura-primary, #1e1d1b);
+  color: var(--sakura-action-ink, #faf9f4);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    opacity 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.ecb-submit:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.ecb-submit:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.ecb-input:focus-visible,
+.ecb-submit:focus-visible,
+.ecb-link:focus-visible {
+  outline: 2.5px solid var(--sakura-focus, #b8481f);
+  outline-offset: 2px;
+}
+
+.ecb-status {
+  margin-block-start: 10px;
+  padding-block-start: 10px;
+  border-top: 1px solid var(--sakura-line, rgba(30, 29, 27, 0.14));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.ecb-status-text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--sakura-ink, #1e1d1b);
+}
+
+.ecb-status--error .ecb-status-text {
+  color: var(--sakura-focus, #b8481f);
+}
+
+.ecb-status-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.ecb-link {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sakura-ink, #1e1d1b);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  transition: opacity 150ms ease;
+}
+
+.ecb-sr-only,
+.ecb-hp {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ecb-submit:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+  .ecb-link:hover {
+    opacity: 0.78;
+  }
+}
+
+@media (max-width: 720px) {
+  .ecb-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ecb-form {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .ecb-form {
+    flex-wrap: wrap;
+  }
+  .ecb-submit {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecb-input,
+  .ecb-submit,
+  .ecb-link {
+    transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  }
+  .ecb-submit:active:not(:disabled) {
+    transform: none;
+  }
+}

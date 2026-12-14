@@ -92,7 +92,7 @@ export default function ExplorePage() {
             <details
               key={region.id}
               className="explore-region-group"
-              open={idx < 2}
+              open={idx === 0}
             >
               <summary className="explore-region-group__summary">
                 <span>
