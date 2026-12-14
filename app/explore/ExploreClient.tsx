@@ -37,7 +37,9 @@ import ChinaSurvivalKit from "../components/ChinaSurvivalKit";
 import UnbiasedConsensus from "../components/UnbiasedConsensus";
 import { formatCoordPair, getCityAtlasArtwork } from "./city-artwork";
 import {
+  PLANNER_STORAGE_KEY,
   appendVerifiedPlaceToPlanner,
+  loadPlannerTrips,
   parsePlannerHashRoute,
   resolveExploreTabState,
   type PlannerHashAction,
@@ -1000,6 +1002,18 @@ export interface ExploreClientProps {
 
 const PAGE_SIZE = 24;
 
+function collectPersistedTripStopIds(): Record<string, boolean> {
+  const ids: Record<string, boolean> = Object.create(null);
+  for (const trip of loadPlannerTrips()) {
+    for (const day of trip.days) {
+      for (const stopId of day) {
+        ids[stopId] = true;
+      }
+    }
+  }
+  return ids;
+}
+
 export default function ExploreClient({
   initialPlaces,
   creators,
@@ -1544,6 +1558,19 @@ export default function ExploreClient({
     }
   }
 
+  useEffect(() => {
+    if (activeTab !== "discover") return;
+    const syncAdded = () => setAddedToTripIds(collectPersistedTripStopIds());
+    syncAdded();
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === PLANNER_STORAGE_KEY) {
+        syncAdded();
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [activeTab]);
+
   function handleAddPlaceToTrip(
     place: SocialPlaceWithLinks,
     displayName: string,
@@ -1567,7 +1594,7 @@ export default function ExploreClient({
         : `/explore?city=${encodeURIComponent(place.city)}&place=${encodeURIComponent(place.savvy_place_id)}`,
     });
     if (result.saved) {
-      setAddedToTripIds((prev) => ({ ...prev, [place.savvy_place_id]: true }));
+      setAddedToTripIds(collectPersistedTripStopIds());
     }
   }
 

@@ -572,6 +572,30 @@ export default function ExplorePlannerPanel({
     [trips, activeTripId],
   );
 
+  // Keep URL hash synchronized with the active trip / create form so reloads and shares stay accurate
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      const desiredHash = activeTrip
+        ? `#trip/${encodeURIComponent(activeTrip.id)}`
+        : showCreateForm
+          ? "#new-trip"
+          : "";
+      const currentHash = url.hash;
+      if (desiredHash) {
+        if (currentHash !== desiredHash) {
+          url.hash = desiredHash;
+          window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+        }
+      } else if (parsePlannerHashRoute(currentHash) !== null) {
+        url.hash = "";
+        window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+      }
+    } catch {
+      /* ignore history issues */
+    }
+  }, [activeTrip, showCreateForm]);
+
   const filteredTrips = useMemo(() => {
     const needle = searchQuery.trim().toLowerCase();
     if (!needle) return trips;
