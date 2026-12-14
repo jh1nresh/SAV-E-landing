@@ -22,10 +22,25 @@ test("official Savvy API resources are discoverable and describe live read opera
   expect(Object.keys(spec.paths).sort()).toEqual([
     "/api/mcp",
     "/api/public/content",
+    "/api/v1/places/directory",
     "/api/v1/places/search",
     "/api/v1/places/{slug}",
     "/trips/library.json",
   ]);
+  const dirParams = spec.paths["/api/v1/places/directory"].get.parameters.map(
+    (p: { name: string }) => p.name,
+  );
+  expect(dirParams).toEqual(["q", "city", "china_only", "limit"]);
+  const docsHtml = await (await request.get("/docs")).text();
+  expect(docsHtml).toContain("/api/v1/places/directory");
+  expect(docsHtml).not.toContain("73 cities");
+  expect(docsHtml).not.toContain("5,127+");
+  const docsMd = await (await request.get("/docs.md")).text();
+  expect(docsMd).toContain("/api/v1/places/directory");
+  expect(docsMd).not.toMatch(/no supported public account API,\s*MCP server/i);
+  const mcpManifest = await (await request.get("/api/mcp")).json();
+  expect(mcpManifest.description).toContain(`${mcpManifest.catalog_stats.cities_covered} cities`);
+  expect(docsHtml).toContain(`${mcpManifest.catalog_stats.cities_covered} cities`);
   const ids = new Set();
   for (const operations of Object.values(spec.paths)) {
     const ops = operations as Record<string, { operationId: string; description: string }>;
@@ -57,6 +72,44 @@ test("official Savvy API resources are discoverable and describe live read opera
   const head = await request.head("/api/public/content", { params: { path: "/" } });
   expect(head.status()).toBe(200);
   expect(await head.text()).toBe("");
+
+  const dirRes = await request.get("/api/v1/places/directory", {
+    params: { q: "咖啡", city: "taipei", limit: "3" },
+    headers: { Accept: "application/json" },
+  });
+  expect(dirRes.ok()).toBe(true);
+  expect(dirRes.headers()["content-type"]).toContain("application/json");
+  expect(dirRes.headers()["access-control-allow-origin"]).toBe("*");
+  const dirBody = await dirRes.json();
+  expect(dirBody.city).toBe("taipei");
+  expect(dirBody.total_catalog_places).toBeGreaterThanOrEqual(98021);
+  expect(dirBody.directory_only_count).toBeGreaterThanOrEqual(92550);
+  expect(dirBody.places.length).toBeGreaterThanOrEqual(1);
+  expect(dirBody.places.length).toBeLessThanOrEqual(3);
+  for (const place of dirBody.places) {
+    expect(place.city).toBe("taipei");
+    expect(place.display_gcj02).toBeNull();
+    expect(place.unbiased_consensus.source_count).toBe(0);
+    expect(place.links).toEqual([]);
+  }
+
+  const dirChina = await request.get("/api/v1/places/directory", {
+    params: { q: "咖啡", city: "shanghai", china_only: "true", limit: "2" },
+    headers: { Accept: "application/json" },
+  });
+  expect(dirChina.ok()).toBe(true);
+  const dirChinaBody = await dirChina.json();
+  expect(dirChinaBody.places.length).toBeGreaterThanOrEqual(1);
+  for (const place of dirChinaBody.places) {
+    expect(place.region_jurisdiction).toBe("CN_MAINLAND");
+    expect(place.inbound_china_kit?.zh_taxi_card).toBeTruthy();
+  }
+
+  const dirHead = await request.head("/api/v1/places/directory", {
+    params: { q: "咖啡", city: "taipei", limit: "1" },
+  });
+  expect(dirHead.status()).toBe(200);
+  expect(await dirHead.text()).toBe("");
 });
 
 test("invalid, missing and unsupported public API requests return actionable Problem Details", async ({ request }) => {
@@ -69,6 +122,11 @@ test("invalid, missing and unsupported public API requests return actionable Pro
     ["GET", "/api/public/content?path=%2Fapi%2Ftest-list", 404, "content_not_found"],
     ["GET", "/api/public/private-fixture", 404, "endpoint_not_found"],
     ["POST", "/api/public/content", 405, "method_not_allowed"],
+    ["GET", "/api/v1/places/directory?q=cafe&limit=abc", 400, "invalid_limit"],
+    ["GET", "/api/v1/places/directory?q=cafe&limit=0", 400, "invalid_limit"],
+    [`GET`, `/api/v1/places/directory?q=${"a".repeat(161)}`, 400, "invalid_query"],
+    [`GET`, `/api/v1/places/directory?q=cafe&city=${"c".repeat(65)}`, 400, "invalid_city"],
+    ["POST", "/api/v1/places/directory", 405, "method_not_allowed"],
   ] as const) {
     const response = await request.fetch(path, { method, headers: { Accept: "application/json" } });
     expect(response.status(), path).toBe(status);

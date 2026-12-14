@@ -2,8 +2,8 @@
   "openapi": "3.1.1",
   "info": {
     "title": "Savvy Clean Reviews & Public Content API",
-    "version": "1.1.0",
-    "description": "Read-only access to Savvy's ad-free Clean Review Engine (5,127+ creator-verified places across 73 cities and 117 Taipei/Shanghai metro stations), Streamable HTTP Remote MCP Server, travel guides, and public Threads posts. Authentication is not required. The API does not access personal trips, saved places or accounts.",
+    "version": "1.2.0",
+    "description": "Read-only access to Savvy's 98,021-place 3-tier catalog — combining the ad-free Clean Review Engine (7,356+ creator-verified places across 81 cities and 117 Taipei/Shanghai metro stations) with 92,550+ unreviewed Tier-3 map directory listings — plus the Streamable HTTP Remote MCP Server, travel guides, and public Threads posts. Authentication is not required. The API does not access personal trips, saved places or accounts.",
     "contact": {
       "name": "Savvy API & MCP documentation",
       "url": "https://savvy.jeezlabs.io/docs"
@@ -102,7 +102,7 @@
       "get": {
         "operationId": "searchCleanReviews",
         "summary": "Search ad-free verified places and metro station restaurants",
-        "description": "Full-catalog free-text search across Savvy's 5,127+ social consensus places and 117 Taipei/Shanghai metro station food guides. Returns structured Clean Review verdicts with sponsored PR posts and 5-star review incentives stripped, plus helpful nearby suggestions when a query is not yet verified.",
+        "description": "Full-catalog free-text search across Savvy's 7,356+ verified places across 81 cities, 117 Taipei/Shanghai metro station food guides, and 92,550+ Tier-3 directory listings in the 98,021-place 3-tier catalog. Verified reviews always rank ahead of unreviewed directory listings, with sponsored PR posts and 5-star review incentives stripped and helpful nearby suggestions when a query is not yet listed.",
         "security": [],
         "parameters": [
           {
@@ -120,7 +120,7 @@
             "name": "city",
             "in": "query",
             "required": false,
-            "description": "Optional city slug or name (e.g. taipei, shanghai, tokyo, seoul). Omit or pass all to search across all 73 cities.",
+            "description": "Optional city slug or name (e.g. taipei, shanghai, tokyo, seoul). Omit or pass all to search across all 81 cities.",
             "example": "taipei",
             "schema": {
               "type": "string",
@@ -184,6 +184,173 @@
           },
           "400": {
             "description": "Invalid query parameter.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/places/directory": {
+      "get": {
+        "operationId": "searchPlacesDirectory",
+        "summary": "Search Savvy's Tier-3 98,021-place map directory",
+        "description": "Read-only free-text search across 92,550+ unreviewed Tier-3 directory listings in Savvy's 98,021-place global catalog. Matches venue names (Traditional/Simplified Chinese and English), districts, addresses, and nearest transit exits. Returns normalized WGS-84 coordinates (plus GCJ-02 coordinates and Amap deep links for CN_MAINLAND places only) with explicit unreviewed consensus metadata (source_count: 0, links: []). Supports GET, HEAD, and OPTIONS; unsupported methods such as POST return 405 Problem Details.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Free-text query matching venue name (Traditional/Simplified Chinese or English), district, address, or nearest transit exit. Omitting q or passing whitespace returns an empty places array with catalog totals.",
+            "example": "咖啡",
+            "schema": {
+              "type": "string",
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "description": "Optional city slug (e.g. taipei, shanghai, tokyo, hong_kong; case-insensitive, alias hongkong -> hong_kong). Omit or pass all to search across all covered cities.",
+            "example": "taipei",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "china_only",
+            "in": "query",
+            "required": false,
+            "description": "Pass true or 1 to filter results to Mainland China (CN_MAINLAND) places that include GCJ-02 display coordinates and inbound_china_kit navigation metadata. Any other value or omission defaults to false.",
+            "example": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum directory places to return (default 12; positive integers above 30 are clamped to 30; non-integers or values below 1 return 400 invalid_limit).",
+            "example": 12,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30,
+              "default": 12
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching Tier-3 directory places and catalog statistics.",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "description": "Open read-only CORS header (*).",
+                "schema": { "type": "string", "const": "*" }
+              },
+              "Cache-Control": {
+                "description": "Edge cache policy (public, s-maxage=300, stale-while-revalidate=3600).",
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacesDirectorySearchResponse"
+                },
+                "example": {
+                  "query": "咖啡",
+                  "city": "taipei",
+                  "total_catalog_places": 98021,
+                  "directory_only_count": 92550,
+                  "total_matches": 1,
+                  "places": [
+                    {
+                      "savvy_place_id": "svp_taipei_cat_a96c623947",
+                      "canonical_name": "範例咖啡店",
+                      "localized_names": {
+                        "zh_hant": "範例咖啡店",
+                        "zh_hans": null,
+                        "en": "Sample Coffee"
+                      },
+                      "aliases": [],
+                      "category": "cafe",
+                      "amap_type_code": null,
+                      "city": "taipei",
+                      "district": "台北市",
+                      "address": "市民大道四段225號",
+                      "nearest_transit": "國父紀念館站步行約 4 分鐘",
+                      "region_jurisdiction": "TW",
+                      "canonical_wgs84": { "lat": 25.04458, "lng": 121.55359 },
+                      "display_gcj02": null,
+                      "coord_precision": "rooftop",
+                      "external_refs": {
+                        "amap_id": null,
+                        "apple_muid": null,
+                        "overture_id": null,
+                        "osm_id": null
+                      },
+                      "inbound_china_kit": null,
+                      "cover_image": null,
+                      "place_info": null,
+                      "unbiased_consensus": {
+                        "summary": "已收錄於 Savvy 全量地圖目錄，目前尚無實測口碑。歡迎點擊下方回饋成為第一位實測者。",
+                        "summary_en": "Listed on Savvy's 98k map directory — no verified reviews yet. Be the first visitor to share an honest report.",
+                        "highlights": [],
+                        "highlights_en": [],
+                        "caveats": [],
+                        "caveats_en": [],
+                        "must_order": [],
+                        "anti_ad_badge": {
+                          "zero_paid_ads": false,
+                          "label_zh": "地圖收錄 · 尚無實測",
+                          "label_en": "Directory · unreviewed",
+                          "quarantined_count": 0,
+                          "verified_source_count": 0
+                        },
+                        "source_count": 0,
+                        "creator_count": 0,
+                        "platform_breakdown": {},
+                        "freshness_updated_at": "2026-12-12T13:54:25Z",
+                        "freshness_score": 0
+                      },
+                      "pack_version": "directory-98k-v1",
+                      "updated_at": "2026-12-12T13:54:25Z",
+                      "links": []
+                    }
+                  ],
+                  "latency_ms": 2
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid q (>160 chars), city (>64 chars), or limit (non-integer or <1) query parameter.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiProblem"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Unsupported HTTP method (such as POST). Only GET, HEAD, and OPTIONS are allowed.",
+            "headers": {
+              "Allow": {
+                "description": "Supported HTTP methods.",
+                "schema": { "type": "string", "const": "GET, HEAD, OPTIONS" }
+              }
+            },
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -396,6 +563,14 @@
           "source_count": { "type": "integer", "minimum": 0 },
           "sponsored_filtered": { "type": "integer", "minimum": 0 },
           "ad_free_verified": { "type": "boolean" },
+          "trust_tier_level": {
+            "type": "string",
+            "enum": [
+              "multi_creator_consensus",
+              "single_external_verified",
+              "catalog_directory"
+            ]
+          },
           "noise_policy": {
             "type": "string",
             "const": "stripped_pr_and_five_star_incentives"
@@ -483,7 +658,13 @@
           "savvy_url": { "type": "string", "format": "uri" },
           "source_catalog": {
             "type": "string",
-            "enum": ["social_consensus", "metro_guide", "hybrid", "live_upstream"]
+            "enum": [
+              "social_consensus",
+              "metro_guide",
+              "hybrid",
+              "live_upstream",
+              "catalog_directory"
+            ]
           }
         }
       },
@@ -505,7 +686,7 @@
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["verified", "unverified_query"]
+            "enum": ["verified", "directory_only", "unverified_query"]
           },
           "query": { "type": "string" },
           "filters": { "type": "object" },
@@ -522,6 +703,256 @@
           "can_verify_in_app": { "type": "boolean" },
           "verify_hint": { "type": ["string", "null"] },
           "verify_app_url": { "type": "string", "format": "uri" },
+          "latency_ms": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "DirectoryCoordinate": {
+        "type": "object",
+        "required": ["lat", "lng"],
+        "additionalProperties": false,
+        "properties": {
+          "lat": { "type": "number" },
+          "lng": { "type": "number" }
+        }
+      },
+      "DirectoryLocalizedNames": {
+        "type": "object",
+        "required": ["zh_hant", "zh_hans", "en"],
+        "additionalProperties": false,
+        "properties": {
+          "zh_hant": { "type": "string" },
+          "zh_hans": { "type": ["string", "null"] },
+          "en": { "type": ["string", "null"] }
+        }
+      },
+      "DirectoryExternalRefs": {
+        "type": "object",
+        "required": ["amap_id", "apple_muid", "overture_id", "osm_id"],
+        "additionalProperties": false,
+        "properties": {
+          "amap_id": { "type": ["string", "null"] },
+          "apple_muid": { "type": ["string", "null"] },
+          "overture_id": { "type": ["string", "null"] },
+          "osm_id": { "type": ["string", "null"] }
+        }
+      },
+      "DirectoryInboundChinaKit": {
+        "type": "object",
+        "required": [
+          "zh_taxi_card",
+          "nearest_metro_exit",
+          "payment_support",
+          "ordering_mode",
+          "booking_friction",
+          "amap_map_url"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "zh_taxi_card": { "type": "string" },
+          "nearest_metro_exit": { "type": "string" },
+          "payment_support": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "alipay_foreign_card",
+                "wechat_pay_foreign_card",
+                "cash_cny",
+                "unionpay",
+                "visa_mastercard",
+                "unknown"
+              ]
+            }
+          },
+          "ordering_mode": {
+            "type": "string",
+            "enum": [
+              "wechat_mini_program",
+              "alipay_mini_program",
+              "qr_table_order",
+              "counter_verbal",
+              "paper_menu",
+              "unknown"
+            ]
+          },
+          "booking_friction": {
+            "type": "string",
+            "enum": [
+              "walk_in_ok",
+              "queue_number_on_site",
+              "wechat_queue_needed",
+              "china_phone_required",
+              "passport_online_booking",
+              "unknown"
+            ]
+          },
+          "amap_map_url": {
+            "oneOf": [
+              { "type": "string", "format": "uri" },
+              { "type": "null" }
+            ]
+          }
+        }
+      },
+      "DirectoryAntiAdBadge": {
+        "type": "object",
+        "required": [
+          "zero_paid_ads",
+          "label_zh",
+          "label_en",
+          "quarantined_count",
+          "verified_source_count"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "zero_paid_ads": { "type": "boolean" },
+          "label_zh": { "type": "string" },
+          "label_en": { "type": "string" },
+          "quarantined_count": { "type": "integer", "minimum": 0 },
+          "verified_source_count": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "DirectoryUnbiasedConsensus": {
+        "type": "object",
+        "required": [
+          "summary",
+          "summary_en",
+          "highlights",
+          "highlights_en",
+          "caveats",
+          "caveats_en",
+          "must_order",
+          "anti_ad_badge",
+          "source_count",
+          "creator_count",
+          "platform_breakdown",
+          "freshness_updated_at",
+          "freshness_score"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "summary": { "type": "string" },
+          "summary_en": { "type": "string" },
+          "highlights": { "type": "array", "items": { "type": "string" } },
+          "highlights_en": { "type": "array", "items": { "type": "string" } },
+          "caveats": { "type": "array", "items": { "type": "string" } },
+          "caveats_en": { "type": "array", "items": { "type": "string" } },
+          "must_order": { "type": "array", "items": { "type": "object" } },
+          "anti_ad_badge": { "$ref": "#/components/schemas/DirectoryAntiAdBadge" },
+          "source_count": { "type": "integer", "minimum": 0 },
+          "creator_count": { "type": "integer", "minimum": 0 },
+          "platform_breakdown": {
+            "type": "object",
+            "additionalProperties": { "type": "integer", "minimum": 0 }
+          },
+          "freshness_updated_at": { "type": "string" },
+          "freshness_score": { "type": "number", "minimum": 0 }
+        }
+      },
+      "DirectoryPlace": {
+        "type": "object",
+        "required": [
+          "savvy_place_id",
+          "canonical_name",
+          "localized_names",
+          "aliases",
+          "category",
+          "amap_type_code",
+          "city",
+          "district",
+          "address",
+          "nearest_transit",
+          "region_jurisdiction",
+          "canonical_wgs84",
+          "display_gcj02",
+          "coord_precision",
+          "external_refs",
+          "inbound_china_kit",
+          "cover_image",
+          "place_info",
+          "unbiased_consensus",
+          "pack_version",
+          "updated_at",
+          "links"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "savvy_place_id": { "type": "string" },
+          "canonical_name": { "type": "string" },
+          "localized_names": { "$ref": "#/components/schemas/DirectoryLocalizedNames" },
+          "aliases": { "type": "array", "items": { "type": "string" } },
+          "category": {
+            "type": "string",
+            "enum": [
+              "restaurant",
+              "cafe",
+              "dessert",
+              "bar",
+              "night_market",
+              "attraction",
+              "hotel",
+              "shopping",
+              "street_walk",
+              "other"
+            ]
+          },
+          "amap_type_code": { "type": ["string", "null"] },
+          "city": { "type": "string" },
+          "district": { "type": ["string", "null"] },
+          "address": { "type": ["string", "null"] },
+          "nearest_transit": { "type": ["string", "null"] },
+          "region_jurisdiction": {
+            "type": "string",
+            "enum": ["CN_MAINLAND", "TW", "HK_MO", "GLOBAL"]
+          },
+          "canonical_wgs84": { "$ref": "#/components/schemas/DirectoryCoordinate" },
+          "display_gcj02": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/DirectoryCoordinate" },
+              { "type": "null" }
+            ]
+          },
+          "coord_precision": {
+            "type": "string",
+            "enum": ["rooftop", "street", "station_anchor", "city_centroid"]
+          },
+          "external_refs": { "$ref": "#/components/schemas/DirectoryExternalRefs" },
+          "inbound_china_kit": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/DirectoryInboundChinaKit" },
+              { "type": "null" }
+            ]
+          },
+          "cover_image": { "type": ["object", "null"] },
+          "place_info": { "type": ["object", "null"] },
+          "unbiased_consensus": { "$ref": "#/components/schemas/DirectoryUnbiasedConsensus" },
+          "pack_version": { "type": "string" },
+          "updated_at": { "type": "string" },
+          "links": { "type": "array", "items": { "type": "object" } }
+        }
+      },
+      "PlacesDirectorySearchResponse": {
+        "type": "object",
+        "required": [
+          "query",
+          "city",
+          "total_catalog_places",
+          "directory_only_count",
+          "total_matches",
+          "places",
+          "latency_ms"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": { "type": "string" },
+          "city": { "type": ["string", "null"] },
+          "total_catalog_places": { "type": "integer", "minimum": 0 },
+          "directory_only_count": { "type": "integer", "minimum": 0 },
+          "total_matches": { "type": "integer", "minimum": 0 },
+          "places": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DirectoryPlace" }
+          },
           "latency_ms": { "type": "integer", "minimum": 0 }
         }
       },

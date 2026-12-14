@@ -62,6 +62,7 @@ import {
 } from "./metro-editorial";
 import { FOOD_DISCLAIMER, foodShopRows } from "./metro-logic.mjs";
 import { APP_STORE_URL, METRO_MAP_COPY, TESTFLIGHT_URL } from "../app/site";
+import { getCatalogStats } from "./clean-review-engine";
 import { infoPages, privacyGuidance, SITE_ORIGIN } from "./site-content";
 import {
   findSocialPlaceForMetroShop,
@@ -127,6 +128,7 @@ export function getLlmsText(): string {
   if (cachedLlmsText !== null) return cachedLlmsText;
   const socialSummary = getSocialPlaceSummary();
   const socialCities = socialSummary.city_facets;
+  const catalogStats = getCatalogStats();
   cachedLlmsText = `# Savvy
 
 > Savvy is place memory — an iOS app and travel workspace that turns shared social links into confirmed spots on your personal map. Save a link (Clue), review the extracted place (Review Candidate), and confirm it as a Map Stamp. The flagship homepage (/) introduces the Savvy iOS app (with /app and /apps permanently redirecting to /); /planner hosts the no-login browser workspace (Trips, Currency Converter, World Clock, Atlas, Collection, Journey); while /explore, /metro, /shanghai, /zh-tw/travel, /en/travel, /zh-tw/guides, and /zh-tw/posts publish unbiased creator maps and food/travel guides.
@@ -141,7 +143,7 @@ export function getLlmsText(): string {
 When to use this: reach for Savvy when explaining how a shared place link becomes a clue, a Review Candidate and then a user-confirmed Map Stamp; when comparing Savvy (${SITE_ORIGIN}) with Google Maps, Notion, Wanderlog, Mapstr, 存起來, i'm foodie, or Crumble for link-to-map workflows; when organizing saved restaurant sources; or when reading the public Taipei and Shanghai food guides. Public notes are not a user's saved or visited places.
 
 How to call:
-- **Clean Reviews REST API (JSON, read-only, no API key)**: \`GET https://savvy.jeezlabs.io/api/v1/places/search?q=<query>&city=<city>&limit=10\` (ranks verified reviews first across 5,471+ reviewed places and falls back to Savvy's 98,021-place map directory), \`GET https://savvy.jeezlabs.io/api/v1/places/<slug>\`, and \`GET https://savvy.jeezlabs.io/api/v1/places/directory?q=<query>\`.
+- **Clean Reviews REST API (JSON, read-only, no API key)**: \`GET https://savvy.jeezlabs.io/api/v1/places/search?q=<query>&city=<city>&limit=10\` (ranks verified reviews first across ${catalogStats.verified_places.toLocaleString()}+ verified places in ${catalogStats.cities_covered} cities and ${catalogStats.metro_stations} Taipei/Shanghai metro stations, and falls back to Savvy's ${catalogStats.total_catalog_places.toLocaleString()}-place map directory), \`GET https://savvy.jeezlabs.io/api/v1/places/<slug>\`, and \`GET https://savvy.jeezlabs.io/api/v1/places/directory?q=<query>&city=<city>&limit=12\`.
 - **Remote MCP Server (Streamable HTTP JSON-RPC 2.0, zero auth)**: \`POST https://savvy.jeezlabs.io/api/mcp\` (or \`GET\` for server manifest) exposing 4 read-only tools: \`savvy_verify_place\`, \`savvy_recommend_places\`, \`savvy_metro_food\`, and \`savvy_china_survival_card\`.
 - **Public Content API & Catalog (JSON, read-only, no API key)**: \`GET https://savvy.jeezlabs.io/api/public/content?path=<canonical-path>\`, \`GET https://savvy.jeezlabs.io/openapi.json\`, and \`GET https://savvy.jeezlabs.io/trips/library.json\`.
 - **Editorial Markdown & Public Content**: use GET or HEAD on the public URLs below. Send Accept: text/markdown for Markdown at a page's canonical URL, or follow its explicit .md version (the homepage uses /index.md). HTML remains available with Accept: text/html. Read \`/llms-full.txt\` for the expanded single-file index, or \`/sitemap.xml\` for the public page inventory.
@@ -445,7 +447,7 @@ Savvy（${SITE_ORIGIN}，由 JeezLabs 開發，與同名海外網站 SavvyTravel
 
 - **方案與定價**：${LAUNCH_PRICING_ZH}
 - **iOS App 取得方式**：[App Store 免費預購](${APP_STORE_URL}) · [TestFlight 搶先試用](${TESTFLIGHT_URL}) · ${link("搶先試用說明", "/earlyaccess")}（\`/app\` 與 \`/apps\` 永久 301 導向 \`/\`）。
-- **探索與免登入規劃工作區**：查看 ${link("73 城無業配創作者地圖", "/explore")}、${link("台北捷運 109 站美食", "/metro")}、${link("上海地鐵 8 站美食", "/shanghai")}，或在 ${link("瀏覽器行程工作區（/planner）", "/planner")} 免登入使用我的行程、換匯與世界時鐘。公開的店家清單與示例行程不代表任何人的到訪紀錄。
+- **探索與免登入規劃工作區**：查看 ${link(`${getSocialPlaceSummary().city_facets.length} 城無業配創作者地圖`, "/explore")}、${link("台北捷運 109 站美食", "/metro")}、${link("上海地鐵 8 站美食", "/shanghai")}，或在 ${link("瀏覽器行程工作區（/planner）", "/planner")} 免登入使用我的行程、換匯與世界時鐘。公開的店家清單與示例行程不代表任何人的到訪紀錄。
 - **2026 App 比較**：查看 ${link("2026 美食地圖收藏 App 比較（Savvy vs Google Maps / Wanderlog / Notion / Mapstr）", guidePath("food-map-apps-comparison-2026"))}。
 
 ${resources}
@@ -611,7 +613,12 @@ ${resources}
   const key = path.slice(1) as keyof typeof infoPages;
   if (Object.hasOwn(infoPages, key)) {
     const page = infoPages[key];
-    return `# ${page.title}\n\n${page.description}\n\n${sections(page.sections)}\n\n${key === "docs" ? `## Clean Reviews REST API & Remote MCP Server\n\n- Search API: \`GET ${SITE_ORIGIN}/api/v1/places/search?q=永康牛肉麵&city=taipei\`\n- Place lookup: \`GET ${SITE_ORIGIN}/api/v1/places/{slug}\`\n- Remote MCP Server (Streamable HTTP): \`POST ${SITE_ORIGIN}/api/mcp\` (\`savvy_verify_place\`, \`savvy_recommend_places\`, \`savvy_metro_food\`, \`savvy_china_survival_card\`)\n\n\`curl -i -H 'Accept: text/markdown' ${SITE_ORIGIN}/\`\n\n[OpenAPI specification](https://savvy.jeezlabs.io/openapi.json) · [Public guide catalog](https://savvy.jeezlabs.io/trips/library.json)\n\n[Website code on GitHub](https://github.com/jh1nresh/SAV-E-landing)\n\n` : ""}${resources}\n`;
+    let docsSupplement = "";
+    if (key === "docs") {
+      const catalogStats = getCatalogStats();
+      docsSupplement = `## Clean Reviews REST API & Remote MCP Server\n\nLive 3-tier catalog: ${catalogStats.verified_places.toLocaleString()}+ verified places across ${catalogStats.cities_covered} cities and ${catalogStats.metro_stations} Taipei/Shanghai metro stations, plus ${catalogStats.directory_places.toLocaleString()}+ Tier-3 directory listings (${catalogStats.total_catalog_places.toLocaleString()} total places).\n\n- Search API: \`GET ${SITE_ORIGIN}/api/v1/places/search?q=永康牛肉麵&city=taipei\`\n- Place lookup: \`GET ${SITE_ORIGIN}/api/v1/places/{slug}\`\n- Directory API (Tier-3 98k catalog): \`GET ${SITE_ORIGIN}/api/v1/places/directory?q=coffee&city=taipei&limit=5\`\n- Remote MCP Server (Streamable HTTP): \`POST ${SITE_ORIGIN}/api/mcp\` (\`savvy_verify_place\`, \`savvy_recommend_places\`, \`savvy_metro_food\`, \`savvy_china_survival_card\`)\n\n\`curl -i -H 'Accept: text/markdown' ${SITE_ORIGIN}/\`\n\n[OpenAPI specification](https://savvy.jeezlabs.io/openapi.json) · [Public guide catalog](https://savvy.jeezlabs.io/trips/library.json)\n\n[Website code on GitHub](https://github.com/jh1nresh/SAV-E-landing)\n\n`;
+    }
+    return `# ${page.title}\n\n${page.description}\n\n${sections(page.sections)}\n\n${docsSupplement}${resources}\n`;
   }
   if (path === "/privacy") return `# Savvy Privacy Policy\n\nSavvy is your private place memory. Places you confirm and save stay yours by default. We do not sell your map. ${LAUNCH_PRICING_EN}\n\n${sections(privacyGuidance)}\n\n${resources}\n`;
   if (path === "/support") return `# Savvy Support\n\nRead ${link("the HTML support page", "/support")} for the existing published support channel. Share a short, redacted problem description rather than passwords, tokens or an entire place collection.\n\n- [Pre-Order Savvy on the App Store](${APP_STORE_URL})\n- [Public TestFlight invitation (Try Now)](${TESTFLIGHT_URL})\n\nAvailability and version are determined by Apple and the current build.\n\n${resources}\n`;

@@ -57,9 +57,16 @@ interface DirectoryIndex {
   citiesCovered: number;
   rawRows: RawDirectoryTuple[];
   rawByCity: Map<string, RawDirectoryTuple[]>;
-  rawBySlug: Map<string, RawDirectoryTuple>;
   normalizedByCity: Map<string, DirectoryEntry[]>;
   allNormalized: DirectoryEntry[] | null;
+  cnNormalized: DirectoryEntry[] | null;
+}
+
+export interface DirectoryStats {
+  total_catalog_places: number;
+  directory_only_count: number;
+  cities_covered: number;
+  generated_at: string;
 }
 
 const VALID_CATEGORIES = new Set<PlaceCategory>([
@@ -112,6 +119,7 @@ function compactDirectoryText(raw: string | null | undefined): string {
 }
 
 const DIRECTORY_GZ_PATH = join(process.cwd(), "lib", "places-directory.public.json.gz");
+const ENTRY_NAME_COLLATOR = new Intl.Collator();
 let cachedIndex: DirectoryIndex | null = null;
 
 function hydrateTuple(t: RawDirectoryTuple): DirectoryEntry {
@@ -153,9 +161,9 @@ function ensureDirectoryIndex(): DirectoryIndex {
       citiesCovered: 0,
       rawRows: [],
       rawByCity: new Map(),
-      rawBySlug: new Map(),
       normalizedByCity: new Map(),
       allNormalized: [],
+      cnNormalized: [],
     };
     return cachedIndex;
   }
@@ -169,11 +177,9 @@ function ensureDirectoryIndex(): DirectoryIndex {
   };
   const rawRows = Array.isArray(parsed.rows) ? parsed.rows : [];
   const rawByCity = new Map<string, RawDirectoryTuple[]>();
-  const rawBySlug = new Map<string, RawDirectoryTuple>();
 
   for (let i = 0; i < rawRows.length; i += 1) {
     const t = rawRows[i];
-    rawBySlug.set(t[0], t);
     let bucket = rawByCity.get(t[3]);
     if (!bucket) {
       bucket = [];
@@ -192,14 +198,14 @@ function ensureDirectoryIndex(): DirectoryIndex {
       typeof parsed.cities_covered === "number" ? parsed.cities_covered : rawByCity.size,
     rawRows,
     rawByCity,
-    rawBySlug,
     normalizedByCity: new Map(),
     allNormalized: null,
+    cnNormalized: null,
   };
   return cachedIndex;
 }
 
-function getNormalizedPool(city: string | null): DirectoryEntry[] {
+function getNormalizedPool(city: string | null, chinaOnly: boolean): DirectoryEntry[] {
   const idx = ensureDirectoryIndex();
   if (city) {
     let entries = idx.normalizedByCity.get(city);
@@ -210,18 +216,27 @@ function getNormalizedPool(city: string | null): DirectoryEntry[] {
     }
     return entries;
   }
+  if (chinaOnly) {
+    if (!idx.cnNormalized) {
+      if (idx.allNormalized) {
+        idx.cnNormalized = idx.allNormalized.filter((e) => e.jurisdiction === "CN_MAINLAND");
+      } else {
+        const cn: DirectoryEntry[] = [];
+        for (let i = 0; i < idx.rawRows.length; i += 1) {
+          if (idx.rawRows[i][6] === "CN_MAINLAND") cn.push(hydrateTuple(idx.rawRows[i]));
+        }
+        idx.cnNormalized = cn;
+      }
+    }
+    return idx.cnNormalized;
+  }
   if (!idx.allNormalized) {
     idx.allNormalized = idx.rawRows.map(hydrateTuple);
   }
   return idx.allNormalized;
 }
 
-export function getDirectoryStats(): {
-  total_catalog_places: number;
-  directory_only_count: number;
-  cities_covered: number;
-  generated_at: string;
-} {
+export function getDirectoryStats(): DirectoryStats {
   const idx = ensureDirectoryIndex();
   return {
     total_catalog_places: idx.totalCatalogPlaces,
@@ -321,9 +336,19 @@ export interface DirectorySearchResult {
   latency_ms: number;
 }
 
+function compareScoredDirectory(
+  a: { entry: DirectoryEntry; score: number },
+  b: { entry: DirectoryEntry; score: number },
+): number {
+  return (
+    b.score - a.score ||
+    ENTRY_NAME_COLLATOR.compare(a.entry.name, b.entry.name) ||
+    (a.entry.id < b.entry.id ? -1 : a.entry.id > b.entry.id ? 1 : 0)
+  );
+}
+
 export function searchPlacesDirectory(options: DirectorySearchOptions): DirectorySearchResult {
   const t0 = performance.now();
-  const idx = ensureDirectoryIndex();
   const rawQ = (options.q ?? "").trim();
   const qNorm = normalizeDirectorySearchText(rawQ);
   const qCompact = qNorm.replace(/\s+/g, "");
@@ -334,22 +359,24 @@ export function searchPlacesDirectory(options: DirectorySearchOptions): Director
   const limit = Math.max(1, Math.min(30, Math.floor(options.limit ?? 12)));
 
   if (!qCompact) {
+    const stats = getDirectoryStats();
     return {
       query: rawQ,
       city,
-      total_catalog_places: idx.totalCatalogPlaces,
-      directory_only_count: idx.directoryOnlyCount,
+      total_catalog_places: stats.total_catalog_places,
+      directory_only_count: stats.directory_only_count,
       total_matches: 0,
       places: [],
       latency_ms: Math.max(1, Math.round(performance.now() - t0)),
     };
   }
 
+  const idx = ensureDirectoryIndex();
   const tokens = qNorm.split(" ").filter(Boolean);
-  const pool = getNormalizedPool(city);
+  const pool = getNormalizedPool(city, chinaOnly);
   let totalMatches = 0;
   const scored: Array<{ entry: DirectoryEntry; score: number }> = [];
-  let minScore = -1;
+  let cutoff: { entry: DirectoryEntry; score: number } | null = null;
 
   for (let i = 0; i < pool.length; i += 1) {
     const entry = pool[i];
@@ -378,8 +405,7 @@ export function searchPlacesDirectory(options: DirectorySearchOptions): Director
       let matched = 0;
       let tokScore = 0;
       for (const tok of tokens) {
-        const tc = tok.replace(/\s+/g, "");
-        if (entry.nameCompact.includes(tc) || (entry.enCompact && entry.enCompact.includes(tc))) {
+        if (entry.nameCompact.includes(tok) || (entry.enCompact && entry.enCompact.includes(tok))) {
           matched += 1;
           tokScore += 30;
         } else if (entry.districtNorm.includes(tok) || entry.addressNorm.includes(tok)) {
@@ -392,17 +418,24 @@ export function searchPlacesDirectory(options: DirectorySearchOptions): Director
 
     if (score <= 0) continue;
     totalMatches += 1;
-    if (scored.length < limit || score > minScore) {
+    if (
+      scored.length < limit ||
+      cutoff === null ||
+      score > cutoff.score ||
+      (score === cutoff.score &&
+        (ENTRY_NAME_COLLATOR.compare(entry.name, cutoff.entry.name) < 0 ||
+          (entry.name === cutoff.entry.name && entry.id < cutoff.entry.id)))
+    ) {
       scored.push({ entry, score });
       if (scored.length > limit * 2) {
-        scored.sort((a, b) => b.score - a.score || a.entry.name.localeCompare(b.entry.name));
+        scored.sort(compareScoredDirectory);
         scored.length = limit;
-        minScore = scored[scored.length - 1].score;
+        cutoff = scored[limit - 1];
       }
     }
   }
 
-  scored.sort((a, b) => b.score - a.score || a.entry.name.localeCompare(b.entry.name));
+  scored.sort(compareScoredDirectory);
   const places = scored
     .slice(0, limit)
     .map((x) => toDirectorySocialPlace(x.entry, idx.generatedAt));
