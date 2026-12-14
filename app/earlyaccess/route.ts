@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { applyWorkspaceDownloadUrls } from "../site";
+import { applyWorkspaceDownloadUrls, injectStaticAttributionMeta } from "../site";
 
 const rawWorkspace = applyWorkspaceDownloadUrls(
   readFileSync(join(process.cwd(), "public/trips/index.html"), "utf8"),
@@ -31,7 +31,7 @@ const earlyAccessHtml = rawWorkspace
 // Serve the homepage workspace HTML at /earlyaccess; savvy-workspace-motion.js
 // automatically opens the waitlist email modal on this route.
 export function GET() {
-  return new Response(earlyAccessHtml, {
+  return new Response(injectStaticAttributionMeta(earlyAccessHtml), {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
