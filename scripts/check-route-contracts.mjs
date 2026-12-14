@@ -255,15 +255,110 @@ export function checkRouteHeaderParity(rootDir) {
   return { ok: errors.length === 0, checkedRoutes: nonRootSamples.length, errors };
 }
 
+const TRAVEL_INTERNAL_LINK_RE =
+  /(?:https:\/\/savvy\.jeezlabs\.io|"|\()(\/(?:en\/metro\/lines|en\/metro|metro|en\/travel|zh-tw\/travel)\/[a-z0-9-]+)(?=["')#?\s])/g;
+
+const TAIPEI_LINE_HUB_SLUGS = new Set([
+  "red-line",
+  "blue-line",
+  "green-line",
+  "orange-line",
+  "brown-line",
+  "circular-line",
+]);
+
+/**
+ * Verify every internal /metro/*, /en/metro/*, /en/metro/lines/*, /en/travel/*, and /zh-tw/travel/*
+ * link inside content/travel/*.json points to a real station, MRT line hub, or published travel guide
+ * (and never links /zh-tw/travel/<slug> to an enOnly guide).
+ */
+export function checkContentInternalLinks(rootDir) {
+  const root = resolve(rootDir);
+  const travelDir = join(root, "content/travel");
+  const metroPath = join(root, "app/metro/metro.public.json");
+  if (!existsSync(travelDir)) {
+    return { ok: true, filesScanned: 0, linksChecked: 0, errors: [] };
+  }
+
+  const stationSlugs = new Set();
+  if (existsSync(metroPath)) {
+    const metro = JSON.parse(readFileSync(metroPath, "utf8"));
+    for (const st of [...(metro.foodStations ?? []), ...(metro.shanghaiFoodStations ?? [])]) {
+      if (typeof st?.slug === "string") stationSlugs.add(st.slug);
+    }
+  }
+
+  const travelFiles = readdirSync(travelDir)
+    .filter((f) => f.endsWith(".json"))
+    .sort();
+  const zhTravelSlugs = new Set();
+  const enTravelSlugs = new Set();
+  const parsedTexts = [];
+
+  for (const file of travelFiles) {
+    const full = join(travelDir, file);
+    const text = readFileSync(full, "utf8");
+    const slug = file.replace(/\.json$/, "");
+    let parsed = null;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = null;
+    }
+    if (!parsed?.enOnly) zhTravelSlugs.add(slug);
+    if (parsed?.en) enTravelSlugs.add(slug);
+    parsedTexts.push({ file, text });
+  }
+
+  const errors = [];
+  let linksChecked = 0;
+
+  for (const { file, text } of parsedTexts) {
+    const rel = `content/travel/${file}`;
+    TRAVEL_INTERNAL_LINK_RE.lastIndex = 0;
+    let match;
+    while ((match = TRAVEL_INTERNAL_LINK_RE.exec(text)) !== null) {
+      const target = match[1];
+      linksChecked += 1;
+      const line = lineNumberAt(text, match.index);
+      if (target.startsWith("/en/metro/lines/")) {
+        const lineSlug = target.slice("/en/metro/lines/".length);
+        if (!TAIPEI_LINE_HUB_SLUGS.has(lineSlug)) {
+          errors.push(`${rel}:${line}: dangling MRT line hub link ${target}`);
+        }
+      } else if (target.startsWith("/en/metro/") || target.startsWith("/metro/")) {
+        const stSlug = target.split("/").pop();
+        if (stationSlugs.size > 0 && !stationSlugs.has(stSlug)) {
+          errors.push(`${rel}:${line}: dangling metro station link ${target}`);
+        }
+      } else if (target.startsWith("/en/travel/")) {
+        const tSlug = target.slice("/en/travel/".length);
+        if (!enTravelSlugs.has(tSlug)) {
+          errors.push(`${rel}:${line}: dangling English travel guide link ${target}`);
+        }
+      } else if (target.startsWith("/zh-tw/travel/")) {
+        const tSlug = target.slice("/zh-tw/travel/".length);
+        if (!zhTravelSlugs.has(tSlug)) {
+          errors.push(`${rel}:${line}: dangling zh-tw travel guide link ${target}`);
+        }
+      }
+    }
+  }
+
+  return { ok: errors.length === 0, filesScanned: travelFiles.length, linksChecked, errors };
+}
+
 export function runRouteContractChecks(rootDir) {
   const assets = checkPublicAssetRefs(rootDir);
   const parity = checkRouteHeaderParity(rootDir);
-  const errors = [...assets.errors, ...parity.errors];
+  const contentLinks = checkContentInternalLinks(rootDir);
+  const errors = [...assets.errors, ...parity.errors, ...contentLinks.errors];
   return {
     ok: errors.length === 0,
     filesScanned: assets.filesScanned,
     refsChecked: assets.refsChecked,
     checkedRoutes: parity.checkedRoutes,
+    contentLinksChecked: contentLinks.linksChecked,
     errors,
   };
 }
@@ -281,7 +376,7 @@ if (isCli) {
     process.exit(1);
   }
   console.log(
-    `check-route-contracts: ok (${result.refsChecked} asset refs across ${result.filesScanned} files, ${result.checkedRoutes} cacheable route contracts)`,
+    `check-route-contracts: ok (${result.refsChecked} asset refs across ${result.filesScanned} files, ${result.checkedRoutes} cacheable route contracts, ${result.contentLinksChecked} internal content links)`,
   );
   // Stop before any statement appended after this call can run.
   process.exit(0);
