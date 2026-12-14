@@ -266,12 +266,14 @@ export interface ChinaSurvivalKitProps {
   kit: InboundChinaKit;
   placeName: string;
   lang?: SiteLang;
+  defaultOpen?: boolean;
 }
 
 export default function ChinaSurvivalKit({
   kit,
   placeName,
   lang = "zh-Hant",
+  defaultOpen = false,
 }: ChinaSurvivalKitProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [copied, setCopied] = useState(false);
@@ -310,7 +312,7 @@ export default function ChinaSurvivalKit({
 
   return (
     <section className="cn-kit" aria-label={pickLang(UI_COPY.aria, lang)}>
-      <details className="cn-kit__details">
+      <details className="cn-kit__details" open={defaultOpen || undefined}>
         <summary className="cn-kit__summary">
           <span className="cn-kit__summary-main">
             <span className="cn-kit__title">
