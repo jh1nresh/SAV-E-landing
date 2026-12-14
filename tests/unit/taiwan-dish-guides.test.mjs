@@ -277,6 +277,19 @@ test("bidirectional station -> dish guide cross-linking works for every linked T
     ["real-taipei-guide"],
     "external host link must never trigger reverse station cross-link",
   );
+
+  // Counterexample: prototype-chain station slugs must never throw TypeError on curated lookup
+  for (const protoSlug of ["constructor", "toString", "valueOf", "hasOwnProperty", "__proto__"]) {
+    const res = metroEditorialMod.relatedEnglishTravelGuidesForStation(
+      { slug: protoSlug, city: "taipei" },
+      spoofedGuides,
+    );
+    assert.deepEqual(
+      res.map((g) => g.slug),
+      ["real-taipei-guide"],
+      `prototype key ${protoSlug} must safely fall back without throwing`,
+    );
+  }
 });
 
 test("markdownFor(), getLlmsText(), and getLlmsFullText() render all 5 Taiwan Dish Guides cleanly", () => {

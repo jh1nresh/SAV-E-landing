@@ -1110,24 +1110,27 @@ function extractLinkedStationSlugs(guide: EnglishTravelGuideRef): string[] {
 
 const stationToGuidesCache = new WeakMap<
   readonly EnglishTravelGuideRef[],
-  Map<string, EnglishTravelGuideRef[]>
+  { bySlug: Map<string, EnglishTravelGuideRef>; reverseIndex: Map<string, EnglishTravelGuideRef[]> }
 >();
 
-function getReverseStationGuideIndex(
+function getStationGuideIndexes(
   guides: readonly EnglishTravelGuideRef[],
-): Map<string, EnglishTravelGuideRef[]> {
+): { bySlug: Map<string, EnglishTravelGuideRef>; reverseIndex: Map<string, EnglishTravelGuideRef[]> } {
   const cached = stationToGuidesCache.get(guides);
   if (cached) return cached;
-  const index = new Map<string, EnglishTravelGuideRef[]>();
+  const bySlug = new Map<string, EnglishTravelGuideRef>();
+  const reverseIndex = new Map<string, EnglishTravelGuideRef[]>();
   for (const guide of guides) {
+    bySlug.set(guide.slug, guide);
     for (const stationSlug of new Set(extractLinkedStationSlugs(guide))) {
-      const bucket = index.get(stationSlug);
+      const bucket = reverseIndex.get(stationSlug);
       if (bucket) bucket.push(guide);
-      else index.set(stationSlug, [guide]);
+      else reverseIndex.set(stationSlug, [guide]);
     }
   }
-  stationToGuidesCache.set(guides, index);
-  return index;
+  const entry = { bySlug, reverseIndex };
+  stationToGuidesCache.set(guides, entry);
+  return entry;
 }
 
 /**
@@ -1139,8 +1142,7 @@ export function relatedEnglishTravelGuidesForStation<T extends EnglishTravelGuid
   station: Pick<FoodStation, "slug" | "city">,
   guides: readonly T[],
 ): T[] {
-  const bySlug = new Map(guides.map((g) => [g.slug, g]));
-  const reverseIndex = getReverseStationGuideIndex(guides);
+  const { bySlug, reverseIndex } = getStationGuideIndexes(guides);
   const seen = new Set<string>();
   const matched: T[] = [];
 
@@ -1153,8 +1155,11 @@ export function relatedEnglishTravelGuidesForStation<T extends EnglishTravelGuid
   for (const guide of (reverseIndex.get(station.slug) ?? []) as T[]) {
     pushUnique(guide);
   }
-  for (const slug of STATION_TRAVEL_SLUGS[station.slug] ?? []) {
-    pushUnique(bySlug.get(slug));
+  const curated = Object.hasOwn(STATION_TRAVEL_SLUGS, station.slug)
+    ? STATION_TRAVEL_SLUGS[station.slug]
+    : [];
+  for (const slug of curated) {
+    pushUnique(bySlug.get(slug) as T | undefined);
   }
 
   if (matched.length > 0) return matched;
