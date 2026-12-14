@@ -1120,6 +1120,11 @@ export type TaipeiLineHubData = {
   updatedAt: string;
 };
 
+const lineHubDataCache = new WeakMap<
+  readonly FoodStation[],
+  Map<TaipeiLineCode, TaipeiLineHubData>
+>();
+
 /**
  * Derives ordered station coverage, Tier-1 highlights, transfer connections, and price bounds
  * for a single Taipei MRT line directly from `lib/metro-lines-network.mjs` + verified `FoodStation` records.
@@ -1128,6 +1133,10 @@ export function getTaipeiLineHubData(
   line: TaipeiLine,
   taipeiStations: readonly FoodStation[],
 ): TaipeiLineHubData {
+  let byLine = lineHubDataCache.get(taipeiStations);
+  const cached = byLine?.get(line.code);
+  if (cached) return cached;
+
   const bySlug = new Map(taipeiStations.map((s) => [s.slug, s]));
   const networkStations = getLineStations(line.code);
   const covered: LineHubStationEntry[] = [];
@@ -1194,7 +1203,7 @@ export function getTaipeiLineHubData(
         : `NT$${minPrice}`
       : "";
 
-  return {
+  const result: TaipeiLineHubData = {
     line,
     covered,
     totalNetworkStations: networkStations.length,
@@ -1206,6 +1215,12 @@ export function getTaipeiLineHubData(
     priceRangeEn,
     updatedAt: updatedAt || "2026-04-01",
   };
+  if (!byLine) {
+    byLine = new Map();
+    lineHubDataCache.set(taipeiStations, byLine);
+  }
+  byLine.set(line.code, result);
+  return result;
 }
 
 /**
