@@ -50,7 +50,11 @@ const nextConfig: NextConfig = {
       // Route Shanghai city-query entry points to the dedicated /shanghai directory.
       { source: "/metro", has: [{ type: "query", key: "city", value: "shanghai" }], destination: "/shanghai", permanent: true },
       { source: "/metro.md", has: [{ type: "query", key: "city", value: "shanghai" }], destination: "/shanghai.md", permanent: true },
-      { source: "/trips/index.html", destination: "/", permanent: true },
+      // Canonicalize /planner permanently (301) into /explore's embedded Trip Planner tab.
+      { source: "/planner", destination: "/explore?tab=planner", statusCode: 301 },
+      { source: "/planner/", destination: "/explore?tab=planner", statusCode: 301 },
+      { source: "/planner.md", destination: "/explore.md", statusCode: 301 },
+      { source: "/trips/index.html", destination: "/explore?tab=planner", statusCode: 301 },
       { source: "/taipei", destination: "/metro", statusCode: 301 },
       { source: "/taipei.md", destination: "/metro.md", statusCode: 301 },
       // Same slash cleanup the framework used to do, after the Taipei rules.
@@ -107,7 +111,6 @@ const nextConfig: NextConfig = {
       { source: "/contact", headers: publicHtmlHeaders },
       { source: "/privacy", headers: publicHtmlHeaders },
       { source: "/support", headers: publicHtmlHeaders },
-      { source: "/planner", headers: publicHtmlHeaders },
     ];
   },
 };

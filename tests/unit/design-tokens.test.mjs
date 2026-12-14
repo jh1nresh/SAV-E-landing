@@ -35,10 +35,6 @@ function makeSyntheticRepo(overrides = {}) {
       join(REPO_ROOT, "app/components/booking-cta.css"),
       "utf8",
     ),
-    "public/trips/savvy-workspace.css": readFileSync(
-      join(REPO_ROOT, "public/trips/savvy-workspace.css"),
-      "utf8",
-    ),
     "app/components/CleanClient.tsx": `"use client";
 import type { SocialPlaceWithLinks } from "../../lib/social-places";
 import { buildAppleMapsLink } from "../../lib/social-places-utils";
@@ -226,10 +222,10 @@ test("negative probe: DESIGN.md <-> sakura-theme.css / tailwind.config.ts / app/
   }
 });
 
-test("negative probe: bare light hex in booking-cta.css or missing dark-mode editorial override fails", () => {
+test("negative probe: bare light hex in booking-cta.css and explore.css fails", () => {
   const dir = makeSyntheticRepo({
     "app/components/booking-cta.css": `.booking-cta__top-pick {\n  background: #faf9f4;\n}\n`,
-    "public/trips/savvy-workspace.css": `.home-explore-media--coastal{background-color:#efece6}\n`,
+    "app/explore/explore.css": `.explore-planner-card {\n  background: #efece6;\n}\n`,
   });
   try {
     const res = runDesignTokenChecks(dir);
@@ -241,9 +237,7 @@ test("negative probe: bare light hex in booking-cta.css or missing dark-mode edi
     );
     assert.ok(
       res.violations.some(
-        (v) =>
-          v.includes("public/trips/savvy-workspace.css:") &&
-          v.includes(".home-explore-media--coastal"),
+        (v) => v.includes("app/explore/explore.css:2:") && v.includes("#efece6"),
       ),
     );
   } finally {

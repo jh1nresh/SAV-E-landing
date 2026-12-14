@@ -305,18 +305,18 @@ test("Suite C (C16 + C7 + /earlyaccess): theme-color parity across site.ts, layo
   assert.ok(TESTFLIGHT_URL.includes("testflight.apple.com/join/"));
   assert.notEqual(APP_STORE_URL, TESTFLIGHT_URL);
 
-  // Smart App Banner meta tag is wired in both app/layout.tsx (itunes.appId) and public/trips/index.html
+  // Smart App Banner meta tag is wired globally in app/layout.tsx (itunes.appId)
   assert.match(layoutSrc, /itunes:\s*\{[\s\S]*appId:\s*APP_STORE_ID/);
-  const homeHtml = readFileSync(join(repoRoot, "public/trips/index.html"), "utf8");
-  assert.ok(
-    homeHtml.includes(`<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}">`),
-    "public/trips/index.html must include Apple Smart App Banner meta tag",
-  );
 
   // applyWorkspaceDownloadUrls substitutes custom campaign URLs in both JSON-LD and HTML attributes
+  const sampleWorkspaceHtml = [
+    `<script type="application/ld+json">{"@graph":[{"@type":"SoftwareApplication","downloadUrl":"https://apps.apple.com/app/savvy-turn-links-into-pins/id${APP_STORE_ID}","installUrl":"https://apps.apple.com/app/savvy-turn-links-into-pins/id${APP_STORE_ID}"}]}</script>`,
+    `<a href="https://apps.apple.com/app/savvy-turn-links-into-pins/id${APP_STORE_ID}">App Store</a>`,
+    `<a href="https://testflight.apple.com/join/aSVm9hRJ">TestFlight</a>`,
+  ].join("\n");
   const campaignStore = "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556?pt=123&ct=web&mt=8";
   const customTf = "https://testflight.apple.com/join/CustomBeta99";
-  const rewritten = applyWorkspaceDownloadUrls(homeHtml, {
+  const rewritten = applyWorkspaceDownloadUrls(sampleWorkspaceHtml, {
     appStoreUrl: campaignStore,
     testflightUrl: customTf,
   });
@@ -329,7 +329,7 @@ test("Suite C (C16 + C7 + /earlyaccess): theme-color parity across site.ts, layo
   assert.ok(rewritten.includes(`href="${campaignStore.replaceAll("&", "&amp;")}"`));
   assert.ok(rewritten.includes(`href="${customTf}"`));
   // Invalid schemes safely fall back to defaults
-  const rejected = applyWorkspaceDownloadUrls(homeHtml, {
+  const rejected = applyWorkspaceDownloadUrls(sampleWorkspaceHtml, {
     appStoreUrl: "javascript:alert(1)",
     testflightUrl: "http://evil.example/tf",
   });

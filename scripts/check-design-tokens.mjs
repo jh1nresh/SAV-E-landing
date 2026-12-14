@@ -44,13 +44,6 @@ const CLIENT_BANNED_JSON_RE = /(?:^|\/)social-places\.public\.json$/;
 const CLIENT_BANNED_MODULE_RE =
   /(?:^|\/|@\/)lib\/social-places(?:\.(?:ts|tsx|js|jsx|mjs|cjs))?$/;
 
-const EDITORIAL_MEDIA_MODIFIERS = [
-  ".home-explore-media--coastal",
-  ".home-explore-media--transit",
-  ".home-explore-media--atelier",
-  ".home-explore-media--garden",
-];
-
 function toPosix(p) {
   return p.replace(/\\/g, "/");
 }
@@ -357,7 +350,7 @@ function checkClientImportBoundary(relPath, src, violations) {
 }
 
 function checkCssSpecificRules(relPath, src, violations) {
-  if (relPath === "app/components/booking-cta.css") {
+  if (relPath === "app/components/booking-cta.css" || relPath === "app/explore/explore.css") {
     const lines = src.split(/\r?\n/);
     for (let i = 0; i < lines.length; i += 1) {
       const strippedVars = lines[i].replace(/var\([^)]*\)/g, "");
@@ -365,18 +358,6 @@ function checkCssSpecificRules(relPath, src, violations) {
       if (m) {
         violations.push(
           `${relPath}:${i + 1}: bare light hex ${m[0]} outside var(--sakura-*) breaks dark-mode tokenization`,
-        );
-      }
-    }
-  }
-
-  if (relPath === "public/trips/savvy-workspace.css") {
-    for (const selector of EDITORIAL_MEDIA_MODIFIERS) {
-      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const darkOverrideRe = new RegExp(`:root\\[data-theme=["']dark["']\\][^\\n{]*${escaped}\\b`);
-      if (!darkOverrideRe.test(src)) {
-        violations.push(
-          `${relPath}:1: missing :root[data-theme="dark"] override for ${selector} (C15 dark-mode contrast guard)`,
         );
       }
     }

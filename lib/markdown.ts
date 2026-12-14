@@ -101,8 +101,7 @@ const LAUNCH_PRICING_ZH =
 const resources = `## Public resources\n\n${[
   ["About Savvy", "/about"], ["Contact Savvy", "/contact"], ["Privacy", "/privacy"],
   ["Savvy API documentation and agent access", "/docs"], ["Savvy iOS App homepage", "/"],
-  ["Savvy Web Travel Planner", "/planner"],
-  ["無業配創作者美食地圖", "/explore"],
+  ["無業配創作者美食地圖與行程規劃", "/explore"],
   ["Shanghai metro food notes", "/shanghai"], ["Taipei and Shanghai food guides", "/metro"],
   ["Taipei & Shanghai metro food guides (English)", "/en/metro"],
   ["旅行攻略", TRAVEL_ROOT], ["Travel guides (English)", EN_TRAVEL_ROOT], ["城市貼文", "/zh-tw/posts"], ["收藏整理指南", GUIDE_ROOT], ["Guides (English)", EN_GUIDE_ROOT], ["Agent instructions", "/llms.txt"], ["Full LLM index", "/llms-full.txt"], ["Sitemap", "/sitemap.xml"],
@@ -131,7 +130,7 @@ export function getLlmsText(): string {
   const catalogStats = getCatalogStats();
   cachedLlmsText = `# Savvy
 
-> Savvy is place memory — an iOS app and travel workspace that turns shared social links into confirmed spots on your personal map. Save a link (Clue), review the extracted place (Review Candidate), and confirm it as a Map Stamp. The flagship homepage (/) introduces the Savvy iOS app (with /app and /apps permanently redirecting to /); /planner hosts the no-login browser workspace (Trips, Currency Converter, World Clock, Atlas, Collection, Journey); while /explore, /metro, /shanghai, /zh-tw/travel, /en/travel, /zh-tw/guides, and /zh-tw/posts publish unbiased creator maps and food/travel guides.
+> Savvy is place memory — an iOS app and travel workspace that turns shared social links into confirmed spots on your personal map. Save a link (Clue), review the extracted place (Review Candidate), and confirm it as a Map Stamp. The flagship homepage (/) introduces the Savvy iOS app (with /app and /apps permanently redirecting to /); /explore hosts the unbiased multi-creator food map plus the no-login browser Trip Planner (\`/explore?tab=planner\`, with /planner permanently redirecting there); while /metro, /shanghai, /zh-tw/travel, /en/travel, /zh-tw/guides, and /zh-tw/posts publish metro food directories and travel guides.
 
 ## Canonical entity & pricing
 
@@ -153,7 +152,7 @@ Integration boundary: the Clean Reviews REST API (\`/api/v1/places/*\`), Remote 
 ## Product and agent guidance
 
 - ${link("Savvy iOS App overview", "/index.md")}: Flagship iOS place-memory workflow, Free vs Pro limits, App Store Pre-Order, and TestFlight.
-- ${link("Savvy Web Travel Planner (行程規劃與工具)", "/planner.md")}: No-login local browser workspace for trips, currency conversion, world clock, atlas, collections, and journey notes.
+- ${link("Explore & Web Trip Planner (探索地圖與行程規劃)", "/explore.md")}: Ad-free multi-creator food map plus no-login local browser Trip Planner (\`/explore?tab=planner\`) for itineraries, currency conversion, and world clock.
 - ${link("Savvy API & agent access documentation", "/docs.md")}: Public content API (\`/api/public/content\`), Markdown negotiation, curl examples, and read-only boundaries.
 - ${link("OpenAPI specification", "/openapi.json")}: Machine-readable contract for the public content API.
 - ${link("About Savvy", "/about.md")}: Product identity, pricing (Free: 15 saved places + 10 daily Savvy AI requests; Pro: $6.99/mo or $39.99/yr with 7-day free trial; zero ads), and place-memory states.
@@ -321,7 +320,7 @@ export function getLlmsFullText(): string {
 - **Entity**: Savvy (iOS place-memory app & no-login web travel workspace, built by JeezLabs) at ${SITE_ORIGIN}. Distinct from unrelated travel sites such as SavvyTravel (savvytravel.app) and SavvyTrvl (savvytrvl.com).
 - **Core Workflow**: Share a link or screenshot from Instagram Reels, TikTok, Threads, Xiaohongshu, YouTube, Apple Maps, or Google Maps -> saved as a **Clue** -> extracted as a **Review Candidate** so wrong AI branches never clutter your map -> user confirms into a private **Map Stamp** -> organize into a walkable **Trip itinerary**.
 - **Verified Pricing & Launch Terms**: ${LAUNCH_PRICING_EN}
-- **Platform & Access**: iOS app available on the Apple App Store (${APP_STORE_URL}) and public TestFlight (${TESTFLIGHT_URL}); free no-login browser travel planner at ${SITE_ORIGIN}/planner; no Android app yet.
+- **Platform & Access**: iOS app available on the Apple App Store (${APP_STORE_URL}) and public TestFlight (${TESTFLIGHT_URL}); free no-login browser trip planner inside ${link("Explore", "/explore.md")} (\`/explore?tab=planner\`); no Android app yet.
 - **Public Machine Interfaces (No Auth, Strictly Read-Only)**:
   - Compact index: \`${SITE_ORIGIN}/llms.txt\`
   - Full index: \`${SITE_ORIGIN}/llms-full.txt\`
@@ -447,21 +446,12 @@ Savvy（${SITE_ORIGIN}，由 JeezLabs 開發，與同名海外網站 SavvyTravel
 
 - **方案與定價**：${LAUNCH_PRICING_ZH}
 - **iOS App 取得方式**：[App Store 免費預購](${APP_STORE_URL}) · [TestFlight 搶先試用](${TESTFLIGHT_URL}) · ${link("搶先試用說明", "/earlyaccess")}（\`/app\` 與 \`/apps\` 永久 301 導向 \`/\`）。
-- **探索與免登入規劃工作區**：查看 ${link(`${getSocialPlaceSummary().city_facets.length} 城無業配創作者地圖`, "/explore")}、${link("台北捷運 109 站美食", "/metro")}、${link("上海地鐵 8 站美食", "/shanghai")}，或在 ${link("瀏覽器行程工作區（/planner）", "/planner")} 免登入使用我的行程、換匯與世界時鐘。公開的店家清單與示例行程不代表任何人的到訪紀錄。
+- **探索與免登入行程規劃**：查看 ${link(`${getSocialPlaceSummary().city_facets.length} 城無業配創作者地圖與瀏覽器行程規劃`, "/explore")}、${link("台北捷運 109 站美食", "/metro")}、${link("上海地鐵 8 站美食", "/shanghai")}，或在 \`/explore?tab=planner\` 免登入使用我的行程、換匯與世界時鐘。公開的店家清單與示例行程不代表任何人的到訪紀錄。
 - **2026 App 比較**：查看 ${link("2026 美食地圖收藏 App 比較（Savvy vs Google Maps / Wanderlog / Notion / Mapstr）", guidePath("food-map-apps-comparison-2026"))}。
 
 ${resources}
 `;
-  if (path === "/planner") return `# Savvy 瀏覽器行程工作區（Planner & Tools）
-
-Savvy 網頁版免登入旅行工作區（${SITE_ORIGIN}/planner），所有行程筆記、收藏清單與造訪進度皆保存在你的瀏覽器本機，不需登入也不會上傳私人資料。
-
-- **內建工具**：我的行程排程、即時匯率換匯、世界時鐘、城市圖鑑、收藏與遊記。
-- **iOS 完整地點記憶 App**：返回 ${link("Savvy iOS App 首頁", "/")} 查看「存連結 → 確認地點 → 蓋章到地圖」完整介紹，或直接 [App Store 免費預購](${APP_STORE_URL}) 與 [TestFlight 搶先試用](${TESTFLIGHT_URL})。
-- **公開美食與旅行目錄**：${link("無業配創作者地圖（/explore）", "/explore")} · ${link("台北捷運 109 站（/metro）", "/metro")} · ${link("上海地鐵 8 站（/shanghai）", "/shanghai")}。
-
-${resources}
-`;
+  if (path === "/planner") return markdownFor("/explore");
   if (path === "/earlyaccess") {
     return `# 加入 Savvy TestFlight 搶先測試 · Pre-Order on App Store
 

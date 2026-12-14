@@ -9,8 +9,8 @@ test("all six homepage resources use the Sakura reading layout, including articl
   try {
     const paths = ["/zh-tw/travel", "/zh-tw/posts", "/zh-tw/guides", "/metro", "/privacy", "/support"];
     const home = await context.newPage();
-    await home.goto("/planner");
-    for (const path of paths) await expect(home.locator(`.shell-resources a[href="${path}"]`)).toBeVisible();
+    await home.goto("/");
+    for (const path of paths) await expect(home.locator(`footer.site a[href="${path}"]`)).toBeVisible();
     for (const path of [...paths.filter(path => path !== "/metro"), "/zh-tw/travel/paris-eiffel-tower-tickets", "/zh-tw/posts/DgKYy3EDGw0", "/zh-tw/guides/instagram-restaurants-to-map", "/metro/xiaojudan", "/metro/shuanglian", "/about", "/contact", "/docs"]) {
       const page = await context.newPage();
       const response = await page.goto(path);
@@ -43,14 +43,15 @@ test("all six homepage resources use the Sakura reading layout, including articl
   }
 });
 
-test("Sakura dark mode carries between the workspace and travel guides", async ({ page }) => {
+test("Sakura dark mode carries between travel guides and /explore?tab=planner", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/zh-tw/travel");
   await page.getByRole("switch", { name: "深色模式" }).click();
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 9)");
-  await page.goto("/planner");
+  await page.goto("/explore?tab=planner");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator(".theme-switch")).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator('[data-explore-panel="planner"]')).toBeVisible();
 });
 
 test("both city metro hubs keep Sakura controls and dark mode on mobile", async ({ page }) => {
@@ -130,7 +131,7 @@ test("all 5 languages keep editorial tabs the same dimensions without clipping",
     await expect(tabs.getByRole("link", { name: "捷運美食", exact: true })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const chinese = await dimensions();
-    expect(chinese.cells).toHaveLength(6);
+    expect(chinese.cells).toHaveLength(5);
     expect(chinese.cells.every(cell => cell.fits)).toBe(true);
     for (const [optName, metroLabel] of [
       ["简体中文", "地铁美食"],
