@@ -1059,6 +1059,121 @@ export function enMetroHubSchema({
   };
 }
 
+const STATION_TRAVEL_SLUGS: Record<string, readonly string[]> = {
+  "xingtian-temple": ["taipei-xingtiangong-food", "taipei-traditional-breakfast"],
+  "raohe-songshan": ["taipei-raohe-vs-ningxia-night-market"],
+  shuanglian: ["taipei-raohe-vs-ningxia-night-market", "taipei-traditional-breakfast"],
+  zhongshan: ["taipei-raohe-vs-ningxia-night-market"],
+  daqiaotou: ["taipei-raohe-vs-ningxia-night-market", "taipei-traditional-breakfast"],
+  "shandao-temple": ["taipei-traditional-breakfast"],
+  daan: ["taipei-traditional-breakfast"],
+  "taipei-101-world-trade-center": ["taipei-dec-2026-exhibitions"],
+  "shanghai-yuyuan": ["shanghai-bib-gourmand", "shanghai-streets-disney"],
+  "shanghai-jingan-temple": ["shanghai-bib-gourmand", "shanghai-wukang-walk"],
+  "shanghai-jiaotong-university": ["shanghai-wukang-walk", "shanghai-bib-gourmand"],
+  "shanghai-dapuqiao": ["shanghai-bib-gourmand", "shanghai-wukang-walk"],
+};
+
+export type EnglishTravelGuideRef = {
+  slug: string;
+  en: {
+    city: string;
+    sections?: readonly {
+      paragraphs?: readonly {
+        links?: readonly { href: string }[];
+      }[];
+    }[];
+  };
+};
+
+const EN_METRO_PATH_RE = /^\/en\/metro\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/;
+const SAVVY_HOSTS = new Set(["savvy.jeezlabs.io", "www.savvy.jeezlabs.io"]);
+
+function extractLinkedStationSlugs(guide: EnglishTravelGuideRef): string[] {
+  const slugs: string[] = [];
+  for (const section of guide.en.sections ?? []) {
+    for (const paragraph of section.paragraphs ?? []) {
+      for (const link of paragraph.links ?? []) {
+        let pathname: string | null = null;
+        if (link.href.startsWith("/")) {
+          pathname = link.href.split(/[?#]/, 1)[0];
+        } else {
+          try {
+            const parsed = new URL(link.href);
+            if (parsed.protocol === "https:" && SAVVY_HOSTS.has(parsed.hostname.toLowerCase())) {
+              pathname = parsed.pathname;
+            }
+          } catch {
+            continue;
+          }
+        }
+        const match = pathname ? EN_METRO_PATH_RE.exec(pathname) : null;
+        if (match) slugs.push(match[1]);
+      }
+    }
+  }
+  return slugs;
+}
+
+const stationToGuidesCache = new WeakMap<
+  readonly EnglishTravelGuideRef[],
+  { bySlug: Map<string, EnglishTravelGuideRef>; reverseIndex: Map<string, EnglishTravelGuideRef[]> }
+>();
+
+function getStationGuideIndexes(
+  guides: readonly EnglishTravelGuideRef[],
+): { bySlug: Map<string, EnglishTravelGuideRef>; reverseIndex: Map<string, EnglishTravelGuideRef[]> } {
+  const cached = stationToGuidesCache.get(guides);
+  if (cached) return cached;
+  const bySlug = new Map<string, EnglishTravelGuideRef>();
+  const reverseIndex = new Map<string, EnglishTravelGuideRef[]>();
+  for (const guide of guides) {
+    bySlug.set(guide.slug, guide);
+    for (const stationSlug of new Set(extractLinkedStationSlugs(guide))) {
+      const bucket = reverseIndex.get(stationSlug);
+      if (bucket) bucket.push(guide);
+      else reverseIndex.set(stationSlug, [guide]);
+    }
+  }
+  const entry = { bySlug, reverseIndex };
+  stationToGuidesCache.set(guides, entry);
+  return entry;
+}
+
+/**
+ * Bidirectional station -> English travel guide cross-linker.
+ * Combines automatic reverse links derived from `/en/metro/<slug>` links inside
+ * English travel guides with curated station-to-travel mappings, deduplicated.
+ */
+export function relatedEnglishTravelGuidesForStation<T extends EnglishTravelGuideRef>(
+  station: Pick<FoodStation, "slug" | "city">,
+  guides: readonly T[],
+): T[] {
+  const { bySlug, reverseIndex } = getStationGuideIndexes(guides);
+  const seen = new Set<string>();
+  const matched: T[] = [];
+
+  const pushUnique = (guide: T | undefined) => {
+    if (!guide || seen.has(guide.slug)) return;
+    seen.add(guide.slug);
+    matched.push(guide);
+  };
+
+  for (const guide of (reverseIndex.get(station.slug) ?? []) as T[]) {
+    pushUnique(guide);
+  }
+  const curated = Object.hasOwn(STATION_TRAVEL_SLUGS, station.slug)
+    ? STATION_TRAVEL_SLUGS[station.slug]
+    : [];
+  for (const slug of curated) {
+    pushUnique(bySlug.get(slug) as T | undefined);
+  }
+
+  if (matched.length > 0) return matched;
+  const targetCity = station.city === "shanghai" ? "Shanghai" : "Taipei";
+  return guides.filter((g) => g.en.city === targetCity).slice(0, 3);
+}
+
 /**
  * Curated English travel guides (`/en/travel/[slug]`) mapped to each Taipei MRT line.
  * Direct-line guides are listed first; transfer-accessible Taipei guides serve lines without dedicated neighborhood articles.
@@ -1066,30 +1181,52 @@ export function enMetroHubSchema({
 export const TAIPEI_LINE_TRAVEL_SLUGS: Readonly<Record<TaipeiLineCode, readonly string[]>> = {
   R: [
     "taipei-raohe-vs-ningxia-night-market",
+    "taipei-dan-bing-by-mrt",
+    "taipei-lu-rou-fan-by-mrt",
+    "taipei-beef-noodle-soup-by-mrt",
+    "taipei-oyster-vermicelli-by-mrt",
+    "taipei-shaved-ice-and-douhua-by-mrt",
     "taipei-traditional-breakfast",
     "north-taiwan-hot-springs",
   ],
   BL: [
+    "taipei-lu-rou-fan-by-mrt",
+    "taipei-beef-noodle-soup-by-mrt",
+    "taipei-oyster-vermicelli-by-mrt",
+    "taipei-shaved-ice-and-douhua-by-mrt",
     "taipei-traditional-breakfast",
     "taipei-dec-2026-exhibitions",
   ],
   G: [
     "taipei-raohe-vs-ningxia-night-market",
+    "taipei-dan-bing-by-mrt",
+    "taipei-lu-rou-fan-by-mrt",
+    "taipei-beef-noodle-soup-by-mrt",
+    "taipei-oyster-vermicelli-by-mrt",
     "taipei-traditional-breakfast",
     "north-taiwan-hot-springs",
   ],
   O: [
     "taipei-xingtiangong-food",
     "taipei-xingtiangong-locals-en",
+    "taipei-dan-bing-by-mrt",
+    "taipei-lu-rou-fan-by-mrt",
+    "taipei-beef-noodle-soup-by-mrt",
+    "taipei-oyster-vermicelli-by-mrt",
+    "taipei-shaved-ice-and-douhua-by-mrt",
     "taipei-traditional-breakfast",
     "taipei-dec-2026-exhibitions",
   ],
   BR: [
+    "taipei-oyster-vermicelli-by-mrt",
+    "taipei-shaved-ice-and-douhua-by-mrt",
     "taipei-traditional-breakfast",
     "taipei-raohe-vs-ningxia-night-market",
     "taipei-dec-2026-exhibitions",
   ],
   Y: [
+    "taipei-oyster-vermicelli-by-mrt",
+    "taipei-lu-rou-fan-by-mrt",
     "taipei-traditional-breakfast",
     "taipei-raohe-vs-ningxia-night-market",
     "taipei-dec-2026-exhibitions",
