@@ -12,6 +12,7 @@ test("public HTML guide routes keep CDN Cache-Control and Vary: Accept, /.well-k
 }) => {
   for (const path of [
     "/",
+    "/planner",
     "/zh-tw/travel",
     "/en/travel",
     "/zh-tw/travel/shanghai-bib-gourmand",
@@ -24,10 +25,13 @@ test("public HTML guide routes keep CDN Cache-Control and Vary: Accept, /.well-k
     expect(html.headers()["cache-control"], path).toContain("public");
     expect(html.headers()["cache-control"], path).toContain("s-maxage=3600");
     expect(html.headers()["cache-control"], path).toContain("stale-while-revalidate");
-    if (path === "/") {
+    // Next.js App Router pages overwrite Vary in local `next start` (Vercel Edge
+    // applies vercel.json Vary: Accept on / and all App Router routes in prod),
+    // while Route Handler /planner preserves Vary: Accept directly in next start.
+    if (path === "/planner") {
       expect(
         (html.headers()["vary"] ?? "").toLowerCase().split(/,\s*/),
-        "Vary header on /",
+        "Vary header on /planner",
       ).toContain("accept");
     }
 

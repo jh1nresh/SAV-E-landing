@@ -6,9 +6,11 @@ test("homepage / is crawlable and links to guides while /planner serves the trip
   expect(home.headers()["cache-control"]).toContain("public");
   expect(home.headers()["cache-control"]).toContain("s-maxage=3600");
   const html = await home.text();
-  expect(html).toContain('<link rel="canonical" href="https://savvy.jeezlabs.io/">');
-  expect(html).toContain('<meta name="apple-itunes-app" content="app-id=6769216556">');
-  expect(html).toContain(">SAVVY</h1>");
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  expect(canonical ? new URL(canonical).href : null).toBe("https://savvy.jeezlabs.io/");
+  expect(html).toMatch(/<meta name="apple-itunes-app" content="app-id=6769216556"\s*\/?>/);
+  expect(html).toMatch(/<h1\b[^>]*id="sk-hero-heading"/);
+  expect(html).toContain("釘上地圖");
   for (const path of ["/explore", "/zh-tw/travel", "/zh-tw/posts", "/zh-tw/guides", "/metro", "/shanghai", "/planner", "/privacy", "/support"]) {
     expect(html).toContain(`href="${path}"`);
   }
@@ -36,7 +38,7 @@ test("homepage / is crawlable and links to guides while /planner serves the trip
   }
 });
 
-test("flagship / Travel Poster landing page covers download CTAs, 5-chapter scrubber, 2-tab Scene 3 switch, modals, and responsive fit", async ({ page }) => {
+test("flagship / Kree8 landing page covers download CTAs, interactive previews, language switch, legacy hash redirects, and responsive fit", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [320, 390, 1280, 1440]) {
     await page.setViewportSize({ width, height: 844 });
@@ -47,43 +49,55 @@ test("flagship / Travel Poster landing page covers download CTAs, 5-chapter scru
 
   await page.setViewportSize({ width: 1280, height: 844 });
   await page.goto("/");
-  await expect(page.locator("#corner-header")).toBeVisible();
-  for (const href of ["/explore", "/metro", "/zh-tw/travel", "/zh-tw/posts", "/planner"]) {
-    await expect(page.locator(`#corner-nav a[href="${href}"]`)).toBeVisible();
+  await expect(page.locator("header.site-chrome nav.top")).toBeVisible();
+  for (const href of ["/explore", "/metro", "/zh-tw/travel", "/zh-tw/posts", "/planner#app"]) {
+    await expect(page.locator(`header.site-chrome .editorial-tabs a[href="${href}"]`)).toBeVisible();
   }
-  await expect(page.locator("#cover-title")).toHaveText("SAVVY");
-  await expect(page.locator("#cover-actions a.cover-cta--primary")).toHaveAttribute(
+  await expect(page.locator("#sk-hero-heading")).toContainText("存了就忘的好店");
+  await expect(page.locator(".sl-hero-actions a.sk-btn-accent")).toHaveAttribute(
     "href",
     "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
   );
-  await page.locator("#cover-actions button[data-open-modal='modal-download']").click();
-  await expect(page.locator("#modal-download")).toBeVisible();
-  await page.locator("#modal-download [data-close-modal]").click();
-  await expect(page.locator("#modal-download")).toBeHidden();
 
-  // Mobile 320px opens guide drawer menu cleanly without overflow
+  // Interactive Taxi Card toggle & iOS app screen switcher
+  const taxiBtn = page.locator(".sk-mini-btn");
+  await taxiBtn.click();
+  await expect(page.locator(".sk-mini-driver")).toBeVisible();
+  await taxiBtn.click();
+  await expect(page.locator(".sk-mini-place")).toBeVisible();
+
+  const craftTabs = page.locator('[id^="craft-tab-"]');
+  await expect(craftTabs).toHaveCount(4);
+  await craftTabs.first().click();
+  await expect(craftTabs.first()).toHaveAttribute("aria-selected", "true");
+
+  // Mobile 320px opens drawer menu cleanly without overflow
   await page.setViewportSize({ width: 320, height: 740 });
-  await page.locator("#nav-menu summary").click();
-  await expect(page.locator('#nav-menu a[href="/explore"]')).toBeVisible();
-  await expect(page.locator('#nav-menu a[href="/shanghai"]')).toBeVisible();
+  const mobileNav = page.locator("header.site-chrome details.mobile-nav");
+  await mobileNav.locator("summary").click();
+  await expect(mobileNav.locator('a[href="/explore"]')).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.locator("#nav-menu")).not.toHaveAttribute("open", "");
+  await expect(mobileNav).not.toHaveAttribute("open", "");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 
+  // Language switcher translates homepage copy to English cleanly
   await page.setViewportSize({ width: 1280, height: 844 });
-  // Navigate to Scene 3 and test 2-tab app switch + bottom 5-chapter scrubber
-  await page.goto("/?p=0.50");
-  await expect(page.locator("#story-scrubber")).toBeVisible();
-  await expect(page.locator("[data-app3-tab]")).toHaveCount(2);
-  await page.locator('[data-app3-tab="plan"]').click();
-  await expect(page.locator("#app-3-img")).toHaveAttribute("src", "/landing/assets/app/trip-planner-zh.webp");
-
-  // Jump to Scene 5 Finale and verify dark theme + language toggle
-  await page.locator('#story-scrubber [data-chapter="4"]').click();
-  await expect(page.locator("#story-scrubber")).toHaveAttribute("data-theme", "dark");
-  await page.locator("#lang-toggle").click();
+  await page.locator("[data-lang-trigger]").click();
+  await page.locator('#site-lang-menu [data-l="en"]').click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.locator('[data-i18n="b5Title"]')).toHaveText("Collect every real visit in your walk passport");
+  await expect(page.locator("#sk-hero-heading")).toContainText("Turn Forgotten Saves");
+
+  // Legacy homepage workspace hashes redirect to /planner preserving query & fragment
+  for (const [legacyUrl, expectedPattern] of [
+    ["/#app", /\/planner#app$/],
+    ["/#trips", /\/planner#trips$/],
+    ["/?lang=en#atlas?view=metro", /\/planner\?lang=en#atlas\?view=metro$/],
+    ["/?lang=en#collection", /\/planner\?lang=en#collection$/],
+    ["/#journey", /\/planner#journey$/],
+  ] as const) {
+    await page.goto(legacyUrl);
+    await expect(page, legacyUrl).toHaveURL(expectedPattern);
+  }
 });
 
 test("/planner opens collections and Atlas, and Shanghai links to the Lan Xin guide", async ({ page }) => {
@@ -234,7 +248,7 @@ test("English signup labels and confirmation expose both Pre-Order and TestFligh
   await expect(dialog.getByRole("status")).toContainText("Your iOS TestFlight invite & App Store pre-order link are on the way.");
 });
 
-test("/earlyaccess deep-links directly into the TestFlight & Pre-Order dialog in zh-Hant and English", async ({ page }) => {
+test("/earlyaccess renders the dedicated TestFlight & Pre-Order conversion page in zh-Hant and English", async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const payloads: Array<Record<string, unknown>> = [];
@@ -243,23 +257,30 @@ test("/earlyaccess deep-links directly into the TestFlight & Pre-Order dialog in
     await route.fulfill({ json: { state: "confirmed" } });
   });
 
+  const enSsr = await request.get("/earlyaccess?lang=en");
+  expect(enSsr.ok()).toBe(true);
+  const enSsrHtml = await enSsr.text();
+  expect(enSsrHtml).toContain("Savvy Early Access: Try on TestFlight &amp; Pre-Order on App Store");
+  expect(enSsrHtml).toContain('property="og:locale" content="en_US"');
+
   await page.goto("/earlyaccess");
-  const zhDialog = page.getByRole("dialog", { name: "加入 Savvy TestFlight 搶先測試" });
-  await expect(zhDialog).toBeVisible();
-  await zhDialog.getByRole("textbox", { name: "Email" }).fill("early@example.com");
-  await zhDialog.getByRole("button", { name: "取得 TestFlight 連結" }).click();
-  await expect(zhDialog.getByRole("status")).toContainText("已寄出 iOS TestFlight 試用邀請");
+  await expect(page.locator("#sl-ea-title")).toContainText("搶先試用 Savvy");
+  const zhCard = page.locator("#early-access");
+  await expect(zhCard).toBeVisible();
+  await zhCard.getByRole("textbox", { name: "Email" }).fill("early@example.com");
+  await zhCard.getByRole("button", { name: "寄出 TestFlight 邀請" }).click();
+  await expect(zhCard.getByRole("status")).toContainText("已寄出 iOS TestFlight 試用邀請");
   expect(payloads).toEqual([{ email: "early@example.com", guideSlug: "earlyaccess" }]);
-  await zhDialog.getByRole("button", { name: "關閉" }).click();
-  await expect(zhDialog).toBeHidden();
+  await page.locator(".sl-ea-back").click();
   await expect(page).toHaveURL(/\/$/);
 
   await page.goto("/earlyaccess?lang=en");
-  const enDialog = page.getByRole("dialog", { name: "Join Savvy TestFlight & Pre-Order" });
-  await expect(enDialog).toBeVisible();
-  await enDialog.getByRole("textbox", { name: "Email" }).fill("early-en@example.com");
-  await enDialog.getByRole("button", { name: "Get TestFlight Link" }).click();
-  await expect(enDialog.getByRole("status")).toContainText("Your iOS TestFlight invite & App Store pre-order link are on the way.");
+  await expect(page.locator("#sl-ea-title")).toContainText("Try Savvy early");
+  const enCard = page.locator("#early-access");
+  await expect(enCard).toBeVisible();
+  await enCard.getByRole("textbox", { name: "Email" }).fill("early-en@example.com");
+  await enCard.getByRole("button", { name: "Send TestFlight invite" }).click();
+  await expect(enCard.getByRole("status")).toContainText("Your iOS TestFlight invite email is on the way.");
   expect(payloads[1]).toEqual({ email: "early-en@example.com", guideSlug: "earlyaccess", lang: "en" });
 });
 

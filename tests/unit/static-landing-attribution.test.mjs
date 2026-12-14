@@ -37,8 +37,6 @@ registerHooks({
 });
 
 const siteMod = await import("../../app/site.ts");
-const homeRoute = await import("../../app/route.ts");
-const earlyAccessRoute = await import("../../app/earlyaccess/route.ts");
 const plannerRoute = await import("../../app/planner/route.ts");
 
 const STATIC_SCRIPT_PATH = resolve(repoRoot, "public/assets/static-attribution.js");
@@ -247,7 +245,7 @@ function createMockBrowser({
   };
 }
 
-test("standalone HTML routes (/, /?lang=en, /earlyaccess, /planner) load /assets/static-attribution.js, preserve CDN caching, and sanitize meta injection", async () => {
+test("standalone HTML route (/planner) loads /assets/static-attribution.js, preserves CDN caching, and sanitizes meta injection while App Router / and /earlyaccess use AffiliateClickTracker", async () => {
   const envKeys = [
     "NEXT_PUBLIC_APPLE_APP_STORE_PROVIDER_TOKEN",
     "NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN",
@@ -265,9 +263,6 @@ test("standalone HTML routes (/, /?lang=en, /earlyaccess, /planner) load /assets
     delete process.env.NEXT_PUBLIC_FUNNEL_BEACON_URL;
 
     const routeCalls = [
-      ["/", () => homeRoute.GET(new Request("https://savvy.jeezlabs.io/"))],
-      ["/?lang=en", () => homeRoute.GET(new Request("https://savvy.jeezlabs.io/?lang=en"))],
-      ["/earlyaccess", () => earlyAccessRoute.GET()],
       ["/planner", () => plannerRoute.GET()],
     ];
 
@@ -301,9 +296,7 @@ test("standalone HTML routes (/, /?lang=en, /earlyaccess, /planner) load /assets
     // 2. Fallback to NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN when primary is empty string
     process.env.NEXT_PUBLIC_APPLE_APP_STORE_PROVIDER_TOKEN = "   ";
     process.env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN = "98765432";
-    const fallbackHtml = await homeRoute
-      .GET(new Request("https://savvy.jeezlabs.io/"))
-      .text();
+    const fallbackHtml = await plannerRoute.GET().text();
     assert.ok(fallbackHtml.includes('<meta name="savvy-apple-pt" content="98765432">'));
 
     // 3. XSS / invalid provider tokens & non-HTTPS / credentialed funnel URLs are strictly omitted
@@ -330,9 +323,7 @@ test("standalone HTML routes (/, /?lang=en, /earlyaccess, /planner) load /assets
         process.env.NEXT_PUBLIC_SAVVY_FUNNEL_BEACON_URL = badBeacon;
         delete process.env.NEXT_PUBLIC_FUNNEL_BEACON_URL;
 
-        const html = await homeRoute
-          .GET(new Request("https://savvy.jeezlabs.io/"))
-          .text();
+        const html = await plannerRoute.GET().text();
         assert.equal(html.includes('name="savvy-apple-pt"'), false, `rejected pt: ${badPt}`);
         assert.equal(
           html.includes('name="savvy-funnel-beacon"'),
@@ -342,6 +333,16 @@ test("standalone HTML routes (/, /?lang=en, /earlyaccess, /planner) load /assets
         assert.equal(html.includes("<script>alert(1)</script>"), false);
       }
     }
+
+    // 4. App Router / and /earlyaccess share AffiliateClickTracker with the same env vars
+    assert.equal(existsSync(resolve(repoRoot, "app/page.tsx")), true);
+    assert.equal(existsSync(resolve(repoRoot, "app/earlyaccess/page.tsx")), true);
+    const trackerSrc = readFileSync(
+      resolve(repoRoot, "app/components/AffiliateClickTracker.tsx"),
+      "utf8",
+    );
+    assert.match(trackerSrc, /NEXT_PUBLIC_APPLE_APP_STORE_PROVIDER_TOKEN/);
+    assert.match(trackerSrc, /NEXT_PUBLIC_SAVVY_FUNNEL_BEACON_URL/);
 
     // 4. injectStaticAttributionMeta is idempotent (no duplicate tags on repeat calls)
     const sampleDoc = "<!doctype html><html><head><title>x</title></head><body></body></html>";
