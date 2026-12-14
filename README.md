@@ -29,8 +29,8 @@ App Store Pre-Order links keep `data-swap="appstore-url"`, all pages include App
 
 ## Product lock (copy)
 
-- Free = 50 saved places
-- Pro = unlimited saved places
+- Free = 15 saved places (+ 10 daily Savvy AI requests, zero ads)
+- Pro = unlimited saved places + unlimited Savvy AI (7-day free trial on Annual)
 - AI is not a Pro feature
 - No pixel tile-town imagery or wording
 

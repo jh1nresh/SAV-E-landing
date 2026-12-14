@@ -55,9 +55,14 @@ export default function EnglishGuidesIndex() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeGuideSchema(schema) }}
       />
-      <a className="guide-back" href="/en/metro">← Taipei &amp; Shanghai MRT Food Guide</a>
-      <header className="guide-header">
-        <p className="guide-eyebrow">SAVVY GUIDES</p>
+      <a className="guide-back" href="/?lang=en">← Back to Savvy</a>
+      <header className="guide-header guide-header--index">
+        <div className="guide-header-top">
+          <p className="guide-eyebrow">SAVVY GUIDES</p>
+          <span className="guide-header-count">
+            {enGuides.length} {enGuides.length === 1 ? "Guide" : "Guides"}
+          </span>
+        </div>
         <h1 className="guide-title">Turn saved links into a map you can actually use</h1>
         <p className="guide-lead">
           Honest app comparisons and practical workflows for saving restaurants from Reels, videos,
@@ -65,10 +70,10 @@ export default function EnglishGuidesIndex() {
         </p>
       </header>
 
-      <nav className="guide-related" aria-label="Explore other Savvy sections">
-        <a href="/en/travel">English Travel Guides →</a>
-        <a href="/en/metro">Taipei &amp; Shanghai MRT Food Guides →</a>
-        <a href="/explore?lang=en">Unbiased Creator Food Map →</a>
+      <nav className="guide-related guide-related--inline" aria-label="Explore other Savvy sections">
+        <a href="/en/travel">English Travel Guides</a>
+        <a href="/en/metro">Taipei &amp; Shanghai MRT Food Guides</a>
+        <a href="/explore?lang=en">Ad-Free Creator Map</a>
         <a href={GUIDE_ROOT} hrefLang="zh-Hant" lang="zh-Hant">繁體中文整理指南 →</a>
       </nav>
 
@@ -79,8 +84,10 @@ export default function EnglishGuidesIndex() {
               {String(index + 1).padStart(2, "0")}
             </span>
             <h2>{guide.label}</h2>
-            <p>{guide.description}</p>
-            <span className="guide-read">Read guide →</span>
+            <p className="guide-card-desc">{guide.description}</p>
+            <div className="guide-card-foot">
+              <span className="guide-read">Read guide →</span>
+            </div>
           </a>
         ))}
       </div>

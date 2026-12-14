@@ -350,7 +350,7 @@
           <li><a href="#atlas"><strong><span data-l="zh-Hant" lang="zh-Hant">城市圖鑑</span><span data-l="zh-Hans" lang="zh-Hans">城市图鉴</span><span data-l="en" lang="en">Atlas</span><span data-l="ja" lang="ja">都市図鑑</span><span data-l="ko" lang="ko">도시 도감</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：追蹤台北、上海、東京、首爾等城市探索進度，並內嵌台北與上海捷運美食地圖。</span><span data-l="zh-Hans" lang="zh-Hans">：追踪台北、上海、东京、首尔等城市的探索进度，并内置台北与上海地铁美食地图。</span><span data-l="en" lang="en">: Track visited cities across Taipei, Shanghai, Tokyo, and Seoul with embedded metro food maps.</span><span data-l="ja" lang="ja">：台北・上海・東京・ソウルなどの訪問進捗を記録でき、台北・上海の駅グルメマップも内蔵しています。</span><span data-l="ko" lang="ko">: 타이베이·상하이·도쿄·서울 등 도시별 방문 기록을 추적하고 타이베이·상하이 지하철 맛집 지도를 바로 볼 수 있습니다.</span></li>
           <li><a href="#collection"><strong><span data-l="zh-Hant" lang="zh-Hant">收藏</span><span data-l="zh-Hans" lang="zh-Hans">收藏</span><span data-l="en" lang="en">Collection</span><span data-l="ja" lang="ja">コレクション</span><span data-l="ko" lang="ko">컬렉션</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：集中管理待確認的社群線索（Review Candidate）、已確認圖釘（Map Stamp），以及 51 篇公開城市貼文與攻略。</span><span data-l="zh-Hans" lang="zh-Hans">：集中管理待确认的社交线索（Review Candidate）、已确认地图章（Map Stamp），以及 51 篇公开城市帖子与攻略。</span><span data-l="en" lang="en">: Organize unverified social clues, confirmed map stamps, and 51 public city posts and guides.</span><span data-l="ja" lang="ja">：未確認のSNS手がかり（Review Candidate）や確認済みマップスタンプ（Map Stamp）、51件の公開記事・ガイドをまとめて管理します。</span><span data-l="ko" lang="ko">: 미확인 SNS 단서(Review Candidate), 확인된 맵 스탬프(Map Stamp), 그리고 51편의 공개 도시 포스트와 가이드를 한곳에서 관리합니다.</span></li>
           <li><a href="#journey"><strong><span data-l="zh-Hant" lang="zh-Hant">遊記</span><span data-l="zh-Hans" lang="zh-Hans">游记</span><span data-l="en" lang="en">Journey</span><span data-l="ja" lang="ja">旅ノート</span><span data-l="ko" lang="ko">여행기</span></strong></a><span data-l="zh-Hant" lang="zh-Hant">：記錄實際到訪過的店家、筆記與城市足跡，與「想去但還沒去」的收藏分開保存。</span><span data-l="zh-Hans" lang="zh-Hans">：记录实际去过的店铺、笔记与城市足迹，与“想去但还没去”的收藏分开保存。</span><span data-l="en" lang="en">: Log visited places, personal notes, and city footprints separately from your wishlist.</span><span data-l="ja" lang="ja">：実際に訪れたお店やメモ、街歩きの足跡を「行きたいリスト」と分けて記録できます。</span><span data-l="ko" lang="ko">: 실제로 다녀온 가게와 메모, 도시 발자취를 가고 싶은 장소 목록과 분리해 기록합니다.</span></li>
-          <li><a href="#app"><strong>App</strong></a><span data-l="zh-Hant" lang="zh-Hant">：了解 Savvy iOS Place Memory 工作流程、Free（50 個地點）／Pro（無上限）方案、App Store 預購與 TestFlight 測試資訊。</span><span data-l="zh-Hans" lang="zh-Hans">：了解 Savvy iOS 地点记忆工作流、Free（50 个地点）／Pro（无上限）方案、App Store 预订与 TestFlight 测试信息。</span><span data-l="en" lang="en">: Learn about the Savvy iOS Place Memory workflow, Free (50 places) vs. Pro plans, App Store pre-order, and TestFlight beta.</span><span data-l="ja" lang="ja">：Savvy iOS の Place Memory ワークフロー、Free（50か所まで）／Pro（無制限）プラン、App Store 予約注文と TestFlight 情報をご案内します。</span><span data-l="ko" lang="ko">: Savvy iOS Place Memory 워크플로우, Free(50곳) / Pro(무제한) 플랜, App Store 사전 예약 및 TestFlight 정보를 확인하세요.</span></li>
+          <li><a href="#app"><strong>App</strong></a><span data-l="zh-Hant" lang="zh-Hant">：了解 Savvy iOS Place Memory 工作流程、Free（15 個地點）／Pro（無上限・年訂 7 天試用）方案、App Store 預購與 TestFlight 測試資訊。</span><span data-l="zh-Hans" lang="zh-Hans">：了解 Savvy iOS 地点记忆工作流、Free（15 个地点）／Pro（无上限・年订 7 天试用）方案、App Store 预订与 TestFlight 测试信息。</span><span data-l="en" lang="en">: Learn about the Savvy iOS Place Memory workflow, Free (15 places) vs. Pro plans (7-day annual trial), App Store pre-order, and TestFlight beta.</span><span data-l="ja" lang="ja">：Savvy iOS の Place Memory ワークフロー、Free（15か所まで）／Pro（無制限・年額7日間試用）プラン、App Store 予約注文と TestFlight 情報をご案内します。</span><span data-l="ko" lang="ko">: Savvy iOS Place Memory 워크플로우, Free(15곳) / Pro(무제한·연간 7일 무료 체험) 플랜, App Store 사전 예약 및 TestFlight 정보를 확인하세요.</span></li>
         </ul>
       </div>
       <div class="home-seo-block">
@@ -403,7 +403,7 @@
               </tr>
               <tr>
                 <td><span data-l="zh-Hant" lang="zh-Hant">方案與容量</span><span data-l="zh-Hans" lang="zh-Hans">方案与容量</span><span data-l="en" lang="en">Pricing &amp; limits</span><span data-l="ja" lang="ja">プランと保存上限</span><span data-l="ko" lang="ko">요금제 및 저장 한도</span></td>
-                <td><span data-l="zh-Hant" lang="zh-Hant">Free 免費保存 50 個地點；Pro 無上限（AI 不鎖付費牆）</span><span data-l="zh-Hans" lang="zh-Hans">Free 免费保存 50 个地点；Pro 无上限（AI 不锁付费墙）</span><span data-l="en" lang="en">Free up to 50 places; Pro unlimited (AI not paywalled)</span><span data-l="ja" lang="ja">Free は50か所まで無料・Pro は無制限（AI 抽出は課金不要）</span><span data-l="ko" lang="ko">Free 50곳 무료 저장 · Pro 무제한(AI 추출 무료 개방)</span></td>
+                <td><span data-l="zh-Hant" lang="zh-Hant">Free 免費保存 15 個地點；Pro 無上限（年訂 7 天免費試用・AI 擷取不鎖付費牆）</span><span data-l="zh-Hans" lang="zh-Hans">Free 免费保存 15 个地点；Pro 无上限（年订 7 天免费试用・AI 提取不锁付费墙）</span><span data-l="en" lang="en">Free up to 15 places; Pro unlimited (7-day annual trial, AI not paywalled)</span><span data-l="ja" lang="ja">Free は15か所まで無料・Pro は無制限（年額7日間無料試用・AI 抽出無料）</span><span data-l="ko" lang="ko">Free 15곳 무료 저장 · Pro 무제한(연간 7일 무료 체험·AI 추출 무료)</span></td>
                 <td><span data-l="zh-Hant" lang="zh-Hant">免費（依帳號儲存，無結構化來源追蹤）</span><span data-l="zh-Hans" lang="zh-Hans">免费（按账号保存，无结构化来源追踪）</span><span data-l="en" lang="en">Free (no structured source tracking)</span><span data-l="ja" lang="ja">無料（出典リンクの構造化管理なし）</span><span data-l="ko" lang="ko">무료(구조화된 출처 추적 없음)</span></td>
                 <td><span data-l="zh-Hant" lang="zh-Hant">免費版有區塊與協作限制</span><span data-l="zh-Hans" lang="zh-Hans">免费版有区块与协作限制</span><span data-l="en" lang="en">Free tier has block/collab limits</span><span data-l="ja" lang="ja">無料プランはブロック・共同編集に制限</span><span data-l="ko" lang="ko">무료 플랜은 블록 및 협업 제한 있음</span></td>
                 <td><span data-l="zh-Hant" lang="zh-Hant">免費版功能受限，進階匯出需訂閱 Pro</span><span data-l="zh-Hans" lang="zh-Hans">免费版功能受限，高级导出需订阅 Pro</span><span data-l="en" lang="en">Advanced export requires Pro</span><span data-l="ja" lang="ja">高度なエクスポートには Pro が必要</span><span data-l="ko" lang="ko">고급 내보내기는 Pro 구독 필요</span></td>
@@ -549,7 +549,7 @@
 
     const valueBanner = '<section class="home-value-banner" aria-label="Savvy 簡介與站內規模">' +
       '<div class="home-value-copy"><h1>Savvy 美食地圖收藏 App</h1>' +
-      '<p class="home-value-pitch">存下 IG、Threads 與小紅書美食貼文並核對分店；免登入即可在瀏覽器試排行程，免費版可存 50 處地點且 AI 擷取免費不鎖 Pro。</p></div>' +
+      '<p class="home-value-pitch">存下 IG、Threads 與小紅書美食貼文並核對分店；免登入即可在瀏覽器試排行程，免費版可存 15 處地點且 AI 擷取免費不鎖 Pro。</p></div>' +
       '<nav class="home-value-metrics" aria-label="全站收錄規模">' +
       '<a class="home-metric" href="/zh-tw/posts"><strong>51</strong><span>城市貼文</span></a>' +
       '<a class="home-metric" href="/metro"><strong>117</strong><span>捷運站美食</span></a>' +
@@ -1194,7 +1194,7 @@
             </div>
             <p class="app-plan-desc">${ml('適合剛開始整理私房地圖的日常收藏。', '适合刚开始整理私房地图的日常收藏。', 'Everything you need to start turning posts into real visits.', '日々の保存から自分だけのマップづくりを始めるのに最適です。', '일상 속 저장 게시물을 나만의 지도로 정리하기에 딱 맞습니다.')}</p>
             <ul class="app-plan-list">
-              <li>${ml('最多收藏 50 個已確認地點', '最多收藏 50 个已确认地点', 'Up to 50 confirmed saved places', '確認済みスポット50か所まで保存', '확인된 장소 최대 50곳 저장')}</li>
+              <li>${ml('最多收藏 15 個已確認地點（＋每日 10 次 Savvy AI）', '最多收藏 15 个已确认地点（＋每日 10 次 Savvy AI）', 'Up to 15 confirmed saved places (+ 10 daily Savvy AI)', '確認済みスポット15か所まで保存（＋1日10回 Savvy AI）', '확인된 장소 최대 15곳 저장(+ 하루 10회 Savvy AI)')}</li>
               <li>${ml('IG / 小紅書 / Threads 連結解析與原始出處', 'IG / 小红书 / Threads 链接解析与原始出处', 'Social link parsing with original source attribution', 'IG・RED・Threads リンク解析と元投稿リンク保持', 'IG·샤오홍슈·Threads 링크 분석 및 원문 출처 보관')}</li>
               <li>${ml('完整口袋地圖與「我到了」實地蓋章', '完整口袋地图与“我到了”实地盖章', 'Full pocket city map and one-tap arrival stamps', 'ポケット地図とワンタップ到着スタンプ', '포켓 도시 지도 및 원탭 도착 스탬프')}</li>
               <li>${ml('支援繁體中文、簡體中文、英文、日文與韓文', '支持繁体中文、简体中文、英文、日文与韩文', 'Traditional & Simplified Chinese, English, Japanese & Korean', '繁体字・簡体字・英語・日本語・韓国語に対応', '번체·간체 중국어, 영어, 일본어, 한국어 지원')}</li>
@@ -1219,7 +1219,7 @@
         <div class="app-proof-banner">
           <div class="app-proof-meta">
             <strong>${ml('App Store 免費預購中 · TestFlight 立即搶先試用', 'App Store 免费预订中 · TestFlight 立即抢先试用', 'Pre-order on the App Store · Try today on TestFlight', 'App Store 予約受付中・TestFlight で今すぐ体験', 'App Store 사전 예약 중 · TestFlight 바로 체험')}</strong>
-            <span>${ml('免費存 50 個地點 · 零背景定位追蹤 · 支援 5 國語言', '免费存 50 个地点 · 零后台定位追踪 · 支持 5 国语言', '50 free places · Zero background tracking · 5 languages', '50か所まで無料 · バックグラウンド追跡なし · 5言語対応', '50곳 무료 저장 · 백그라운드 추적 없음 · 5개 언어 지원')}</span>
+            <span>${ml('免費存 15 個地點 · Pro 年訂 7 天免費試用 · 支援 5 國語言', '免费存 15 个地点 · Pro 年订 7 天免费试用 · 支持 5 国语言', '15 free places · 7-day Pro annual trial · 5 languages', '15か所まで無料 · Pro 年額7日間試用 · 5言語対応', '15곳 무료 저장 · Pro 연간 7일 무료 체험 · 5개 언어 지원')}</span>
           </div>
           <div class="app-hero-actions">
             <a class="app-pill app-pill--primary" href="${appStoreUrl}" data-swap="appstore-url" target="_blank" rel="noopener noreferrer">${ml('App Store 免費預購 ↗', 'App Store 免费预订 ↗', 'Pre-Order Free ↗', 'App Store 無料予約 ↗', 'App Store 무료 예약 ↗')}</a>
@@ -1252,7 +1252,7 @@
             <p>${ml('支援 Instagram、小紅書、Threads、抖音與一般網頁文章連結；透過 iOS 分享選單即可直接傳進 Savvy，也可以手動貼上連結。', '支持 Instagram、小红书、Threads、抖音与普通网页文章链接；通过 iOS 分享菜单即可直接传进 Savvy，也可以手动粘贴链接。', 'Instagram, Xiaohongshu, Threads, Douyin, and standard web links. Send links straight from the iOS Share Sheet or paste them directly inside Savvy.', 'Instagram、RED（小紅書）、Threads、Douyin、一般的なウェブ記事のリンクに対応。iOSの共有シートから直接送ることも、手動貼り付けも可能です。', 'Instagram, 샤오홍슈, Threads, 더우인 및 일반 웹 링크를 지원합니다. iOS 공유 시트에서 바로 보내거나 앱 안에 직접 붙여넣을 수 있습니다.')}</p>
           </details>
           <details class="app-faq-item">
-            <summary>${ml('免費版 50 個地點存滿後會刪掉我的資料嗎？', '免费版 50 个地点存满后会删掉我的数据吗？', 'What happens when I reach the 50-place Free limit?', '無料版の50か所上限に達するとデータは消えますか？', '무료 플랜 50곳 한도에 도달하면 데이터가 삭제되나요?')}</summary>
+            <summary>${ml('免費版 15 個地點存滿後會刪掉我的資料嗎？', '免费版 15 个地点存满后会删掉我的数据吗？', 'What happens when I reach the 15-place Free limit?', '無料版の15か所上限に達するとデータは消えますか？', '무료 플랜 15곳 한도에 도달하면 데이터가 삭제되나요?')}</summary>
             <p>${ml('不會。所有已收藏的地點、筆記與去過印章都會完整保留，你隨時可以檢視、整理或選擇升級 Pro 解除上限。', '不会。所有已收藏的地点、笔记与去过印章都会完整保留，你随时可以查看、整理或选择升级 Pro 解除上限。', 'Your saved places, notes, and visit stamps stay completely intact. You can browse or organize them anytime, or upgrade to Pro whenever you want unlimited capacity.', 'いいえ。保存したスポット、メモ、訪問スタンプはすべてそのまま残ります。いつでも閲覧・整理でき、必要に応じて Pro へアップグレードできます。', '아니요. 저장한 장소, 메모, 방문 스탬프는 모두 그대로 유지됩니다. 언제든 열람·정리하거나 필요할 때 Pro로 업그레이드할 수 있습니다.')}</p>
           </details>
           <details class="app-faq-item">

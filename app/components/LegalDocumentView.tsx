@@ -46,6 +46,19 @@ export function LegalDocumentView({
         ko={docsByLang.ko.title}
       />
 
+      <a className="guide-back" href={hrefWithLang("/", lang)}>
+        {pickLang(
+          {
+            "zh-Hant": "← 回到 Savvy",
+            "zh-Hans": "← 返回 Savvy",
+            en: "← Back to Savvy",
+            ja: "← Savvy ホームへ",
+            ko: "← Savvy 홈으로",
+          },
+          lang,
+        )}
+      </a>
+
       <h1 className="h">{doc.title}</h1>
 
       <dl className="legal-meta">
