@@ -26,7 +26,7 @@ test("all six homepage resources use the Sakura reading layout, including articl
       await expect(exploreLink).toBeVisible();
       await menu.locator("summary").press("Enter");
       await expect(exploreLink).toBeHidden();
-      await expect(page.locator("body"), path).toHaveCSS("background-color", "rgb(250, 249, 244)");
+      await expect(page.locator("body"), path).toHaveCSS("background-color", "rgb(255, 255, 255)");
       await expect(page.locator("main :is(.guide-header,h1.h):visible").first(), path).toHaveCSS("background-color", "rgb(255, 255, 255)");
       expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
       if (path === "/zh-tw/travel/paris-eiffel-tower-tickets") {
@@ -47,7 +47,7 @@ test("Sakura dark mode carries between travel guides and /explore?tab=planner", 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/zh-tw/travel");
   await page.getByRole("switch", { name: "深色模式" }).click();
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 9)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 10)");
   await page.goto("/explore?tab=planner");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator(".theme-switch")).toHaveAttribute("aria-checked", "true");
@@ -61,7 +61,7 @@ test("both city metro hubs keep Sakura controls and dark mode on mobile", async 
     ["/shanghai", "/metro"],
   ] as const) {
     await page.goto(path);
-    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(250, 249, 244)");
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 255, 255)");
     await expect(page.locator("nav.top .mobile-nav")).toBeVisible();
     await expect(page.locator('nav.top .editorial-tabs a[href="/metro"]')).toHaveAttribute("aria-current", "page");
     await expect(page.locator(`a.metro-city-switch-link[href="${sibling}"]`)).toBeVisible();
@@ -72,14 +72,14 @@ test("both city metro hubs keep Sakura controls and dark mode on mobile", async 
   await page.locator("nav.top .mobile-nav summary").click();
   await page.locator("nav.top .mobile-nav-theme").click();
   await page.goto("/metro");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 9)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 10)");
   await page.goto("/shanghai");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 9)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 10)");
   await page.goto("/trips/pocket-city/Taipei/index.html", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 9)");
-  await expect(page.locator(".top")).toHaveCSS("background-color", "rgb(20, 20, 19)");
-  await expect(page.locator(".tools")).toHaveCSS("background-color", "rgb(20, 20, 19)");
-  await expect(page.locator(".tools .tool").last()).toHaveCSS("color", "rgb(250, 249, 244)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 10)");
+  await expect(page.locator(".top")).toHaveCSS("background-color", "rgb(20, 20, 20)");
+  await expect(page.locator(".tools")).toHaveCSS("background-color", "rgb(20, 20, 20)");
+  await expect(page.locator(".tools .tool").last()).toHaveCSS("color", "rgb(245, 245, 247)");
 });
 
 test("Sakuga effects enhance native controls and respect reduced motion", async ({ page }) => {
@@ -99,7 +99,7 @@ test("Sakuga effects enhance native controls and respect reduced motion", async 
 
 test("Sakura styles the credits and the missing-page screen", async ({ page }) => {
   await page.goto("/trips/savvy-media-credits.html");
-  await expect(page.locator("h1")).toHaveCSS("background-color", "rgb(242, 239, 233)");
+  await expect(page.locator("h1")).toHaveCSS("background-color", "rgb(244, 244, 245)");
   const missing = await page.goto("/not-a-savvy-page");
   expect(missing?.status()).toBe(404);
   await expect(page.locator("h1")).toHaveText("找不到這個頁面");

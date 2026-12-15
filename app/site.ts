@@ -230,7 +230,7 @@ export const LANG_BOOT_SCRIPT = `(() => {
     const savedTheme = localStorage.getItem("savvy.workspace.theme");
     if (savedTheme === "dark") root.dataset.theme = "dark";
     if (savedTheme === "dark" || savedTheme === "light") {
-      const themeColor = savedTheme === "dark" ? "#0a0a09" : "#faf9f4";
+      const themeColor = savedTheme === "dark" ? "#0a0a0a" : "#ffffff";
       document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
         meta.setAttribute("content", themeColor);
       });

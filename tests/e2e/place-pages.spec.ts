@@ -53,7 +53,7 @@ test("verified /place/[slug] renders SEO/GEO/AEO JSON-LD, 1:1 FAQ, .md endpoint,
       );
 
       // Sakura editorial light mode + white .guide-header + zero 320px horizontal overflow
-      await expect(page.locator("body"), slug).toHaveCSS("background-color", "rgb(250, 249, 244)");
+      await expect(page.locator("body"), slug).toHaveCSS("background-color", "rgb(255, 255, 255)");
       await expect(page.locator("main .guide-header").first(), slug).toHaveCSS(
         "background-color",
         "rgb(255, 255, 255)",

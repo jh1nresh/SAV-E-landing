@@ -143,11 +143,11 @@ function checkSakuraThemeParity(rootDir, colors, motion, violations) {
   } else {
     const expectedLight = [
       ["--sakura-canvas", colors.neutral],
-      ["--sakura-paper", colors.surface],
+      ["--sakura-paper", colors.neutral],
       ["--sakura-surface", colors.surface],
       ["--sakura-ink", colors.primary],
       ["--sakura-muted", colors.secondary],
-      ["--sakura-line", "rgba(30, 29, 27, 0.14)"],
+      ["--sakura-line", "#e4e4e7"],
       ["--sakura-primary", colors.primary],
       ["--sakura-action-ink", colors.neutral],
       ["--sakura-brand", colors.primary],

@@ -79,8 +79,8 @@ export interface DemoClue {
   shopName: MultiLangProps;
   transitLine: MultiLangProps;
   quote: MultiLangProps;
-  driverAddress: string;
-  driverInstruction: MultiLangProps;
+  address: string;
+  dishNote: MultiLangProps;
 }
 
 export const DEMO_CLUES: ReadonlyArray<DemoClue> = [
@@ -96,15 +96,15 @@ export const DEMO_CLUES: ReadonlyArray<DemoClue> = [
     platform: "Threads",
     handle: "@taipei.noodle",
     urlPreview: "threads.net/@taipei.noodle/post/yongkang",
-    photo: "/metro/images/04-dongmen/photos/beefnoodle.webp",
-    photoWidth: 1080,
-    photoHeight: 608,
+    photo: "/assets/venues/yong-kang.webp",
+    photoWidth: 960,
+    photoHeight: 720,
     photoAlt: {
-      "zh-Hant": "台北東門永康街紅燒牛肉麵實拍照片",
-      "zh-Hans": "台北东门永康街红烧牛肉面实拍照片",
-      en: "Real bowl of braised beef noodle soup near Dongmen, Taipei",
-      ja: "台北・東門 永康街の紅焼牛肉麺の実写写真",
-      ko: "타이베이 둥먼 융캉제 홍샤오 우육면 실사 사진",
+      "zh-Hant": "台北東門永康牛肉麵老店門面實景照片",
+      "zh-Hans": "台北东门永康牛肉面老店门面实景照片",
+      en: "Real storefront of Yongkang Beef Noodle near Dongmen, Taipei",
+      ja: "台北・東門 永康牛肉麺の店舗外観の実写写真",
+      ko: "타이베이 둥먼 융캉 우육면 실제 매장 외관 사진",
     },
     stampCode: "TPE",
     pinX: 54,
@@ -134,13 +134,13 @@ export const DEMO_CLUES: ReadonlyArray<DemoClue> = [
       ja: "「コクのある紅焼スープと半筋半肉が絶品。14時頃なら並ばず入れます。」",
       ko: "「진한 홍샤오 국물과 부드러운 반근반육. 오후 2시에 가면 웨이팅 없이 바로 먹어요.」",
     },
-    driverAddress: "台北市大安區金山南路二段 31 巷 17 號",
-    driverInstruction: {
-      zh: "司機您好，請載我到永康街「永康牛肉麵」（靠近東門站 5 號出口）。",
-      zhHans: "司机您好，请载我到永康街「永康牛肉面」（靠近东门站 5 号出口）。",
-      en: "Show driver: 台北市大安區金山南路二段 31 巷 17 號 (Yongkang Beef Noodle, near Dongmen Exit 5).",
-      ja: "運転手へ提示：台北市大安區金山南路二段 31 巷 17 號（東門駅5番出口付近・永康牛肉麺）",
-      ko: "기사님께 제시: 台北市大安區金山南路二段 31 巷 17 號 (둥먼역 5번 출구 근처 융캉 우육면)",
+    address: "台北市大安區金山南路二段 31 巷 17 號",
+    dishNote: {
+      zh: "必點筆記：紅燒半筋半肉麵、粉蒸排骨 · 離峰 14:00 免排隊",
+      zhHans: "必点笔记：红烧半筋半肉面、粉蒸排骨 · 错峰 14:00 免排队",
+      en: "Saved note: Braised beef & tendon noodles, steamed pork ribs · Best at 2 PM",
+      ja: "保存メモ：紅焼の半筋半肉麺・粉蒸排骨・14時頃なら並ばず入店",
+      ko: "저장 메모: 홍샤오 반근반육 우육면·갈비찜 · 오후 2시 방문 추천",
     },
   },
   {
@@ -155,15 +155,15 @@ export const DEMO_CLUES: ReadonlyArray<DemoClue> = [
     platform: "Instagram",
     handle: "@morning.tpe",
     urlPreview: "instagram.com/p/morning_tpe_soymilk",
-    photo: "/metro/images/06-shilin/photos/danbing.webp",
-    photoWidth: 1080,
-    photoHeight: 608,
+    photo: "/assets/venues/fu-hang-soy-milk.webp",
+    photoWidth: 960,
+    photoHeight: 640,
     photoAlt: {
-      "zh-Hant": "台北傳統手作蛋餅與燒餅豆漿早餐實拍照片",
-      "zh-Hans": "台北传统手作蛋饼与烧饼豆浆早餐实拍照片",
-      en: "Fresh Taiwanese breakfast flatbread and soy milk in Taipei",
-      ja: "台北の伝統的な朝ごはん（蛋餅と豆漿）の実写写真",
-      ko: "타이베이 전통 수제 단빙과 아침 식사 실사 사진",
+      "zh-Hant": "台北華山市場阜杭豆漿熱豆漿與油條實拍照片",
+      "zh-Hans": "台北华山市场阜杭豆浆热豆浆与油条实拍照片",
+      en: "Real bowl of warm soy milk and crispy youtiao at Fuhang Soy Milk in Taipei",
+      ja: "台北・阜杭豆漿の温かい豆漿と油條の実写写真",
+      ko: "타이베이 푸항 또우장의 따뜻한 두유와 요우티아오 실사 사진",
     },
     stampCode: "TPE",
     pinX: 46,
@@ -193,13 +193,13 @@ export const DEMO_CLUES: ReadonlyArray<DemoClue> = [
       ja: "「焼き立ての厚餅夾油條と鹹豆漿。平日8時でも回転が速く15分ほどで買えます。」",
       ko: "「갓 구운 허우샤오빙과 따뜻한 셴또우장. 평일 오전 8시에도 회전이 빨라 금방 받아요.」",
     },
-    driverAddress: "台北市中正區忠孝東路一段 108 號 2 樓",
-    driverInstruction: {
-      zh: "司機您好，請載我到華山市場二樓「阜杭豆漿」（善導寺站 5 號出口旁）。",
-      zhHans: "司机您好，请载我到华山市场二楼「阜杭豆浆」（善导寺站 5 号出口旁）。",
-      en: "Show driver: 台北市中正區忠孝東路一段 108 號 2 樓 (Huashan Market 2F, Shandao Temple Exit 5).",
-      ja: "運転手へ提示：台北市中正區忠孝東路一段 108 號 2 樓（華山市場2階・善導寺駅5番出口すぐ）",
-      ko: "기사님께 제시: 台北市中正區忠孝東路一段 108 號 2 樓 (화산시장 2층 푸항 또우장)",
+    address: "台北市中正區忠孝東路一段 108 號 2 樓",
+    dishNote: {
+      zh: "必點筆記：厚餅夾蛋油條、熱鹹豆漿 · 華山市場 2 樓出餐快",
+      zhHans: "必点笔记：厚饼夹蛋油条、热咸豆浆 · 华山市场 2 楼出餐快",
+      en: "Saved note: Clay-oven flatbread with egg & cruller, savory soy milk · Huashan Market 2F",
+      ja: "保存メモ：厚餅夾蛋油條・鹹豆漿・華山市場2階で回転が速い",
+      ko: "저장 메모: 허우샤오빙·따뜻한 셴또우장 · 화산시장 2층 회전 빠름",
     },
   },
   {
@@ -252,13 +252,13 @@ export const DEMO_CLUES: ReadonlyArray<DemoClue> = [
       ja: "「武康大楼からプラタナス並木を歩いて安福路へ。独立系カフェとベーカリーを巡る散歩ルート。」",
       ko: "「우캉맨션에서 플라타너스 길을 따라 안푸루까지 걸으며 카페와 베이커리를 둘러보세요.」",
     },
-    driverAddress: "上海市徐匯區淮海中路 1850 號（武康大樓）",
-    driverInstruction: {
-      zh: "師傅您好，請送我到徐匯區淮海中路 1850 號「武康大樓」路口下車。",
-      zhHans: "师傅您好，请送我到徐汇区淮海中路 1850 号「武康大楼」路口下车。",
-      en: "Show driver: 上海市徐汇区淮海中路 1850 号（武康大楼）(Wukang Mansion, Huaihai Middle Rd).",
-      ja: "運転手へ提示：上海市徐汇区淮海中路 1850 号（武康大楼）",
-      ko: "기사님께 제시: 上海市徐汇区淮海中路 1850 号 (우캉맨션 앞 하차)",
+    address: "上海市徐匯區淮海中路 1850 號（武康大樓）",
+    dishNote: {
+      zh: "散步筆記：武康大樓出發沿梧桐樹走到安福路，順路 3 間咖啡與麵包店",
+      zhHans: "漫步笔记：武康大楼出发沿梧桐树走到安福路，顺路 3 家咖啡与面包店",
+      en: "Saved note: Start at Wukang Mansion, walk under plane trees to Anfu Rd (3 cafes + bakery)",
+      ja: "保存メモ：武康大楼からプラタナス並木を歩き安福路へ（カフェ3軒＆ベーカリー）",
+      ko: "저장 메모: 우캉맨션 출발 → 안푸루 가로수길 산책 (독립 카페 3곳 + 베이커리)",
     },
   },
 ];
@@ -277,11 +277,11 @@ export const CRAFT_SCREENS: ReadonlyArray<CraftScreen> = [
   {
     id: "wall",
     tabLabel: {
-      "zh-Hant": "收藏照片牆",
-      "zh-Hans": "收藏照片墙",
-      en: "Photo wall",
-      ja: "写真ウォール",
-      ko: "포토월",
+      "zh-Hant": "存連結",
+      "zh-Hans": "存链接",
+      en: "Save link",
+      ja: "リンク保存",
+      ko: "링크 저장",
     },
     src: "/trips/assets/app/v9-saved-wall.webp",
     alt: {
@@ -373,33 +373,33 @@ export const CRAFT_SCREENS: ReadonlyArray<CraftScreen> = [
   {
     id: "detail",
     tabLabel: {
-      "zh-Hant": "原文與給司機看",
-      "zh-Hans": "原文与给司机看",
-      en: "Post & driver card",
-      ja: "元投稿と住所カード",
-      ko: "원문 및 기사님 카드",
+      "zh-Hant": "保留原貼文",
+      "zh-Hans": "保留原帖子",
+      en: "Original post",
+      ja: "元投稿保持",
+      ko: "원문 보관",
     },
     src: "/trips/assets/app/v9-place-detail.webp",
     alt: {
-      "zh-Hant": "Savvy iOS 店家詳情、社群原文與給司機看實機畫面",
-      "zh-Hans": "Savvy iOS 店铺详情、社交原文与给司机看实机画面",
-      en: "Savvy iOS place detail showing original social post and driver card button",
-      ja: "Savvy iOS 店舗詳細・元投稿・運転手用住所カードの実機画面",
-      ko: "Savvy iOS 가게 상세, 원문 링크, 기사님께 보여주기 실제 화면",
+      "zh-Hant": "Savvy iOS 店家詳情、社群原文與必點筆記實機畫面",
+      "zh-Hans": "Savvy iOS 店铺详情、社交原文与必点笔记实机画面",
+      en: "Savvy iOS place detail showing original social post and saved dish notes",
+      ja: "Savvy iOS 店舗詳細・元投稿・おすすめメモの実機画面",
+      ko: "Savvy iOS 가게 상세, 원문 링크 및 추천 메모 실제 화면",
     },
     title: {
-      zh: "留住當初為什麼想吃，搭車一秒給司機看",
-      zhHans: "留住当初为什么想吃，打车一秒给司机看",
-      en: "Keep why you saved it and show taxi drivers clearly",
-      ja: "保存した理由を残し、タクシーでは拡大住所を提示",
-      ko: "왜 저장했는지 기억하고 택시에서 바로 주소 보여주기",
+      zh: "留住當初為什麼想吃，原貼文與必點筆記都在",
+      zhHans: "留住当初为什么想吃，原帖子与必点笔记都在",
+      en: "Keep why you saved it with the original post attached",
+      ja: "保存した理由と元投稿を店舗カードにずっと保持",
+      ko: "왜 저장했는지 원문 게시물과 추천 메뉴까지 그대로",
     },
     desc: {
-      zh: "每間店都綁定原始創作者與必點筆記，點菜不再忘記招牌；搭計程車直接點「給司機看」滿版放大當地地址。",
-      zhHans: "每家店都绑定原创作者与必点笔记，点菜不再忘记招牌；打车直接点「给司机看」满版放大当地地址。",
-      en: "Every place keeps the original post and dish notes so you know what to order, plus a full-screen local address card for taxi drivers.",
-      ja: "元投稿とおすすめメニューを店舗カードに紐づけ。タクシーに乗るときは「運転手に見せる」で現地住所を大きく表示できます。",
-      ko: "원문 게시물과 추천 메뉴를 그대로 보관해 주문할 때 헷갈리지 않고, 택시에서는 확대 주소 카드를 바로 보여줄 수 있습니다.",
+      zh: "每間店都綁定原始創作者與必點筆記，點菜不再忘記招牌；一鍵切換「想去」與「去過」，直接開啟導航路線。",
+      zhHans: "每家店都绑定原创作者与必点笔记，点菜不再忘记招牌；一键切换「想去」与「去过」，直接开启导航路线。",
+      en: "Every saved spot keeps the original creator post and dish notes so you always know what to order, with one-tap walking directions.",
+      ja: "元投稿とおすすめメニューを店舗カードに紐づけ。未訪問・訪問済みの切替や経路案内もワンタップで開けます。",
+      ko: "원문 게시물과 추천 메뉴를 그대로 보관해 주문할 때 헷갈리지 않고, 방문 상태 전환과 길찾기도 바로 열 수 있습니다.",
     },
     points: [
       {
@@ -410,22 +410,22 @@ export const CRAFT_SCREENS: ReadonlyArray<CraftScreen> = [
         ko: "원탭으로 방문 상태 전환, 원본 크리에이터 링크 영구 보관",
       },
       {
-        zh: "內建滿版當地地址卡與一鍵路線導航",
-        zhHans: "内置满版当地地址卡与一键路线导航",
-        en: "Built-in full-screen driver address card and one-tap directions",
-        ja: "拡大住所カードとワンタップ経路案内を標準装備",
-        ko: "전체화면 기사님용 주소 카드와 원탭 길찾기 기본 탑재",
+        zh: "完整地址、必點招牌筆記與一鍵路線導航",
+        zhHans: "完整地址、必点招牌笔记与一键路线导航",
+        en: "Verified address, must-order notes, and one-tap walking directions",
+        ja: "正確な住所・おすすめメモ・ワンタップ経路案内を標準装備",
+        ko: "정확한 주소, 추천 메뉴 메모, 원탭 길찾기 기본 탑재",
       },
     ],
   },
   {
     id: "walk",
     tabLabel: {
-      "zh-Hant": "順路行程與散步",
-      "zh-Hans": "顺路行程与散步",
-      en: "Routes & memory walk",
-      ja: "順路と街歩き記録",
-      ko: "동선 및 산책 기록",
+      "zh-Hant": "順路行程",
+      "zh-Hans": "顺路行程",
+      en: "Routes",
+      ja: "順路ルート",
+      ko: "도보 동선",
     },
     src: "/trips/assets/app/v9-trip-planner.webp",
     alt: {
@@ -471,10 +471,13 @@ export const CRAFT_SCREENS: ReadonlyArray<CraftScreen> = [
 export interface EditorialDestination {
   id: string;
   href: string;
+  enHref?: string;
   photo: string;
   width: number;
   height: number;
   alt: LangMap;
+  count: MultiLangProps;
+  route: MultiLangProps;
   meta: MultiLangProps;
   title: MultiLangProps;
   desc: MultiLangProps;
@@ -486,15 +489,29 @@ export const EDITORIAL_DESTINATIONS: ReadonlyArray<EditorialDestination> = [
     id: "explore-73",
     href: "/explore",
     featured: true,
-    photo: "/trips/news-assets/taipei-coffee-festival-hero.webp",
-    width: 1280,
-    height: 720,
+    photo: "/assets/venues/raohe-pepper-bun.webp",
+    width: 960,
+    height: 636,
     alt: {
-      "zh-Hant": "城市獨立咖啡館與創作者實地探店實拍照片",
-      "zh-Hans": "城市独立咖啡馆与创作者实地探店实拍照片",
-      en: "Independent coffee shop and creator-verified dining scene",
-      ja: "独立系カフェとクリエイター実地訪問の実写写真",
-      ko: "독립 카페와 크리에이터 실사 탐방 사진",
+      "zh-Hant": "台北饒河街夜市福州世祖胡椒餅攤位實景照片",
+      "zh-Hans": "台北饶河街夜市福州世祖胡椒饼摊位实景照片",
+      en: "Real street stall of Fuzhou Pepper Bun at Raohe Night Market in Taipei",
+      ja: "台北・饒河街夜市の福州世祖胡椒餅の屋台実写写真",
+      ko: "타이베이 라오허제 야시장 푸저우 후추빵 노점 실사 사진",
+    },
+    count: {
+      zh: "73 城 · 5,127 間",
+      zhHans: "73 城 · 5,127 家",
+      en: "73 cities · 5,127 spots",
+      ja: "73都市 · 5,127店",
+      ko: "73개 도시 · 5,127곳",
+    },
+    route: {
+      zh: "台北 · 東京 · 上海 · 首爾 · 零業配創作者核對",
+      zhHans: "台北 · 东京 · 上海 · 首尔 · 零广告创作者核对",
+      en: "Taipei · Tokyo · Shanghai · Seoul · Creator-verified",
+      ja: "台北 · 東京 · 上海 · ソウル · 広告なし実地確認",
+      ko: "타이베이 · 도쿄 · 상하이 · 서울 · 실사 검증",
     },
     meta: {
       zh: "73 城 · 5,127 間實地核對店家",
@@ -504,11 +521,11 @@ export const EDITORIAL_DESTINATIONS: ReadonlyArray<EditorialDestination> = [
       ko: "73개 도시 · 5,127곳 실사 검증 맛집",
     },
     title: {
-      zh: "探索 73 城無業配創作者地圖",
-      zhHans: "探索 73 城无广创作者地图",
-      en: "Explore 73-city creator map",
-      ja: "73都市の広告なしグルメマップ",
-      ko: "73개 도시 광고 없는 크리에이터 지도",
+      zh: "探索無業配創作者地圖",
+      zhHans: "探索无广创作者地图",
+      en: "Creator food map",
+      ja: "広告なしグルメマップ",
+      ko: "광고 없는 크리에이터 지도",
     },
     desc: {
       zh: "每家店都標明真實創作者與原貼文出處，零業配、不混入買榜評分，打開瀏覽器就能直接篩選城市與品類。",
@@ -521,15 +538,29 @@ export const EDITORIAL_DESTINATIONS: ReadonlyArray<EditorialDestination> = [
   {
     id: "taipei-metro",
     href: "/metro",
-    photo: "/metro/images/04-dongmen/photos/dtf.webp",
-    width: 1080,
-    height: 608,
+    photo: "/assets/venues/ay-chung-ximen.webp",
+    width: 960,
+    height: 720,
     alt: {
-      "zh-Hant": "台北東門捷運站周邊老字號小籠包與街區美食實拍",
-      "zh-Hans": "台北东门捷运站周边老字号小笼包与街区美食实拍",
-      en: "Real storefront and soup dumplings near Dongmen MRT station in Taipei",
-      ja: "台北・東門駅周辺の定番グルメの実写写真",
-      ko: "타이베이 둥먼역 인근 대표 맛집 실사 사진",
+      "zh-Hant": "台北西門町阿宗麵線街頭門面與排隊人潮實景照片",
+      "zh-Hans": "台北西门町阿宗面线街头门面与排队人潮实景照片",
+      en: "Real storefront and street diners at Ah Chung Flour-Rice Noodle in Taipei",
+      ja: "台北・西門町の阿宗麺線の店舗と賑わいの実写写真",
+      ko: "타이베이 시먼딩 아종면선 실제 매장 앞 거리 풍경 사진",
+    },
+    count: {
+      zh: "109 站",
+      zhHans: "109 站",
+      en: "109 stations",
+      ja: "109駅",
+      ko: "109개 역",
+    },
+    route: {
+      zh: "東門永康街 · 雙連 · 中山赤峰街 · 大安",
+      zhHans: "东门永康街 · 双连 · 中山赤峰街 · 大安",
+      en: "Dongmen · Shuanglian · Zhongshan · Da'an",
+      ja: "東門・永康街 · 双連 · 中山・赤峰街 · 大安",
+      ko: "둥먼 융캉제 · 솽롄 · 중산 츠펑제 · 다안",
     },
     meta: {
       zh: "109 站 · 依出口步行距離整理",
@@ -566,6 +597,20 @@ export const EDITORIAL_DESTINATIONS: ReadonlyArray<EditorialDestination> = [
       ja: "上海・武康大楼の歴史的な街並みの実写写真",
       ko: "상하이 우캉맨션 거리 풍경 실사 사진",
     },
+    count: {
+      zh: "8 站",
+      zhHans: "8 站",
+      en: "8 stations",
+      ja: "8駅",
+      ko: "8개 역",
+    },
+    route: {
+      zh: "靜安寺 · 武康路安福路 · 南京西路 · 新天地",
+      zhHans: "静安寺 · 武康路安福路 · 南京西路 · 新天地",
+      en: "Jing'an · Wukang Rd · West Nanjing · Xintiandi",
+      ja: "静安寺 · 武康路・安福路 · 南京西路 · 新天地",
+      ko: "징안쓰 · 우캉루 · 난징시루 · 신톈디",
+    },
     meta: {
       zh: "8 站 · 本幫菜與老洋房散步",
       zhHans: "8 站 · 本帮菜与老洋房散步",
@@ -586,6 +631,56 @@ export const EDITORIAL_DESTINATIONS: ReadonlyArray<EditorialDestination> = [
       en: "Jing'an Temple, West Nanjing Road, Wukang Road, and Xintiandi linked into walkable food loops.",
       ja: "静安寺・南京西路・武康路・新天地を巡る、地元料理とカフェ散歩のガイド。",
       ko: "징안쓰, 난징시루, 우캉루, 신톈디의 로컬 식당과 카페 산책 코스를 한눈에.",
+    },
+  },
+  {
+    id: "travel-guides",
+    href: "/zh-tw/travel",
+    enHref: "/en/travel",
+    photo: "/trips/news-assets/discovery-live-tokyo.webp",
+    width: 1280,
+    height: 720,
+    alt: {
+      "zh-Hant": "黃昏東京鐵塔與城市街區天際線實拍風景",
+      "zh-Hans": "黄昏东京铁塔与城市街区天际线实拍风景",
+      en: "Tokyo Tower at dusk overlooking walkable city neighborhoods",
+      ja: "夕暮れの東京タワーと街並みの実写風景",
+      ko: "해 질 녘 도쿄 타워와 도심 풍경 실사 사진",
+    },
+    count: {
+      zh: "26+ 篇路線",
+      zhHans: "26+ 篇路线",
+      en: "26+ routes",
+      ja: "26+ ルート",
+      ko: "26+ 코스",
+    },
+    route: {
+      zh: "台北 · 上海 · 東京 · 京都 · 1–3 天步行指南",
+      zhHans: "台北 · 上海 · 东京 · 京都 · 1–3 天步行指南",
+      en: "Taipei · Shanghai · Tokyo · Kyoto · 1–3 day walks",
+      ja: "台北 · 上海 · 東京 · 京都 · 1–3日散策ガイド",
+      ko: "타이베이 · 상하이 · 도쿄 · 교토 · 1–3일 도보 코스",
+    },
+    meta: {
+      zh: "26+ 篇 · 1–3 天城市散步與食旅路線",
+      zhHans: "26+ 篇 · 1–3 天城市漫步与食旅路线",
+      en: "26+ guides · 1–3 day city food walks",
+      ja: "26+ ガイド · 1–3日の街歩き＆グルメコース",
+      ko: "26+ 가이드 · 1–3일 도시 미식 산책",
+    },
+    title: {
+      zh: "城市散步旅行攻略",
+      zhHans: "城市漫步旅行攻略",
+      en: "City walking travel guides",
+      ja: "都市の街歩きガイド",
+      ko: "도시 산책 여행 가이드",
+    },
+    desc: {
+      zh: "依散步動線整理的台北小吃、上海老洋房與東京街區指南，出發前直接照著走。",
+      zhHans: "依漫步动线整理的台北小吃、上海老洋房与东京街区指南，出发前直接照着走。",
+      en: "Neighborhood-paced food walks across Taipei, Shanghai, Tokyo, and Kyoto ready to follow on foot.",
+      ja: "台北グルメ、上海の洋館エリア、東京の街歩きを歩ける順路でまとめた旅行ガイド。",
+      ko: "타이베이·상하이·도쿄 동네 미식 산책 코스를 도보 동선 그대로 정리했습니다.",
     },
   },
 ];
