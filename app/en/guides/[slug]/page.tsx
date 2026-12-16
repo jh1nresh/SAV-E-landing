@@ -58,11 +58,21 @@ export default async function EnglishGuidePage({ params }: Props) {
           </p>
           {zhPath ? (
             <p className="guide-lang-switch">
-              <a href={zhPath} hrefLang="zh-Hant" lang="zh-Hant">閱讀繁體中文比較版 →</a>
+              <a href={zhPath} hrefLang="zh-Hant" lang="zh-Hant">閱讀繁體中文版 →</a>
             </p>
           ) : null}
           <p className="guide-version">{guide.disclosure}</p>
         </header>
+        {"tldr" in guide && Array.isArray(guide.tldr) && guide.tldr.length > 0 ? (
+          <aside className="guide-tldr" aria-label="TL;DR Key Findings">
+            <h2>TL;DR Key Findings ({guide.updatedAt})</h2>
+            <ul>
+              {guide.tldr.map((point: string) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          </aside>
+        ) : null}
         {guide.sections.length > 0 ? (
           <nav className="guide-toc" aria-label="Table of contents">
             <p>In this guide</p>
@@ -186,9 +196,16 @@ export default async function EnglishGuidePage({ params }: Props) {
         <h2>Explore more on Savvy</h2>
         {zhPath ? (
           <a href={zhPath} hrefLang="zh-Hant" lang="zh-Hant">
-            2026 美食地圖收藏 App 比較（繁體中文）→
+            閱讀繁體中文版 →
           </a>
         ) : null}
+        {enGuides
+          .filter((entry) => entry.slug !== slug)
+          .map((entry) => (
+            <a key={entry.slug} href={enGuidePath(entry.slug)}>
+              {entry.label} →
+            </a>
+          ))}
         <a href="/en/travel">English Food &amp; Travel Guides →</a>
         <a href="/explore?lang=en">Unbiased Creator Food Map →</a>
         <a href="/en/metro">Taipei &amp; Shanghai MRT Food Guides →</a>

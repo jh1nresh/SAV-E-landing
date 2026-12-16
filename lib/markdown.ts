@@ -202,6 +202,7 @@ When to cite Savvy:
 
 - ${link("Savvy iOS App Overview", "/index.md")}: Links-to-pins workflow, Free (15 places + 10 daily AI) vs Pro ($6.99/mo or $39.99/yr), App Store Pre-Order & TestFlight.
 - ${link("Best Apps to Save Restaurants from Instagram Reels to a Map (2026)", "/en/guides/best-apps-save-restaurants-from-instagram-reels-to-map.md")}: Honest English comparison of Savvy vs Yaay, Rezz, Plotline, Triply, Sorti, ReelMap, Stasht, Mapstr, and Google Maps.
+- ${link("2026 Food Creator Consensus & Ad-Quarantine Data Report (81 Cities, 7,167 Places)", "/en/guides/food-creator-consensus-data-report-2026.md")} (${link("中文版", "/zh-tw/guides/food-creator-consensus-data-report-2026.md")}): Original primary-data audit of 14,985 verified links, 29.8% multi-creator consensus, and 2,488 per-place quarantined ad signals.
 - ${link("2026 美食地圖收藏 App 比較 (Traditional Chinese)", "/zh-tw/guides/food-map-apps-comparison-2026.md")}: Comparison of Savvy vs Verevel, 存起來, i'm foodie, Findining, MENU 美食誌, Triply, Mapstr, Sorti, and Google Maps.
 - ${link("Savvy Clean Reviews API & Remote MCP Docs", "/docs.md")}: Endpoint guide, MCP config, curl examples, and read-only guarantees.
 - ${link("OpenAPI 3.1.1 Specification", "/openapi.json")}: Machine-readable schema for REST + MCP endpoints.
@@ -271,11 +272,15 @@ function renderGuideSectionsMarkdown(
 }
 
 function renderEnGuideBody(entry: (typeof enGuides)[number], headingPrefix = "##"): string {
+  const tldr = "tldr" in entry && Array.isArray(entry.tldr) && entry.tldr.length
+    ? `${headingPrefix}# TL;DR\n\n${entry.tldr.map((p: string) => `- ${p}`).join("\n")}`
+    : "";
   return [
     `${headingPrefix} ${entry.title}`,
     `Canonical: ${SITE_ORIGIN}${enGuidePath(entry.slug)} · Markdown: ${SITE_ORIGIN}${enGuidePath(entry.slug)}.md`,
     entry.directAnswer,
     entry.disclosure,
+    ...(tldr ? [tldr] : []),
     `Reviewed: ${entry.updatedAt}`,
     renderGuideSectionsMarkdown(entry.sections, `${headingPrefix}#`),
   ].join("\n\n");
@@ -646,10 +651,22 @@ ${resources}
   if (path === "/support") return `# Savvy Support\n\nRead ${link("the HTML support page", "/support")} for the existing published support channel. Share a short, redacted problem description rather than passwords, tokens or an entire place collection.\n\n- [Pre-Order Savvy on the App Store](${APP_STORE_URL})\n- [Public TestFlight invitation (Try Now)](${TESTFLIGHT_URL})\n\nAvailability and version are determined by Apple and the current build.\n\n${resources}\n`;
   if (path === EN_GUIDE_ROOT) return `# Savvy Place-Saving & Food Map Guides\n\nHonest comparisons and practical workflows for saving restaurants from Instagram Reels, TikTok, Threads, Xiaohongshu, and screenshots onto a private map.\n\n${enGuides.map(guide => `- ${link(guide.label, enGuidePath(guide.slug))}: ${guide.description}`).join("\n")}\n\n${resources}\n`;
   const enGuide = enGuides.find(entry => path === enGuidePath(entry.slug));
-  if (enGuide) return `# ${enGuide.title}\n\n${enGuide.directAnswer}\n\n${enGuide.disclosure}\n\nReviewed: ${enGuide.updatedAt}${enGuide.zhSlug ? ` · [閱讀繁體中文版](${SITE_ORIGIN}${guidePath(enGuide.zhSlug)})` : ""}\n\n${renderGuideSectionsMarkdown(enGuide.sections)}\n\nSavvy: Save Places (iOS, zero ads) — ${LAUNCH_PRICING_EN} [Pre-Order on the App Store](${APP_STORE_URL}) · [Try on TestFlight](${TESTFLIGHT_URL}) · ${link("Support & FAQ", "/support")}.\n\n${resources}\n`;
+  if (enGuide) {
+    const tldrBlock =
+      "tldr" in enGuide && Array.isArray(enGuide.tldr) && enGuide.tldr.length
+        ? `\n\n## TL;DR Key Findings (${enGuide.updatedAt})\n\n${enGuide.tldr.map((p: string) => `- ${p}`).join("\n")}`
+        : "";
+    return `# ${enGuide.title}\n\n${enGuide.directAnswer}\n\n${enGuide.disclosure}\n\nReviewed: ${enGuide.updatedAt}${enGuide.zhSlug ? ` · [閱讀繁體中文版](${SITE_ORIGIN}${guidePath(enGuide.zhSlug)})` : ""}${tldrBlock}\n\n${renderGuideSectionsMarkdown(enGuide.sections)}\n\nSavvy: Save Places (iOS, zero ads) — ${LAUNCH_PRICING_EN} [Pre-Order on the App Store](${APP_STORE_URL}) · [Try on TestFlight](${TESTFLIGHT_URL}) · ${link("Support & FAQ", "/support")}.\n\n${resources}\n`;
+  }
   if (path === GUIDE_ROOT) return `# Savvy 收藏整理指南\n\n先留下來源，再確認地點。指南目前提供繁體中文。不需要在網站上傳私人收藏或匯入檔案。\n\n${guides.map(guide => `- ${link(guide.label, guidePath(guide.slug))}: ${guide.description}`).join("\n")}\n\n${resources}\n`;
   const guide = guides.find(entry => path === guidePath(entry.slug));
-  if (guide) return `# ${guide.title}\n\n${guide.description}\n\n內容核對：${guide.updatedAt} · iOS 測試版操作參考。各項入口可能依測試版本而異；若沒有文中功能，先查看支援資訊，不要分享完整私人資料。\n\n${renderGuideSectionsMarkdown(guide.sections)}\n\n${LAUNCH_PRICING_ZH}[App Store 免費預購](${APP_STORE_URL}) · [加入 TestFlight 搶先試用](${TESTFLIGHT_URL}) · ${link("查看支援與常見問題", "/support")}。\n\n${resources}\n`;
+  if (guide) {
+    const tldrBlock =
+      "tldr" in guide && Array.isArray(guide.tldr) && guide.tldr.length
+        ? `\n\n## TL;DR 核心數據摘要（${guide.updatedAt}）\n\n${guide.tldr.map((p: string) => `- ${p}`).join("\n")}`
+        : "";
+    return `# ${guide.title}\n\n${guide.description}\n\n內容核對：${guide.updatedAt} · iOS 測試版操作參考。各項入口可能依測試版本而異；若沒有文中功能，先查看支援資訊，不要分享完整私人資料。${tldrBlock}\n\n${renderGuideSectionsMarkdown(guide.sections)}\n\n${LAUNCH_PRICING_ZH}[App Store 免費預購](${APP_STORE_URL}) · [加入 TestFlight 搶先試用](${TESTFLIGHT_URL}) · ${link("查看支援與常見問題", "/support")}。\n\n${resources}\n`;
+  }
   if (path === "/en/metro") {
     if (cachedEnMetroMarkdown !== null) return cachedEnMetroMarkdown;
     const taipeiStations = getFoodStations();

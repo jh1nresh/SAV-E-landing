@@ -125,6 +125,13 @@ const TRAVEL_COVERS: Record<string, EditorialCover> = {
     subtitleEn: "Taipei Zoo · Half-day walk",
     tone: "botanical",
   },
+  "where-to-stay-in-taipei-by-mrt": {
+    kind: "plate",
+    code: "TPE",
+    subtitle: "台北捷運五大住宿圈比較",
+    subtitleEn: "Taipei MRT Hotels · 5 Districts",
+    tone: "slate",
+  },
   "busan-haeundae-capsule-or-beach-train": {
     kind: "plate",
     code: "PUS",

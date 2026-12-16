@@ -1,0 +1,464 @@
+{
+  "slug": "where-to-stay-in-taipei-by-mrt",
+  "enOnly": true,
+  "title": "Where to Stay in Taipei by MRT (2026): Ximen, Zhongshan, Da'an, Xinyi & Taipei Main Compared",
+  "region": "Taiwan",
+  "city": "Taipei",
+  "date": "2026-12-16",
+  "description": "Compare Taipei's 5 best MRT hotel neighborhoods—Ximen, Zhongshan, Da'an, Xinyi/Taipei 101, and Taipei Main Station—by airport transit time, nightly budget, food walkability, and curated hotel picks.",
+  "tldr": [
+    "Best all-around base for first-timers who want boutique hotels, cafes, and easy 2-line MRT transfers: Zhongshan (Red + Green Lines, 1 stop from Taipei Main Station).",
+    "Best for budget-friendly stays, late-night street food, and direct Blue + Green Line access: Ximen (1 stop from Taipei Main Station and Airport MRT).",
+    "Best for quiet tree-lined streets, foodies, and Yongkang Street / Michelin dining: Da'an & Dongmen (Red, Brown & Orange Lines).",
+    "Best for 5-star luxury, Taipei 101 skyline views, and upscale malls: Xinyi / Taipei 101 (Red + Blue Lines).",
+    "Best for early HSR bullet trains to Tainan/Kaohsiung or direct Taoyuan Airport MRT luggage drop-off: Taipei Main Station."
+  ],
+  "places": [
+    {
+      "name": "台北西門町捷運周邊精選飯店",
+      "nameEn": "Ximen MRT District Hotels (Blue & Green Line Base)",
+      "localName": "西門町商圈（捷運西門站 6 號出口）",
+      "localAddress": "台北市萬華區中華路一段與成都路步行圈",
+      "metro": "捷運板南線／松山新店線西門站（距台北車站 1 站）",
+      "metroEn": "MRT Blue & Green Line Ximen Station (1 stop from Taipei Main & Airport MRT)",
+      "category": "西門町住宿・高CP首選",
+      "categoryEn": "Ximen · Budget & First-Timer Hotel Hub",
+      "curation": "平日約 NT$2,400–NT$4,500／晚。台北夜生活、宵夜與平價設計旅店最密集的區域，下樓步行即達西門紅樓與經典小吃。",
+      "curationEn": "Typical rates US$75–$145/night. Taipei's liveliest pedestrian district with late-night street food, budget-to-midrange design hotels, and effortless 1-stop access to Taipei Main Station.",
+      "mapHref": "https://maps.apple.com/?q=Ximen+Station+Taipei+Taiwan",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://www.trip.com/hotels/list?city=617&keyword=Ximending&Allianceid=11467744&SID=336761006&trip_sub1=web_where-to-stay-in-taipei-by-mrt_ximen&locale=en-US",
+      "ticketLabel": "Trip.com 查西門町飯店",
+      "ticketLabelEn": "Compare Ximen hotels on Trip.com"
+    },
+    {
+      "name": "台北中山站赤峰街設計旅宿圈",
+      "nameEn": "Zhongshan MRT Boutique & Cafe District Hotels",
+      "localName": "捷運中山站・南西赤峰街商圈",
+      "localAddress": "台北市中山區南京西路與中山北路二段步行圈",
+      "metro": "捷運淡水信義線／松山新店線中山站（距台北車站 1 站）",
+      "metroEn": "MRT Red & Green Line Zhongshan Station (1 stop from Taipei Main, 10-min walk to Ningxia Night Market)",
+      "category": "中山區住宿・咖啡選物",
+      "categoryEn": "Zhongshan · Boutique & Foodie Hotel Hub",
+      "curation": "平日約 NT$3,200–NT$6,500／晚。結合日系百貨、赤峰街獨立咖啡與寧夏夜市步行圈，兼具質感與極高交通效率。",
+      "curationEn": "Typical rates US$100–$210/night. Best overall balance of calm design hotels, indie coffee alleys in Chifeng Street, Ningxia Night Market walks, and direct Red + Green MRT lines.",
+      "mapHref": "https://maps.apple.com/?q=Zhongshan+Station+Taipei+Taiwan",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://www.trip.com/hotels/list?city=617&keyword=Zhongshan&Allianceid=11467744&SID=336761006&trip_sub1=web_where-to-stay-in-taipei-by-mrt_zhongshan&locale=en-US",
+      "ticketLabel": "Trip.com 查中山站飯店",
+      "ticketLabelEn": "Compare Zhongshan hotels on Trip.com"
+    },
+    {
+      "name": "台北遠東香格里拉（大安區）",
+      "nameEn": "Shangri-La Far Eastern, Taipei (Da'an)",
+      "localName": "台北遠東香格里拉",
+      "localAddress": "台北市大安區敦化南路二段201號",
+      "metro": "捷運文湖線六張犁站步行約 7 分鐘・近大安站與敦南林蔭大道",
+      "metroEn": "7-min walk from MRT Liuzhangli / quick cab to Da'an & Yongkang Street",
+      "category": "大安區住宿・五星地標",
+      "categoryEn": "Da'an · 5-Star Luxury Hotel",
+      "curation": "平日約 NT$6,500+／晚。坐落台北最安靜優雅的敦南林蔭大道，避開信義商圈吵雜人潮同時坐擁 43F 台北 101 天際線與頂樓泳池。",
+      "curationEn": "Typical rates US$210–$360+/night. Classic 5-star anchor on Taipei's quiet tree-lined Dunhua South Boulevard, combining rooftop pool skyline views with calm residential dining lanes.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%E9%81%A0%E6%9D%B1%E9%A6%99%E6%A0%BC%E9%87%8C%E6%8B%89+%E5%8F%B0%E5%8C%97%E5%B8%82%E5%A4%A7%E5%AE%89%E5%8D%80%E6%95%A6%E5%8C%96%E5%8D%97%E8%B7%AF%E4%BA%8C%E6%AE%B5201%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://www.trip.com/hotels/detail/?cityEnName=Taipei&cityId=617&hotelId=701420&Allianceid=11467744&SID=336761006&trip_sub1=web_where-to-stay-in-taipei-by-mrt_shangrila&locale=en-US",
+      "ticketLabel": "Trip.com 查遠東香格里拉",
+      "ticketLabelEn": "Check Shangri-La Taipei on Trip.com"
+    },
+    {
+      "name": "國聯大飯店（大安・國父紀念館）",
+      "nameEn": "United Hotel Taipei (Da'an / Sun Yat-sen Memorial Hall)",
+      "localName": "國聯大飯店",
+      "localAddress": "台北市大安區光復南路200號",
+      "metro": "捷運板南線國父紀念館站 1 號出口步行 1 分鐘",
+      "metroEn": "1-min walk from MRT Blue Line Sun Yat-sen Memorial Hall Exit 1",
+      "category": "大安東區・翻新設計",
+      "categoryEn": "Da'an East · Renovated Mid-Upscale Hotel",
+      "curation": "平日約 NT$3,500–NT$5,800／晚。近年全面翻新，緊鄰台北大巨蛋與東區美食巷弄，搭藍線 1 站直達信義區、4 站直達台北車站。",
+      "curationEn": "Typical rates US$115–$190/night. Freshly renovated right beside Exit 1 of the Blue Line and Taipei Dome—one stop from Xinyi malls and walkable to Da'an's best noodle shops and bars.",
+      "mapHref": "https://maps.apple.com/?q=%E5%9C%8B%E8%81%AF%E5%A4%A7%E9%A3%AF%E5%BA%97+%E5%8F%B0%E5%8C%97%E5%B8%82%E5%A4%A7%E5%AE%89%E5%8D%80%E5%85%89%E5%BE%A9%E5%8D%97%E8%B7%AF200%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://www.trip.com/hotels/detail/?cityEnName=Taipei&cityId=617&hotelId=700965&Allianceid=11467744&SID=336761006&trip_sub1=web_where-to-stay-in-taipei-by-mrt_united&locale=en-US",
+      "ticketLabel": "Trip.com 查國聯大飯店",
+      "ticketLabelEn": "Check United Hotel on Trip.com"
+    },
+    {
+      "name": "台北君悅酒店（信義區 101）",
+      "nameEn": "Grand Hyatt Taipei (Xinyi / Taipei 101)",
+      "localName": "台北君悅酒店",
+      "localAddress": "台北市信義區松壽路2號",
+      "metro": "捷運淡水信義線台北 101／世貿站步行 2 分鐘",
+      "metroEn": "2-min walk from MRT Red Line Taipei 101/World Trade Center Station",
+      "category": "信義核心・五星旗艦",
+      "categoryEn": "Xinyi · Flagship 5-Star Hotel",
+      "curation": "平日約 NT$6,000+／晚。空橋直通台北 101 與信義百貨空橋網，商務、家庭與重視大坪數與泳池設施旅客的信義區指標首選。",
+      "curationEn": "Typical rates US$200–$350+/night. Flagship 5-star stay connected by skybridge to Taipei 101 and Xinyi department stores, with spacious rooms, outdoor pool, and direct Red Line MRT access.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%E5%90%9B%E6%82%85%E9%85%92%E5%BA%97+%E5%8F%B0%E5%8C%97%E5%B8%82%E4%BF%A1%E7%BE%A9%E5%8D%80%E6%9D%BE%E5%A3%BD%E8%B7%AF2%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://www.trip.com/hotels/detail/?cityEnName=Taipei&cityId=617&hotelId=700922&Allianceid=11467744&SID=336761006&trip_sub1=web_where-to-stay-in-taipei-by-mrt_grandhyatt&locale=en-US",
+      "ticketLabel": "Trip.com 查台北君悅房價",
+      "ticketLabelEn": "Check Grand Hyatt Taipei on Trip.com"
+    },
+    {
+      "name": "台北車站機捷直達周邊飯店",
+      "nameEn": "Taipei Main Station & Airport MRT Hotels",
+      "localName": "台北車站・桃園機場捷運 A1 站周邊",
+      "localAddress": "台北市中正區忠孝西路一段與鄭州路步行圈",
+      "metro": "桃園機場捷運 A1 站／台灣高鐵／台北捷運紅線＆藍線交會",
+      "metroEn": "Taoyuan Airport MRT A1 (35 min Express from TPE) + Taiwan HSR + Red & Blue MRT",
+      "category": "台北車站・機場高鐵轉運",
+      "categoryEn": "Taipei Main · Airport MRT & HSR Transit Hub",
+      "curation": "平日約 NT$2,600–NT$5,000／晚。35 分鐘直達車下機直接拖行李入住，隔天搭台灣高鐵衝台南、高雄或搭九份包車集合最省時。",
+      "curationEn": "Typical rates US$85–$165/night. Unbeatable for 35-minute Taoyuan Airport MRT Express arrivals, early Taiwan HSR trains south, and Jiufen/Yehliu day-tour meeting points.",
+      "mapHref": "https://maps.apple.com/?q=Taipei+Main+Station+Taipei+Taiwan",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://www.trip.com/hotels/list?city=617&keyword=Taipei+Main+Station&Allianceid=11467744&SID=336761006&trip_sub1=web_where-to-stay-in-taipei-by-mrt_mainstation&locale=en-US",
+      "ticketLabel": "Trip.com 查台北車站飯店",
+      "ticketLabelEn": "Compare Taipei Main hotels on Trip.com"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "Taipei's 5 Best MRT Neighborhoods Compared",
+      "paragraphs": [
+        {
+          "text": "Picking where to stay in Taipei comes down to which MRT lines sit outside your lobby and whether you prioritize nightlife, quiet residential cafes, luxury shopping, or zero-transfer airport and HSR transit."
+        }
+      ],
+      "table": {
+        "caption": "2026 Taipei MRT Neighborhood Comparison (Ximen vs Zhongshan vs Da'an vs Xinyi vs Taipei Main)",
+        "columns": [
+          "Neighborhood",
+          "MRT Lines",
+          "From TPE Airport",
+          "Typical Nightly Rate",
+          "Best For"
+        ],
+        "rows": [
+          [
+            "Ximen",
+            "Blue + Green",
+            "~45 min (Airport MRT + 1 stop or walk)",
+            "US$75–$145",
+            "First-timers on a budget, late-night street food, energetic nightlife"
+          ],
+          [
+            "Zhongshan",
+            "Red + Green",
+            "~45 min (Airport MRT + 1 Red Line stop)",
+            "US$100–$210",
+            "Best all-around balance: boutique hotels, indie cafes, Ningxia Night Market"
+          ],
+          [
+            "Da'an / Dongmen",
+            "Red + Brown + Orange",
+            "~50–55 min (Airport MRT + Red Line)",
+            "US$115–$320",
+            "Foodies, quiet leafy streets, Yongkang Street, repeat visitors"
+          ],
+          [
+            "Xinyi / Taipei 101",
+            "Red + Blue",
+            "~55–60 min (Airport MRT + Red Line or taxi)",
+            "US$180–$380+",
+            "5-star luxury hotels, Taipei 101 views, upscale dining & malls"
+          ],
+          [
+            "Taipei Main Station",
+            "Airport MRT + HSR + Red + Blue",
+            "35 min direct Express (zero transfers)",
+            "US$85–$165",
+            "Short layovers, heavy luggage, early HSR trains & day-tour pickups"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Booking Hotels, Jiufen Day Tours & Taiwan eSIM",
+      "paragraphs": [
+        {
+          "text": "Compare hotel rates, northeast-coast day tours, airport transfers, and instant Taiwan 5G eSIM plans across trusted booking platforms:"
+        }
+      ],
+      "table": {
+        "caption": "Recommended Platforms for Taipei Hotels, Day Tours, Airport Transfers & eSIM",
+        "columns": [
+          "Platform",
+          "Best Use Case",
+          "Recommended Booking",
+          "Why Travelers Use It"
+        ],
+        "rows": [
+          [
+            "Trip.com",
+            "Taipei MRT district hotels",
+            "Ximen, Zhongshan, Da'an, Xinyi & Taipei Main Station rooms",
+            "Strong Asia hotel inventory, instant confirmation, and clear free-cancellation filters"
+          ],
+          [
+            "Klook",
+            "High-value Taipei day tours",
+            "Jiufen, Shifen & Yehliu Geopark coach day tours from Taipei Main / Ximen",
+            "Instant mobile QR vouchers with English-speaking guides and direct hotel/station pickup"
+          ],
+          [
+            "KKday",
+            "Airport transfers & rail combos",
+            "Private TPE airport pickup & Taiwan HSR tourist discount passes",
+            "Taiwan-headquartered platform with competitive local transfers and small-group excursions"
+          ],
+          [
+            "Airalo",
+            "Instant Taiwan 5G eSIM",
+            "Taiwan travel eSIM data plan (no physical SIM swap)",
+            "Activate before boarding so you have data the moment you step off at TPE Airport"
+          ]
+        ]
+      }
+    }
+  ],
+  "en": {
+    "title": "Where to Stay in Taipei by MRT (2026): Ximen, Zhongshan, Da'an, Xinyi & Taipei Main Compared",
+    "region": "Taiwan",
+    "city": "Taipei",
+    "description": "Compare Taipei's 5 best MRT hotel neighborhoods—Ximen, Zhongshan, Da'an, Xinyi/Taipei 101, and Taipei Main Station—by Taoyuan Airport MRT time, nightly rates, walkable food, and curated hotel picks.",
+    "tldr": [
+      "Best overall neighborhood for most travelers: Zhongshan (Red + Green MRT lines, 1 stop from Taipei Main, walkable to Chifeng Street cafes and Ningxia Night Market).",
+      "Best for budget-friendly stays & energetic late-night street food: Ximen (Blue + Green MRT lines, 10–12 min walk or 1 stop from Airport MRT A1).",
+      "Best for food lovers & quiet tree-lined neighborhoods: Da'an / Dongmen (walkable to Yongkang Street beef noodles, shaved ice, and indie cocktail bars).",
+      "Best for 5-star luxury, spacious rooms & skyline views: Xinyi / Taipei 101 (home to Grand Hyatt Taipei and direct skybridges to Taipei 101).",
+      "Best for zero-transfer 35-minute Taoyuan Airport MRT Express arrivals, early Taiwan HSR trains south, and Jiufen/Yehliu day-tour pickups: Taipei Main Station."
+    ],
+    "sections": [
+      {
+        "heading": "Taipei's 5 Best MRT Hotel Districts Side-by-Side",
+        "paragraphs": [
+          {
+            "text": "Taipei's MRT is fast, spotless, and English-signed, so staying within a 5-minute walk of a two-line interchange station saves 30–45 minutes every day. Use the decision table below to match your travel style, luggage plan, and nightly budget before checking live hotel availability:"
+          }
+        ],
+        "table": {
+          "caption": "2026 Taipei MRT Neighborhood Comparison: Transit, Nightly Rates, Atmosphere & Food",
+          "columns": [
+            "District",
+            "MRT Lines",
+            "TPE Airport Transit",
+            "Typical Nightly Rate",
+            "Atmosphere & Walkable Food"
+          ],
+          "rows": [
+            [
+              "Ximen",
+              "Blue (BL11) + Green (G12)",
+              "~45 min (Airport MRT A1 + 1 stop or 12-min walk)",
+              "US$75–$145",
+              "Neon pedestrian zone, late-night snacks, Ah Chung Flour-Rice Noodle, budget-friendly design hotels"
+            ],
+            [
+              "Zhongshan",
+              "Red (R11) + Green (G14)",
+              "~45 min (Airport MRT A1 + 1 Red Line stop)",
+              "US$100–$210",
+              "Polished cafes, Japanese bistros, Chifeng Street boutiques, 10-min walk to Ningxia Night Market"
+            ],
+            [
+              "Da'an / Dongmen",
+              "Red (R05/R07) + Brown + Orange",
+              "~50–55 min (Airport MRT + Red Line)",
+              "US$115–$320",
+              "Leafy residential lanes, Yongkang Street eats, Michelin Bib Gourmand beef noodles & craft bars"
+            ],
+            [
+              "Xinyi / Taipei 101",
+              "Red (R03) + Blue (BL18)",
+              "~55–60 min (Airport MRT + Red Line or ~45 min cab)",
+              "US$180–$380+",
+              "International 5-star hotels, Taipei 101 skyline views, luxury malls, Tonghua/Linjiang Night Market"
+            ],
+            [
+              "Taipei Main Station",
+              "Airport MRT A1 + HSR + Red + Blue",
+              "35 min direct Express (zero transfers)",
+              "US$85–$165",
+              "Maximum transit convenience for Taiwan HSR south, early flights & Jiufen/Yehliu group tours"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "1. Zhongshan (Red + Green Line): Best All-Around Base for First-Timers & Couples",
+        "paragraphs": [
+          {
+            "text": "If you want one neighborhood that balances polished modern hotels, calm sidewalks, independent coffee shops, and two-line MRT convenience, book near Zhongshan Station. You are one Red Line stop north of Taipei Main Station, a 10-minute walk from Michelin-packed Ningxia Night Market, and directly on the Green Line to Raohe Night Market without transferring.",
+            "links": [
+              {
+                "label": "Explore Zhongshan MRT food map",
+                "href": "https://savvy.jeezlabs.io/en/metro/zhongshan"
+              },
+              {
+                "label": "Raohe vs Ningxia Night Market guide",
+                "href": "https://savvy.jeezlabs.io/en/travel/taipei-raohe-vs-ningxia-night-market"
+              }
+            ]
+          },
+          {
+            "text": "Watch-out: Hotels right along Linsen North Road lean nightlife-heavy after 10 PM; for a quieter boutique vibe, pick stays west of Zhongshan North Road or near Nanjing West Road exits 1–4."
+          }
+        ]
+      },
+      {
+        "heading": "2. Ximen (Blue + Green Line): Best Budget Value & Late-Night Street Food",
+        "paragraphs": [
+          {
+            "text": "Ximen is Taipei's high-energy neon pedestrian district—often compared to a smaller, friendlier Shibuya or Myeongdong. Hotels here offer Taipei's strongest value under US$130/night, and you stay directly on the Blue Line (one stop from Taipei Main Station, straight east to Da'an and Xinyi) plus the Green Line to Songshan/Raohe.",
+            "links": [
+              {
+                "label": "Explore Ximen MRT food map",
+                "href": "https://savvy.jeezlabs.io/en/metro/ximen"
+              },
+              {
+                "label": "Taipei Blue Line food hub",
+                "href": "https://savvy.jeezlabs.io/en/metro/lines/blue-line"
+              }
+            ]
+          },
+          {
+            "text": "Watch-out: Entry-level rooms in Ximen can be compact or windowless—always filter for \"window\" room descriptions before paying, and consider Zhongshan or Da'an if you are a light sleeper."
+          }
+        ]
+      },
+      {
+        "heading": "3. Da'an & Dongmen (Red + Brown + Orange Lines): Best for Foodies & Quiet Stays",
+        "paragraphs": [
+          {
+            "text": "Repeat visitors almost always graduate to Da'an. The leafy streets between Dongmen (Yongkang Street), Da'an Forest Park, and Dunhua South Road house Taipei's highest concentration of acclaimed beef noodle shops, artisanal bakeries, and quiet upscale stays like Shangri-La Far Eastern and the newly renovated United Hotel on the Blue Line edge.",
+            "links": [
+              {
+                "label": "Explore Da'an MRT food map",
+                "href": "https://savvy.jeezlabs.io/en/metro/daan"
+              },
+              {
+                "label": "Explore Dongmen / Yongkang Street food map",
+                "href": "https://savvy.jeezlabs.io/en/metro/dongmen"
+              }
+            ]
+          },
+          {
+            "text": "Because the Red Line connects Da'an directly to Taipei 101 (2 stops east), Chiang Kai-shek Memorial Hall, Zhongshan, and Beitou hot springs without changing trains, Da'an works effortlessly for 4-to-7-day trips.",
+            "links": [
+              {
+                "label": "Taipei Red Line food hub",
+                "href": "https://savvy.jeezlabs.io/en/metro/lines/red-line"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "4. Xinyi / Taipei 101 (Red + Blue Line): Best for 5-Star Luxury & Modern Convenience",
+        "paragraphs": [
+          {
+            "text": "Xinyi is Taipei's sleekest modern district—wide pedestrian skybridges, international 5-star flagships (Grand Hyatt Taipei, eslite hotel near Songshan Cultural Park), rooftop cocktail bars, and direct Red Line / Blue Line links. It is ideal for families wanting larger rooms and pools, business travelers, or anyone planning a Taipei 101 New Year's Eve trip.",
+            "links": [
+              {
+                "label": "Explore Taipei 101 MRT food map",
+                "href": "https://savvy.jeezlabs.io/en/metro/taipei-101-world-trade-center"
+              },
+              {
+                "label": "Explore Taipei City Hall MRT food map",
+                "href": "https://savvy.jeezlabs.io/en/metro/taipei-city-hall"
+              }
+            ]
+          },
+          {
+            "text": "Watch-out: Traditional local street food is scarcer inside the mall core—walk 12–15 minutes west to Linjiang (Tonghua) Night Market or ride the Blue Line 1–2 stops to Sun Yat-sen Memorial Hall and Zhongxiao Dunhua for casual local dining."
+          }
+        ]
+      },
+      {
+        "heading": "5. Taipei Main Station (Airport MRT A1 + HSR): Best for Short Trips & Day-Tour Pickups",
+        "paragraphs": [
+          {
+            "text": "Choose Taipei Main Station if you arrive late at night with large suitcases, have an early morning flight out of Taoyuan International Airport (TPE), or plan multiple day trips via Taiwan High Speed Rail (HSR) and northeast-coast group vans (Jiufen, Shifen, Yehliu). The Taoyuan Airport MRT Express drops you at Station A1 in 35 minutes flat, and in-town baggage check-in is available right at A1 for select airlines.",
+            "links": [
+              {
+                "label": "Explore Taipei Main Station food map",
+                "href": "https://savvy.jeezlabs.io/en/metro/taipei-main-station"
+              }
+            ]
+          },
+          {
+            "text": "Watch-out: Taipei Main Station's underground maze has dozens of exits—pick a hotel near Exit M3/M8 or Airport MRT A1 rather than deep inside the rear bus-terminal alleys so walking with rollers stays simple."
+          }
+        ]
+      },
+      {
+        "heading": "Booking Hotels, Jiufen Day Tours & Taiwan eSIM: Platform Comparison",
+        "paragraphs": [
+          {
+            "text": "Once you choose your MRT district, lock in flexible free-cancellation hotel rates first (especially for cherry-blossom March–April and autumn October–December peaks), then add a Jiufen/Yehliu day trip and an instant Taiwan 5G eSIM so you land with MRT navigation ready:"
+          }
+        ],
+        "table": {
+          "caption": "Recommended Platforms for Taipei Hotels, Day Tours, Airport Transfers & eSIM",
+          "columns": [
+            "Platform",
+            "Best Use Case",
+            "Recommended Booking",
+            "Why Travelers Use It"
+          ],
+          "rows": [
+            [
+              "Trip.com",
+              "Taipei MRT district hotels",
+              "Ximen, Zhongshan, Da'an, Xinyi & Taipei Main Station rooms",
+              "Strong Asia hotel inventory, instant confirmation, and clear free-cancellation filters"
+            ],
+            [
+              "Klook",
+              "High-value Taipei day tours",
+              "Jiufen, Shifen & Yehliu Geopark coach day tours from Taipei Main / Ximen",
+              "Instant mobile QR vouchers with English-speaking guides and direct hotel/station pickup"
+            ],
+            [
+              "KKday",
+              "Airport transfers & rail combos",
+              "Private TPE airport pickup & Taiwan HSR tourist discount passes",
+              "Taiwan-headquartered platform with competitive local transfers and small-group excursions"
+            ],
+            [
+              "Airalo",
+              "Instant Taiwan 5G eSIM",
+              "Taiwan travel eSIM data plan (no physical SIM swap)",
+              "Activate before boarding so you have data the moment you step off at TPE Airport"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "What is the best area to stay in Taipei for first-time visitors?",
+        "a": "Zhongshan is the best all-around base for most first-time visitors because it sits on both the Red and Green MRT lines (one stop from Taipei Main Station), offers calm boutique hotels and indie cafes, and sits within walking distance of Ningxia Night Market. Pick Ximen instead if you want lower nightly rates and bustling late-night street life."
+      },
+      {
+        "q": "Should I stay in Ximen or Xinyi in Taipei?",
+        "a": "Choose Ximen for budget-to-midrange hotels (US$75–$145/night), casual street food, and faster access to Taoyuan Airport MRT and Taipei Main Station. Choose Xinyi for 5-star international hotels (US$180–$380+/night), larger rooms, upscale malls, and direct Taipei 101 views."
+      },
+      {
+        "q": "Is Taipei Main Station a good neighborhood to stay in?",
+        "a": "Yes for short 2–3 night stays, heavy luggage, early Taiwan HSR trains to Tainan or Kaohsiung, and Jiufen/Yehliu day-tour departures—the Taoyuan Airport MRT Express reaches Station A1 in 35 minutes with zero transfers. However, Zhongshan and Da'an have noticeably better immediate street atmosphere and neighborhood dining."
+      },
+      {
+        "q": "How far is Taoyuan Airport (TPE) from central Taipei hotels?",
+        "a": "The Taoyuan Airport MRT Express (purple train) takes 35 minutes from TPE Terminal 1/2 to Taipei Main Station (A1) for NT$160. From A1, add 10–15 minutes to reach Ximen or Zhongshan, or 20–25 minutes to reach Da'an or Xinyi by MRT or taxi."
+      }
+    ]
+  }
+}

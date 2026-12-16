@@ -46,6 +46,16 @@ export default async function GuidePage({ params }: Props) {
           ) : null}
           <p className="guide-version">各項入口可能依測試版本而異。若你的版本沒有文中功能，先<a href="/support">查看支援資訊</a>；不要為了套用步驟而分享完整私人資料。</p>
         </header>
+        {"tldr" in guide && Array.isArray(guide.tldr) && guide.tldr.length > 0 ? (
+          <aside className="guide-tldr" aria-label="TL;DR 核心數據摘要">
+            <h2>TL;DR 核心數據摘要（{guide.updatedAt}）</h2>
+            <ul>
+              {guide.tldr.map((point: string) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          </aside>
+        ) : null}
         <nav className="guide-toc" aria-label="本篇目錄">
           <p>這篇可以幫你</p>
           <ol>{guide.sections.map((section, index) => <li key={section.heading}><a href={`#step-${index}`}>{section.heading}</a></li>)}</ol>
@@ -56,7 +66,7 @@ export default async function GuidePage({ params }: Props) {
             {section.blocks.map((block, blockIndex) => {
               const key = `${index}-${blockIndex}`;
               if (block.type === "steps" && "items" in block) return <ol key={key}>{block.items?.map((item, itemIndex) => <li id={`instruction-${index}-${blockIndex}-${itemIndex}`} key={item}>{item}</li>)}</ol>;
-              if (block.type === "question" && "text" in block) return <h3 key={key}>{block.text}</h3>;
+              if ((block.type === "question" || block.type === "subheading") && "text" in block) return <h3 key={key}>{block.text}</h3>;
               if (block.type === "figure" && "src" in block && block.src) {
                 return (
                   <figure className="guide-figure" key={key}>
@@ -75,20 +85,28 @@ export default async function GuidePage({ params }: Props) {
                 const caption = "caption" in block && block.caption ? block.caption : "匯入資料與支援範圍";
                 const cols = block.rows[0].length;
                 return (
-                  <table className={cols > 2 ? "guide-table--multi" : undefined} key={key}>
-                    <caption>{caption}</caption>
-                    <thead>
-                      <tr>{block.rows[0].map((cell) => <th scope="col" key={cell}>{cell}</th>)}</tr>
-                    </thead>
-                    <tbody>
-                      {block.rows.slice(1).map((row) => (
-                        <tr key={row[0]}>
-                          <th scope="row">{row[0]}</th>
-                          {row.slice(1).map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  <div
+                    className={cols >= 5 ? "guide-table-scroll guide-table-scroll--wide" : "guide-table-scroll"}
+                    role="region"
+                    aria-labelledby={`zh-guide-table-${index}-${blockIndex}`}
+                    tabIndex={0}
+                    key={key}
+                  >
+                    <table className={cols > 2 ? "guide-table--multi" : undefined}>
+                      <caption id={`zh-guide-table-${index}-${blockIndex}`}>{caption}</caption>
+                      <thead>
+                        <tr>{block.rows[0].map((cell) => <th scope="col" key={cell}>{cell}</th>)}</tr>
+                      </thead>
+                      <tbody>
+                        {block.rows.slice(1).map((row) => (
+                          <tr key={row[0]}>
+                            <th scope="row">{row[0]}</th>
+                            {row.slice(1).map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 );
               }
               return <p key={key}>{"text" in block ? block.text : ""}</p>;

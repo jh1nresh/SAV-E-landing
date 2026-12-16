@@ -9,6 +9,7 @@ export const guidePath = (slug: string) => `${GUIDE_ROOT}/${slug}`;
 
 export const GUIDE_EN_SLUGS: Record<string, string> = {
   "food-map-apps-comparison-2026": "best-apps-save-restaurants-from-instagram-reels-to-map",
+  "food-creator-consensus-data-report-2026": "food-creator-consensus-data-report-2026",
 };
 
 export function guideMetadata(

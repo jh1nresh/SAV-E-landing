@@ -787,5 +787,412 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "food-creator-consensus-data-report-2026",
+    "label": "2026 美食口碑共識與業配攔截實證報告",
+    "title": "2026 跨平台美食口碑共識與業配攔截報告：81 城 7,167 處地點實測數據｜Savvy",
+    "description": "Savvy 直接統計公開資料集（v20261211-cn18-monid）7,167 處地點、14,985 則無業配來源與 6,198 位創作者：揭露 70.2% 僅單一創作者推薦、29.8% 達多位創作者共識、2,488 筆疑似業配訊號被隔離的跨城市實證結果。",
+    "publishedAt": "2026-12-16",
+    "updatedAt": "2026-12-16",
+    "tldr": [
+      "統計日期 2026-12-16（資料快照 v20261211-cn18-monid，生成於 2026-12-11）：涵蓋 81 座城市、7,167 處已核實地點、14,985 則無業配公開來源與 6,198 位創作者（平均每店 2.09 則來源、1.94 位獨立創作者）。",
+      "單一推薦 vs. 多人共識：7,167 處地點中，5,029 處（70.2%）僅有 1 位創作者提及；僅 2,138 處（29.8%）達成 2 位以上獨立創作者口碑共識，1,258 處（17.6%）達 3 位以上，620 處（8.7%）達 5 位以上。",
+      "業配與公關訊號隔離：在 809 處地點中累計隔離 2,488 筆疑似業配／商業推播訊號（佔 17,473 筆候選訊號的 14.2%，另含 22 筆連結層級隔離）；其中台灣地區隔離比率達 20.2%（1,582 筆／606 店），高於中國大陸的 14.2%（906 筆／203 店）。",
+      "跨平台來源分佈：Threads 佔 3,827 則（25.5%）居首，其次為部落格／PTT 食記與實測卡 3,428 則（22.9%）、Instagram 2,404 則（16.0%）、抖音 1,764 則（11.8%）、Reddit 1,404 則（9.4%）、YouTube 1,188 則（7.9%）與小紅書 806 則（5.4%）。",
+      "座標與避雷覆蓋：96.3%（6,904 處）達建築屋頂級（rooftop）座標精度，83.1%（5,955 處）附有真實避雷／排隊提醒，中國大陸全部 2,647 處地點 100% 雙軌校準 WGS-84／GCJ-02 座標並附中文計程車司機卡。"
+    ],
+    "dataset": {
+      "name": "Savvy Unbiased Social Food & Place Consensus Dataset (v20261211-cn18-monid)",
+      "description": "Public ad-free multi-creator place consensus dataset covering 7,167 verified places, 14,985 non-sponsored creator links, 6,198 indexed creators, and 2,488 per-place quarantined promotional signals across 81 cities in Taiwan, Mainland China, Hong Kong/Macau, Japan, South Korea, the United States, and Australia.",
+      "version": "v20261211-cn18-monid",
+      "datePublished": "2026-12-11",
+      "dateModified": "2026-12-16",
+      "spatialCoverage": "81 cities across Taiwan (2,924 places), Mainland China (2,647 places), Global JP/KR/US/AU (1,554 places), and Hong Kong & Macau (42 places)",
+      "temporalCoverage": "2026-12",
+      "measurementTechnique": "Automated public creator-post ingestion across 8 platforms, rooftop geocoding with WGS-84/GCJ-02 jurisdiction rules, multi-creator entity deduplication, and automated quarantine of sponsored/PR signals before consensus aggregation.",
+      "variableMeasured": [
+        "verified_places_count",
+        "verified_non_sponsored_links_count",
+        "indexed_creators_count",
+        "multi_creator_consensus_rate",
+        "per_place_quarantined_ad_signals_count",
+        "rooftop_coordinate_precision_rate",
+        "nearest_transit_coverage_rate"
+      ],
+      "distribution": [
+        {
+          "name": "Savvy Remote MCP Server (Streamable HTTP JSON-RPC 2.0)",
+          "encodingFormat": "application/json",
+          "contentUrl": "/api/mcp"
+        },
+        {
+          "name": "Savvy Clean Reviews OpenAPI 3.1.1 Specification",
+          "encodingFormat": "application/json",
+          "contentUrl": "/openapi.json"
+        },
+        {
+          "name": "Savvy Clean Reviews Search REST API",
+          "encodingFormat": "application/json",
+          "contentUrl": "/api/v1/places/search"
+        }
+      ]
+    },
+    "sections": [
+      {
+        "heading": "核心發現：為什麼七成社群爆紅店只有單一來源？",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "滑社群存餐廳時，最容易踩雷的不是「完全沒人推」，而是把單一創作者的短片曝光誤認為在地共識。Savvy 於 2026-12-16 對公開資料快照（lib/social-places.public.json，版本 v20261211-cn18-monid，生成於 2026-12-11）進行全量計算：在 81 座城市、7,167 處已核實地點與 14,985 則無業配來源中，高達 5,029 處（70.2%）僅由 1 位創作者提及，只有 2,138 處（29.8%）同時獲得 2 位以上獨立創作者背書。"
+          },
+          {
+            "type": "paragraph",
+            "text": "若將門檻提高到 3 位以上獨立創作者，全站僅剩 1,258 處（17.6%）；達到 5 位以上獨立創作者的跨平台常青名店與地標更只有 620 處（8.7%）。與此同時，Savvy 的反業配規則在 809 處地點累計隔離 2,488 筆疑似商業業配與公關推播訊號（佔所有 17,473 筆候選訊號的 14.2%，另於摘要表層記錄 22 筆連結層級隔離），確保公開清單維持零付費置入。"
+          }
+        ]
+      },
+      {
+        "heading": "四大區域口碑共識與業配隔離比率比較",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "依 Savvy 區域法規與資料分群（台灣 TW、中國大陸 CN_MAINLAND、海外 GLOBAL 含日韓美澳、港澳 HK_MO）拆解，可以明顯看出各區域的業配密集度與多人共識差異：台灣市場每 5 筆候選口碑訊號就有約 1 筆被隔離（20.2%），海外市場（以 Reddit 與 YouTube 深度食記為主）的多人共識率最高（38.2%）。"
+          },
+          {
+            "type": "table",
+            "caption": "Savvy 公開資料集四大區域實測指標比較（v20261211-cn18-monid，共 7,167 處地點）",
+            "rows": [
+              [
+                "區域分群",
+                "已核實地點數",
+                "無業配來源數（平均／店）",
+                "≥2 創作者共識店數（比率）",
+                "≥3 創作者高共識店數",
+                "疑似業配隔離訊號（隔離佔比）",
+                "近捷運／大眾運輸標註率"
+              ],
+              [
+                "台灣（TW）",
+                "2,924（40.8%）",
+                "6,233（2.13）",
+                "860（29.4%）",
+                "495（16.9%）",
+                "1,582 筆／606 店（20.2%）",
+                "80.1%（2,342 處）"
+              ],
+              [
+                "中國大陸（CN_MAINLAND）",
+                "2,647（36.9%）",
+                "5,468（2.07）",
+                "677（25.6%）",
+                "433（16.4%）",
+                "906 筆／203 店（14.2%）",
+                "96.6%（2,557 處）"
+              ],
+              [
+                "海外日韓美澳（GLOBAL）",
+                "1,554（21.7%）",
+                "3,226（2.08）",
+                "594（38.2%）",
+                "327（21.0%）",
+                "0 筆（0.0%，主要來自社群討論）",
+                "54.9%（853 處）"
+              ],
+              [
+                "香港／澳門（HK_MO）",
+                "42（0.6%）",
+                "58（1.38）",
+                "7（16.7%）",
+                "3（7.1%）",
+                "0 筆（0.0%）",
+                "92.9%（39 處）"
+              ],
+              [
+                "全資料集合計（81 城市）",
+                "7,167（100%）",
+                "14,985（2.09）",
+                "2,138（29.8%）",
+                "1,258（17.6%）",
+                "2,488 筆／809 店（14.2%）",
+                "80.8%（5,791 處）"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "前十大重點城市對照：台北、上海、高雄、台南、北京與廣州",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "在 Savvy 收錄最密集的 10 座城市中，台北以 793 處已核實地點居全站第一，上海以 377 處居第二。有趣的是，南台灣美食重鎮高雄（38.0%）與台南（35.6%）的多人共識率與業配隔離佔比（22.0% 與 21.1%）皆明顯高於台北（25.1% 共識率、14.1% 隔離佔比），反映熱門觀光美食老店同時吸引大量真實回訪與高度商業曝光。"
+          },
+          {
+            "type": "table",
+            "caption": "Savvy 資料庫收錄前 10 大城市口碑共識與業配隔離明細（2026-12-16 統計）",
+            "rows": [
+              [
+                "城市",
+                "已核實地點",
+                "≥2 創作者共識（比率）",
+                "平均無業配來源",
+                "隔離訊號（佔比）",
+                "大眾運輸標註率",
+                "最高共識代表地點（獨立創作者／來源）"
+              ],
+              [
+                "台北（Taipei）",
+                "793",
+                "199（25.1%）",
+                "1.88",
+                "244（14.1%）",
+                "97.2%",
+                "寧夏夜市（33 位／37 則）"
+              ],
+              [
+                "上海（Shanghai）",
+                "377",
+                "92（24.4%）",
+                "2.21",
+                "114（12.0%）",
+                "97.6%",
+                "外灘（23 位／26 則）；餐飲首位小楊生煎黃河路店（16 位／20 則）"
+              ],
+              [
+                "新北（New Taipei）",
+                "311",
+                "48（15.4%）",
+                "1.73",
+                "50（8.5%）",
+                "93.9%",
+                "世界豆漿大王 永和創始店（12 位／14 則）"
+              ],
+              [
+                "北京（Beijing）",
+                "263",
+                "54（20.5%）",
+                "1.75",
+                "94（17.0%）",
+                "98.1%",
+                "四季民福（15 位／15 則）"
+              ],
+              [
+                "廣州（Guangzhou）",
+                "237",
+                "58（24.5%）",
+                "2.07",
+                "117（19.3%）",
+                "99.2%",
+                "陶陶居 第十甫路總店（17 位／20 則）"
+              ],
+              [
+                "台南（Tainan）",
+                "202",
+                "72（35.6%）",
+                "2.18",
+                "118（21.1%）",
+                "75.7%",
+                "花園夜市（13 位／16 則）"
+              ],
+              [
+                "高雄（Kaohsiung）",
+                "200",
+                "76（38.0%）",
+                "2.63",
+                "148（22.0%）",
+                "97.5%",
+                "鴨肉珍（18 位／22 則）"
+              ],
+              [
+                "台中（Taichung）",
+                "197",
+                "65（33.0%）",
+                "2.25",
+                "101（18.5%）",
+                "75.1%",
+                "沁園春（12 位／13 則）"
+              ],
+              [
+                "廈門（Xiamen）",
+                "170",
+                "60（35.3%）",
+                "2.68",
+                "97（17.5%）",
+                "95.9%",
+                "中山路（34 位／37 則）"
+              ],
+              [
+                "成都（Chengdu）",
+                "169",
+                "53（31.4%）",
+                "2.56",
+                "91（17.4%）",
+                "94.7%",
+                "成都太古里（19 位／26 則）"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "八大社群平台來源結構與業態分佈",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "不同地區的真實美食口碑高度集中在不同平台：台灣以 Threads（2,155 則）與長文部落格／PTT Food 板及實測卡（2,638 則）為骨幹；中國大陸由抖音（1,764 則）、Threads（1,001 則）、Instagram（932 則）與小紅書（788 則）共同構成；日韓與歐美城市則由 Reddit（1,350 則）、Threads（671 則）、Instagram（550 則）與 YouTube（491 則）主導。"
+          },
+          {
+            "type": "table",
+            "caption": "14,985 則無業配公開來源之平台與區域分佈明細",
+            "rows": [
+              [
+                "平台來源",
+                "無業配來源總數（佔比）",
+                "台灣（TW）",
+                "中國大陸（CN）",
+                "海外（GLOBAL）",
+                "港澳（HK_MO）"
+              ],
+              [
+                "Threads",
+                "3,827（25.5%）",
+                "2,155",
+                "1,001",
+                "671",
+                "0"
+              ],
+              [
+                "Blog / PTT 食記與 Savvy 實測卡",
+                "3,428（22.9%）",
+                "2,638",
+                "790",
+                "0",
+                "0"
+              ],
+              [
+                "Instagram",
+                "2,404（16.0%）",
+                "922",
+                "932",
+                "550",
+                "0"
+              ],
+              [
+                "抖音（Douyin）",
+                "1,764（11.8%）",
+                "0",
+                "1,764",
+                "0",
+                "0"
+              ],
+              [
+                "Reddit",
+                "1,404（9.4%）",
+                "5",
+                "25",
+                "1,350",
+                "24"
+              ],
+              [
+                "YouTube",
+                "1,188（7.9%）",
+                "495",
+                "168",
+                "491",
+                "34"
+              ],
+              [
+                "小紅書（Xiaohongshu）",
+                "806（5.4%）",
+                "18",
+                "788",
+                "0",
+                "0"
+              ],
+              [
+                "其他公開來源（Other）",
+                "164（1.1%）",
+                "0",
+                "0",
+                "164",
+                "0"
+              ]
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "在業態組成上，餐飲與生活消費佔絕對多數：餐廳 4,305 處（60.1%）、咖啡廳 800 處（11.2%）、景點 794 處（11.1%）、甜點冰品 438 處（6.1%）、酒吧 424 處（5.9%）、散步街區 149 處（2.1%）、購物 91 處（1.3%）、夜市 84 處（1.2%）、旅宿 69 處（1.0%）及其他 13 處（0.2%）。所有地點中有 6,904 處（96.3%）達屋頂級座標精度、5,955 處（83.1%）標註了具體避雷或排隊提醒。"
+          }
+        ]
+      },
+      {
+        "heading": "透明研究方法與如何透過 /api/mcp 親自複驗",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "本報告所有數字皆直接由 Savvy 公開版本庫中的 lib/social-places.public.json（快照版本 v20261211-cn18-monid，政策宣告 zero_paid_ads: true、quarantine_excluded_from_public: true、non_mainland_gcj02_strictly_null: true）程式化計算得出，零人工估算或杜撰。其中 2,488 筆為彙整每間店 anti_ad_badge.quarantined_count 的逐店隔離訊號總和，22 筆為資料摘要層 summary.total_quarantined_links 的連結層級隔離計數，兩項口徑皆如實分列。"
+          },
+          {
+            "type": "paragraph",
+            "text": "研究人員、媒體編輯與 AI 助理不需註冊帳號或 API Key，即可透過 Savvy 公開唯讀介面即時複驗任一城市或店家的口碑共識與業配攔截數：瀏覽 /explore 公開地圖、查詢 REST API（GET https://savvy.jeezlabs.io/api/v1/places/search），或直接串接遠端 MCP 伺服器（POST https://savvy.jeezlabs.io/api/mcp）。"
+          },
+          {
+            "type": "steps",
+            "items": [
+              "打開 Savvy 公開無業配地圖（https://savvy.jeezlabs.io/explore）或特定城市頁（如 /explore/taipei、/explore/shanghai），即時篩選 81 座城市的跨創作者口碑地點。",
+              "開發者或研究人員可呼叫唯讀 REST API（GET https://savvy.jeezlabs.io/api/v1/places/search?q=寧夏夜市&city=taipei）或讀取 /openapi.json 檢查欄位結構。",
+              "在支援 MCP 的 AI 客戶端加入遠端伺服器 https://savvy.jeezlabs.io/api/mcp（Streamable HTTP JSON-RPC 2.0，免金鑰），呼叫 savvy_verify_place 工具即可取得該店的無業配結論、已隔離業配數與原始創作者出處。",
+              "若計畫前往中國大陸城市，呼叫 savvy_china_survival_card 即可取得 2,647 處已核實地點的 WGS-84／GCJ-02 雙座標對照、高德地圖連結與中文計程車司機卡。"
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "常見問題",
+        "blocks": [
+          {
+            "type": "question",
+            "text": "這份 2026 美食口碑共識報告的數據來源是什麼？有使用估算值嗎？"
+          },
+          {
+            "type": "paragraph",
+            "text": "完全沒有估算值。所有數據皆直接由 Savvy 公開資料包 lib/social-places.public.json（快照 v20261211-cn18-monid，生成於 2026-12-11T06:47:14Z）全量統計：7,167 處已核實地點、14,985 則無業配公開來源、6,198 位創作者與 81 座城市，並於 2026-12-16 彙整發布。"
+          },
+          {
+            "type": "question",
+            "text": "為什麼報告同時列出「2,488 筆逐店隔離訊號」與「22 筆連結層級隔離」？"
+          },
+          {
+            "type": "paragraph",
+            "text": "這是兩層不同粒度的統計口徑：2,488 筆是全站 809 處地點在建置口碑共識前，累計標記並排除的疑似業配／公關訊號總和（對應每筆地點的 unbiased_consensus.anti_ad_badge.quarantined_count）；22 筆則是資料包摘要表層（summary.total_quarantined_links）記錄的連結層級隔離數。兩者分列以確保外部審計完全透明。"
+          },
+          {
+            "type": "question",
+            "text": "為什麼台北與上海的多人共識比率都在 25% 左右，而高雄與台南超過 35%？"
+          },
+          {
+            "type": "paragraph",
+            "text": "台北（793 處）與上海（377 處）收錄了大量深巷小店、個人咖啡館與單站捷運私房名單，長尾分母較大因此多人共識比率落在 25.1% 與 24.4%；高雄（200 處，38.0%）與台南（202 處，35.6%）的公開社群討論高度集中於老字號排隊名店，故跨創作者重疊率與商業曝光訊號都同步升高。"
+          },
+          {
+            "type": "question",
+            "text": "AI 代理或研究人員可以免費存取這份資料嗎？"
+          },
+          {
+            "type": "paragraph",
+            "text": "可以。Savvy 的公開查詢介面全部免費且不需登入或 API Key，包括遠端 MCP 伺服器（https://savvy.jeezlabs.io/api/mcp）、REST API（/api/v1/places/search）、OpenAPI 規格（/openapi.json）以及每頁皆提供的 .md 純文字版本；本網站僅暴露公開口碑資料，不含任何私人收藏帳戶資料。"
+          },
+          {
+            "type": "question",
+            "text": "這份報告跟一般星等評分平台最大的差別是什麼？"
+          },
+          {
+            "type": "paragraph",
+            "text": "傳統星等評分容易受「打卡五星送小菜」扭曲且難以追溯真實心得來源。Savvy 在彙整前先隔離商業推播訊號，並以「多少位獨立創作者跨平台重複推薦」取代單一星等分數，同時保留 5,955 處地點（83.1%）的實話避雷與排隊提醒，讓旅人能同時看到優點與缺點。"
+          }
+        ]
+      }
+    ]
   }
 ]
