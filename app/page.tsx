@@ -39,26 +39,21 @@ const HOME_FAQ_ITEMS = [
   {
     question: "Savvy 跟一般地圖收藏夾有什麼不同？",
     answer:
-      "一般地圖存滿 200 個愛心後，往往忘記是誰推薦、必點哪道菜。Savvy 永久保留原始社群貼文與創作者出處，用圓形食物實景圖釘呈現，並把「想去」跟「去過」的散步郵票清楚分開。",
+      "一般地圖存滿愛心後，往往忘記是誰推薦、必點哪道菜。Savvy 永久保留原始社群貼文與創作者出處，用圓形實景照片圖釘呈現，並把「想去」與「去過」的散步郵票清楚分開。",
   },
   {
-    question: "支援哪些社群平台的連結？",
+    question: "免費版可以用到哪些功能？Pro 方案怎麼算？",
     answer:
-      "支援 Instagram、小紅書、Threads、抖音與一般網頁文章連結；透過 iOS 分享選單即可直接傳進 Savvy，也可以手動貼上連結。",
-  },
-  {
-    question: "免費版 15 個地點存滿後會怎樣？AI 功能需要升級 Pro 嗎？",
-    answer:
-      "AI 社群連結與地點擷取在免費版就能用，不是 Pro 付費牆功能。存滿 15 個地點後所有收藏、心得與去過印章都會完整保留，你隨時可以檢視或透過 7 天免費試用升級 Pro 解除上限。",
+      "免費版即可收藏 15 個已確認地點，AI 連結解析完全免費不鎖牆，所有收藏與印章永久保留、零廣告。需要無限收藏與完整 1–3 天行程排程時，可開啟 7 天免費 Pro 試用。",
   },
   {
     question: "按「我到了」會在背景一直開著 GPS 嗎？",
     answer:
-      "不會。Savvy 完全沒有背景定位追蹤，只在你主動按下「我到了」的那一秒做單次距離確認，也不會把你的 GPS 座標寫入紀錄。",
+      "不會。Savvy 維持 0 背景定位追蹤，只在你主動按下「我到了」那一秒做單次距離確認，也不會把你的 GPS 座標寫入紀錄。",
   },
   {
     question: "如何預購或用 TestFlight 搶先試用 Savvy？",
-    answer: `你可以前往 Apple App Store 免費預購 Savvy（${APP_STORE_URL}），或直接透過 iOS TestFlight 公開測試（${TESTFLIGHT_URL}）與 /earlyaccess 領取邀請連結搶先體驗。`,
+    answer: `你可以前往 Apple App Store 免費預購 Savvy（${APP_STORE_URL}）（正式上架日自動下載）；如果想今天先安裝體驗，可直接加入 iOS TestFlight 公開測試（${TESTFLIGHT_URL}）或前往 /earlyaccess 領取邀請連結。`,
   },
 ] as const;
 

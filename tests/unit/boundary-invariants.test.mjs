@@ -276,12 +276,12 @@ test("Suite C (C16 + C7 + /earlyaccess): theme-color parity across site.ts, layo
   const themeCss = readFileSync(join(repoRoot, "public/assets/sakura-theme.css"), "utf8");
   const nextConfigSrc = readFileSync(join(repoRoot, "next.config.ts"), "utf8");
 
-  // Single source of truth for Monochrome Ink G4-D dark (#0a0a09) & light (#faf9f4) theme-color
-  assert.ok(LANG_BOOT_SCRIPT.includes('"#0a0a09"'), "LANG_BOOT_SCRIPT must use #0a0a09 dark theme-color");
-  assert.ok(LANG_BOOT_SCRIPT.includes('"#faf9f4"'), "LANG_BOOT_SCRIPT must use #faf9f4 light theme-color");
-  assert.ok(layoutSrc.includes('"#0a0a09"') && layoutSrc.includes('"#faf9f4"'));
-  assert.ok(chromeSrc.includes('"#0a0a09"') && chromeSrc.includes('"#faf9f4"'));
-  assert.ok(themeCss.includes("--sakura-canvas: #faf9f4;") && themeCss.includes("--sakura-canvas: #0a0a09;"));
+  // Single source of truth for Build 253 Pure Gallery White light (#ffffff) & dark (#0a0a0a) theme-color
+  assert.ok(LANG_BOOT_SCRIPT.includes('"#0a0a0a"'), "LANG_BOOT_SCRIPT must use #0a0a0a dark theme-color");
+  assert.ok(LANG_BOOT_SCRIPT.includes('"#ffffff"'), "LANG_BOOT_SCRIPT must use #ffffff light theme-color");
+  assert.ok(layoutSrc.includes('"#0a0a0a"') && layoutSrc.includes('"#ffffff"'));
+  assert.ok(chromeSrc.includes('"#0a0a0a"') && chromeSrc.includes('"#ffffff"'));
+  assert.ok(themeCss.includes("--sakura-canvas: #ffffff;") && themeCss.includes("--sakura-canvas: #0a0a0a;"));
 
   // Retired Sakura purple & Era-0 hexes must never reappear in boot/chrome/theme files
   const retiredHexes = ["#251f36", "#f7e9ec", "#e96d89", "#e85d3f", "#2e5a44"];

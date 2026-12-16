@@ -23,7 +23,7 @@ const CONVEYOR_ITEMS: ReadonlyArray<ConveyorItem> = [
     lane: -1,
     initialP: 0.04,
     icon: "ig",
-    photo: "/metro/images/04-dongmen/photos/beefnoodle.webp",
+    photo: "/assets/venues/thumbs/beefnoodle.webp",
   },
   {
     id: "pill-dtf",
@@ -46,7 +46,7 @@ const CONVEYOR_ITEMS: ReadonlyArray<ConveyorItem> = [
       ko: "딘타이펑",
     },
     meta: "3m",
-    photo: "/metro/images/04-dongmen/photos/dtf.webp",
+    photo: "/assets/venues/thumbs/dtf.webp",
   },
   {
     id: "orb-danbing",
@@ -54,7 +54,7 @@ const CONVEYOR_ITEMS: ReadonlyArray<ConveyorItem> = [
     lane: 0,
     initialP: 0.29,
     icon: "threads",
-    photo: "/metro/images/06-shilin/photos/danbing.webp",
+    photo: "/assets/venues/thumbs/danbing.webp",
   },
   {
     id: "pill-mango",
@@ -77,7 +77,7 @@ const CONVEYOR_ITEMS: ReadonlyArray<ConveyorItem> = [
       ko: "스무시 빙수",
     },
     meta: "2m",
-    photo: "/metro/images/04-dongmen/photos/mango.webp",
+    photo: "/assets/venues/thumbs/mango.webp",
   },
   {
     id: "orb-jiajia",
@@ -85,7 +85,7 @@ const CONVEYOR_ITEMS: ReadonlyArray<ConveyorItem> = [
     lane: 1,
     initialP: 0.55,
     icon: "rednote",
-    photo: "/metro/images/shanghai/03-shanghai-jingan-temple/photos/jiajia.webp",
+    photo: "/assets/venues/thumbs/jiajia.webp",
   },
   {
     id: "pill-scallion",
@@ -108,7 +108,7 @@ const CONVEYOR_ITEMS: ReadonlyArray<ConveyorItem> = [
       ko: "천진 총좌빙",
     },
     meta: "4m",
-    photo: "/metro/images/04-dongmen/photos/scallion.webp",
+    photo: "/assets/venues/thumbs/scallion.webp",
   },
   {
     id: "orb-dusche",
@@ -116,7 +116,7 @@ const CONVEYOR_ITEMS: ReadonlyArray<ConveyorItem> = [
     lane: -1,
     initialP: 0.81,
     icon: "link",
-    photo: "/metro/images/shanghai/03-shanghai-jingan-temple/photos/dusche.webp",
+    photo: "/assets/venues/thumbs/dusche.webp",
   },
   {
     id: "pill-wukang",
@@ -139,7 +139,7 @@ const CONVEYOR_ITEMS: ReadonlyArray<ConveyorItem> = [
       ko: "우캉루 카페",
     },
     meta: "3m",
-    photo: "/trips/news-assets/wukang-wide.webp",
+    photo: "/assets/venues/thumbs/wukang-wide.webp",
   },
 ];
 
@@ -582,7 +582,7 @@ export function LinksToPinsConveyor({ lang }: { lang: SiteLang }) {
                       alt=""
                       width={56}
                       height={56}
-                      loading={index === 0 ? "eager" : "lazy"}
+                      loading="eager"
                       decoding="async"
                       fetchPriority={index === 0 ? "high" : undefined}
                     />
@@ -598,7 +598,7 @@ export function LinksToPinsConveyor({ lang }: { lang: SiteLang }) {
                       alt=""
                       width={26}
                       height={26}
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
                     />
                     <span className="sk-pill-after-name">

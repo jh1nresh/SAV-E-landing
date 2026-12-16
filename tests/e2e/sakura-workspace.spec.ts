@@ -72,17 +72,20 @@ test("flagship / Kree8 landing page covers download CTAs, interactive previews, 
     "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
   );
 
-  // Interactive Taxi Card toggle & iOS app screen switcher
-  const taxiBtn = page.locator(".sk-mini-btn");
-  await taxiBtn.click();
-  await expect(page.locator(".sk-mini-driver")).toBeVisible();
-  await taxiBtn.click();
-  await expect(page.locator(".sk-mini-place")).toBeVisible();
+  // Interactive Clue tabs, Saved Spot Card toggle & Arrived stamp
+  const demoTabs = page.locator('[id^="demo-tab-"]');
+  await expect(demoTabs).toHaveCount(3);
+  await demoTabs.nth(1).click();
+  await expect(demoTabs.nth(1)).toHaveAttribute("aria-selected", "true");
 
-  const craftTabs = page.locator('[id^="craft-tab-"]');
-  await expect(craftTabs).toHaveCount(4);
-  await craftTabs.first().click();
-  await expect(craftTabs.first()).toHaveAttribute("aria-selected", "true");
+  const spotToggleBtn = page.locator(".sg-flip-btn");
+  await spotToggleBtn.click();
+  await expect(page.locator(".sg-spot-face")).toBeVisible();
+  await spotToggleBtn.click();
+  await expect(page.locator(".sg-place-face")).toBeVisible();
+
+  await page.locator(".sl-btn-stamp").click();
+  await expect(page.locator(".sl-arrival-seal")).toBeVisible();
 
   // Mobile 320px opens drawer menu cleanly without overflow
   await page.setViewportSize({ width: 320, height: 740 });
