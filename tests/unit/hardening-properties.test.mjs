@@ -398,24 +398,31 @@ test("property: affiliate links & click rate limiter enforce campaign allowlist,
     assert.equal(Boolean(TRAVELPAYOUTS_PROGRAMS[inactive]?.active), false, `${inactive} must stay inactive`);
   }
   const bannedTpPrograms = new Set(["3778", "3965", "2854"]);
-  // Every Explore city emits valid Airalo (p=8310) + Klook (p=4110) + KKday (p=9074), disjoint top-strip subIds, and valid click payloads
+  // Every Explore city emits valid Klook (p=4110) + Trip.com Hotels (direct) + Airalo (p=8310) + KKday (p=9074), disjoint top-strip subIds, and valid click payloads
   for (const city of ["all", ...EXPLORE_CITY_REGISTRY.map((c) => c.id)]) {
     const items = getExploreAffiliatesForCity(city);
     const topItems = getExploreTopAffiliatesForCity(city);
-    assert.equal(items.length, 3, `expected 3 offers for ${city}`);
+    assert.equal(items.length, 4, `expected 4 offers for ${city}`);
     assert.equal(topItems.length, 2, `expected 2 top-strip offers for ${city}`);
     const airalo = items.find((i) => i.merchant === "airalo");
     assert.ok(airalo, `missing Airalo offer for ${city}`);
+    const tripcom = items.find((i) => i.merchant === "tripcom");
+    assert.ok(tripcom, `missing Trip.com hotel offer for ${city}`);
     const topSubIds = new Set(topItems.map((i) => i.subId));
     assert.equal(topSubIds.size, topItems.length, `duplicate top subId for ${city}`);
     for (const item of [...topItems, ...items]) {
       const parsed = new URL(item.href);
       assert.equal(parsed.protocol, "https:");
-      assert.equal(parsed.origin + parsed.pathname, "https://tp.media/r");
-      assert.equal(parsed.searchParams.get("marker"), TRAVELPAYOUTS_MARKER);
-      assert.equal(parsed.searchParams.get("trs"), TRAVELPAYOUTS_TRS);
-      assert.equal(bannedTpPrograms.has(parsed.searchParams.get("p")), false);
-      assert.equal(parsed.searchParams.get("sub_id"), item.subId);
+      if (item.merchant === "tripcom") {
+        assert.ok(parsed.hostname === "tw.trip.com" || parsed.hostname === "www.trip.com");
+        assert.equal(parsed.searchParams.get("trip_sub1"), item.subId);
+      } else {
+        assert.equal(parsed.origin + parsed.pathname, "https://tp.media/r");
+        assert.equal(parsed.searchParams.get("marker"), TRAVELPAYOUTS_MARKER);
+        assert.equal(parsed.searchParams.get("trs"), TRAVELPAYOUTS_TRS);
+        assert.equal(bannedTpPrograms.has(parsed.searchParams.get("p")), false);
+        assert.equal(parsed.searchParams.get("sub_id"), item.subId);
+      }
       if (item.merchant === "airalo") {
         assert.equal(parsed.searchParams.get("p"), "8310");
         const dest = new URL(parsed.searchParams.get("u") ?? "");

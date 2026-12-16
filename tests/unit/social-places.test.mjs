@@ -379,7 +379,11 @@ test("explore affiliates strictly render active Travelpayouts programs (klook, a
   for (const city of ["all", "shanghai", "taipei", "beijing", "shenzhen", "chengdu", "guangzhou", "tainan", "macau", "tokyo", "seoul", "sydney", "new_york"]) {
     for (const locale of ["zh-Hant", "en"]) {
       const items = getExploreAffiliatesForCity(city, { locale });
-      assert.equal(items.length, 3, `expected 3 explore offers for ${city}/${locale}`);
+      assert.equal(items.length, 4, `expected 4 explore offers for ${city}/${locale}`);
+      assert.ok(
+        items.some((item) => item.merchant === "tripcom" && item.subId === `explore_${city}_tripcom_hotels`),
+        `expected Trip.com hotel offer for explore/${city}/${locale}`,
+      );
       assert.equal(
         new Set(items.map((item) => item.subId)).size,
         items.length,
@@ -418,7 +422,7 @@ test("explore affiliates strictly render active Travelpayouts programs (klook, a
   const resultsIdx = cityPageSrc.indexOf('className="explore-hub-results"');
   const bottomCtaIdx = cityPageSrc.indexOf('className="booking-cta booking-cta--card"');
   assert.ok(topStripIdx > 0 && resultsIdx > topStripIdx && bottomCtaIdx > resultsIdx);
-  assert.match(cityPageSrc, /getExploreTopAffiliatesForCity\(city\.id\)/);
+  assert.match(cityPageSrc, /getExploreTopAffiliatesForCity\(city\.id/);
   assert.match(cityPageSrc, /data-affiliate-variant="top_strip"/);
   assert.match(cityPageSrc, /data-affiliate-surface="explore"/);
 });

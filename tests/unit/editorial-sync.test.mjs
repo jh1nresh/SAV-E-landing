@@ -606,15 +606,15 @@ test('buildTravelGuideFromPack preserves main copy in copy-only packs regardless
         if (!section.table) continue;
         for (const [firstCell] of section.table.rows) {
           const link = getTravelMerchantLink(guide.slug, firstCell, { locale: 'zh-Hant' });
-          if (['Klook', 'Trip.com', 'Trip.com eSIM', 'KKday'].includes(firstCell)) {
+          if (['Klook', 'Trip.com', 'Trip.com eSIM', 'Airalo', 'KKday'].includes(firstCell)) {
             assert.ok(link, `${tc.name}: expected table link for ${firstCell}`);
             assert.equal(seenTableSubIds.has(link.subId), false, `${tc.name}: duplicate subId ${link.subId}`);
             seenTableSubIds.add(link.subId);
-            if (firstCell === 'Trip.com eSIM') {
+            if (firstCell === 'Trip.com eSIM' || firstCell === 'Airalo') {
+              assert.equal(link.merchant, 'airalo');
               const url = new URL(link.href);
-              assert.equal(url.hostname, 'tw.trip.com');
-              assert.equal(url.pathname, '/things-to-do/list');
-              assert.match(url.searchParams.get('keyword') ?? '', /eSIM/);
+              assert.equal(url.origin + url.pathname, 'https://tp.media/r');
+              assert.equal(url.searchParams.get('p'), '8310');
             }
             linkedMerchantRows += 1;
           } else {
@@ -1171,11 +1171,21 @@ test('buildTravelGuideFromPack attaches appendix direct booking links and strips
     const [pack] = discoverOutputPacks(work, { folder: '2026-12-14-sample-nye-hotels' });
     const guide = buildTravelGuideFromPack(pack);
 
-    // Every item paragraph carries its matching appendix Trip.com direct booking link
+    // Every item paragraph carries its matching appendix Trip.com direct booking link (with Allianceid/SID)
     const picksSection = guide.sections.find(s => s.heading.includes('精選 2 大重點'));
     assert.ok(picksSection);
-    assert.equal(picksSection.paragraphs[0].links?.[0]?.href, 'https://tw.trip.com/hotels/detail/?cityId=617&hotelId=101&trip_sub1=01&locale=zh-TW');
-    assert.equal(picksSection.paragraphs[1].links?.[0]?.href, 'https://tw.trip.com/hotels/detail/?cityId=617&hotelId=202&trip_sub1=02&locale=zh-TW');
+    const link1 = new URL(picksSection.paragraphs[0].links?.[0]?.href ?? '');
+    assert.equal(link1.hostname, 'tw.trip.com');
+    assert.equal(link1.searchParams.get('hotelId'), '101');
+    assert.equal(link1.searchParams.get('Allianceid'), '11467744');
+    assert.equal(link1.searchParams.get('SID'), '336761006');
+    const link2 = new URL(picksSection.paragraphs[1].links?.[0]?.href ?? '');
+    assert.equal(link2.hostname, 'tw.trip.com');
+    assert.equal(link2.searchParams.get('hotelId'), '202');
+    assert.equal(link2.searchParams.get('Allianceid'), '11467744');
+    // Structured places[] are automatically generated with ticketHref so MobileStickyTicketBar activates
+    assert.equal(guide.places?.length, 2);
+    assert.equal(guide.places?.[0]?.ticketHref, picksSection.paragraphs[0].links?.[0]?.href);
     // Self-link inside item prose was stripped without dropping the item prose
     assert.ok(picksSection.paragraphs[0].text.includes('第一飯店'));
     assert.equal(picksSection.paragraphs[0].text.includes('sample-nye-hotels'), false);
@@ -1189,10 +1199,14 @@ test('buildTravelGuideFromPack attaches appendix direct booking links and strips
       }
     }
 
-    // Non-self cross-guide link and unmatched appendix link are both preserved
+    // Non-self cross-guide link and Travelpayouts-wrapped unmatched Klook appendix link are both preserved
     const allHrefs = allParagraphs.flatMap(p => (p.links ?? []).map(l => l.href));
     assert.ok(allHrefs.includes('https://savvy.jeezlabs.io/zh-tw/travel/taipei-dec-2026-exhibitions'));
-    assert.ok(allHrefs.includes('https://www.klook.com/zh-TW/activity/12345/'));
+    const wrappedKlook = allHrefs.find(h => h.startsWith('https://tp.media/r?') && h.includes('12345'));
+    assert.ok(wrappedKlook, 'raw klook.com appendix link must be wrapped via tp.media/r');
+    const klookUrl = new URL(wrappedKlook);
+    assert.equal(klookUrl.searchParams.get('p'), '4110');
+    assert.match(klookUrl.searchParams.get('sub_id') ?? '', /^web_sample-nye-hotels_p\d+$/);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
