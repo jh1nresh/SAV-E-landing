@@ -102,7 +102,7 @@ const SEASONAL_12PCT_GUIDES = [
   {
     slug: "tokyo-seoul-nye-cny-2027-hotels",
     primaryMerchant: "tripcom",
-    expectedEsimUrl: AIRALO_ESIM_URLS.japan,
+    expectedEsimUrl: AIRALO_ESIM_URLS.asia,
     expectedKlookAids: [],
     expectedTripHotelIds: ["1841600", "1857678", "9826626", "3732591", "14186936", "988513"],
     minPlaces: 6,

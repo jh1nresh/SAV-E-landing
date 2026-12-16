@@ -272,6 +272,7 @@ test("Welcome Pickups (p=8919, 8–9%) is wired on Fukuoka airport guide and int
     "london",
     "rome",
     "barcelona",
+    "new_york",
     "nyc",
   ];
   for (const city of intlCities) {
@@ -286,10 +287,33 @@ test("Welcome Pickups (p=8919, 8–9%) is wired on Fukuoka airport guide and int
     }
   }
 
-  // Bucket aliases and EU/US top strips stay disjoint and valid
+  // Bucket aliases, registered new_york mapping, and destination-neutral US fallback
   assert.equal(resolveExploreAffiliateBucket("us"), "usa");
   assert.equal(resolveExploreAffiliateBucket("europe"), "eu");
-  for (const city of ["paris", "london", "rome", "barcelona", "nyc", "eu", "usa"]) {
+  assert.equal(resolveExploreAffiliateBucket("new_york"), "new_york");
+  assert.equal(resolveExploreAffiliateBucket("nyc"), "new_york");
+
+  for (const nyCity of ["new_york", "nyc"]) {
+    const nyItems = getExploreAffiliatesForCity(nyCity, { locale: "en" });
+    const gocity = nyItems.find((i) => i.merchant === "gocity");
+    const tiqets = nyItems.find((i) => i.merchant === "tiqets");
+    const pickup = nyItems.find((i) => i.merchant === "welcomepickups");
+    assert.ok(gocity && tiqets && pickup, `expected dedicated NYC offers on explore/${nyCity}`);
+    assert.equal(assertValidTpLink(gocity.href, "1942", `explore_${nyCity}_gocity`).pathname, "/en/new-york");
+    assert.match(assertValidTpLink(tiqets.href, "2074", `explore_${nyCity}_tiqets`).pathname, /new-york-attractions/);
+    assert.match(assertValidTpLink(pickup.href, "8919", `explore_${nyCity}_welcomepickups`).pathname, /^\/new-york\//);
+  }
+
+  for (const usCity of ["los_angeles", "san_francisco", "chicago", "usa"]) {
+    assert.equal(resolveExploreAffiliateBucket(usCity), "usa");
+    const usItems = getExploreAffiliatesForCity(usCity, { locale: "en" });
+    const gocity = usItems.find((i) => i.merchant === "gocity");
+    assert.ok(gocity, `expected Go City offer on explore/${usCity}`);
+    const dest = assertValidTpLink(gocity.href, "1942", `explore_${usCity}_gocity`);
+    assert.equal(dest.pathname, "/en/destinations", `US fallback for ${usCity} must stay destination-neutral`);
+  }
+
+  for (const city of ["paris", "london", "rome", "barcelona", "new_york", "nyc", "eu", "usa"]) {
     const items = getExploreAffiliatesForCity(city, { locale: "en" });
     const top = getExploreTopAffiliatesForCity(city, { locale: "en" });
     assert.equal(top.length, 2, `expected 2 top offers for explore/${city}`);

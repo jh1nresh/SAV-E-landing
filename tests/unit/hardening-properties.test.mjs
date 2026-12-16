@@ -402,7 +402,8 @@ test("property: affiliate links & click rate limiter enforce campaign allowlist,
   for (const city of ["all", ...EXPLORE_CITY_REGISTRY.map((c) => c.id)]) {
     const items = getExploreAffiliatesForCity(city);
     const topItems = getExploreTopAffiliatesForCity(city);
-    assert.equal(items.length, 4, `expected 4 offers for ${city}`);
+    const expectedOfferCount = city === "new_york" ? 5 : 4;
+    assert.equal(items.length, expectedOfferCount, `expected ${expectedOfferCount} offers for ${city}`);
     assert.equal(topItems.length, 2, `expected 2 top-strip offers for ${city}`);
     const airalo = items.find((i) => i.merchant === "airalo");
     assert.ok(airalo, `missing Airalo offer for ${city}`);

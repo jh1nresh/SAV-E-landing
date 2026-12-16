@@ -380,7 +380,8 @@ test("explore affiliates strictly render active Travelpayouts programs (klook, a
   for (const city of ["all", "shanghai", "taipei", "beijing", "shenzhen", "chengdu", "guangzhou", "tainan", "macau", "tokyo", "seoul", "sydney", "new_york"]) {
     for (const locale of ["zh-Hant", "en"]) {
       const items = getExploreAffiliatesForCity(city, { locale });
-      assert.equal(items.length, 4, `expected 4 explore offers for ${city}/${locale}`);
+      const expectedOfferCount = city === "new_york" ? 5 : 4;
+      assert.equal(items.length, expectedOfferCount, `expected ${expectedOfferCount} explore offers for ${city}/${locale}`);
       assert.ok(
         items.some((item) => item.merchant === "tripcom" && item.subId === `explore_${city}_tripcom_hotels`),
         `expected Trip.com hotel offer for explore/${city}/${locale}`,
@@ -404,9 +405,10 @@ test("explore affiliates strictly render active Travelpayouts programs (klook, a
 
       const topItems = getExploreTopAffiliatesForCity(city, { locale });
       assert.equal(topItems.length, 2, `expected 2 top-strip offers for explore/${city}/${locale}`);
+      const expectedTopMerchants = city === "new_york" ? ["gocity", "airalo"] : ["klook", "airalo"];
       assert.deepEqual(
         topItems.map((i) => i.merchant),
-        ["klook", "airalo"],
+        expectedTopMerchants,
       );
       const combinedSubIds = [...topItems, ...items].map((i) => i.subId);
       assert.equal(
