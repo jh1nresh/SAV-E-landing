@@ -160,6 +160,48 @@ const TRAVEL_COVERS: Record<string, EditorialCover> = {
     subtitleEn: "Eiffel Tower · Ticket tiers",
     tone: "slate",
   },
+  "japan-winter-snow-day-tours": {
+    kind: "plate",
+    code: "JPN",
+    subtitle: "富士山冬花火 · 湯澤滑雪 · 白川鄉",
+    subtitleEn: "Mt. Fuji · GALA Yuzawa · Shirakawa-go",
+    tone: "slate",
+  },
+  "hokkaido-winter-sapporo-snow-festival-2027": {
+    kind: "plate",
+    code: "SPK",
+    subtitle: "2027 札幌雪祭 · 企鵝散步 · 破冰船",
+    subtitleEn: "Sapporo Snow Festival · CNY 2027",
+    tone: "coastal",
+  },
+  "seoul-winter-ski-day-tours": {
+    kind: "plate",
+    code: "SEL",
+    subtitle: "首爾滑雪 · 維瓦第 vs 江村 · 草莓",
+    subtitleEn: "Seoul Ski · Vivaldi vs. Elysian",
+    tone: "sakura",
+  },
+  "taiwan-winter-day-tours-no-car": {
+    kind: "plate",
+    code: "TWN",
+    subtitle: "野柳九份 · 日月潭清境 · 阿里山",
+    subtitleEn: "Car-free Taiwan winter day tours",
+    tone: "botanical",
+  },
+  "central-south-taiwan-hot-springs": {
+    kind: "plate",
+    code: "ONS",
+    subtitle: "谷關 · 泰安 · 關子嶺泥漿 · 知本",
+    subtitleEn: "Central, South & East Taiwan hot springs",
+    tone: "clay",
+  },
+  "tokyo-seoul-nye-cny-2027-hotels": {
+    kind: "plate",
+    code: "TYO",
+    subtitle: "東京新宿 · 首爾明洞弘大 · 2027 住宿",
+    subtitleEn: "Tokyo & Seoul NYE / CNY 2027 hotels",
+    tone: "slate",
+  },
 };
 
 const POST_COVERS: Record<string, EditorialCoverPhoto> = {
