@@ -10,6 +10,7 @@
 
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
+import net from "node:net";
 import path from "node:path";
 import process from "node:process";
 import { chromium } from "@playwright/test";
@@ -66,9 +67,31 @@ function runCmd(label, cmd, args) {
   };
 }
 
-async function waitForServer(baseUrl, timeoutMs = 90_000) {
+function assertPortFree(port, host = "127.0.0.1") {
+  return new Promise((resolve, reject) => {
+    const probe = net.createServer();
+    probe.unref();
+    probe.once("error", (err) => {
+      reject(
+        new Error(
+          `Port ${port} is already in use (${err.code || err.message}). Pass --port <freePort> or --url <existingUrl> to reuse a running server.`
+        )
+      );
+    });
+    probe.listen(port, host, () => {
+      probe.close(() => resolve());
+    });
+  });
+}
+
+async function waitForServer(baseUrl, serverProc, timeoutMs = 90_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
+    if (serverProc && (serverProc.exitCode !== null || serverProc.signalCode !== null)) {
+      throw new Error(
+        `Spawned Next.js server exited prematurely (code=${serverProc.exitCode}, signal=${serverProc.signalCode})`
+      );
+    }
     try {
       const res = await fetch(baseUrl, { redirect: "manual" });
       if (res.status < 500) return;
@@ -206,13 +229,14 @@ async function main() {
 
   try {
     if (!baseUrl) {
+      await assertPortFree(opts.port);
       baseUrl = `http://127.0.0.1:${opts.port}`;
       serverProc = spawn("npm", ["run", "dev", "--", "--port", String(opts.port)], {
         cwd: ROOT,
         stdio: "ignore",
         detached: true,
       });
-      await waitForServer(baseUrl);
+      await waitForServer(baseUrl, serverProc);
     }
     visualResults = await captureVisualEvidence(baseUrl, opts.routes, outDir);
   } catch (err) {
