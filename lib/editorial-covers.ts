@@ -216,6 +216,27 @@ const TRAVEL_COVERS: Record<string, EditorialCover> = {
     subtitleEn: "Taipei · Tokyo · Seoul Bags & Transfers",
     tone: "coastal",
   },
+  "busan-cny-2027-hotels-day-tours": {
+    kind: "plate",
+    code: "PUS",
+    subtitle: "2027 春節釜山 · 海雲台廣安里 · 慶州一日遊",
+    subtitleEn: "Busan CNY 2027 · Ocean Hotels & Day Tours",
+    tone: "coastal",
+  },
+  "phu-quoc-cny-2027-resorts-day-tours": {
+    kind: "plate",
+    code: "PQC",
+    subtitle: "2027 春節富國島 · 4 島跳島 · 香島纜車",
+    subtitleEn: "Phu Quoc CNY 2027 · Resorts & Island Hopping",
+    tone: "reef",
+  },
+  "chiang-mai-cny-2027-day-tours-hotels": {
+    kind: "plate",
+    code: "CNX",
+    subtitle: "2027 春節清邁 · 清萊三廟 · 倫理大象 · 尼曼",
+    subtitleEn: "Chiang Mai CNY 2027 · Day Tours & Hotels",
+    tone: "botanical",
+  },
 };
 
 const POST_COVERS: Record<string, EditorialCoverPhoto> = {
