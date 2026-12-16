@@ -7,6 +7,7 @@ import type { ExploreFaqItem } from "./explore-seo.mjs";
 
 export const PLACE_STATIC_LIMIT: number;
 export const PLACE_SLUG_RE: RegExp;
+export const GSC_INDEXABLE_PLACE_WHITELIST: Set<string>;
 
 export interface PlacePageMeta {
   title: string;
@@ -39,6 +40,10 @@ export function getVerifiedPlaceLinks(
 ): PlaceSocialLinkPublic[];
 
 export function isVerifiedPlaceEligible(
+  place: SocialPlaceWithLinks | null | undefined,
+): place is SocialPlaceWithLinks;
+
+export function isVerifiedPlaceIndexable(
   place: SocialPlaceWithLinks | null | undefined,
 ): place is SocialPlaceWithLinks;
 

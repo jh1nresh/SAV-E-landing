@@ -289,18 +289,23 @@ test("verified /place/[slug] metadata, Schema.org JSON-LD (zero fabricated ratin
   }
 });
 
-test("sitemap <-> getVerifiedSocialPlaceBySlug exact 1:1 parity across all 7,167 verified places, zero Tier-3 leaks, and strict non-mainland GCJ-02 isolation", () => {
+test("sitemap <-> getIndexableVerifiedSocialPlaces exact 1:1 parity, all 7,167 eligible places resolve without 404, zero Tier-3 leaks, and strict non-mainland GCJ-02 isolation", () => {
   const entries = sitemapMod.default();
   const placeUrls = entries.filter((e) => e.url.startsWith(`${ORIGIN}/place/`));
   const eligiblePlaces = socialPlacesMod.getVerifiedEligibleSocialPlaces();
+  const indexablePlaces = socialPlacesMod.getIndexableVerifiedSocialPlaces();
 
   assert.equal(
     placeUrls.length,
-    eligiblePlaces.length,
-    `expected sitemap /place/ count (${placeUrls.length}) === eligible verified count (${eligiblePlaces.length})`,
+    indexablePlaces.length,
+    `expected sitemap /place/ count (${placeUrls.length}) === indexable verified count (${indexablePlaces.length})`,
+  );
+  assert.ok(
+    indexablePlaces.length < eligiblePlaces.length && indexablePlaces.length <= 2500,
+    `expected pruned indexable /place/ count (${indexablePlaces.length}) < eligible (${eligiblePlaces.length}) and <= 2500`,
   );
 
-  // Exact 1:1 parity & zero duplicate slugs across ALL verified places
+  // Exact 1:1 parity & zero duplicate slugs across ALL indexable verified places
   const sitemapSlugSet = new Set();
   for (const entry of placeUrls) {
     const slug = entry.url.slice(`${ORIGIN}/place/`.length);
@@ -309,6 +314,7 @@ test("sitemap <-> getVerifiedSocialPlaceBySlug exact 1:1 parity across all 7,167
     const resolved = socialPlacesMod.getVerifiedSocialPlaceBySlug(slug);
     assert.ok(resolved, `sitemap entry /place/${slug} failed to resolve via getVerifiedSocialPlaceBySlug`);
     assert.equal(resolved.savvy_place_id, slug);
+    assert.equal(placeSeoMod.isVerifiedPlaceIndexable(resolved), true);
     if (resolved.region_jurisdiction !== "CN_MAINLAND") {
       assert.equal(
         resolved.display_gcj02,
@@ -318,11 +324,17 @@ test("sitemap <-> getVerifiedSocialPlaceBySlug exact 1:1 parity across all 7,167
     }
   }
 
-  for (const place of eligiblePlaces) {
+  for (const place of indexablePlaces) {
     assert.ok(
       sitemapSlugSet.has(place.savvy_place_id),
-      `eligible verified place ${place.savvy_place_id} missing from sitemap`,
+      `indexable verified place ${place.savvy_place_id} missing from sitemap`,
     );
+  }
+
+  // Non-indexed eligible places MUST still resolve cleanly (never 404)
+  for (const place of eligiblePlaces) {
+    const resolved = socialPlacesMod.getVerifiedSocialPlaceBySlug(place.savvy_place_id);
+    assert.ok(resolved, `eligible place ${place.savvy_place_id} must remain resolvable (HTTP 200)`);
   }
 
   // Tier-3 directory places strictly excluded
@@ -533,7 +545,11 @@ test("property (120 seeded boundary & adversarial cases): empty fields, emoji tr
     } else {
       assert.equal(placeNode.geo?.["@type"], "GeoCoordinates");
     }
-    assert.equal(placeNode.image, undefined, `unsafe cover image URL must be omitted #${i}`);
+    assert.equal(
+      placeNode.image,
+      `${ORIGIN}/assets/savvy-share-monochrome.png`,
+      `unsafe cover image URL must fall back to safe OG image #${i}`,
+    );
     if (placeNode.sameAs) {
       for (const u of placeNode.sameAs) {
         assert.match(u, /^https?:\/\//);

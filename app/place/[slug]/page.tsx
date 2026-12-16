@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { getExploreAffiliatesForCity } from "../../../lib/affiliates";
 import { EXPLORE_PRECISION_LABELS } from "../../../lib/explore-seo.mjs";
 import { safeJsonLd } from "../../../lib/metro-guide.mjs";
 import {
@@ -14,6 +15,7 @@ import {
   getVerifiedPlaceLinks,
   isSafeExternalUrl,
   isSafeImageUrl,
+  isVerifiedPlaceIndexable,
   resolvePlaceCityFacet,
 } from "../../../lib/place-seo.mjs";
 import { SITE_ORIGIN } from "../../../lib/site-content";
@@ -27,6 +29,7 @@ import {
   type PlaceSocialLinkPublic,
 } from "../../../lib/social-places";
 import { APP_STORE_URL, TESTFLIGHT_URL } from "../../site";
+import BookingCta from "../../components/BookingCta";
 import ChinaSurvivalKit from "../../components/ChinaSurvivalKit";
 import "../../components/unbiased-consensus.css";
 import "../../zh-tw/guides/guides.css";
@@ -91,9 +94,12 @@ export async function generateMetadata({
       : coverUrl
     : `${SITE_ORIGIN}/assets/savvy-share-monochrome.png`;
 
+  const indexable = isVerifiedPlaceIndexable(place);
+
   return {
     title: meta.title,
     description: meta.description,
+    ...(indexable ? {} : { robots: { index: false, follow: true } }),
     alternates: {
       canonical: meta.canonicalUrl,
       types: { "text/markdown": `${meta.canonicalUrl}.md` },
@@ -176,6 +182,7 @@ export default async function VerifiedPlacePage({
   const safeOfficialSocials = (place.place_info?.official_socials ?? [])
     .filter(isSafeExternalUrl)
     .slice(0, 4);
+  const hasCityAffiliates = getExploreAffiliatesForCity(city.id, { locale: "en" }).length > 0;
 
   return (
     <>
@@ -183,7 +190,7 @@ export default async function VerifiedPlacePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
       />
-      <main className="guide-shell place-shell" lang="zh-Hant">
+      <main className="guide-shell place-shell" lang={consensus.summary_en ? "en" : "zh-Hant"}>
         <nav className="place-breadcrumb" aria-label="Breadcrumb">
           <a href="/explore">Explore 無業配地圖</a>
           <span className="place-breadcrumb__sep" aria-hidden="true">/</span>
@@ -516,6 +523,16 @@ export default async function VerifiedPlacePage({
           </section>
         )}
 
+        {hasCityAffiliates && (
+          <BookingCta
+            surface="explore"
+            slug={city.id}
+            locale="en"
+            variant="pill"
+            title={`${city.labelEn} Travel Essentials & No-VPN eSIM · ${city.labelZh}行前預訂`}
+          />
+        )}
+
         <section className="explore-faq" aria-labelledby="place-faq-heading">
           <h2 id="place-faq-heading">
             {meta.displayName} FAQ · 常見問題
@@ -617,9 +634,6 @@ export default async function VerifiedPlacePage({
           {city.id === "shanghai" && (
             <a href="/shanghai">Shanghai Metro food map · 上海地鐵美食地圖 →</a>
           )}
-          <a href={`${meta.canonicalPath}.md`}>
-            Read this place guide as Markdown (.md) →
-          </a>
         </nav>
       </main>
     </>

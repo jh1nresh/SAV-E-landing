@@ -8,6 +8,13 @@ export const PRIVATE_DISALLOW_PATHS = [
   "/api/affiliate-click/",
 ] as const;
 
+// Parameterized filter/locale duplicates that waste crawl budget without unique canonical content.
+export const PARAMETER_DISALLOW_PATHS = [
+  "/*?*place=",
+  "/*?*city=",
+  "/*?*lang=",
+] as const;
+
 // Explicit opt-in for major AI search, retrieval, and training crawlers.
 // User-agent: * with Allow: / also permits crawlers not listed individually.
 export const EXPLICIT_AI_CRAWLERS = [
@@ -21,10 +28,13 @@ export const EXPLICIT_AI_CRAWLERS = [
   "Perplexity-User",
   "Bravebot",
   "Applebot",
+  "Applebot-Extended",
+  "Meta-ExternalAgent",
+  "DuckAssistBot",
 ] as const;
 
 export default function robots(): MetadataRoute.Robots {
-  const disallow = [...PRIVATE_DISALLOW_PATHS];
+  const disallow = [...PRIVATE_DISALLOW_PATHS, ...PARAMETER_DISALLOW_PATHS];
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow },
