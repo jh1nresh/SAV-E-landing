@@ -35,7 +35,8 @@ const STALE_PRICING_PATTERNS = [
   { label: "stale '50 free places'", re: /\b50\s+free\s+places\b/gi },
 ];
 
-const UNWRAPPED_AFFILIATE_HOST_RE = /(?:^|\.)(?:klook|kkday|airalo)\.com$/i;
+const UNWRAPPED_AFFILIATE_HOST_RE =
+  /(?:^|\.)(?:klook|kkday|airalo|tiqets|gocity|radicalstorage|welcomepickups)\.com$/i;
 const URL_TOKEN_RE = /https?:\/\/[^\s"'<>)\]]+/gi;
 const SUB_ID_FIELD_KEY_RE = /^(?:sub_?id|trip_sub1)$/i;
 
