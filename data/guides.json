@@ -1140,7 +1140,7 @@
           {
             "type": "steps",
             "items": [
-              "打開 Savvy 公開無業配地圖（https://savvy.jeezlabs.io/explore）或特定城市頁（如 /explore/taipei、/explore/shanghai），即時篩選 81 座城市的跨創作者口碑地點。",
+              "打開 Savvy 公開無業配地圖（https://savvy.jeezlabs.io/explore）或特定城市頁（如 /explore/taipei、/explore/shanghai），即時篩選 81 座城市的跨創作者口碑地點，並把確認想去的餐廳存成個人 Map Stamp。",
               "開發者或研究人員可呼叫唯讀 REST API（GET https://savvy.jeezlabs.io/api/v1/places/search?q=寧夏夜市&city=taipei）或讀取 /openapi.json 檢查欄位結構。",
               "在支援 MCP 的 AI 客戶端加入遠端伺服器 https://savvy.jeezlabs.io/api/mcp（Streamable HTTP JSON-RPC 2.0，免金鑰），呼叫 savvy_verify_place 工具即可取得該店的無業配結論、已隔離業配數與原始創作者出處。",
               "若計畫前往中國大陸城市，呼叫 savvy_china_survival_card 即可取得 2,647 處已核實地點的 WGS-84／GCJ-02 雙座標對照、高德地圖連結與中文計程車司機卡。"

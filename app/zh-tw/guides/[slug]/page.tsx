@@ -84,30 +84,37 @@ export default async function GuidePage({ params }: Props) {
               if (block.type === "table" && "rows" in block && block.rows?.length) {
                 const caption = "caption" in block && block.caption ? block.caption : "匯入資料與支援範圍";
                 const cols = block.rows[0].length;
-                return (
-                  <div
-                    className={cols >= 5 ? "guide-table-scroll guide-table-scroll--wide" : "guide-table-scroll"}
-                    role="region"
-                    aria-labelledby={`zh-guide-table-${index}-${blockIndex}`}
-                    tabIndex={0}
-                    key={key}
-                  >
-                    <table className={cols > 2 ? "guide-table--multi" : undefined}>
-                      <caption id={`zh-guide-table-${index}-${blockIndex}`}>{caption}</caption>
-                      <thead>
-                        <tr>{block.rows[0].map((cell) => <th scope="col" key={cell}>{cell}</th>)}</tr>
-                      </thead>
-                      <tbody>
-                        {block.rows.slice(1).map((row) => (
-                          <tr key={row[0]}>
-                            <th scope="row">{row[0]}</th>
-                            {row.slice(1).map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                const captionId = `zh-guide-table-${index}-${blockIndex}`;
+                const tableEl = (
+                  <table className={cols > 2 ? "guide-table--multi" : undefined} key={cols >= 5 ? undefined : key}>
+                    <caption id={captionId}>{caption}</caption>
+                    <thead>
+                      <tr>{block.rows[0].map((cell) => <th scope="col" key={cell}>{cell}</th>)}</tr>
+                    </thead>
+                    <tbody>
+                      {block.rows.slice(1).map((row) => (
+                        <tr key={row[0]}>
+                          <th scope="row">{row[0]}</th>
+                          {row.slice(1).map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 );
+                if (cols >= 5) {
+                  return (
+                    <div
+                      className="guide-table-scroll guide-table-scroll--wide"
+                      role="region"
+                      aria-labelledby={captionId}
+                      tabIndex={0}
+                      key={key}
+                    >
+                      {tableEl}
+                    </div>
+                  );
+                }
+                return tableEl;
               }
               return <p key={key}>{"text" in block ? block.text : ""}</p>;
             })}
