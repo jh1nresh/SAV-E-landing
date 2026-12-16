@@ -29,3 +29,4 @@ app/metro/metro.public.json
 /public/assets/explore/
 /public/assets/social-places.public.json
 /.cache/
+/.verify-evidence/
