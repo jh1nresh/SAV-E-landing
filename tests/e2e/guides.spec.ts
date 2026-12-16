@@ -37,7 +37,17 @@ for (const width of [390, 1280]) {
             `${origin}/en/guides/food-creator-consensus-data-report-2026`,
           );
         } else {
-          await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
+          const slug = path.slice(`${root}/`.length);
+          await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(3);
+          await expect(page.locator('link[rel="alternate"][hreflang="zh-Hant"]')).toHaveAttribute(
+            "href",
+            `${origin}${path}`,
+          );
+          await expect(page.locator('link[rel="alternate"][hreflang="zh-Hans"]')).toHaveAttribute(
+            "href",
+            `${origin}/zh-cn/guides/${slug}`,
+          );
+          await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveCount(0);
         }
         const overflow = await page.evaluate(() => ({ page: document.documentElement.scrollWidth > innerWidth, elements: [...document.querySelectorAll("main *")].filter(el => {
           const scrollContainer = el.closest(".guide-table-scroll");
