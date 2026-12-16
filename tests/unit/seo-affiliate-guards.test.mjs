@@ -1,0 +1,287 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import test from "node:test";
+import {
+  auditAgentsMd,
+  auditRobotsSource,
+  auditTravelContentJson,
+  checkAgentsMdContract,
+  findKlookPrimaryExclusionsInSource,
+  findStalePricingDriftInText,
+  runSeoAffiliateGuards,
+} from "../../scripts/check-seo-affiliate-guards.mjs";
+
+const REPO_ROOT = resolve(new URL("../..", import.meta.url).pathname);
+const CLI_PATH = join(REPO_ROOT, "scripts/check-seo-affiliate-guards.mjs");
+
+const CLEAN_AGENTS_MD = `# AGENTS.md
+
+- Verify: \`npm run check\` (full matrix in \`.github/workflows/ci.yml\`).
+- Never commit secrets, credentials, or private user data.
+- Require explicit approval before deploying (\`vercel --prod\`), merging PRs, or mutating external services.
+
+<!-- BEGIN:nextjs-agent-rules -->
+managed
+<!-- END:nextjs-agent-rules -->
+`;
+
+const CLEAN_ROBOTS_TS = `export const PRIVATE_DISALLOW_PATHS = [
+  "/r/",
+  "/u/",
+  "/my/",
+  "/api/affiliate-click/",
+  "/*?*place=",
+  "/*?*city=",
+  "/*?*lang=",
+] as const;
+
+export default function robots() {
+  return { rules: [{ userAgent: "*", allow: "/", disallow: [...PRIVATE_DISALLOW_PATHS] }] };
+}
+`;
+
+const CLEAN_AFFILIATES_SOURCE = `
+// Comment with apostrophe: doesn't break parser
+const TRAVEL_SEEDS = {
+  "taiwan-theme-parks": [
+    {
+      merchant: "klook",
+      primary: true,
+      label: "六福村主題遊樂園電子門票（12% 高佣）",
+      labelEn: "Leofoo Village Theme Park E-Ticket",
+      targetUrl: "https://www.klook.com/zh-TW/activity/3328-leofoo-village-theme-park-taipei/",
+    },
+    {
+      merchant: "kkday",
+      primary: true,
+      label: "台北美食餐券與展覽聯票（KKday 非 Klook 排除）",
+      targetUrl: "https://www.kkday.com/zh-tw/product/productlist?keyword=%E5%8F%B0%E5%8C%97%E9%A4%90%E5%88%B8",
+    },
+    {
+      merchant: "klook",
+      label: "非主推資訊連結（無 primary: true）台北展覽",
+      targetUrl: "https://www.klook.com/zh-TW/activity/18104-taipei-101-observatory-ticket/",
+    },
+  ],
+};
+`;
+
+const CLEAN_TRAVEL_JSON = {
+  slug: "north-taiwan-hot-springs",
+  sourceUrl: "https://www.threads.net/@savvysave_/post/ABC123",
+  places: [
+    {
+      name: "享溫泉",
+      ticketHref:
+        "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_nths_01&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F47700-xiang-hot-spring-spa-beitou%2F",
+    },
+  ],
+  sections: [
+    {
+      paragraphs: [
+        {
+          links: [
+            {
+              label: "查飯店",
+              href: "https://tw.trip.com/hotels/detail/?cityId=617&Allianceid=11467744&SID=336761006&trip_sub1=web_tp_nye_united&locale=zh-TW",
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+test("Rule 1: stale pricing drift catches 50-place variants and ignores clean 15-place / non-pricing copy", () => {
+  const clean =
+    "Savvy Free includes 15 saved places and 10 daily AI requests. 免費版可存 15 處地點。拉麵一碗 NT$50，Top 50 排行榜，步行 50 分鐘。";
+  assert.deepEqual(findStalePricingDriftInText(clean), []);
+
+  const violating = [
+    "免費版可存 50 處地點且 AI 擷取免費開放。",
+    "Savvy 免費版可保存 50 個已確認地點，若口袋名單超過 50 處可升級 Pro。",
+    "若原有口袋名單超過 50 筆請先精選。",
+    "Free tier allows 50 saved places without ads.",
+    "Get 50 free places on the starter plan.",
+  ].join("\n");
+
+  const hits = findStalePricingDriftInText(violating);
+  assert.ok(hits.length >= 6, `Expected >= 6 stale pricing hits, got ${hits.length}`);
+  assert.ok(hits.some((h) => h.match.includes("50 處地點")));
+  assert.ok(hits.some((h) => h.match.includes("50 個已確認地點")));
+  assert.ok(hits.some((h) => h.match.includes("超過 50 處")));
+  assert.ok(hits.some((h) => h.match.includes("超過 50 筆")));
+  assert.ok(hits.some((h) => /50 saved places/i.test(h.match)));
+  assert.ok(hits.some((h) => /50 free places/i.test(h.match)));
+});
+
+test("Rule 2: travel JSON audit catches threads_ sub-IDs and raw unwrapped klook/kkday/airalo URLs, passes wrapped links", () => {
+  assert.deepEqual(auditTravelContentJson(CLEAN_TRAVEL_JSON, "content/travel/clean.json"), []);
+
+  const violating = {
+    slug: "taiwan-theme-parks",
+    subId: "threads_top_level",
+    places: [
+      {
+        name: "六福村",
+        ticketHref: "https://www.klook.com/zh-TW/activity/3328-leofoo-village-theme-park-taipei/",
+      },
+      {
+        name: "麗寶樂園",
+        ticketHref: "https://www.kkday.com/zh-tw/product/12345",
+      },
+      {
+        name: "eSIM",
+        ticketHref: "https://www.airalo.com/taiwan-esim",
+      },
+    ],
+    sections: [
+      {
+        body: "Inline markdown [搶票](https://klook.com/zh-TW/activity/8302-suzuka/)",
+        links: [
+          {
+            href: "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=threads_tp_01&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F3328%2F",
+          },
+          {
+            href: "https://tw.trip.com/hotels/detail/?cityId=2&trip_sub1=threads_sh_nye_atour",
+          },
+        ],
+      },
+    ],
+  };
+
+  const errors = auditTravelContentJson(violating, "content/travel/violating.json");
+  assert.ok(errors.some((e) => e.includes("raw unwrapped affiliate URL (www.klook.com)")));
+  assert.ok(errors.some((e) => e.includes("raw unwrapped affiliate URL (www.kkday.com)")));
+  assert.ok(errors.some((e) => e.includes("raw unwrapped affiliate URL (www.airalo.com)")));
+  assert.ok(errors.some((e) => e.includes("raw unwrapped affiliate URL (klook.com)")));
+  assert.ok(errors.some((e) => e.includes("sub_id=threads_tp_01")));
+  assert.ok(errors.some((e) => e.includes("trip_sub1=threads_sh_nye_atour")));
+  assert.ok(errors.some((e) => e.includes('disallowed threads_ sub-ID field "threads_top_level"')));
+});
+
+test("Rule 3: Klook 0%-commission primary exclusion guard catches events/dining/18104/16902 and allows clean primary seeds", () => {
+  assert.deepEqual(findKlookPrimaryExclusionsInSource(CLEAN_AFFILIATES_SOURCE), []);
+
+  const violatingSource = `
+    // Jing'an comment shouldn't break lexer
+    const BAD_SEEDS = {
+      exhibitions: [{
+        merchant: "klook",
+        primary: true,
+        label: "台北特展早鳥票",
+        targetUrl: "https://www.klook.com/zh-TW/search/result/?query=%E5%8F%B0%E5%8C%97+%E5%B1%95%E8%A6%BD",
+      }],
+      dining: [{
+        merchant: "klook",
+        primary: true,
+        label: "台北美食餐券優惠",
+        targetUrl: "https://www.klook.com/zh-TW/city/taipei-19/",
+      }],
+      taipei101: [{
+        merchant: "klook",
+        primary: true,
+        label: "Taipei 101 Deck",
+        targetUrl: "https://www.klook.com/zh-TW/activity/18104-taipei-101-observatory-ticket/",
+      }],
+      maokong: [{
+        merchant: "klook",
+        primary: true,
+        label: "Maokong Ride",
+        targetUrl: "https://www.klook.com/zh-TW/activity/16902-maokong-gondola/",
+      }],
+    };
+  `;
+
+  const errors = findKlookPrimaryExclusionsInSource(violatingSource);
+  assert.ok(errors.some((e) => e.includes("Events/Exhibitions")));
+  assert.ok(errors.some((e) => e.includes("Dining Vouchers")));
+  assert.ok(errors.some((e) => e.includes("18104")));
+  assert.ok(errors.some((e) => e.includes("16902")));
+});
+
+test("Rule 4: robots.ts guard verifies query-param disallows, private disallows, and rejects blanket root disallow", () => {
+  assert.deepEqual(auditRobotsSource(CLEAN_ROBOTS_TS), []);
+
+  const missingQueryParams = `export const PRIVATE_DISALLOW_PATHS = ["/r/", "/u/", "/my/", "/api/affiliate-click/"];`;
+  const missingErrors = auditRobotsSource(missingQueryParams);
+  assert.ok(missingErrors.some((e) => e.includes("/*?*place=")));
+  assert.ok(missingErrors.some((e) => e.includes("/*?*city=")));
+  assert.ok(missingErrors.some((e) => e.includes("/*?*lang=")));
+
+  const blanketDisallow = `${CLEAN_ROBOTS_TS}\nconst BAD_DISALLOW = ["/"];`;
+  const blanketErrors = auditRobotsSource(blanketDisallow);
+  assert.ok(blanketErrors.some((e) => e.includes('blanket disallow "/"')));
+});
+
+test("Rule 5: AGENTS.md contract guard passes current repo AGENTS.md and catches regressions", () => {
+  assert.deepEqual(checkAgentsMdContract(REPO_ROOT), []);
+
+  const badScript = auditAgentsMd(
+    CLEAN_AGENTS_MD.replace("`npm run check`", "`npm run does-not-exist`"),
+    { check: "echo ok" },
+  );
+  assert.ok(badScript.some((e) => e.includes("npm run does-not-exist")));
+
+  const missingApproval = auditAgentsMd(
+    CLEAN_AGENTS_MD.replace(/explicit approval/i, "team consensus"),
+    { check: "echo ok" },
+  );
+  assert.ok(missingApproval.some((e) => e.includes("explicit-approval safety boundary")));
+
+  const personalPath = auditAgentsMd(`${CLEAN_AGENTS_MD}\nRead /Users/dev/secret.md`, {
+    check: "echo ok",
+  });
+  assert.ok(personalPath.some((e) => e.includes("forbidden pattern")));
+});
+
+test("End-to-end CLI and runner pass on clean synthetic workspace and exit non-zero on violations", () => {
+  const cleanDir = mkdtempSync(join(tmpdir(), "savvy-seo-guards-clean-"));
+  try {
+    mkdirSync(join(cleanDir, "app"), { recursive: true });
+    mkdirSync(join(cleanDir, "lib"), { recursive: true });
+    mkdirSync(join(cleanDir, "data"), { recursive: true });
+    mkdirSync(join(cleanDir, "content/travel"), { recursive: true });
+
+    writeFileSync(join(cleanDir, "AGENTS.md"), CLEAN_AGENTS_MD);
+    writeFileSync(
+      join(cleanDir, "package.json"),
+      JSON.stringify({ scripts: { check: "echo ok" } }, null, 2),
+    );
+    writeFileSync(join(cleanDir, "app/robots.ts"), CLEAN_ROBOTS_TS);
+    writeFileSync(join(cleanDir, "lib/affiliates-core.mjs"), CLEAN_AFFILIATES_SOURCE);
+    writeFileSync(
+      join(cleanDir, "data/guides.json"),
+      JSON.stringify({ description: "免費版可存 15 處地點，AI 免費開放。" }),
+    );
+    writeFileSync(
+      join(cleanDir, "content/travel/north-taiwan-hot-springs.json"),
+      JSON.stringify(CLEAN_TRAVEL_JSON, null, 2),
+    );
+
+    const cleanResult = runSeoAffiliateGuards(cleanDir);
+    assert.equal(cleanResult.ok, true, `Expected clean fixture to pass: ${cleanResult.errors.join("\n")}`);
+
+    const stdout = execFileSync(process.execPath, [CLI_PATH, cleanDir], { encoding: "utf8" });
+    assert.match(stdout, /check-seo-affiliate-guards: ok/);
+
+    // Inject one violation into data/guides.json and verify CLI exits non-zero.
+    writeFileSync(
+      join(cleanDir, "data/guides.json"),
+      JSON.stringify({ description: "免費版可存 50 處地點。" }),
+    );
+    const badResult = runSeoAffiliateGuards(cleanDir);
+    assert.equal(badResult.ok, false);
+    assert.ok(badResult.summary.stalePricing.length === 1);
+
+    assert.throws(
+      () => execFileSync(process.execPath, [CLI_PATH, cleanDir], { stdio: "pipe" }),
+      (err) => err && typeof err === "object" && "status" in err && err.status === 1,
+    );
+  } finally {
+    rmSync(cleanDir, { recursive: true, force: true });
+  }
+});
