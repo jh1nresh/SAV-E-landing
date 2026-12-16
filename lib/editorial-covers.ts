@@ -237,6 +237,27 @@ const TRAVEL_COVERS: Record<string, EditorialCover> = {
     subtitleEn: "Chiang Mai CNY 2027 · Day Tours & Hotels",
     tone: "botanical",
   },
+  "osaka-kyoto-winter-day-tours": {
+    kind: "plate",
+    code: "KIX",
+    subtitle: "天橋立 · 伊根舟屋 · 美山 · 嵐山",
+    subtitleEn: "Osaka & Kyoto · Sea of Kyoto tours",
+    tone: "sakura",
+  },
+  "okinawa-winter-whale-watching-tours": {
+    kind: "plate",
+    code: "OKA",
+    subtitle: "沖繩賞鯨 · 美麗海 · 古宇利島",
+    subtitleEn: "Okinawa Winter · Whale Watching",
+    tone: "reef",
+  },
+  "tokyo-nearby-onsen-hotels-hakone-kawaguchiko": {
+    kind: "plate",
+    code: "ONS",
+    subtitle: "箱根 · 河口湖 · 草津一泊二食",
+    subtitleEn: "Hakone, Kawaguchiko & Kusatsu",
+    tone: "clay",
+  },
 };
 
 const POST_COVERS: Record<string, EditorialCoverPhoto> = {
