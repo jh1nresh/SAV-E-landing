@@ -3,8 +3,9 @@
     "slug": "instagram-restaurants-to-map",
     "label": "整理 IG 餐廳收藏",
     "title": "IG 收藏餐廳怎麼整理成地圖？保留原始貼文與分店教學｜Savvy",
-    "description": "把 IG Reels 與貼文餐廳收藏整理成個人地圖：完整保留原始貼文連結與推薦理由、核對同名分店地址，免費版可存 50 處地點且 AI 擷取免費開放。",
-    "updatedAt": "2026-12-05",
+    "description": "把 IG Reels 與貼文餐廳收藏整理成個人地圖：完整保留原始貼文連結與推薦理由、核對同名分店地址，免費版可存 15 處地點且 AI 擷取免費開放。",
+    "publishedAt": "2026-11-02",
+    "updatedAt": "2026-12-16",
     "sections": [
       {
         "heading": "IG 存了很多餐廳，想吃的時候卻找不到？",
@@ -67,7 +68,7 @@
           },
           {
             "type": "paragraph",
-            "text": "不用先付費。Savvy 免費版可保存 50 個已確認地點，AI 地點擷取功能在免費版即可使用，並未鎖在 Pro 方案中；若口袋名單超過 50 處，升級 Pro 可解鎖無上限儲存。"
+            "text": "不用先付費。Savvy 免費版可保存 15 個已確認地點並含每日 10 次 Savvy AI 擷取（零廣告），AI 地點擷取功能在免費版即可使用，並未鎖在 Pro 方案中；若口袋名單超過 15 處，升級 Pro（含 7 天免費試用）可解鎖無上限儲存與 AI。"
           },
           {
             "type": "question",
@@ -102,7 +103,8 @@
     "label": "匯入 Google Maps 收藏",
     "title": "Google Maps 收藏清單怎麼匯出、去重與整理？Takeout JSON／KML 教學｜Savvy",
     "description": "Google Maps 收藏清單連結與 Google Takeout 匯出檔有何不同？一次看懂 JSON、GeoJSON、KML、ZIP 與 CSV 支援差異、去重預覽與地點核對步驟。",
-    "updatedAt": "2026-12-05",
+    "publishedAt": "2026-11-02",
+    "updatedAt": "2026-12-16",
     "sections": [
       {
         "heading": "已存的 Google Maps 地點，先確認你拿到哪一種資料",
@@ -189,7 +191,7 @@
           },
           {
             "type": "paragraph",
-            "text": "Savvy 匯入前會提供預覽並摘要「已儲存、重複略過與待確認」數量，協助把重複星號清乾淨；免費版總容量為 50 個已確認地點（AI 擷取免費開放），若原有口袋名單超過 50 筆，可先挑出最想去的餐廳儲存，或升級 Pro 解鎖無上限。"
+            "text": "Savvy 匯入前會提供預覽並摘要「已儲存、重複略過與待確認」數量，協助把重複星號清乾淨；免費版總容量為 15 個已確認地點與每日 10 次 Savvy AI（AI 擷取免費開放、零廣告），若原有口袋名單超過 15 筆，可先挑出最想去的餐廳儲存，或透過 7 天免費試用升級 Pro 解鎖無上限。"
           },
           {
             "type": "question",
@@ -224,6 +226,7 @@
     "label": "從收藏地點整理下次想去的清單",
     "title": "從收藏地點整理下次想去的清單｜Savvy",
     "description": "把分散收藏的餐廳與景點整理成同城市、可彈性調整的行程清單草稿：先分清來源線索與已確認地點，再挑出必去名單，出發前核對交通與營業時間。",
+    "publishedAt": "2026-11-02",
     "updatedAt": "2026-11-02",
     "sections": [
       {
@@ -298,6 +301,7 @@
     "label": "整理 Threads 與小紅書餐廳收藏",
     "title": "Threads、小紅書的美食收藏怎麼整理成地圖？｜Savvy",
     "description": "看到 Threads 串文或小紅書美食筆記卻找不到店？教你從貼文與留言找出店名、核對台北或上海分店地址，把原文線索整理成可導航的個人地圖。",
+    "publishedAt": "2026-11-26",
     "updatedAt": "2026-11-26",
     "sections": [
       {
@@ -371,6 +375,7 @@
     "label": "整理 TikTok 與 YouTube 美食影片",
     "title": "TikTok、YouTube 美食影片怎麼存成餐廳清單？｜Savvy",
     "description": "看 TikTok 短影音或長篇 YouTube 探店影片想存餐廳？教你記下店家出現時間戳、用招牌比對分店門牌，把影片連結與地址整理成好找的餐廳清單。",
+    "publishedAt": "2026-11-26",
     "updatedAt": "2026-11-26",
     "sections": [
       {
@@ -440,6 +445,7 @@
     "label": "整理日本與韓國旅行清單",
     "title": "日本、韓國自由行怎麼用收藏地點排一日清單？｜Savvy",
     "description": "日本與韓國自由行必讀：先把收藏的餐廳與景點按城市、街區和訂位需求整理成 Map Stamp，再搭配交通票券與備案清單，排出當天能輕鬆走完的一日動線。",
+    "publishedAt": "2026-11-26",
     "updatedAt": "2026-11-26",
     "sections": [
       {
@@ -513,6 +519,7 @@
     "label": "和朋友整理口袋名單與到訪紀錄",
     "title": "和朋友一起整理餐廳清單，去過之後怎麼蓋章？｜Savvy",
     "description": "朋友在群聊狂丟餐廳連結卻越討論越亂？教你一起比對分店地址、排出主選與備案清單，聚餐或旅行實際到訪後再逐筆蓋章記錄心得與必點菜色。",
+    "publishedAt": "2026-11-26",
     "updatedAt": "2026-11-26",
     "sections": [
       {
@@ -584,25 +591,26 @@
   {
     "slug": "food-map-apps-comparison-2026",
     "label": "2026 美食地圖收藏 App 比較",
-    "title": "2026 IG Reels 美食地圖收藏 App 比較：Savvy、Mapstr、ReelsMap、Sorti、GeoTok 與 Google Maps｜Savvy",
-    "description": "IG 珍藏只存貼文不存座標。2026 誠實比較 Savvy（savvy.jeezlabs.io）、Mapstr、ReelsMap、Sorti、GeoTok、Google Maps、Wanderlog、Notion、存起來、i'm foodie 與 Crumble 的來源保留、確認分店、平台支援與收費差異。",
-    "updatedAt": "2026-12-12",
+    "title": "2026 美食地圖收藏 App 比較：Savvy、Verevel、存起來、i'm foodie、Findining、MENU 美食誌與 Triply｜Savvy",
+    "description": "IG 珍藏只存貼文不存座標。2026 誠實比較 Savvy（savvy.jeezlabs.io）、Verevel、存起來、i'm foodie、Findining、MENU 美食誌、Triply、Mapstr、Sorti 與 Google Maps 的來源保留、分店核對、業配過濾與收費差異。",
+    "publishedAt": "2026-12-12",
+    "updatedAt": "2026-12-16",
     "sections": [
       {
-        "heading": "先說結論與立場揭露：誰最適合把 IG Reels 餐廳存成地圖？",
+        "heading": "先說結論與立場揭露：誰最適合把 IG Reels／Threads 餐廳存成地圖？",
         "blocks": [
           {
             "type": "paragraph",
-            "text": "利益揭露：本篇由 Savvy（savvy.jeezlabs.io，由 JeezLabs 開發）整理發布。以下同時列出 Savvy 與各主流工具的優缺點——包含哪些情境下別款 App 比 Savvy 更合適（例如需要 Android 版或好友公開動態牆）。另請留意：海外旅遊規劃網站 SavvyTravel、SavvyTrvl 與 Savvy 分屬不同團隊與產品，請勿混淆。"
+            "text": "利益揭露：本篇由 Savvy（savvy.jeezlabs.io，由 JeezLabs 開發）實測整理發布。以下同時列出 Savvy 與台灣／海外主流美食收藏工具的優缺點——包含哪些情境下別款 App 比 Savvy 更合適（例如需要 Android 版、LINE 內免裝 App、或大型美食社群評分）。另請留意：海外旅遊規劃網站 SavvyTravel、SavvyTrvl 與 Savvy 分屬不同團隊與產品，請勿混淆。"
           },
           {
             "type": "paragraph",
-            "text": "一句話挑選原則：iPhone 用戶若同時從 IG Reels、TikTok、Threads、小紅書與截圖存餐廳，且希望在釘選前先核對分店、維持純私密無廣告地圖，選 Savvy；需要 Android 與好友共享地圖標籤選 Mapstr 或 Sorti；只想用免費手動標記與即時導航則直接用 Google Maps。"
+            "text": "一句話挑選原則：iPhone 用戶若同時從 IG Reels、TikTok、Threads、小紅書與截圖存餐廳，且希望在釘選前先核對分店、過濾業配並維持純私密無廣告地圖，選 Savvy；想看台灣在地社群食記與評分選 Findining 或 MENU 美食誌；懶得裝獨立 App 想在 LINE 丟影片選 i'm foodie；需要 Android 跨平台轉 Reels 選 Triply、Sorti 或 Mapstr；偏好台灣在地 IG/Threads 貼連結工具可比較 Verevel 與存起來。"
           }
         ]
       },
       {
-        "heading": "2026 主流 IG Reels 與美食地圖收藏工具一覽",
+        "heading": "2026 主流 IG Reels、Threads 與美食地圖收藏工具一覽",
         "blocks": [
           {
             "type": "table",
@@ -611,68 +619,74 @@
               [
                 "工具",
                 "核心強項",
-                "社群連結與來源保留",
-                "平台與方案狀態"
+                "社群連結與分店核對",
+                "業配過濾／平台與方案狀態"
               ],
               [
                 "Savvy (savvy.jeezlabs.io)",
-                "來源線索（Clue）→ 確認分店（Review Candidate）→ 私人 Map Stamp；純私密無社群雜訊、無廣告，附免登入網頁工作區（/planner）",
-                "支援 IG Reels / TikTok / Threads / 小紅書 / YouTube / 地圖連結 / 截圖與純文字筆記，完整保留原文連結；支援 Google Takeout JSON/KML 單向匯入",
-                "iOS（2026/12 上架版免費含 15 個已存地點與每日 10 次 Savvy AI；Pro 美國基準月繳 $6.99／年繳 $39.99 含 7 天試用，台灣等區依 App Store 定價）＋免登入網頁工作區；尚無 Android"
+                "來源線索（Clue）→ 確認分店（Review Candidate）→ 私人 Map Stamp；純私密無社群雜訊、零廣告，附免登入網頁工作區（/explore?tab=planner）",
+                "支援 IG Reels / TikTok / Threads / 小紅書 / YouTube / 地圖連結 / 截圖與純文字筆記，完整保留原文連結並於釘選前核對分店；支援 Google Takeout JSON/KML 單向匯入",
+                "內建無業配創作者口碑地圖；iOS 免費含 15 個已存地點與每日 10 次 Savvy AI；Pro 美區基準 $6.99/月或 $39.99/年（含 7 天試用）；尚無 Android"
+              ],
+              [
+                "Verevel",
+                "針對台灣與旅遊族群設計的清爽個人探索地圖，強調建立自己的「信任清單」與到訪心得",
+                "支援從 Instagram、Threads 與 Google Maps 貼上或分享連結自動解析店名與地址",
+                "無公開買榜雜訊；以 iOS 行動端為主（最新方案以官網 verevel.com 與 App Store 為準）"
+              ],
+              [
+                "存起來 (IG Favorite)",
+                "台灣本地開發，特別強調讀取 IG 與 Threads 貼文及留言區補充地址並批次帶入清單",
+                "直接由 IG / Threads 分享解析店名並協助匯入 Google Maps 清單",
+                "以個人收藏整理為主；iOS 為主，依 App Store 提供免費與付費額度"
+              ],
+              [
+                "i'm foodie 吃貨本人",
+                "免下載獨立 App，透過 LINE 機器人直接轉傳短影音連結就能整理個人美食地圖",
+                "把 IG Reels / TikTok / YouTube Shorts 連結轉成餐廳地址並保留原影片連結",
+                "LINE 內直接使用，適合不想多裝 App 的台灣用戶（方案依 imfoodie.tw 公告）"
+              ],
+              [
+                "Findining (iCHEF)",
+                "都會吃貨社群與美食地圖 App，結合好友足跡、AI 餐廳摘要與店內推薦菜排名",
+                "偏向站內瀏覽與好友口碑探索，非專為跨平台貼 Reels／小紅書連結解析設計",
+                "強調追蹤同溫層與真實口碑減少業配雜訊；iOS / Android 免費下載"
+              ],
+              [
+                "MENU 美食誌",
+                "台灣老牌高密度美食社群，主打看實拍餐點照片選店與查看大量在地食記評分",
+                "以站內搜尋、食記打卡與口袋名單為主，不支援貼上外部 Reels 連結自動擷取",
+                "大型在地社群資料庫；iOS / Android 免費下載（含社群推薦與商業合作版位）"
+              ],
+              [
+                "Triply",
+                "海外熱門跨平台 Reels／TikTok 轉地圖與行程排程工具，解析多店短影音速度快",
+                "由分享選單自動讀取影片字幕與畫面並釘選，支援群組共編與一鍵導航，多店連鎖建議覆核分店",
+                "無業配過濾機制；iOS / Android 跨平台免費核心版（最新方案依 triply.au 與商店為準）"
               ],
               [
                 "Mapstr",
                 "高度客製化顏色標籤、私人地圖視覺與好友地圖分享",
                 "支援分享連結存店、手動搜尋與既有清單匯入，重度依賴標籤分類",
-                "iOS / Android；免費版＋付費訂閱制（最新額度與價格請見 App Store）"
-              ],
-              [
-                "ReelsMap",
-                "專注把 Instagram Reels 快速轉成地圖釘選的輕量工具",
-                "以 IG Reels 分享擷取為主，較不涵蓋 Threads、小紅書、截圖或 Google Takeout 匯入",
-                "iOS；App Store 標示免費（實際加值功能以 App Store 為準）"
+                "社群好友口碑為主；iOS / Android，免費版＋付費訂閱制"
               ],
               [
                 "Sorti",
-                "把 IG Reels 與 TikTok 影片快速整理成視覺化旅遊清單與地圖",
-                "針對短影音存店與旅程分類設計，遇多店連鎖品牌仍建議手動確認分店",
-                "iOS / Android；目前官網與商店主打免費（最新條款請見 App Store）"
-              ],
-              [
-                "GeoTok",
-                "主打從 TikTok 與 IG Reels 擷取美食旅遊景點並上地圖",
-                "偏向短影音快速探索轉圖釘，較不適合整理截圖、純文字或小紅書／Threads 線索",
-                "iOS / Android；免費制＋Plus 方案（geotok.co 公開標示 $14.99/月或 $49.99/年，實際以 App Store 為準）"
+                "把 IG Reels、TikTok 與截圖整理成視覺化旅遊清單並整合訂位／外送按鈕",
+                "支援短影音與截圖存店並保留創作者來源，遇多店連鎖品牌建議手動確認分店",
+                "無專屬業配過濾；iOS / Android，主打免費核心版"
               ],
               [
                 "Google Maps 清單",
                 "導航與即時營業資訊最完整、跨裝置零門檻",
                 "不自動解析 IG Reels 或 TikTok 貼文，需手動搜尋店家並把網址貼到備註欄",
-                "iOS / Android / Web 全免費；清單多時易與一般星號混雜"
+                "星等易受五星好評換小菜影響；iOS / Android / Web 全免費"
               ],
               [
                 "Wanderlog",
                 "多日自由行行程表、路線距離計算與多人共編",
                 "偏重單次旅程管理與郵件匯入，非專為日常社群存店設計",
                 "iOS / Android / Web；基礎免費，進階功能需付費方案"
-              ],
-              [
-                "Notion",
-                "資料庫欄位與美觀旅遊手冊自由度最高",
-                "需手動複製貼上店名、地址與網址，無原生互動地圖導航",
-                "跨平台；個人基礎免費，適合喜歡自建表格的人"
-              ],
-              [
-                "存起來 (IG Favorite)",
-                "台灣本地開發，特別強調讀取 IG 與 Threads 留言區補充地址",
-                "直接由 IG / Threads 分享解析店名並轉地圖清單",
-                "iOS 為主；依 App Store 方案提供免費與付費額度"
-              ],
-              [
-                "i'm foodie 吃貨本人",
-                "免下載獨立 App，透過 LINE 機器人直接丟短影音連結",
-                "把 IG Reels / TikTok / YouTube Shorts 連結轉成清單並保留原影片",
-                "LINE 內使用；適合不想多裝 App 的台灣用戶"
               ],
               [
                 "Crumble",
@@ -689,11 +703,11 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "如果你用 iPhone、平常從 IG Reels、TikTok、Threads、小紅書、截圖與朋友訊息到處收餐廳，最怕「存完只剩店名忘記為什麼想去」或「AI 猜錯連鎖店分店」，而且想要零廣告、無公開動態的純私密地圖，Savvy（savvy.jeezlabs.io）最對症下藥。"
+            "text": "如果你用 iPhone、平常從 IG Reels、TikTok、Threads、小紅書、截圖與朋友訊息到處收餐廳，最怕「存完只剩店名忘記為什麼想去」或「AI 猜錯連鎖店分店」，而且想要零廣告、無業配雜訊的純私密地圖，Savvy（savvy.jeezlabs.io）最對症下藥。"
           },
           {
             "type": "paragraph",
-            "text": "如果你使用 Android 手機、或很在意追蹤朋友地圖與顏色標籤，優先看 Mapstr 或 Sorti；如果你只在乎零門檻免費導航與即時營業時間，直接用 Google Maps 自訂清單最穩妥；要跟旅伴共編多日住宿與交通表選 Wanderlog；不想裝新 App 只想在 LINE 裡丟短影音則可試試 i'm foodie。"
+            "text": "如果你不想下載獨立 App 只想在 LINE 轉傳影片，選 i'm foodie；想先看台灣在地食記與朋友口碑，選 Findining 或 MENU 美食誌；偏好台灣團隊做的 IG／Threads 貼連結工具，可比較 Verevel 與存起來；如果你用 Android 或需要跟跨平台旅伴共用 Reels 地圖，優先看 Triply、Sorti 或 Mapstr；只需要免費即時導航就用 Google Maps。"
           }
         ]
       },
@@ -705,7 +719,7 @@
             "items": [
               "在 IG Reels、TikTok、Threads、小紅書或 YouTube 看到想吃的店，透過 iOS 分享選單、複製連結或貼上截圖交給 Savvy，先存成保留原文出處的「來源線索（Clue）」。",
               "檢視 Savvy AI 擷取出的候選店家（Review Candidate），核對城市與分店地址，避免把同名分店或整篇多店推薦誤存成同一筆座標。",
-              "確認是你想去的分店後存為私人 Map Stamp，在個人城市地圖上依區域檢視；也可以直接打開 savvy.jeezlabs.io/planner 免登入瀏覽器工作區，搭配台北 109 站與上海 8 站捷運美食或 /explore 無業配地圖排進行程。",
+              "確認是你想去的分店後存為私人 Map Stamp，在個人城市地圖上依區域檢視；也可以直接打開 savvy.jeezlabs.io/explore?tab=planner 免登入瀏覽器工作區，搭配台北 109 站與上海 8 站捷運美食或 /explore 無業配地圖排進行程。",
               "實際造訪用餐後再補上到訪蓋章與必點筆記，讓「想去口袋名單」與「已去護照足跡」永遠分開不打架。"
             ]
           },
@@ -744,7 +758,7 @@
           },
           {
             "type": "paragraph",
-            "text": "Savvy 2026 年 12 月 App Store 1.0.0 正式版免費下載且零廣告，免費方案包含 15 個已存地點與每日 10 次 Savvy AI 擷取與查詢；選購 Savvy Pro（美國基準月繳 $6.99 或年繳 $39.99，年方案含 7 天免費試用；台灣等各地區依 App Store 當地定價顯示）可解鎖無上限地點與 Savvy AI。免登入網頁工作區（/planner）亦為免費。"
+            "text": "Savvy 2026 年 12 月 App Store 1.0.0 正式版免費下載且零廣告，免費方案包含 15 個已存地點與每日 10 次 Savvy AI 擷取與查詢；選購 Savvy Pro（美國基準月繳 $6.99 或年繳 $39.99，年方案含 7 天免費試用；台灣等各地區依 App Store 當地定價顯示）可解鎖無上限地點與 Savvy AI。免登入網頁工作區（/explore?tab=planner）亦為免費。"
           },
           {
             "type": "question",
@@ -760,7 +774,7 @@
           },
           {
             "type": "paragraph",
-            "text": "可以。直接打開 savvy.jeezlabs.io/planner 就能免登入使用瀏覽器工作區，以及公開的 /explore 無業配創作者地圖與 /metro 台北 109 站捷運美食攻略，工作區資料只存在你自己的瀏覽器本機。"
+            "text": "可以。直接打開 savvy.jeezlabs.io/explore?tab=planner 就能免登入使用瀏覽器工作區，以及公開的 /explore 無業配創作者地圖與 /metro 台北 109 站捷運美食攻略，工作區資料只存在你自己的瀏覽器本機。"
           },
           {
             "type": "question",
@@ -768,7 +782,7 @@
           },
           {
             "type": "paragraph",
-            "text": "目前都不支援。Savvy 現階段提供 iOS（App Store 免費預購與公開 TestFlight 搶先試用）與瀏覽器工作區，尚無 Android App（Android 用戶可優先考慮 Mapstr、Sorti 或 Google Maps）；IG 採主動分享單篇貼文連結或截圖的方式整理，Google Maps 則透過清單連結或 Google Takeout 單向匯入與預覽去重。"
+            "text": "目前都不支援。Savvy 現階段提供 iOS（App Store 免費預購與公開 TestFlight 搶先試用）與瀏覽器工作區，尚無 Android App（Android 用戶可優先考慮 Triply、Mapstr、Sorti 或 Google Maps）；IG 採主動分享單篇貼文連結或截圖的方式整理，Google Maps 則透過清單連結或 Google Takeout 單向匯入與預覽去重。"
           }
         ]
       }

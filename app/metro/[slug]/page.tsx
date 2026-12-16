@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import { getFoodStations, getShanghaiFoodStations, type FoodStation } from '../../../lib/metro';
 import { FOOD_DISCLAIMER, FOOD_DISCLAIMER_BY_LANG, FOOD_DISCLAIMER_EN, foodShopRows } from '../../../lib/metro-logic.mjs';
 import {
-  isTouristHub,
   relatedStations,
   shuanglianComparison,
   shuanglianComparisonHeaders,
@@ -19,7 +18,7 @@ import {
   stationRelatedLabel,
 } from '../../../lib/metro-editorial';
 import { guideMetadata } from '../../zh-tw/guides/content';
-import { postPath, threadPosts, type ThreadPost } from '../../zh-tw/posts/content';
+import { STATION_POST_REDIRECTS, postPath, threadPosts, type ThreadPost } from '../../zh-tw/posts/content';
 import { LangHref } from '../../LangHref';
 import { DocumentTitleSync, LocalizedText } from '../../SiteChrome';
 import TestList from '../../TestList';
@@ -67,11 +66,41 @@ function absoluteAssetUrl(path: string): string {
   return /^https?:\/\//.test(path) ? path : `${SITE_ORIGIN}${path}`;
 }
 
+function buildMetroSeoTitle(station: FoodStation): string {
+  const base = guideTitle(station);
+  const { label: exitSummary } = extractStationExits(station, 2);
+  if (!exitSummary || base.includes('出口') || base.includes('號口')) return base;
+  const stationLabel = guideStationName(station);
+  return `${stationLabel}美食推薦｜${exitSummary}步行必吃 ${station.shops.length} 家｜Savvy`;
+}
+
+function withEditorialPersonAuthor(schema: Record<string, unknown>, origin: string) {
+  const graph = Array.isArray(schema['@graph']) ? schema['@graph'] : [];
+  const personAuthor = {
+    '@type': 'Person',
+    '@id': `${origin}/about#editor-jhin`,
+    name: 'Jhin（Savvy 編輯部）',
+    url: `${origin}/about`,
+    sameAs: [
+      'https://www.threads.com/@savvysave_',
+      'https://github.com/jh1nresh/SAV-E-landing',
+    ],
+  };
+  return {
+    ...schema,
+    '@graph': graph.map((node: Record<string, unknown>) =>
+      node && node['@type'] === 'Article'
+        ? { ...node, author: personAuthor }
+        : node,
+    ),
+  };
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const station = stationBySlug.get(slug);
   if (!station) notFound();
-  const title = guideTitle(station);
+  const title = buildMetroSeoTitle(station);
   const description = guideDescription(station);
   const metadata = guideMetadata(title, description, `/metro/${station.slug}`, `/en/metro/${station.slug}`);
   const photo = shopPhoto(station, station.shops[0]);
@@ -99,12 +128,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 const threadPostCodePattern = /^https:\/\/www\.threads\.com\/@savvysave_\/post\/([A-Za-z0-9_-]+)$/;
 
 function relatedStationPosts(station: FoodStation): ThreadPost[] {
+  const livePosts = threadPosts.filter(post => !Object.hasOwn(STATION_POST_REDIRECTS, post.slug));
   const code = station.posts?.threads?.match(threadPostCodePattern)?.[1];
   const slugPrefix = station.city === 'shanghai' ? `${station.slug}-` : `taipei-${station.slug}-`;
-  const direct = threadPosts.filter(post => (code && post.code === code) || post.slug.startsWith(slugPrefix));
+  const direct = livePosts.filter(post => (code && post.code === code) || post.slug.startsWith(slugPrefix));
   if (direct.length > 0) return direct;
   const cityLabel = guideCityName(station);
-  return threadPosts
+  return livePosts
     .filter(post => post.city === cityLabel && !post.slug.endsWith('-food-guide'))
     .slice(0, 2);
 }
@@ -172,6 +202,241 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
     stationIntroEn(station) ||
     `Curated local eats near ${enStationName} Station (${station.shops.length} spots)${exitSummaryEn ? ` around ${exitSummaryEn}` : ''}${priceSummaryEn ? `, ${priceSummaryEn}` : ''}.`;
 
+  const renderShopCard = (shop: FoodStation['shops'][number], index: number) => {
+    const photo = shopPhoto(station, shop);
+    const map = shopMapLink(station, shop);
+    const rows = foodShopRows(shop, station.city);
+    const tip = shuanglian && shop.key ? shuanglianTips[shop.key] : undefined;
+    const hoursSplit = splitAuditField(shop.hours);
+    const exitSplit = splitAuditField(shop.exit_walk);
+    const hasHoursRecord = Boolean(hoursSplit.record);
+    const hasExitRecord = Boolean(exitSplit.record);
+    const records = rows.filter(([label]) =>
+      label === '價格出處'
+      || (label === '營業時間' && hasHoursRecord)
+      || (label === '出口／步行' && hasExitRecord),
+    );
+    const shopSources = Array.isArray(shop.sources)
+      ? shop.sources.filter((u): u is string => typeof u === 'string' && /^https?:\/\//.test(u))
+      : [];
+    const compactExit = compactExitWalk(shop.exit_walk);
+    const cleanDish = sanitizeDishForDescription(shop.dish) || shop.dish?.trim();
+    const matchedSocial = findSocialPlaceForMetroShop(station.city, {
+      name: shop.name,
+      address: shop.address,
+    });
+
+    return (
+      <article
+        className={photo ? 'guide-card' : 'guide-card nophoto'}
+        id={shopAnchor(shop, index)}
+        tabIndex={-1}
+        key={shop.key ?? index}
+      >
+        {photo ? (
+          <figure className="food-shop-photo">
+            <img
+              src={photo}
+              alt={`${shop.name}：${shop.dish || guideStationName(station) + '美食'}`}
+              width={800}
+              height={600}
+              loading={index === 0 ? 'eager' : 'lazy'}
+              fetchPriority={index === 0 ? 'high' : undefined}
+            />
+            <figcaption>{shop.name}</figcaption>
+          </figure>
+        ) : (
+          <div className="food-nophoto-header">
+            <span className="food-shop-num">{String(index + 1).padStart(2, '0')}</span>
+            {compactExit && <span className="food-exit-pill">{compactExit}</span>}
+          </div>
+        )}
+
+        {shop.name && (
+          <h2>
+            <LocalizedText
+              zh={shop.name}
+              en={
+                matchedSocial?.localized_names?.en &&
+                matchedSocial.localized_names.en !== shop.name
+                  ? `${matchedSocial.localized_names.en} (${shop.name})`
+                  : shop.name
+              }
+            />
+          </h2>
+        )}
+        {!photo && cleanDish && (
+          <p className="food-dish-highlight">
+            <LocalizedText zh="招牌必點：" zhHans="招牌必点：" en="Signature: " ja="看板メニュー：" ko="대표 메뉴: " />
+            {matchedSocial?.unbiased_consensus?.must_order?.length ? (
+              <LocalizedText
+                zh={cleanDish}
+                zhHans={cleanDish}
+                en={matchedSocial.unbiased_consensus.must_order
+                  .slice(0, 3)
+                  .map(d => d.en)
+                  .join(' · ')}
+              />
+            ) : (
+              cleanDish
+            )}
+          </p>
+        )}
+        {tip && <><span className="food-tag">{tip.tag}</span><p className="food-shop-note">{tip.note}</p></>}
+
+        <dl>
+          {rows.filter(([label]) => label !== '價格出處').map(([label, value]) => {
+            let displayLabel = label;
+            let displayValue = value;
+            if (label === '營業時間') {
+              if (hasHoursRecord) displayLabel = '營業速覽';
+              displayValue = hoursSplit.display || value;
+            } else if (label === '出口／步行') {
+              displayValue = exitSplit.display || value;
+            }
+            const mapped = ROW_LABELS_5[displayLabel];
+            return (
+              <div className="food-row" key={label}>
+                <dt>
+                  <LocalizedText
+                    zh={displayLabel}
+                    zhHans={mapped?.zhHans ?? displayLabel}
+                    en={mapped?.en ?? displayLabel}
+                    ja={mapped?.ja ?? mapped?.en ?? displayLabel}
+                    ko={mapped?.ko ?? mapped?.en ?? displayLabel}
+                  />
+                </dt>
+                <dd>{sourceText(displayValue)}</dd>
+              </div>
+            );
+          })}
+        </dl>
+
+        {shop.price && !shop.price.includes('外送') && /外送平台價格|外送表|非店內價/.test(shop.price_source ?? '') && (
+          <p className="guide-small">
+            <LocalizedText
+              zh="外送參考價，店內價格請以現場為準。"
+              zhHans="外卖参考价，店内价格请以现场为准。"
+              en="Reference delivery price; verify in-store pricing on site."
+              ja="デリバリー参考価格です。店内価格は現地でご確認ください。"
+              ko="배달 참고 가격이며 매장 가격은 현장에서 확인해 주세요."
+            />
+          </p>
+        )}
+
+        <div className="food-map-actions">
+          <a
+            className="food-search-link"
+            href={shopSearchHref(station, shop)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`在 Google Maps 搜尋${shop.name}`}
+          >
+            Google Maps ↗
+          </a>
+          <a
+            className="food-map-link"
+            href={map.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`在${map.label}查看${shop.name}`}
+          >
+            {map.label} ↗
+          </a>
+          {matchedSocial?.savvy_place_id && (
+            <a
+              className="food-search-link"
+              href={`/place/${matchedSocial.savvy_place_id}`}
+            >
+              <LocalizedText
+                zh="無業配口碑詳情 →"
+                zhHans="无广口碑详情 →"
+                en="Ad-free local reviews →"
+                ja="広告なし口コミを見る →"
+                ko="광고 없는 현지 후기 →"
+              />
+            </a>
+          )}
+        </div>
+
+        {matchedSocial && (
+          <UnbiasedConsensus
+            savvyPlaceId={matchedSocial.savvy_place_id}
+            regionJurisdiction={matchedSocial.region_jurisdiction}
+            consensus={matchedSocial.unbiased_consensus}
+            links={matchedSocial.links}
+            compact
+          />
+        )}
+
+        {(records.length > 0 || shopSources.length > 0 || tip?.source) && (
+          <details className="food-sources">
+            <summary>
+              <LocalizedText
+                zh="資料來源與查核紀錄"
+                zhHans="资料来源与核查记录"
+                en="Sources & verification"
+                ja="出典・確認記録"
+                ko="출처 및 확인 기록"
+              />
+            </summary>
+            {records.length > 0 && (
+              <dl>
+                {records.map(([label, value]) => {
+                  const mapped = ROW_LABELS_5[label];
+                  return (
+                    <div className="food-row" key={label}>
+                      <dt>
+                        <LocalizedText
+                          zh={label}
+                          zhHans={mapped?.zhHans ?? label}
+                          en={mapped?.en ?? label}
+                          ja={mapped?.ja ?? mapped?.en ?? label}
+                          ko={mapped?.ko ?? mapped?.en ?? label}
+                        />
+                      </dt>
+                      <dd>{sourceText(value)}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            )}
+            {shopSources.length > 0 && (
+              <ul className="food-source-list">
+                {shopSources.map((url, srcIdx) => (
+                  <li key={url}>
+                    <a href={url} target="_blank" rel="noopener noreferrer">
+                      <LocalizedText
+                        zh={`公開參考來源 ${srcIdx + 1} ↗`}
+                        zhHans={`公开参考来源 ${srcIdx + 1} ↗`}
+                        en={`Public source ${srcIdx + 1} ↗`}
+                        ja={`公開参考ソース ${srcIdx + 1} ↗`}
+                        ko={`공개 참고 출처 ${srcIdx + 1} ↗`}
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {tip?.source && (
+              <p>
+                <a href={tip.source} target="_blank" rel="noopener noreferrer">
+                  <LocalizedText
+                    zh="店家或商圈公告 ↗"
+                    zhHans="店家或商圈公告 ↗"
+                    en="Store / district notice ↗"
+                    ja="店舗・エリア公式案内 ↗"
+                    ko="매장·상권 공지 ↗"
+                  />
+                </a>
+              </p>
+            )}
+          </details>
+        )}
+      </article>
+    );
+  };
+
   return <main className="guide-shell metro-food">
     <DocumentTitleSync
       zh={guideTitle(station)}
@@ -182,7 +447,14 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
     />
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: safeJsonLd(guideStructuredData(station, SITE_ORIGIN, faqs)) }}
+      dangerouslySetInnerHTML={{
+        __html: safeJsonLd(
+          withEditorialPersonAuthor(
+            guideStructuredData(station, SITE_ORIGIN, faqs) as Record<string, unknown>,
+            SITE_ORIGIN,
+          ),
+        ),
+      }}
     />
     <LangHref className="guide-back" href={shanghai ? '/shanghai' : '/metro'}>
       <LocalizedText
@@ -284,7 +556,9 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         )}
       </div>
       <p className="guide-small">
-        <LocalizedText zh="原始筆記 " zhHans="原始笔记 " en="Original notes " ja="元ノート " ko="원본 기록 " />
+        <LocalizedText zh="實測整理：" zhHans="实测整理：" en="Curated by " ja="編集：" ko="검수: " />
+        <a href="/about">Jhin（Savvy 編輯部）</a>
+        <LocalizedText zh=" · 原始筆記 " zhHans=" · 原始笔记 " en=" · Original notes " ja=" · 元ノート " ko=" · 원본 기록 " />
         <time dateTime={station.date}>{station.date}</time>
         <LocalizedText zh=" · 頁面更新 " zhHans=" · 页面更新 " en=" · Updated " ja=" · 更新 " ko=" · 업데이트 " />
         <time dateTime={guideUpdatedAt(station)}>{guideUpdatedAt(station)}</time>
@@ -405,236 +679,48 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
       </section>
     )}
 
+    {exitSummary && (
+      <section className="food-plan" aria-labelledby="food-exit-walk-heading">
+        <h2 id="food-exit-walk-heading">
+          <LocalizedText
+            zh={`${zhStationName}出口步行速覽（${exitSummary}）`}
+            zhHans={`${zhStationName}出口步行速览（${exitSummary}）`}
+            en={`${enStationName} Exit-Walk Quick Guide (${exitSummaryEn})`}
+            ja={`${zhStationName.replace(/站$/, '')}駅 出口・徒歩ガイド（${exitSummaryEn}）`}
+            ko={`${enStationName}역 출구별 도보 안내 (${exitSummaryEn})`}
+          />
+        </h2>
+        <ul>
+          {station.shops.map((shop, idx) => {
+            const exitNote = compactExitWalk(shop.exit_walk);
+            if (!shop.name || !exitNote) return null;
+            return (
+              <li key={shop.key ?? idx}>
+                <a href={`#${shopAnchor(shop, idx)}`}><strong>{shop.name}</strong></a>
+                {' — '}{exitNote}
+                {shop.price ? `（${shop.price}）` : ''}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )}
+
     <div className="guide-grid food-shops">
-      {station.shops.map((shop, index) => {
-        const photo = shopPhoto(station, shop);
-        const map = shopMapLink(station, shop);
-        const rows = foodShopRows(shop, station.city);
-        const tip = shuanglian && shop.key ? shuanglianTips[shop.key] : undefined;
-        const hoursSplit = splitAuditField(shop.hours);
-        const exitSplit = splitAuditField(shop.exit_walk);
-        const hasHoursRecord = Boolean(hoursSplit.record);
-        const hasExitRecord = Boolean(exitSplit.record);
-        const records = rows.filter(([label]) =>
-          label === '價格出處'
-          || (label === '營業時間' && hasHoursRecord)
-          || (label === '出口／步行' && hasExitRecord),
-        );
-        const shopSources = Array.isArray(shop.sources)
-          ? shop.sources.filter((u): u is string => typeof u === 'string' && /^https?:\/\//.test(u))
-          : [];
-        const compactExit = compactExitWalk(shop.exit_walk);
-        const cleanDish = sanitizeDishForDescription(shop.dish) || shop.dish?.trim();
-        const matchedSocial = findSocialPlaceForMetroShop(station.city, {
-          name: shop.name,
-          address: shop.address,
-        });
-
-        return (
-          <article
-            className={photo ? 'guide-card' : 'guide-card nophoto'}
-            id={shopAnchor(shop, index)}
-            tabIndex={-1}
-            key={shop.key ?? index}
-          >
-            {photo ? (
-              <figure className="food-shop-photo">
-                <img
-                  src={photo}
-                  alt={`${shop.name}：${shop.dish || guideStationName(station) + '美食'}`}
-                  width={800}
-                  height={600}
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  fetchPriority={index === 0 ? 'high' : undefined}
-                />
-                <figcaption>{shop.name}</figcaption>
-              </figure>
-            ) : (
-              <div className="food-nophoto-header">
-                <span className="food-shop-num">{String(index + 1).padStart(2, '0')}</span>
-                {compactExit && <span className="food-exit-pill">{compactExit}</span>}
-              </div>
-            )}
-
-            {shop.name && (
-              <h2>
-                <LocalizedText
-                  zh={shop.name}
-                  en={
-                    matchedSocial?.localized_names?.en &&
-                    matchedSocial.localized_names.en !== shop.name
-                      ? `${matchedSocial.localized_names.en} (${shop.name})`
-                      : shop.name
-                  }
-                />
-              </h2>
-            )}
-            {!photo && cleanDish && (
-              <p className="food-dish-highlight">
-                <LocalizedText zh="招牌必點：" zhHans="招牌必点：" en="Signature: " ja="看板メニュー：" ko="대표 메뉴: " />
-                {matchedSocial?.unbiased_consensus?.must_order?.length ? (
-                  <LocalizedText
-                    zh={cleanDish}
-                    zhHans={cleanDish}
-                    en={matchedSocial.unbiased_consensus.must_order
-                      .slice(0, 3)
-                      .map(d => d.en)
-                      .join(' · ')}
-                  />
-                ) : (
-                  cleanDish
-                )}
-              </p>
-            )}
-            {tip && <><span className="food-tag">{tip.tag}</span><p className="food-shop-note">{tip.note}</p></>}
-
-            <dl>
-              {rows.filter(([label]) => label !== '價格出處').map(([label, value]) => {
-                let displayLabel = label;
-                let displayValue = value;
-                if (label === '營業時間') {
-                  if (hasHoursRecord) displayLabel = '營業速覽';
-                  displayValue = hoursSplit.display || value;
-                } else if (label === '出口／步行') {
-                  displayValue = exitSplit.display || value;
-                }
-                const mapped = ROW_LABELS_5[displayLabel];
-                return (
-                  <div className="food-row" key={label}>
-                    <dt>
-                      <LocalizedText
-                        zh={displayLabel}
-                        zhHans={mapped?.zhHans ?? displayLabel}
-                        en={mapped?.en ?? displayLabel}
-                        ja={mapped?.ja ?? mapped?.en ?? displayLabel}
-                        ko={mapped?.ko ?? mapped?.en ?? displayLabel}
-                      />
-                    </dt>
-                    <dd>{sourceText(displayValue)}</dd>
-                  </div>
-                );
-              })}
-            </dl>
-
-            {shop.price && !shop.price.includes('外送') && /外送平台價格|外送表|非店內價/.test(shop.price_source ?? '') && (
-              <p className="guide-small">
-                <LocalizedText
-                  zh="外送參考價，店內價格請以現場為準。"
-                  zhHans="外卖参考价，店内价格请以现场为准。"
-                  en="Reference delivery price; verify in-store pricing on site."
-                  ja="デリバリー参考価格です。店内価格は現地でご確認ください。"
-                  ko="배달 참고 가격이며 매장 가격은 현장에서 확인해 주세요."
-                />
-              </p>
-            )}
-
-            <div className="food-map-actions">
-              <a
-                className="food-search-link"
-                href={shopSearchHref(station, shop)}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`在 Google Maps 搜尋${shop.name}`}
-              >
-                Google Maps ↗
-              </a>
-              <a
-                className="food-map-link"
-                href={map.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`在${map.label}查看${shop.name}`}
-              >
-                {map.label} ↗
-              </a>
-            </div>
-
-            {matchedSocial && (
-              <UnbiasedConsensus
-                savvyPlaceId={matchedSocial.savvy_place_id}
-                regionJurisdiction={matchedSocial.region_jurisdiction}
-                consensus={matchedSocial.unbiased_consensus}
-                links={matchedSocial.links}
-                compact
-              />
-            )}
-
-            {(records.length > 0 || shopSources.length > 0 || tip?.source) && (
-              <details className="food-sources">
-                <summary>
-                  <LocalizedText
-                    zh="資料來源與查核紀錄"
-                    zhHans="资料来源与核查记录"
-                    en="Sources & verification"
-                    ja="出典・確認記録"
-                    ko="출처 및 확인 기록"
-                  />
-                </summary>
-                {records.length > 0 && (
-                  <dl>
-                    {records.map(([label, value]) => {
-                      const mapped = ROW_LABELS_5[label];
-                      return (
-                        <div className="food-row" key={label}>
-                          <dt>
-                            <LocalizedText
-                              zh={label}
-                              zhHans={mapped?.zhHans ?? label}
-                              en={mapped?.en ?? label}
-                              ja={mapped?.ja ?? mapped?.en ?? label}
-                              ko={mapped?.ko ?? mapped?.en ?? label}
-                            />
-                          </dt>
-                          <dd>{sourceText(value)}</dd>
-                        </div>
-                      );
-                    })}
-                  </dl>
-                )}
-                {shopSources.length > 0 && (
-                  <ul className="food-source-list">
-                    {shopSources.map((url, srcIdx) => (
-                      <li key={url}>
-                        <a href={url} target="_blank" rel="noopener noreferrer">
-                          <LocalizedText
-                            zh={`公開參考來源 ${srcIdx + 1} ↗`}
-                            zhHans={`公开参考来源 ${srcIdx + 1} ↗`}
-                            en={`Public source ${srcIdx + 1} ↗`}
-                            ja={`公開参考ソース ${srcIdx + 1} ↗`}
-                            ko={`공개 참고 출처 ${srcIdx + 1} ↗`}
-                          />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {tip?.source && (
-                  <p>
-                    <a href={tip.source} target="_blank" rel="noopener noreferrer">
-                      <LocalizedText
-                        zh="店家或商圈公告 ↗"
-                        zhHans="店家或商圈公告 ↗"
-                        en="Store / district notice ↗"
-                        ja="店舗・エリア公式案内 ↗"
-                        ko="매장·상권 공지 ↗"
-                      />
-                    </a>
-                  </p>
-                )}
-              </details>
-            )}
-          </article>
-        );
-      })}
+      {station.shops.slice(0, 2).map((shop, index) => renderShopCard(shop, index))}
     </div>
 
-    {isTouristHub(station) && (
-      <BookingCta
-        surface="metro"
-        slug={slug}
-        variant="pill"
-        title={shanghai ? '上海這站周邊住宿、門票與上網' : '台北近期特展票券與順遊優惠'}
-      />
+    <BookingCta
+      surface="metro"
+      slug={slug}
+      variant="pill"
+      title={shanghai ? '上海這站周邊住宿、門票與上網' : '台北溫泉、樂園、近郊一日遊與住宿優惠'}
+    />
+
+    {station.shops.length > 2 && (
+      <div className="guide-grid food-shops">
+        {station.shops.slice(2).map((shop, offset) => renderShopCard(shop, offset + 2))}
+      </div>
     )}
 
     {faqs.length > 0 && (

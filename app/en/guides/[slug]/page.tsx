@@ -53,7 +53,8 @@ export default async function EnglishGuidePage({ params }: Props) {
           <h1 className="guide-title">{guide.title.replace(/\s*\|\s*Savvy$/, "")}</h1>
           <p className="guide-lead">{guide.directAnswer}</p>
           <p className="guide-small">
-            Reviewed <time dateTime={guide.updatedAt}>{guide.updatedAt}</time> · Savvy Editorial
+            Curated &amp; field-verified by <a href="/about">Jhin (Savvy Editorial)</a> · Updated{" "}
+            <time dateTime={guide.updatedAt}>{guide.updatedAt}</time>
           </p>
           {zhPath ? (
             <p className="guide-lang-switch">

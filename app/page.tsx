@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import { isEnglishLandingLang } from "../lib/landing-ssr.mjs";
 import { safeJsonLd } from "../lib/metro-guide.mjs";
 import { PRODUCT_TERMS, SITE_ORIGIN } from "../lib/site-content";
-import { APP_STORE_URL, parseSiteLang, type SiteLang } from "./site";
+import { APP_STORE_URL, TESTFLIGHT_URL, type SiteLang } from "./site";
 import { LandingClient } from "./landing/LandingClient";
-
-type HomeSearchParams = Promise<{ lang?: string | string[] }>;
 
 interface HomeLocaleMeta {
   title: string;
@@ -16,66 +13,54 @@ interface HomeLocaleMeta {
   appKeywords: string;
 }
 
-const HOME_META: Record<SiteLang, HomeLocaleMeta> = {
-  "zh-Hant": {
-    title: "Savvy · 存了就忘的好店，直接釘上地圖",
-    description:
-      "Savvy 是美食地圖收藏 App：儲存 IG、小紅書或 Threads 連結、確認店家與分店後收藏到口袋地圖，抵達時按「我到了」蓋章。免費存 15 個地點，Pro 提供 7 天免費試用。",
-    ogLocale: "zh_TW",
-    imageAlt: "Savvy 美食地圖收藏 App",
-    appDescription:
-      "Savvy 是美食地圖收藏 App：儲存社群連結，確認店家與分店後收藏到地圖，抵達時蓋章記錄城市足跡。",
-    appKeywords: "美食地圖收藏 App, 美食地圖, 旅行攻略, place memory",
-  },
-  "zh-Hans": {
-    title: "Savvy · 存了就忘的好店，直接钉上地图",
-    description:
-      "Savvy 是美食地图收藏 App：保存 IG、小红书或 Threads 链接、确认店铺与分店后收藏到口袋地图，抵达时点「我到了」盖章。免费存 15 个地点，Pro 提供 7 天免费试用。",
-    ogLocale: "zh_CN",
-    imageAlt: "Savvy 美食地图收藏 App",
-    appDescription:
-      "Savvy 是美食地图收藏 App：保存社交链接，确认店铺与分店后收藏到地图，抵达时盖章记录城市足迹。",
-    appKeywords: "美食地图收藏 App, 美食地图, 旅行攻略, place memory",
-  },
-  en: {
-    title: "Savvy · Turn Forgotten Saves Into Your Food Map",
-    description:
-      "Savvy is a private saved-place map app for iOS: save links from Instagram, RedNote, Threads, or TikTok, confirm the exact branch, pin it on your photo map, and tap Arrived to stamp your walk passport. 15 free places + 7-day Pro trial, zero ads.",
-    ogLocale: "en_US",
-    imageAlt: "Savvy saved-place food map app for iOS",
-    appDescription:
-      "Savvy is a private place-memory map app for iOS: save social links, confirm the exact venue, pin it on your photo map, and stamp real visits.",
-    appKeywords: "saved places, food map app, place memory, links to pins",
-  },
-  ja: {
-    title: "Savvy · 保存して忘れたお店を、すぐ地図ピンへ",
-    description:
-      "Savvy はグルメ地図コレクションアプリ：IG・小紅書・Threads のリンクを保存し、正確な支店を確認して写真ピン地図へ。到着時にスタンプで記録できます。15か所まで無料・Pro は7日間無料体験。",
-    ogLocale: "ja_JP",
-    imageAlt: "Savvy グルメ地図コレクション iOS アプリ",
-    appDescription:
-      "Savvy は SNS の投稿リンクから正確な店舗を特定して写真ピン地図に保存し、訪問スタンプで記録する iOS アプリです。",
-    appKeywords: "グルメ地図, 保存スポット, 地図ピン, place memory",
-  },
-  ko: {
-    title: "Savvy · 저장만 해둔 맛집을 바로 지도 핀으로",
-    description:
-      "Savvy 는 맛집 지도 저장 앱입니다. IG·샤오홍슈·Threads 링크를 저장하고 정확한 지점을 확인해 사진 핀 지도에 모아두세요. 도착 시 스탬프로 기록하며 15곳 무료 저장과 Pro 7일 무료 체험을 제공합니다.",
-    ogLocale: "ko_KR",
-    imageAlt: "Savvy 맛집 지도 저장 iOS 앱",
-    appDescription:
-      "Savvy 는 SNS 링크에서 정확한 매장과 지점을 찾아 사진 핀 지도로 정리하고 방문 스탬프를 남기는 iOS 앱입니다.",
-    appKeywords: "맛집 지도, 저장 장소, 지도 핀, place memory",
-  },
+const HOME_META_ZH: HomeLocaleMeta = {
+  title: "Savvy · 存了就忘的好店，直接釘上地圖",
+  description:
+    "Savvy 是美食地圖收藏 App：儲存 IG、小紅書或 Threads 連結、確認店家與分店後收藏到口袋地圖，抵達時按「我到了」蓋章。免費存 15 個地點，Pro 提供 7 天免費試用。",
+  ogLocale: "zh_TW",
+  imageAlt: "Savvy 美食地圖收藏 App",
+  appDescription:
+    "Savvy 是美食地圖收藏 App：儲存社群連結，確認店家與分店後收藏到地圖，抵達時蓋章記錄城市足跡。",
+  appKeywords: "美食地圖收藏 App, 美食地圖, 旅行攻略, place memory",
 };
 
 const ORG_SAME_AS = [
+  "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
+  "https://jeezlabs.io",
+  "https://sav-e.app",
   "https://www.threads.com/@savvysave_",
   "https://www.instagram.com/savvysave_/",
   "https://x.com/savvysave_",
   "https://xhslink.cn/o/19TJXmbP1bp",
   "https://github.com/jh1nresh/SAV-E-landing",
 ];
+
+const HOME_FAQ_ITEMS = [
+  {
+    question: "Savvy 跟一般地圖收藏夾有什麼不同？",
+    answer:
+      "一般地圖存滿 200 個愛心後，往往忘記是誰推薦、必點哪道菜。Savvy 永久保留原始社群貼文與創作者出處，用圓形食物實景圖釘呈現，並把「想去」跟「去過」的散步郵票清楚分開。",
+  },
+  {
+    question: "支援哪些社群平台的連結？",
+    answer:
+      "支援 Instagram、小紅書、Threads、抖音與一般網頁文章連結；透過 iOS 分享選單即可直接傳進 Savvy，也可以手動貼上連結。",
+  },
+  {
+    question: "免費版 15 個地點存滿後會怎樣？AI 功能需要升級 Pro 嗎？",
+    answer:
+      "AI 社群連結與地點擷取在免費版就能用，不是 Pro 付費牆功能。存滿 15 個地點後所有收藏、心得與去過印章都會完整保留，你隨時可以檢視或透過 7 天免費試用升級 Pro 解除上限。",
+  },
+  {
+    question: "按「我到了」會在背景一直開著 GPS 嗎？",
+    answer:
+      "不會。Savvy 完全沒有背景定位追蹤，只在你主動按下「我到了」的那一秒做單次距離確認，也不會把你的 GPS 座標寫入紀錄。",
+  },
+  {
+    question: "如何預購或用 TestFlight 搶先試用 Savvy？",
+    answer: `你可以前往 Apple App Store 免費預購 Savvy（${APP_STORE_URL}），或直接透過 iOS TestFlight 公開測試（${TESTFLIGHT_URL}）與 /earlyaccess 領取邀請連結搶先體驗。`,
+  },
+] as const;
 
 // Preserve compatibility redirects for legacy homepage planner hashes
 // (/#trips, /#new-trip, /#trip/<id>, /#collection, /#atlas, /#journey) straight into /explore?tab=planner.
@@ -89,21 +74,8 @@ const LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT = `(() => {
   }
 })();`;
 
-function resolveLandingLang(raw: string | string[] | undefined): SiteLang {
-  const first = Array.isArray(raw) ? raw[0] : raw;
-  if (typeof first === "string" && isEnglishLandingLang(first)) return "en";
-  return parseSiteLang(first);
-}
-
-export async function generateMetadata({
-  searchParams,
-}: {
-  searchParams?: HomeSearchParams;
-}): Promise<Metadata> {
-  const resolvedParams = searchParams ? await searchParams : undefined;
-  const lang = resolveLandingLang(resolvedParams?.lang);
-  const copy = HOME_META[lang];
-  const ogUrl = lang === "zh-Hant" ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}/?lang=${lang}`;
+export async function generateMetadata(): Promise<Metadata> {
+  const copy = HOME_META_ZH;
 
   return {
     title: copy.title,
@@ -118,7 +90,7 @@ export async function generateMetadata({
     openGraph: {
       title: copy.title,
       description: copy.description,
-      url: ogUrl,
+      url: `${SITE_ORIGIN}/`,
       siteName: "Savvy",
       locale: copy.ogLocale,
       type: "website",
@@ -140,8 +112,8 @@ export async function generateMetadata({
   };
 }
 
-function homeStructuredData(lang: SiteLang) {
-  const copy = HOME_META[lang];
+function homeStructuredData(lang: SiteLang = "zh-Hant") {
+  const copy = HOME_META_ZH;
   const orgId = `${SITE_ORIGIN}/#organization`;
   return {
     "@context": "https://schema.org",
@@ -153,6 +125,14 @@ function homeStructuredData(lang: SiteLang) {
         url: `${SITE_ORIGIN}/`,
         inLanguage: lang,
         publisher: { "@id": orgId },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${SITE_ORIGIN}/explore?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
       },
       {
         "@type": "Organization",
@@ -174,19 +154,54 @@ function homeStructuredData(lang: SiteLang) {
         keywords: copy.appKeywords,
         description: copy.appDescription,
         publisher: { "@id": orgId },
+        offers: [
+          {
+            "@type": "Offer",
+            name: "Savvy Free",
+            price: "0",
+            priceCurrency: "USD",
+            availability: "https://schema.org/InStock",
+            description:
+              "Free tier includes 15 saved places, 10 daily Savvy AI requests, and zero ads.",
+          },
+          {
+            "@type": "Offer",
+            name: "Savvy Pro (Monthly)",
+            price: "6.99",
+            priceCurrency: "USD",
+            availability: "https://schema.org/InStock",
+            description: "Unlimited saved places and Savvy AI requests.",
+          },
+          {
+            "@type": "Offer",
+            name: "Savvy Pro (Yearly)",
+            price: "39.99",
+            priceCurrency: "USD",
+            availability: "https://schema.org/InStock",
+            description:
+              "Unlimited saved places and Savvy AI requests with a 7-day free trial.",
+          },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${SITE_ORIGIN}/#faq`,
+        url: `${SITE_ORIGIN}/`,
+        inLanguage: lang,
+        mainEntity: HOME_FAQ_ITEMS.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
       },
     ],
   };
 }
 
-export default async function HomePage({
-  searchParams,
-}: {
-  searchParams?: HomeSearchParams;
-}) {
-  const resolvedParams = searchParams ? await searchParams : undefined;
-  const lang = resolveLandingLang(resolvedParams?.lang);
-
+export default function HomePage() {
   return (
     <>
       <script
@@ -194,7 +209,7 @@ export default async function HomePage({
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(homeStructuredData(lang)) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(homeStructuredData()) }}
       />
       <LandingClient />
     </>
