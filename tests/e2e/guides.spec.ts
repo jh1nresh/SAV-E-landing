@@ -31,10 +31,17 @@ for (const width of [390, 1280]) {
             "href",
             `${origin}/en/guides/best-apps-save-restaurants-from-instagram-reels-to-map`,
           );
+        } else if (path === `${root}/food-creator-consensus-data-report-2026`) {
+          await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+            "href",
+            `${origin}/en/guides/food-creator-consensus-data-report-2026`,
+          );
         } else {
           await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
         }
         const overflow = await page.evaluate(() => ({ page: document.documentElement.scrollWidth > innerWidth, elements: [...document.querySelectorAll("main *")].filter(el => {
+          const scrollContainer = el.closest(".guide-table-scroll");
+          if (scrollContainer && scrollContainer !== el) return false;
           const r = el.getBoundingClientRect(); return r.width > 0 && (r.left < -1 || r.right > innerWidth + 1);
         }).map(el => el.tagName) }));
         expect(overflow).toEqual({ page: false, elements: [] });

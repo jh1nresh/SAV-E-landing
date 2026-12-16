@@ -622,10 +622,11 @@ test("all published posts, all metro stations, all guides, and all explore citie
       );
       const topItems = getExploreTopAffiliatesForCity(city, { locale });
       assert.equal(topItems.length, 2, `expected 2 top-strip offers for explore/${city} (${locale})`);
+      const expectedTopMerchants = city === "new_york" ? ["gocity", "airalo"] : ["klook", "airalo"];
       assert.deepEqual(
         topItems.map((i) => i.merchant),
-        ["klook", "airalo"],
-        `expected top strip to prioritize klook + airalo for explore/${city}`,
+        expectedTopMerchants,
+        `expected top strip to prioritize ${expectedTopMerchants.join(" + ")} for explore/${city}`,
       );
       const bottomSubIds = new Set(items.map((i) => i.subId));
       for (const topItem of topItems) {

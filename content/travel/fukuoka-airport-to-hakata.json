@@ -3,8 +3,100 @@
   "title": "福岡機場到博多怎麼走？從國際線入境，先選直達巴士或轉地鐵",
   "region": "日本",
   "city": "福岡",
-  "date": "2026-11-25",
+  "date": "2026-12-16",
   "description": "國際線抵達後，直達巴士可以省一次搬行李；想搭地鐵，要先去國內線。用落地航廈、旅館位置和抵達時間選路。",
+  "places": [
+    {
+      "name": "福岡機場國內線地鐵站（機場線 Kuko Line）",
+      "nameEn": "Fukuoka Airport Subway Station (Domestic Terminal · Kuko Line)",
+      "localName": "福岡空港駅（福岡市地下鉄空港線）",
+      "localAddress": "福岡県福岡市博多区大字下臼井767-1",
+      "metro": "國際線 1 樓搭免費航廈接駁車約 10–15 分鐘至國內線南口，轉地鐵 2 站（5 分鐘）直達博多",
+      "metroEn": "Free 10–15 min shuttle from International 1F to Domestic Terminal, then 2 subway stops (5 min, ¥260) to Hakata",
+      "category": "最準時交通・免塞車",
+      "categoryEn": "Subway Hub · 5 Min to Hakata",
+      "curation": "地鐵站藏在國內線航廈地下，國際線旅客需先搭免費接駁車；避開下班尖峰塞車，進博多只要 5 分鐘、到天神 11 分鐘，支援感應式信用卡或 IC 卡進站。",
+      "curationEn": "Located beneath the Domestic Terminal (not International). After the free inter-terminal shuttle, the Kuko Line reaches Hakata in 5 minutes and Tenjin in 11 minutes—zero traffic risk.",
+      "mapHref": "https://maps.apple.com/?q=Fukuoka+Airport+Station+Fukuoka+Japan",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_fukuoka-airport-to-hakata_01&u=https%3A%2F%2Fwww.klook.com%2Fen-US%2Fsearch%2Fresult%2F%3Fquery%3DJR%2BKyushu%2BRail%2BPass",
+      "ticketLabel": "Klook 查 JR 九州周遊券",
+      "ticketLabelEn": "Check JR Kyushu Rail Pass on Klook"
+    },
+    {
+      "name": "博多車站＆博多巴士總站（JR 九州樞紐・住宿首選）",
+      "nameEn": "Hakata Station & Bus Terminal Hotels (JR Kyushu Hub)",
+      "localName": "博多駅・博多バスターミナル",
+      "localAddress": "福岡県福岡市博多区博多駅中央街1-1",
+      "metro": "國際線直達巴士約 15–20 分鐘／地鐵機場線 2 站（5 分鐘）直達",
+      "metroEn": "15–20 min direct Nishitetsu bus from International 1F or 5-min Kuko Line subway",
+      "category": "博多住宿・新幹線樞紐",
+      "categoryEn": "Hakata · Best Rail & Airport Hotel Base",
+      "curation": "住博多口或筑紫口步行 5 分鐘內，落地放完行李即可直接兌換 JR 九州鐵路周遊券，隔天搭由布院之森、新幹線往熊本／長崎最省時。",
+      "curationEn": "Best base if you are taking Shinkansen or JR limited expresses (Yufuin no Mori, Kumamoto, Nagasaki). Pick Hakata Exit for malls/buses or Chikushi Exit for quiet business hotels.",
+      "mapHref": "https://maps.apple.com/?q=Hakata+Station+Fukuoka+Japan",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://www.trip.com/hotels/list?city=255&keyword=Hakata+Station&Allianceid=11467744&SID=336761006&trip_sub1=web_fukuoka-airport-to-hakata_02&locale=en-US",
+      "ticketLabel": "Trip.com 查博多車站飯店",
+      "ticketLabelEn": "Compare Hakata Station hotels on Trip.com"
+    },
+    {
+      "name": "天神商圈住宿區（機場地鐵直達 11 分鐘）",
+      "nameEn": "Tenjin District Hotels (Shopping, Dining & Yatai)",
+      "localName": "天神駅・大名商圈",
+      "localAddress": "福岡県福岡市中央区天神2丁目",
+      "metro": "地鐵機場線直達 5 站（11 分鐘）／步行可達中洲屋台與西鐵福岡天神站",
+      "metroEn": "Direct 11-min Kuko Line subway from Fukuoka Airport · Walkable to Daimyo cafes & Nakasu yatai",
+      "category": "天神住宿・逛街宵夜",
+      "categoryEn": "Tenjin · Shopping & Nightlife Hotel Base",
+      "curation": "偏好百貨血拼、大名區潮牌咖啡與步行逛屋台夜景的旅人，選住天神站比博多更熱鬧，往太宰府也能直接搭西鐵電車免轉乘。",
+      "curationEn": "Ideal for food, shopping, Daimyo boutique alleys, and evening yatai stalls—plus direct Nishitetsu trains to Dazaifu Tenmangu without backtracking through Hakata.",
+      "mapHref": "https://maps.apple.com/?q=Tenjin+Station+Fukuoka+Japan",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://www.trip.com/hotels/list?city=255&keyword=Tenjin&Allianceid=11467744&SID=336761006&trip_sub1=web_fukuoka-airport-to-hakata_03&locale=en-US",
+      "ticketLabel": "Trip.com 查天神商圈飯店",
+      "ticketLabelEn": "Compare Tenjin hotels on Trip.com"
+    },
+    {
+      "name": "博多出發：由布院・太宰府・別府一日遊集合點",
+      "nameEn": "Yufuin, Dazaifu & Beppu Day Tours (From Hakata Station)",
+      "localName": "博多駅筑紫口（ローソン前集合區）",
+      "localAddress": "福岡県福岡市博多区博多駅中央街（筑紫口）",
+      "metro": "博多車站筑紫口步行 2–3 分鐘集合上車",
+      "metroEn": "2–3 min walk outside Hakata Station Chikushi Exit (main tour-bus pickup zone)",
+      "category": "九州一日遊・免搶列車票",
+      "categoryEn": "Kyushu Day Tour · Yufuin & Dazaifu",
+      "curation": "搶不到「由布院之森」指定席時，直接從博多筑紫口參加一日遊專車串聯太宰府天滿宮、由布院湯之坪街道與別府地獄溫泉最省心。",
+      "curationEn": "When Yufuin no Mori train seats sell out, a guided Hakata coach day tour links Dazaifu Shrine, Yufuin hot-spring village, and Beppu in one effortless loop.",
+      "mapHref": "https://maps.apple.com/?q=Hakata+Station+Chikushi+Exit+Fukuoka+Japan",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_fukuoka-airport-to-hakata_04&u=https%3A%2F%2Fwww.klook.com%2Fen-US%2Fsearch%2Fresult%2F%3Fquery%3DFukuoka%2BYufuin%2BDazaifu%2BDay%2BTour",
+      "ticketLabel": "Klook 查由布院一日遊",
+      "ticketLabelEn": "Check Yufuin & Dazaifu tours on Klook"
+    },
+    {
+      "name": "西鐵高速巴士＆SUNQ Pass 九州巴士網（博多巴士總站）",
+      "nameEn": "Kyushu Highway Bus & SUNQ Pass (Hakata Bus Terminal)",
+      "localName": "博多バスターミナル（西鉄高速バス）",
+      "localAddress": "福岡県福岡市博多区博多駅中央街2-1",
+      "metro": "緊鄰博多車站博多口步行 1 分鐘・直通國際線機場巴士與九州各縣高速巴士",
+      "metroEn": "1-min walk from Hakata Exit · Arrivals from FUK International & highway buses across Kyushu",
+      "category": "巴士通票・行李直達",
+      "categoryEn": "Bus Pass · SUNQ & Airport Bus Hub",
+      "curation": "計畫搭高速巴士玩湯布院、黑川溫泉、熊本或長崎者，搭配 SUNQ Pass 可一票搭遍九州多數市區與跨縣巴士，免研究單程投幣。",
+      "curationEn": "Covers almost every Nishitetsu city bus and intercity Kyushu highway bus—a high-value alternative to JR Rail Pass for Kurokawa Onsen, Yufuin, and Fukuoka city hops.",
+      "mapHref": "https://maps.apple.com/?q=Hakata+Bus+Terminal+Fukuoka+Japan",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=9074&sub_id=web_fukuoka-airport-to-hakata_05&u=https%3A%2F%2Fwww.kkday.com%2Fen%2Fproduct%2Fproductlist%3Fkeyword%3DKyushu%2BSUNQ%2BPass%2BFukuoka",
+      "ticketLabel": "KKday 查九州 SUNQ Pass",
+      "ticketLabelEn": "Check SUNQ Pass & Fukuoka combos on KKday"
+    }
+  ],
   "sections": [
     {
       "heading": "先看抵達航廈，再看旅館地址",
@@ -135,5 +227,173 @@
       "q": "博多車站附近住宿怎麼選比較順？",
       "a": "建議選博多口（Hakata Exit）或筑紫口（Chikushi Exit）步行 5 分鐘內的飯店，無論隔天搭新幹線、JR 特急或高速巴士都非常省時。"
     }
-  ]
+  ],
+  "en": {
+    "title": "Fukuoka Airport (FUK) to Hakata & Tenjin (2026): Subway vs Direct Bus vs Taxi",
+    "region": "Japan",
+    "city": "Fukuoka",
+    "description": "How to get from Fukuoka Airport International Terminal to Hakata Station or Tenjin without hauling luggage twice. Compare the Kuko Line subway shuttle, direct Nishitetsu bus, taxi fares, nearby hotels, and JR Kyushu Pass pickup.",
+    "tldr": [
+      "Crucial catch: Fukuoka Airport's Subway Station (Kuko Line) is inside the Domestic Terminal—NOT the International Terminal. International arrivals must take a free 10–15 minute inter-terminal shuttle bus first before boarding the 5-minute subway to Hakata.",
+      "With large suitcases or strollers, take the direct Nishitetsu bus from International Terminal 1F straight to Hakata Bus Terminal (~15–20 min, ¥310) to avoid unloading luggage twice.",
+      "Traveling with 3–4 people or landing late at night? A metered taxi from International Terminal to Hakata takes ~15 minutes and costs roughly ¥1,600–¥2,200—often cheaper and faster per person than transfers.",
+      "Pick a Hakata Station hotel if you are redeeming a JR Kyushu Rail Pass or taking Yufuin/Kumamoto day trips; pick Tenjin if your focus is shopping, cafes, and evening yatai stalls."
+    ],
+    "sections": [
+      {
+        "heading": "Subway vs. Direct Bus vs. Taxi: Side-by-Side Comparison",
+        "paragraphs": [
+          {
+            "text": "Fukuoka Airport (FUK) is one of Asia's closest major airports to downtown, sitting just 4 kilometers from Hakata Station. The only trap for first-time international visitors is that the International and Domestic terminals sit on opposite sides of the runway."
+          }
+        ],
+        "table": {
+          "caption": "Fukuoka Airport International Terminal to Hakata Station Transit Comparison (2026)",
+          "columns": [
+            "Option",
+            "Door-to-Door Time",
+            "Typical Fare",
+            "Transfers",
+            "Best For"
+          ],
+          "rows": [
+            [
+              "Direct Nishitetsu Bus (Int'l 1F)",
+              "15–25 min (traffic dependent)",
+              "~¥310/adult (IC card / cash / tap)",
+              "0 (direct to Hakata Bus Terminal)",
+              "Heavy suitcases, families, solo travelers avoiding terminal shuttles"
+            ],
+            [
+              "Free Shuttle + Subway Kuko Line",
+              "25–35 min total (10–15 min shuttle + 5 min train)",
+              "¥260/adult (IC card / contactless credit card)",
+              "1 (free shuttle to Domestic Terminal)",
+              "Rush-hour traffic avoidance, light carry-on luggage, direct access to Tenjin (11 min)"
+            ],
+            [
+              "Metered Taxi (Int'l 1F Stand)",
+              "12–20 min",
+              "~¥1,600–¥2,200 per car",
+              "0 (door-to-door to hotel lobby)",
+              "Groups of 3–4, rainy days, late-night flights after last bus/subway"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "Option 1: Direct Bus from International Terminal (Easiest with Big Luggage)",
+        "paragraphs": [
+          {
+            "text": "Exit customs into International Terminal 1F, follow the blue \"Bus\" signs outside, and check the live departure board for the direct Nishitetsu city bus to Hakata Station / Hakata Bus Terminal (and separate lines serving Tenjin). Tap an IC card (Suica, ICOCA, Nimoca, Hayakaken) or contactless credit card where marked.",
+            "links": [
+              {
+                "label": "Official Fukuoka Airport bus boarding & timetable",
+                "href": "https://www.fukuoka-airport.jp/en/access/bus.html"
+              }
+            ]
+          },
+          {
+            "text": "Watch-out: Highway buses to Yufuin, Beppu, and Kumamoto depart from the same 1F concourse—double-check the destination sign reads \"Hakata Station\" before boarding."
+          }
+        ]
+      },
+      {
+        "heading": "Option 2: Free Shuttle + Subway Kuko Line (Zero Traffic Risk)",
+        "paragraphs": [
+          {
+            "text": "If you land during weekday evening rush hour (17:30–19:30) or carry only a backpack/cabin roller, take the free white-and-green inter-terminal shuttle from International Terminal 1F to Domestic Terminal South (~10–15 min). Walk downstairs directly into Fukuoka Airport Subway Station: Hakata is 2 stops away (5 minutes) and Tenjin is 5 stops away (11 minutes).",
+            "links": [
+              {
+                "label": "Official inter-terminal shuttle guide",
+                "href": "https://www.fukuoka-airport.jp/en/access/bus2.html"
+              },
+              {
+                "label": "Official Fukuoka Airport subway access",
+                "href": "https://www.fukuoka-airport.jp/en/access/subway.html"
+              }
+            ]
+          },
+          {
+            "text": "Late-flight check: Confirm both the last inter-terminal shuttle departure and the last Kuko Line subway departure before queuing—if either has ended, head straight to the International 1F taxi stand."
+          }
+        ]
+      },
+      {
+        "heading": "Hakata vs. Tenjin: Where to Stay & How to Plan Kyushu Day Trips",
+        "paragraphs": [
+          {
+            "text": "Stay within a 5-minute walk of Hakata Station (Hakata Exit or Chikushi Exit) if you are using a JR Kyushu Rail Pass to reach Yufuin, Beppu, Kumamoto, Nagasaki, or Kagoshima—the JR ticket exchange counter, Shinkansen gates, and Chikushi Exit day-tour bus pickup zone are all right outside. Stay in Tenjin instead if you prefer shopping malls, Daimyo cafes, Nakasu yatai food stalls, and direct Nishitetsu trains to Dazaifu."
+          }
+        ]
+      },
+      {
+        "heading": "JR Kyushu Rail Pass, Yufuin Tours, Hotels & Japan eSIM: Booking Comparison",
+        "paragraphs": [
+          {
+            "text": "Buy single airport subway or bus fares on the spot with an IC card or contactless card, and pre-book high-value rail passes, guided Yufuin/Dazaifu day tours, Hakata/Tenjin hotels, and Japan eSIM data before departure:"
+          }
+        ],
+        "table": {
+          "caption": "Recommended Platforms for Fukuoka Hotels, JR Kyushu Rail Passes, Day Tours & Japan eSIM",
+          "columns": [
+            "Platform",
+            "Payment & Setup",
+            "Recommended Booking",
+            "Best For"
+          ],
+          "rows": [
+            [
+              "Official JR Kyushu / Subway",
+              "IC card / contactless card at gate or station",
+              "Single ¥260 subway rides, ¥310 airport buses & official train seats",
+              "Point-to-point Fukuoka city transit with no regional pass needed"
+            ],
+            [
+              "Klook",
+              "English, multi-currency & instant e-voucher",
+              "JR Kyushu Rail Pass (Northern/All Kyushu) & Hakata -> Yufuin/Dazaifu day tours",
+              "Travelers continuing to Yufuin, Kumamoto, Nagasaki or skipping train sellouts"
+            ],
+            [
+              "Trip.com",
+              "English & free-cancellation hotel filters",
+              "Walkable Hakata Station & Tenjin hotels (5 min from subway exits)",
+              "Dropping luggage 20 minutes after landing with flexible room policies"
+            ],
+            [
+              "KKday",
+              "English & Asia local payment methods",
+              "Kyushu SUNQ Bus Pass, Fukuoka Subway Pass & airport private transfers",
+              "Bus-first Kyushu itineraries (Kurokawa Onsen, Yufuin) & family transfers"
+            ],
+            [
+              "Airalo",
+              "Instant QR eSIM before takeoff",
+              "Japan 4G/5G travel eSIM (no airport SIM queue)",
+              "Checking live subway platforms, Hakata ramen queues & Google Maps on arrival"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Is there a subway station inside Fukuoka Airport International Terminal?",
+        "a": "No. Fukuoka Airport Subway Station (Kuko Line) is beneath the Domestic Terminal on the opposite side of the runway. International arrivals must take a free 10–15 minute inter-terminal shuttle bus first before riding the subway 2 stops (5 min) to Hakata."
+      },
+      {
+        "q": "What is the easiest way from Fukuoka Airport to Hakata with large suitcases?",
+        "a": "Take the direct Nishitetsu bus from International Terminal 1F straight to Hakata Bus Terminal (~15–20 min, ~¥310) so you load your luggage once, or grab a 15-minute metered taxi (~¥1,600–¥2,200 total) if traveling with 2–4 people."
+      },
+      {
+        "q": "Should I stay in Hakata or Tenjin in Fukuoka?",
+        "a": "Stay near Hakata Station if you plan to take Shinkansen, JR limited expresses (Yufuin no Mori), or morning coach day tours to Yufuin and Kumamoto. Stay in Tenjin if you want walkable shopping, Daimyo cafes, Nakasu yatai stalls, and direct Nishitetsu trains to Dazaifu."
+      },
+      {
+        "q": "Can I use a contactless credit card or Apple Pay IC card on Fukuoka transit?",
+        "a": "Yes. Fukuoka City Subway (Kuko Line) supports both Japanese IC cards (Suica, PASMO, ICOCA, Nimoca, Hayakaken—including Apple Wallet IC cards) and contactless tap-to-pay credit/debit cards at marked gates."
+      }
+    ]
+  }
 }

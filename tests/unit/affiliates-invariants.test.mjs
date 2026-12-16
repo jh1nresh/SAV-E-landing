@@ -24,7 +24,7 @@ const TRAVEL_FILES = readdirSync(TRAVEL_DIR)
   .sort();
 
 const RAW_UNWRAPPED_MERCHANT_RE =
-  /^https:\/\/(?:www\.)?(?:klook|kkday|airalo)\.com\//i;
+  /^https:\/\/(?:www\.)?(?:klook|kkday|airalo|tiqets|gocity|radicalstorage|welcomepickups)\.com\//i;
 const THREADS_SUBID_RE = /\bthreads_[a-zA-Z0-9_-]+/i;
 const KLOOK_ZERO_COMMISSION_EXCLUSION_RE =
   /展覽|特展|餐券|18104|16902|貓空纜車|台北\s*101|dining\s+voucher|exhibition/i;

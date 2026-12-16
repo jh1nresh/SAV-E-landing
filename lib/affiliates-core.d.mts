@@ -6,6 +6,10 @@ export type AffiliateMerchant =
   | "klook"
   | "tripcom"
   | "kkday"
+  | "tiqets"
+  | "gocity"
+  | "radicalstorage"
+  | "welcomepickups"
   | "getyourguide"
   | "airalo"
   | "agoda";

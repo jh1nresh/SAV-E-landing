@@ -106,6 +106,26 @@ function fallbackCtaText(merchant: AffiliateMerchant, locale: AffiliateLocale): 
         { "zh-Hant": "買 eSIM", "zh-Hans": "买 eSIM", en: "Get eSIM", ja: "eSIMを購入", ko: "eSIM 보기" },
         locale,
       );
+    case "tiqets":
+      return pickLang(
+        { "zh-Hant": "買免排隊票", "zh-Hans": "买免排队票", en: "Book mobile tickets", ja: "チケットを見る", ko: "티켓 예매" },
+        locale,
+      );
+    case "gocity":
+      return pickLang(
+        { "zh-Hant": "看城市通票", "zh-Hans": "看城市通票", en: "See city passes", ja: "パスを見る", ko: "패스 보기" },
+        locale,
+      );
+    case "radicalstorage":
+      return pickLang(
+        { "zh-Hant": "查寄放據點", "zh-Hans": "查寄存网点", en: "Find bag storage", ja: "荷物預かりを探す", ko: "짐 보관 찾기" },
+        locale,
+      );
+    case "welcomepickups":
+      return pickLang(
+        { "zh-Hant": "預約機場接送", "zh-Hans": "预约机场接送", en: "Book airport pickup", ja: "空港送迎を予約", ko: "공항 픽업 예약" },
+        locale,
+      );
     default:
       return pickLang(
         { "zh-Hant": "查看優惠", "zh-Hans": "查看优惠", en: "Check price", ja: "詳細を見る", ko: "가격 확인" },

@@ -266,5 +266,411 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "food-creator-consensus-data-report-2026",
+    "zhSlug": "food-creator-consensus-data-report-2026",
+    "label": "2026 Unbiased Food Creator Consensus & Ad-Quarantine Data Report (81 Cities, 7,167 Places)",
+    "title": "2026 Food Creator Consensus & Sponsored-Post Quarantine Report: 7,167 Places Across 81 Cities | Savvy",
+    "description": "Original primary-data study of Savvy's 7,167 verified places, 14,985 non-sponsored creator links, and 6,198 creators across 81 cities: 70.2% have only single-creator mentions, 29.8% achieve multi-creator consensus, and 2,488 suspected ad signals were quarantined.",
+    "directAnswer": "Across 7,167 verified places, 14,985 non-sponsored public creator links, and 6,198 indexed creators in 81 cities (Savvy public dataset snapshot v20261211-cn18-monid, analyzed 2026-12-16), 70.2% of places (5,029) are backed by only a single creator, while just 29.8% (2,138) reach multi-creator consensus (2+ independent creators) and 17.6% (1,258) reach 3+ creators. Before consensus aggregation, Savvy quarantined 2,488 suspected sponsored/PR signals across 809 places (14.2% of 17,473 total candidate signals; 20.2% in Taiwan vs 14.2% in Mainland China), plus 22 link-level summary quarantines.",
+    "disclosure": "Primary-data methodology note: Every figure in this study is computed deterministically from Savvy's live public dataset (lib/social-places.public.json, pack v20261211-cn18-monid, generated 2026-12-11T06:47:14Z) with zero synthetic estimates. Anyone can verify individual places or city cohorts without an API key via Savvy's public REST API (/api/v1/places/search) or remote MCP server (POST https://savvy.jeezlabs.io/api/mcp).",
+    "publishedAt": "2026-12-16",
+    "updatedAt": "2026-12-16",
+    "tldr": [
+      "Dataset scope (analyzed 2026-12-16, snapshot v20261211-cn18-monid): 7,167 verified places across 81 cities and 4 jurisdictions (TW 2,924 · CN_MAINLAND 2,647 · GLOBAL 1,554 · HK_MO 42), backed by 14,985 verified non-sponsored public creator links and 6,198 indexed creators (2.09 sources and 1.94 creators per place).",
+      "Single-creator hype vs. multi-creator consensus: 5,029 places (70.2%) have only 1 creator mention; 2,138 places (29.8%) reach 2+ independent creators, 1,258 (17.6%) reach 3+ creators, and 620 (8.7%) reach 5+ creators.",
+      "Sponsored/PR quarantine rate: 2,488 suspected promotional signals were quarantined across 809 places (14.2% of all 17,473 candidate signals, alongside 22 link-level summary quarantines). Taiwan exhibits a 20.2% quarantine share (1,582 quarantined across 606 places), compared with 14.2% in Mainland China (906 quarantined across 203 places).",
+      "Cross-platform source share (14,985 verified links): Threads leads at 3,827 (25.5%), followed by Blogs/PTT Food Boards & verified field cards at 3,428 (22.9%), Instagram at 2,404 (16.0%), Douyin at 1,764 (11.8%), Reddit at 1,404 (9.4%), YouTube at 1,188 (7.9%), Xiaohongshu (RedNote) at 806 (5.4%), and Other at 164 (1.1%).",
+      "Field-verification & coordinate precision: 96.3% of places (6,904) carry rooftop coordinate precision, 83.1% (5,955) include explicit caveats/watch-outs, 80.8% (5,791) include nearest transit, and 100% of Mainland China places (2,647/2,647) include dual WGS-84 + GCJ-02 coordinates and Chinese taxi driver cards."
+    ],
+    "dataset": {
+      "name": "Savvy Unbiased Social Food & Place Consensus Dataset (v20261211-cn18-monid)",
+      "description": "Public ad-free multi-creator place consensus dataset covering 7,167 verified places, 14,985 non-sponsored creator links, 6,198 indexed creators, and 2,488 per-place quarantined promotional signals across 81 cities in Taiwan, Mainland China, Hong Kong/Macau, Japan, South Korea, the United States, and Australia.",
+      "version": "v20261211-cn18-monid",
+      "datePublished": "2026-12-11",
+      "dateModified": "2026-12-16",
+      "spatialCoverage": "81 cities across Taiwan (2,924 places), Mainland China (2,647 places), Global JP/KR/US/AU (1,554 places), and Hong Kong & Macau (42 places)",
+      "temporalCoverage": "2026-12",
+      "measurementTechnique": "Automated public creator-post ingestion across 8 platforms, rooftop geocoding with WGS-84/GCJ-02 jurisdiction rules, multi-creator entity deduplication, and automated quarantine of sponsored/PR signals before consensus aggregation.",
+      "variableMeasured": [
+        "verified_places_count",
+        "verified_non_sponsored_links_count",
+        "indexed_creators_count",
+        "multi_creator_consensus_rate",
+        "per_place_quarantined_ad_signals_count",
+        "rooftop_coordinate_precision_rate",
+        "nearest_transit_coverage_rate"
+      ],
+      "distribution": [
+        {
+          "name": "Savvy Remote MCP Server (Streamable HTTP JSON-RPC 2.0)",
+          "encodingFormat": "application/json",
+          "contentUrl": "/api/mcp"
+        },
+        {
+          "name": "Savvy Clean Reviews OpenAPI 3.1.1 Specification",
+          "encodingFormat": "application/json",
+          "contentUrl": "/openapi.json"
+        },
+        {
+          "name": "Savvy Clean Reviews Search REST API",
+          "encodingFormat": "application/json",
+          "contentUrl": "/api/v1/places/search"
+        }
+      ]
+    },
+    "sections": [
+      {
+        "heading": "Key Finding: Why 70.2% of Viral Social Food Spots Lack Multi-Creator Consensus",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "When travelers save restaurants from short-form video feeds, the biggest source of disappointment is mistaking a single viral clip for genuine local consensus. On 2026-12-16, Savvy audited every record in its public dataset (lib/social-places.public.json, pack v20261211-cn18-monid, generated 2026-12-11): across 7,167 verified places and 14,985 non-sponsored public creator links in 81 cities, 5,029 places (70.2%) are cited by only 1 creator, while only 2,138 places (29.8%) achieve independent multi-creator consensus (2+ creators)."
+          },
+          {
+            "type": "paragraph",
+            "text": "Raising the verification bar narrows the field sharply: only 1,258 places (17.6%) are backed by 3 or more independent creators, and just 620 places (8.7%) reach 5+ creators. At the same time, Savvy's anti-shill pipeline quarantined 2,488 suspected sponsored or PR signals across 809 places (14.2% of 17,473 total candidate signals, in addition to 22 link-level quarantines recorded in summary.total_quarantined_links), keeping the public map strictly zero-paid-ads."
+          }
+        ]
+      },
+      {
+        "heading": "Regional Comparison: Consensus Rates & Ad-Quarantine Share by Jurisdiction",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Breaking down the 7,167 places across Savvy's four geographic jurisdictions reveals sharp regional contrasts in commercial PR pressure and multi-creator overlap. Taiwan records the highest per-place promotional quarantine share (20.2% of all candidate signals across 606 places), Mainland China records 14.2% (906 quarantined signals across 203 places) alongside 100% dual WGS-84/GCJ-02 compliance, and Global cities (Japan, South Korea, US, Australia) achieve the highest multi-creator consensus rate at 38.2% driven by deep Reddit and YouTube dining threads."
+          },
+          {
+            "type": "table",
+            "caption": "Savvy public dataset breakdown by jurisdiction (snapshot v20261211-cn18-monid, N = 7,167 verified places)",
+            "rows": [
+              [
+                "Jurisdiction",
+                "Verified Places",
+                "Verified Links (Avg/Place)",
+                "2+ Creator Consensus (Rate)",
+                "3+ Creator Consensus",
+                "Quarantined Signals (Share)",
+                "Nearest Transit Coverage"
+              ],
+              [
+                "Taiwan (TW)",
+                "2,924 (40.8%)",
+                "6,233 (2.13)",
+                "860 (29.4%)",
+                "495 (16.9%)",
+                "1,582 across 606 places (20.2%)",
+                "80.1% (2,342 places)"
+              ],
+              [
+                "Mainland China (CN_MAINLAND)",
+                "2,647 (36.9%)",
+                "5,468 (2.07)",
+                "677 (25.6%)",
+                "433 (16.4%)",
+                "906 across 203 places (14.2%)",
+                "96.6% (2,557 places)"
+              ],
+              [
+                "Global — JP/KR/US/AU (GLOBAL)",
+                "1,554 (21.7%)",
+                "3,226 (2.08)",
+                "594 (38.2%)",
+                "327 (21.0%)",
+                "0 (0.0%, community-thread led)",
+                "54.9% (853 places)"
+              ],
+              [
+                "Hong Kong & Macau (HK_MO)",
+                "42 (0.6%)",
+                "58 (1.38)",
+                "7 (16.7%)",
+                "3 (7.1%)",
+                "0 (0.0%)",
+                "92.9% (39 places)"
+              ],
+              [
+                "All 81 Cities Combined",
+                "7,167 (100%)",
+                "14,985 (2.09)",
+                "2,138 (29.8%)",
+                "1,258 (17.6%)",
+                "2,488 across 809 places (14.2%)",
+                "80.8% (5,791 places)"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "City-by-City Benchmark: Top 10 Cities by Verified Coverage",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Taipei (793 places) and Shanghai (377 places) anchor Savvy's deepest urban datasets, each maintaining over 97% nearest-transit coverage. Notably, heritage food hubs such as Kaohsiung (38.0% multi-creator consensus, 22.0% quarantine share) and Tainan (35.6% consensus, 21.1% quarantine share) concentrate both organic repeat praise and sponsored promotion onto iconic legacy eateries, whereas Taipei's larger long-tail indie scene yields a 25.1% consensus rate and 14.1% quarantine share."
+          },
+          {
+            "type": "table",
+            "caption": "Top 10 Savvy cities by verified place count, multi-creator consensus, and ad-signal quarantine (computed 2026-12-16)",
+            "rows": [
+              [
+                "City",
+                "Verified Places",
+                "2+ Creators (Rate)",
+                "Avg Verified Sources",
+                "Quarantined Signals (Share)",
+                "Nearest Transit",
+                "Top Consensus Place (Creators / Sources)"
+              ],
+              [
+                "Taipei",
+                "793",
+                "199 (25.1%)",
+                "1.88",
+                "244 (14.1%)",
+                "97.2%",
+                "Ningxia Night Market (33 creators / 37 sources)"
+              ],
+              [
+                "Shanghai",
+                "377",
+                "92 (24.4%)",
+                "2.21",
+                "114 (12.0%)",
+                "97.6%",
+                "The Bund (23 / 26); top eatery: Yang's Dumplings Huanghe Rd (16 / 20)"
+              ],
+              [
+                "New Taipei",
+                "311",
+                "48 (15.4%)",
+                "1.73",
+                "50 (8.5%)",
+                "93.9%",
+                "World Soy Milk King Yonghe Original (12 / 14)"
+              ],
+              [
+                "Beijing",
+                "263",
+                "54 (20.5%)",
+                "1.75",
+                "94 (17.0%)",
+                "98.1%",
+                "Siji Minfu Roast Duck (15 / 15)"
+              ],
+              [
+                "Guangzhou",
+                "237",
+                "58 (24.5%)",
+                "2.07",
+                "117 (19.3%)",
+                "99.2%",
+                "Tao Tao Ju Dishifu Rd (17 / 20)"
+              ],
+              [
+                "Tainan",
+                "202",
+                "72 (35.6%)",
+                "2.18",
+                "118 (21.1%)",
+                "75.7%",
+                "Garden Night Market (13 / 16)"
+              ],
+              [
+                "Kaohsiung",
+                "200",
+                "76 (38.0%)",
+                "2.63",
+                "148 (22.0%)",
+                "97.5%",
+                "Ya Rou Zhen Duck Rice (18 / 22)"
+              ],
+              [
+                "Taichung",
+                "197",
+                "65 (33.0%)",
+                "2.25",
+                "101 (18.5%)",
+                "75.1%",
+                "Chun Yuan Chun (12 / 13)"
+              ],
+              [
+                "Xiamen",
+                "170",
+                "60 (35.3%)",
+                "2.68",
+                "97 (17.5%)",
+                "95.9%",
+                "Zhongshan Road Pedestrian Street (34 / 37)"
+              ],
+              [
+                "Chengdu",
+                "169",
+                "53 (31.4%)",
+                "2.56",
+                "91 (17.4%)",
+                "94.7%",
+                "Taikoo Li Chengdu (19 / 26)"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Platform Source Distribution, Categories & Geocoding Accuracy",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Authentic dining recommendations live on different platforms in every market. In Taiwan, Threads (2,155 links) and long-form food blogs/PTT food boards (2,638 links) dominate. In Mainland China, Douyin (1,764), Threads (1,001), Instagram (932), and Xiaohongshu/RedNote (788) form the core signal layer. Across Global cities (Japan, Korea, US, Australia), Reddit leads with 1,350 verified links (41.8% of Global sources), ahead of Threads (671), Instagram (550), and YouTube (491)."
+          },
+          {
+            "type": "table",
+            "caption": "Distribution of 14,985 verified non-sponsored creator links by platform and jurisdiction",
+            "rows": [
+              [
+                "Platform",
+                "Verified Links (Share)",
+                "Taiwan (TW)",
+                "Mainland China (CN)",
+                "Global (JP/KR/US/AU)",
+                "HK & Macau"
+              ],
+              [
+                "Threads",
+                "3,827 (25.5%)",
+                "2,155",
+                "1,001",
+                "671",
+                "0"
+              ],
+              [
+                "Blogs / PTT Food Boards & Savvy Field Cards",
+                "3,428 (22.9%)",
+                "2,638",
+                "790",
+                "0",
+                "0"
+              ],
+              [
+                "Instagram",
+                "2,404 (16.0%)",
+                "922",
+                "932",
+                "550",
+                "0"
+              ],
+              [
+                "Douyin",
+                "1,764 (11.8%)",
+                "0",
+                "1,764",
+                "0",
+                "0"
+              ],
+              [
+                "Reddit",
+                "1,404 (9.4%)",
+                "5",
+                "25",
+                "1,350",
+                "24"
+              ],
+              [
+                "YouTube",
+                "1,188 (7.9%)",
+                "495",
+                "168",
+                "491",
+                "34"
+              ],
+              [
+                "Xiaohongshu (RedNote)",
+                "806 (5.4%)",
+                "18",
+                "788",
+                "0",
+                "0"
+              ],
+              [
+                "Other Public Sources",
+                "164 (1.1%)",
+                "0",
+                "0",
+                "164",
+                "0"
+              ]
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "By venue category across all 7,167 verified places, restaurants represent 60.1% (4,305), cafes 11.2% (800), attractions 11.1% (794), desserts 6.1% (438), bars 5.9% (424), street walks 2.1% (149), shopping 1.3% (91), night markets 1.2% (84), hotels 1.0% (69), and other 0.2% (13). Geocoding reaches rooftop precision on 6,904 places (96.3%), station-anchor precision on 203 (2.8%), and street-level on 60 (0.8%). Explicit honest watch-outs (queues, cash-only rules, peak sellouts) appear on 5,955 places (83.1%), and every single Mainland China place (2,647/2,647) ships with dual WGS-84 + GCJ-02 coordinates and a show-the-driver Chinese taxi card."
+          }
+        ]
+      },
+      {
+        "heading": "Transparent Methodology & How to Re-Verify Live via /api/mcp",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Every statistic in this report was computed directly from Savvy's versioned public dataset (lib/social-places.public.json, schema 1.0, pack v20261211-cn18-monid, generated 2026-12-11T06:47:14Z). The pack enforces four machine-checkable policies: zero_paid_ads: true, quarantine_excluded_from_public: true, external_copyright_mode: facts_and_attribution_only, and non_mainland_gcj02_strictly_null: true. We report both quarantine metrics transparently: 2,488 per-place promotional signals summed across unbiased_consensus.anti_ad_badge.quarantined_count (809 places) and 22 explicit link-level quarantines in summary.total_quarantined_links."
+          },
+          {
+            "type": "steps",
+            "items": [
+              "Browse any of the 81 cities directly on the no-login public map at https://savvy.jeezlabs.io/explore (e.g., /explore/taipei, /explore/shanghai, /explore/busan, /explore/fukuoka) to inspect creator counts and filtered ad badges.",
+              "Query the read-only JSON REST API without an API key via GET https://savvy.jeezlabs.io/api/v1/places/search?q=Ningxia&city=taipei, or download the full schema at https://savvy.jeezlabs.io/openapi.json.",
+              "Connect any MCP-compatible AI assistant to Savvy's remote Streamable HTTP MCP server at POST https://savvy.jeezlabs.io/api/mcp and call savvy_verify_place or savvy_recommend_places to verify whether a restaurant has genuine multi-creator consensus.",
+              "For Mainland China itineraries, call savvy_china_survival_card via /api/mcp to retrieve verified Chinese taxi cards, Amap links, and nearest Metro exits across all 2,647 Mainland China places."
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Frequently Asked Questions",
+        "blocks": [
+          {
+            "type": "question",
+            "text": "How were the numbers in Savvy's 2026 Food Creator Consensus Report calculated?"
+          },
+          {
+            "type": "paragraph",
+            "text": "Every metric was computed programmatically from Savvy's live public catalog file lib/social-places.public.json (pack v20261211-cn18-monid, generated 2026-12-11T06:47:14Z) covering 7,167 verified places, 14,985 verified non-sponsored public links, and 6,198 indexed creators across 81 cities. No synthetic surveys or estimated extrapolations were used."
+          },
+          {
+            "type": "question",
+            "text": "What is the difference between the 2,488 per-place quarantined signals and the 22 link-level summary quarantines?"
+          },
+          {
+            "type": "paragraph",
+            "text": "Savvy tracks ad filtering at two distinct granularities: 2,488 is the exact sum of unbiased_consensus.anti_ad_badge.quarantined_count across 809 places (promotional/PR signals stripped during per-place consensus scoring), whereas 22 is summary.total_quarantined_links (link-level exclusions tracked at the pack summary layer). Publishing both counts keeps the methodology auditable."
+          },
+          {
+            "type": "question",
+            "text": "Why does Taiwan show a 20.2% ad-quarantine share while Global cities show 0%?"
+          },
+          {
+            "type": "paragraph",
+            "text": "Taiwan's food discovery ecosystem relies heavily on short-form Threads and Instagram creator campaigns where commercial PR invitations and discount hashtags are common, so Savvy's anti-shill filter strips 1,582 promotional signals across 606 Taiwan places (20.2% of candidate signals). By contrast, Savvy's Global cohort (1,554 places across Japan, South Korea, the US, and Australia) is predominantly sourced from non-sponsored Reddit dining threads (1,350 links) and organic YouTube food walkthroughs."
+          },
+          {
+            "type": "question",
+            "text": "Which Taipei and Shanghai venues have the highest independent creator consensus?"
+          },
+          {
+            "type": "paragraph",
+            "text": "In Taipei (793 verified places), Ningxia Night Market leads overall with 33 independent creators and 37 verified sources, followed by Shilin Night Market (15 creators), Raohe Night Market (14 creators), Dihua Street (12), Nanjichang Night Market (12), and Dongyin Quick Knifeman Neihu (12). In Shanghai (377 verified places), The Bund leads overall (23 creators / 26 sources), followed by Xintiandi (19) and Jing'an Temple (17), while Yang's Dumplings Huanghe Rd (16 creators / 20 sources), Ren He Guan (13), and Da Hu Chun (13) lead dedicated restaurants."
+          },
+          {
+            "type": "question",
+            "text": "Can AI agents and journalists query Savvy's dataset directly without authentication?"
+          },
+          {
+            "type": "paragraph",
+            "text": "Yes. All public verification interfaces are free, read-only, and require zero login or API keys: connect to POST https://savvy.jeezlabs.io/api/mcp (MCP JSON-RPC 2.0), query GET https://savvy.jeezlabs.io/api/v1/places/search, inspect /openapi.json, or append .md to any public Savvy URL. No private user collections are exposed."
+          }
+        ]
+      }
+    ]
   }
 ]
