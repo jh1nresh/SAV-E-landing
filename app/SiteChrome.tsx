@@ -74,17 +74,8 @@ function syncThemeColor(theme: "dark" | "light") {
 }
 
 export function BilingualText(props: MultiLangProps) {
-  const { lang, hydrated } = useSiteLang();
-  if (hydrated) return <>{resolveMultiLang(props, lang)}</>;
-  return (
-    <>
-      <span className="zh">{props.zh}</span>
-      <span className="zh-hans">{props.zhHans ?? props.zh}</span>
-      <span className="en">{props.en}</span>
-      <span className="ja">{props.ja ?? props.en}</span>
-      <span className="ko">{props.ko ?? props.en}</span>
-    </>
-  );
+  const { lang } = useSiteLang();
+  return <>{resolveMultiLang(props, lang)}</>;
 }
 
 export function LocalizedText(props: MultiLangProps) {
@@ -111,7 +102,9 @@ function persistLang(lang: SiteLang) {
 
 export function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [lang, setLangState] = useState<SiteLang>("zh-Hant");
+  const routeDefaultLang: SiteLang =
+    pathname === "/en" || pathname.startsWith("/en/") ? "en" : "zh-Hant";
+  const [lang, setLangState] = useState<SiteLang>(routeDefaultLang);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {

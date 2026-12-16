@@ -4,18 +4,18 @@
     "zhSlug": "food-map-apps-comparison-2026",
     "label": "Best Apps to Save Restaurants from Instagram Reels to a Map (2026)",
     "title": "Best Apps to Save Restaurants from Instagram Reels to a Map (2026) | Savvy",
-    "description": "Instagram Saved stores posts, not coordinates. Compare Savvy, Mapstr, ReelsMap, Sorti, GeoTok, and Google Maps on iOS/Android support, branch review before pinning, original Reel links, and free tiers.",
-    "directAnswer": "Instagram Saved stores posts, not coordinates. To save restaurants from Instagram Reels to a map in 2026, use Savvy on iOS for a private map that turns Reels, TikTok, Threads, Xiaohongshu, and screenshots into Review Candidates before pinning; pick Mapstr or Sorti on Android; try ReelsMap or GeoTok for video-first capture; or use Google Maps manually.",
-    "disclosure": "Full disclosure: we built Savvy (savvy.jeezlabs.io, by JeezLabs). Below we compare Savvy alongside Mapstr, ReelsMap, Sorti, GeoTok, and Google Maps with honest trade-offs—including where each competitor wins and where Savvy is not the right fit. App pricing and features evolve; confirm current terms directly on each official App Store listing.",
+    "description": "Instagram Saved stores posts, not coordinates. Compare Savvy, Triply, Plotline, Sorti, Yaay, Rezz, ReelMap, Stasht, Mapstr, and Google Maps on branch accuracy, anti-shill filtering, map export, and pricing.",
+    "directAnswer": "Instagram Saved stores posts, not coordinates. To save restaurants from Instagram Reels to a map in 2026, use Savvy on iOS for a private map that verifies exact branches before pinning across Reels, TikTok, Threads, Xiaohongshu, and screenshots with ad-free creator reviews; pick Triply or Sorti for cross-platform iOS/Android video capture; try Plotline, Yaay, or Rezz for multi-spot travel itineraries; try Stasht for cross-platform bookmarks; or pick Mapstr / Google Maps for social tags and live navigation.",
+    "disclosure": "Full disclosure: we built Savvy (savvy.jeezlabs.io, by JeezLabs). Below we compare Savvy alongside Triply, Plotline, Sorti, Yaay, Rezz, ReelMap, Stasht, Mapstr, and Google Maps with honest trade-offs—including where each competitor wins and where Savvy is not the right fit. App pricing and features evolve; confirm current terms directly on each official App Store listing.",
     "publishedAt": "2026-12-12",
-    "updatedAt": "2026-12-12",
+    "updatedAt": "2026-12-16",
     "sections": [
       {
-        "heading": "Comparison Matrix: Savvy vs. Mapstr vs. ReelsMap vs. Sorti vs. GeoTok vs. Google Maps",
+        "heading": "Comparison Matrix: Savvy vs. Triply, Plotline, Sorti, Yaay, Rezz, ReelMap, Stasht, Mapstr & Google Maps",
         "blocks": [
           {
             "type": "paragraph",
-            "text": "Every tool below solves the same frustration—losing a restaurant buried inside Instagram bookmarks—in a different way. The biggest split is whether an app silently auto-pins its AI guess or lets you verify the exact branch first, and whether it only reads short video links or also handles screenshots, Threads, Xiaohongshu, and plain text notes."
+            "text": "Every tool below solves the same frustration—losing a restaurant buried inside Instagram bookmarks—in a different way. The four practical dividers are: (1) multi-branch accuracy (whether the app silently auto-pins an AI guess or lets you verify the exact branch first), (2) anti-shill filtering (whether it surfaces ad-free local consensus vs noisy star scores), (3) offline/map export and original source retention, and (4) platform & free-tier pricing."
           },
           {
             "type": "table",
@@ -24,65 +24,101 @@
               [
                 "App",
                 "Platform",
-                "Capture (Reels/TikTok/Screenshots)",
-                "Confirm Before Pinning",
-                "Original Link Attached",
-                "Free Tier / Model",
+                "Multi-Branch Accuracy (Review Before Pinning)",
+                "Anti-Shill / Ad-Free Reviews",
+                "Sources, Original Link & Map Export",
+                "Free Tier / Pricing",
                 "Best For"
               ],
               [
                 "Savvy (savvy.jeezlabs.io)",
-                "iOS only at launch (Dec 2026) + free no-login web planner (/explore?tab=planner); no Android yet",
-                "Instagram Reels, TikTok, Threads, Xiaohongshu, YouTube, Apple/Google Maps, screenshots, friend texts & plain notes",
-                "Yes — uncertain matches wait in Review Candidate before becoming a confirmed Map Stamp",
-                "Yes — original post/source stays attached as proof",
-                "Free (15 saved places + 10 daily Savvy AI requests, zero ads); Pro $6.99/mo or $39.99/yr (US base, 7-day free trial)",
-                "Private iOS place-memory map across multiple apps with zero feed noise"
+                "iOS + free no-login web planner (/explore?tab=planner); no Android yet",
+                "High — uncertain matches wait in Review Candidate so wrong branches never pollute your map",
+                "Yes — built-in ad-free multi-creator consensus (quarantines suspected paid PR) + zero ads",
+                "IG Reels, TikTok, Threads, Xiaohongshu, YouTube, screenshots & notes; keeps source URL; one-way Google Takeout JSON/KML import + Apple Maps / Amap handoff",
+                "Free (15 saved places + 10 daily Savvy AI requests, zero ads); Pro $6.99/mo or $39.99/yr (US base, 7-day trial)",
+                "Private iOS place-memory map across IG/TikTok/Threads/RedNote with branch review"
               ],
               [
-                "Mapstr",
+                "Triply",
                 "iOS & Android",
-                "Shared links, manual search, and list imports with custom color tags",
-                "Manual tag/place selection rather than an uncertain-clue Review inbox",
-                "Notes & custom link fields supported",
-                "Freemium — check App Store for current limits and subscription tiers",
-                "Android + iOS users who want social friend maps and deep custom tags"
+                "Automatic AI video/caption extraction; check multi-branch chains manually",
+                "No dedicated anti-shill filter; relies on standard ratings",
+                "IG Reels & TikTok share-sheet capture, shared trip collections, one-tap Google Maps directions",
+                "Free core tier on iOS & Android (check App Store for current plans)",
+                "Fast iOS & Android Reels-to-map capture with collaborative trip itineraries"
               ],
               [
-                "ReelsMap",
+                "Plotline",
                 "iOS",
-                "Instagram Reels shared directly to map pins",
-                "Automatic Reels extraction; check multi-branch chains manually",
-                "Links back to saved Reel context",
-                "Free on App Store (check App Store for any current add-ons)",
-                "Lightweight iOS-only utility focused strictly on Instagram Reels"
+                "Strong multi-spot extraction on 'Top 10' listicle Reels; still verify chain branches",
+                "No anti-shill review filter",
+                "IG Reels, TikTok, YouTube, and travel blogs via iOS Share Sheet; keeps source post links",
+                "Freemium on iOS (verify current App Store tiers)",
+                "Heavy iOS travelers turning multi-stop listicle videos into city travel maps"
               ],
               [
                 "Sorti",
                 "iOS & Android",
-                "Instagram Reels and TikTok videos turned into visual lists and maps",
-                "Automatic video extraction into trip collections; verify chains before visiting",
-                "Keeps video reference alongside list entries",
-                "Currently marketed as Free on iOS/Android (check App Store for current terms)",
-                "Cross-platform iOS/Android users organizing trips from Reels & TikTok"
+                "Automatic Reels/TikTok/screenshot extraction into visual collections; verify chains manually",
+                "No anti-shill filter",
+                "IG Reels, TikTok & screenshots; keeps creator link + Resy/OpenTable reservation shortcuts",
+                "Free core version on iOS & Android (check App Store for current terms)",
+                "Cross-platform iOS/Android diners who want Reels capture + booking buttons"
               ],
               [
-                "GeoTok",
+                "Yaay",
+                "iOS",
+                "Auto-extracts spots from Reels/TikTok into curated trip boards; double-check duplicate names",
+                "Social/creator-led discovery without automated ad quarantine",
+                "IG Reels & TikTok import with visual spot cards and shareable city lists",
+                "Freemium on iOS (check App Store for current tiers)",
+                "Visual social trip boards built from short-form food and travel clips"
+              ],
+              [
+                "Rezz",
+                "iOS",
+                "Fast link-to-spot parsing focused on dining & nightlife venues; verify multi-branch locations",
+                "Standard community/venue ratings",
+                "IG/TikTok restaurant capture paired with table-booking and social dining lists",
+                "Freemium on iOS (check App Store for current pricing)",
+                "Foodies combining Reels restaurant saving with dining plans & reservations"
+              ],
+              [
+                "ReelMap (ReelsMap)",
+                "iOS",
+                "Automatic Instagram Reels extraction; verify multi-branch chains manually",
+                "No review layer",
+                "Focused strictly on Instagram Reels links; limited support for Threads, Xiaohongshu, or Takeout",
+                "Free on iOS App Store (verify current add-ons)",
+                "Lightweight iOS-only utility strictly for Instagram Reels"
+              ],
+              [
+                "Stasht",
+                "iOS, Android & Web",
+                "AI extraction from social links & general bookmarks; confirm branches on ambiguous names",
+                "No dedicated restaurant anti-shill engine",
+                "Cross-platform bookmarking + map pins across IG, TikTok, and web articles with web access",
+                "Freemium across iOS, Android & Web (check stasht.app)",
+                "Cross-platform users who want one general bookmark + map inbox on mobile and web"
+              ],
+              [
+                "Mapstr",
                 "iOS & Android",
-                "TikTok and Instagram Reels short-form videos mapped to spots",
-                "Fast video-to-pin extraction; double-check same-name branches",
-                "Retains source short-video reference",
-                "Freemium (lists Plus at $14.99/mo or $49.99/yr on geotok.co; verify current App Store pricing)",
-                "TikTok-first and Reels-first discovery turned into quick map pins"
+                "Manual tag/place selection rather than an uncertain-clue Review inbox",
+                "Friend-curated trust rather than automated ad filtering",
+                "Shared links, manual search, custom color tags, friend maps & list export/import",
+                "Freemium — check App Store for current limits and subscription tiers",
+                "Android + iOS users who want social friend maps and deep custom tag taxonomies"
               ],
               [
                 "Google Maps",
                 "iOS, Android & Web",
-                "No automatic Instagram Reels or TikTok link capture — manual search and pin only",
                 "Manual — you pick the exact branch yourself when searching",
-                "Manual only (paste URL into a list note)",
+                "No anti-shill filter (vulnerable to 5-star freebie review inflation)",
+                "No automatic Reels/TikTok capture (paste URL into note manually); best offline maps & Takeout export",
                 "Free",
-                "Free manual fallback with live hours and turn-by-turn navigation"
+                "Free manual fallback with live hours, offline areas, and turn-by-turn navigation"
               ]
             ]
           }
@@ -93,51 +129,43 @@
         "blocks": [
           {
             "type": "subheading",
-            "text": "Best for a private iOS food map across Reels, TikTok, Threads, Xiaohongshu & screenshots: Savvy"
+            "text": "Best for a private iOS map with branch review & ad-free reviews across IG, TikTok, Threads & Xiaohongshu: Savvy"
           },
           {
             "type": "paragraph",
-            "text": "Choose Savvy (savvy.jeezlabs.io) if you save places from everywhere—not just Instagram Reels, but also TikTok, Threads, Xiaohongshu, screenshots, and a friend's text message—and want one strictly private map with no public feed or followers. Every share stays as a Clue with the original link attached, uncertain places wait in Review so wrong branches never pollute your map, and confirmed spots become searchable city Map Stamps you can query directly (\"dinner tonight, walkable?\"). Skip Savvy if you use Android or want a public social discovery feed."
+            "text": "Choose Savvy (savvy.jeezlabs.io) if you save places from everywhere—not just Instagram Reels, but also TikTok, Threads, Xiaohongshu, screenshots, and a friend's text message—and want one strictly private map with zero ads or feed noise. Every share stays as a Clue with the original link attached, uncertain places wait in Review so wrong branches never pollute your map, and confirmed spots become searchable city Map Stamps paired with Savvy's ad-free creator consensus. Skip Savvy if you need Android today or want a public social feed."
           },
           {
             "type": "subheading",
-            "text": "Best for Android users and social friend-map sharing: Mapstr"
+            "text": "Best for fast iOS & Android Reels-to-map capture + trip planning: Triply or Sorti"
           },
           {
             "type": "paragraph",
-            "text": "Choose Mapstr if you need Android support alongside iOS, love color-coded custom tag taxonomies, or want to browse friends' curated city maps. Its social layer is a clear advantage if sharing recommendations with friends matters more than having a quiet personal notebook."
+            "text": "Choose Triply if you need both iOS and Android support with fast AI video parsing and shared trip itineraries. Choose Sorti if you also want screenshot capture and one-tap Resy/OpenTable reservation buttons alongside cross-platform Reels and TikTok lists."
           },
           {
             "type": "subheading",
-            "text": "Best for free iOS & Android trip lists from Reels and TikTok: Sorti"
+            "text": "Best for multi-stop travel listicle Reels & dining discovery on iOS: Plotline, Yaay, or Rezz"
           },
           {
             "type": "paragraph",
-            "text": "Choose Sorti if you are on Android (or split between iOS and Android travel companions) and almost all of your saved spots come from Instagram Reels and TikTok videos that you want grouped into visual trip collections."
+            "text": "Choose Plotline if most of your saved clips are rapid-fire 'Top 10 cafes in Tokyo' videos and blog posts. Choose Yaay for visual social travel boards, or Rezz if your workflow centers on restaurant discovery and table planning with friends."
           },
           {
             "type": "subheading",
-            "text": "Best for TikTok-first video-to-pin capture: GeoTok"
+            "text": "Best lightweight Reels-only utility or cross-platform web bookmarking: ReelMap or Stasht"
           },
           {
             "type": "paragraph",
-            "text": "Choose GeoTok if TikTok is your primary restaurant discovery channel and you want rapid video-to-map capture across both mobile platforms. Just check the current Plus subscription tier in the App Store before relying on high-volume extraction."
+            "text": "Choose ReelMap (ReelsMap) if you only save Instagram Reels on iPhone and want a minimal utility. Choose Stasht if you want general bookmarks + map pins synced across iOS, Android, and desktop web."
           },
           {
             "type": "subheading",
-            "text": "Best lightweight iOS-only Instagram Reels utility: ReelsMap"
+            "text": "Best for friend-map tags or free offline navigation: Mapstr or Google Maps"
           },
           {
             "type": "paragraph",
-            "text": "Choose ReelsMap if you are on iPhone and want a single-purpose, free App Store utility specifically for Instagram Reels without extra trip-planning or multi-platform archiving tools."
-          },
-          {
-            "type": "subheading",
-            "text": "Best free manual fallback for live hours & navigation: Google Maps"
-          },
-          {
-            "type": "paragraph",
-            "text": "Choose Google Maps if you refuse to install another app and do not mind manually searching each restaurant name from a Reel and pasting the video URL into a saved-list note. Even if you organize your wishlist in Savvy or Mapstr, Google Maps and Apple Maps remain essential for live opening hours and turn-by-turn walking directions."
+            "text": "Choose Mapstr if you want color-coded custom tags and social friend maps on iOS and Android. Choose Google Maps if you refuse to install another app and do not mind manually searching each restaurant name and pasting the Reel URL into a list note—even if you organize your wishlist in Savvy or Triply, Google Maps and Apple Maps remain essential for live hours and offline navigation."
           }
         ]
       },
@@ -201,7 +229,7 @@
           },
           {
             "type": "paragraph",
-            "text": "For iPhone users who want one private map covering Instagram Reels plus TikTok, Threads, Xiaohongshu, screenshots, and text messages—with a Review step so wrong branches are never auto-pinned—Savvy is purpose-built for that workflow. If you only want a minimal Instagram-Reels-only utility, compare ReelsMap; if you want social friend maps and Android compatibility, compare Mapstr or Sorti."
+            "text": "For iPhone users who want one private map covering Instagram Reels plus TikTok, Threads, Xiaohongshu, screenshots, and text messages—with a Review step so wrong branches are never auto-pinned and ad-free creator consensus built in—Savvy is purpose-built for that workflow. Compare Plotline, Yaay, or Rezz for multi-spot travel/dining lists, ReelMap for a minimal Instagram-only tool, or Triply, Sorti, Stasht, and Mapstr if you need Android compatibility."
           },
           {
             "type": "question",
@@ -225,7 +253,7 @@
           },
           {
             "type": "paragraph",
-            "text": "Most video-first tools such as ReelsMap, Sorti, and GeoTok center on Instagram Reels and TikTok video links. Savvy accepts Instagram Reels, TikTok, Threads, Xiaohongshu, YouTube, Apple or Google Maps links, screenshots, friend texts, and plain notes in one private map—making it especially useful if your restaurant recommendations are scattered across multiple apps."
+            "text": "Most video-first tools such as Triply, Plotline, Yaay, Rezz, and ReelMap center on Instagram Reels and TikTok links (Sorti also adds screenshots, and Stasht handles general bookmarks). Savvy accepts Instagram Reels, TikTok, Threads, Xiaohongshu, YouTube, Apple or Google Maps links, screenshots, friend texts, and plain notes in one private map—making it especially useful if your restaurant recommendations are scattered across multiple apps."
           },
           {
             "type": "question",
@@ -233,7 +261,7 @@
           },
           {
             "type": "paragraph",
-            "text": "Savvy is iOS-only at launch (plus the no-login web trip planner at savvy.jeezlabs.io/explore?tab=planner); there is no Android app yet. If you use Android today, consider Mapstr, Sorti, GeoTok, or Google Maps. Savvy (savvy.jeezlabs.io, App Store name Savvy: Save Places, by JeezLabs) is also completely unrelated to SavvyTravel or SavvyTrvl."
+            "text": "Savvy is iOS-only at launch (plus the no-login web trip planner at savvy.jeezlabs.io/explore?tab=planner); there is no Android app yet. If you use Android today, consider Triply, Sorti, Stasht, Mapstr, or Google Maps. Savvy (savvy.jeezlabs.io, App Store name Savvy: Save Places, by JeezLabs) is also completely unrelated to SavvyTravel or SavvyTrvl."
           }
         ]
       }

@@ -13,7 +13,9 @@ test('all published guides describe their actual title, update date, steps and q
     assert.equal(article.headline, guide.title.replace(/｜Savvy$/, ''));
     assert.equal(article.dateModified, guide.updatedAt);
     assert.match(article.dateModified, /^\d{4}-\d{2}-\d{2}$/);
-    assert.equal(article.datePublished, undefined);
+    assert.match(article.datePublished, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(article.author['@type'], 'Person');
+    assert.ok(Array.isArray(article.image) && article.image.length >= 1);
     const breadcrumbs = graph.find(node => node['@type'] === 'BreadcrumbList').itemListElement;
     assert.deepEqual(breadcrumbs.map(item => item.position), [1, 2, 3]);
     assert.equal(breadcrumbs.at(-1).item, article.url);
