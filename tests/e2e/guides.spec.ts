@@ -44,7 +44,8 @@ for (const width of [390, 1280]) {
           for (const section of guide.sections) await expect(page.getByRole("heading", { name: section.heading, exact: true })).toBeVisible();
           await expect(page.locator(".guide-next").getByRole("button", { name: "TestFlight 搶先試用" })).toBeVisible();
           await expect(page.locator('.guide-next a[href*="apps.apple.com/app/savvy-turn-links-into-pins/id6769216556"]')).toHaveCount(1);
-          await expect(page.locator("article")).toContainText("測試版操作參考");
+          await expect(page.locator("article")).toContainText("Jhin（Savvy 編輯部）");
+          await expect(page.locator("article")).toContainText("iOS 操作參考");
           await expect(page.locator("article")).toContainText("Map Stamp");
           for (const entry of guides.filter(g => g.slug !== guide.slug)) await expect(page.locator(`a[href="${root}/${entry.slug}"]`)).toBeVisible();
         }
@@ -83,7 +84,9 @@ test("guide links, keyboard navigation and sitemap use only public canonical pag
     expect(exploreCityUrls).toContain(`${origin}/explore/${slug}`);
   }
   const placeUrls = urls.filter(url => url.startsWith(`${origin}/place/`));
-  expect(placeUrls.length).toBeGreaterThanOrEqual(5000);
+  // Sitemap is intentionally pruned to multi-creator consensus verified places (~1,680).
+  expect(placeUrls.length).toBeGreaterThanOrEqual(1500);
+  expect(placeUrls.length).toBeLessThanOrEqual(2500);
   expect(placeUrls.every(url => /^https:\/\/savvy\.jeezlabs\.io\/place\/svp_[a-z0-9_-]+$/i.test(url))).toBe(true);
   expect(urls.filter(url => !metroUrls.includes(url) && !exploreCityUrls.includes(url) && !placeUrls.includes(url) && !/\/(?:zh-tw\/(?:travel|posts)|en\/(?:travel|guides|metro))(?:\/|$)/.test(url))).toEqual([`${origin}/`, `${origin}/shanghai`, ...["about", "contact", "earlyaccess", "explore", "privacy", "support", "docs"].map(path => `${origin}/${path}`), ...paths.map(path => origin + path)].sort());
   expect(urls).toContain(`${origin}/en/guides`);

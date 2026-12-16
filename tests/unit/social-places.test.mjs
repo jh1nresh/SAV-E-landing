@@ -364,11 +364,12 @@ test("bundled social-places.public.json passes quarantine, jurisdiction, and ven
 });
 
 test("explore affiliates strictly render active Travelpayouts programs (klook, airalo p=8310, kkday; zero agoda/getyourguide) and top strip stays disjoint", () => {
+  const affUrlSrc = readFileSync(join(repoRoot, "lib/affiliates-url.mjs"), "utf8");
   const affSrc = readFileSync(join(repoRoot, "lib/affiliates-core.mjs"), "utf8");
-  assert.match(affSrc, /klook:\s*\{\s*id:\s*"4110",\s*active:\s*true/);
-  assert.match(affSrc, /airalo:\s*\{\s*id:\s*"8310",\s*active:\s*true/);
-  assert.match(affSrc, /kkday:\s*\{\s*id:\s*"9074",\s*active:\s*true/);
-  assert.match(affSrc, /tripcom:\s*\{\s*id:\s*"3778",\s*active:\s*false,\s*directFallback:\s*true/);
+  assert.match(affUrlSrc, /klook:\s*\{\s*id:\s*"4110",\s*active:\s*true/);
+  assert.match(affUrlSrc, /airalo:\s*\{\s*id:\s*"8310",\s*active:\s*true/);
+  assert.match(affUrlSrc, /kkday:\s*\{\s*id:\s*"9074",\s*active:\s*true/);
+  assert.match(affUrlSrc, /tripcom:\s*\{\s*id:\s*"3778",\s*active:\s*false,\s*directFallback:\s*true/);
   assert.deepEqual(TRAVELPAYOUTS_PROGRAMS.airalo, { id: "8310", active: true, directFallback: false });
 
   // EXPLORE_CITY_SEEDS must never reference unsubscribed non-fallback merchants

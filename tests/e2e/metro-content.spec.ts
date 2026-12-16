@@ -128,7 +128,9 @@ test('Shuanglian offers weekday and weekend picks, comparison table, FAQ, and ex
     const related = page.getByRole('navigation', { name: '同線與轉乘站延伸推薦' });
     await expect(related.getByRole('link', { name: '中山站美食 →' })).toHaveAttribute('href', '/metro/zhongshan');
     await expect(related.getByRole('link', { name: '民權西路站美食 →' })).toHaveAttribute('href', '/metro/minquan-west-road');
-    const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText())['@graph'];
+    const ldJsonBlocks = (await page.locator('script[type="application/ld+json"]').allInnerTexts()).map(text => JSON.parse(text));
+    expect(ldJsonBlocks.some(block => block['@type'] === 'Organization')).toBe(true);
+    const graph = ldJsonBlocks.find(block => Array.isArray(block['@graph']))['@graph'];
     const faq = graph.find((node: { '@type': string }) => node['@type'] === 'FAQPage');
     const visibleFaq = page.getByRole('region', { name: '雙連站美食常見問題' });
     expect(faq.mainEntity).toHaveLength(3);
@@ -165,7 +167,10 @@ async function expectStationContent(page: Page, station: Station) {
   await expect(page).toHaveTitle(new RegExp(`${station.station}.*美食攻略`));
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://savvy.jeezlabs.io/metro/${station.slug}`);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', new RegExp(`${station.shops.length}家店`));
-  const data = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
+  const ldJsonBlocks = (await page.locator('script[type="application/ld+json"]').allInnerTexts()).map(text => JSON.parse(text));
+  expect(ldJsonBlocks.some(block => block['@type'] === 'Organization')).toBe(true);
+  const data = ldJsonBlocks.find(block => Array.isArray(block['@graph']));
+  expect(data).toBeTruthy();
   const article = data['@graph'].find((item: { '@type': string }) => item['@type'] === 'Article');
   const list = data['@graph'].find((item: { '@type': string }) => item['@type'] === 'ItemList');
   expect(article.headline).toBe(await page.locator('h1').innerText());
@@ -186,7 +191,7 @@ async function expectStationContent(page: Page, station: Station) {
     const query = map.searchParams.get(station.city === 'shanghai' ? 'keyword' : 'query');
     expect(query).toContain(shop.name);
     if (shop.address) expect(query).toContain(shop.address);
-    const google = new URL((await card.locator('.food-search-link').getAttribute('href'))!);
+    const google = new URL((await card.locator('a.food-search-link[href^="https://www.google.com/maps/search/"]').getAttribute('href'))!);
     expect(google.origin + google.pathname).toBe('https://www.google.com/maps/search/');
     expect(google.searchParams.get('api')).toBe('1');
     expect(google.searchParams.get('query')).toBe(query);

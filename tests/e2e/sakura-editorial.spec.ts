@@ -82,19 +82,19 @@ test("both city metro hubs keep Sakura controls and dark mode on mobile", async 
   await expect(page.locator(".tools .tool").last()).toHaveCSS("color", "rgb(250, 249, 244)");
 });
 
-test("Sakuga effects enhance native controls and respect reduced motion", async ({ page }) => {
+test("native editorial controls work cleanly without decorative sakuga-vfx overhead", async ({ page }) => {
   await page.goto("/metro/shuanglian");
   const source = page.locator("#shop-atian summary");
   await source.press("Enter");
   await expect(page.locator("#shop-atian details")).toHaveAttribute("open", "");
-  const canvas = page.locator("canvas.sakuga-fx");
-  await expect(canvas).toHaveCount(1);
-  await expect(canvas).toHaveCSS("pointer-events", "none");
+  // Decorative sakuga-vfx / sakura-effects.js are intentionally removed from global RootLayout for CWV.
+  await expect(page.locator("canvas.sakuga-fx")).toHaveCount(0);
+  await expect(page.locator('script[src*="sakuga-vfx"], script[src*="sakura-effects"]')).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
   await source.press("Enter");
   await expect(page.locator("#shop-atian details")).toHaveAttribute("open", "");
-  await expect(canvas).toHaveCount(0);
+  await expect(page.locator("canvas.sakuga-fx")).toHaveCount(0);
 });
 
 test("Sakura styles the credits and the missing-page screen", async ({ page }) => {

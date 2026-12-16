@@ -1256,3 +1256,11 @@ test('build-editorial.mjs rejects travel guides containing circular self-links',
     rmSync(work, { recursive: true, force: true });
   }
 });
+
+test('sync-output-to-web.mjs and affiliates-url.mjs have zero dependency on gitignored generated bundles', () => {
+  const syncSrc = readFileSync(join(process.cwd(), 'scripts', 'sync-output-to-web.mjs'), 'utf8');
+  const urlSrc = readFileSync(join(process.cwd(), 'lib', 'affiliates-url.mjs'), 'utf8');
+  assert.doesNotMatch(syncSrc, /affiliates-core\.mjs/, 'sync-output-to-web.mjs must import affiliates-url.mjs instead of affiliates-core.mjs');
+  assert.doesNotMatch(syncSrc, /^import\b.*(?:editorial|metro)\.public\.json/m);
+  assert.doesNotMatch(urlSrc, /(?:editorial|metro)\.public\.json/);
+});

@@ -15,7 +15,7 @@ import { validatePostImages } from '../lib/post-images.mjs';
 import {
   normalizeAffiliateUrlForWeb,
   resolveAffiliateParagraphLink,
-} from '../lib/affiliates-core.mjs';
+} from '../lib/affiliates-url.mjs';
 
 export const DEFAULT_OUTPUT_DIR = '/Users/jhinresh/projects/savvy/output';
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

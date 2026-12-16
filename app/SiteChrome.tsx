@@ -84,7 +84,23 @@ export function DocumentTitleSync(props: MultiLangProps) {
   const { lang } = useSiteLang();
   const { zh, zhHans, en, ja, ko } = props;
   useEffect(() => {
-    document.title = resolveMultiLang({ zh, zhHans, en, ja, ko }, lang);
+    const expected = resolveMultiLang({ zh, zhHans, en, ja, ko }, lang);
+    const apply = () => {
+      if (document.title !== expected) {
+        document.title = expected;
+      }
+    };
+    apply();
+    if (typeof MutationObserver === "undefined" || !document.head) return;
+    // Next.js 16 async generateMetadata() can stream <title> after client hydration,
+    // clobbering the translated document.title; keep it synchronized while mounted.
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    return () => observer.disconnect();
   }, [lang, zh, zhHans, en, ja, ko]);
   return null;
 }
