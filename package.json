@@ -19,7 +19,8 @@
     "pretest": "npm run prepare:content",
     "prelint": "npm run prepare:content",
     "prepare:content": "node scripts/guard-build-scripts.mjs && node scripts/run-bounded.mjs --timeout-ms 60000 --label build-metro -- node scripts/build-metro.mjs && node scripts/run-bounded.mjs --timeout-ms 60000 --label build-editorial -- node scripts/build-editorial.mjs && node scripts/run-bounded.mjs --timeout-ms 60000 --label build-social-pack -- node scripts/build-social-pack.mjs",
-    "sync:output": "node scripts/sync-output-to-web.mjs"
+    "sync:output": "node scripts/sync-output-to-web.mjs",
+    "verify:evidence": "node scripts/verify-evidence.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

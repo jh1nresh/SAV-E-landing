@@ -27,13 +27,20 @@ const SCRIPT_INPUTS = [
   join(root, "lib", "explore-cities.mjs"),
 ];
 
-const candidateSources = [
-  process.env.SAVVY_SOCIAL_PACK_PATH,
+const explicitSource = process.env.SAVVY_SOCIAL_PACK_PATH || null;
+const fallbackSamples = [
   resolve(root, "../studio/colab/sample_social_place_pack.json"),
   resolve(root, "../savvy/studio/colab/sample_social_place_pack.json"),
-].filter(Boolean);
+];
 
-const sourcePath = candidateSources.find((candidate) => existsSync(candidate));
+// Prefer an explicit SAVVY_SOCIAL_PACK_PATH override; otherwise use the committed
+// repo snapshot so stale sibling sample packs never clobber local builds/tests.
+const sourcePath =
+  explicitSource && existsSync(explicitSource)
+    ? explicitSource
+    : existsSync(outPath)
+      ? null
+      : fallbackSamples.find((candidate) => existsSync(candidate)) ?? null;
 const effectiveInputPath = sourcePath ?? (existsSync(outPath) ? outPath : null);
 
 function writeIfChanged(targetPath, content) {
