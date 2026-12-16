@@ -18,3 +18,10 @@ export function pickLang<T>(
   map: Partial<Record<SiteLang, T>> & { "zh-Hant": T; en: T },
   lang: SiteLang,
 ): T;
+export function localeFromPathname(pathname: string | null | undefined): SiteLang | null;
+export function localePathPrefix(lang: SiteLang): "/zh-tw" | "/zh-cn" | "/en" | "/ja" | "/ko";
+export function resolveLocaleNavigationPath(
+  currentPathname: string,
+  targetLang: SiteLang,
+  alternatePathByLang?: Partial<Record<SiteLang, string>>,
+): string | null;

@@ -301,8 +301,8 @@ test("sitemap <-> getIndexableVerifiedSocialPlaces exact 1:1 parity, all 7,167 e
     `expected sitemap /place/ count (${placeUrls.length}) === indexable verified count (${indexablePlaces.length})`,
   );
   assert.ok(
-    indexablePlaces.length < eligiblePlaces.length && indexablePlaces.length <= 2500,
-    `expected pruned indexable /place/ count (${indexablePlaces.length}) < eligible (${eligiblePlaces.length}) and <= 2500`,
+    indexablePlaces.length >= 5000 && indexablePlaces.length < eligiblePlaces.length,
+    `expected Place-First indexable /place/ count (${indexablePlaces.length}) >= 5,000 and < eligible (${eligiblePlaces.length})`,
   );
 
   // Exact 1:1 parity & zero duplicate slugs across ALL indexable verified places

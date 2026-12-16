@@ -185,11 +185,13 @@ function records(folder, key, pattern) {
       if (entry.enOnly && !entry.en) {
         throw new Error("enOnly guide requires en translation: " + name);
       }
-      if (entry.en) {
-        if (!entry.en.title || !entry.en.region || !entry.en.city || !entry.en.description) {
-          throw new Error("Incomplete English guide translation: " + name);
+      for (const localeKey of ["en", "zhHans", "ja", "ko"]) {
+        const translation = entry[localeKey];
+        if (!translation) continue;
+        if (!translation.title || !translation.region || !translation.city || !translation.description) {
+          throw new Error(`Incomplete ${localeKey} guide translation: ` + name);
         }
-        validateSections(entry.en.sections, name + " (en)", entry.slug);
+        validateSections(translation.sections, `${name} (${localeKey})`, entry.slug);
       }
     }
     return entry;

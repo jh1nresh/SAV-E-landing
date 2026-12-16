@@ -4,15 +4,33 @@ import { constants as zlibConstants, gunzipSync } from "node:zlib";
 import { guides, GUIDE_ROOT, guidePath } from "../app/zh-tw/guides/content";
 import { enGuides, EN_GUIDE_ROOT, enGuidePath } from "../app/en/guides/content";
 import {
+  JA_GUIDE_ROOT,
+  KO_GUIDE_ROOT,
+  ZH_CN_GUIDE_ROOT,
+  zhCnGuidePath,
+  zhCnGuides,
+} from "../app/zh-cn/guides/content";
+import {
   EN_TRAVEL_ROOT,
+  JA_TRAVEL_ROOT,
+  KO_TRAVEL_ROOT,
   TRAVEL_ROOT,
+  ZH_CN_TRAVEL_ROOT,
   enTravelGuides,
   enTravelPath,
+  jaTravelGuides,
+  jaTravelPath,
+  koTravelGuides,
+  koTravelPath,
   travelGuides,
   travelPath,
+  zhCnTravelGuides,
+  zhCnTravelPath,
   type TravelGuideSection,
+  type TravelLocale,
   type TravelPlace,
 } from "../app/zh-tw/travel/content";
+import { toZhHans } from "./zh-convert.mjs";
 import { canonicalPostPath, postPath, sourceOnlyPosts, threadPosts } from "../app/zh-tw/posts/content";
 import { getFoodStations, getShanghaiFoodStations } from "./metro";
 import {
@@ -180,6 +198,7 @@ export function getLlmsText(): string {
 ## Canonical entity, Q5 Reels-to-map summary & verified pricing
 
 - **Entity**: Savvy: Save Places (iOS place-memory app & no-login browser trip planner, built by JeezLabs) at ${SITE_ORIGIN}. Distinct from unrelated travel sites such as SavvyTravel (savvytravel.app) and SavvyTrvl (savvytrvl.com).
+- **5-Language Sitewide Architecture**: Native localized hubs and guides in Traditional Chinese (\`zh-Hant\`), Simplified Chinese (\`zh-Hans\`), English (\`en\`), Japanese (\`ja\`), and Korean (\`ko\`) with symmetric \`hreflang\` and \`.md\` mirrors across \`/zh-tw/*\`, \`/zh-cn/*\`, \`/en/*\`, \`/ja/*\`, and \`/ko/*\`.
 - **Best fit (Q5 — Save Reels to Map)**: iPhone users saving restaurants from Instagram Reels, TikTok, Threads, Xiaohongshu, and screenshots who want branch verification before pinning, original creator links preserved, zero paid ads, and a strictly private map.
 - **Workflow**: Share link or screenshot -> Clue -> Review Candidate (verify exact branch) -> user-confirmed Map Stamp -> Trip itinerary (\`/explore?tab=planner\`).
 - **Pricing**: ${LAUNCH_PRICING_EN}
@@ -215,15 +234,15 @@ ${topCities.map((city) => `- ${link(`${city.labelEn} (${city.labelZh} — ${city
 
 ## Taipei MRT & Shanghai Metro food hubs (${taipeiCount + shanghaiCount} stations)
 
-- ${link(`English Metro Directory (${taipeiCount + shanghaiCount} stations)`, "/en/metro.md")} · ${link(`台北捷運美食總覽 (${taipeiCount} stations)`, "/metro.md")} · ${link(`上海地鐵美食總覽 (${shanghaiCount} stations)`, "/shanghai.md")}
+- ${link(`English Metro Directory (${taipeiCount + shanghaiCount} stations)`, "/en/metro.md")} · ${link(`台北捷運美食 (${taipeiCount})`, "/metro.md")} · ${link(`简体地铁美食 (${taipeiCount + shanghaiCount})`, "/zh-cn/metro.md")} · ${link(`日本語駅グルメ`, "/ja/metro.md")} · ${link(`한국어 역 맛집`, "/ko/metro.md")} · ${link(`上海地鐵 (${shanghaiCount})`, "/shanghai.md")}
 ${TAIPEI_LINES.map((line) => `- ${link(`Taipei ${line.nameEn} (${line.shortNameEn} Line) Food Hub`, `/en/metro/lines/${line.slug}.md`)}`).join("\n")}
 
 ## Guides, travel & posts indexes
 
 - ${link(`English Travel Guides (${enTravelGuides.length} guides)`, `${EN_TRAVEL_ROOT}.md`)}: Bilingual Taipei & Shanghai food/city guides with MRT exits and local Chinese taxi addresses.
 ${flagshipEnTravel.map((g) => `- ${link(g.en.title, `${enTravelPath(g.slug)}.md`)}`).join("\n")}
-- ${link(`旅行攻略目錄 (${travelGuides.length} guides)`, `${TRAVEL_ROOT}.md`)}: Traditional Chinese destination, hotel, pass, and neighborhood food guides.
-- ${link(`English Place-Saving Guides (${enGuides.length})`, `${EN_GUIDE_ROOT}.md`)} · ${link(`收藏整理指南 (${guides.length})`, `${GUIDE_ROOT}.md`)} · ${link("城市貼文目錄 (Thematic City Posts)", "/zh-tw/posts.md")}
+- ${link(`旅行攻略目錄 (${travelGuides.length} guides)`, `${TRAVEL_ROOT}.md`)} · ${link(`简体旅行攻略 (${zhCnTravelGuides.length})`, `${ZH_CN_TRAVEL_ROOT}.md`)} · ${link(`日本語旅行ガイド`, `${JA_TRAVEL_ROOT}.md`)} · ${link(`한국어 여행 가이드`, `${KO_TRAVEL_ROOT}.md`)}
+- ${link(`English Guides (${enGuides.length})`, `${EN_GUIDE_ROOT}.md`)} · ${link(`繁體指南 (${guides.length})`, `${GUIDE_ROOT}.md`)} · ${link(`简体指南 (${zhCnGuides.length})`, `${ZH_CN_GUIDE_ROOT}.md`)} · ${link(`日本語ガイド`, `${JA_GUIDE_ROOT}.md`)} · ${link(`한국어 가이드`, `${KO_GUIDE_ROOT}.md`)} · ${link("城市貼文", "/zh-tw/posts.md")}
 - ${link("Contact Savvy", "/contact.md")} · ${link("Privacy Policy", "/privacy.md")}
 `;
   return cachedLlmsText;
@@ -423,11 +442,11 @@ function metroMapMarkdown(city: "taipei" | "shanghai") {
 
 function renderTravelPlacesMarkdown(
   places: TravelPlace[] | undefined,
-  locale: "zh-Hant" | "en",
+  locale: TravelLocale,
   isChineseRegion = true,
 ): string[] {
   if (!places?.length) return [];
-  if (locale === "en") {
+  if (locale === "en" || locale === "ja" || locale === "ko") {
     const items = places.map((p) =>
       [
         `### ${p.nameEn}${p.name !== p.nameEn ? ` (${p.name})` : ""} — ${p.categoryEn}`,
@@ -439,10 +458,27 @@ function renderTravelPlacesMarkdown(
         `- [${p.mapLabelEn}](${p.mapHref})`,
       ].join("\n"),
     );
-    const heading = isChineseRegion
-      ? "## Curated Places (with Local Chinese Taxi Addresses)"
-      : "## Curated Places (with Local Addresses & Transit)";
+    const heading =
+      locale === "ja"
+        ? "## 厳選スポット一覧（現地住所・アクセス）"
+        : locale === "ko"
+          ? "## 엄선 장소 목록 (현지 주소 & 교통)"
+          : isChineseRegion
+            ? "## Curated Places (with Local Chinese Taxi Addresses)"
+            : "## Curated Places (with Local Addresses & Transit)";
     return [`${heading}\n\n${items.join("\n\n")}`];
+  }
+  if (locale === "zh-Hans") {
+    const items = places.map((p) =>
+      [
+        `### ${toZhHans(p.name)}（${p.nameEn}）— ${toZhHans(p.category)}`,
+        toZhHans(p.curation),
+        `- 本地店名与地址（打车／导航）：${p.localName} · ${p.localAddress}`,
+        ...(p.metro ? [`- 交通：${toZhHans(p.metro)}`] : []),
+        `- [${toZhHans(p.mapLabel)}](${p.mapHref})`,
+      ].join("\n"),
+    );
+    return [`## 精选地点清单（含本地地址与导航）\n\n${items.join("\n\n")}`];
   }
   const items = places.map((p) =>
     [
@@ -584,6 +620,71 @@ ${resources}
     });
   }
   if (path === "/shanghai") return metroMapMarkdown("shanghai");
+  if (path === ZH_CN_TRAVEL_ROOT) {
+    const entries = zhCnTravelGuides.map((g) => `- ${link(g.zhHans.title, zhCnTravelPath(g.slug))}: ${g.zhHans.description}`);
+    return `# 旅行攻略（简体中文）｜Savvy\n\n精选上海、台北、釜山、福冈、巴黎与凯恩斯的步行路线、美食清单与票券交通比较。\n\n${entries.join("\n")}\n\n${resources}\n`;
+  }
+  if (path.startsWith(ZH_CN_TRAVEL_ROOT + "/")) {
+    const guide = zhCnTravelGuides.find((g) => path === zhCnTravelPath(g.slug));
+    if (!guide) return null;
+    const { zhHans } = guide;
+    const places = renderTravelPlacesMarkdown(guide.places, "zh-Hans");
+    const body = renderTravelSectionsMarkdown(zhHans.sections);
+    return [
+      `# ${zhHans.title}`,
+      zhHans.description,
+      [zhHans.region, zhHans.city, guide.date].join(" · "),
+      ...(!guide.enOnly ? [`[閱讀繁體中文版](${SITE_ORIGIN}${travelPath(guide.slug)})`] : []),
+      ...(guide.en ? [`[Read in English](${SITE_ORIGIN}${enTravelPath(guide.slug)})`] : []),
+      ...places,
+      ...body,
+      resources,
+    ].join("\n\n") + "\n";
+  }
+  if (path === JA_TRAVEL_ROOT) {
+    const entries = jaTravelGuides.length
+      ? jaTravelGuides.map((g) => `- ${link(g.ja.title, jaTravelPath(g.slug))}: ${g.ja.description}`).join("\n")
+      : `- ${link("台北MRT・上海地下鉄グルメガイド（117駅）", "/ja/metro")}\n- ${link("English Travel Guides", EN_TRAVEL_ROOT)}`;
+    return `# 旅行・グルメガイド（日本語）｜Savvy\n\n台北・上海・福岡・釜山・欧州の街歩きグルメ、現地住所、チケット・ホテル・eSIM比較を日本語でまとめています。\n\n${entries}\n\n${resources}\n`;
+  }
+  if (path.startsWith(JA_TRAVEL_ROOT + "/")) {
+    const guide = jaTravelGuides.find((g) => path === jaTravelPath(g.slug));
+    if (!guide) return null;
+    const { ja } = guide;
+    const isChineseRegion = guide.region === "中國" || guide.region === "台灣";
+    const places = renderTravelPlacesMarkdown(guide.places, "ja", isChineseRegion);
+    const body = renderTravelSectionsMarkdown(ja.sections);
+    return [
+      `# ${ja.title}`,
+      ja.description,
+      [ja.region, ja.city, guide.date].join(" · "),
+      ...places,
+      ...body,
+      resources,
+    ].join("\n\n") + "\n";
+  }
+  if (path === KO_TRAVEL_ROOT) {
+    const entries = koTravelGuides.length
+      ? koTravelGuides.map((g) => `- ${link(g.ko.title, koTravelPath(g.slug))}: ${g.ko.description}`).join("\n")
+      : `- ${link("타이베이 MRT·상하이 지하철 맛집 가이드 (117역)", "/ko/metro")}\n- ${link("English Travel Guides", EN_TRAVEL_ROOT)}`;
+    return `# 여행 & 맛집 가이드 (한국어) | Savvy\n\n타이베이·상하이·후쿠오카·부산·유럽의 도보 맛집 동선, 현지 주소, 티켓·호텔·eSIM 비교를 한국어로 정리했습니다.\n\n${entries}\n\n${resources}\n`;
+  }
+  if (path.startsWith(KO_TRAVEL_ROOT + "/")) {
+    const guide = koTravelGuides.find((g) => path === koTravelPath(g.slug));
+    if (!guide) return null;
+    const { ko } = guide;
+    const isChineseRegion = guide.region === "中國" || guide.region === "台灣";
+    const places = renderTravelPlacesMarkdown(guide.places, "ko", isChineseRegion);
+    const body = renderTravelSectionsMarkdown(ko.sections);
+    return [
+      `# ${ko.title}`,
+      ko.description,
+      [ko.region, ko.city, guide.date].join(" · "),
+      ...places,
+      ...body,
+      resources,
+    ].join("\n\n") + "\n";
+  }
   if (path === EN_TRAVEL_ROOT) {
     const entries = enTravelGuides.map((g) => `- ${link(g.en.title, enTravelPath(g.slug))}: ${g.en.description}`);
     return `# Travel Guides | Savvy\n\nCurated Shanghai and Taipei food & city guides with local Chinese taxi addresses, Metro exits, and Trip.com / Klook booking comparisons.\n\n${entries.join("\n")}\n\n${resources}\n`;
@@ -649,6 +750,23 @@ ${resources}
   }
   if (path === "/privacy") return `# Savvy Privacy Policy\n\nSavvy is your private place memory. Places you confirm and save stay yours by default. We do not sell your map. ${LAUNCH_PRICING_EN}\n\n${sections(privacyGuidance)}\n\n${resources}\n`;
   if (path === "/support") return `# Savvy Support\n\nRead ${link("the HTML support page", "/support")} for the existing published support channel. Share a short, redacted problem description rather than passwords, tokens or an entire place collection.\n\n- [Pre-Order Savvy on the App Store](${APP_STORE_URL})\n- [Public TestFlight invitation (Try Now)](${TESTFLIGHT_URL})\n\nAvailability and version are determined by Apple and the current build.\n\n${resources}\n`;
+  if (path === ZH_CN_GUIDE_ROOT) {
+    return `# Savvy 收藏整理指南（简体中文）\n\n先留下来源，再确认分店。无需在网站上传私人收藏或导入文件。\n\n${zhCnGuides.map((g) => `- ${link(g.label, zhCnGuidePath(g.slug))}: ${g.description}`).join("\n")}\n\n${resources}\n`;
+  }
+  const zhCnGuide = zhCnGuides.find((entry) => path === zhCnGuidePath(entry.slug));
+  if (zhCnGuide) {
+    const tldrBlock =
+      "tldr" in zhCnGuide && Array.isArray(zhCnGuide.tldr) && zhCnGuide.tldr.length
+        ? `\n\n## TL;DR 核心数据摘要（${zhCnGuide.updatedAt}）\n\n${zhCnGuide.tldr.map((p: string) => `- ${p}`).join("\n")}`
+        : "";
+    return `# ${zhCnGuide.title}\n\n${zhCnGuide.description}\n\n内容核对：${zhCnGuide.updatedAt} · iOS 操作参考。${tldrBlock}\n\n${renderGuideSectionsMarkdown(zhCnGuide.sections)}\n\n${toZhHans(LAUNCH_PRICING_ZH)}[App Store 免费预订](${APP_STORE_URL}) · [加入 TestFlight 抢先试用](${TESTFLIGHT_URL})。\n\n${resources}\n`;
+  }
+  if (path === JA_GUIDE_ROOT) {
+    return `# Savvy スポット保存・整理ガイド（日本語）\n\nInstagram Reels・TikTok・Threads・小紅書・YouTubeで見つけたお店を、元投稿リンク付き（Clue → Review Candidate → Map Stamp）で正確にプライベートマップへ保存する手順ガイドです。無料プランは15スポット・1日10回のAI抽出まで広告なし。\n\n- ${link("台北MRT・上海地下鉄グルメガイド（117駅）", "/ja/metro")}\n- ${link("旅行・グルメガイド（日本語）", JA_TRAVEL_ROOT)}\n- ${link("広告なしクリエイターマップ", "/explore")}\n${enGuides.map((g) => `- ${link(`${g.label} (English)`, enGuidePath(g.slug))}: ${g.description}`).join("\n")}\n\n${resources}\n`;
+  }
+  if (path === KO_GUIDE_ROOT) {
+    return `# Savvy 장소 저장·정리 가이드 (한국어)\n\n인스타그램 릴스·틱톡·스레드·샤오홍슈·유튜브 맛집 링크를 원본 출처 그대로(Clue → Review Candidate → Map Stamp) 정확한 지점으로 확인해 프라이빗 지도에 저장하는 가이드입니다. 무료 플랜은 15곳 저장·일 10회 AI 추출을 광고 없이 제공합니다.\n\n- ${link("타이베이 MRT·상하이 지하철 맛집 가이드 (117역)", "/ko/metro")}\n- ${link("여행 & 맛집 가이드 (한국어)", KO_TRAVEL_ROOT)}\n- ${link("광고 없는 크리에이터 지도", "/explore")}\n${enGuides.map((g) => `- ${link(`${g.label} (English)`, enGuidePath(g.slug))}: ${g.description}`).join("\n")}\n\n${resources}\n`;
+  }
   if (path === EN_GUIDE_ROOT) return `# Savvy Place-Saving & Food Map Guides\n\nHonest comparisons and practical workflows for saving restaurants from Instagram Reels, TikTok, Threads, Xiaohongshu, and screenshots onto a private map.\n\n${enGuides.map(guide => `- ${link(guide.label, enGuidePath(guide.slug))}: ${guide.description}`).join("\n")}\n\n${resources}\n`;
   const enGuide = enGuides.find(entry => path === enGuidePath(entry.slug));
   if (enGuide) {
@@ -666,6 +784,88 @@ ${resources}
         ? `\n\n## TL;DR 核心數據摘要（${guide.updatedAt}）\n\n${guide.tldr.map((p: string) => `- ${p}`).join("\n")}`
         : "";
     return `# ${guide.title}\n\n${guide.description}\n\n內容核對：${guide.updatedAt} · iOS 測試版操作參考。各項入口可能依測試版本而異；若沒有文中功能，先查看支援資訊，不要分享完整私人資料。${tldrBlock}\n\n${renderGuideSectionsMarkdown(guide.sections)}\n\n${LAUNCH_PRICING_ZH}[App Store 免費預購](${APP_STORE_URL}) · [加入 TestFlight 搶先試用](${TESTFLIGHT_URL}) · ${link("查看支援與常見問題", "/support")}。\n\n${resources}\n`;
+  }
+  if (path === "/zh-cn/metro" || path === "/ja/metro" || path === "/ko/metro") {
+    const taipeiStations = getFoodStations();
+    const shanghaiStations = getShanghaiFoodStations();
+    const allLocStations = [...taipeiStations, ...shanghaiStations];
+    const prefix = path.slice(0, 6); // /zh-cn | /ja/me -> handle explicitly
+    const locRoot = path;
+    const isZhCn = path === "/zh-cn/metro";
+    const isJa = path === "/ja/metro";
+    const heading = isZhCn
+      ? "# 台北捷运与上海地铁美食攻略（2026）｜Savvy"
+      : isJa
+        ? "# 台北MRT・上海地下鉄グルメガイド（2026）｜Savvy"
+        : "# 타이베이 MRT·상하이 지하철 맛집 가이드 (2026) | Savvy";
+    const intro = isZhCn
+      ? `收录台北捷运 ${taipeiStations.length} 站与上海地铁 ${shanghaiStations.length} 站精选本地餐厅，含出口步行与参考价位。`
+      : isJa
+        ? `台北MRT ${taipeiStations.length} 駅と上海地下鉄 ${shanghaiStations.length} 駅のローカルグルメを出口別・価格帯別に収録。`
+        : `타이베이 MRT ${taipeiStations.length}개 역과 상하이 지하철 ${shanghaiStations.length}개 역의 로컬 맛집을 출구·가격대별로 정리했습니다.`;
+    const bullets = allLocStations.map((s) => {
+      const name = isZhCn
+        ? toZhHans(guideStationName(s))
+        : isJa
+          ? `${guideStationName(s).replace(/站$/, "")}駅 (${stationNameEn(s.slug, s.name_en)})`
+          : `${stationNameEn(s.slug, s.name_en)} (${guideStationName(s)})`;
+      return `- ${link(name, `${locRoot}/${s.slug}`)} (${s.shops.length})`;
+    });
+    void prefix;
+    return [heading, intro, bullets.join("\n"), resources].join("\n\n") + "\n";
+  }
+  if (
+    path.startsWith("/zh-cn/metro/") ||
+    path.startsWith("/ja/metro/") ||
+    path.startsWith("/ko/metro/")
+  ) {
+    const locMatch = path.match(/^\/(zh-cn|ja|ko)\/metro\/([^/]+)$/);
+    if (!locMatch) return null;
+    const [, locPrefix, slug] = locMatch;
+    const { bySlug } = getAllStationsIndex();
+    const station = bySlug.get(slug);
+    if (!station) return null;
+    const isZhCn = locPrefix === "zh-cn";
+    const isJa = locPrefix === "ja";
+    const heading = isZhCn
+      ? `# ${toZhHans(guideHeading(station))}｜Savvy`
+      : isJa
+        ? `# ${guideStationName(station).replace(/站$/, "")}駅 グルメガイド (${stationNameEn(station.slug, station.name_en)})｜Savvy`
+        : `# ${stationNameEn(station.slug, station.name_en)}역 맛집 가이드 (${guideStationName(station)}) | Savvy`;
+    const intro = isZhCn
+      ? toZhHans(stationEditorial(station).intro)
+      : isJa
+        ? `${guideStationName(station).replace(/站$/, "")}駅周辺の厳選ローカルグルメ${station.shops.length}軒まとめ。`
+        : `${stationNameEn(station.slug, station.name_en)}역 주변 엄선 로컬 맛집 ${station.shops.length}곳 가이드.`;
+    const shopLines = station.shops.map((shop) => {
+      const name = isZhCn ? toZhHans(shop.name ?? "店家") : enShopDisplayName(shop);
+      const dish = sanitizeDishForDescription(shop.dish) || shop.dish?.trim() || "";
+      const dishText = isZhCn ? toZhHans(dish) : dish;
+      const price = isZhCn
+        ? toZhHans(compactPrice(shop.price))
+        : formatShopPriceEn(shop.price, station.city) || compactPrice(shop.price);
+      const exitWalk = isZhCn
+        ? toZhHans(compactExitWalk(shop.exit_walk))
+        : formatShopExitEn(shop.exit_walk, station.city, guideStationName(station)) || compactExitWalk(shop.exit_walk);
+      const map = shopMapLink(station, shop);
+      return [
+        `## ${name}`,
+        dishText ? `- ${isZhCn ? "必点招牌" : isJa ? "看板メニュー" : "대표 메뉴"}: ${dishText}` : null,
+        price ? `- ${isZhCn ? "参考价" : isJa ? "目安価格" : "참고 가격"}: ${price}` : null,
+        exitWalk ? `- ${isZhCn ? "出口步行" : isJa ? "最寄り出口" : "출구 · 도보"}: ${exitWalk}` : null,
+        shop.address ? `- ${isZhCn ? "地址" : isJa ? "現地住所" : "현지 주소"}: ${shop.address}` : null,
+        `- [${isZhCn ? toZhHans(map.label) : enShopMapLabel(station)}](${map.href})`,
+      ]
+        .filter(Boolean)
+        .join("\n");
+    });
+    return [
+      heading,
+      intro,
+      `${link("繁體中文", `/metro/${station.slug}`)} · ${link("简体中文", `/zh-cn/metro/${station.slug}`)} · ${link("English", `/en/metro/${station.slug}`)} · ${link("日本語", `/ja/metro/${station.slug}`)} · ${link("한국어", `/ko/metro/${station.slug}`)}`,
+      ...shopLines,
+      resources,
+    ].join("\n\n") + "\n";
   }
   if (path === "/en/metro") {
     if (cachedEnMetroMarkdown !== null) return cachedEnMetroMarkdown;

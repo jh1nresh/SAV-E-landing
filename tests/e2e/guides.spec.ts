@@ -91,11 +91,11 @@ test("guide links, keyboard navigation and sitemap use only public canonical pag
     expect(exploreCityUrls).toContain(`${origin}/explore/${slug}`);
   }
   const placeUrls = urls.filter(url => url.startsWith(`${origin}/place/`));
-  // Sitemap is intentionally pruned to multi-creator consensus verified places (~1,680).
-  expect(placeUrls.length).toBeGreaterThanOrEqual(1500);
-  expect(placeUrls.length).toBeLessThanOrEqual(2500);
+  // Place-First indexation gate includes rich verified places (~6,461) while excluding incomplete stubs.
+  expect(placeUrls.length).toBeGreaterThanOrEqual(5000);
+  expect(placeUrls.length).toBeLessThan(7167);
   expect(placeUrls.every(url => /^https:\/\/savvy\.jeezlabs\.io\/place\/svp_[a-z0-9_-]+$/i.test(url))).toBe(true);
-  expect(urls.filter(url => !metroUrls.includes(url) && !exploreCityUrls.includes(url) && !placeUrls.includes(url) && !/\/(?:zh-tw\/(?:travel|posts)|en\/(?:travel|guides|metro))(?:\/|$)/.test(url))).toEqual([`${origin}/`, `${origin}/shanghai`, ...["about", "contact", "earlyaccess", "explore", "privacy", "support", "docs"].map(path => `${origin}/${path}`), ...paths.map(path => origin + path)].sort());
+  expect(urls.filter(url => !metroUrls.includes(url) && !exploreCityUrls.includes(url) && !placeUrls.includes(url) && !/\/(?:zh-tw\/(?:travel|posts)|(?:zh-cn|en|ja|ko)\/(?:travel|guides|metro))(?:\/|$)/.test(url))).toEqual([`${origin}/`, `${origin}/shanghai`, ...["about", "contact", "earlyaccess", "explore", "privacy", "support", "docs"].map(path => `${origin}/${path}`), ...paths.map(path => origin + path)].sort());
   expect(urls).toContain(`${origin}/en/guides`);
   expect(urls).toContain(`${origin}/en/guides/best-apps-save-restaurants-from-instagram-reels-to-map`);
   expect(urls).toContain(`${origin}/en/metro`);

@@ -58,7 +58,7 @@ function makeReq(path, { method = "GET", accept = "*/*" } = {}) {
   });
 }
 
-test("SEO invariant (a): /place/* indexation gate prunes 7,167 -> <=2,500 multi-creator consensus + GSC whitelist while preserving HTTP 200 resolution for all eligible places", () => {
+test("SEO invariant (a): Place-First /place/* indexation gate indexes rich verified places (including 1-creator spots with real address+geo+value) while noindexing incomplete stubs and preserving HTTP 200 resolution for all eligible places", () => {
   const eligible = socialPlacesMod.getVerifiedEligibleSocialPlaces();
   const indexable = socialPlacesMod.getIndexableVerifiedSocialPlaces();
   const sitemapEntries = sitemapMod.default();
@@ -66,10 +66,17 @@ test("SEO invariant (a): /place/* indexation gate prunes 7,167 -> <=2,500 multi-
 
   assert.ok(eligible.length >= 7000, `expected >= 7,000 eligible places, got ${eligible.length}`);
   assert.ok(
-    indexable.length >= 1000 && indexable.length <= 2500,
-    `expected indexable /place/* between 1,000 and 2,500, got ${indexable.length}`,
+    indexable.length >= 5000 && indexable.length < eligible.length,
+    `expected Place-First indexable /place/* between 5,000 and ${eligible.length - 1}, got ${indexable.length}`,
   );
   assert.equal(sitemapPlaces.length, indexable.length);
+
+  // Place-First proof: rich 1-creator verified places are now indexable!
+  const singleCreatorIndexed = indexable.filter((p) => p.unbiased_consensus.creator_count === 1);
+  assert.ok(
+    singleCreatorIndexed.length >= 3000,
+    `expected >= 3,000 rich 1-creator places indexed under Place-First gate, got ${singleCreatorIndexed.length}`,
+  );
 
   // Every GSC click-getter whitelist ID is present in the indexable set and sitemap
   const indexableIds = new Set(indexable.map((p) => p.savvy_place_id));
@@ -77,23 +84,32 @@ test("SEO invariant (a): /place/* indexation gate prunes 7,167 -> <=2,500 multi-
     assert.ok(indexableIds.has(id), `GSC whitelist place ${id} missing from indexable set`);
   }
 
-  // Every indexed place either is whitelisted or strictly satisfies multi-creator + non-thin + address/dish gate
+  // Every indexed place either is whitelisted or strictly satisfies Place-First richness gate
   for (const place of indexable) {
     assert.equal(placeSeoMod.isVerifiedPlaceIndexable(place), true);
     if (placeSeoMod.GSC_INDEXABLE_PLACE_WHITELIST.has(place.savvy_place_id)) continue;
-    const c = place.unbiased_consensus;
+    const addr = typeof place.address === "string" ? place.address.trim() : "";
+    assert.ok(addr.length >= 4, `${place.savvy_place_id} failed address >= 4 gate (${addr})`);
     assert.ok(
-      c.creator_count >= 2 || c.source_count >= 3,
-      `${place.savvy_place_id} failed multi-creator/source gate`,
+      typeof place.canonical_wgs84?.lat === "number" &&
+        typeof place.canonical_wgs84?.lng === "number" &&
+        Number.isFinite(place.canonical_wgs84.lat) &&
+        Number.isFinite(place.canonical_wgs84.lng),
+      `${place.savvy_place_id} failed valid geo gate`,
     );
-    const summary = (c.summary_en?.trim() || c.summary?.trim() || "");
-    assert.ok(summary.length >= 60, `${place.savvy_place_id} summary too short (${summary.length})`);
-    const hasAddr = typeof place.address === "string" && place.address.trim().length > 0;
+    assert.ok(typeof place.city === "string" && place.city.trim().length > 0, `${place.savvy_place_id} failed city gate`);
+    const c = place.unbiased_consensus;
+    const summary = c.summary_en?.trim() || c.summary?.trim() || "";
     const hasDishes = Array.isArray(c.must_order) && c.must_order.length > 0;
-    assert.ok(hasAddr || hasDishes, `${place.savvy_place_id} lacks both address and must_order`);
+    const hasCaveats = Array.isArray(c.caveats) && c.caveats.length > 0;
+    const hasMultiCreator = c.creator_count >= 2;
+    assert.ok(
+      hasDishes || summary.length >= 40 || hasCaveats || hasMultiCreator,
+      `${place.savvy_place_id} failed substantive place-value gate`,
+    );
   }
 
-  // Thin 1-creator non-whitelisted places are excluded from sitemap but remain resolvable
+  // Incomplete stubs (no address or ultra-thin boilerplate) are excluded from sitemap but remain resolvable
   const nonIndexableSample = eligible
     .filter((p) => !indexableIds.has(p.savvy_place_id))
     .slice(0, 50);
@@ -102,7 +118,7 @@ test("SEO invariant (a): /place/* indexation gate prunes 7,167 -> <=2,500 multi-
     assert.equal(placeSeoMod.isVerifiedPlaceIndexable(place), false);
     assert.ok(
       socialPlacesMod.getVerifiedSocialPlaceBySlug(place.savvy_place_id),
-      `thin place ${place.savvy_place_id} must still resolve (never 404)`,
+      `non-indexable stub ${place.savvy_place_id} must still resolve (never 404)`,
     );
   }
 });
@@ -278,11 +294,17 @@ test("SEO invariant (e): proxy.ts sets X-Robots-Tag: noindex, follow + canonical
   assert.equal(neg.headers.get("X-Robots-Tag"), "noindex, follow");
   assert.ok((neg.headers.get("Link") ?? "").includes(`<${ORIGIN}/metro/shuanglian>; rel="canonical"`));
 
-  // HTML pass-through forwards x-savvy-locale request header override without breaking caching
+  // HTML pass-through forwards x-savvy-locale request header override across all 5 locales without breaking caching
   const enHtml = proxyMod.proxy(makeReq("/en/metro/shuanglian", { accept: "text/html" }));
   assert.equal(enHtml.headers.get("x-middleware-request-x-savvy-locale"), "en");
   const zhHtml = proxyMod.proxy(makeReq("/metro/shuanglian", { accept: "text/html" }));
   assert.equal(zhHtml.headers.get("x-middleware-request-x-savvy-locale"), "zh-Hant");
+  const zhCnHtml = proxyMod.proxy(makeReq("/zh-cn/metro/shuanglian", { accept: "text/html" }));
+  assert.equal(zhCnHtml.headers.get("x-middleware-request-x-savvy-locale"), "zh-Hans");
+  const jaHtml = proxyMod.proxy(makeReq("/ja/metro/shuanglian", { accept: "text/html" }));
+  assert.equal(jaHtml.headers.get("x-middleware-request-x-savvy-locale"), "ja");
+  const koHtml = proxyMod.proxy(makeReq("/ko/metro/shuanglian", { accept: "text/html" }));
+  assert.equal(koHtml.headers.get("x-middleware-request-x-savvy-locale"), "ko");
 });
 
 test("SEO invariant (f): meta descriptions <=155 chars & concise titles across all indexable /place/* and all 81 /explore/[city] hubs + food schema enrichment", () => {

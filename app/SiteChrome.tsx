@@ -15,9 +15,12 @@ import {
   APP_STORE_URL,
   SITE_LANG_OPTIONS,
   hrefWithLang,
+  localeFromPathname,
+  localePathPrefix,
   parseSiteLang,
   parseSiteLangStrict,
   pickLang,
+  resolveLocaleNavigationPath,
   type SiteLang,
 } from "./site";
 
@@ -115,8 +118,7 @@ function persistLang(lang: SiteLang) {
 
 export function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const routeDefaultLang: SiteLang =
-    pathname === "/en" || pathname.startsWith("/en/") ? "en" : "zh-Hant";
+  const routeDefaultLang: SiteLang = localeFromPathname(pathname) ?? "zh-Hant";
   const [lang, setLangState] = useState<SiteLang>(routeDefaultLang);
   const [hydrated, setHydrated] = useState(false);
 
@@ -124,9 +126,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     const read = (): SiteLang => {
       const param = parseSiteLangStrict(new URLSearchParams(window.location.search).get("lang"));
       if (param) return param;
-      return window.location.pathname === "/en" || window.location.pathname.startsWith("/en/")
-        ? "en"
-        : "zh-Hant";
+      return localeFromPathname(window.location.pathname) ?? "zh-Hant";
     };
     const sync = () => {
       const next = read();
@@ -144,30 +144,25 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem("savvy.workspace.locale", next);
     } catch {}
-    if (
-      (next === "en" || next === "ja" || next === "ko") &&
-      (currentPath === "/zh-tw/travel" || currentPath.startsWith("/zh-tw/travel/"))
-    ) {
-      const enLink = document.querySelector<HTMLLinkElement>('link[rel="alternate"][hreflang="en"]');
-      if (enLink?.href) {
-        const target = new URL(enLink.href, window.location.origin);
-        if (target.pathname.startsWith("/en/")) {
-          const nextPath = next === "en" ? target.pathname : hrefWithLang(target.pathname, next);
-          window.location.assign(`${nextPath}${window.location.hash}`);
-          return;
-        }
+    const alternates: Partial<Record<SiteLang, string>> = {};
+    document
+      .querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]')
+      .forEach((linkEl) => {
+        const hrefLang = parseSiteLangStrict(linkEl.getAttribute("hreflang"));
+        if (!hrefLang || !linkEl.href) return;
+        try {
+          const parsed = new URL(linkEl.href, window.location.origin);
+          if (parsed.origin === window.location.origin) {
+            alternates[hrefLang] = parsed.pathname;
+          }
+        } catch {}
+      });
+    const navPath = resolveLocaleNavigationPath(currentPath, next, alternates);
+    if (navPath) {
+      if (navPath !== currentPath || window.location.search) {
+        window.location.assign(`${navPath}${window.location.hash}`);
+        return;
       }
-    }
-    if (
-      (next === "zh-Hant" || next === "zh-Hans") &&
-      (currentPath === "/en/travel" || currentPath.startsWith("/en/travel/"))
-    ) {
-      const zhLink = document.querySelector<HTMLLinkElement>('link[rel="alternate"][hreflang="zh-Hant"]');
-      const targetPath = zhLink?.href
-        ? new URL(zhLink.href, window.location.origin).pathname
-        : currentPath.replace(/^\/en\//, "/zh-tw/");
-      window.location.assign(`${hrefWithLang(targetPath, next)}${window.location.hash}`);
-      return;
     }
     setLangState(next);
     persistLang(next);
@@ -327,20 +322,14 @@ function SiteNav() {
         (pathname === "/metro" ||
           pathname.startsWith("/metro/") ||
           pathname === "/shanghai" ||
-          pathname.startsWith("/shanghai/"))) ||
+          pathname.startsWith("/shanghai/") ||
+          /^\/(?:zh-cn|en|ja|ko)\/metro(?:\/|$)/.test(pathname))) ||
       (item.key === "travel" &&
-        (pathname === "/zh-tw/travel" ||
-          pathname.startsWith("/zh-tw/travel/") ||
-          pathname === "/en/travel" ||
-          pathname.startsWith("/en/travel/"))) ||
+        /^\/(?:zh-tw|zh-cn|en|ja|ko)\/travel(?:\/|$)/.test(pathname)) ||
       (item.key === "posts" && (pathname === "/zh-tw/posts" || pathname.startsWith("/zh-tw/posts/")));
     const resolvedHref =
-      "enHref" in item
-        ? lang === "en"
-          ? item.enHref
-          : lang === "ja" || lang === "ko"
-            ? hrefWithLang(item.enHref, lang)
-            : hrefWithLang(item.href, lang)
+      item.key === "travel"
+        ? `${localePathPrefix(lang)}/travel`
         : hrefWithLang(item.href, lang);
     return (
       <a key={item.key} href={resolvedHref} aria-current={isCurrent ? "page" : undefined}>
@@ -724,18 +713,21 @@ function SiteFooter() {
             <p className="site-footer-col-title">
               <BilingualText zh="攻略指南" zhHans="攻略指南" en="Guides" ja="ガイド" ko="가이드" />
             </p>
-            <a href="/zh-tw/travel" lang="zh-Hant">旅行攻略</a>
+            <a href="/zh-tw/travel" lang="zh-Hant">旅行攻略（繁中）</a>
+            <a href="/zh-cn/travel" lang="zh-Hans">旅行攻略（简中）</a>
             <a href="/en/travel" lang="en">Travel Guides</a>
+            <a href="/ja/travel" lang="ja">旅行ガイド</a>
+            <a href="/ko/travel" lang="ko">여행 가이드</a>
             <a href={hrefWithLang("/zh-tw/posts", lang)}>
               <BilingualText zh="城市貼文" zhHans="城市贴文" en="City Posts" ja="街ポスト" ko="도시 포스트" />
             </a>
-            <a href={hrefWithLang("/zh-tw/guides", lang)}>
+            <a href={`${localePathPrefix(lang)}/guides`}>
               <BilingualText
-                zh="收藏整理指南（繁體中文）"
-                zhHans="收藏整理指南（繁体中文）"
-                en="Saving Guides (zh-Hant)"
-                ja="保存・整理ガイド（繁体字）"
-                ko="저장·정리 가이드 (번체)"
+                zh="收藏整理指南"
+                zhHans="收藏整理指南"
+                en="Saving Guides"
+                ja="保存・整理ガイド"
+                ko="저장·정리 가이드"
               />
             </a>
           </div>

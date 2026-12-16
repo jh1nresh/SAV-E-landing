@@ -3,6 +3,7 @@ import { negotiate } from "./lib/negotiate.mjs";
 import { publicProblem } from "./lib/public-api";
 import { getLlmsFullText, getLlmsText, markdownFor, notFoundMarkdown } from "./lib/markdown";
 import { resolveCanonicalRedirectPath } from "./lib/canonical-redirects.mjs";
+import { localeFromPathname } from "./lib/site-lang.mjs";
 import { SITE_ORIGIN } from "./lib/site-content";
 
 const PUBLIC_STATIC_PATHS = [
@@ -30,7 +31,10 @@ export function isPublicCacheableHtmlPath(path: string): boolean {
     path.startsWith("/explore/") ||
     path.startsWith("/place/") ||
     path.startsWith("/zh-tw/") ||
+    path.startsWith("/zh-cn/") ||
     path.startsWith("/en/") ||
+    path.startsWith("/ja/") ||
+    path.startsWith("/ko/") ||
     ["/about", "/docs", "/contact", "/privacy", "/support", "/earlyaccess"].includes(path)
   );
 }
@@ -128,7 +132,7 @@ export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(
     "x-savvy-locale",
-    path === "/en" || path.startsWith("/en/") ? "en" : "zh-Hant",
+    localeFromPathname(path) ?? "zh-Hant",
   );
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Vary", "Accept");

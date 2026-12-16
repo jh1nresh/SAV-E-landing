@@ -119,7 +119,10 @@ export async function generateMetadata({
       types: { "text/markdown": `${url}.md` },
       languages: {
         "zh-Hant": zhUrl,
+        "zh-Hans": `${SITE_ORIGIN}/zh-cn/metro/${station.slug}`,
         en: url,
+        ja: `${SITE_ORIGIN}/ja/metro/${station.slug}`,
+        ko: `${SITE_ORIGIN}/ko/metro/${station.slug}`,
         "x-default": zhUrl,
       },
     },
