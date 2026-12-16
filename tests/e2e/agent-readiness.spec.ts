@@ -58,7 +58,9 @@ test("every public sitemap page has raw HTML, canonical identity and matching Ma
   for (const path of ["/", "/about", "/contact", "/privacy", "/support", "/docs", "/metro", "/zh-tw/guides"]) expect(urls).toContain(origin + path);
   const placeUrls = urls.filter(url => url.startsWith(`${origin}/place/`));
   const nonPlaceUrls = urls.filter(url => !url.startsWith(`${origin}/place/`));
-  expect(placeUrls.length).toBeGreaterThanOrEqual(5000);
+  // Sitemap is intentionally pruned to multi-creator consensus verified places (~1,680).
+  expect(placeUrls.length).toBeGreaterThanOrEqual(1500);
+  expect(placeUrls.length).toBeLessThanOrEqual(2500);
   // Check every non-place URL plus a representative sample of verified /place/ URLs within test timeout.
   const urlsToFetch = [...nonPlaceUrls, ...placeUrls.slice(0, 10)];
   for (const url of urls) {
@@ -91,8 +93,9 @@ test("every public sitemap page has raw HTML, canonical identity and matching Ma
   expect(instructions.status()).toBe(200);
   const text = await instructions.text();
   expect(text).toMatch(/^# Savvy\n\n> /);
-  expect(text).toContain("When to use this:");
-  expect(text).toContain("How to call:");
+  expect(text).toContain("## Canonical entity");
+  expect(text).toContain("## Machine interfaces");
+  expect(text).toContain(`${origin}/api/mcp`);
   expect(text).not.toContain("support@sav-e.app");
   for (const [, url] of text.matchAll(/\]\((https:\/\/savvy\.jeezlabs\.io[^)]+)\)/g)) {
     const response = await request.get(new URL(url).pathname);

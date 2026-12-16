@@ -10,8 +10,12 @@ import {
   type TravelGuide,
   type TravelGuideTranslation,
 } from "../zh-tw/travel/content";
-import { getTravelMerchantLink } from "../../lib/affiliates";
+import {
+  getTravelMerchantLink,
+  resolveAffiliateParagraphLink,
+} from "../../lib/affiliates";
 import { getTravelCover } from "../../lib/editorial-covers";
+import { DUPLICATE_TRAVEL_CANONICAL_REDIRECTS } from "../../lib/canonical-redirects.mjs";
 import { SITE_ORIGIN } from "../../lib/site-content";
 import { safeJsonLd } from "../../lib/metro-guide.mjs";
 import BookingCta from "./BookingCta";
@@ -85,7 +89,9 @@ export function getTravelIndexMetadata(locale: TravelLocale) {
 export function TravelIndexView({ locale }: { locale: TravelLocale }) {
   const isEn = locale === "en";
   const copy = INDEX_COPY[locale];
-  const guides = isEn ? enTravelGuides : travelGuides;
+  const guides = (isEn ? enTravelGuides : travelGuides).filter(
+    (entry) => !Object.hasOwn(DUPLICATE_TRAVEL_CANONICAL_REDIRECTS, entry.slug),
+  );
   const url = `${SITE_ORIGIN}${copy.root}`;
   const itemPath = (slug: string) => (isEn ? enTravelPath(slug) : travelPath(slug));
   const pick = (guide: TravelGuide) => (isEn && guide.en ? guide.en : guide);
@@ -227,26 +233,147 @@ export function getTravelGuideMetadata(slug: string, locale: TravelLocale) {
 }
 
 function getStickyCopy(slug: string, ticketCount: number, isHotel: boolean, isEn: boolean) {
+  const isExhibition = slug === "taipei-dec-2026-exhibitions";
   if (isEn) {
-    const hookText =
-      slug === "taipei-dec-2026-exhibitions"
-        ? "6 exhibitions from NT$280"
-        : slug === "shanghai-disney-hotels"
-          ? "6 Disney hotels from ¥300/night"
-          : isHotel
-            ? `${ticketCount} curated hotels`
-            : `${ticketCount} curated ticketed spots`;
-    return { hookText, ctaLabel: isHotel ? "Compare hotels ↓" : "Pick exhibition ↓" };
-  }
-  const hookText =
-    slug === "taipei-dec-2026-exhibitions"
-      ? "6 檔特展早鳥票 $280 起"
+    const hookText = isExhibition
+      ? "6 exhibitions from NT$280"
       : slug === "shanghai-disney-hotels"
-        ? "6 間住宿 NT$1,350 起即時查價"
-        : isHotel
-          ? `${ticketCount} 間精選住宿即時查價`
-          : `${ticketCount} 處精選早鳥票線上預訂`;
-  return { hookText, ctaLabel: isHotel ? "挑飯店快速查價 ↓" : "選展快速購票 ↓" };
+        ? "6 Disney hotels from ¥300/night"
+        : slug === "taiwan-theme-parks"
+          ? "5 Taiwan theme parks + 4 resort stays"
+          : slug === "north-taiwan-hot-springs"
+            ? "6 North Taiwan hot springs + 3 resorts"
+            : isHotel
+              ? `${ticketCount} curated hotels`
+              : `${ticketCount} curated booking picks`;
+    return {
+      hookText,
+      ctaLabel: isHotel
+        ? "Compare hotels ↓"
+        : isExhibition
+          ? "Pick exhibition ↓"
+          : "Compare tickets ↓",
+    };
+  }
+  const hookText = isExhibition
+    ? "6 檔特展早鳥票 $280 起"
+    : slug === "shanghai-disney-hotels"
+      ? "6 間住宿 NT$1,350 起即時查價"
+      : slug === "taiwan-theme-parks"
+        ? "5 大樂園優惠票＋4 間園區飯店"
+        : slug === "north-taiwan-hot-springs"
+          ? "6 間泡湯湯屋＋3 間溫泉飯店"
+          : slug === "taipei-nye-101-hotels"
+            ? "5 間 101 跨年煙火飯店即時查價"
+            : slug === "shanghai-nye-hotels"
+              ? "6 間外灘／靜安跨年飯店查價"
+              : slug === "harbin-ice-snow-world"
+                ? "冰雪大世界門票＋5 間中央大街飯店"
+                : isHotel
+                  ? `${ticketCount} 間精選住宿即時查價`
+                  : `${ticketCount} 處精選票券線上預訂`;
+  return {
+    hookText,
+    ctaLabel: isHotel
+      ? "挑飯店快速查價 ↓"
+      : isExhibition
+        ? "選展快速購票 ↓"
+        : "看精選票券 ↓",
+  };
+}
+
+const REGION_TO_COUNTRY_CODE: Record<string, string> = {
+  台灣: "TW",
+  Taiwan: "TW",
+  中國: "CN",
+  China: "CN",
+  日本: "JP",
+  Japan: "JP",
+  韓國: "KR",
+  "South Korea": "KR",
+  法國: "FR",
+  France: "FR",
+  英國: "GB",
+  UK: "GB",
+  美國: "US",
+  USA: "US",
+  義大利: "IT",
+  Italy: "IT",
+  西班牙: "ES",
+  Spain: "ES",
+  澳洲: "AU",
+  Australia: "AU",
+  香港: "HK",
+  "Hong Kong": "HK",
+};
+
+function inferPlaceSchemaType(
+  place: NonNullable<TravelGuide["places"]>[number],
+  slug: string,
+): "Hotel" | "TouristAttraction" | "Restaurant" | "Place" {
+  const hint = `${place.category} ${place.categoryEn} ${place.name} ${place.nameEn} ${slug}`.toLowerCase();
+  if (/飯店|酒店|旅館|旅宿|住宿|民宿|hotel|resort|stay|inn/.test(hint)) {
+    return "Hotel";
+  }
+  if (/樂園|特展|展覽|溫泉|湯屋|景點|纜車|鐵塔|遊船|博物館|park|exhibition|museum|hot spring|spa|attraction|tower|cruise/.test(hint)) {
+    return "TouristAttraction";
+  }
+  if (/美食|麵|早餐|豆漿|飯|火鍋|夜市|餐廳|小吃|甜湯|湯圓|咖啡|市場|冰|food|noodle|breakfast|restaurant|market|soup|ramen|cafe|eats|dining|bistro|tapas/.test(hint)) {
+    return "Restaurant";
+  }
+  return "Place";
+}
+
+function extractPriceRangeHint(text: string): string | undefined {
+  const match = text.match(/(?:NT\$|¥|€|£|\$|RMB)\s?\d[\d,]*(?:\s*[–\-~～]\s*(?:NT\$|¥|€|£|\$|RMB)?\s?\d[\d,]*)?\+?/);
+  return match ? match[0].trim() : undefined;
+}
+
+function buildTravelPlacesItemList(
+  guide: TravelGuide,
+  content: TravelGuideTranslation,
+  canonical: string,
+  isEn: boolean,
+) {
+  if (!guide.places?.length) return [];
+  const countryCode = REGION_TO_COUNTRY_CODE[guide.region] ?? REGION_TO_COUNTRY_CODE[content.region];
+  return [
+    {
+      "@type": "ItemList",
+      "@id": `${canonical}#places-list`,
+      name: content.title,
+      numberOfItems: guide.places.length,
+      itemListElement: guide.places.map((place, index) => {
+        const schemaType = inferPlaceSchemaType(place, guide.slug);
+        const primaryName = isEn ? place.nameEn : place.name;
+        const altName = isEn ? place.name : place.nameEn;
+        const curation = isEn ? place.curationEn : place.curation;
+        const priceRange = extractPriceRangeHint(curation);
+        const item: Record<string, unknown> = {
+          "@type": schemaType,
+          name: primaryName,
+          ...(altName && altName !== primaryName ? { alternateName: altName } : {}),
+          description: curation,
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: place.localAddress,
+            addressLocality: content.city,
+            ...(countryCode ? { addressCountry: countryCode } : {}),
+          },
+          url: place.mapHref,
+          ...(priceRange ? { priceRange } : {}),
+          ...(schemaType === "Restaurant"
+            ? { servesCuisine: isEn ? place.categoryEn : place.category }
+            : {}),
+        };
+        return {
+          "@type": "ListItem",
+          position: index + 1,
+          item,
+        };
+      }),
+    },
+  ];
 }
 
 export function TravelGuideView({ slug, locale }: { slug: string; locale: TravelLocale }) {
@@ -265,9 +392,16 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
     isEn,
   );
 
+  const liveZhGuides = travelGuides.filter(
+    (entry) => !Object.hasOwn(DUPLICATE_TRAVEL_CANONICAL_REDIRECTS, entry.slug),
+  );
   const relatedGuides = isEn
     ? enTravelGuides
-        .filter((entry) => entry.slug !== guide.slug)
+        .filter(
+          (entry) =>
+            entry.slug !== guide.slug &&
+            !Object.hasOwn(DUPLICATE_TRAVEL_CANONICAL_REDIRECTS, entry.slug),
+        )
         .slice(0, 4)
         .map((entry) => ({
           slug: entry.slug,
@@ -275,12 +409,12 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
           label: `${entry.en.region} · ${entry.en.city} | ${entry.en.title}`,
         }))
     : [
-        ...travelGuides.filter(
+        ...liveZhGuides.filter(
           (entry) =>
             entry.slug !== guide.slug &&
             (entry.city === guide.city || entry.region === guide.region),
         ),
-        ...travelGuides.filter(
+        ...liveZhGuides.filter(
           (entry) =>
             entry.slug !== guide.slug &&
             entry.city !== guide.city &&
@@ -309,6 +443,8 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
         },
       ]
     : [];
+
+  const placesItemListNodes = buildTravelPlacesItemList(guide, content, canonical, isEn);
 
   const schema = {
     "@context": "https://schema.org",
@@ -348,6 +484,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
           { "@type": "ListItem", position: 3, name: content.title, item: canonical },
         ],
       },
+      ...placesItemListNodes,
       ...faqNodes,
     ],
   };
@@ -359,6 +496,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
       : "Curated Places (with Local Addresses & Transit)"
     : "精選地點清單（含當地地址與導航）";
   const merchantOpts = isEn ? { locale: "en" as const } : undefined;
+  let paragraphAffiliateCounter = 0;
 
   return (
     <main className="guide-shell guide-article" lang={locale}>
@@ -433,15 +571,17 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
               {guide.places.map((place, index) => {
                 const ticketLabel = isEn ? place.ticketLabelEn : place.ticketLabel;
                 const metroText = isEn ? place.metroEn : place.metro;
-                const placeMerchant = place.ticketHref
-                  ? new URL(place.ticketHref).hostname.endsWith("trip.com")
-                    ? "tripcom"
-                    : "klook"
+                const resolvedTicket = place.ticketHref
+                  ? resolveAffiliateParagraphLink(place.ticketHref, {
+                      slug: guide.slug,
+                      index: index + 1,
+                      locale,
+                    })
                   : null;
-                const ticketHref =
-                  place.ticketHref && isEn && place.ticketHref.startsWith("https://tw.trip.com")
-                    ? "https://www.trip.com" + place.ticketHref.slice("https://tw.trip.com".length)
-                    : place.ticketHref;
+                const placeMerchant = resolvedTicket?.merchant ?? null;
+                const ticketHref = resolvedTicket?.href ?? place.ticketHref;
+                const ticketSubId =
+                  resolvedTicket?.subId ?? `travel_${guide.slug}_place_${index + 1}_${placeMerchant ?? "ext"}`;
                 return (
                   <div className="guide-place-card" key={isEn ? place.nameEn : place.name}>
                     <div className="guide-place-top">
@@ -483,8 +623,8 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                           className="guide-place-ticket"
                           href={ticketHref}
                           target="_blank"
-                          rel="sponsored nofollow noopener noreferrer"
-                          data-affiliate-subid={`travel_${guide.slug}_place_${index + 1}_${placeMerchant}`}
+                          rel="sponsored noopener noreferrer"
+                          data-affiliate-subid={ticketSubId}
                           data-affiliate-merchant={placeMerchant}
                           data-affiliate-surface="travel"
                           data-affiliate-slug={guide.slug}
@@ -520,9 +660,49 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
               {paragraphs.map(({ text, links }) => (
                 <p key={text}>
                   {text}
-                  {links?.map(({ label, href }) => (
-                    <span key={href}> <a href={href}>{label}</a></span>
-                  ))}
+                  {links?.map(({ label, href }) => {
+                    const resolved = resolveAffiliateParagraphLink(href, {
+                      slug: guide.slug,
+                      index: paragraphAffiliateCounter + 1,
+                      locale,
+                    });
+                    if (resolved) {
+                      const pos = paragraphAffiliateCounter;
+                      paragraphAffiliateCounter += 1;
+                      return (
+                        <span key={href}>
+                          {" "}
+                          <a
+                            href={resolved.href}
+                            target="_blank"
+                            rel="sponsored noopener noreferrer"
+                            data-affiliate-subid={resolved.subId}
+                            data-affiliate-merchant={resolved.merchant}
+                            data-affiliate-surface="travel"
+                            data-affiliate-slug={guide.slug}
+                            data-affiliate-variant="paragraph"
+                            data-affiliate-position={pos}
+                            data-affiliate-label={label}
+                          >
+                            {label} <span aria-hidden="true">↗</span>
+                          </a>
+                        </span>
+                      );
+                    }
+                    const isExternal = /^https?:\/\//i.test(href) && !href.startsWith(SITE_ORIGIN);
+                    return (
+                      <span key={href}>
+                        {" "}
+                        {isExternal ? (
+                          <a href={href} target="_blank" rel="noopener noreferrer">
+                            {label} <span aria-hidden="true">↗</span>
+                          </a>
+                        ) : (
+                          <a href={href}>{label}</a>
+                        )}
+                      </span>
+                    );
+                  })}
                 </p>
               ))}
               {table && (

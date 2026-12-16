@@ -16,6 +16,7 @@ import {
   PLACE_STATIC_LIMIT,
   isValidPlaceSlug,
   isVerifiedPlaceEligible,
+  isVerifiedPlaceIndexable,
   rankPlacesForStaticGen,
 } from "./place-seo.mjs";
 import {
@@ -69,7 +70,9 @@ let cachedPack: SocialPlacePackPublic | null = null;
 let cachedSummary: SocialPlaceSummaryPublic | null = null;
 let cachedPlacesWithLinks: SocialPlaceWithLinks[] | null = null;
 let cachedEligiblePlaces: SocialPlaceWithLinks[] | null = null;
+let cachedIndexablePlaces: SocialPlaceWithLinks[] | null = null;
 let cachedPlacesByCity: Map<string, SocialPlaceWithLinks[]> | null = null;
+let cachedIndexableByCity: Map<string, SocialPlaceWithLinks[]> | null = null;
 let cachedPlacesBySlug: Map<string, SocialPlaceWithLinks> | null = null;
 let cachedRankedPlaces: SocialPlaceWithLinks[] | null = null;
 let cachedCities: CityFacet[] | null = null;
@@ -161,23 +164,38 @@ export function getSocialPlaceSummary(): SocialPlaceSummaryPublic {
 function ensurePlaceIndexes(): {
   all: SocialPlaceWithLinks[];
   eligible: SocialPlaceWithLinks[];
+  indexable: SocialPlaceWithLinks[];
   byCity: Map<string, SocialPlaceWithLinks[]>;
+  indexableByCity: Map<string, SocialPlaceWithLinks[]>;
   bySlug: Map<string, SocialPlaceWithLinks>;
 } {
   if (
     !cachedPlacesWithLinks ||
     !cachedEligiblePlaces ||
+    !cachedIndexablePlaces ||
     !cachedPlacesByCity ||
+    !cachedIndexableByCity ||
     !cachedPlacesBySlug
   ) {
     const all = joinPlacesWithLinks(getSocialPlacePack());
     const eligible: SocialPlaceWithLinks[] = [];
+    const indexable: SocialPlaceWithLinks[] = [];
     const byCity = new Map<string, SocialPlaceWithLinks[]>();
+    const indexableByCity = new Map<string, SocialPlaceWithLinks[]>();
     const bySlug = new Map<string, SocialPlaceWithLinks>();
     for (const place of all) {
       if (isVerifiedPlaceEligible(place)) {
         eligible.push(place);
         bySlug.set(place.savvy_place_id, place);
+        if (isVerifiedPlaceIndexable(place)) {
+          indexable.push(place);
+          let idxBucket = indexableByCity.get(place.city);
+          if (!idxBucket) {
+            idxBucket = [];
+            indexableByCity.set(place.city, idxBucket);
+          }
+          idxBucket.push(place);
+        }
       }
       let bucket = byCity.get(place.city);
       if (!bucket) {
@@ -188,13 +206,17 @@ function ensurePlaceIndexes(): {
     }
     cachedPlacesWithLinks = all;
     cachedEligiblePlaces = eligible;
+    cachedIndexablePlaces = indexable;
     cachedPlacesByCity = byCity;
+    cachedIndexableByCity = indexableByCity;
     cachedPlacesBySlug = bySlug;
   }
   return {
     all: cachedPlacesWithLinks,
     eligible: cachedEligiblePlaces,
+    indexable: cachedIndexablePlaces,
     byCity: cachedPlacesByCity,
+    indexableByCity: cachedIndexableByCity,
     bySlug: cachedPlacesBySlug,
   };
 }
@@ -212,40 +234,86 @@ export function getVerifiedEligibleSocialPlaces(): SocialPlaceWithLinks[] {
   return ensurePlaceIndexes().eligible;
 }
 
+export function getIndexableVerifiedSocialPlaces(): SocialPlaceWithLinks[] {
+  return ensurePlaceIndexes().indexable;
+}
+
 export function getTopVerifiedSocialPlacesForStaticGen(
   limit = PLACE_STATIC_LIMIT,
 ): SocialPlaceWithLinks[] {
   const safeLimit = Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : PLACE_STATIC_LIMIT;
   if (!cachedRankedPlaces) {
-    const { eligible } = ensurePlaceIndexes();
-    cachedRankedPlaces = rankPlacesForStaticGen(eligible, eligible.length);
+    const { indexable, eligible } = ensurePlaceIndexes();
+    const source = indexable.length >= safeLimit ? indexable : eligible;
+    cachedRankedPlaces = rankPlacesForStaticGen(source, source.length);
   }
   return cachedRankedPlaces.slice(0, safeLimit);
 }
 
+/**
+ * Deterministic ring/stride neighbor linker across indexed places in the same city.
+ * Guarantees strong connectivity (0% crawl orphans among indexed /place/* pages)
+ * while keeping crawl depth shallow via forward/backward strides and district affinity.
+ */
 export function getRelatedVerifiedPlacesInCity(
   place: SocialPlaceWithLinks,
   limit = 6,
 ): SocialPlaceWithLinks[] {
   const safeLimit = Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : 6;
-  const { byCity, bySlug } = ensurePlaceIndexes();
+  const { byCity, indexableByCity, bySlug } = ensurePlaceIndexes();
+  const indexedPool = indexableByCity.get(place.city) ?? [];
   const cityPlaces = byCity.get(place.city) ?? [];
-  const sameDistrict: SocialPlaceWithLinks[] = [];
-  const otherDistrict: SocialPlaceWithLinks[] = [];
-  const targetDistrict = place.district?.trim().toLowerCase() ?? "";
+  const pool =
+    indexedPool.length > 1 || (indexedPool.length === 1 && indexedPool[0].savvy_place_id !== place.savvy_place_id)
+      ? indexedPool
+      : cityPlaces.filter((c) => bySlug.has(c.savvy_place_id));
 
-  for (const candidate of cityPlaces) {
-    if (candidate.savvy_place_id === place.savvy_place_id) continue;
-    if (!bySlug.has(candidate.savvy_place_id)) continue;
-    if (targetDistrict && candidate.district?.trim().toLowerCase() === targetDistrict) {
-      sameDistrict.push(candidate);
-    } else if (otherDistrict.length < safeLimit) {
-      otherDistrict.push(candidate);
+  const n = pool.length;
+  if (n === 0) return [];
+
+  const picked: SocialPlaceWithLinks[] = [];
+  const seen = new Set<string>([place.savvy_place_id]);
+  const addCandidate = (cand: SocialPlaceWithLinks | undefined) => {
+    if (!cand || seen.has(cand.savvy_place_id)) return;
+    seen.add(cand.savvy_place_id);
+    picked.push(cand);
+  };
+
+  const idx = pool.findIndex((c) => c.savvy_place_id === place.savvy_place_id);
+  if (idx >= 0) {
+    // Always include immediate ring neighbors (+1, -1) first so the directed city graph
+    // is strongly connected from any single /explore/[city] seed, plus logarithmic chords.
+    const offsets = [1, -1, 2, 5, 11, -3];
+    for (const offset of offsets) {
+      if (picked.length >= safeLimit) break;
+      const targetIdx = ((idx + offset) % n + n) % n;
+      addCandidate(pool[targetIdx]);
     }
-    if (sameDistrict.length >= safeLimit) break;
+  } else {
+    // Non-indexed (thin) place: point into the indexed consensus pool at a deterministic offset
+    // so link equity flows into the indexed ring.
+    const rawIdx = cityPlaces.findIndex((c) => c.savvy_place_id === place.savvy_place_id);
+    const start = rawIdx >= 0 ? rawIdx % n : 0;
+    const targetDistrict = place.district?.trim().toLowerCase() ?? "";
+    if (targetDistrict) {
+      for (let step = 0; step < n && picked.length < Math.min(2, safeLimit); step += 1) {
+        const cand = pool[(start + step) % n];
+        if (cand.district?.trim().toLowerCase() === targetDistrict) {
+          addCandidate(cand);
+        }
+      }
+    }
+    for (let step = 0; step < n && picked.length < safeLimit; step += 1) {
+      addCandidate(pool[(start + step) % n]);
+    }
   }
 
-  return [...sameDistrict, ...otherDistrict].slice(0, safeLimit);
+  // Fill any remaining slots if n <= offsets coverage
+  for (let i = 0; i < n && picked.length < safeLimit; i += 1) {
+    addCandidate(pool[(Math.max(idx, 0) + i + 1) % n]);
+  }
+
+  return picked;
 }
 
 export function getVerifiedSocialPlaces(filters?: {

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { negotiate } from "./lib/negotiate.mjs";
 import { publicProblem } from "./lib/public-api";
 import { getLlmsFullText, getLlmsText, markdownFor, notFoundMarkdown } from "./lib/markdown";
+import { resolveCanonicalRedirectPath } from "./lib/canonical-redirects.mjs";
+import { SITE_ORIGIN } from "./lib/site-content";
 
 const PUBLIC_STATIC_PATHS = [
   "/BingSiteAuth.xml",
@@ -75,6 +77,7 @@ export function proxy(request: NextRequest) {
     status: number,
     type = "text/markdown",
     cacheControl = "private, no-store",
+    extraHeaders?: Record<string, string>,
   ) =>
     new NextResponse(request.method === "HEAD" ? null : body, {
       status,
@@ -84,6 +87,7 @@ export function proxy(request: NextRequest) {
         "Cache-Control": cacheControl,
         "X-Content-Type-Options": "nosniff",
         "Link": '</llms.txt>; rel="describedby"',
+        ...extraHeaders,
       },
     });
   if (path === "/llms.txt") return respond(getLlmsText(), 200, "text/plain", PUBLIC_DOC_CACHE);
@@ -101,11 +105,32 @@ export function proxy(request: NextRequest) {
           : path === "/"
             ? "/"
             : path.replace(/\/$/, "");
+    const redirectedDest = normalized ? resolveCanonicalRedirectPath(normalized) : null;
+    if (redirectedDest) {
+      const targetPath = explicit ? `${redirectedDest}.md` : redirectedDest;
+      return NextResponse.redirect(new URL(targetPath, request.url), 301);
+    }
     const body = normalized ? markdownFor(normalized) : null;
     const cacheControl = body && explicit ? PUBLIC_DOC_CACHE : "private, no-store";
-    return respond(body ?? notFoundMarkdown, body ? 200 : 404, "text/markdown", cacheControl);
+    const canonicalUrl = normalized
+      ? normalized === "/"
+        ? `${SITE_ORIGIN}/`
+        : `${SITE_ORIGIN}${normalized}`
+      : null;
+    const mdHeaders: Record<string, string> = {
+      "X-Robots-Tag": "noindex, follow",
+      ...(body && canonicalUrl
+        ? { "Link": `</llms.txt>; rel="describedby", <${canonicalUrl}>; rel="canonical"` }
+        : {}),
+    };
+    return respond(body ?? notFoundMarkdown, body ? 200 : 404, "text/markdown", cacheControl, mdHeaders);
   }
-  const response = NextResponse.next();
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set(
+    "x-savvy-locale",
+    path === "/en" || path.startsWith("/en/") ? "en" : "zh-Hant",
+  );
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Vary", "Accept");
   if (!isPublicCacheableHtmlPath(path)) {
     response.headers.set("Cache-Control", "private, no-store");

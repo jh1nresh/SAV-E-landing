@@ -4,8 +4,34 @@ import "./globals.css";
 import "./sakura-editorial.css";
 import { SiteChrome } from "./SiteChrome";
 import AffiliateClickTracker from "./components/AffiliateClickTracker";
-import { APP_STORE_ID, LANG_BOOT_SCRIPT, SITE_DESCRIPTION_ZH, SITE_TITLE_ZH } from "./site";
+import {
+  APP_STORE_ID,
+  APP_STORE_URL,
+  LANG_BOOT_SCRIPT,
+  SITE_DESCRIPTION_ZH,
+  SITE_TITLE_ZH,
+} from "./site";
+import { safeJsonLd } from "../lib/metro-guide.mjs";
 import { SITE_ORIGIN, PRODUCT_TERMS } from "../lib/site-content";
+
+const SITEWIDE_ORGANIZATION_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": `${SITE_ORIGIN}/#organization`,
+  name: "Savvy",
+  url: `${SITE_ORIGIN}/`,
+  logo: `${SITE_ORIGIN}/icon.png`,
+  sameAs: [
+    APP_STORE_URL,
+    "https://jeezlabs.io",
+    "https://sav-e.app",
+    "https://www.threads.com/@savvysave_",
+    "https://www.instagram.com/savvysave_/",
+    "https://x.com/savvysave_",
+    "https://xhslink.cn/o/19TJXmbP1bp",
+    "https://github.com/jh1nresh/SAV-E-landing",
+  ],
+};
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -89,8 +115,10 @@ export default function RootLayout({
 })();`,
           }}
         />
-        <script defer src="/trips/vendor/sakuga-vfx/core.js" />
-        <script defer src="/assets/sakura-effects.js" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(SITEWIDE_ORGANIZATION_SCHEMA) }}
+        />
         <link rel="service-desc" href="/openapi.json" type="application/json" />
         <link rel="service-doc" href="/docs" />
         <link rel="describedby" href="/llms.txt" />

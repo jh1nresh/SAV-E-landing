@@ -35,7 +35,10 @@ export default async function GuidePage({ params }: Props) {
           <p className="guide-eyebrow">SAVVY FIELD NOTES</p>
           <h1 className="guide-title">{guide.title.replace(/｜Savvy$/, "")}</h1>
           <p className="guide-lead">{guide.description}</p>
-          <p className="guide-small">內容核對：<time dateTime={guide.updatedAt}>{guide.updatedAt}</time> · iOS 測試版操作參考</p>
+          <p className="guide-small">
+            實測整理與核對：<a href="/about">Jhin（Savvy 編輯部）</a> · 更新於{" "}
+            <time dateTime={guide.updatedAt}>{guide.updatedAt}</time> · iOS 操作參考
+          </p>
           {enHref ? (
             <p className="guide-lang-switch">
               <a href={enHref} hrefLang="en" lang="en">Read in English →</a>

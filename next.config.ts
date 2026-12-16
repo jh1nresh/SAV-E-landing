@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 import editorial from "./lib/editorial.public.json";
+import {
+  DUPLICATE_TRAVEL_CANONICAL_REDIRECTS,
+  STATION_POST_CANONICAL_REDIRECTS,
+} from "./lib/canonical-redirects.mjs";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
@@ -31,15 +35,39 @@ const nextConfig: NextConfig = {
           permanent: true,
         };
       }),
-      // Keep shared Threads-code URLs working while indexing only readable URLs.
-      // Explicit Markdown aliases must redirect before content negotiation too.
-      ...editorial.threads.flatMap(({ code, slug }) => ["", ".md"].flatMap(format =>
-        ["", "/"].map(slash => ({
-          source: `/zh-tw/posts/${code}${format}${slash}`,
-          destination: `/zh-tw/posts/${slug}${format}`,
-          permanent: true,
-        })),
-      )),
+      // Consolidate duplicate travel guide into its canonical Zhongxiao Xinsheng food guide.
+      ...Object.entries(DUPLICATE_TRAVEL_CANONICAL_REDIRECTS).flatMap(([slug, dest]) =>
+        ["", ".md"].flatMap(format =>
+          ["", "/"].map(slash => ({
+            source: `/zh-tw/travel/${slug}${format}${slash}`,
+            destination: `${dest}${format}`,
+            statusCode: 301,
+          })),
+        ),
+      ),
+      // Consolidate the 25 station-overlapping Threads mirrors into canonical /metro/[slug] hubs.
+      // Protected thematic non-station listicles (26 posts) stay live under /zh-tw/posts/*.
+      ...Object.entries(STATION_POST_CANONICAL_REDIRECTS).flatMap(([slug, metroDest]) =>
+        ["", ".md"].flatMap(format =>
+          ["", "/"].map(slash => ({
+            source: `/zh-tw/posts/${slug}${format}${slash}`,
+            destination: `${metroDest}${format}`,
+            statusCode: 301,
+          })),
+        ),
+      ),
+      // Keep shared Threads-code URLs working while indexing only canonical URLs.
+      // Station-overlapping codes jump in a single hop straight to /metro/[slug].
+      ...editorial.threads.flatMap(({ code, slug }) => {
+        const metroDest = STATION_POST_CANONICAL_REDIRECTS[slug];
+        return ["", ".md"].flatMap(format =>
+          ["", "/"].map(slash => ({
+            source: `/zh-tw/posts/${code}${format}${slash}`,
+            destination: metroDest ? `${metroDest}${format}` : `/zh-tw/posts/${slug}${format}`,
+            statusCode: 301,
+          })),
+        );
+      }),
       ...["", ".md"].flatMap(format => ["", "/"].map(slash => ({
         source: `/discover${format}${slash}`,
         destination: `/metro${format}`,

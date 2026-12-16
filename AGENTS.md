@@ -1,13 +1,6 @@
-# AGENTS.md — SAV-E-landing
+# AGENTS.md
 
-Next.js landing site and metro/editorial guides for Savvy.
-
-## Verification
-
-Run `npm run check`, `npm run typecheck`, `npm run test:unit`, and `npm run build` / `npm test`.
-
-## Boundaries
-
+- Verify: `npm run check` (full matrix in `.github/workflows/ci.yml`).
 - Never commit secrets, credentials, or private user data.
 - Require explicit approval before deploying (`vercel --prod`), merging PRs, or mutating external services.
 

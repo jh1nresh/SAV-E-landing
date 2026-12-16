@@ -584,7 +584,7 @@ export function LinksToPinsConveyor({ lang }: { lang: SiteLang }) {
                       height={56}
                       loading="eager"
                       decoding="async"
-                      fetchPriority="high"
+                      fetchPriority={index === 0 ? "high" : undefined}
                     />
                     <span className="sk-orb-check">
                       <PinCheckSvg />
@@ -600,7 +600,6 @@ export function LinksToPinsConveyor({ lang }: { lang: SiteLang }) {
                       height={26}
                       loading="eager"
                       decoding="async"
-                      fetchPriority="high"
                     />
                     <span className="sk-pill-after-name">
                       {item.placeName ? pickLang(item.placeName, lang) : ""}

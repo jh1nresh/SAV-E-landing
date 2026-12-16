@@ -1,7 +1,7 @@
 {
   "slug": "harbin-ice-snow-world",
   "title": "2026 哈爾濱冰雪大世界＋中央大街住宿 5 選",
-  "region": "台灣",
+  "region": "中國",
   "city": "哈爾濱",
   "date": "2026-12-11",
   "description": "整理2026 哈爾濱冰雪大世界＋中央大街住宿 5 選重點名單，包含哈爾濱冰雪大世界、哈爾濱中央大街智選假日、哈爾濱索菲亞美居酒店、中央大街哈布斯堡江景酒店、哈爾濱香格里拉大酒店、哈爾濱中央大街英迪格，涵蓋2號線3站直達 · 12月中開園預約 · 含早江景一次比與實用營業及順遊提醒。",
@@ -67,6 +67,116 @@
     "本篇完整收錄 6 個精選重點：哈爾濱冰雪大世界、哈爾濱中央大街智選假日、哈爾濱索菲亞美居酒店、中央大街哈布斯堡江景酒店、哈爾濱香格里拉大酒店、哈爾濱中央大街英迪格。",
     "去哈爾濱玩冰雪大世界＋訂房前必看的 4 個實戰避坑：",
     "別 16 點才壓線進園：16:00 天黑亮燈後是人潮最高峰，超級冰滑梯常排 2–3 小時。建議 13:00–14:00 入園先用官方小程式搶約大項目、拍白天透亮冰雕，16:00 直接看亮燈夜景。"
+  ],
+  "places": [
+    {
+      "name": "哈爾濱冰雪大世界（第 28 屆主園區）",
+      "nameEn": "Harbin Ice and Snow World",
+      "localName": "哈尔滨冰雪大世界",
+      "localAddress": "哈爾濱市松北區太陽島西區",
+      "metro": "哈爾濱地鐵 2 號線冰雪大世界站 3 號口直達 · 約 10:00–20:30",
+      "metroEn": "Direct at Metro Line 2 Ice & Snow World Exit 3 · ~10:00–20:30",
+      "category": "冰雪園區・實名門票",
+      "categoryEn": "Harbin · Winter Theme Park",
+      "curation": "成人票 ¥328，12 月中開園。建議 13:00–14:00 入園先搶約冰滑梯與摩天輪、拍透亮白晝冰雕，16:00 亮燈一次看日夜雙景。",
+      "curationEn": "Adult ticket ¥328. Enter at 13:00–14:00 to book the giant ice slide early, photograph sunlit sculptures, and stay for the 16:00 illumination.",
+      "mapHref": "https://maps.apple.com/?q=%E5%93%88%E5%B0%94%E6%BB%A8%E5%86%B0%E9%9B%AA%E5%A4%A7%E4%B8%96%E7%95%8C",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tw.trip.com/things-to-do/detail/43377727.html?Allianceid=11467744&SID=336761006&trip_sub1=web_harbin-ice-snow-world_ticket",
+      "ticketLabel": "Trip.com 查冰雪大世界門票",
+      "ticketLabelEn": "Check Ice & Snow World Tickets on Trip.com"
+    },
+    {
+      "name": "哈爾濱中央大街智選假日酒店",
+      "nameEn": "Holiday Inn Express Harbin Central Avenue",
+      "localName": "哈尔滨中央大街智选假日酒店",
+      "localAddress": "哈爾濱市道里區中央大街西四道街6號",
+      "metro": "中央大街核心 · 步行至地鐵 2 號線中央大街站",
+      "metroEn": "Central Avenue core · Walk to Metro Line 2 Zhongyang St Station",
+      "category": "中央大街・IHG含早",
+      "categoryEn": "Central Ave · Value Hotel",
+      "curation": "冬季約 ¥400–900／晚（NT$1,800–4,100）。全房型含雙人自助早餐與 24H 自助洗烘衣房，國際連鎖高 CP 首選。",
+      "curationEn": "~¥400–900/night in winter. All rooms include buffet breakfast & 24H self-service laundry right on Central Avenue.",
+      "mapHref": "https://maps.apple.com/?q=%E5%93%88%E5%B0%94%E6%BB%A8%E4%B8%AD%E5%A4%AE%E5%A4%A7%E8%A1%97%E6%99%BA%E9%80%89%E5%81%87%E6%97%A5%E9%85%92%E5%BA%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Harbin&cityId=155&hotelId=10229952&Allianceid=11467744&SID=336761006&trip_sub1=web_harbin-ice-snow-world_01_hie&locale=zh-TW",
+      "ticketLabel": "Trip.com 查智選假日房價",
+      "ticketLabelEn": "Check Holiday Inn Express on Trip.com"
+    },
+    {
+      "name": "哈爾濱中央大街索菲亞美居酒店",
+      "nameEn": "Mercure Harbin Central Street Sophia Church",
+      "localName": "哈尔滨中央大街索菲亚美居酒店",
+      "localAddress": "哈爾濱市道里區兆麟街92號",
+      "metro": "西中央大街、東索菲亞教堂黃金十字路口 · 近 2 號線",
+      "metroEn": "Prime intersection between Central Street & St. Sophia Cathedral",
+      "category": "教堂老街雙達・雅高旗下",
+      "categoryEn": "Sophia Church · Midscale Hotel",
+      "curation": "冬季約 ¥600–1,500／晚（NT$2,700–6,800）。全房配 Dyson 吹風機、空氣淨化與加濕器對抗東北室內乾燥，機能最均衡。",
+      "curationEn": "~¥600–1,500/night in winter. Walk to both St. Sophia and Central Avenue; rooms feature Dyson dryers and humidifiers.",
+      "mapHref": "https://maps.apple.com/?q=%E5%93%88%E5%B0%94%E6%BB%A8%E4%B8%AD%E5%A4%AE%E5%A4%A7%E8%A1%97%E7%B4%A2%E8%8F%B2%E4%BA%9A%E7%BE%8E%E5%B1%85%E9%85%92%E5%BA%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Harbin&cityId=155&hotelId=3489528&Allianceid=11467744&SID=336761006&trip_sub1=web_harbin-ice-snow-world_02_mercure&locale=zh-TW",
+      "ticketLabel": "Trip.com 查索菲亞美居",
+      "ticketLabelEn": "Check Mercure Sophia on Trip.com"
+    },
+    {
+      "name": "中央大街哈布斯堡江景酒店",
+      "nameEn": "Habsburg Hotel Harbin Central Street",
+      "localName": "中央大街哈布斯堡江景酒店",
+      "localAddress": "哈爾濱市道里區友誼路與同江街交匯處",
+      "metro": "松花江畔防洪紀念塔旁 · 步行即達中央大街",
+      "metroEn": "Songhua Riverfront beside Flood Control Monument · Walk to Central Ave",
+      "category": "松花江景・歐式輕奢",
+      "categoryEn": "Riverfront · Boutique Hotel",
+      "curation": "冬季約 ¥500–1,200／晚（NT$2,300–5,500）。歐式輕奢風格附管家服務與加濕器，優先挑選高樓江景房更安靜。",
+      "curationEn": "~¥500–1,200/night in winter. European-style riverfront rooms steps from Central Street; pick high-floor river-view rooms.",
+      "mapHref": "https://maps.apple.com/?q=%E4%B8%AD%E5%A4%AE%E5%A4%A7%E8%A1%97%E5%93%88%E5%B8%83%E6%96%AF%E5%A0%A1%E6%B1%9F%E6%99%AF%E9%85%92%E5%BA%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Harbin&cityId=155&hotelId=17057&Allianceid=11467744&SID=336761006&trip_sub1=web_harbin-ice-snow-world_03_habsburg&locale=zh-TW",
+      "ticketLabel": "Trip.com 查哈布斯堡房價",
+      "ticketLabelEn": "Check Habsburg Hotel on Trip.com"
+    },
+    {
+      "name": "哈爾濱香格里拉大酒店",
+      "nameEn": "Shangri-La Harbin",
+      "localName": "哈尔滨香格里拉大酒店",
+      "localAddress": "哈爾濱市道里區友誼路555號",
+      "metro": "松花江畔 · 距地鐵上海街站約 200 公尺，過江往園區約 5 分鐘",
+      "metroEn": "200m to Metro Shanghai St · 5-min drive across bridge to Ice & Snow World",
+      "category": "江畔五星・進園最快",
+      "categoryEn": "Riverfront · 5-Star Hotel",
+      "curation": "冬季約 ¥800–1,800／晚（NT$3,600–8,200）。跨江直進冰雪大世界最快，散場不擠車，親子與帶長輩入住最穩。",
+      "curationEn": "~¥800–1,800/night in winter. Fastest cross-river access to Ice & Snow World — top pick for families and seniors.",
+      "mapHref": "https://maps.apple.com/?q=%E5%93%88%E5%B0%94%E6%BB%A8%E9%A6%99%E6%A0%BC%E9%87%8C%E6%8B%89%E5%A4%A7%E9%85%92%E5%BA%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Harbin&cityId=155&hotelId=442220&Allianceid=11467744&SID=336761006&trip_sub1=web_harbin-ice-snow-world_04_shangrila&locale=zh-TW",
+      "ticketLabel": "Trip.com 查香格里拉房價",
+      "ticketLabelEn": "Check Shangri-La Harbin on Trip.com"
+    },
+    {
+      "name": "哈爾濱中央大街英迪格酒店",
+      "nameEn": "Hotel Indigo Harbin Central Avenue",
+      "localName": "哈尔滨中央大街英迪格酒店",
+      "localAddress": "哈爾濱市道里區中央大街259號",
+      "metro": "中央大街步行街正核心 · 復古中東鐵路火車美學",
+      "metroEn": "Right on Central Avenue Pedestrian Street · Vintage railway design",
+      "category": "中央大街・IHG設計精品",
+      "categoryEn": "Central Ave · Design Hotel",
+      "curation": "冬季約 ¥900–2,000+／晚（NT$4,100–9,200+）。融入中東鐵路車廂美學，配備新風系統與加濕器，情侶拍照最有質感。",
+      "curationEn": "~¥900–2,000+/night in winter. Stylish railway-heritage IHG boutique hotel with fresh-air ventilation and humidifiers.",
+      "mapHref": "https://maps.apple.com/?q=%E5%93%88%E5%B0%94%E6%BB%A8%E4%B8%AD%E5%A4%AE%E5%A4%A7%E8%A1%97%E8%8B%B1%E8%BF%AA%E6%A0%BC%E9%85%92%E5%BA%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Harbin&cityId=155&hotelId=124376378&Allianceid=11467744&SID=336761006&trip_sub1=web_harbin-ice-snow-world_05_indigo&locale=zh-TW",
+      "ticketLabel": "Trip.com 查英迪格房價",
+      "ticketLabelEn": "Check Hotel Indigo Harbin on Trip.com"
+    }
   ],
   "sections": [
     {
@@ -166,7 +276,7 @@
           "links": [
             {
               "label": "前往 Trip.com 查看",
-              "href": "https://tw.trip.com/hotels/detail/?cityEnName=Harbin&cityId=155&hotelId=3489528&Allianceid=11467744&SID=336761006&trip_sub1=threads_hrb_mercure&locale=zh-TW"
+              "href": "https://tw.trip.com/hotels/detail/?cityEnName=Harbin&cityId=155&hotelId=3489528&Allianceid=11467744&SID=336761006&trip_sub1=web_harbin-ice-snow-world_mercure&locale=zh-TW"
             }
           ]
         },
@@ -223,7 +333,7 @@
             "零下低溫不想拖行李轉乘地鐵、親子或多人同行旅人"
           ],
           [
-            "Trip.com eSIM",
+            "Airalo",
             "中國大陸免翻牆高速旅遊 eSIM，落地掃碼即連免換實體卡",
             "即時查高德／百度地圖導航、冰雪大世界小程式預約與聯繫親友",
             "需要穩定上網搶園區項目與隨時叫車的海外自由行旅人"

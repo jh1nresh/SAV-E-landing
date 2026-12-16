@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, readdirSync } from 'node:fs';
+import { STATION_POST_CANONICAL_REDIRECTS } from '../../lib/canonical-redirects.mjs';
 const posts = readdirSync('content/threads').map(name => JSON.parse(readFileSync(`content/threads/${name}`, 'utf8')));
 const origin = 'https://savvy.jeezlabs.io';
 
@@ -10,14 +11,29 @@ test('all post aliases redirect directly and canonical documents remain discover
   const mdIndex = await (await request.get('/zh-tw/posts.md')).text();
   const library = await (await request.get('/trips/library.json')).json();
   for (const post of posts) {
-    const canonical = `/zh-tw/posts/${post.slug}`;
+    const slugPath = `/zh-tw/posts/${post.slug}`;
+    const metroDest = STATION_POST_CANONICAL_REDIRECTS[post.slug as keyof typeof STATION_POST_CANONICAL_REDIRECTS];
+    const canonical = metroDest ?? slugPath;
     const old = `/zh-tw/posts/${post.code}`;
     for (const suffix of ['', '/', '.md', '.md/']) {
       const response = await request.get(old + suffix + '?from=threads', { maxRedirects: 0 });
-      expect(response.status(), old + suffix).toBe(308);
+      expect(response.status(), old + suffix).toBe(301);
       const location = new URL(response.headers().location, origin);
       expect(location.pathname).toBe(canonical + (suffix.startsWith('.md') ? '.md' : ''));
       expect(location.searchParams.get('from')).toBe('threads');
+    }
+    if (metroDest) {
+      // Consolidated station-mirror posts 301 directly to their canonical /metro/[slug] hub and are omitted from sitemap.
+      for (const suffix of ['', '/', '.md', '.md/']) {
+        const slugRedirect = await request.get(slugPath + suffix, { maxRedirects: 0 });
+        expect(slugRedirect.status(), slugPath + suffix).toBe(301);
+        const location = new URL(slugRedirect.headers().location, origin);
+        expect(location.pathname).toBe(metroDest + (suffix.startsWith('.md') ? '.md' : ''));
+      }
+      expect(sitemap).not.toContain(`<loc>${origin}${slugPath}</loc>`);
+      expect(sitemap).not.toContain(`<loc>${origin}${old}</loc>`);
+      expect(sitemap).toContain(`<loc>${origin}${metroDest}</loc>`);
+      continue;
     }
     const html = await request.get(canonical);
     expect(html.status(), canonical).toBe(200);
@@ -41,7 +57,7 @@ test('legacy clients keep Markdown, HEAD and API access without publishing dupli
   const canonical = '/zh-tw/posts/taipei-hot-pot-top-10';
   for (const method of ['GET', 'HEAD']) {
     const response = await request.fetch(old, { method, maxRedirects: 0, headers: { Accept: 'text/markdown' } });
-    expect(response.status()).toBe(308);
+    expect(response.status()).toBe(301);
     expect(new URL(response.headers().location, origin).pathname).toBe(canonical);
   }
   const md = await request.get(canonical, { headers: { Accept: 'text/markdown' } });

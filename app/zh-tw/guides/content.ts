@@ -18,22 +18,26 @@ export function guideMetadata(
   enPath?: string,
 ): Metadata {
   const url = `${SITE_ORIGIN}${path}`;
+  const enUrl = enPath ? `${SITE_ORIGIN}${enPath}` : undefined;
+  const xDefaultUrl =
+    enUrl && (path === GUIDE_ROOT || path.startsWith(`${GUIDE_ROOT}/`)) ? enUrl : url;
+  const isArticle = path.startsWith(`${GUIDE_ROOT}/`) || path.startsWith("/metro/");
   return {
     title, description,
     alternates: {
       canonical: url,
       types: { "text/markdown": `${url}.md` },
-      ...(enPath
+      ...(enUrl
         ? {
             languages: {
               "zh-Hant": url,
-              en: `${SITE_ORIGIN}${enPath}`,
-              "x-default": url,
+              en: enUrl,
+              "x-default": xDefaultUrl,
             },
           }
         : {}),
     },
-    openGraph: { title, description, url, locale: "zh_TW", type: "website", images: [{ url: "/assets/savvy-share-monochrome.png", width: 1200, height: 630, alt: "Savvy" }] },
+    openGraph: { title, description, url, locale: "zh_TW", type: isArticle ? "article" : "website", images: [{ url: "/assets/savvy-share-monochrome.png", width: 1200, height: 630, alt: "Savvy" }] },
     twitter: { card: "summary_large_image", title, description },
   };
 }
