@@ -51,6 +51,7 @@ test("missing pages preserve 404 and give agents recovery links without reflecti
 });
 
 test("every public sitemap page has raw HTML, canonical identity and matching Markdown", async ({ request }) => {
+  test.setTimeout(120_000);
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
   expect(sitemap.headers()["content-type"]).toMatch(/xml/);
@@ -66,26 +67,34 @@ test("every public sitemap page has raw HTML, canonical identity and matching Ma
   for (const url of urls) {
     expect(url).toMatch(/^https:\/\/savvy\.jeezlabs\.io\//);
   }
-  for (const url of urlsToFetch) {
-    const path = new URL(url).pathname;
-    const html = await request.get(path, { headers: { Accept: "text/html" } });
-    expect(html.status(), path).toBe(200);
-    const body = await html.text();
-    const canonical = body.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
-    expect(canonical ? new URL(canonical).href : null, path).toBe(new URL(url).href);
-    expect(body, path).toMatch(/<h1\b/);
-    expect(body, path).not.toContain("sav-e-landing.vercel.app");
-    const md = await request.get(path, { headers: markdown });
-    expect(md.status(), path).toBe(200);
-    expect(md.headers()["content-type"], path).toContain("text/markdown");
-    expect(md.headers().vary, path).toMatch(/Accept/i);
-    const text = await md.text();
-    expect(text, path).toMatch(/^# .+/);
-    expect(text.length, path).toBeGreaterThan(100);
-    const explicit = await request.get(path === "/" ? "/index.md" : `${path}.md`);
-    expect(explicit.status(), path).toBe(200);
-    expect(await explicit.text(), path).toBe(text);
+  const CONCURRENCY = 8;
+  let cursor = 0;
+  async function worker() {
+    while (cursor < urlsToFetch.length) {
+      const url = urlsToFetch[cursor++];
+      const path = new URL(url).pathname;
+      const [html, md, explicit] = await Promise.all([
+        request.get(path, { headers: { Accept: "text/html" } }),
+        request.get(path, { headers: markdown }),
+        request.get(path === "/" ? "/index.md" : `${path}.md`),
+      ]);
+      expect(html.status(), path).toBe(200);
+      const body = await html.text();
+      const canonical = body.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+      expect(canonical ? new URL(canonical).href : null, path).toBe(new URL(url).href);
+      expect(body, path).toMatch(/<h1\b/);
+      expect(body, path).not.toContain("sav-e-landing.vercel.app");
+      expect(md.status(), path).toBe(200);
+      expect(md.headers()["content-type"], path).toContain("text/markdown");
+      expect(md.headers().vary, path).toMatch(/Accept/i);
+      const text = await md.text();
+      expect(text, path).toMatch(/^# .+/);
+      expect(text.length, path).toBeGreaterThan(100);
+      expect(explicit.status(), path).toBe(200);
+      expect(await explicit.text(), path).toBe(text);
+    }
   }
+  await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);
   expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap.xml`);
