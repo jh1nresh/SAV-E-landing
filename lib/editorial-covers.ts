@@ -202,6 +202,20 @@ const TRAVEL_COVERS: Record<string, EditorialCover> = {
     subtitleEn: "Tokyo & Seoul NYE / CNY 2027 hotels",
     tone: "slate",
   },
+  "europe-city-pass-comparison-2027": {
+    kind: "plate",
+    code: "EUR",
+    subtitle: "巴黎 · 倫敦 · 羅馬城市通票比較",
+    subtitleEn: "Paris · London · Rome City Passes",
+    tone: "slate",
+  },
+  "asia-luggage-storage-airport-transfers-guide": {
+    kind: "plate",
+    code: "ASI",
+    subtitle: "台北 · 東京 · 首爾行李寄放與接機",
+    subtitleEn: "Taipei · Tokyo · Seoul Bags & Transfers",
+    tone: "coastal",
+  },
 };
 
 const POST_COVERS: Record<string, EditorialCoverPhoto> = {

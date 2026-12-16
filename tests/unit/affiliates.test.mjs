@@ -459,7 +459,19 @@ test("all published travel guides emit zero unsubscribed tp.media links, exactly
         if (!section.table) continue;
         for (const [firstCell] of section.table.rows) {
           const tableLink = getTravelMerchantLink(guide.slug, firstCell, { locale });
-          if (["Klook", "Trip.com", "Trip.com eSIM", "Airalo", "KKday"].includes(firstCell)) {
+          if (
+            [
+              "Klook",
+              "Trip.com",
+              "Trip.com eSIM",
+              "Airalo",
+              "KKday",
+              "Go City",
+              "Tiqets",
+              "Radical Storage",
+              "Welcome Pickups",
+            ].includes(firstCell)
+          ) {
             assert.ok(
               tableLink,
               `expected table link for ${firstCell} in ${guide.slug} (${locale})`,
