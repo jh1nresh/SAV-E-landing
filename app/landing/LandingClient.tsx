@@ -34,9 +34,9 @@ import "./landing.css";
    Original Hero Brand & Platform Icons (Preserved Verbatim from origin/main)
    ============================================================================ */
 
-function SavvyInlineBadge({ variant = "accent" }: { variant?: "accent" | "dark" | "light" }) {
+function SavvyInlineBadge() {
   return (
-    <span className={`sk-inline-badge sk-inline-badge--${variant}`} aria-hidden="true">
+    <span className="sk-inline-badge sk-inline-badge--accent" aria-hidden="true">
       <svg viewBox="0 0 1024 1024" width="20" height="20" fill="currentColor" focusable="false">
         <path d="M 403.25 219.5 L 790.75 219.5 L 790.75 389.5 L 493.25 389.5 L 493.25 597 L 403.25 597 A 170 170 0 0 1 233.25 427 L 233.25 389.5 A 170 170 0 0 1 403.25 219.5 Z" />
         <path d="M 620.75 804.5 L 233.25 804.5 L 233.25 634.5 L 530.75 634.5 L 530.75 427 L 620.75 427 A 170 170 0 0 1 790.75 597 L 790.75 634.5 A 170 170 0 0 1 620.75 804.5 Z" />
@@ -357,15 +357,13 @@ function ArrivalStampSeal({
    Supports light/surface default (/earlyaccess) & full-bleed Obsidian (/)
    ============================================================================ */
 
-export function EarlyAccessFormCard({
+function EarlyAccessFormCard({
   guideSlug,
   sectionId,
-  inputRef,
   variant = "default",
 }: {
   guideSlug?: string;
   sectionId?: string;
-  inputRef?: React.RefObject<HTMLInputElement | null>;
   variant?: "default" | "launch";
 }) {
   const { lang } = useSiteLang();
@@ -512,7 +510,6 @@ export function EarlyAccessFormCard({
             Email
           </label>
           <input
-            ref={inputRef}
             id={emailId}
             name="email"
             type="email"
@@ -854,7 +851,6 @@ export function LandingClient() {
   const [stampAnimKey, setStampAnimKey] = useState(0);
   const [showSpotCard, setShowSpotCard] = useState(false);
 
-  const emailInputRef = useRef<HTMLInputElement | null>(null);
   const actTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const demoTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -901,11 +897,9 @@ export function LandingClient() {
 
   function handleToggleStamp() {
     const id = activeClue.id;
-    setStampedMap((prev) => {
-      const next = !prev[id];
-      if (next) setStampAnimKey((k) => k + 1);
-      return { ...prev, [id]: next };
-    });
+    const next = !stampedMap[id];
+    setStampedMap((prev) => ({ ...prev, [id]: next }));
+    if (next) setStampAnimKey((k) => k + 1);
   }
 
   return (
@@ -938,7 +932,7 @@ export function LandingClient() {
               {lang !== "ja" && lang !== "ko" ? (
                 <BilingualText zh="直接" zhHans="直接" en="Into" ja="" ko="" />
               ) : null}
-              <SavvyInlineBadge variant="accent" />
+              <SavvyInlineBadge />
               <span className="sk-hero-accent">
                 <BilingualText
                   zh="釘上地圖"
@@ -1151,6 +1145,7 @@ export function LandingClient() {
                     role="tab"
                     id={`demo-tab-${clue.id}`}
                     aria-selected={selected}
+                    aria-controls="demo-poster-panel"
                     tabIndex={selected ? 0 : -1}
                     className={selected ? "sg-clue-tab is-active" : "sg-clue-tab"}
                     onClick={() => setActiveClueIdx(index)}
@@ -1165,7 +1160,12 @@ export function LandingClient() {
             </div>
           </header>
 
-          <div className="sg-poster-grid">
+          <div
+            id="demo-poster-panel"
+            className="sg-poster-grid"
+            role="tabpanel"
+            aria-labelledby={`demo-tab-${activeClue.id}`}
+          >
             {/* Left column: Sharp Original Post <-> Saved Spot Card */}
             <div className="sg-ticket-card">
               <div className="sg-ticket-head">
@@ -1457,7 +1457,6 @@ export function LandingClient() {
         <div className="sl-container">
           <EarlyAccessFormCard
             sectionId="early-access"
-            inputRef={emailInputRef}
             variant="launch"
           />
         </div>

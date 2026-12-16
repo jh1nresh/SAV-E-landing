@@ -260,8 +260,10 @@ function useThemeMode() {
   useEffect(() => {
     const update = () => {
       const current = document.documentElement.dataset.theme;
-      setDark(current === "dark");
+      const isDark = current === "dark";
+      setDark(isDark);
       if (current === "dark" || current === "light") syncThemeColor(current);
+      else syncThemeColor("light");
     };
     update();
     const observer = new MutationObserver(update);
@@ -426,6 +428,8 @@ function SiteNav() {
             <button
               type="button"
               className="mobile-nav-theme"
+              role="switch"
+              aria-checked={dark}
               onClick={toggleTheme}
             >
               <span>{darkLabel}</span>

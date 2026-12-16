@@ -228,8 +228,8 @@ export const LANG_BOOT_SCRIPT = `(() => {
   root.classList.add("js");
   try {
     const savedTheme = localStorage.getItem("savvy.workspace.theme");
-    if (savedTheme === "dark") root.dataset.theme = "dark";
     if (savedTheme === "dark" || savedTheme === "light") {
+      root.dataset.theme = savedTheme;
       const themeColor = savedTheme === "dark" ? "#0a0a0a" : "#ffffff";
       document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
         meta.setAttribute("content", themeColor);
@@ -244,7 +244,11 @@ export const LANG_BOOT_SCRIPT = `(() => {
     "ko": "ko", "ko-kr": "ko", "kr": "ko"
   });
   const rawLang = (query.get("lang") || "").trim().toLowerCase().replace(/_/g, "-");
-  const queryLang = Object.hasOwn(aliases, rawLang) ? aliases[rawLang] : "";
+  const queryLang = Object.hasOwn(aliases, rawLang)
+    ? aliases[rawLang]
+    : /^en-[a-z0-9-]+$/.test(rawLang)
+      ? "en"
+      : "";
   const pathEn = location.pathname === "/en" || location.pathname.startsWith("/en/");
   root.lang = queryLang || (pathEn ? "en" : "zh-Hant");
   if (query.get("embed") !== "atlas" || !["/metro", "/shanghai"].includes(location.pathname)) return;

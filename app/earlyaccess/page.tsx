@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { isEnglishLandingLang } from "../../lib/landing-ssr.mjs";
 import { safeJsonLd } from "../../lib/metro-guide.mjs";
 import { PRODUCT_TERMS, SITE_ORIGIN } from "../../lib/site-content";
 import { APP_STORE_URL, parseSiteLang, type SiteLang } from "../site";
@@ -48,7 +47,6 @@ const EARLY_ACCESS_META: Record<SiteLang, EarlyAccessLocaleMeta> = {
 
 function resolveEarlyAccessLang(raw: string | string[] | undefined): SiteLang {
   const first = Array.isArray(raw) ? raw[0] : raw;
-  if (typeof first === "string" && isEnglishLandingLang(first)) return "en";
   return parseSiteLang(first);
 }
 
