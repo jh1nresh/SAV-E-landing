@@ -15,6 +15,7 @@ import {
   resolveAffiliateParagraphLink,
 } from "../../lib/affiliates";
 import { getTravelCover } from "../../lib/editorial-covers";
+import { DUPLICATE_TRAVEL_CANONICAL_REDIRECTS } from "../../lib/canonical-redirects.mjs";
 import { SITE_ORIGIN } from "../../lib/site-content";
 import { safeJsonLd } from "../../lib/metro-guide.mjs";
 import BookingCta from "./BookingCta";
@@ -88,7 +89,9 @@ export function getTravelIndexMetadata(locale: TravelLocale) {
 export function TravelIndexView({ locale }: { locale: TravelLocale }) {
   const isEn = locale === "en";
   const copy = INDEX_COPY[locale];
-  const guides = isEn ? enTravelGuides : travelGuides;
+  const guides = (isEn ? enTravelGuides : travelGuides).filter(
+    (entry) => !Object.hasOwn(DUPLICATE_TRAVEL_CANONICAL_REDIRECTS, entry.slug),
+  );
   const url = `${SITE_ORIGIN}${copy.root}`;
   const itemPath = (slug: string) => (isEn ? enTravelPath(slug) : travelPath(slug));
   const pick = (guide: TravelGuide) => (isEn && guide.en ? guide.en : guide);
@@ -389,9 +392,16 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
     isEn,
   );
 
+  const liveZhGuides = travelGuides.filter(
+    (entry) => !Object.hasOwn(DUPLICATE_TRAVEL_CANONICAL_REDIRECTS, entry.slug),
+  );
   const relatedGuides = isEn
     ? enTravelGuides
-        .filter((entry) => entry.slug !== guide.slug)
+        .filter(
+          (entry) =>
+            entry.slug !== guide.slug &&
+            !Object.hasOwn(DUPLICATE_TRAVEL_CANONICAL_REDIRECTS, entry.slug),
+        )
         .slice(0, 4)
         .map((entry) => ({
           slug: entry.slug,
@@ -399,12 +409,12 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
           label: `${entry.en.region} · ${entry.en.city} | ${entry.en.title}`,
         }))
     : [
-        ...travelGuides.filter(
+        ...liveZhGuides.filter(
           (entry) =>
             entry.slug !== guide.slug &&
             (entry.city === guide.city || entry.region === guide.region),
         ),
-        ...travelGuides.filter(
+        ...liveZhGuides.filter(
           (entry) =>
             entry.slug !== guide.slug &&
             entry.city !== guide.city &&
@@ -568,16 +578,10 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                       locale,
                     })
                   : null;
-                const placeMerchant = resolvedTicket
-                  ? resolvedTicket.merchant
-                  : place.ticketHref
-                    ? new URL(place.ticketHref).hostname.endsWith("trip.com")
-                      ? "tripcom"
-                      : "klook"
-                    : null;
+                const placeMerchant = resolvedTicket?.merchant ?? null;
                 const ticketHref = resolvedTicket?.href ?? place.ticketHref;
                 const ticketSubId =
-                  resolvedTicket?.subId ?? `travel_${guide.slug}_place_${index + 1}_${placeMerchant}`;
+                  resolvedTicket?.subId ?? `travel_${guide.slug}_place_${index + 1}_${placeMerchant ?? "ext"}`;
                 return (
                   <div className="guide-place-card" key={isEn ? place.nameEn : place.name}>
                     <div className="guide-place-top">

@@ -78,10 +78,7 @@ export function BilingualText(props: MultiLangProps) {
   return <>{resolveMultiLang(props, lang)}</>;
 }
 
-export function LocalizedText(props: MultiLangProps) {
-  const { lang } = useSiteLang();
-  return <>{resolveMultiLang(props, lang)}</>;
-}
+export const LocalizedText = BilingualText;
 
 export function DocumentTitleSync(props: MultiLangProps) {
   const { lang } = useSiteLang();

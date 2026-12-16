@@ -3,6 +3,7 @@ import editorial from "../../../lib/editorial.public.json";
 import { getFoodStations, getShanghaiFoodStations } from "../../../lib/metro";
 import { guideHeading } from "../../../lib/metro-guide.mjs";
 import { SITE_ORIGIN } from "../../../lib/site-content";
+import { STATION_POST_CANONICAL_REDIRECTS } from "../../../lib/canonical-redirects.mjs";
 
 export const POSTS_ROOT = "/zh-tw/posts";
 export const postPath = (post: Pick<ThreadPost, "slug">) => `${POSTS_ROOT}/${post.slug}`;
@@ -11,33 +12,7 @@ export const postPath = (post: Pick<ThreadPost, "slug">) => `${POSTS_ROOT}/${pos
  * Station-overlapping Threads mirrors consolidated via 301 to canonical /metro/[slug] hubs.
  * Protected thematic non-station listicles (26 posts) are NEVER included here.
  */
-export const STATION_POST_REDIRECTS: Readonly<Record<string, string>> = {
-  "taipei-shuanglian-food-menu-prices": "/metro/shuanglian",
-  "taipei-shuanglian-food-guide": "/metro/shuanglian",
-  "taipei-dongmen-food-guide": "/metro/dongmen",
-  "taipei-houshanpi-food-guide": "/metro/houshanpi",
-  "taipei-shilin-solo-dining": "/metro/shilin",
-  "taipei-gongguan-food-guide": "/metro/gongguan",
-  "taipei-arena-soup-shops": "/metro/xiaojudan",
-  "taipei-songshan-raohe-street-food": "/metro/raohe-songshan",
-  "taipei-nanjing-fuxing-food-guide": "/metro/nanjing-fuxing",
-  "taipei-zhongxiao-fuxing-food-guide": "/metro/zhongxiao-fuxing",
-  "taipei-ximen-food-guide": "/metro/ximen",
-  "taipei-daan-food-guide": "/metro/daan",
-  "taipei-guting-food-guide": "/metro/guting",
-  "taipei-zhongshan-food-guide": "/metro/zhongshan",
-  "taipei-daqiaotou-food-guide": "/metro/daqiaotou",
-  "taipei-chiang-kai-shek-memorial-hall-food-guide": "/metro/chiang-kai-shek-memorial-hall",
-  "taipei-city-hall-food-guide": "/metro/taipei-city-hall",
-  "shanghai-yuyuan-food-guide": "/metro/shanghai-yuyuan",
-  "shanghai-jingan-temple-food-guide": "/metro/shanghai-jingan-temple",
-  "shanghai-south-huangpi-road-food-guide": "/metro/shanghai-south-huangpi-road",
-  "shanghai-jiaotong-university-food-guide": "/metro/shanghai-jiaotong-university",
-  "shanghai-dapuqiao-food-guide": "/metro/shanghai-dapuqiao",
-  "shanghai-west-nanjing-road-food-guide": "/metro/shanghai-nanjing-west-road",
-  "shanghai-lujiazui-food-guide": "/metro/shanghai-lujiazui",
-  "shanghai-xujiahui-food-guide": "/metro/shanghai-xujiahui",
-};
+export const STATION_POST_REDIRECTS: Readonly<Record<string, string>> = STATION_POST_CANONICAL_REDIRECTS;
 
 export const POST_SEO_OVERRIDES: Readonly<
   Record<string, { title: string; description: string; tldr?: string; metroLinks?: readonly { href: string; label: string }[] }>

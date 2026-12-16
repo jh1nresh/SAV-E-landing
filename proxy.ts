@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { negotiate } from "./lib/negotiate.mjs";
 import { publicProblem } from "./lib/public-api";
 import { getLlmsFullText, getLlmsText, markdownFor, notFoundMarkdown } from "./lib/markdown";
+import { resolveCanonicalRedirectPath } from "./lib/canonical-redirects.mjs";
 import { SITE_ORIGIN } from "./lib/site-content";
 
 const PUBLIC_STATIC_PATHS = [
@@ -104,6 +105,11 @@ export function proxy(request: NextRequest) {
           : path === "/"
             ? "/"
             : path.replace(/\/$/, "");
+    const redirectedDest = normalized ? resolveCanonicalRedirectPath(normalized) : null;
+    if (redirectedDest) {
+      const targetPath = explicit ? `${redirectedDest}.md` : redirectedDest;
+      return NextResponse.redirect(new URL(targetPath, request.url), 301);
+    }
     const body = normalized ? markdownFor(normalized) : null;
     const cacheControl = body && explicit ? PUBLIC_DOC_CACHE : "private, no-store";
     const canonicalUrl = normalized

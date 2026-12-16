@@ -1,33 +1,9 @@
 import type { NextConfig } from "next";
 import editorial from "./lib/editorial.public.json";
-
-const STATION_POST_CANONICAL_REDIRECTS: Record<string, string> = {
-  "taipei-shuanglian-food-menu-prices": "/metro/shuanglian",
-  "taipei-shuanglian-food-guide": "/metro/shuanglian",
-  "taipei-dongmen-food-guide": "/metro/dongmen",
-  "taipei-houshanpi-food-guide": "/metro/houshanpi",
-  "taipei-shilin-solo-dining": "/metro/shilin",
-  "taipei-gongguan-food-guide": "/metro/gongguan",
-  "taipei-arena-soup-shops": "/metro/xiaojudan",
-  "taipei-songshan-raohe-street-food": "/metro/raohe-songshan",
-  "taipei-nanjing-fuxing-food-guide": "/metro/nanjing-fuxing",
-  "taipei-zhongxiao-fuxing-food-guide": "/metro/zhongxiao-fuxing",
-  "taipei-ximen-food-guide": "/metro/ximen",
-  "taipei-daan-food-guide": "/metro/daan",
-  "taipei-guting-food-guide": "/metro/guting",
-  "taipei-zhongshan-food-guide": "/metro/zhongshan",
-  "taipei-daqiaotou-food-guide": "/metro/daqiaotou",
-  "taipei-chiang-kai-shek-memorial-hall-food-guide": "/metro/chiang-kai-shek-memorial-hall",
-  "taipei-city-hall-food-guide": "/metro/taipei-city-hall",
-  "shanghai-yuyuan-food-guide": "/metro/shanghai-yuyuan",
-  "shanghai-jingan-temple-food-guide": "/metro/shanghai-jingan-temple",
-  "shanghai-south-huangpi-road-food-guide": "/metro/shanghai-south-huangpi-road",
-  "shanghai-jiaotong-university-food-guide": "/metro/shanghai-jiaotong-university",
-  "shanghai-dapuqiao-food-guide": "/metro/shanghai-dapuqiao",
-  "shanghai-west-nanjing-road-food-guide": "/metro/shanghai-nanjing-west-road",
-  "shanghai-lujiazui-food-guide": "/metro/shanghai-lujiazui",
-  "shanghai-xujiahui-food-guide": "/metro/shanghai-xujiahui",
-};
+import {
+  DUPLICATE_TRAVEL_CANONICAL_REDIRECTS,
+  STATION_POST_CANONICAL_REDIRECTS,
+} from "./lib/canonical-redirects.mjs";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
@@ -60,12 +36,14 @@ const nextConfig: NextConfig = {
         };
       }),
       // Consolidate duplicate travel guide into its canonical Zhongxiao Xinsheng food guide.
-      ...["", ".md"].flatMap(format =>
-        ["", "/"].map(slash => ({
-          source: `/zh-tw/travel/taipei-mrt-zhongxiao-xinsheng${format}${slash}`,
-          destination: `/zh-tw/travel/taipei-zhongxiao-xinsheng-food${format}`,
-          statusCode: 301,
-        })),
+      ...Object.entries(DUPLICATE_TRAVEL_CANONICAL_REDIRECTS).flatMap(([slug, dest]) =>
+        ["", ".md"].flatMap(format =>
+          ["", "/"].map(slash => ({
+            source: `/zh-tw/travel/${slug}${format}${slash}`,
+            destination: `${dest}${format}`,
+            statusCode: 301,
+          })),
+        ),
       ),
       // Consolidate the 25 station-overlapping Threads mirrors into canonical /metro/[slug] hubs.
       // Protected thematic non-station listicles (26 posts) stay live under /zh-tw/posts/*.

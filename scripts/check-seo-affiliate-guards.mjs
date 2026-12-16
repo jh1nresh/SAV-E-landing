@@ -37,7 +37,6 @@ const STALE_PRICING_PATTERNS = [
 
 const UNWRAPPED_AFFILIATE_HOST_RE = /(?:^|\.)(?:klook|kkday|airalo)\.com$/i;
 const URL_TOKEN_RE = /https?:\/\/[^\s"'<>)\]]+/gi;
-const SUB_ID_PARAM_KEYS = ["sub_id", "trip_sub1", "subId", "subid"];
 const SUB_ID_FIELD_KEY_RE = /^(?:sub_?id|trip_sub1)$/i;
 
 // Klook 0%-commission exclusion signals (Events/Exhibitions, Dining Vouchers, Taipei 101 18104, Maokong 16902).
@@ -178,9 +177,8 @@ export function auditTravelContentJson(data, relPath = "travel.json") {
         );
       }
 
-      for (const key of SUB_ID_PARAM_KEYS) {
-        const paramVal = parsed.searchParams.get(key);
-        if (paramVal && /^threads_/i.test(paramVal)) {
+      for (const [key, paramVal] of parsed.searchParams.entries()) {
+        if (SUB_ID_FIELD_KEY_RE.test(key) && /^threads_/i.test(paramVal.trim())) {
           errors.push(
             `${relPath} (${jsonPath}): disallowed threads_ sub-ID in ${key}=${paramVal}`,
           );
