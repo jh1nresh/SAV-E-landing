@@ -20,10 +20,10 @@
   --editorial-serif: "Iowan Old Style", "Palatino Linotype", "Songti TC", "STSong", "Noto Serif TC", Georgia, serif;
   --editorial-canvas: var(--sakura-canvas);
   --editorial-hairline: var(--sakura-line);
-  --editorial-hairline-subtle: rgba(30, 29, 27, 0.07);
-  --editorial-tint: #f2efe9;
-  --editorial-elevation: 0 1px 2px rgba(30, 29, 27, 0.04), 0 4px 14px rgba(30, 29, 27, 0.04);
-  --editorial-elevation-hover: 0 2px 6px rgba(30, 29, 27, 0.06), 0 12px 26px rgba(30, 29, 27, 0.09);
+  --editorial-hairline-subtle: rgba(17, 17, 17, 0.08);
+  --editorial-tint: #f4f4f5;
+  --editorial-elevation: 0 1px 2px rgba(17, 17, 17, 0.04), 0 4px 14px rgba(17, 17, 17, 0.04);
+  --editorial-elevation-hover: 0 2px 6px rgba(17, 17, 17, 0.06), 0 12px 26px rgba(17, 17, 17, 0.08);
   /* Canonical monochrome-ink aliases so every inner module shares one light/dark token source */
   --sakura-border: var(--sakura-line);
   --savvy-type: var(--sakura-type);
@@ -189,39 +189,35 @@ nav.top .header-actions {
 
 footer.site {
   border-top: 1px solid var(--line);
-  padding: 32px max(24px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left));
-  text-align: center;
+  padding: 28px max(24px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left));
+  text-align: start;
   color: var(--muted);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
 
 footer.site a {
-  color: var(--ink);
-  font-weight: 600;
-  margin: 0 12px;
-  font-size: 17px;
+  color: var(--muted);
+  font-weight: 500;
+  margin: 0;
+  font-size: 13px;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 footer.site p {
-  margin: 8px 0 0;
+  margin: 0;
 }
 
 footer.site p a {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-height: 44px;
   margin: 0;
   max-width: 100%;
   white-space: normal;
   overflow-wrap: break-word;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .legal {

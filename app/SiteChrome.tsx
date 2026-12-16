@@ -59,7 +59,7 @@ function resolveMultiLang(props: MultiLangProps, lang: SiteLang): string {
 }
 
 function syncThemeColor(theme: "dark" | "light") {
-  const color = theme === "dark" ? "#0a0a09" : "#faf9f4";
+  const color = theme === "dark" ? "#0a0a0a" : "#ffffff";
   const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
   if (metas.length === 0) {
     const meta = document.createElement("meta");
@@ -260,8 +260,10 @@ function useThemeMode() {
   useEffect(() => {
     const update = () => {
       const current = document.documentElement.dataset.theme;
-      setDark(current === "dark");
+      const isDark = current === "dark";
+      setDark(isDark);
       if (current === "dark" || current === "light") syncThemeColor(current);
+      else syncThemeColor("light");
     };
     update();
     const observer = new MutationObserver(update);
@@ -426,6 +428,8 @@ function SiteNav() {
             <button
               type="button"
               className="mobile-nav-theme"
+              role="switch"
+              aria-checked={dark}
               onClick={toggleTheme}
             >
               <span>{darkLabel}</span>
@@ -605,129 +609,163 @@ function SiteFooter() {
 
   return (
     <footer className="site">
-      <nav className="editorial-links" aria-label={pickLang(NAV_ARIA.resources, lang)}>
-        <a href={hrefWithLang("/explore", lang)}>
-          <BilingualText
-            zh="無業配創作者地圖"
-            zhHans="无广创作者地图"
-            en="Creator Map"
-            ja="広告なしマップ"
-            ko="광고 없는 지도"
-          />
-        </a>
-        <a href="/zh-tw/travel" lang="zh-Hant">旅行攻略</a>
-        <a href="/en/travel" lang="en">Travel Guides</a>
-        <a href={hrefWithLang("/zh-tw/posts", lang)}>
-          <BilingualText zh="城市貼文" zhHans="城市贴文" en="City Posts" ja="街ポスト" ko="도시 포스트" />
-        </a>
-        <a href={hrefWithLang("/zh-tw/guides", lang)}>
-          <BilingualText
-            zh="收藏整理指南（繁體中文）"
-            zhHans="收藏整理指南（繁体中文）"
-            en="Saving Guides (zh-Hant)"
-            ja="保存・整理ガイド（繁体字）"
-            ko="저장·정리 가이드 (번체)"
-          />
-        </a>
-        <a href={hrefWithLang("/metro", lang)}>
-          <BilingualText
-            zh="台北捷運美食"
-            zhHans="台北捷运美食"
-            en="Taipei MRT Food"
-            ja="台北MRTグルメ"
-            ko="타이베이 MRT 맛집"
-          />
-        </a>
-        <a href={hrefWithLang("/shanghai", lang)}>
-          <BilingualText
-            zh="上海地鐵美食"
-            zhHans="上海地铁美食"
-            en="Shanghai Metro Food"
-            ja="上海地下鉄グルメ"
-            ko="상하이 지하철 맛집"
-          />
-        </a>
-        <a href={hrefWithLang("/explore?tab=planner", lang)}>
-          <BilingualText
-            zh="行程工作台"
-            zhHans="行程工作台"
-            en="Trip Planner"
-            ja="旅程プランナー"
-            ko="여행 플래너"
-          />
-        </a>
-        <a href={hrefWithLang("/privacy", lang)}>
-          <BilingualText
-            zh="Savvy 隱私權政策"
-            zhHans="Savvy 隐私政策"
-            en="Savvy Privacy Policy"
-            ja="Savvy プライバシーポリシー"
-            ko="Savvy 개인정보처리방침"
-          />
-        </a>
-        <a href={hrefWithLang("/support", lang)}>
-          <BilingualText
-            zh="Savvy 支援"
-            zhHans="Savvy 支持"
-            en="Savvy Support"
-            ja="Savvy サポート"
-            ko="Savvy 고객지원"
-          />
-        </a>
-      </nav>
-      <nav className="editorial-social" aria-label={pickLang(NAV_ARIA.social, lang)}>
-        <a href="https://x.com/savvysave_" aria-label="X" title="X" rel="noopener noreferrer">
-          <svg aria-hidden="true" focusable="false">
-            <use href="/trips/assets/savvy-social-icons.svg#x" />
-          </svg>
-        </a>
-        <a href="https://www.instagram.com/savvysave_/" aria-label="Instagram" title="Instagram" rel="noopener noreferrer">
-          <svg aria-hidden="true" focusable="false">
-            <use href="/trips/assets/savvy-social-icons.svg#instagram" />
-          </svg>
-        </a>
-        <a href="https://www.threads.com/@savvysave_" aria-label="Threads" title="Threads" rel="noopener noreferrer">
-          <svg aria-hidden="true" focusable="false">
-            <use href="/trips/assets/savvy-social-icons.svg#threads" />
-          </svg>
-        </a>
-        <a
-          href="https://xhslink.cn/o/19TJXmbP1bp"
-          aria-label={pickLang(NAV_ARIA.rednote, lang)}
-          title={pickLang(NAV_ARIA.rednote, lang)}
-          rel="noopener noreferrer"
-        >
-          <svg className="social-rednote" aria-hidden="true" focusable="false">
-            <use href="/trips/assets/savvy-social-icons.svg#xiaohongshu" />
-          </svg>
-        </a>
-      </nav>
-      <a href={hrefWithLang("/about", lang)}>
-        <BilingualText zh="關於 Savvy" zhHans="关于 Savvy" en="About Savvy" ja="Savvy について" ko="Savvy 소개" />
-      </a>
-      <a href={hrefWithLang("/contact", lang)}>
-        <BilingualText zh="聯絡我們" zhHans="联系我们" en="Contact" ja="お問い合わせ" ko="문의하기" />
-      </a>
-      <a href={hrefWithLang("/docs", lang)}>
-        <BilingualText
-          zh="Savvy API 文件"
-          zhHans="Savvy API 文档"
-          en="Savvy API documentation"
-          ja="Savvy API ドキュメント"
-          ko="Savvy API 문서"
-        />
-      </a>
-      <a href="https://github.com/jh1nresh/SAV-E-landing">GitHub</a>
-      <span>Savvy (savvy.jeezlabs.io) · JeezLabs</span>
-      <p>
-        <a
-          href="https://www.openstreetmap.org/copyright"
-          rel="noopener noreferrer"
-          data-testid="osm-attribution"
-        >
-          Map data © OpenStreetMap contributors
-        </a>
-      </p>
+      <div className="site-footer-inner">
+        <div className="site-footer-brand">
+          <a
+            className="brand site-footer-logo"
+            href={hrefWithLang("/", lang)}
+            aria-label={pickLang(NAV_ARIA.home, lang)}
+          >
+            <img className="brand-icon" src="/icon.png" alt="" width={22} height={22} />
+            <img className="brand-wordmark" src="/assets/savvy-wordmark.webp" alt="Savvy" width={54} height={18} />
+          </a>
+
+          <nav className="editorial-social" aria-label={pickLang(NAV_ARIA.social, lang)}>
+            <a href="https://x.com/savvysave_" aria-label="X" title="X" rel="noopener noreferrer">
+              <svg aria-hidden="true" focusable="false">
+                <use href="/trips/assets/savvy-social-icons.svg#x" />
+              </svg>
+            </a>
+            <a href="https://www.instagram.com/savvysave_/" aria-label="Instagram" title="Instagram" rel="noopener noreferrer">
+              <svg aria-hidden="true" focusable="false">
+                <use href="/trips/assets/savvy-social-icons.svg#instagram" />
+              </svg>
+            </a>
+            <a href="https://www.threads.com/@savvysave_" aria-label="Threads" title="Threads" rel="noopener noreferrer">
+              <svg aria-hidden="true" focusable="false">
+                <use href="/trips/assets/savvy-social-icons.svg#threads" />
+              </svg>
+            </a>
+            <a
+              href="https://xhslink.cn/o/19TJXmbP1bp"
+              aria-label={pickLang(NAV_ARIA.rednote, lang)}
+              title={pickLang(NAV_ARIA.rednote, lang)}
+              rel="noopener noreferrer"
+            >
+              <svg className="social-rednote" aria-hidden="true" focusable="false">
+                <use href="/trips/assets/savvy-social-icons.svg#xiaohongshu" />
+              </svg>
+            </a>
+          </nav>
+
+          <div className="site-footer-meta">
+            <span>Savvy (savvy.jeezlabs.io) · JeezLabs</span>
+            <p className="site-footer-osm">
+              <a
+                href="https://www.openstreetmap.org/copyright"
+                rel="noopener noreferrer"
+                data-testid="osm-attribution"
+              >
+                Map data © OpenStreetMap contributors
+              </a>
+            </p>
+          </div>
+        </div>
+
+        <nav className="editorial-links site-footer-cols" aria-label={pickLang(NAV_ARIA.resources, lang)}>
+          <div className="site-footer-col">
+            <p className="site-footer-col-title">
+              <BilingualText zh="探索地圖" zhHans="探索地图" en="Explore" ja="探索" ko="탐색" />
+            </p>
+            <a href={hrefWithLang("/explore", lang)}>
+              <BilingualText
+                zh="無業配創作者地圖"
+                zhHans="无广创作者地图"
+                en="Creator Map"
+                ja="広告なしマップ"
+                ko="광고 없는 지도"
+              />
+            </a>
+            <a href={hrefWithLang("/metro", lang)}>
+              <BilingualText
+                zh="台北捷運美食"
+                zhHans="台北捷运美食"
+                en="Taipei MRT Food"
+                ja="台北MRTグルメ"
+                ko="타이베이 MRT 맛집"
+              />
+            </a>
+            <a href={hrefWithLang("/shanghai", lang)}>
+              <BilingualText
+                zh="上海地鐵美食"
+                zhHans="上海地铁美食"
+                en="Shanghai Metro Food"
+                ja="上海地下鉄グルメ"
+                ko="상하이 지하철 맛집"
+              />
+            </a>
+            <a href={hrefWithLang("/explore?tab=planner", lang)}>
+              <BilingualText
+                zh="行程工作台"
+                zhHans="行程工作台"
+                en="Trip Planner"
+                ja="旅程プランナー"
+                ko="여행 플래너"
+              />
+            </a>
+            <a href={hrefWithLang("/docs", lang)}>
+              <BilingualText
+                zh="Savvy API 文件"
+                zhHans="Savvy API 文档"
+                en="Savvy API documentation"
+                ja="Savvy API ドキュメント"
+                ko="Savvy API 문서"
+              />
+            </a>
+          </div>
+
+          <div className="site-footer-col">
+            <p className="site-footer-col-title">
+              <BilingualText zh="攻略指南" zhHans="攻略指南" en="Guides" ja="ガイド" ko="가이드" />
+            </p>
+            <a href="/zh-tw/travel" lang="zh-Hant">旅行攻略</a>
+            <a href="/en/travel" lang="en">Travel Guides</a>
+            <a href={hrefWithLang("/zh-tw/posts", lang)}>
+              <BilingualText zh="城市貼文" zhHans="城市贴文" en="City Posts" ja="街ポスト" ko="도시 포스트" />
+            </a>
+            <a href={hrefWithLang("/zh-tw/guides", lang)}>
+              <BilingualText
+                zh="收藏整理指南（繁體中文）"
+                zhHans="收藏整理指南（繁体中文）"
+                en="Saving Guides (zh-Hant)"
+                ja="保存・整理ガイド（繁体字）"
+                ko="저장·정리 가이드 (번체)"
+              />
+            </a>
+          </div>
+
+          <div className="site-footer-col">
+            <p className="site-footer-col-title">
+              <BilingualText zh="關於與條款" zhHans="关于与条款" en="Company & Legal" ja="運営・規約" ko="정보 및 약관" />
+            </p>
+            <a href={hrefWithLang("/about", lang)}>
+              <BilingualText zh="關於 Savvy" zhHans="关于 Savvy" en="About Savvy" ja="Savvy について" ko="Savvy 소개" />
+            </a>
+            <a href={hrefWithLang("/contact", lang)}>
+              <BilingualText zh="聯絡我們" zhHans="联系我们" en="Contact" ja="お問い合わせ" ko="문의하기" />
+            </a>
+            <a href={hrefWithLang("/support", lang)}>
+              <BilingualText
+                zh="Savvy 支援"
+                zhHans="Savvy 支持"
+                en="Savvy Support"
+                ja="Savvy サポート"
+                ko="Savvy 고객지원"
+              />
+            </a>
+            <a href={hrefWithLang("/privacy", lang)}>
+              <BilingualText
+                zh="Savvy 隱私權政策"
+                zhHans="Savvy 隐私政策"
+                en="Savvy Privacy Policy"
+                ja="Savvy プライバシーポリシー"
+                ko="Savvy 개인정보처리방침"
+              />
+            </a>
+            <a href="https://github.com/jh1nresh/SAV-E-landing">GitHub</a>
+          </div>
+        </nav>
+      </div>
     </footer>
   );
 }

@@ -77,6 +77,9 @@ test("Clean Review Engine: indexes full 5,127+ social catalog AND 117 Taipei/Sha
   assert.equal(stats.metro_stations, 117, "expected 109 Taipei + 8 Shanghai metro stations");
   assert.ok(stats.cities_covered >= 70);
 
+  // Warm up index & JIT once before asserting steady-state query latency under concurrent test CPU load
+  await engine.searchCleanReviews({ q: "永康牛肉麵", city: "taipei", limit: 1, lang: "en" });
+
   // 1. Exact Traditional Chinese, Simplified Chinese, and English queries all find Yongkang Beef Noodles
   for (const q of ["永康牛肉麵", "永康牛肉面", "Yongkang Beef Noodles"]) {
     const res = await engine.searchCleanReviews({ q, city: "taipei", limit: 5, lang: "en" });

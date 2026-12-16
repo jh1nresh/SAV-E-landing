@@ -27,7 +27,7 @@ function makeSyntheticRepo(overrides = {}) {
     "tailwind.config.ts": readFileSync(join(REPO_ROOT, "tailwind.config.ts"), "utf8"),
     "app/site.ts": `export const LANG_BOOT_SCRIPT = \`(() => {
   const savedTheme = localStorage.getItem("savvy.workspace.theme");
-  const themeColor = savedTheme === "dark" ? "#0a0a09" : "#faf9f4";
+  const themeColor = savedTheme === "dark" ? "#0a0a0a" : "#ffffff";
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", themeColor));
 })();\`;
 `,
@@ -54,19 +54,19 @@ export function CleanClient(props: { place?: SocialPlaceWithLinks }) {
   return dir;
 }
 
-test("parseDesignFrontmatter extracts all 10 monochrome ink color tokens and motion easing", () => {
+test("parseDesignFrontmatter extracts all 10 gallery white color tokens and motion easing", () => {
   const md = readFileSync(join(REPO_ROOT, "DESIGN.md"), "utf8");
   const { colors, motion } = parseDesignFrontmatter(md);
-  assert.equal(colors.primary, "#1e1d1b");
-  assert.equal(colors.secondary, "#5f5b55");
-  assert.equal(colors.tertiary, "#b8481f");
-  assert.equal(colors.neutral, "#faf9f4");
-  assert.equal(colors.surface, "#ffffff");
-  assert.equal(colors.darkCanvas, "#0a0a09");
-  assert.equal(colors.darkSurface, "#141413");
-  assert.equal(colors.darkInk, "#faf9f4");
-  assert.equal(colors.darkMuted, "#9e9b95");
-  assert.equal(colors.darkAccent, "#d9693e");
+  assert.equal(colors.primary, "#111111");
+  assert.equal(colors.secondary, "#6e6e73");
+  assert.equal(colors.tertiary, "#c93b1e");
+  assert.equal(colors.neutral, "#ffffff");
+  assert.equal(colors.surface, "#f4f4f5");
+  assert.equal(colors.darkCanvas, "#0a0a0a");
+  assert.equal(colors.darkSurface, "#141414");
+  assert.equal(colors.darkInk, "#f5f5f7");
+  assert.equal(colors.darkMuted, "#a1a1aa");
+  assert.equal(colors.darkAccent, "#ff6b4a");
   assert.equal(motion.easeOut, "cubic-bezier(0.23, 1, 0.32, 1)");
 });
 
@@ -191,13 +191,13 @@ test("negative probe: DESIGN.md <-> sakura-theme.css / tailwind.config.ts / app/
   const badTheme = readFileSync(
     join(REPO_ROOT, "public/assets/sakura-theme.css"),
     "utf8",
-  ).replace("--sakura-focus: #b8481f;", "--sakura-focus: #ff0000;");
+  ).replace("--sakura-focus: #c93b1e;", "--sakura-focus: #ff0000;");
   const badTailwind = readFileSync(join(REPO_ROOT, "tailwind.config.ts"), "utf8").replace(
-    'primary: "#1E1D1B"',
+    'primary: "#111111"',
     'primary: "#000000"',
   );
   const badSite = `export const LANG_BOOT_SCRIPT = \`(() => {
-  const themeColor = savedTheme === "dark" ? "#251f36" : "#ffffff";
+  const themeColor = savedTheme === "dark" ? "#251f36" : "#faf9f4";
 })();\`;\n`;
 
   const dir = makeSyntheticRepo({
@@ -316,7 +316,7 @@ test("check-forbidden secret-token guards catch leaks without false positives on
 test("negative probe: hairline token, --ease-out, and prefers-reduced-motion drift in sakura-theme.css fail", () => {
   const baseTheme = readFileSync(join(REPO_ROOT, "public/assets/sakura-theme.css"), "utf8");
   const badTheme = baseTheme
-    .replace("--sakura-line: rgba(30, 29, 27, 0.14);", "--sakura-line: rgba(0, 0, 0, 0.5);")
+    .replace("--sakura-line: #e4e4e7;", "--sakura-line: rgba(0, 0, 0, 0.5);")
     .replace("--sakura-line: rgba(255, 255, 255, 0.11);", "--sakura-line: rgba(255, 255, 255, 0.5);")
     .replace("--ease-out: cubic-bezier(0.23, 1, 0.32, 1);", "--ease-out: linear;")
     .replace("@media (prefers-reduced-motion: reduce)", "@media (max-width: 1px)");
