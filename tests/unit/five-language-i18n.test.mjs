@@ -395,12 +395,12 @@ test("sitemap, proxy x-savvy-locale, .md mirrors, affiliate localization, and /l
   }
 });
 
-test("Place-First indexation gate indexes single-creator rich places, excludes empty stubs, and maintains 0% BFS crawl orphans", () => {
+test("Store-Review Substance indexation gate indexes rich single-review places, excludes thin/boilerplate stubs, and maintains 0% BFS crawl orphans", () => {
   const indexable = socialPlaces.getIndexableVerifiedSocialPlaces();
   const eligible = socialPlaces.getVerifiedEligibleSocialPlaces();
 
-  // Synthetic Place-First unit checks
-  const richSingleCreator = {
+  // Synthetic Store-Review Substance checks (not gated on author/creator count)
+  const richSingleReviewPlace = {
     savvy_place_id: "svp_taipei_rich_single_01",
     canonical_name: "富錦樹台菜香檳",
     city: "taipei",
@@ -410,26 +410,46 @@ test("Place-First indexation gate indexes single-creator rich places, excludes e
       creator_count: 1,
       source_count: 1,
       summary: "主打細緻台菜搭配香檳的台北指標餐廳，老皮嫩肉與蒼蠅頭口碑穩定。",
-      must_order: [{ local: "老皮嫩肉", en: "Crispy Egg Tofu" }],
-      caveats: [],
+      summary_en:
+        "Refined Taiwanese dining in Songshan pairing classic dishes with champagne and attentive service.",
+      highlights_en: [
+        "Signature crispy egg tofu and fragrant chive flower stir-fry",
+        "Bright tree-lined Minsheng Community dining room suited for small groups",
+      ],
+      must_order: [
+        { local: "老皮嫩肉", en: "Crispy Egg Tofu" },
+        { local: "松花蒼蠅頭", en: "Chive Flower Pork" },
+      ],
+      caveats_en: ["Book dinner tables ahead on weekends as walk-in seats fill quickly"],
       anti_ad_badge: { zero_paid_ads: true },
     },
     links: [{ trust_tier: "verified_creator", anti_shill_flags: [], canonical_url: "https://www.threads.com/@u/post/1" }],
   };
-  assert.equal(placeSeo.isVerifiedPlaceIndexable(richSingleCreator), true);
+  assert.equal(placeSeo.isVerifiedPlaceIndexable(richSingleReviewPlace), true);
 
-  const missingAddressStub = { ...richSingleCreator, savvy_place_id: "svp_taipei_no_addr_01", address: "" };
+  // Single-review stub with only 1 dish or boilerplate caveats must stay noindex
+  const thinSingleDishStub = {
+    ...richSingleReviewPlace,
+    savvy_place_id: "svp_taipei_thin_single_dish_01",
+    unbiased_consensus: {
+      ...richSingleReviewPlace.unbiased_consensus,
+      must_order: [{ local: "老皮嫩肉", en: "Crispy Egg Tofu" }],
+    },
+  };
+  assert.equal(placeSeo.isVerifiedPlaceIndexable(thinSingleDishStub), false);
+
+  const missingAddressStub = { ...richSingleReviewPlace, savvy_place_id: "svp_taipei_no_addr_01", address: "" };
   assert.equal(placeSeo.isVerifiedPlaceIndexable(missingAddressStub), false);
 
   const invalidGeoStub = {
-    ...richSingleCreator,
+    ...richSingleReviewPlace,
     savvy_place_id: "svp_taipei_bad_geo_01",
     canonical_wgs84: { lat: 0, lng: 0 },
   };
   assert.equal(placeSeo.isVerifiedPlaceIndexable(invalidGeoStub), false);
 
   const ultraThinStub = {
-    ...richSingleCreator,
+    ...richSingleReviewPlace,
     savvy_place_id: "svp_taipei_thin_01",
     unbiased_consensus: {
       creator_count: 1,
@@ -442,8 +462,8 @@ test("Place-First indexation gate indexes single-creator rich places, excludes e
   };
   assert.equal(placeSeo.isVerifiedPlaceIndexable(ultraThinStub), false);
 
-  // Full live catalog BFS orphan proof across ALL Place-First indexed places
-  assert.ok(indexable.length >= 6000 && indexable.length < eligible.length);
+  // Full live catalog BFS orphan proof across ALL store-review indexed places
+  assert.ok(indexable.length >= 1800 && indexable.length <= 3200 && indexable.length < eligible.length);
   const indexableByCity = new Map();
   for (const p of indexable) {
     const arr = indexableByCity.get(p.city) ?? [];

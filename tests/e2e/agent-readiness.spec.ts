@@ -59,24 +59,49 @@ test("every public sitemap page has raw HTML, canonical identity and matching Ma
   for (const path of ["/", "/about", "/contact", "/privacy", "/support", "/docs", "/metro", "/zh-tw/guides"]) expect(urls).toContain(origin + path);
   const placeUrls = urls.filter(url => url.startsWith(`${origin}/place/`));
   const nonPlaceUrls = urls.filter(url => !url.startsWith(`${origin}/place/`));
-  // Place-First indexation gate includes rich verified places (~6,461) while excluding incomplete stubs.
-  expect(placeUrls.length).toBeGreaterThanOrEqual(5000);
-  expect(placeUrls.length).toBeLessThan(7167);
+  // Store-Review Substance gate indexes rich verified store reviews (~2,290) while excluding thin stubs.
+  expect(placeUrls.length).toBeGreaterThanOrEqual(1800);
+  expect(placeUrls.length).toBeLessThanOrEqual(3200);
+  // Core travel & metro hubs appear strictly before /place/* in /sitemap.xml.
+  expect(urls.findIndex(url => url.startsWith(`${origin}/place/`))).toBe(nonPlaceUrls.length);
+  // Split sitemaps partition /sitemap.xml cleanly into core hubs and /place/* store reviews.
+  const [coreSitemap, placesSitemap] = await Promise.all([
+    request.get("/sitemap-core.xml"),
+    request.get("/sitemap-places.xml"),
+  ]);
+  expect(coreSitemap.status()).toBe(200);
+  expect(coreSitemap.headers()["content-type"]).toMatch(/xml/);
+  expect(placesSitemap.status()).toBe(200);
+  expect(placesSitemap.headers()["content-type"]).toMatch(/xml/);
+  const coreUrls = [...(await coreSitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+  const splitPlaceUrls = [...(await placesSitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+  expect(coreUrls).toEqual(nonPlaceUrls);
+  expect(splitPlaceUrls).toEqual(placeUrls);
   // Check every non-place URL plus a representative sample of verified /place/ URLs within test timeout.
   const urlsToFetch = [...nonPlaceUrls, ...placeUrls.slice(0, 10)];
   for (const url of urls) {
     expect(url).toMatch(/^https:\/\/savvy\.jeezlabs\.io\//);
   }
-  const CONCURRENCY = 8;
+  const CONCURRENCY = 4;
+  async function getWithKeepAliveRetry(path: string, options?: Parameters<typeof request.get>[1]) {
+    try {
+      return await request.get(path, options);
+    } catch (error) {
+      if (error instanceof Error && /ECONNRESET|socket hang up/i.test(error.message)) {
+        return await request.get(path, options);
+      }
+      throw error;
+    }
+  }
   let cursor = 0;
   async function worker() {
     while (cursor < urlsToFetch.length) {
       const url = urlsToFetch[cursor++];
       const path = new URL(url).pathname;
       const [html, md, explicit] = await Promise.all([
-        request.get(path, { headers: { Accept: "text/html" } }),
-        request.get(path, { headers: markdown }),
-        request.get(path === "/" ? "/index.md" : `${path}.md`),
+        getWithKeepAliveRetry(path, { headers: { Accept: "text/html" } }),
+        getWithKeepAliveRetry(path, { headers: markdown }),
+        getWithKeepAliveRetry(path === "/" ? "/index.md" : `${path}.md`),
       ]);
       expect(html.status(), path).toBe(200);
       const body = await html.text();

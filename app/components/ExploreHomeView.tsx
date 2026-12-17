@@ -711,6 +711,36 @@ export function ExploreHomeView({ locale = "zh-Hant" }: { locale?: SiteLang }) {
             </a>
           ))}
         </div>
+
+        <nav className="eh-locale-bar" aria-label="Metro food guides by language">
+          <span className="eh-locale-label">
+            {renderLabel(locale, dynamic, {
+              zh: "多語系捷運美食：",
+              zhHans: "多语言地铁美食：",
+              en: "Metro food hubs:",
+              ja: "言語別駅グルメ：",
+              ko: "언어별 역세권 맛집:",
+            })}
+          </span>
+          <a className="eh-locale-chip" href="/metro" lang="zh-Hant">
+            繁體中文
+          </a>
+          <a className="eh-locale-chip" href="/en/metro" lang="en">
+            English MRT
+          </a>
+          <a className="eh-locale-chip" href="/shanghai" lang="zh-Hant">
+            上海地鐵
+          </a>
+          <a className="eh-locale-chip" href="/zh-cn/metro" lang="zh-Hans">
+            简体中文
+          </a>
+          <a className="eh-locale-chip" href="/ja/metro" lang="ja">
+            日本語
+          </a>
+          <a className="eh-locale-chip" href="/ko/metro" lang="ko">
+            한국어
+          </a>
+        </nav>
       </section>
 
       {/* 5. Ad-Free Multi-Creator Verified Places Picks */}
