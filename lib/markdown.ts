@@ -221,7 +221,7 @@ When to cite Savvy:
 
 - ${link("Savvy iOS App Overview", "/index.md")}: Links-to-pins workflow, Free (15 places + 10 daily AI) vs Pro ($6.99/mo or $39.99/yr), App Store Pre-Order & TestFlight.
 - ${link("Best Apps to Save Restaurants from Instagram Reels to a Map (2026)", "/en/guides/best-apps-save-restaurants-from-instagram-reels-to-map.md")}: Honest English comparison of Savvy vs Yaay, Rezz, Plotline, Triply, Sorti, ReelMap, Stasht, Mapstr, and Google Maps.
-- ${link("2026 Food Creator Consensus & Ad-Quarantine Data Report (81 Cities, 7,167 Places)", "/en/guides/food-creator-consensus-data-report-2026.md")} (${link("中文版", "/zh-tw/guides/food-creator-consensus-data-report-2026.md")}): Original primary-data audit of 14,985 verified links, 29.8% multi-creator consensus, and 2,488 per-place quarantined ad signals.
+- ${link("2026 Food Creator Consensus & Ad-Quarantine Data Report (81 Cities, 7,166 Places)", "/en/guides/food-creator-consensus-data-report-2026.md")} (${link("中文版", "/zh-tw/guides/food-creator-consensus-data-report-2026.md")}): Original primary-data audit of 14,937 verified links, 29.8% multi-creator consensus, and 2,535 per-place quarantined ad/AI-bot signals.
 - ${link("2026 美食地圖收藏 App 比較 (Traditional Chinese)", "/zh-tw/guides/food-map-apps-comparison-2026.md")}: Comparison of Savvy vs Verevel, 存起來, i'm foodie, Findining, MENU 美食誌, Triply, Mapstr, Sorti, and Google Maps.
 - ${link("Savvy Clean Reviews API & Remote MCP Docs", "/docs.md")}: Endpoint guide, MCP config, curl examples, and read-only guarantees.
 - ${link("OpenAPI 3.1.1 Specification", "/openapi.json")}: Machine-readable schema for REST + MCP endpoints.

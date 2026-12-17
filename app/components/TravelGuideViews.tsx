@@ -549,8 +549,8 @@ export function TravelIndexView({ locale }: { locale: TravelLocale }) {
               <h2>{copy.exploreLabel}</h2>
               <p className="guide-card-desc">
                 {locale === "ja"
-                  ? "PR・ステマ投稿を除外した81都市・7,167スポットのリアル口コミマップと旅程プランナー。"
-                  : "광고·협찬을 걸러낸 81개 도시 7,167곳의 실제 크리에이터 추천 지도와 무료 여행 플래너."}
+                  ? "PR・ステマ投稿を除外した81都市・7,166スポットのリアル口コミマップと旅程プランナー。"
+                  : "광고·협찬을 걸러낸 81개 도시 7,166곳의 실제 크리에이터 추천 지도와 무료 여행 플래너."}
               </p>
               <div className="guide-card-foot">
                 <span className="guide-read">{copy.readLabel}</span>

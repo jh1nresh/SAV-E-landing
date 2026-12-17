@@ -7,6 +7,7 @@ import {
   buildCreatorCitiesIndex,
   buildPlaceSearchIndex,
   filterSocialPlaces,
+  isDisallowedAiBotHandle,
   isVerifiedPublicLink,
   isVerifiedSourcePermalink,
   matchSocialPlaceForShop,
@@ -338,6 +339,11 @@ test("bundled social-places.public.json passes quarantine, jurisdiction, and ven
     );
     assert.equal(link.anti_shill_flags.length, 0);
     assert.equal(
+      isVerifiedPublicLink(link),
+      true,
+      `bundled link failed isVerifiedPublicLink (e.g. disallowed AI bot or invalid permalink): ${link.creator_handle} ${link.canonical_url}`,
+    );
+    assert.equal(
       isVerifiedSourcePermalink(link.canonical_url, link.platform),
       true,
       `placeholder or invalid source permalink in public snapshot: ${link.canonical_url}`,
@@ -347,6 +353,14 @@ test("bundled social-places.public.json passes quarantine, jurisdiction, and ven
       assert.equal(link.attribution_required, true);
       assert.ok(link.evidence_quote.length <= 160);
     }
+  }
+
+  for (const creator of pack.creators) {
+    assert.equal(
+      isDisallowedAiBotHandle(creator.creator_handle) || isDisallowedAiBotHandle(creator.creator_id),
+      false,
+      `disallowed AI bot creator leaked into public pack: ${creator.creator_handle}`,
+    );
   }
 
   for (const place of pack.places) {
