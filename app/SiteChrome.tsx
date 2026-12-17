@@ -607,7 +607,7 @@ function SiteFooter() {
         <div className="site-footer-brand">
           <a
             className="brand site-footer-logo"
-            href={hrefWithLang("/", lang)}
+            href={lang === "zh-Hant" ? "/" : localePathPrefix(lang)}
             aria-label={pickLang(NAV_ARIA.home, lang)}
           >
             <img className="brand-icon" src="/icon.png" alt="" width={22} height={22} />

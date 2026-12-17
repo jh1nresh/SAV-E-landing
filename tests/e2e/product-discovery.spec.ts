@@ -49,7 +49,7 @@ test("homepage / and /app HTML and Markdown identify curated explore home, iOS a
   expect(enHomeRes.ok()).toBe(true);
   expect(enHomeRes.headers()["cache-control"]).toContain("public");
   const enHomeHtml = await enHomeRes.text();
-  expect(enHomeHtml).toContain(`<title>${homeEnglishTitle}</title>`);
+  expect(enHomeHtml).toContain(`<title>${homeEnglishTitle.replaceAll("&", "&amp;")}</title>`);
   expect(enHomeHtml).toContain('rel="canonical" href="https://savvy.jeezlabs.io/en"');
 
   const homeMd = await (await request.get("/index.md")).text();

@@ -186,18 +186,43 @@ export function buildExploreHomeSchema(locale: SiteLang, data: CuratedHomeData) 
       {
         "@type": "ItemList",
         "@id": `${pageUrl}#featured-cities`,
-        name: locale === "en" ? "Featured Food Cities" : "熱門美食城市",
+        name:
+          locale === "zh-Hans"
+            ? "热门美食城市"
+            : locale === "en"
+              ? "Featured Food Cities"
+              : locale === "ja"
+                ? "注目のグルメ都市"
+                : locale === "ko"
+                  ? "인기 맛집 도시"
+                  : "熱門美食城市",
         itemListElement: allCities.map((city, idx) => ({
           "@type": "ListItem",
           position: idx + 1,
-          name: locale === "en" ? city.labelEn : city.labelZh,
+          name:
+            locale === "zh-Hans"
+              ? city.labelZhHans
+              : locale === "en" || locale === "ko"
+                ? city.labelEn
+                : locale === "ja"
+                  ? `${city.labelZh} (${city.labelEn})`
+                  : city.labelZh,
           url: `${SITE_ORIGIN}${city.href}`,
         })),
       },
       {
         "@type": "ItemList",
         "@id": `${pageUrl}#verified-places`,
-        name: locale === "en" ? "Ad-Free Multi-Creator Verified Places" : "無業配多創作者認證好店",
+        name:
+          locale === "zh-Hans"
+            ? "无广多创作者认证好店"
+            : locale === "en"
+              ? "Ad-Free Multi-Creator Verified Places"
+              : locale === "ja"
+                ? "PRなし・複数クリエイター推薦店"
+                : locale === "ko"
+                  ? "광고 없는 다수 크리에이터 검증 맛집"
+                  : "無業配多創作者認證好店",
         itemListElement: data.verifiedPlaces.map((place, idx) => ({
           "@type": "ListItem",
           position: idx + 1,
