@@ -2,7 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  buildCreatorCitiesIndex,
   filterSocialPlaces,
+  isDisallowedAiBotHandle,
+  isVerifiedPublicLink,
   isVerifiedSourcePermalink,
   matchSocialPlaceForShop,
   safeTruncate,
@@ -987,4 +990,101 @@ test("Suite B (C7, C10, C14, C17): email URL scheme allowlist, JSON-LD escaping,
   assert.equal(hrefWithLang(" https://evil.com/path", "en"), " https://evil.com/path");
   assert.equal(hrefWithLang("/\\evil.com/path", "en"), "/\\evil.com/path");
   assert.equal(hrefWithLang("   /\\evil.com/path", "zh-Hant"), "   /\\evil.com/path");
+});
+
+test("property: AI bot creator accounts are rejected across handle/id/URL variants while human lookalikes survive", () => {
+  const botHandles = [
+    "meta.ai",
+    "metaai",
+    "meta_ai",
+    "grok",
+    "chatgpt",
+    "openai",
+    "perplexity",
+    "perplexity.ai",
+    "perplexity_ai",
+    "claudeai",
+    "anthropicai",
+  ];
+  const humanLookalikes = [
+    "@meta.ai.foodie",
+    "@grok_eats_taipei",
+    "@chatgpt_kitchen",
+    "@meta_taipei",
+    "@openai_coffee_club",
+    "@perplexity_ramen",
+  ];
+
+  // Exact handle/NFKC/case/prefix invariants
+  for (const bot of botHandles) {
+    for (const variant of [bot, `@${bot}`, `@@${bot.toUpperCase()}`, `  ＠${bot}  `]) {
+      assert.equal(isDisallowedAiBotHandle(variant), true, `expected bot rejected: ${variant}`);
+    }
+  }
+  for (const human of humanLookalikes) {
+    assert.equal(isDisallowedAiBotHandle(human), false, `false positive on human handle: ${human}`);
+  }
+
+  // URL author spoofing (Threads, TikTok, Instagram, X/Twitter, percent-encoded)
+  const rng = createRng(909);
+  for (let i = 0; i < botHandles.length; i++) {
+    const bot = botHandles[i];
+    const encodedBot = bot.replace(".", "%2e");
+    const spoofedUrls = [
+      { platform: "threads", url: `https://www.threads.com/@${bot}/post/Da2KIdcEit${i}` },
+      { platform: "threads", url: `https://www.threads.net/@${encodedBot}/post/Da2KIdcEit${i}` },
+      { platform: "instagram", url: `https://www.instagram.com/${bot}/p/DRk9mXpA2b${i}` },
+      { platform: "tiktok", url: `https://www.tiktok.com/@${bot}/video/739012345678901234${i}` },
+      { platform: "other", url: `https://x.com/${bot}/status/188812345678901234${i}` },
+    ];
+    for (const { platform, url } of spoofedUrls) {
+      const spoofedLink = makeValidLink(9000 + i, `svp_bot_${i}`, "@innocent_foodie", {
+        platform,
+        creator_id: "innocent_foodie",
+        canonical_url: url,
+      });
+      assert.equal(
+        isVerifiedPublicLink(spoofedLink),
+        false,
+        `URL author bot spoofing was not rejected: ${url}`,
+      );
+    }
+
+    // End-to-end sanitizeSocialPlacePack invariant:
+    // - bot-only place is dropped
+    // - mixed place keeps human link, strips bot link, clears tainted precomputed EN claims, omits bot from creators & creator-cities index
+    const botOnlyPid = `svp_bot_only_${i}`;
+    const mixedPid = `svp_bot_mixed_${i}`;
+    const humanHandle = pick(rng, humanLookalikes);
+    const botVariant = rng() < 0.5 ? `@${bot.toUpperCase()}` : `@${bot}`;
+    const out = sanitizeSocialPlacePack({
+      places: [makePlace(botOnlyPid), makePlace(mixedPid)],
+      creators: [
+        { creator_id: bot, creator_handle: botVariant, ownership: "external_viral", default_trust_tier: "verified_viral", platforms: ["threads"], cities: ["taipei"] },
+        { creator_id: humanHandle.slice(1), creator_handle: humanHandle, ownership: "external_viral", default_trust_tier: "verified_viral", platforms: ["threads"], cities: ["taipei"] },
+      ],
+      social_links: [
+        makeValidLink(9100 + i, botOnlyPid, botVariant, { creator_id: bot }),
+        makeValidLink(9200 + i, mixedPid, botVariant, { creator_id: bot }),
+        makeValidLink(9300 + i, mixedPid, humanHandle, { creator_id: humanHandle.slice(1) }),
+      ],
+    });
+
+    assert.deepEqual(
+      out.places.map((p) => p.savvy_place_id),
+      [mixedPid],
+      `bot-only place should be dropped for ${bot}`,
+    );
+    assert.equal(out.social_links.length, 1);
+    assert.equal(out.social_links[0].creator_handle, humanHandle);
+    assert.equal(out.creators.some((c) => isDisallowedAiBotHandle(c.creator_handle)), false);
+    assert.equal(out.places[0].unbiased_consensus.summary_en, undefined);
+    assert.equal(out.places[0].unbiased_consensus.creator_count, 1);
+
+    const creatorCities = buildCreatorCitiesIndex(
+      out.places.map((p) => ({ ...p, links: out.social_links.filter((l) => l.savvy_place_id === p.savvy_place_id) })),
+    );
+    assert.equal(Object.hasOwn(creatorCities, bot), false);
+    assert.deepEqual(sanitizeSocialPlacePack(out), out, `idempotency failed for ${bot}`);
+  }
 });

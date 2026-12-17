@@ -301,8 +301,8 @@ export function LocalizedGuidesIndexView({ locale }: { locale: LocalizedGuidesLo
                 <h2>{copy.exploreLabel}</h2>
                 <p className="guide-card-desc">
                   {locale === "ja"
-                    ? "81都市・7,167スポットのステマ除外口コミマップとログイン不要のブラウザ旅程プランナー。"
-                    : "81개 도시 7,167곳의 협찬 제외 실제 추천 지도와 로그인 없는 브라우저 여행 플래너."}
+                    ? "81都市・7,166スポットのステマ除外口コミマップとログイン不要のブラウザ旅程プランナー。"
+                    : "81개 도시 7,166곳의 협찬 제외 실제 추천 지도와 로그인 없는 브라우저 여행 플래너."}
                 </p>
                 <div className="guide-card-foot">
                   <span className="guide-read">{copy.readLabel}</span>

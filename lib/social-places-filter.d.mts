@@ -224,6 +224,7 @@ export interface ShopIdentityInput {
 }
 
 export function safeTruncate(value: string, maxLen: number, suffix?: string): string;
+export function isDisallowedAiBotHandle(value: unknown): boolean;
 export function isVerifiedSourcePermalink(value: unknown, platform?: string): boolean;
 export function isVerifiedPublicLink(link: unknown): boolean;
 export function sanitizeSocialPlacePack(raw: unknown): SocialPlacePackPublic;
