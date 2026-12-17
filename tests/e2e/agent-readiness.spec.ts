@@ -82,16 +82,26 @@ test("every public sitemap page has raw HTML, canonical identity and matching Ma
   for (const url of urls) {
     expect(url).toMatch(/^https:\/\/savvy\.jeezlabs\.io\//);
   }
-  const CONCURRENCY = 8;
+  const CONCURRENCY = 4;
+  async function getWithKeepAliveRetry(path: string, options?: Parameters<typeof request.get>[1]) {
+    try {
+      return await request.get(path, options);
+    } catch (error) {
+      if (error instanceof Error && /ECONNRESET|socket hang up/i.test(error.message)) {
+        return await request.get(path, options);
+      }
+      throw error;
+    }
+  }
   let cursor = 0;
   async function worker() {
     while (cursor < urlsToFetch.length) {
       const url = urlsToFetch[cursor++];
       const path = new URL(url).pathname;
       const [html, md, explicit] = await Promise.all([
-        request.get(path, { headers: { Accept: "text/html" } }),
-        request.get(path, { headers: markdown }),
-        request.get(path === "/" ? "/index.md" : `${path}.md`),
+        getWithKeepAliveRetry(path, { headers: { Accept: "text/html" } }),
+        getWithKeepAliveRetry(path, { headers: markdown }),
+        getWithKeepAliveRetry(path === "/" ? "/index.md" : `${path}.md`),
       ]);
       expect(html.status(), path).toBe(200);
       const body = await html.text();
