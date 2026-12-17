@@ -780,3 +780,21 @@ test("localizeAffiliateTargetUrl rewrites both Trip.com host and locale query pa
     assert.equal(u.searchParams.get("Allianceid"), "11467744");
   }
 });
+
+test("getTravelMerchantLink KKday table fallback preserves non-Taiwan destinations (Phu Quoc, Tokyo/Seoul, Chiang Mai, Busan)", () => {
+  const cases = [
+    ["phu-quoc-cny-2027-resorts-day-tours", "/city/phu-quoc"],
+    ["tokyo-seoul-nye-cny-2027-hotels", "/city/tokyo"],
+    ["chiang-mai-cny-2027-day-tours-hotels", "/city/chiang-mai"],
+    ["busan-cny-2027-hotels-day-tours", "/city/busan"],
+  ];
+  for (const [slug, expectedPath] of cases) {
+    const link = getTravelMerchantLink(slug, "KKday", { locale: "zh-Hant" });
+    assert.ok(link, `expected KKday table link for ${slug}`);
+    const target = new URL(link.href).searchParams.get("u") ?? "";
+    assert.ok(
+      target.includes(expectedPath),
+      `${slug}: expected KKday table fallback to include ${expectedPath}, got ${target}`,
+    );
+  }
+});
