@@ -36,7 +36,12 @@ const {
   classifyAiReferral,
   inferAiLandingSurface,
   normalizeAiReferralEvent,
+  resolveSessionAiAttribution,
 } = await import("../../lib/ai-referral.mjs");
+const {
+  insertAffiliateClick,
+  normalizeAffiliateClick,
+} = await import("../../lib/affiliate-clicks.mjs");
 const {
   appendAppleCampaignParams,
   buildAppleCampaignToken,
@@ -361,9 +366,113 @@ test("/api/ai-referral enforces GET 405, Origin CSRF 403, Content-Type 415, bot 
 test("AffiliateClickTracker wires AI referral tracking and robots.ts disallows /api/ai-referral/", () => {
   const trackerSrc = readFileSync(resolve(repoRoot, "app/components/AffiliateClickTracker.tsx"), "utf8");
   const robotsSrc = readFileSync(resolve(repoRoot, "app/robots.ts"), "utf8");
-  assert.match(trackerSrc, /classifyAiReferral/);
+  assert.match(trackerSrc, /resolveSessionAiAttribution/);
   assert.match(trackerSrc, /dispatchAiReferralLanding/);
   assert.match(trackerSrc, /savvy:ai_referral/);
   assert.match(trackerSrc, /\/api\/ai-referral/);
   assert.match(robotsSrc, /"\/api\/ai-referral\/"/);
+});
+
+test("resolveSessionAiAttribution classifies fresh arrival before merging stored attribution (Codex P2 regression)", () => {
+  // First arrival from chatgpt.com
+  const first = resolveSessionAiAttribution({}, { referrer_host: "chatgpt.com" });
+  assert.equal(first.ai_assistant, "chatgpt");
+  assert.equal(first.ai_referral_match, "referrer");
+  assert.equal(first.referrer_host, "chatgpt.com");
+
+  // Later return in same tab via referrerless ?utm_source=perplexity must switch to perplexity
+  // and clear stale conflicting chatgpt.com referrer_host so server-side verification passes
+  const second = resolveSessionAiAttribution(first, { utm_source: "perplexity" });
+  assert.equal(second.ai_assistant, "perplexity");
+  assert.equal(second.ai_referral_match, "utm");
+  assert.equal(second.utm_source, "perplexity");
+  assert.equal(second.referrer_host, undefined);
+
+  // Round-trip through server-side normalizeAiReferralEvent must succeed with perplexity
+  const { detail } = buildAiReferralEventPayload({
+    assistant: second.ai_assistant,
+    matchType: second.ai_referral_match,
+    page: "/en/guides/triply-vs-savvy",
+    locale: "en",
+    attribution: second,
+    sessionId: "sess_12345678",
+  });
+  const serverValidated = normalizeAiReferralEvent(detail);
+  assert.ok(serverValidated);
+  assert.equal(serverValidated.ai_assistant, "perplexity");
+  assert.equal(serverValidated.match_type, "utm");
+
+  // Internal navigation with no fresh signals preserves perplexity attribution
+  const third = resolveSessionAiAttribution(second, {});
+  assert.equal(third.ai_assistant, "perplexity");
+  assert.equal(third.ai_referral_match, "utm");
+
+  // Fresh referrer arrival from claude.ai overrides earlier perplexity utm_source cleanly
+  const fourth = resolveSessionAiAttribution(third, { referrer_host: "claude.ai" });
+  assert.equal(fourth.ai_assistant, "claude");
+  assert.equal(fourth.ai_referral_match, "referrer");
+  assert.equal(fourth.utm_source, undefined);
+});
+
+test("affiliate click persistence normalizes server-verified AI attribution, falls back cleanly on pre-migration 400, and ships SQL migration", async () => {
+  const row = normalizeAffiliateClick({
+    sub_id: "guide_verevel-vs-savvy_tripcom",
+    merchant: "tripcom",
+    surface: "guide",
+    slug: "verevel-vs-savvy",
+    variant: "card",
+    position: 0,
+    label: "查飯店房價",
+    locale: "zh-Hant",
+    href: "https://tw.trip.com/hotels/list?city=617",
+    page: "/zh-tw/guides/verevel-vs-savvy",
+    referrer_host: "chatgpt.com",
+    ai_assistant: "spoofed_value",
+  });
+  assert.ok(row);
+  assert.equal(row.ai_assistant, "chatgpt");
+  assert.equal(row.ai_referral_match, "referrer");
+
+  // Non-AI click sets null even if client tries to inject ai_assistant
+  const organic = normalizeAffiliateClick({
+    sub_id: "guide_verevel-vs-savvy_tripcom",
+    merchant: "tripcom",
+    surface: "guide",
+    slug: "verevel-vs-savvy",
+    href: "https://tw.trip.com/hotels/list?city=617",
+    page: "/zh-tw/guides/verevel-vs-savvy",
+    referrer_host: "www.threads.net",
+    ai_assistant: "chatgpt",
+  });
+  assert.ok(organic);
+  assert.equal(organic.ai_assistant, null);
+  assert.equal(organic.ai_referral_match, null);
+
+  // insertAffiliateClick sends ai_assistant/ai_referral_match and gracefully falls back on HTTP 400
+  const calls = [];
+  const res = await insertAffiliateClick(
+    row,
+    { url: "https://example.supabase.co", serviceRoleKey: "srv_test" },
+    async (_url, init) => {
+      calls.push(JSON.parse(init.body));
+      if (calls.length === 1) return { ok: false, status: 400 };
+      return { ok: true, status: 201 };
+    },
+  );
+  assert.equal(res.ok, true);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].ai_assistant, "chatgpt");
+  assert.equal(calls[0].ai_referral_match, "referrer");
+  assert.equal("ai_assistant" in calls[1], false);
+  assert.equal("ai_referral_match" in calls[1], false);
+
+  // SQL migration adds columns + security_invoker view + revokes anon/authenticated
+  const sql = readFileSync(
+    resolve(repoRoot, "supabase/migrations/20261218010000_affiliate_clicks_ai_referral.sql"),
+    "utf8",
+  );
+  assert.match(sql, /add column if not exists ai_assistant text/i);
+  assert.match(sql, /add column if not exists ai_referral_match text/i);
+  assert.match(sql, /security_invoker\s*=\s*true/i);
+  assert.match(sql, /revoke all on public\.affiliate_clicks_by_ai_assistant from anon, authenticated/i);
 });

@@ -65,6 +65,18 @@ export function classifyAiReferral(params?: {
   utmSource?: string;
 }): AiReferralClassification | null;
 
+export function resolveSessionAiAttribution<
+  T extends {
+    referrer_host?: string;
+    ai_assistant?: AiAssistantId;
+    ai_referral_match?: AiReferralMatchType;
+    utm_source?: string;
+    utm_medium?: string;
+    utm_campaign?: string;
+    utm_content?: string;
+  },
+>(stored?: T, current?: Partial<T>): T;
+
 export function inferAiLandingSurface(pathname: string): string;
 
 export function claimAiReferralLandingOnce(

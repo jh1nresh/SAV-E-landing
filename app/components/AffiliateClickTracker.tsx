@@ -5,6 +5,7 @@ import {
   buildAiReferralEventPayload,
   claimAiReferralLandingOnce,
   classifyAiReferral,
+  resolveSessionAiAttribution,
   type AiAssistantId,
   type AiReferralDetail,
   type AiReferralMatchType,
@@ -140,18 +141,8 @@ function captureSessionAttribution(): AffiliateAttribution {
     current.referrer_host = refHost;
   }
 
-  const merged: AffiliateAttribution = { ...stored, ...current };
-  const aiMatch = classifyAiReferral({
-    referrerHost: merged.referrer_host,
-    utmSource: merged.utm_source,
-  });
-  let changed = Object.keys(current).length > 0;
-  if (aiMatch && (!merged.ai_assistant || merged.ai_assistant !== aiMatch.assistant || merged.ai_referral_match !== aiMatch.matchType)) {
-    merged.ai_assistant = aiMatch.assistant;
-    merged.ai_referral_match = aiMatch.matchType;
-    changed = true;
-  }
-  if (changed) {
+  const merged = resolveSessionAiAttribution(stored, current);
+  if (JSON.stringify(merged) !== JSON.stringify(stored)) {
     writeSessionStorage(ATTR_STORAGE_KEY, JSON.stringify(merged));
   }
   return merged;
