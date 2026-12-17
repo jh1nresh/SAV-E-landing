@@ -155,6 +155,18 @@ test("P0 Organization schema completeness & /about Key Facts + FAQ parity", () =
   assert.ok(aboutMd.includes("| Attribute | Verified Detail |"));
   assert.ok(aboutMd.includes("## Frequently Asked Questions"));
   assert.ok(aboutMd.includes("/.well-known/mcp.json"));
+  assert.equal(
+    aboutMd.includes("support@sav-e.app"),
+    false,
+    "/about visible copy and /about.md must link to /support instead of exposing raw support email",
+  );
+  for (const locale of ["en", "zh-Hant", "zh-Hans", "ja", "ko"]) {
+    assert.equal(
+      JSON.stringify(siteContentMod.ABOUT_KEY_FACTS_BY_LOCALE[locale]).includes("support@sav-e.app"),
+      false,
+      `ABOUT_KEY_FACTS_BY_LOCALE[${locale}] must link to /support without exposing raw support email`,
+    );
+  }
 });
 
 test("P0 robots.ts explicitly allows major search and AI retrieval crawlers", () => {
