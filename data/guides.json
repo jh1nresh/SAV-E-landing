@@ -1194,5 +1194,571 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "verevel-vs-savvy",
+    "label": "Verevel vs Savvy 實測比較",
+    "title": "2026 Verevel vs Savvy 實測比較：IG Reels／Threads 美食地圖怎麼選？｜Savvy",
+    "description": "Verevel 與 Savvy 都能把 IG Reels 和 Threads 餐廳貼文變成美食地圖，但在 Android 支援、共享協作、KOL 評分、小紅書／截圖解析、分店核對（Review Candidate）與免費額度上差異極大。2026 透明實測比較表一次看懂誰更適合你。",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "tldr": [
+      "利益揭露：本篇由 Savvy（savvy.jeezlabs.io，由 JeezLabs 開發）整理發布，依 2026 年 12 月公開商店資料實測比較 Verevel 與 Savvy，並明確列出 Verevel 表現優於 Savvy 的情境。",
+      "選 Verevel 的關鍵理由：支援 iOS 與 Android 雙平台、免費下載且零廣告與無第三方追蹤、主打多張主題地圖與好友共享協作地圖，並支援造訪後替 KOL 推薦準確度評分。",
+      "選 Savvy 的關鍵理由：來源不只 IG／Threads，還涵蓋小紅書、TikTok、YouTube、截圖與 Google Takeout；獨創 Clue → Review Candidate 分店核對機制，避免多店連鎖餐廳被 AI 釘錯分店，並內建 81 城 7,166 處已核實地點、台灣 20.5% 疑似業配隔離與 117 個捷運站實走美食資料。",
+      "方案差異：Verevel 目前於雙平台提供免費下載與無廣告體驗；Savvy 免費版提供 15 個已確認收藏地點與每日 10 次 Savvy AI 請求（零廣告），Savvy Pro（美區定價 $6.99/月 或 $39.99/年，年費含 7 天免費試用；台灣區依 App Store 顯示為準）解鎖無限收藏與無限 AI 擷取。",
+      "跨國與免登入行程：Savvy 提供免登入網頁探索與行程工作區（/explore?tab=planner），並針對中國大陸 2,646 處地點全面校準 WGS-84／GCJ-02 座標與中文計程車司機卡。"
+    ],
+    "sections": [
+      {
+        "heading": "先說結論與立場揭露：Verevel 與 Savvy 到底差在哪？",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "利益揭露：本篇由 Savvy（savvy.jeezlabs.io，由 JeezLabs 開發）編輯部實測整理。為了讓你在下載前少走冤枉路，文中同時呈現 Verevel 與 Savvy 的真實強項與限制；競品最新功能與收費以各官網及應用程式商店當下頁面為準。另提醒：海外旅遊網站 SavvyTravel 與 SavvyTrvl 與 Savvy 分屬不同產品。"
+          },
+          {
+            "type": "paragraph",
+            "text": "兩款產品都瞄準同一個痛點——把滑過去就忘記的 Instagram Reels 與 Threads 美食貼文，變成真正能導航的地圖清單，而且兩者都堅持零廣告。真正的分水嶺在於「協作社群 vs. 多來源準確核對與無業配驗證」：如果你用 Android、想和朋友共同編輯共享美食地圖，或想在吃完後替創作者推薦打分數，Verevel 的設計非常順手；如果你是 iPhone 用戶，平常會從 IG Reels、Threads、小紅書、TikTok、YouTube 與截圖四面八方存店，最怕連鎖店被 AI 抓錯分店或踩到業配雷店，Savvy 的 Clue → Review Candidate 流程與 7,166 處跨創作者口碑資料會更省心。"
+          }
+        ]
+      },
+      {
+        "heading": "Verevel vs Savvy 核心規格與實測對照表（2026）",
+        "blocks": [
+          {
+            "type": "table",
+            "caption": "Verevel vs Savvy 實測比較（依 2026 年 12 月公開商店資料與 Savvy 實測版本整理）",
+            "rows": [
+              [
+                "比較項目",
+                "Verevel（Creator Place Map）",
+                "Savvy（savvy.jeezlabs.io）"
+              ],
+              [
+                "支援平台",
+                "iOS 與 Android 雙平台皆可下載",
+                "iOS App 為主（尚無 Android 版），另附免登入網頁探索與行程工作區（/explore）"
+              ],
+              [
+                "社群連結來源",
+                "主打 Instagram 與 Threads 分享連結轉地圖圖釘",
+                "支援 IG Reels、Threads、小紅書、TikTok、YouTube、地圖連結、截圖辨識與純文字筆記"
+              ],
+              [
+                "分店核對機制",
+                "AI 解析連結後自動建立彩色分類圖釘",
+                "Clue（保留原文）→ Review Candidate（人工確認正確分店）→ Map Stamp，不替你自動釘錯分店"
+              ],
+              [
+                "原貼文來源保留",
+                "可連結回推薦該地點的創作者與貼文脈絡",
+                "每張 Map Stamp 永久綁定原始貼文連結與截圖線索，點開即記得當初要點哪道菜"
+              ],
+              [
+                "共享與協作地圖",
+                "支援建立多張主題地圖，並可與朋友共享協作編輯",
+                "以個人純私密地圖為核心，可透過免登入網頁行程工作區整理每日步行路線"
+              ],
+              [
+                "創作者／業配驗證",
+                "支援造訪後對 KOL 推薦準確度評分，累積個人追蹤參考",
+                "內建 81 城 7,166 處已核實地點與 14,937 則無業配公開來源，台灣區已隔離 20.5% 疑似業配／機器人訊號"
+              ],
+              [
+                "既有清單匯入",
+                "以社群分享與手動新增圖釘為主",
+                "支援 Google Takeout JSON／KML 單向匯入既有收藏，不覆寫原清單"
+              ],
+              [
+                "捷運與中國大陸支援",
+                "一般地圖標記與跨國地點整理",
+                "內建台北捷運 109 站＋上海地鐵 8 站共 117 站出口步行攻略，中國大陸 2,646 店 100% 校準 WGS-84／GCJ-02 與司機卡"
+              ],
+              [
+                "廣告與隱私模式",
+                "零廣告、標榜無第三方追蹤",
+                "零廣告、零背景 GPS 持續定位，純私密收藏不公開顯示給陌生人"
+              ],
+              [
+                "方案與定價（2026/12）",
+                "免費下載使用（最新進階功能或收費請以雙平台商店為準）",
+                "免費版含 15 個確認地點＋每日 10 次 Savvy AI；Pro 美區 $6.99/月 或 $39.99/年（年費含 7 天免費試用，台灣區以 App Store 為準）"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "什麼情況選 Verevel 更適合你？",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "我們刻意把 Verevel 贏過 Savvy 的場景寫在前面——如果以下四點中了任何兩點，直接下載 Verevel 會比勉強配合 Savvy 更快樂："
+          },
+          {
+            "type": "subheading",
+            "text": "1. 你或你的旅伴使用 Android 手機"
+          },
+          {
+            "type": "paragraph",
+            "text": "Savvy 目前只有 iOS 版本（雖然旅伴能在瀏覽器開啟免登入網頁工作區查看公開景點，但無法在 Android 透過系統分享選單一鍵收店）。Verevel 在 iOS 與 Android 商店皆已上架，情侶或朋友跨系統共用同一套工具時沒有平台斷層。"
+          },
+          {
+            "type": "subheading",
+            "text": "2. 你需要免費存放超過 15 家店且不想訂閱"
+          },
+          {
+            "type": "paragraph",
+            "text": "Savvy 免費版刻意設為 15 個已確認收藏地點與每日 10 次 AI 請求，方便先完整測試準確度再決定是否升級 Pro。如果你一開始就想免費存上百個 IG／Threads 地點且預算為零，Verevel 的免費門檻明顯更寬鬆。"
+          },
+          {
+            "type": "subheading",
+            "text": "3. 你重度需要「多張共享地圖＋朋友共同編輯」"
+          },
+          {
+            "type": "paragraph",
+            "text": "Verevel 把多張主題地圖與好友共享協作放在核心體驗，適合一群朋友出發前一起往同一張「東京賞櫻地圖」或「台南週末吃喝地圖」丟店、分工標記彩色圖釘。"
+          },
+          {
+            "type": "subheading",
+            "text": "4. 你喜歡吃完後替 KOL 推薦準確度打分數"
+          },
+          {
+            "type": "paragraph",
+            "text": "台灣不少美食愛好者會想記住「哪幾位創作者推的店真的好吃、哪幾位常踩雷」。Verevel 內建的造訪後 KOL 評分機制能幫你直接建立自己的創作者信任名單；Savvy 則偏向用跨平台多人共識與自動化業配隔離幫你在出發前篩選。"
+          }
+        ]
+      },
+      {
+        "heading": "什麼情況選 Savvy 更適合你？",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "1. 你的收藏橫跨小紅書、TikTok、YouTube、截圖與 Google Maps 舊名單"
+          },
+          {
+            "type": "paragraph",
+            "text": "很多人不只看 IG 和 Threads：查日本拉麵常看 YouTube Shorts、查上海和京都咖啡館常看小紅書、朋友傳來的 LINE 推薦常是一張截圖。Savvy 在免費版就開放多平台連結與截圖辨識，還支援透過 Google Takeout 匯入長年累積的 Google Maps 珍藏，不必重頭一筆筆重建。"
+          },
+          {
+            "type": "subheading",
+            "text": "2. 你受夠 AI 自動抓錯連鎖分店（Clue → Review Candidate）"
+          },
+          {
+            "type": "paragraph",
+            "text": "同一個店名在台北或東京常有 5 家以上分店，影片口播若沒講清楚「中山店還是信義店」，全自動釘圖釘很容易把你導去完全不同區的門市。Savvy 把流程拆成三步：先存成 Clue 保留原文，再由 AI 整理出 Review Candidate 讓你看一眼確認分店，最後才蓋上 Map Stamp，寧可多 1 秒確認也絕不污染你的私人地圖。"
+          },
+          {
+            "type": "subheading",
+            "text": "3. 你想在排隊前先確認「是不是業配」與真實避雷點"
+          },
+          {
+            "type": "paragraph",
+            "text": "根據 Savvy 2026 公開實證資料集（81 座城市、7,166 處已核實地點、14,937 則公開來源），高達 70.2% 的店家只有單一創作者提及，台灣地區更有 20.5% 的候選訊號被標記為疑似業配或 AI 機器人並遭到隔離。Savvy 直接呈現幾位獨立創作者跨平台重複推薦與真實避雷提醒，而不是只看單一貼文就衝現場。"
+          },
+          {
+            "type": "subheading",
+            "text": "4. 你常搭台北捷運、或會去上海與中國大陸自由行"
+          },
+          {
+            "type": "paragraph",
+            "text": "Savvy 內建台北捷運 109 站與上海地鐵 8 站（共 117 站）依出口步行分鐘整理的食物清單；前往中國大陸時，全部 2,646 處公開地點皆已完成 WGS-84／GCJ-02 雙座標校準並附帶大字體中文計程車司機卡，可直接轉高德地圖或給司機看地址，避免海外地圖偏移幾百公尺。"
+          }
+        ]
+      },
+      {
+        "heading": "6 種常見情境快速決策表",
+        "blocks": [
+          {
+            "type": "table",
+            "caption": "依實際使用情境挑選 Verevel 或 Savvy",
+            "rows": [
+              [
+                "使用情境",
+                "建議選擇",
+                "關鍵原因"
+              ],
+              [
+                "Android 手機，或與 Android 旅伴共用同一個 App",
+                "Verevel",
+                "Verevel 支援 iOS／Android 雙平台；Savvy 目前僅提供 iOS App 與網頁探索工作區"
+              ],
+              [
+                "零預算且短期內就要存超過 50 家 IG／Threads 餐廳",
+                "Verevel",
+                "Verevel 提供免費無廣告下載；Savvy 免費版上限為 15 個確認地點（升級 Pro 解鎖無上限）"
+              ],
+              [
+                "四人以上出遊，想共享地圖讓大家一起丟店與評分 KOL",
+                "Verevel",
+                "多張共享協作地圖與造訪後 KOL 準確度評分是 Verevel 核心設計"
+              ],
+              [
+                "同時從 IG Reels、Threads、小紅書、TikTok 與截圖收店",
+                "Savvy",
+                "單一收件匣涵蓋 6 大來源＋截圖辨識，並支援 Google Takeout 單向匯入舊清單"
+              ],
+              [
+                "最在意連鎖分店準確度與避開台灣業配名店",
+                "Savvy",
+                "Review Candidate 人工核對分店＋7,166 店多創作者無業配共識驗證（台灣隔離 20.5% 業配訊號）"
+              ],
+              [
+                "規劃台北捷運吃喝動線，或安排上海／中國大陸自由行",
+                "Savvy",
+                "內建 117 捷運站出口攻略、100% 校準 GCJ-02 座標、中文計程車司機卡與免登入行程工作區"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "5 分鐘實測法：下載前先用這 4 步比出勝負",
+        "blocks": [
+          {
+            "type": "steps",
+            "items": [
+              "從你的 IG 珍藏、Threads 與相簿截圖各挑出 5 筆最常踩坑的測試樣本（包含至少 1 家連鎖分店、1 家只講俗稱的小店與 1 家日本或上海海外餐廳）。",
+              "把這 5 筆依序分享進兩款 App，記錄各自辨識出正確分店的命中率，以及有沒有完整保留原始貼文連結。",
+              "刻意測試一次「只給截圖或小紅書連結」與「匯入既有 Google Maps 清單」，確認哪一款更貼近你平常真實的收藏來源。",
+              "把確認好的餐廳丟進網頁或 App 排成半日步行路線（可先到 https://savvy.jeezlabs.io/explore 免登入試排），留下你真的會在出門前打開的那一款。"
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "常見問題（FAQ）",
+        "blocks": [
+          {
+            "type": "question",
+            "text": "Verevel 和 Savvy 哪一款有 Android 版本？"
+          },
+          {
+            "type": "paragraph",
+            "text": "Verevel 支援 iOS 與 Android 雙平台；Savvy 目前僅提供 iOS App（App Store 預購與 TestFlight 公開測試），尚未推出 Android App，但 Android 用戶仍可免登入使用 https://savvy.jeezlabs.io/explore 瀏覽 81 座城市的無業配美食地圖與行程工作區。"
+          },
+          {
+            "type": "question",
+            "text": "Savvy 免費版 15 個地點用完後，原本存的資料會不見嗎？"
+          },
+          {
+            "type": "paragraph",
+            "text": "不會。免費版包含 15 個已確認的 Map Stamp 與每日 10 次 Savvy AI 請求，達到上限後原本收藏的地點、原文連結與筆記都會完整保留；你可以刪減舊地點，或升級 Savvy Pro（美區定價 $6.99/月 或 $39.99/年，年費含 7 天免費試用）解鎖無限收藏。"
+          },
+          {
+            "type": "question",
+            "text": "兩款 App 都會放廣告或追蹤我的背景定位嗎？"
+          },
+          {
+            "type": "paragraph",
+            "text": "兩款在隱私與無廣告上都表現良好。Verevel 標榜零廣告且無第三方追蹤；Savvy 同樣維持全程零廣告、零背景 GPS 持續追蹤，私人收藏地圖預設不對外公開。"
+          },
+          {
+            "type": "question",
+            "text": "如果我已經在 Google Maps 存了幾百顆星星，哪一款比較好轉移？"
+          },
+          {
+            "type": "paragraph",
+            "text": "Savvy 支援 Google Takeout 匯出的 JSON／KML 檔案單向匯入，能直接把多年累積的 Google Maps 珍藏分批轉成可檢視、可補附原文來源的清單，不會改動或覆寫你原本的 Google Maps 帳號資料。"
+          },
+          {
+            "type": "question",
+            "text": "我想確認某家 IG 爆紅店是不是業配，兩款怎麼幫忙？"
+          },
+          {
+            "type": "paragraph",
+            "text": "Verevel 讓你實際吃完後給 KOL 推薦準確度評分，靠自己長期追蹤建立信任度；Savvy 則在出發前直接對照跨平台公開資料集（7,166 處地點、14,937 則來源、6,197 位創作者），隔離疑似業配與 AI 機器人訊號，顯示有幾位獨立創作者重複推薦以及實話避雷點。"
+          },
+          {
+            "type": "question",
+            "text": "可以兩款同時試用再決定嗎？"
+          },
+          {
+            "type": "paragraph",
+            "text": "可以。兩者都提供免費起步方案且不綁定廣告帳號，建議用同一批 5 則 IG Reels／Threads／截圖實測 5 分鐘：需要 Android 與好友共享地圖留 Verevel，需要跨平台（含小紅書／截圖）分店核對與無業配口碑資料庫留 Savvy。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "cunchilai-vs-savvy",
+    "label": "存起來 vs Savvy 實測比較",
+    "title": "2026 存起來 vs Savvy 實測比較：IG／Threads 美食珍藏轉地圖怎麼選？｜Savvy",
+    "description": "「存起來」與 Savvy 同樣是 iOS 專用的社群美食存店地圖 App，但在免費額度（每月 5 次 vs 每日 10 次）、截圖 OCR 門檻、Google Maps 匯出／匯入方向、分店核對與無業配口碑資料上截然不同。2026 完整費用與實測比較表。",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "tldr": [
+      "利益揭露：本篇由 Savvy（savvy.jeezlabs.io，由 JeezLabs 開發）編輯部整理，依 2026 年 12 月 App Store 公開資料誠實比較「存起來」與 Savvy，包含明確列出「存起來」更適合你的使用情境。",
+      "免費額度與截圖 OCR 關鍵差異：「存起來」免費版為每月 5 次 AI 分析，需升級 Max 方案（約 NT$149/月、150 次/月）才解鎖截圖 OCR 辨識；Savvy 免費版即提供每日 10 次 Savvy AI 請求（支援連結與截圖辨識，無須額外解鎖）與 15 個已確認收藏地點，全程零廣告。",
+      "付費方案比較：「存起來」Pro 約 NT$70/月（每月 50 次 AI 分析、無廣告）、Max 約 NT$149/月（每月 150 次 AI 分析＋截圖 OCR）；Savvy Pro 為美區定價 $6.99/月 或 $39.99/年（年費含 7 天免費試用，解鎖無限收藏與無限 AI；台灣區實際價格以 App Store 為準）。",
+      "資料流向相反：「存起來」主打把解析好的行程清單一鍵匯出至 Google Maps；Savvy 主打從 Google Takeout 匯入既有舊珍藏，並透過 Clue → Review Candidate 核對分店、保留原始貼文，搭配免登入網頁行程工作區（/explore）與 81 城 7,166 店無業配口碑資料。",
+      "一句話挑選：每月只存 3–5 家 IG／Threads 店、最在意匯出回 Google Maps 清單或偏好低月費 NT$70 起跳選「存起來」；重度從小紅書／TikTok／截圖存店、在意免費就能辨識截圖、需要分店核對與無業配驗證選 Savvy。"
+    ],
+    "sections": [
+      {
+        "heading": "先說結論與立場揭露：「存起來」與 Savvy 該怎麼選？",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "利益揭露：本篇由 Savvy（savvy.jeezlabs.io，由 JeezLabs 開發）整理發布。文中對「存起來」的功能與台灣區參考價格（免費 5 次/月、Pro 約 NT$70/月、Max 約 NT$149/月）均依 2026 年 12 月公開商店資訊整理，實際方案內容與台幣定價請以 App Store 當下顯示為準。另提醒：海外網站 SavvyTravel、SavvyTrvl 與 Savvy 無關。"
+          },
+          {
+            "type": "paragraph",
+            "text": "「存起來」與 Savvy 都是為 iPhone 用戶打造的美食收藏轉地圖工具，兩者都解決「滑完 IG／Threads 餐廳貼文卻找不到地址」的困擾。但兩款產品的設計哲學非常不同：「存起來」像一把輕巧的剪貼轉換器，幫你把 IG／Threads 貼文快速辨識（含繁中、英、日、韓、泰多語系）並把行程匯出到你習慣的 Google Maps；Savvy 則是一套完整的私人地點記憶與無業配驗證系統，從 Clue → Review Candidate 核對分店、免費開放截圖辨識、支援小紅書／TikTok／YouTube 與 Google Takeout 匯入，還內建 81 座城市 7,166 處已核實地點的跨創作者口碑資料。"
+          }
+        ]
+      },
+      {
+        "heading": "存起來 vs Savvy 功能、免費額度與價格對照表（2026）",
+        "blocks": [
+          {
+            "type": "table",
+            "caption": "「存起來」vs Savvy 實測規格與方案比較（2026 年 12 月整理，競品最新價格請以 App Store 頁面為準）",
+            "rows": [
+              [
+                "比較項目",
+                "存起來",
+                "Savvy（savvy.jeezlabs.io）"
+              ],
+              [
+                "支援平台",
+                "iOS 限定",
+                "iOS App 為主＋免登入網頁探索與行程工作區（/explore）"
+              ],
+              [
+                "免費方案額度",
+                "每月 5 次 AI 貼文分析",
+                "15 個已確認收藏地點＋每日 10 次 Savvy AI 請求（零廣告）"
+              ],
+              [
+                "付費方案與上限",
+                "Pro 約 NT$70/月（50 次/月、去廣告）；Max 約 NT$149/月（150 次/月、去廣告）",
+                "Pro 美區 $6.99/月 或 $39.99/年（年費含 7 天試用；台灣區依 App Store 顯示），無限地點與無限 AI"
+              ],
+              [
+                "截圖 OCR 辨識門檻",
+                "需升級至 Max 方案（約 NT$149/月）才解鎖截圖 OCR",
+                "免費版即開放截圖辨識，不綁定最高階付費方案"
+              ],
+              [
+                "支援社群來源與語系",
+                "主打 IG／Threads 分享連結；支援繁中、英、日、韓、泰多語系餐廳辨識",
+                "支援 IG Reels、Threads、小紅書、TikTok、YouTube、地圖連結、截圖與文字筆記；全站提供 5 語系與中英日韓泰地點解析"
+              ],
+              [
+                "分店核對與原文保留",
+                "AI 自動擷取餐廳名稱、地址並歸類至地圖清單",
+                "Clue → Review Candidate 人工核對分店 → Map Stamp，永久保留原始貼文連結與截圖線索"
+              ],
+              [
+                "Google Maps 互通方向",
+                "支援將整理好的旅遊清單匯出至 Google Maps",
+                "支援從 Google Takeout 匯入既有 Google Maps 珍藏（單向不覆寫），每家店可一鍵開啟外部導航"
+              ],
+              [
+                "無業配口碑與捷運資料",
+                "以個人匯入與分類收藏為主，無公開無業配資料庫",
+                "內建 81 城 7,166 店、14,937 則無業配公開來源（台灣隔離 20.5% 業配訊號）＋台北／上海 117 捷運站美食攻略"
+              ],
+              [
+                "中國大陸自由行支援",
+                "一般地圖地址匯出",
+                "2,646 處中國大陸地點 100% 校準 WGS-84／GCJ-02 座標並附大字體中文計程車司機卡"
+              ],
+              [
+                "廣告與隱私",
+                "免費版含廣告，訂閱 Pro／Max 後移除廣告",
+                "免費版與 Pro 皆全程零廣告、零背景 GPS 追蹤、純私密收藏"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "什麼情況選「存起來」更適合你？",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "如果你符合以下三種使用習慣，「存起來」往往會比 Savvy 更貼合你的工作流："
+          },
+          {
+            "type": "subheading",
+            "text": "1. 你出門堅持把清單匯出回 Google Maps 裡面看"
+          },
+          {
+            "type": "paragraph",
+            "text": "很多人已經習慣所有美食都躺在 Google Maps 清單裡、懶得切換第二套地圖 App。「存起來」直接把解析完的餐廳與行程清單匯出至 Google Maps，把 AI 當成貼文轉 Google Maps 的橋樑，這點非常直覺。"
+          },
+          {
+            "type": "subheading",
+            "text": "2. 你偏好低門檻月費（約 NT$70/月）且來源幾乎只有 IG／Threads"
+          },
+          {
+            "type": "paragraph",
+            "text": "若你一個月大約只會從 IG 或 Threads 收藏 20–40 家台日韓泰餐廳、不太用截圖 OCR 也不太滑小紅書或 TikTok，「存起來」約 NT$70/月的 Pro 方案入門月費相當親民，每月 50 次分析就夠用。"
+          },
+          {
+            "type": "subheading",
+            "text": "3. 你是極輕量收藏者，每個月只存 3–5 家店"
+          },
+          {
+            "type": "paragraph",
+            "text": "如果你一年只存幾十家店、但希望免費版不受「15 個總地點上限」拘束，只是慢慢用每月 5 次分析累積清單，「存起來」按月重置 AI 次數的設計會比 Savvy 的 15 個免費地點上限更有彈性。"
+          }
+        ]
+      },
+      {
+        "heading": "什麼情況選 Savvy 更適合你？",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "1. 你常常靠「截圖」存餐廳，不想為 OCR 升級到 NT$149/月"
+          },
+          {
+            "type": "paragraph",
+            "text": "實際滑手機時，很多餐廳推薦藏在限時動態（IG Stories）、LINE 群組截圖或小紅書圖文裡，根本沒有可複製的單一連結。「存起來」把截圖 OCR 鎖在 Max 方案（約 NT$149/月），而 Savvy 在免費版每日 10 次 AI 請求裡就直接開放截圖辨識，無須先付最高階月費就能用。"
+          },
+          {
+            "type": "subheading",
+            "text": "2. 你行前會一口氣大量收店（每日 10 次 vs 每月 5 次）"
+          },
+          {
+            "type": "paragraph",
+            "text": "出發去東京、首爾或台南前幾天，通常一晚上就會連續丟 10–20 則 Reels 與貼文。每月只有 5 次免費分析一下就見底；Savvy 免費版提供每日 10 次 AI 請求，且年費 Pro 方案（美區 $39.99/年，含 7 天免費試用）直接解鎖無限次 AI 解析，不用邊旅行邊盯著每月 50 次或 150 次的額度倒數。"
+          },
+          {
+            "type": "subheading",
+            "text": "3. 你最怕連鎖店抓錯分店，而且想一眼避開業配雷店"
+          },
+          {
+            "type": "paragraph",
+            "text": "Savvy 堅持先將連結保存為 Clue，再產生 Review Candidate 讓你確認正確分店後才落地為 Map Stamp，同時永遠保留原始貼文連結。此外，Savvy 內建 81 城 7,166 處已核實地點與 14,937 則無業配公開來源（台灣區已隔離 20.5% 疑似業配／AI 機器人訊號），出門前能先看幾位獨立創作者重複推薦與真實避雷提醒。"
+          },
+          {
+            "type": "subheading",
+            "text": "4. 你需要全程零廣告、支援小紅書／TikTok 與網頁行程排程"
+          },
+          {
+            "type": "paragraph",
+            "text": "Savvy 連免費版都維持全程零廣告、零背景 GPS 追蹤，同時支援 IG Reels、Threads、小紅書、TikTok、YouTube 與 Google Takeout 舊清單匯入，並提供免登入網頁探索與行程工作區（https://savvy.jeezlabs.io/explore），在電腦大螢幕把台北捷運 109 站、上海地鐵 8 站或跨國口袋名單排成順路行程。"
+          }
+        ]
+      },
+      {
+        "heading": "6 種常見情境快速決策表",
+        "blocks": [
+          {
+            "type": "table",
+            "caption": "依收藏頻率、預算與來源挑選「存起來」或 Savvy",
+            "rows": [
+              [
+                "使用情境",
+                "建議選擇",
+                "關鍵原因"
+              ],
+              [
+                "每月只從 IG／Threads 存 3–5 家店，且想匯出回 Google Maps",
+                "存起來",
+                "免費版每月 5 次 AI 分析且主打旅遊清單匯出至 Google Maps"
+              ],
+              [
+                "只想花約 NT$70/月、每月存 20–40 家 IG／Threads 店",
+                "存起來（Pro）",
+                "低門檻月費方案含每月 50 次分析並移除廣告"
+              ],
+              [
+                "常存 IG 限動截圖、LINE 對話截圖或小紅書／TikTok 餐廳",
+                "Savvy",
+                "Savvy 免費版即支援截圖辨識與 6 大來源；「存起來」截圖 OCR 需升級 Max（約 NT$149/月）"
+              ],
+              [
+                "出國前會一口氣丟幾十則影片，不想算每月 50／150 次上限",
+                "Savvy",
+                "免費版每日 10 次 AI 請求先測準度，Pro 年費解鎖無限收藏與無限 AI 擷取"
+              ],
+              [
+                "免費階段就想零廣告，且擔心 AI 抓錯分店或踩到台灣業配店",
+                "Savvy",
+                "免費版全程零廣告＋Review Candidate 分店核對＋7,166 店無業配口碑驗證"
+              ],
+              [
+                "需要把既有的 Google Maps 數百筆舊珍藏匯入整理",
+                "Savvy",
+                "支援 Google Takeout JSON／KML 單向匯入，並附免登入網頁工作區排行程"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "5 分鐘實測法：用你手機裡真實的 5 則收藏測準度",
+        "blocks": [
+          {
+            "type": "steps",
+            "items": [
+              "從手機挑選 5 筆測試清單：2 則 IG Reels、1 則 Threads 討論串、1 張 IG 限動截圖與 1 家有多間分店的連鎖餐廳。",
+              "依序丟進「存起來」與 Savvy，實測兩者對繁中／日韓泰店名與正確分店的辨識結果，並檢查原貼文連結是否仍可一鍵回看。",
+              "比較你實際的月收藏量：若發現光是準備一趟 4 天 3 夜東京行就超過 5 次免費額度，或頻繁需要辨識截圖，就能直接算出長期訂閱成本。",
+              "出門前到 https://savvy.jeezlabs.io/explore 試用免登入探索與行程工作區，對照你存的店家是否已有跨創作者無業配共識與排隊避雷提醒。"
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "常見問題（FAQ）",
+        "blocks": [
+          {
+            "type": "question",
+            "text": "「存起來」和 Savvy 的免費版差別最大在哪裡？"
+          },
+          {
+            "type": "paragraph",
+            "text": "「存起來」免費版提供每月 5 次 AI 分析（含廣告、不支援截圖 OCR）；Savvy 免費版提供 15 個已確認收藏地點與每日 10 次 Savvy AI 請求，且免費版即支援截圖辨識與全程零廣告。兩者限制維度不同，前者限制每月解析次數，後者限制免費總收藏地點數。"
+          },
+          {
+            "type": "question",
+            "text": "兩款都可以辨識 IG 限動截圖或餐廳照片嗎？"
+          },
+          {
+            "type": "paragraph",
+            "text": "兩款都支援，但門檻不同：「存起來」需要訂閱 Max 方案（約 NT$149/月）才解鎖截圖 OCR 辨識；Savvy 在免費版的每日 10 次 AI 請求內即開放截圖與連結辨識。"
+          },
+          {
+            "type": "question",
+            "text": "如果我習慣在 Google Maps 上看行程，這兩款怎麼搭配？"
+          },
+          {
+            "type": "paragraph",
+            "text": "「存起來」支援把整理好的行程清單匯出至 Google Maps；Savvy 則支援透過 Google Takeout 把既有 Google Maps 收藏單向匯入 Savvy 管理，同時在每家地點提供一鍵外開地圖導航，並可搭配免登入網頁行程工作區整理每日動線。"
+          },
+          {
+            "type": "question",
+            "text": "「存起來」與 Savvy 的付費價格換算起來哪個比較划算？"
+          },
+          {
+            "type": "paragraph",
+            "text": "「存起來」Pro 約 NT$70/月（每月 50 次 AI）、Max 約 NT$149/月（每月 150 次 AI＋截圖 OCR）；Savvy Pro 美區定價為 $6.99/月 或 $39.99/年（換算約 $3.33/月，年費含 7 天免費試用，台灣區依 App Store 當地定價為準），且沒有每月 AI 次數上限。輕量只用連結選「存起來」Pro 月費較低；需要截圖辨識與無限次使用時，Savvy Pro 年費方案平均月費通常更划算。"
+          },
+          {
+            "type": "question",
+            "text": "兩款 App 都支援日本、韓國、泰國或中國大陸旅遊嗎？"
+          },
+          {
+            "type": "paragraph",
+            "text": "「存起來」支援繁中、英、日、韓、泰多語系貼文解析；Savvy 除了支援多語系地點解析與小紅書／YouTube 來源，更內建 81 座城市（含日本、韓國、台灣、澳洲、美國與中國大陸）7,166 處已核實無業配地點，以及中國大陸 2,646 店 100% 校準的 WGS-84／GCJ-02 座標與中文計程車司機卡。"
+          },
+          {
+            "type": "question",
+            "text": "兩款工具目前有 Android 版本嗎？"
+          },
+          {
+            "type": "paragraph",
+            "text": "目前「存起來」與 Savvy 的原生 App 均以 iOS 為主。若你需要原生 Android App，可參考本指南另一篇比較（Verevel vs Savvy）；Android 用戶也可免登入使用 Savvy 網頁版探索與行程工作區（https://savvy.jeezlabs.io/explore）。"
+          }
+        ]
+      }
+    ]
   }
 ]
