@@ -101,9 +101,9 @@ test("guide links, keyboard navigation and sitemap use only public canonical pag
     expect(exploreCityUrls).toContain(`${origin}/explore/${slug}`);
   }
   const placeUrls = urls.filter(url => url.startsWith(`${origin}/place/`));
-  // Place-First indexation gate includes rich verified places (~6,461) while excluding incomplete stubs.
-  expect(placeUrls.length).toBeGreaterThanOrEqual(5000);
-  expect(placeUrls.length).toBeLessThan(7167);
+  // Store-Review Substance gate indexes rich verified store reviews (~2,290) while excluding thin stubs.
+  expect(placeUrls.length).toBeGreaterThanOrEqual(1800);
+  expect(placeUrls.length).toBeLessThanOrEqual(3200);
   expect(placeUrls.every(url => /^https:\/\/savvy\.jeezlabs\.io\/place\/svp_[a-z0-9_-]+$/i.test(url))).toBe(true);
   expect(urls.filter(url => !metroUrls.includes(url) && !exploreCityUrls.includes(url) && !placeUrls.includes(url) && !/\/(?:zh-tw\/(?:travel|posts)|(?:zh-cn|en|ja|ko)\/(?:travel|guides|metro))(?:\/|$)/.test(url))).toEqual([`${origin}/`, `${origin}/shanghai`, ...["about", "app", "contact", "docs", "earlyaccess", "en", "en/app", "explore", "ja", "ja/app", "ko", "ko/app", "privacy", "support", "zh-cn", "zh-cn/app"].map(path => `${origin}/${path}`), ...paths.map(path => origin + path)].sort());
   expect(urls).toContain(`${origin}/en/guides`);

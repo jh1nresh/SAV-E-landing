@@ -12,6 +12,8 @@ const PUBLIC_STATIC_PATHS = [
   "/850b3fcf1638fd2912636c027536fcaa.txt",
   "/robots.txt",
   "/sitemap.xml",
+  "/sitemap-core.xml",
+  "/sitemap-places.xml",
   "/openapi.json",
   "/icon.png",
   "/og.png",

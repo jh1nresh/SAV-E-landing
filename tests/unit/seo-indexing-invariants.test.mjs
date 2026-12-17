@@ -58,7 +58,7 @@ function makeReq(path, { method = "GET", accept = "*/*" } = {}) {
   });
 }
 
-test("SEO invariant (a): Place-First /place/* indexation gate indexes rich verified places (including 1-creator spots with real address+geo+value) while noindexing incomplete stubs and preserving HTTP 200 resolution for all eligible places", () => {
+test("SEO invariant (a): Store-Review Substance /place/* gate indexes rich store reviews (including rich single-review spots) while noindexing thin boilerplate stubs (incl. GSC-rejected URLs) and preserving HTTP 200 resolution for all eligible places", () => {
   const eligible = socialPlacesMod.getVerifiedEligibleSocialPlaces();
   const indexable = socialPlacesMod.getIndexableVerifiedSocialPlaces();
   const sitemapEntries = sitemapMod.default();
@@ -66,16 +66,16 @@ test("SEO invariant (a): Place-First /place/* indexation gate indexes rich verif
 
   assert.ok(eligible.length >= 7000, `expected >= 7,000 eligible places, got ${eligible.length}`);
   assert.ok(
-    indexable.length >= 5000 && indexable.length < eligible.length,
-    `expected Place-First indexable /place/* between 5,000 and ${eligible.length - 1}, got ${indexable.length}`,
+    indexable.length >= 1800 && indexable.length <= 3200 && indexable.length < eligible.length,
+    `expected Store-Review indexable /place/* between 1,800 and 3,200, got ${indexable.length}`,
   );
   assert.equal(sitemapPlaces.length, indexable.length);
 
-  // Place-First proof: rich 1-creator verified places are now indexable!
-  const singleCreatorIndexed = indexable.filter((p) => p.unbiased_consensus.creator_count === 1);
+  // Store-Review Substance proof: rich single-review store pages stay indexable (not author-count-only)
+  const singleReviewIndexed = indexable.filter((p) => p.unbiased_consensus.source_count === 1);
   assert.ok(
-    singleCreatorIndexed.length >= 3000,
-    `expected >= 3,000 rich 1-creator places indexed under Place-First gate, got ${singleCreatorIndexed.length}`,
+    singleReviewIndexed.length >= 300,
+    `expected >= 300 rich single-review places indexed under Store-Review gate, got ${singleReviewIndexed.length}`,
   );
 
   // Every GSC click-getter whitelist ID is present in the indexable set and sitemap
@@ -84,7 +84,20 @@ test("SEO invariant (a): Place-First /place/* indexation gate indexes rich verif
     assert.ok(indexableIds.has(id), `GSC whitelist place ${id} missing from indexable set`);
   }
 
-  // Every indexed place either is whitelisted or strictly satisfies Place-First richness gate
+  // Real GSC "Crawled - currently not indexed" boilerplate stubs stay noindex & out of sitemap while resolving HTTP 200
+  const gscRejectedStubs = [
+    "svp_beijing_mai_bar_7ae6ad70",
+    "svp_hsinchu_poi_26642a4e",
+    "svp_beijing_poi_f51672c6",
+  ];
+  for (const id of gscRejectedStubs) {
+    const resolved = socialPlacesMod.getVerifiedSocialPlaceBySlug(id);
+    assert.ok(resolved, `GSC-rejected stub ${id} must still resolve HTTP 200`);
+    assert.equal(placeSeoMod.isVerifiedPlaceIndexable(resolved), false, `${id} must be noindex`);
+    assert.equal(indexableIds.has(id), false, `${id} must be excluded from sitemap`);
+  }
+
+  // Every indexed place either is whitelisted or strictly satisfies Store-Review richness gate
   for (const place of indexable) {
     assert.equal(placeSeoMod.isVerifiedPlaceIndexable(place), true);
     if (placeSeoMod.GSC_INDEXABLE_PLACE_WHITELIST.has(place.savvy_place_id)) continue;
@@ -99,17 +112,18 @@ test("SEO invariant (a): Place-First /place/* indexation gate indexes rich verif
     );
     assert.ok(typeof place.city === "string" && place.city.trim().length > 0, `${place.savvy_place_id} failed city gate`);
     const c = place.unbiased_consensus;
-    const summary = c.summary_en?.trim() || c.summary?.trim() || "";
-    const hasDishes = Array.isArray(c.must_order) && c.must_order.length > 0;
-    const hasCaveats = Array.isArray(c.caveats) && c.caveats.length > 0;
-    const hasMultiCreator = c.creator_count >= 2;
+    const summaryEn = c.summary_en?.trim() || "";
+    const summaryZh = c.summary?.trim() || "";
+    const dishCount = Array.isArray(c.must_order) ? c.must_order.length : 0;
+    const isMultiReview = c.source_count >= 2 && (summaryEn.length >= 60 || summaryZh.length >= 40);
+    const isRichSingleReview = dishCount >= 2 && summaryEn.length >= 80;
     assert.ok(
-      hasDishes || summary.length >= 40 || hasCaveats || hasMultiCreator,
-      `${place.savvy_place_id} failed substantive place-value gate`,
+      isMultiReview || isRichSingleReview,
+      `${place.savvy_place_id} failed Store-Review substance gate`,
     );
   }
 
-  // Incomplete stubs (no address or ultra-thin boilerplate) are excluded from sitemap but remain resolvable
+  // Incomplete stubs (no address or thin boilerplate) are excluded from sitemap but remain resolvable
   const nonIndexableSample = eligible
     .filter((p) => !indexableIds.has(p.savvy_place_id))
     .slice(0, 50);
@@ -121,6 +135,76 @@ test("SEO invariant (a): Place-First /place/* indexation gate indexes rich verif
       `non-indexable stub ${place.savvy_place_id} must still resolve (never 404)`,
     );
   }
+});
+
+test("SEO invariant (a2): sitemap.xml orders core real-travel & food hubs before /place/*, splits cleanly into /sitemap-core.xml + /sitemap-places.xml, escapes XML, and homepage links /zh-tw/travel & /en/metro", () => {
+  const coreEntries = sitemapMod.getCoreSitemapEntries();
+  const placeEntries = sitemapMod.getPlaceSitemapEntries();
+  const allEntries = sitemapMod.default();
+
+  // Exact disjoint partition: core + places === full sitemap
+  assert.equal(allEntries.length, coreEntries.length + placeEntries.length);
+  assert.equal(
+    coreEntries.some((e) => e.url.startsWith(`${ORIGIN}/place/`)),
+    false,
+    "sitemap-core.xml must contain zero /place/* URLs",
+  );
+  assert.equal(
+    placeEntries.every((e) => e.url.startsWith(`${ORIGIN}/place/`)),
+    true,
+    "sitemap-places.xml must contain only /place/* URLs",
+  );
+
+  // Ordering invariant: EVERY core URL appears strictly before the first /place/* URL
+  const firstPlaceIdx = allEntries.findIndex((e) => e.url.startsWith(`${ORIGIN}/place/`));
+  assert.equal(
+    firstPlaceIdx,
+    coreEntries.length,
+    `expected first /place/* at index ${coreEntries.length}, got ${firstPlaceIdx}`,
+  );
+  for (const coreUrl of [
+    `${ORIGIN}/`,
+    `${ORIGIN}/zh-tw/travel`,
+    `${ORIGIN}/en/travel`,
+    `${ORIGIN}/metro`,
+    `${ORIGIN}/en/metro`,
+    `${ORIGIN}/explore`,
+  ]) {
+    const idx = allEntries.findIndex((e) => e.url === coreUrl);
+    assert.ok(idx >= 0 && idx < firstPlaceIdx, `${coreUrl} must appear before /place/* (idx=${idx}, firstPlace=${firstPlaceIdx})`);
+  }
+
+  // Place entries are ranked highest-signal first (monotonically non-increasing)
+  for (let i = 1; i < Math.min(placeEntries.length, 200); i += 1) {
+    const prevSlug = placeEntries[i - 1].url.slice(`${ORIGIN}/place/`.length);
+    const currSlug = placeEntries[i].url.slice(`${ORIGIN}/place/`.length);
+    const prevScore = placeSeoMod.scorePlaceSignal(socialPlacesMod.getVerifiedSocialPlaceBySlug(prevSlug));
+    const currScore = placeSeoMod.scorePlaceSignal(socialPlacesMod.getVerifiedSocialPlaceBySlug(currSlug));
+    assert.ok(prevScore >= currScore, `non-monotonic place sitemap rank at ${i}: ${prevSlug} (${prevScore}) < ${currSlug} (${currScore})`);
+  }
+
+  // XML renderer properly escapes special characters & omits invalid Date lastmod
+  const escapedXml = sitemapMod.renderSitemapXml([
+    { url: `${ORIGIN}/test?a=1&b=<tag>"'`, lastModified: "2026-12-17" },
+    { url: `${ORIGIN}/no-date`, lastModified: new Date("invalid") },
+  ]);
+  assert.ok(escapedXml.includes("&amp;b=&lt;tag&gt;&quot;&apos;"));
+  assert.equal(escapedXml.includes("Invalid Date"), false);
+
+  // Split sitemap responses carry XML headers & pass straight through proxy.ts
+  const coreRes = sitemapMod.buildSitemapXmlResponse(coreEntries);
+  assert.equal(coreRes.status, 200);
+  assert.equal(coreRes.headers.get("content-type"), "application/xml; charset=utf-8");
+  for (const path of ["/sitemap-core.xml", "/sitemap-places.xml"]) {
+    const proxyRes = proxyMod.proxy(makeReq(path, { accept: "application/xml" }));
+    assert.equal(proxyRes.status, 200, `proxy must pass through ${path} cleanly`);
+  }
+
+  // Homepage links directly to both /zh-tw/travel and /en/metro hubs
+  const homeSrc = readFileSync(join(repoRoot, "app/components/ExploreHomeView.tsx"), "utf8");
+  assert.match(homeSrc, /href="\/zh-tw\/travel"/);
+  assert.match(homeSrc, /href="\/en\/metro"/);
+  assert.match(homeSrc, /href="\/metro"/);
 });
 
 test("SEO invariant (b): BFS from /explore/[city] top-16 seeds + getRelatedVerifiedPlacesInCity reaches 100% (0 orphans) of all indexed /place/* pages", () => {
