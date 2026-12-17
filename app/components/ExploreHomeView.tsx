@@ -280,6 +280,8 @@ export function ExploreHomeView({ locale = "zh-Hant" }: { locale?: SiteLang }) {
   const metroRoot = metroPathForLocale(locale);
   const appRoot = appPathForLocale(locale);
   const exploreHref = locale === "zh-Hant" ? "/explore" : `/explore?lang=${locale}`;
+  const plannerHref =
+    locale === "zh-Hant" ? "/explore?tab=planner" : `/explore?tab=planner&lang=${locale}`;
   const totalMetroStations = data.stats.taipeiMetroCount + data.stats.shanghaiMetroCount;
 
   return (
@@ -872,7 +874,7 @@ export function ExploreHomeView({ locale = "zh-Hant" }: { locale?: SiteLang }) {
                   ko: "TestFlight 베타 참여 ↗",
                 })}
               </a>
-              <a className="eh-app-sublink" href="/explore?tab=planner">
+              <a className="eh-app-sublink" href={plannerHref}>
                 {renderLabel(locale, dynamic, {
                   zh: "免登入網頁行程工作台",
                   zhHans: "免登录网页行程工作台",
