@@ -6,6 +6,7 @@ export const PRIVATE_DISALLOW_PATHS = [
   "/u/",
   "/my/",
   "/api/affiliate-click/",
+  "/api/ai-referral/",
 ] as const;
 
 // Parameterized filter/locale duplicates that waste crawl budget without unique canonical content.

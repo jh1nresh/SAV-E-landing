@@ -2,13 +2,21 @@
 
 import { useEffect } from "react";
 import {
+  buildAiReferralEventPayload,
+  claimAiReferralLandingOnce,
+  classifyAiReferral,
+  type AiAssistantId,
+  type AiReferralDetail,
+  type AiReferralMatchType,
+} from "../../lib/ai-referral.mjs";
+import {
   appendAppleCampaignParams,
   buildAppStoreClickEventPayload,
   classifyAppleCtaHref,
   type AppStoreClickDetail,
 } from "../../lib/app-store-attribution.mjs";
 
-export type { AppStoreClickDetail };
+export type { AiReferralDetail, AppStoreClickDetail };
 
 export type AffiliateClickPayload = {
   sub_id: string;
@@ -23,6 +31,8 @@ export type AffiliateClickPayload = {
   page: string;
   ts: number;
   referrer_host?: string;
+  ai_assistant?: AiAssistantId;
+  ai_referral_match?: AiReferralMatchType;
   utm_source?: string;
   utm_medium?: string;
   utm_campaign?: string;
@@ -32,6 +42,8 @@ export type AffiliateClickPayload = {
 
 type AffiliateAttribution = {
   referrer_host?: string;
+  ai_assistant?: AiAssistantId;
+  ai_referral_match?: AiReferralMatchType;
   utm_source?: string;
   utm_medium?: string;
   utm_campaign?: string;
@@ -40,12 +52,15 @@ type AffiliateAttribution = {
 
 type AffiliateWindow = Window & {
   dataLayer?: Array<Record<string, unknown>>;
+  gtag?: (...args: unknown[]) => void;
   __SAVVY_AFFILIATE_BEACON_URL?: string;
+  __SAVVY_AI_REFERRAL_BEACON_URL?: string;
   __SAVVY_FUNNEL_BEACON_URL?: string;
   __SAVVY_APP_STORE_PROVIDER_TOKEN?: string;
 };
 
 const DEFAULT_BEACON_URL = "/api/affiliate-click";
+const DEFAULT_AI_REFERRAL_BEACON_URL = "/api/ai-referral";
 const DEFAULT_FUNNEL_BEACON_URL = "https://save-backend-production.up.railway.app/v0/analytics/events";
 const ATTR_STORAGE_KEY = "savvy_aff_attr_v1";
 const SESSION_STORAGE_KEY = "savvy_aff_sid_v1";
@@ -121,12 +136,22 @@ function captureSessionAttribution(): AffiliateAttribution {
     if (val) current[key] = val.slice(0, 64);
   }
   const refHost = parseExternalReferrerHost();
-  if (refHost && !stored.referrer_host) {
+  if (refHost && (!stored.referrer_host || classifyAiReferral({ referrerHost: refHost }))) {
     current.referrer_host = refHost;
   }
 
   const merged: AffiliateAttribution = { ...stored, ...current };
-  if (Object.keys(current).length > 0) {
+  const aiMatch = classifyAiReferral({
+    referrerHost: merged.referrer_host,
+    utmSource: merged.utm_source,
+  });
+  let changed = Object.keys(current).length > 0;
+  if (aiMatch && (!merged.ai_assistant || merged.ai_assistant !== aiMatch.assistant || merged.ai_referral_match !== aiMatch.matchType)) {
+    merged.ai_assistant = aiMatch.assistant;
+    merged.ai_referral_match = aiMatch.matchType;
+    changed = true;
+  }
+  if (changed) {
     writeSessionStorage(ATTR_STORAGE_KEY, JSON.stringify(merged));
   }
   return merged;
@@ -153,6 +178,106 @@ function resolveAffiliatePosition(
   ).filter((el) => !variant || (el.dataset.affiliateVariant ?? "") === variant);
 
   return Math.max(0, siblings.indexOf(anchor));
+}
+
+function sendPostHogCapture(
+  event: string,
+  distinctId: string,
+  timestamp: string,
+  properties: Record<string, unknown>,
+): void {
+  const postHogKey = (process.env.NEXT_PUBLIC_POSTHOG_API_KEY ?? "").trim();
+  if (!postHogKey || postHogKey === "phc_YOUR_KEY_HERE") return;
+  const postHogHost = (
+    process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com"
+  )
+    .trim()
+    .replace(/\/+$/, "");
+  const postHogPayload = JSON.stringify({
+    api_key: postHogKey,
+    event,
+    distinct_id: distinctId,
+    timestamp,
+    properties: {
+      $lib: "savvy-web-funnel",
+      ...properties,
+    },
+  });
+  sendNonBlockingJsonBeacon(`${postHogHost}/capture/`, postHogPayload, {
+    sameOrigin: false,
+  });
+}
+
+function dispatchAiReferralLanding(attribution: AffiliateAttribution): void {
+  if (!attribution.ai_assistant) return;
+  const page = window.location.pathname;
+  if (
+    !claimAiReferralLandingOnce(
+      readSessionStorage,
+      writeSessionStorage,
+      attribution.ai_assistant,
+    )
+  ) {
+    return;
+  }
+
+  const sessionId = getOrCreateSessionId();
+  const { detail, distinctId, timestamp } = buildAiReferralEventPayload({
+    assistant: attribution.ai_assistant,
+    matchType: attribution.ai_referral_match ?? "referrer",
+    page,
+    locale: document.documentElement.lang || "",
+    attribution,
+    sessionId,
+  });
+
+  window.dispatchEvent(
+    new CustomEvent<AiReferralDetail>("savvy:ai_referral", {
+      detail,
+    }),
+  );
+
+  const win = window as AffiliateWindow;
+  if (Array.isArray(win.dataLayer)) {
+    win.dataLayer.push({ ...detail });
+  }
+  if (typeof win.gtag === "function") {
+    try {
+      win.gtag("event", "ai_referral_landing", {
+        ai_assistant: detail.ai_assistant,
+        match_type: detail.match_type,
+        surface: detail.surface,
+        page: detail.page,
+        locale: detail.locale,
+        ...(detail.referrer_host ? { referrer_host: detail.referrer_host } : {}),
+        ...(detail.utm_source ? { utm_source: detail.utm_source } : {}),
+      });
+    } catch {
+      // Never block page hydration if third-party gtag throws.
+    }
+  }
+
+  const aiBeaconUrl =
+    win.__SAVVY_AI_REFERRAL_BEACON_URL ??
+    process.env.NEXT_PUBLIC_AI_REFERRAL_BEACON_URL ??
+    DEFAULT_AI_REFERRAL_BEACON_URL;
+  sendNonBlockingJsonBeacon(aiBeaconUrl, JSON.stringify(detail), {
+    sameOrigin: aiBeaconUrl.startsWith("/"),
+  });
+
+  sendPostHogCapture("ai_referral_landing", distinctId, timestamp, {
+    platform: "web",
+    ai_assistant: detail.ai_assistant,
+    match_type: detail.match_type,
+    surface: detail.surface,
+    page: detail.page,
+    ...(detail.locale ? { locale: detail.locale } : {}),
+    ...(detail.referrer_host ? { referrer_host: detail.referrer_host } : {}),
+    ...(detail.utm_source ? { utm_source: detail.utm_source } : {}),
+    ...(detail.utm_medium ? { utm_medium: detail.utm_medium } : {}),
+    ...(detail.utm_campaign ? { utm_campaign: detail.utm_campaign } : {}),
+    ...(detail.utm_content ? { utm_content: detail.utm_content } : {}),
+  });
 }
 
 function sendNonBlockingJsonBeacon(
@@ -297,27 +422,12 @@ function dispatchAppleCtaClick(anchor: HTMLAnchorElement) {
     sameOrigin: funnelBeaconUrl.startsWith("/"),
   });
 
-  const postHogKey = (process.env.NEXT_PUBLIC_POSTHOG_API_KEY ?? "").trim();
-  if (postHogKey && postHogKey !== "phc_YOUR_KEY_HERE") {
-    const postHogHost = (
-      process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com"
-    )
-      .trim()
-      .replace(/\/+$/, "");
-    const postHogPayload = JSON.stringify({
-      api_key: postHogKey,
-      event: analyticsBody.event,
-      distinct_id: analyticsBody.distinct_id,
-      timestamp: analyticsBody.timestamp,
-      properties: {
-        $lib: "savvy-web-funnel",
-        ...analyticsBody.properties,
-      },
-    });
-    sendNonBlockingJsonBeacon(`${postHogHost}/capture/`, postHogPayload, {
-      sameOrigin: false,
-    });
-  }
+  sendPostHogCapture(
+    analyticsBody.event,
+    analyticsBody.distinct_id,
+    analyticsBody.timestamp,
+    analyticsBody.properties,
+  );
 }
 
 function handleAffiliateClick(event: MouseEvent) {
@@ -341,7 +451,8 @@ function handleAffiliateAuxClick(event: MouseEvent) {
 
 export default function AffiliateClickTracker() {
   useEffect(() => {
-    captureSessionAttribution();
+    const attribution = captureSessionAttribution();
+    dispatchAiReferralLanding(attribution);
     if (activeTrackers === 0) {
       document.addEventListener("click", handleAffiliateClick, {
         capture: true,
