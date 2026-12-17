@@ -5,6 +5,7 @@ import { PRODUCT_TERMS, SITE_ORIGIN } from "../../lib/site-content";
 import {
   APP_STORE_URL,
   TESTFLIGHT_URL,
+  hrefWithLang,
   localePathPrefix,
   type SiteLang,
 } from "../site";
@@ -558,7 +559,7 @@ export function ExploreHomeView({ locale = "zh-Hant" }: { locale?: SiteLang }) {
 
         <div className="eh-cities-flagship">
           {data.flagshipCities.map((city) => (
-            <a key={city.id} className="eh-city-photo-card" href={city.href}>
+            <a key={city.id} className="eh-city-photo-card" href={hrefWithLang(city.href, locale)}>
               {city.artwork && (
                 <div className="eh-city-photo-wrap">
                   <img
@@ -598,7 +599,7 @@ export function ExploreHomeView({ locale = "zh-Hant" }: { locale?: SiteLang }) {
 
         <div className="eh-cities-more">
           {data.moreCities.map((city) => (
-            <a key={city.id} className="eh-city-tile" href={city.href}>
+            <a key={city.id} className="eh-city-tile" href={hrefWithLang(city.href, locale)}>
               <span>
                 {renderLabel(locale, dynamic, {
                   zh: `${city.labelZh} · ${city.labelEn}`,
@@ -748,7 +749,7 @@ export function ExploreHomeView({ locale = "zh-Hant" }: { locale?: SiteLang }) {
 
         <div className="eh-places-grid">
           {data.verifiedPlaces.map((place) => (
-            <a key={place.slug} className="eh-place-card" href={place.href}>
+            <a key={place.slug} className="eh-place-card" href={hrefWithLang(place.href, locale)}>
               <div>
                 <div className="eh-place-top">
                   <span>
