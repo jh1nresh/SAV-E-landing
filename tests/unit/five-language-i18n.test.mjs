@@ -284,6 +284,11 @@ test("SiteChrome 5-language switcher resolves clean locale paths across travel, 
     siteLang.resolveLocaleNavigationPath("/ja/guides", "ko"),
     "/ko/guides",
   );
+  assert.equal(siteLang.resolveLocaleNavigationPath("/", "zh-Hant"), "/");
+  assert.equal(siteLang.resolveLocaleNavigationPath("/", "zh-Hans"), "/zh-cn");
+  assert.equal(siteLang.resolveLocaleNavigationPath("/", "en"), "/en");
+  assert.equal(siteLang.resolveLocaleNavigationPath("/", "ja"), "/ja");
+  assert.equal(siteLang.resolveLocaleNavigationPath("/", "ko"), "/ko");
   assert.equal(siteLang.resolveLocaleNavigationPath("/en", "zh-Hant"), "/");
   assert.equal(siteLang.resolveLocaleNavigationPath("/en", "ja"), "/ja");
   assert.equal(siteLang.resolveLocaleNavigationPath("/ko/app", "zh-Hant"), "/app");
