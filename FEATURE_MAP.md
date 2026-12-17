@@ -8,11 +8,11 @@ Compact map for agents modifying `savvy.jeezlabs.io`.
 # Full static gates + mobile/desktop visual evidence screenshots
 npm run verify:evidence
 
-# Fast visual-only check on specific routes
-node scripts/verify-evidence.mjs --visual-only --routes /,/metro,/explore
+# Fast visual-only check on specific routes (pass --prod to reuse an existing .next build)
+node scripts/verify-evidence.mjs --visual-only --routes /,/app,/explore,/metro,/en
 ```
 
-Outputs `.verify-evidence/<timestamp>/evidence.json` + full-page mobile (`390×844`) and desktop (`1440×900`) screenshots, asserting HTTP 200, zero console/page/request errors, and zero horizontal overflow.
+Outputs `.verify-evidence/<timestamp>/evidence.json` + full-page mobile (`390×844`) and desktop (`1440×900`) screenshots, asserting strict HTTP 200 (zero silent redirects), valid `<script type="application/ld+json">` parsing, zero console/page/request errors, and zero horizontal overflow across default Option A routes (`/`, `/app`, `/explore`, `/metro`, `/en`, `/en/app`, `/ja`, `/ko`, `/zh-cn`).
 
 ## Core Routes & Files (`app/`)
 
@@ -27,9 +27,10 @@ Outputs `.verify-evidence/<timestamp>/evidence.json` + full-page mobile (`390×8
 
 ## Deterministic Gates (`package.json`)
 
-- `npm run check`: content prep + design tokens + forbidden checks + glyphs + output + route contracts.
+- `npm run check`: content prep + design tokens + forbidden checks + glyphs + output + route contracts (including App Router coverage & `/` SSR bundle-isolation boundary) + SEO/affiliate guards (`npm run check:seo-guards`).
+- `npm run lint`: `tsc --noEmit` + design tokens + forbidden checks.
 - `npm run typecheck`: `tsc --noEmit`.
-- `npm run test:unit`: `node --test tests/unit/*.test.mjs`.
+- `npm run test:unit`: `node --test tests/unit/*.test.mjs` (hermetic git config, no SSH agent required).
 - `npm run test`: unit tests + Playwright E2E (`tests/e2e/`).
 - `npm run sync:output`: syncs daily carousel packs from `../output/` into web content.
 
