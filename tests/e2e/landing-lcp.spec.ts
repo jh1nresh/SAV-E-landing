@@ -40,7 +40,7 @@ test.describe("hero eager image overscale budget", () => {
   ]) {
     test(`eager hero images stay within 4x natural/rendered ratio on ${viewport.name}`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await page.goto("/", { waitUntil: "networkidle" });
+      await page.goto("/app", { waitUntil: "networkidle" });
 
       const metrics = await page.evaluate(async () => {
         const imgs = Array.from(

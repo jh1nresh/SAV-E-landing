@@ -17,7 +17,14 @@ test('all shared image metadata matches the artwork dimensions', () => {
   const artwork = readFileSync('public/assets/savvy-share-monochrome.png');
   const width = artwork.readUInt32BE(16);
   const height = artwork.readUInt32BE(20);
-  for (const path of ['app/layout.tsx', 'app/page.tsx', 'app/earlyaccess/page.tsx', 'app/InfoPage.tsx', 'app/zh-tw/guides/content.ts']) {
+  for (const path of [
+    'app/layout.tsx',
+    'app/components/ExploreHomeView.tsx',
+    'app/components/AppShowcasePage.tsx',
+    'app/earlyaccess/page.tsx',
+    'app/InfoPage.tsx',
+    'app/zh-tw/guides/content.ts',
+  ]) {
     const source = readFileSync(path, 'utf8');
     assert.match(source, new RegExp(`width: ${width}\\b`), path);
     assert.match(source, new RegExp(`height: ${height}\\b`), path);

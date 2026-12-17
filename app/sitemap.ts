@@ -118,6 +118,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   cachedSitemap = [
     { url: `${SITE_ORIGIN}/`, lastModified: homeLastMod },
+    { url: `${SITE_ORIGIN}/zh-cn`, lastModified: homeLastMod },
+    { url: `${SITE_ORIGIN}/en`, lastModified: homeLastMod },
+    { url: `${SITE_ORIGIN}/ja`, lastModified: homeLastMod },
+    { url: `${SITE_ORIGIN}/ko`, lastModified: homeLastMod },
+    { url: `${SITE_ORIGIN}/app`, lastModified: homeLastMod },
+    { url: `${SITE_ORIGIN}/zh-cn/app`, lastModified: homeLastMod },
+    { url: `${SITE_ORIGIN}/en/app`, lastModified: homeLastMod },
+    { url: `${SITE_ORIGIN}/ja/app`, lastModified: homeLastMod },
+    { url: `${SITE_ORIGIN}/ko/app`, lastModified: homeLastMod },
     { url: `${SITE_ORIGIN}/explore`, lastModified: exploreLastMod },
     ...exploreCities.map((city) => ({ url: `${SITE_ORIGIN}/explore/${city.id}`, lastModified: exploreLastMod })),
     ...indexablePlaces.map((place) => ({

@@ -772,7 +772,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         <TestList city={station.city} guideSlug={station.slug} />
       </div>
       <div className="food-map-actions food-secondary-links">
-        <LangHref className="food-search-link" href="/#app">
+        <LangHref className="food-search-link" href="/app">
           <LocalizedText
             zh="了解 Savvy App 功能 →"
             zhHans="了解 Savvy App 功能 →"

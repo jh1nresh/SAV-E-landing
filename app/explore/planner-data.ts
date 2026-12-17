@@ -131,12 +131,12 @@ export function buildAppRedirectUrl(rawSearch: string): string {
     const params = new URLSearchParams(rawSearch.startsWith("?") ? rawSearch.slice(1) : rawSearch);
     const normalized = normalizeRedirectLang(params.get("lang"));
     if (normalized && normalized !== "zh-Hant") {
-      return `/?lang=${encodeURIComponent(normalized)}`;
+      return `/app?lang=${encodeURIComponent(normalized)}`;
     }
   } catch {
     /* ignore malformed query strings */
   }
-  return "/";
+  return "/app";
 }
 
 export type ExploreTabResolution =

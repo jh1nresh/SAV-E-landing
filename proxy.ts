@@ -23,6 +23,11 @@ export const PUBLIC_DOC_CACHE = "public, max-age=0, s-maxage=3600, stale-while-r
 export function isPublicCacheableHtmlPath(path: string): boolean {
   return (
     path === "/" ||
+    path === "/app" ||
+    path === "/zh-cn" ||
+    path === "/en" ||
+    path === "/ja" ||
+    path === "/ko" ||
     path === "/metro" ||
     path.startsWith("/metro/") ||
     path === "/shanghai" ||
