@@ -48,8 +48,10 @@ interface RateBucket {
 
 export function extractRateLimitClientKey(request?: Request): string {
   if (!request) return "unknown";
+  // Prefer Vercel's trusted platform header first (matching affiliate-click & test-list routes)
+  // so callers cannot bypass quotas by rotating spoofable headers like cf-connecting-ip.
   const candidates = [
-    request.headers.get("cf-connecting-ip"),
+    request.headers.get("x-vercel-forwarded-for")?.split(",")[0],
     request.headers.get("x-forwarded-for")?.split(",")[0],
     request.headers.get("x-real-ip"),
   ];

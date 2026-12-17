@@ -286,6 +286,23 @@ test("Harness Gate B + Overlord Grief Seeds: rate limiter enforces real per-IP q
     assert.doesNotMatch(key, /[\r\n\0]/);
   }
 
+  // Anti-bypass regression seed (Codex P2): spoofed cf-connecting-ip must never override x-vercel-forwarded-for
+  const spoofReq = new Request("https://savvy.jeezlabs.io/api/public/content?path=/about", {
+    headers: {
+      "x-vercel-forwarded-for": "198.51.100.55, 10.0.0.1",
+      "x-forwarded-for": "203.0.113.99",
+      "cf-connecting-ip": "192.0.2.250",
+    },
+  });
+  assert.equal(publicApiMod.extractRateLimitClientKey(spoofReq), "198.51.100.55");
+  const cfOnlyReq = new Request("https://savvy.jeezlabs.io/api/public/content?path=/about", {
+    headers: {
+      "x-forwarded-for": "203.0.113.99",
+      "cf-connecting-ip": "192.0.2.251",
+    },
+  });
+  assert.equal(publicApiMod.extractRateLimitClientKey(cfOnlyReq), "203.0.113.99");
+
   // 4. CDN honesty invariant across live route handlers
   publicApiMod.resetPublicApiRateLimiter();
   const cachedResponses = [
