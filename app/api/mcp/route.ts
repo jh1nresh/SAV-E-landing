@@ -4,7 +4,7 @@ import {
   searchMetroStationFood,
   type CleanReviewVerdict,
 } from "../../../lib/clean-review-engine";
-import { PUBLIC_API_STANDARD_HEADERS } from "../../../lib/public-api";
+import { enforcePublicApiRateLimit, PUBLIC_API_STANDARD_HEADERS } from "../../../lib/public-api";
 import { SITE_ORIGIN } from "../../../lib/site-content";
 
 const PROTOCOL_VERSION = "2025-03-26";
@@ -518,7 +518,11 @@ export function OPTIONS() {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
-export function GET() {
+export function GET(request?: Request) {
+  if (request) {
+    const rate = enforcePublicApiRateLimit(request, CORS_HEADERS);
+    if (!rate.ok) return rate.response;
+  }
   const stats = getCatalogStats();
   return Response.json(
     {
@@ -553,17 +557,27 @@ export function GET() {
   );
 }
 
-export function HEAD() {
-  const res = GET();
+export function HEAD(request?: Request) {
+  const res = GET(request);
   return new Response(null, { status: res.status, headers: res.headers });
 }
 
 export async function POST(request: Request) {
+  const rate = enforcePublicApiRateLimit(request, CORS_HEADERS);
+  if (!rate.ok) return rate.response;
+
+  const postHeaders: Record<string, string> = {
+    ...CORS_HEADERS,
+    ...PUBLIC_API_STANDARD_HEADERS,
+    ...rate.dynamicHeaders,
+    "Cache-Control": "no-store",
+  };
+
   const rawBody = await request.text();
   if (Buffer.byteLength(rawBody, "utf8") > MAX_BODY_BYTES) {
     return Response.json(
       jsonRpcError(null, -32600, "Request body exceeds 32 KB limit."),
-      { status: 413, headers: { ...CORS_HEADERS, "Cache-Control": "no-store" } },
+      { status: 413, headers: postHeaders },
     );
   }
 
@@ -573,7 +587,7 @@ export async function POST(request: Request) {
   } catch {
     return Response.json(
       jsonRpcError(null, -32700, "Parse error: invalid JSON payload."),
-      { status: 400, headers: { ...CORS_HEADERS, "Cache-Control": "no-store" } },
+      { status: 400, headers: postHeaders },
     );
   }
 
@@ -581,7 +595,7 @@ export async function POST(request: Request) {
     if (parsed.length === 0) {
       return Response.json(
         jsonRpcError(null, -32600, "Invalid Request: empty JSON-RPC batch."),
-        { status: 400, headers: { ...CORS_HEADERS, "Cache-Control": "no-store" } },
+        { status: 400, headers: postHeaders },
       );
     }
     const responses: Record<string, unknown>[] = [];
@@ -592,14 +606,13 @@ export async function POST(request: Request) {
     if (responses.length === 0) {
       return new Response(null, {
         status: 202,
-        headers: { ...CORS_HEADERS, "Cache-Control": "no-store" },
+        headers: postHeaders,
       });
     }
     return Response.json(responses, {
       status: 200,
       headers: {
-        ...CORS_HEADERS,
-        "Cache-Control": "no-store",
+        ...postHeaders,
         "MCP-Protocol-Version": PROTOCOL_VERSION,
       },
     });
@@ -609,15 +622,14 @@ export async function POST(request: Request) {
   if (!response) {
     return new Response(null, {
       status: 202,
-      headers: { ...CORS_HEADERS, "Cache-Control": "no-store" },
+      headers: postHeaders,
     });
   }
 
   return Response.json(response, {
     status: 200,
     headers: {
-      ...CORS_HEADERS,
-      "Cache-Control": "no-store",
+      ...postHeaders,
       "MCP-Protocol-Version": PROTOCOL_VERSION,
     },
   });

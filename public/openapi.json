@@ -1019,7 +1019,8 @@
             "enum": [
               400,
               404,
-              405
+              405,
+              429
             ]
           },
           "code": {
@@ -1034,7 +1035,8 @@
               "invalid_limit",
               "invalid_parameter",
               "invalid_slug",
-              "place_not_found"
+              "place_not_found",
+              "rate_limit_exceeded"
             ]
           },
           "detail": {
@@ -1057,8 +1059,12 @@
         "schema": { "type": "string", "example": "120;w=60" }
       },
       "RateLimit": {
-        "description": "RFC RateLimit current quota state.",
+        "description": "Live per-caller RFC RateLimit quota state emitted on uncached (no-store) endpoints (/api/public/content, POST /api/mcp) and HTTP 429 responses (omitted on shared CDN-cached 200 responses to avoid cross-caller cache leakage).",
         "schema": { "type": "string", "example": "limit=120, remaining=119, reset=60" }
+      },
+      "Retry-After": {
+        "description": "Seconds to wait before retrying after HTTP 429 rate_limit_exceeded.",
+        "schema": { "type": "integer", "minimum": 1, "example": 60 }
       }
     }
   }

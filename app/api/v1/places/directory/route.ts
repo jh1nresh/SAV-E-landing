@@ -1,5 +1,9 @@
 import { searchPlacesDirectory } from "../../../../../lib/places-directory";
-import { PUBLIC_API_STANDARD_HEADERS, publicProblem } from "../../../../../lib/public-api";
+import {
+  enforcePublicApiRateLimit,
+  PUBLIC_API_STANDARD_HEADERS,
+  publicProblem,
+} from "../../../../../lib/public-api";
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -15,6 +19,9 @@ export function OPTIONS() {
 }
 
 export async function GET(request: Request) {
+  const rate = enforcePublicApiRateLimit(request, CORS_HEADERS);
+  if (!rate.ok) return rate.response;
+
   const { searchParams } = new URL(request.url);
   const q = (searchParams.get("q") ?? "").trim();
   if (q.length > 160) {

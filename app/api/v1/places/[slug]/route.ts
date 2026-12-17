@@ -1,5 +1,9 @@
 import { getCleanReviewBySlug } from "../../../../../lib/clean-review-engine";
-import { PUBLIC_API_STANDARD_HEADERS, publicProblem } from "../../../../../lib/public-api";
+import {
+  enforcePublicApiRateLimit,
+  PUBLIC_API_STANDARD_HEADERS,
+  publicProblem,
+} from "../../../../../lib/public-api";
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -19,6 +23,9 @@ export async function GET(
   request: Request,
   context: { params: Promise<{ slug: string }> },
 ) {
+  const rate = enforcePublicApiRateLimit(request, CORS_HEADERS);
+  if (!rate.ok) return rate.response;
+
   const { slug } = await context.params;
   if (!slug || !SLUG_RE.test(slug)) {
     return publicProblem(
