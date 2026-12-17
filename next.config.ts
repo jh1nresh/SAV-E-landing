@@ -37,13 +37,17 @@ const nextConfig: NextConfig = {
       }),
       // Consolidate duplicate travel guide into its canonical Zhongxiao Xinsheng food guide.
       ...Object.entries(DUPLICATE_TRAVEL_CANONICAL_REDIRECTS).flatMap(([slug, dest]) =>
-        ["", ".md"].flatMap(format =>
-          ["", "/"].map(slash => ({
-            source: `/zh-tw/travel/${slug}${format}${slash}`,
-            destination: `${dest}${format}`,
-            statusCode: 301,
-          })),
-        ),
+        ["/zh-tw/travel", "/zh-cn/travel"].flatMap((prefix) => {
+          const localizedDest =
+            prefix === "/zh-cn/travel" ? dest.replace(/^\/zh-tw\//, "/zh-cn/") : dest;
+          return ["", ".md"].flatMap((format) =>
+            ["", "/"].map((slash) => ({
+              source: `${prefix}/${slug}${format}${slash}`,
+              destination: `${localizedDest}${format}`,
+              statusCode: 301,
+            })),
+          );
+        }),
       ),
       // Consolidate the 25 station-overlapping Threads mirrors into canonical /metro/[slug] hubs.
       // Protected thematic non-station listicles (26 posts) stay live under /zh-tw/posts/*.
@@ -132,7 +136,10 @@ const nextConfig: NextConfig = {
       { source: "/shanghai", headers: publicHtmlHeaders },
       { source: "/shanghai/:path*", headers: publicHtmlHeaders },
       { source: "/zh-tw/:path*", headers: publicHtmlHeaders },
+      { source: "/zh-cn/:path*", headers: publicHtmlHeaders },
       { source: "/en/:path*", headers: publicHtmlHeaders },
+      { source: "/ja/:path*", headers: publicHtmlHeaders },
+      { source: "/ko/:path*", headers: publicHtmlHeaders },
       { source: "/about", headers: publicHtmlHeaders },
       { source: "/earlyaccess", headers: publicHtmlHeaders },
       { source: "/docs", headers: publicHtmlHeaders },

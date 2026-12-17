@@ -202,6 +202,62 @@ const TRAVEL_COVERS: Record<string, EditorialCover> = {
     subtitleEn: "Tokyo & Seoul NYE / CNY 2027 hotels",
     tone: "slate",
   },
+  "europe-city-pass-comparison-2027": {
+    kind: "plate",
+    code: "EUR",
+    subtitle: "巴黎 · 倫敦 · 羅馬城市通票比較",
+    subtitleEn: "Paris · London · Rome City Passes",
+    tone: "slate",
+  },
+  "asia-luggage-storage-airport-transfers-guide": {
+    kind: "plate",
+    code: "ASI",
+    subtitle: "台北 · 東京 · 首爾行李寄放與接機",
+    subtitleEn: "Taipei · Tokyo · Seoul Bags & Transfers",
+    tone: "coastal",
+  },
+  "busan-cny-2027-hotels-day-tours": {
+    kind: "plate",
+    code: "PUS",
+    subtitle: "2027 春節釜山 · 海雲台廣安里 · 慶州一日遊",
+    subtitleEn: "Busan CNY 2027 · Ocean Hotels & Day Tours",
+    tone: "coastal",
+  },
+  "phu-quoc-cny-2027-resorts-day-tours": {
+    kind: "plate",
+    code: "PQC",
+    subtitle: "2027 春節富國島 · 4 島跳島 · 香島纜車",
+    subtitleEn: "Phu Quoc CNY 2027 · Resorts & Island Hopping",
+    tone: "reef",
+  },
+  "chiang-mai-cny-2027-day-tours-hotels": {
+    kind: "plate",
+    code: "CNX",
+    subtitle: "2027 春節清邁 · 清萊三廟 · 倫理大象 · 尼曼",
+    subtitleEn: "Chiang Mai CNY 2027 · Day Tours & Hotels",
+    tone: "botanical",
+  },
+  "osaka-kyoto-winter-day-tours": {
+    kind: "plate",
+    code: "KIX",
+    subtitle: "天橋立 · 伊根舟屋 · 美山 · 嵐山",
+    subtitleEn: "Osaka & Kyoto · Sea of Kyoto tours",
+    tone: "sakura",
+  },
+  "okinawa-winter-whale-watching-tours": {
+    kind: "plate",
+    code: "OKA",
+    subtitle: "沖繩賞鯨 · 美麗海 · 古宇利島",
+    subtitleEn: "Okinawa Winter · Whale Watching",
+    tone: "reef",
+  },
+  "tokyo-nearby-onsen-hotels-hakone-kawaguchiko": {
+    kind: "plate",
+    code: "ONS",
+    subtitle: "箱根 · 河口湖 · 草津一泊二食",
+    subtitleEn: "Hakone, Kawaguchiko & Kusatsu",
+    tone: "clay",
+  },
 };
 
 const POST_COVERS: Record<string, EditorialCoverPhoto> = {

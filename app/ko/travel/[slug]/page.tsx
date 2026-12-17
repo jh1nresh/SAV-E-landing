@@ -1,0 +1,22 @@
+import { koTravelGuides } from "../../../zh-tw/travel/content";
+import { TravelGuideView, getTravelGuideMetadata } from "../../../components/TravelGuideViews";
+import "../../../zh-tw/guides/guides.css";
+import "../../../zh-tw/posts/post-gallery.css";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export const dynamicParams = true;
+
+export function generateStaticParams() {
+  return koTravelGuides.map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: Props) {
+  const { slug } = await params;
+  return getTravelGuideMetadata(slug, "ko");
+}
+
+export default async function KoreanTravelGuidePage({ params }: Props) {
+  const { slug } = await params;
+  return <TravelGuideView slug={slug} locale="ko" />;
+}

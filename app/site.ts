@@ -3,9 +3,12 @@ export {
   SITE_LANG_OPTIONS,
   hrefWithLang,
   isSiteLang,
+  localeFromPathname,
+  localePathPrefix,
   parseSiteLang,
   parseSiteLangStrict,
   pickLang,
+  resolveLocaleNavigationPath,
   type SiteLang,
   type SiteLangOption,
 } from "../lib/site-lang.mjs";
@@ -249,8 +252,18 @@ export const LANG_BOOT_SCRIPT = `(() => {
     : /^en-[a-z0-9-]+$/.test(rawLang)
       ? "en"
       : "";
-  const pathEn = location.pathname === "/en" || location.pathname.startsWith("/en/");
-  root.lang = queryLang || (pathEn ? "en" : "zh-Hant");
+  const p = location.pathname;
+  const pathLang =
+    p === "/zh-cn" || p.startsWith("/zh-cn/")
+      ? "zh-Hans"
+      : p === "/en" || p.startsWith("/en/")
+        ? "en"
+        : p === "/ja" || p.startsWith("/ja/")
+          ? "ja"
+          : p === "/ko" || p.startsWith("/ko/")
+            ? "ko"
+            : "zh-Hant";
+  root.lang = queryLang || pathLang;
   if (query.get("embed") !== "atlas" || !["/metro", "/shanghai"].includes(location.pathname)) return;
   try {
     if (window.parent === window || window.parent.location.origin !== location.origin) return;

@@ -61,11 +61,19 @@ const HOME_FAQ_ITEMS = [
 // (/#trips, /#new-trip, /#trip/<id>, /#collection, /#atlas, /#journey) straight into /explore?tab=planner.
 // Legacy /#app stays on flagship / (no redirect loop).
 const LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT = `(() => {
-  const params = new URLSearchParams(location.search);
-  if (params.get("screenshot") === "1") return;
-  if (/^#(?:trips|new-trip|trip\\/[^?\\s]+|collection|atlas|journey)(?:\\?.*)?$/i.test(location.hash)) {
-    params.set("tab", "planner");
-    location.replace("/explore?" + params.toString() + location.hash);
+  const redirect = () => {
+    if (location.pathname !== "/") return;
+    const params = new URLSearchParams(location.search);
+    if (params.get("screenshot") === "1") return;
+    if (/^#(?:trips|new-trip|trip\\/[^?\\s]+|collection|atlas|journey)(?:\\?.*)?$/i.test(location.hash)) {
+      params.set("tab", "planner");
+      location.replace("/explore?" + params.toString() + location.hash);
+    }
+  };
+  redirect();
+  if (!window.__savvyLegacyHashBound) {
+    window.__savvyLegacyHashBound = true;
+    window.addEventListener("hashchange", redirect);
   }
 })();`;
 

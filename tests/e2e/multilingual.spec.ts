@@ -90,8 +90,8 @@ test("5-language selector switches language, updates html[lang], and persists ac
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(LANGUAGES[3].aboutH1);
 
-  // Japanese Travel Guides nav link routes to /en/travel?lang=ja consistently across Next.js & /
-  await expect(page.locator('nav.top .editorial-tabs a[href="/en/travel?lang=ja"]')).toBeVisible();
+  // Japanese Travel Guides nav link routes to native /ja/travel
+  await expect(page.locator('nav.top .editorial-tabs a[href="/ja/travel"]')).toBeVisible();
 });
 
 test("/explore?tab=planner renders all 5 languages via header popover, locale aliases, and /planner#app redirects to /", async ({
