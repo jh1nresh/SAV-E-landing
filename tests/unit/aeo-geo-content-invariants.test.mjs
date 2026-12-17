@@ -48,6 +48,7 @@ const zhGuideContentMod = await import("../../app/zh-tw/guides/content.ts");
 const enGuideContentMod = await import("../../app/en/guides/content.ts");
 const postsContentMod = await import("../../app/zh-tw/posts/content.ts");
 const { organizingGuideSchema } = await import("../../lib/organizing-guide-schema.mjs");
+const siteContentMod = await import("../../lib/site-content.ts");
 const nextConfigMod = await import("../../next.config.ts");
 
 const ORIGIN = "https://savvy.jeezlabs.io";
@@ -265,7 +266,10 @@ test("(f) BilingualText emits single-locale SSR markup, homepage is static with 
   assert.match(homeViewSrc, /"@type":\s*"SearchAction"/);
   assert.match(homeViewSrc, /"@type":\s*"ItemList"/);
   assert.match(homeViewSrc, /\/app#app/);
-  assert.match(homeViewSrc, /https:\/\/jeezlabs\.io/);
+  assert.match(homeViewSrc, /buildOrganizationNode\(\)/);
+  const orgNode = siteContentMod.buildOrganizationNode();
+  assert.ok(orgNode.sameAs.includes("https://jeezlabs.io"));
+  assert.ok(orgNode.sameAs.some((u) => u.includes("id6769216556")));
 
   const appPageSrc = readFileSync(join(repoRoot, "app/app/page.tsx"), "utf8");
   const appShowcaseSrc = readFileSync(join(repoRoot, "app/components/AppShowcasePage.tsx"), "utf8");
@@ -274,7 +278,6 @@ test("(f) BilingualText emits single-locale SSR markup, homepage is static with 
   assert.match(appShowcaseSrc, /"@type":\s*"FAQPage"/);
   assert.match(appShowcaseSrc, /"@type":\s*"Offer"/);
   assert.match(appShowcaseSrc, /\/app#app/);
-  assert.match(homeViewSrc, /id6769216556/);
 
   const conveyorSrc = readFileSync(join(repoRoot, "app/landing/LinksToPinsConveyor.tsx"), "utf8");
   const highPriorityMatches = conveyorSrc.match(/fetchPriority=/g) ?? [];

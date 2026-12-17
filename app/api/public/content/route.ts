@@ -1,6 +1,6 @@
 import { canonicalPostPath } from "../../../zh-tw/posts/content";
 import { markdownFor } from "../../../../lib/markdown";
-import { publicPathPattern, publicProblem } from "../../../../lib/public-api";
+import { PUBLIC_API_STANDARD_HEADERS, publicPathPattern, publicProblem } from "../../../../lib/public-api";
 import { SITE_ORIGIN } from "../../../../lib/site-content";
 
 export function GET(request: Request) {
@@ -19,6 +19,6 @@ export function GET(request: Request) {
   }
 
   return Response.json({ url: SITE_ORIGIN + canonical, markdown }, {
-    headers: { "Cache-Control": "no-store" },
+    headers: { ...PUBLIC_API_STANDARD_HEADERS, "Cache-Control": "no-store" },
   });
 }

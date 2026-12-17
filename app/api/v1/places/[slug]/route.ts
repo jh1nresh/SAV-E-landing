@@ -1,5 +1,5 @@
 import { getCleanReviewBySlug } from "../../../../../lib/clean-review-engine";
-import { publicProblem } from "../../../../../lib/public-api";
+import { PUBLIC_API_STANDARD_HEADERS, publicProblem } from "../../../../../lib/public-api";
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -46,6 +46,7 @@ export async function GET(
     status: 200,
     headers: {
       ...CORS_HEADERS,
+      ...PUBLIC_API_STANDARD_HEADERS,
       "Cache-Control": CACHE_HEADER,
     },
   });

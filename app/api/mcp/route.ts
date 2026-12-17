@@ -4,6 +4,7 @@ import {
   searchMetroStationFood,
   type CleanReviewVerdict,
 } from "../../../lib/clean-review-engine";
+import { PUBLIC_API_STANDARD_HEADERS } from "../../../lib/public-api";
 import { SITE_ORIGIN } from "../../../lib/site-content";
 
 const PROTOCOL_VERSION = "2025-03-26";
@@ -526,6 +527,8 @@ export function GET() {
       protocolVersion: PROTOCOL_VERSION,
       transport: "streamable-http",
       endpoint: `${SITE_ORIGIN}/api/mcp`,
+      manifest_url: `${SITE_ORIGIN}/.well-known/mcp.json`,
+      server_card_url: `${SITE_ORIGIN}/.well-known/mcp/server-card.json`,
       description: buildServerInstructions(stats),
       capabilities: {
         tools: {
@@ -543,10 +546,16 @@ export function GET() {
       status: 200,
       headers: {
         ...CORS_HEADERS,
+        ...PUBLIC_API_STANDARD_HEADERS,
         "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
       },
     },
   );
+}
+
+export function HEAD() {
+  const res = GET();
+  return new Response(null, { status: res.status, headers: res.headers });
 }
 
 export async function POST(request: Request) {

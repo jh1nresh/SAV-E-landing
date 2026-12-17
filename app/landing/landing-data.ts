@@ -271,11 +271,11 @@ export const EDITORIAL_DESTINATIONS: ReadonlyArray<EditorialDestination> = [
       ko: "타이베이 라오허제 야시장 푸저우 후추빵 노점 실사 사진",
     },
     count: {
-      zh: "73 城 · 5,127 間",
-      zhHans: "73 城 · 5,127 家",
-      en: "73 cities · 5,127 spots",
-      ja: "73都市 · 5,127店",
-      ko: "73개 도시 · 5,127곳",
+      zh: "81 城 · 7,166 間",
+      zhHans: "81 城 · 7,166 家",
+      en: "81 cities · 7,166 spots",
+      ja: "81都市 · 7,166店",
+      ko: "81개 도시 · 7,166곳",
     },
     route: {
       zh: "台北 · 東京 · 上海 · 首爾 · 零業配創作者核對",
@@ -377,11 +377,11 @@ export const EDITORIAL_DESTINATIONS: ReadonlyArray<EditorialDestination> = [
       ko: "해 질 녘 도쿄 타워와 도심 풍경 실사 사진",
     },
     count: {
-      zh: "26+ 篇路線",
-      zhHans: "26+ 篇路线",
-      en: "26+ routes",
-      ja: "26+ ルート",
-      ko: "26+ 코스",
+      zh: "81 篇攻略",
+      zhHans: "81 篇攻略",
+      en: "38+ guides",
+      ja: "81+ ガイド",
+      ko: "81+ 가이드",
     },
     route: {
       zh: "台北 · 上海 · 東京 · 京都 · 1–3 天步行指南",

@@ -1,5 +1,5 @@
-import { searchCleanReviews } from "../../../../../lib/clean-review-engine";
-import { publicProblem } from "../../../../../lib/public-api";
+import { getCatalogStats, searchCleanReviews } from "../../../../../lib/clean-review-engine";
+import { PUBLIC_API_STANDARD_HEADERS, publicProblem } from "../../../../../lib/public-api";
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -42,7 +42,7 @@ export async function GET(request: Request) {
       400,
       "invalid_city",
       "The city parameter must be 64 characters or fewer.",
-      "Pass a city slug such as taipei, shanghai, tokyo, or omit city to search all 73 cities.",
+      `Pass a city slug such as taipei, shanghai, tokyo, or omit city to search all ${getCatalogStats().cities_covered} cities.`,
       CORS_HEADERS,
     );
   }
@@ -109,6 +109,7 @@ export async function GET(request: Request) {
     status: 200,
     headers: {
       ...CORS_HEADERS,
+      ...PUBLIC_API_STANDARD_HEADERS,
       "Cache-Control": CACHE_HEADER,
     },
   });

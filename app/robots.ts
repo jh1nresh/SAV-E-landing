@@ -18,6 +18,7 @@ export const PARAMETER_DISALLOW_PATHS = [
 // Explicit opt-in for major AI search, retrieval, and training crawlers.
 // User-agent: * with Allow: / also permits crawlers not listed individually.
 export const EXPLICIT_AI_CRAWLERS = [
+  "Bingbot",
   "OAI-SearchBot",
   "ChatGPT-User",
   "GPTBot",
@@ -30,6 +31,8 @@ export const EXPLICIT_AI_CRAWLERS = [
   "Applebot",
   "Applebot-Extended",
   "Meta-ExternalAgent",
+  "meta-webindexer",
+  "meta-externalfetcher",
   "DuckAssistBot",
 ] as const;
 
