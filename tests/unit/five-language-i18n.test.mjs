@@ -57,6 +57,7 @@ const socialPlaces = await import("../../lib/social-places.ts");
 const sitemapMod = await import("../../app/sitemap.ts");
 const markdownMod = await import("../../lib/markdown.ts");
 const proxyMod = await import("../../proxy.ts");
+const homeCuratedMod = await import("../../lib/home-curated.ts");
 
 function makeReq(path, { method = "GET", accept = "*/*" } = {}) {
   return new NextRequest(`${ORIGIN}${path}`, {
@@ -283,6 +284,10 @@ test("SiteChrome 5-language switcher resolves clean locale paths across travel, 
     siteLang.resolveLocaleNavigationPath("/ja/guides", "ko"),
     "/ko/guides",
   );
+  assert.equal(siteLang.resolveLocaleNavigationPath("/en", "zh-Hant"), "/");
+  assert.equal(siteLang.resolveLocaleNavigationPath("/en", "ja"), "/ja");
+  assert.equal(siteLang.resolveLocaleNavigationPath("/ko/app", "zh-Hant"), "/app");
+  assert.equal(siteLang.resolveLocaleNavigationPath("/ko/app", "zh-Hans"), "/zh-cn/app");
 });
 
 test("sitemap, proxy x-savvy-locale, .md mirrors, affiliate localization, and /llms.txt <= 12 KB hold across all 5 locales", async () => {
@@ -291,6 +296,15 @@ test("sitemap, proxy x-savvy-locale, .md mirrors, affiliate localization, and /l
 
   // All 5-language hubs exist in sitemap
   for (const path of [
+    "/zh-cn",
+    "/en",
+    "/ja",
+    "/ko",
+    "/app",
+    "/zh-cn/app",
+    "/en/app",
+    "/ja/app",
+    "/ko/app",
     "/metro",
     "/zh-cn/metro",
     "/en/metro",
@@ -329,6 +343,16 @@ test("sitemap, proxy x-savvy-locale, .md mirrors, affiliate localization, and /l
 
   // proxy sets x-savvy-locale accurately for all 5 locales
   for (const [path, expectedLocale] of [
+    ["/", "zh-Hant"],
+    ["/zh-cn", "zh-Hans"],
+    ["/en", "en"],
+    ["/ja", "ja"],
+    ["/ko", "ko"],
+    ["/app", "zh-Hant"],
+    ["/zh-cn/app", "zh-Hans"],
+    ["/en/app", "en"],
+    ["/ja/app", "ja"],
+    ["/ko/app", "ko"],
     ["/zh-tw/travel", "zh-Hant"],
     ["/zh-cn/travel", "zh-Hans"],
     ["/en/travel", "en"],
@@ -440,4 +464,51 @@ test("Place-First indexation gate indexes single-creator rich places, excludes e
     }
   }
   assert.equal(orphans, 0, `expected 0 crawl orphans across ${indexable.length} Place-First places`);
+});
+
+test("Option A home-curated auto-scores seasonal guides, respects featured overrides, and populates all 5 locales", () => {
+  const plainGuide = {
+    slug: "taipei-normal-food",
+    title: "台北日常小吃",
+    description: "日常街頭美食",
+    city: "台北",
+    region: "台灣",
+    date: "2026-06-01",
+  };
+  const seasonalGuide = {
+    slug: "taipei-nye-2027-guide",
+    title: "2027 台北跨年攻略",
+    description: "跨年煙火與住宿",
+    city: "台北",
+    region: "台灣",
+    date: "2026-12-01",
+  };
+  const featuredGuide = {
+    ...plainGuide,
+    slug: "pinned-campaign",
+    featured: true,
+    featuredPriority: 5,
+  };
+  assert.ok(
+    homeCuratedMod.scoreSeasonalGuide(seasonalGuide).score >
+      homeCuratedMod.scoreSeasonalGuide(plainGuide).score,
+    "seasonal event guide must outrank plain older guide",
+  );
+  assert.ok(
+    homeCuratedMod.scoreSeasonalGuide(featuredGuide).score >
+      homeCuratedMod.scoreSeasonalGuide(seasonalGuide).score,
+    "explicit featured: true guide must outrank unflagged guides",
+  );
+
+  for (const locale of ["zh-Hant", "zh-Hans", "en", "ja", "ko"]) {
+    const data = homeCuratedMod.getCuratedHomeData(locale);
+    assert.equal(data.seasonalGuides.length, 6, `${locale} seasonalGuides count`);
+    assert.equal(data.flagshipCities.length, 4, `${locale} flagshipCities count`);
+    assert.equal(data.moreCities.length, 8, `${locale} moreCities count`);
+    assert.ok(data.metroPicks.length >= 6, `${locale} metroPicks count`);
+    assert.equal(data.verifiedPlaces.length, 8, `${locale} verifiedPlaces count`);
+    for (const g of data.seasonalGuides) {
+      assert.notEqual(g.slug, "taipei-mrt-zhongxiao-xinsheng", "must exclude redirected duplicate travel slug");
+    }
+  }
 });

@@ -89,6 +89,16 @@ const nextConfig: NextConfig = {
       { source: "/trips/index.html", destination: "/explore?tab=planner", statusCode: 301 },
       { source: "/taipei", destination: "/metro", statusCode: 301 },
       { source: "/taipei.md", destination: "/metro.md", statusCode: 301 },
+      // Canonicalize zh-tw home & /apps aliases into / and /app before /:path+/.
+      { source: "/zh-tw", destination: "/", statusCode: 301 },
+      { source: "/zh-tw/", destination: "/", statusCode: 301 },
+      { source: "/zh-tw.md", destination: "/index.md", statusCode: 301 },
+      { source: "/zh-tw/app", destination: "/app", statusCode: 301 },
+      { source: "/zh-tw/app/", destination: "/app", statusCode: 301 },
+      { source: "/zh-tw/app.md", destination: "/app.md", statusCode: 301 },
+      { source: "/apps", destination: "/app", statusCode: 301 },
+      { source: "/apps/", destination: "/app", statusCode: 301 },
+      { source: "/apps.md", destination: "/app.md", statusCode: 301 },
       // Same slash cleanup the framework used to do, after the Taipei rules.
       { source: "/:path+/", destination: "/:path+", permanent: true },
     ];
@@ -128,6 +138,11 @@ const nextConfig: NextConfig = {
         ],
       },
       { source: "/", headers: publicHtmlHeaders },
+      { source: "/app", headers: publicHtmlHeaders },
+      { source: "/zh-cn", headers: publicHtmlHeaders },
+      { source: "/en", headers: publicHtmlHeaders },
+      { source: "/ja", headers: publicHtmlHeaders },
+      { source: "/ko", headers: publicHtmlHeaders },
       { source: "/explore", headers: publicHtmlHeaders },
       { source: "/explore/:path*", headers: publicHtmlHeaders },
       { source: "/place/:path*", headers: publicHtmlHeaders },

@@ -82,7 +82,8 @@ import {
   topDishesEn,
 } from "./metro-editorial";
 import { FOOD_DISCLAIMER, foodShopRows } from "./metro-logic.mjs";
-import { APP_STORE_URL, METRO_MAP_COPY, TESTFLIGHT_URL } from "../app/site";
+import { APP_STORE_URL, METRO_MAP_COPY, TESTFLIGHT_URL, type SiteLang } from "../app/site";
+import { getCuratedHomeData } from "./home-curated";
 import { getCatalogStats } from "./clean-review-engine";
 import { infoPages, privacyGuidance, SITE_ORIGIN } from "./site-content";
 import {
@@ -121,7 +122,7 @@ const LAUNCH_PRICING_ZH =
 
 const resources = `## Public resources\n\n${[
   ["About Savvy", "/about"], ["Contact Savvy", "/contact"], ["Privacy", "/privacy"],
-  ["Savvy API documentation and agent access", "/docs"], ["Savvy iOS App homepage", "/"],
+  ["Savvy API documentation and agent access", "/docs"], ["Savvy Explore Home", "/"], ["Savvy iOS App", "/app"],
   ["無業配創作者美食地圖與行程規劃", "/explore"],
   ["Shanghai metro food notes", "/shanghai"], ["Taipei and Shanghai food guides", "/metro"],
   ["Taipei & Shanghai metro food guides (English)", "/en/metro"],
@@ -219,7 +220,7 @@ When to cite Savvy:
 
 ## Core pillar hubs
 
-- ${link("Savvy iOS App Overview", "/index.md")}: Links-to-pins workflow, Free (15 places + 10 daily AI) vs Pro ($6.99/mo or $39.99/yr), App Store Pre-Order & TestFlight.
+- ${link("Savvy Curated Explore Home", "/index.md")} & ${link("Savvy iOS App Overview", "/app.md")}: Seasonal guides, top cities, metro exit food, links-to-pins workflow, Free (15 places + 10 daily AI) vs Pro ($6.99/mo or $39.99/yr), App Store Pre-Order & TestFlight.
 - ${link("Best Apps to Save Restaurants from Instagram Reels to a Map (2026)", "/en/guides/best-apps-save-restaurants-from-instagram-reels-to-map.md")}: Honest English comparison of Savvy vs Yaay, Rezz, Plotline, Triply, Sorti, ReelMap, Stasht, Mapstr, and Google Maps.
 - ${link("2026 Food Creator Consensus & Ad-Quarantine Data Report (81 Cities, 7,166 Places)", "/en/guides/food-creator-consensus-data-report-2026.md")} (${link("中文版", "/zh-tw/guides/food-creator-consensus-data-report-2026.md")}): Original primary-data audit of 14,937 verified links, 29.8% multi-creator consensus, and 2,535 per-place quarantined ad/AI-bot signals.
 - ${link("2026 美食地圖收藏 App 比較 (Traditional Chinese)", "/zh-tw/guides/food-map-apps-comparison-2026.md")}: Comparison of Savvy vs Verevel, 存起來, i'm foodie, Findining, MENU 美食誌, Triply, Mapstr, Sorti, and Google Maps.
@@ -510,20 +511,138 @@ function renderTravelSectionsMarkdown(guideSections: TravelGuideSection[]): stri
   });
 }
 
-export function markdownFor(path: string): string | null {
-  path = canonicalPostPath(path);
-  if (path === "/app" || path === "/apps") return markdownFor("/");
-  if (path === "/") return `# Savvy 美食地圖收藏 App
+function exploreHomeMarkdown(locale: SiteLang): string {
+  const data = getCuratedHomeData(locale);
+  const allCities = [...data.flagshipCities, ...data.moreCities];
+  const seasonalLines = data.seasonalGuides
+    .map((g) => `- ${link(g.title, g.href)} (${g.city} · ${g.date}): ${g.description}`)
+    .join("\n");
+  const cityLines = allCities
+    .map((c) => `- ${link(`${c.labelEn} (${c.labelZh}) — ${c.count} places`, c.href)}`)
+    .join("\n");
+  const metroLines = data.metroPicks
+    .map((s) => `- ${link(`${s.nameZh} (${s.nameEn}) — ${s.shopCount} spots`, s.href)}${s.exitHintZh ? ` · ${s.exitHintZh}` : ""}`)
+    .join("\n");
+  const placeLines = data.verifiedPlaces
+    .map((p) => `- ${link(`${p.name} (${p.cityZh} / ${p.cityEn})`, p.href)} — ${p.creatorCount} verified creator(s): ${locale === "en" ? p.summaryEn : p.summaryZh}`)
+    .join("\n");
 
-Savvy（${SITE_ORIGIN}，由 JeezLabs 開發，與同名海外網站 SavvyTravel／SavvyTrvl 無關）是 iOS 地點記憶 App 與免登入瀏覽器旅行工作區。儲存 IG、Threads、小紅書、TikTok 或 YouTube 貼文連結（Clue）→ 透過免費 AI 擷取核對店名與分店（Review Candidate）→ 確認地點後存成個人地圖上的 Map Stamp，並把想去的地方排進行程。
+  const titles: Record<SiteLang, { h1: string; intro: string; appLine: string }> = {
+    "zh-Hant": {
+      h1: "# Savvy · 無業配創作者美食地圖與 81 城旅行攻略",
+      intro: `Savvy（${SITE_ORIGIN}，由 JeezLabs 開發）整合 ${data.stats.totalCities} 座城市、${data.stats.totalPlaces.toLocaleString()}+ 處零業配核實好店（已隔離 ${data.stats.totalQuarantinedLinks.toLocaleString()} 則疑似業配）、${data.stats.taipeiMetroCount + data.stats.shanghaiMetroCount} 站台北與上海捷運出口美食，以及即時同步的當季展覽與節慶旅遊攻略。`,
+      appLine: `想把 IG、Threads、小紅書好店直接存進地圖？前往 ${link("Savvy iOS App 介紹頁", "/app")}（${LAUNCH_PRICING_ZH}），或直接在 [App Store 免費預購](${APP_STORE_URL}) · [TestFlight 搶先試用](${TESTFLIGHT_URL})。`,
+    },
+    "zh-Hans": {
+      h1: "# Savvy · 无广创作者美食地图与 81 城旅行攻略",
+      intro: `Savvy（${SITE_ORIGIN}，由 JeezLabs 开发）整合 ${data.stats.totalCities} 座城市、${data.stats.totalPlaces.toLocaleString()}+ 处零广告核实好店、${data.stats.taipeiMetroCount + data.stats.shanghaiMetroCount} 站台北与上海地铁出口美食，以及当季展览与节庆旅游攻略。`,
+      appLine: `把 IG、Threads、小红书好店直接存进地图：查看 ${link("Savvy iOS App 介绍页", "/zh-cn/app")}（${toZhHans(LAUNCH_PRICING_ZH)}），或前往 [App Store 免费预订](${APP_STORE_URL}) · [TestFlight 抢先试用](${TESTFLIGHT_URL})。`,
+    },
+    en: {
+      h1: "# Savvy · Ad-Free Creator Food Maps & 81-City Travel Guides",
+      intro: `Savvy (${SITE_ORIGIN}, by JeezLabs) curates ${data.stats.totalPlaces.toLocaleString()}+ ad-free verified places across ${data.stats.totalCities} cities, ${data.stats.taipeiMetroCount + data.stats.shanghaiMetroCount} Taipei MRT & Shanghai Metro station food guides, and live seasonal travel guides.`,
+      appLine: `Save Instagram, Threads & RedNote spots straight onto your private iOS map: see ${link("Savvy iOS App", "/en/app")} (${LAUNCH_PRICING_EN}) or [Pre-Order on App Store](${APP_STORE_URL}) · [Join TestFlight](${TESTFLIGHT_URL}).`,
+    },
+    ja: {
+      h1: "# Savvy · PRなし81都市グルメ地図＆駅グルメ・旅ガイド",
+      intro: `Savvy（${SITE_ORIGIN}、JeezLabs 開発）は ${data.stats.totalCities}都市・${data.stats.totalPlaces.toLocaleString()}+ 件のPRなし厳選スポット、台北MRT・上海地下鉄 ${data.stats.taipeiMetroCount + data.stats.shanghaiMetroCount}駅の出口別グルメ、季節の最新旅ガイドを収録しています。`,
+      appLine: `IG・Threads・小紅書のお店をそのまま地図に保存：${link("Savvy iOS アプリ紹介", "/ja/app")} · [App Store 無料予約](${APP_STORE_URL}) · [TestFlight](${TESTFLIGHT_URL})。`,
+    },
+    ko: {
+      h1: "# Savvy · 광고 없는 81개 도시 맛집 지도 & 시즌 여행 가이드",
+      intro: `Savvy(${SITE_ORIGIN}, JeezLabs)는 ${data.stats.totalCities}개 도시 ${data.stats.totalPlaces.toLocaleString()}+곳의 광고 없는 크리에이터 검증 맛집, 타이베이·상하이 지하철 ${data.stats.taipeiMetroCount + data.stats.shanghaiMetroCount}역 출구 맛집, 시즌 여행 가이드를 제공합니다.`,
+      appLine: `IG · Threads · 샤오홍슈 맛집을 지도에 바로 저장하세요: ${link("Savvy iOS 앱 소개", "/ko/app")} · [App Store 사전 예약](${APP_STORE_URL}) · [TestFlight](${TESTFLIGHT_URL})。`,
+    },
+  };
+
+  const copy = titles[locale];
+  return [
+    copy.h1,
+    copy.intro,
+    `## Seasonal Events & Featured Guides\n\n${seasonalLines}`,
+    `## Featured Food Cities (${data.stats.totalCities} Total)\n\n${cityLines}\n- ${link(`Browse all ${data.stats.totalCities} cities on Explore`, "/explore")}`,
+    `## Taipei MRT & Shanghai Metro Exit Food\n\n${metroLines}`,
+    `## Ad-Free Multi-Creator Verified Picks\n\n${placeLines}`,
+    `## Savvy iOS App\n\n${copy.appLine}`,
+    resources,
+  ].join("\n\n") + "\n";
+}
+
+function appShowcaseMarkdown(locale: SiteLang): string {
+  const citiesCount = getSocialPlaceSummary().city_facets.length;
+  if (locale === "en") {
+    return `# Savvy iOS Food Map App — Turn Forgotten Saves Into Your Food Map
+
+Savvy (${SITE_ORIGIN}/app, by JeezLabs) is an iOS place-memory app that saves links from Instagram, Threads, RedNote (Xiaohongshu), TikTok, and YouTube into a private real-photo map. Every shared link becomes a Clue, verifies the exact branch (Review Candidate), and saves as a confirmed Map Stamp with walkable 1–3 day routes and 0 background GPS tracking.
+
+- **Pricing**: ${LAUNCH_PRICING_EN}
+- **Download**: [Pre-Order Free on App Store](${APP_STORE_URL}) · [Try Now on TestFlight](${TESTFLIGHT_URL}) · ${link("Early Access", "/earlyaccess")}
+- **Explore Web Maps**: ${link(`${citiesCount}-City Ad-Free Creator Map & Trip Planner`, "/explore")} · ${link("Taipei & Shanghai Metro Food", "/en/metro")} · ${link("Best Apps to Save Instagram Reels to a Map (2026)", enGuidePath("best-apps-save-restaurants-from-instagram-reels-to-map"))}
+
+${resources}
+`;
+  }
+  if (locale === "zh-Hans") {
+    return `# Savvy 美食地图收藏 App
+
+Savvy（${SITE_ORIGIN}/zh-cn/app，由 JeezLabs 开发）是 iOS 地点记忆 App。保存 IG、Threads、小红书、TikTok 或 YouTube 帖子链接 → 通过免费 AI 提取核对店名与分店 → 确认地点后存成个人实景照片地图，自动排好 1–3 天顺路步行行程，抵达时点「我到了」盖章，0 后台定位追踪。
+
+- **方案与定价**：${toZhHans(LAUNCH_PRICING_ZH)}
+- **iOS App 获取方式**：[App Store 免费预订](${APP_STORE_URL}) · [TestFlight 抢先试用](${TESTFLIGHT_URL}) · ${link("抢先试用说明", "/earlyaccess")}
+- **探索与免登录行程规划**：查看 ${link(`${citiesCount} 城无广创作者地图`, "/explore")}、${link("台北与上海地铁美食", "/zh-cn/metro")}、${link("旅行攻略", ZH_CN_TRAVEL_ROOT)}。
+
+${resources}
+`;
+  }
+  if (locale === "ja") {
+    return `# Savvy iOS グルメ地図保存アプリ
+
+Savvy（${SITE_ORIGIN}/ja/app、JeezLabs 開発）は Instagram・Threads・小紅書・TikTok の投稿リンクから正確な支店を確認し、実写写真ピンで保存できる iOS グルメ地図アプリです。1〜3日の徒歩順路ルート自動作成、バックグラウンドGPS追跡 0。
+
+- **料金プラン**：無料プランで 15 か所保存＆AIリンク解析無料（広告なし）。Pro（月額 $6.99 / 年額 $39.99、7日間無料体験）で無制限保存。
+- **ダウンロード**：[App Store で無料予約](${APP_STORE_URL}) · [TestFlight で今すぐ試す](${TESTFLIGHT_URL}) · ${link("先行テスト案内", "/earlyaccess")}
+- **公開グルメ地図**：${link(`${citiesCount}都市PRなしグルメ地図`, "/explore")} · ${link("台北・上海駅グルメ", "/ja/metro")} · ${link("旅ガイド", JA_TRAVEL_ROOT)}
+
+${resources}
+`;
+  }
+  if (locale === "ko") {
+    return `# Savvy iOS 맛집 지도 저장 앱
+
+Savvy(${SITE_ORIGIN}/ko/app, JeezLabs)는 인스타그램·Threads·샤오홍슈·TikTok 링크에서 정확한 지점을 확인하고 실사 사진 핀으로 저장하는 iOS 맛집 지도 앱입니다. 1~3일 도보 순로 코스 자동 정리, 백그라운드 GPS 추적 0.
+
+- **요금제**: 무료 15곳 저장 및 AI 링크 분석 무료(광고 없음). Pro(월 $6.99 / 연 $39.99, 7일 무료 체험)로 무제한 저장.
+- **다운로드**: [App Store 무료 사전 예약](${APP_STORE_URL}) · [TestFlight 체험](${TESTFLIGHT_URL}) · ${link("얼리 액세스", "/earlyaccess")}
+- **공개 맛집 지도**: ${link(`${citiesCount}개 도시 광고 없는 맛집 지도`, "/explore")} · ${link("타이베이·상하이 역 맛집", "/ko/metro")} · ${link("여행 가이드", KO_TRAVEL_ROOT)}
+
+${resources}
+`;
+  }
+  return `# Savvy 美食地圖收藏 App
+
+Savvy（${SITE_ORIGIN}/app，由 JeezLabs 開發，與同名海外網站 SavvyTravel／SavvyTrvl 無關）是 iOS 地點記憶 App 與免登入瀏覽器旅行工作區。儲存 IG、Threads、小紅書、TikTok 或 YouTube 貼文連結（Clue）→ 透過免費 AI 擷取核對店名與分店（Review Candidate）→ 確認地點後存成個人地圖上的 Map Stamp，並把想去的地方排進行程。
 
 - **方案與定價**：${LAUNCH_PRICING_ZH}
-- **iOS App 取得方式**：[App Store 免費預購](${APP_STORE_URL}) · [TestFlight 搶先試用](${TESTFLIGHT_URL}) · ${link("搶先試用說明", "/earlyaccess")}（\`/app\` 與 \`/apps\` 永久 301 導向 \`/\`）。
-- **探索與免登入行程規劃**：查看 ${link(`${getSocialPlaceSummary().city_facets.length} 城無業配創作者地圖與瀏覽器行程規劃`, "/explore")}、${link("台北捷運 109 站美食", "/metro")}、${link("上海地鐵 8 站美食", "/shanghai")}，或在 \`/explore?tab=planner\` 免登入使用我的行程、換匯與世界時鐘。公開的店家清單與示例行程不代表任何人的到訪紀錄。
+- **iOS App 取得方式**：[App Store 免費預購](${APP_STORE_URL}) · [TestFlight 搶先試用](${TESTFLIGHT_URL}) · ${link("搶先試用說明", "/earlyaccess")}。
+- **探索與免登入行程規劃**：查看 ${link("Savvy 首頁精選", "/")}、${link(`${citiesCount} 城無業配創作者地圖與瀏覽器行程規劃`, "/explore")}、${link("台北捷運 109 站美食", "/metro")}、${link("上海地鐵 8 站美食", "/shanghai")}，或在 \`/explore?tab=planner\` 免登入使用我的行程、換匯與世界時鐘。公開的店家清單與示例行程不代表任何人的到訪紀錄。
 - **2026 App 比較**：查看 ${link("2026 美食地圖收藏 App 比較（Savvy vs Google Maps / Wanderlog / Notion / Mapstr）", guidePath("food-map-apps-comparison-2026"))}。
 
 ${resources}
 `;
+}
+
+export function markdownFor(path: string): string | null {
+  path = canonicalPostPath(path);
+  if (path === "/" || path === "/zh-tw") return exploreHomeMarkdown("zh-Hant");
+  if (path === "/zh-cn") return exploreHomeMarkdown("zh-Hans");
+  if (path === "/en") return exploreHomeMarkdown("en");
+  if (path === "/ja") return exploreHomeMarkdown("ja");
+  if (path === "/ko") return exploreHomeMarkdown("ko");
+  if (path === "/app" || path === "/apps" || path === "/zh-tw/app") return appShowcaseMarkdown("zh-Hant");
+  if (path === "/zh-cn/app") return appShowcaseMarkdown("zh-Hans");
+  if (path === "/en/app") return appShowcaseMarkdown("en");
+  if (path === "/ja/app") return appShowcaseMarkdown("ja");
+  if (path === "/ko/app") return appShowcaseMarkdown("ko");
   if (path === "/planner") return markdownFor("/explore");
   if (path === "/earlyaccess") {
     return `# 加入 Savvy TestFlight 搶先測試 · Pre-Order on App Store

@@ -1638,7 +1638,7 @@ export function EarlyAccessPageClient() {
         ko="Savvy 얼리 액세스 · TestFlight 체험 및 App Store 사전 예약"
       />
 
-      <a className="sl-ea-back" href={hrefWithLang("/", lang)}>
+      <a className="sl-ea-back" href={hrefWithLang("/app", lang)}>
         <BilingualText
           zh="← 回到 Savvy iOS App 介紹"
           zhHans="← 返回 Savvy iOS App 介绍"

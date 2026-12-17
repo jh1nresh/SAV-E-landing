@@ -18,11 +18,12 @@ Outputs `.verify-evidence/<timestamp>/evidence.json` + full-page mobile (`390×8
 
 | Surface | Route(s) | Source |
 | --- | --- | --- |
-| Landing / Home | `/`, `/zh-tw`, `/en`, `/landing` | `app/page.tsx`, `app/zh-tw/`, `app/en/`, `app/landing/` |
-| Taipei Metro Food Guides | `/metro`, `/metro/[station]` | `app/metro/`, generated from `data/metro.json` via `scripts/build-metro.mjs` |
-| Explore / Social Places | `/explore`, `/place/[slug]`, `/p/[slug]` | `app/explore/`, `app/place/`, `app/p/` |
-| Editorial / Trips / Shanghai | `/trips`, `/shanghai`, `/list` | `app/trips/`, `app/shanghai/`, `app/list/` |
-| Chrome & Design Tokens | global | `app/SiteChrome.tsx`, `app/globals.css`, `app/sakura-editorial.css` |
+| Curated Explore Home (5-Locale) | `/`, `/zh-cn`, `/en`, `/ja`, `/ko` | `app/page.tsx`, `app/components/ExploreHomeView.tsx`, `lib/home-curated.ts` |
+| iOS App Showcase (5-Locale) | `/app`, `/zh-cn/app`, `/en/app`, `/ja/app`, `/ko/app`, `/earlyaccess` | `app/app/page.tsx`, `app/components/AppShowcasePage.tsx`, `app/landing/` |
+| Taipei & Shanghai Metro Food Guides | `/metro`, `/metro/[station]`, `/{zh-cn,en,ja,ko}/metro`, `/shanghai` | `app/metro/`, `app/shanghai/`, `app/components/LocalizedMetroViews.tsx` |
+| Explore / Social Places & Planner | `/explore`, `/explore/[city]`, `/place/[slug]`, `/p/[slug]` | `app/explore/`, `app/place/`, `app/p/` |
+| Travel Guides & Posts | `/{zh-tw,zh-cn,en,ja,ko}/travel`, `/zh-tw/posts`, `/{zh-tw,zh-cn,en,ja,ko}/guides` | `app/components/TravelGuideViews.tsx`, `app/zh-tw/posts/`, `app/zh-tw/guides/` |
+| Chrome & Design Tokens | global | `app/SiteChrome.tsx`, `app/globals.css`, `app/sakura-editorial.css`, `app/components/explore-home.css` |
 
 ## Deterministic Gates (`package.json`)
 

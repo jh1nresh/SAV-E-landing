@@ -89,6 +89,8 @@ export type TravelGuide = {
   city: string;
   date: string;
   description: string;
+  featured?: boolean;
+  featuredPriority?: number;
   images?: TravelGuideImage[];
   tldr?: string[];
   faqs?: { q: string; a: string }[];

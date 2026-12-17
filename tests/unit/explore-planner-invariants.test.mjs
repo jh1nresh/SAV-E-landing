@@ -338,21 +338,21 @@ test("parsePlannerHashRoute, buildAppRedirectUrl & resolveExploreTabState handle
   // Frozen Overlord Replay Seed #4b: case-insensitive #TRIP/<id>
   assert.deepEqual(parsePlannerHashRoute("#TRIP/shanghai-walk"), { kind: "trip", tripId: "shanghai-walk" });
 
-  // #app redirect preserves supported ?lang= and strips tab=planner / #app
-  assert.equal(buildAppRedirectUrl(""), "/");
-  assert.equal(buildAppRedirectUrl("?tab=planner"), "/");
-  assert.equal(buildAppRedirectUrl("?tab=planner&lang=zh-TW"), "/");
-  assert.equal(buildAppRedirectUrl("?tab=planner&lang=zh-Hant"), "/");
-  assert.equal(buildAppRedirectUrl("?tab=planner&lang=ja"), "/?lang=ja");
-  assert.equal(buildAppRedirectUrl("?tab=planner&lang=ja_JP"), "/?lang=ja");
-  assert.equal(buildAppRedirectUrl("?tab=planner&lang=en-US"), "/?lang=en");
-  assert.equal(buildAppRedirectUrl("?tab=planner&lang=zh-CN"), "/?lang=zh-Hans");
-  assert.equal(buildAppRedirectUrl("?tab=planner&lang=ko_KR"), "/?lang=ko");
-  assert.equal(buildAppRedirectUrl("?tab=planner&lang=fr"), "/");
+  // #app redirect routes to /app, preserves supported ?lang=, and strips tab=planner / #app
+  assert.equal(buildAppRedirectUrl(""), "/app");
+  assert.equal(buildAppRedirectUrl("?tab=planner"), "/app");
+  assert.equal(buildAppRedirectUrl("?tab=planner&lang=zh-TW"), "/app");
+  assert.equal(buildAppRedirectUrl("?tab=planner&lang=zh-Hant"), "/app");
+  assert.equal(buildAppRedirectUrl("?tab=planner&lang=ja"), "/app?lang=ja");
+  assert.equal(buildAppRedirectUrl("?tab=planner&lang=ja_JP"), "/app?lang=ja");
+  assert.equal(buildAppRedirectUrl("?tab=planner&lang=en-US"), "/app?lang=en");
+  assert.equal(buildAppRedirectUrl("?tab=planner&lang=zh-CN"), "/app?lang=zh-Hans");
+  assert.equal(buildAppRedirectUrl("?tab=planner&lang=ko_KR"), "/app?lang=ko");
+  assert.equal(buildAppRedirectUrl("?tab=planner&lang=fr"), "/app");
 
   assert.deepEqual(resolveExploreTabState("?tab=planner&lang=ja", "#app"), {
     kind: "redirect",
-    to: "/?lang=ja",
+    to: "/app?lang=ja",
   });
   assert.deepEqual(resolveExploreTabState("?tab=planner", ""), {
     kind: "tab",

@@ -258,12 +258,23 @@ test("(f) BilingualText emits single-locale SSR markup, homepage is static with 
   assert.match(bilingualMatch[0], /resolveMultiLang\(props,\s*lang\)/);
 
   const homeSrc = readFileSync(join(repoRoot, "app/page.tsx"), "utf8");
+  const homeViewSrc = readFileSync(join(repoRoot, "app/components/ExploreHomeView.tsx"), "utf8");
   assert.doesNotMatch(homeSrc, /searchParams/, "app/page.tsx must not read searchParams so / can be statically cached");
-  assert.match(homeSrc, /"@type":\s*"SearchAction"/);
-  assert.match(homeSrc, /"@type":\s*"FAQPage"/);
-  assert.match(homeSrc, /"@type":\s*"Offer"/);
-  assert.match(homeSrc, /id6769216556/);
-  assert.match(homeSrc, /https:\/\/jeezlabs\.io/);
+  assert.doesNotMatch(homeSrc, /ExploreClient/, "app/page.tsx must not import heavy ExploreClient");
+  assert.doesNotMatch(homeViewSrc, /ExploreClient/, "ExploreHomeView must not import heavy ExploreClient");
+  assert.match(homeViewSrc, /"@type":\s*"SearchAction"/);
+  assert.match(homeViewSrc, /"@type":\s*"ItemList"/);
+  assert.match(homeViewSrc, /\/app#app/);
+  assert.match(homeViewSrc, /https:\/\/jeezlabs\.io/);
+
+  const appPageSrc = readFileSync(join(repoRoot, "app/app/page.tsx"), "utf8");
+  const appShowcaseSrc = readFileSync(join(repoRoot, "app/components/AppShowcasePage.tsx"), "utf8");
+  assert.doesNotMatch(appPageSrc, /searchParams/, "app/app/page.tsx must not read searchParams so /app can be statically cached");
+  assert.match(appShowcaseSrc, /"@type":\s*"SoftwareApplication"/);
+  assert.match(appShowcaseSrc, /"@type":\s*"FAQPage"/);
+  assert.match(appShowcaseSrc, /"@type":\s*"Offer"/);
+  assert.match(appShowcaseSrc, /\/app#app/);
+  assert.match(homeViewSrc, /id6769216556/);
 
   const conveyorSrc = readFileSync(join(repoRoot, "app/landing/LinksToPinsConveyor.tsx"), "utf8");
   const highPriorityMatches = conveyorSrc.match(/fetchPriority=/g) ?? [];
