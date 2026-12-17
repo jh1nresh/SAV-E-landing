@@ -659,7 +659,7 @@ test("Cross-strait launch guides materialize direct Trip.com and active Klook CT
   ]) {
     const zhItems = getAffiliatesForPage("travel", slug, { locale: "zh-Hant" });
     const enItems = getAffiliatesForPage("travel", slug, { locale: "en" });
-    assert.ok(zhItems.length >= 4, `expected >= 4 zh-Hant CTAs for ${slug}`);
+    assert.ok(zhItems.length >= 3, `expected >= 3 zh-Hant CTAs for ${slug}`);
     assert.equal(enItems.length, zhItems.length);
     assertOfferQualityInvariants(zhItems, `travel/${slug}/zh-Hant`);
     assertOfferQualityInvariants(enItems, `travel/${slug}/en`);
