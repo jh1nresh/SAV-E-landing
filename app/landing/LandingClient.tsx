@@ -731,7 +731,7 @@ const LAUNCH_ACTS = [
 
 const PROOF_METRICS = [
   {
-    value: "73",
+    value: "81",
     label: {
       zh: "涵蓋城市",
       zhHans: "覆盖城市",
@@ -741,7 +741,7 @@ const PROOF_METRICS = [
     },
   },
   {
-    value: "5,127",
+    value: "7,166",
     label: {
       zh: "實拍核對店家",
       zhHans: "实拍核对店铺",
@@ -791,20 +791,20 @@ const LAUNCH_SPECS = [
     },
   },
   {
-    value: "AI",
+    value: "10/day",
     label: {
-      zh: "免費連結解析",
-      zhHans: "免费链接解析",
-      en: "Free AI extraction",
-      ja: "AI リンク解析無料",
-      ko: "무료 AI 링크 분석",
+      zh: "每日免費 Savvy AI",
+      zhHans: "每日免费 Savvy AI",
+      en: "Daily free Savvy AI",
+      ja: "毎日無料の Savvy AI",
+      ko: "일 10회 무료 Savvy AI",
     },
     sub: {
-      zh: "IG · Threads · 小紅書不鎖牆",
-      zhHans: "IG · Threads · 小红书不锁墙",
-      en: "Included on free tier",
-      ja: "無料プランからそのまま利用",
-      ko: "무료 플랜 기본 포함",
+      zh: "IG · Threads · 小紅書連結解析",
+      zhHans: "IG · Threads · 小红书链接解析",
+      en: "IG · Threads · RedNote extraction",
+      ja: "IG・Threads・小紅書リンク解析",
+      ko: "IG · Threads · 샤오홍슈 링크 분석",
     },
   },
   {
@@ -817,11 +817,11 @@ const LAUNCH_SPECS = [
       ko: "7일 무료 Pro 체험",
     },
     sub: {
-      zh: "無限收藏與完整 1–3 天路線",
-      zhHans: "无限收藏与完整 1–3 天路线",
-      en: "Unlimited places & route loops",
-      ja: "無制限保存＆1–3日順路ルート",
-      ko: "무제한 저장 및 1–3일 코스",
+      zh: "無限收藏與 AI · $6.99/月或 $39.99/年",
+      zhHans: "无限收藏与 AI · $6.99/月或 $39.99/年",
+      en: "Unlimited places & AI · $6.99/mo or $39.99/yr",
+      ja: "無制限保存＆AI · $6.99/月・$39.99/年",
+      ko: "무제한 저장·AI · $6.99/월·$39.99/년",
     },
   },
   {
@@ -1378,11 +1378,11 @@ export function LandingClient() {
             </p>
             <a className="sl-inline-link" href={hrefWithLang("/explore", lang)}>
               <BilingualText
-                zh="前往全部 73 城"
-                zhHans="前往全部 73 城"
-                en="Explore all 73 cities"
-                ja="73都市すべてを見る"
-                ko="73개 도시 모두 보기"
+                zh="前往全部 81 城"
+                zhHans="前往全部 81 城"
+                en="Explore all 81 cities"
+                ja="81都市すべてを見る"
+                ko="81개 도시 모두 보기"
               />
               <ArrowUpRightIcon />
             </a>
@@ -1520,11 +1520,11 @@ export function LandingClient() {
                 <div className="sl-faq-answer">
                   <p>
                     <BilingualText
-                      zh="免費版即可收藏 15 個已確認地點，AI 連結解析完全免費不鎖牆，所有收藏與印章永久保留、零廣告。需要無限收藏與完整 1–3 天行程排程時，可開啟 7 天免費 Pro 試用。"
-                      zhHans="免费版即可收藏 15 个已确认地点，AI 链接解析完全免费不锁墙，所有收藏与印章永久保留、零广告。需要无限收藏与完整 1–3 天行程排程时，可开启 7 天免费 Pro 试用。"
-                      en="Free includes 15 confirmed saved places with AI link extraction included free, zero ads, and your saved spots never disappear. Upgrade when you want unlimited places and full route planning, starting with a 7-day free Pro trial."
-                      ja="無料プランで15か所まで保存でき、AIリンク解析も無料で利用できます。広告ゼロで保存データも消えません。無制限の保存とルート作成には Pro の7日間無料体験を用意しています。"
-                      ko="무료 플랜에서 15곳까지 저장할 수 있으며 AI 링크 분석도 무료로 제공됩니다. 광고가 없고 저장 기록은 그대로 유지되며, 무제한 저장은 7일 무료 Pro 체험으로 시작할 수 있습니다."
+                      zh="免費版即可收藏 15 個已確認地點與每日 10 次 Savvy AI（AI 連結解析免費開放、零廣告），所有收藏與印章永久保留。需要無限收藏與無限 Savvy AI 時，可升級 Pro（美國基準 $6.99/月或 $39.99/年，年訂享 7 天免費試用）。"
+                      zhHans="免费版即可收藏 15 个已确认地点与每日 10 次 Savvy AI（AI 链接解析免费开放、零广告），所有收藏与印章永久保留。需要无限收藏与无限 Savvy AI 时，可升级 Pro（美国基准 $6.99/月或 $39.99/年，年订享 7 天免费试用）。"
+                      en="Free includes 15 confirmed saved places and 10 daily Savvy AI requests (AI link extraction included on Free, zero ads), and your saved spots never disappear. Savvy Pro ($6.99/mo or $39.99/yr US base, with a 7-day free trial on Annual) unlocks unlimited saved places and Savvy AI."
+                      ja="無料プランで15か所まで保存と1日10回の Savvy AI（AIリンク解析を含む・広告ゼロ）が利用できます。無制限の保存と Savvy AI は Pro プラン（米国基準 $6.99/月または $39.99/年、年額7日間無料体験）で解放されます。"
+                      ko="무료 플랜은 15곳 저장과 하루 10회 Savvy AI(AI 링크 분석 포함·무광고)를 제공합니다. 무제한 저장과 Savvy AI는 Pro 플랜(미국 기준 월 $6.99 / 연 $39.99, 연간 7일 무료 체험)으로 업그레이드해 이용할 수 있습니다."
                     />
                   </p>
                 </div>

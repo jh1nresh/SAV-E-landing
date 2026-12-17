@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { safeJsonLd } from "../../lib/metro-guide.mjs";
-import { PRODUCT_TERMS, SITE_ORIGIN } from "../../lib/site-content";
+import { buildOrganizationNode, PRODUCT_TERMS, SITE_ORIGIN } from "../../lib/site-content";
 import { APP_STORE_URL, TESTFLIGHT_URL, localePathPrefix, type SiteLang } from "../site";
 import { LandingClient } from "../landing/LandingClient";
-import { ORG_SAME_AS } from "./ExploreHomeView";
 
 interface AppLocaleMeta {
   title: string;
@@ -92,7 +91,7 @@ const APP_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<{ question: string; answ
     {
       question: "免費版可以用到哪些功能？Pro 方案怎麼算？",
       answer:
-        "免費版即可收藏 15 個已確認地點，AI 連結解析完全免費不鎖牆，所有收藏與印章永久保留、零廣告。需要無限收藏與完整 1–3 天行程排程時，可開啟 7 天免費 Pro 試用。",
+        "免費版即可收藏 15 個已確認地點與每日 10 次 Savvy AI（AI 連結解析免費開放、零廣告），所有收藏與印章永久保留。需要無限收藏與無限 Savvy AI 時，可升級 Pro（美國基準 $6.99/月或 $39.99/年，年訂享 7 天免費試用）。",
     },
     {
       question: "按「我到了」會在背景一直開著 GPS 嗎？",
@@ -113,7 +112,7 @@ const APP_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<{ question: string; answ
     {
       question: "免费版可以用到哪些功能？Pro 方案怎么算？",
       answer:
-        "免费版即可收藏 15 个已确认地点，AI 链接解析完全免费不锁墙，所有收藏与印章永久保留、零广告。需要无限收藏与完整 1–3 天行程排程时，可开启 7 天免费 Pro 试用。",
+        "免费版即可收藏 15 个已确认地点与每日 10 次 Savvy AI（AI 链接解析免费开放、零广告），所有收藏与印章永久保留。需要无限收藏与无限 Savvy AI 时，可升级 Pro（美国基准 $6.99/月或 $39.99/年，年订享 7 天免费试用）。",
     },
     {
       question: "点「我到了」会在后台一直开着 GPS 吗？",
@@ -134,7 +133,7 @@ const APP_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<{ question: string; answ
     {
       question: "What is included for free, and how does Pro work?",
       answer:
-        "Free includes 15 confirmed saved places with AI link extraction included free, zero ads, and your saved spots never disappear. Upgrade when you want unlimited places and full route planning, starting with a 7-day free Pro trial.",
+        "Free includes 15 confirmed saved places and 10 daily Savvy AI requests (AI link extraction included on Free, zero ads), and your saved spots never disappear. Savvy Pro ($6.99/mo or $39.99/yr US base, with a 7-day free trial on Annual) unlocks unlimited saved places and Savvy AI.",
     },
     {
       question: "Does tapping Arrived run background GPS tracking?",
@@ -155,7 +154,7 @@ const APP_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<{ question: string; answ
     {
       question: "無料プランの範囲と Pro プランの仕組みは？",
       answer:
-        "無料プランで15か所まで保存でき、AIリンク解析も無料で利用できます。広告ゼロで保存データも消えません。無制限の保存とルート作成には Pro の7日間無料体験を用意しています。",
+        "無料プランで15か所まで保存と1日10回の Savvy AI（AIリンク解析を含む・広告ゼロ）が利用できます。無制限の保存と Savvy AI は Pro プラン（米国基準 $6.99/月または $39.99/年、年額7日間無料体験）で解放されます。",
     },
     {
       question: "「着いた」機能はバックグラウンドでGPSを追跡しますか？",
@@ -176,7 +175,7 @@ const APP_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<{ question: string; answ
     {
       question: "무료 플랜과 Pro 플랜은 어떻게 다른가요?",
       answer:
-        "무료 플랜에서 15곳까지 저장할 수 있으며 AI 링크 분석도 무료로 제공됩니다. 광고가 없고 저장 기록은 그대로 유지되며, 무제한 저장은 7일 무료 Pro 체험으로 시작할 수 있습니다.",
+        "무료 플랜은 15곳 저장과 하루 10회 Savvy AI(AI 링크 분석 포함·무광고)를 제공합니다. 무제한 저장과 Savvy AI는 Pro 플랜(미국 기준 월 $6.99 / 연 $39.99, 연간 7일 무료 체험)으로 업그레이드해 이용할 수 있습니다.",
     },
     {
       question: "‘도착했어요’ 기능은 백그라운드에서 GPS를 추적하나요?",
@@ -251,14 +250,7 @@ export function buildAppShowcaseSchema(locale: SiteLang = "zh-Hant") {
         isPartOf: { "@id": `${SITE_ORIGIN}/#website` },
         mainEntity: { "@id": `${SITE_ORIGIN}/app#app` },
       },
-      {
-        "@type": "Organization",
-        "@id": orgId,
-        name: "Savvy",
-        url: `${SITE_ORIGIN}/`,
-        logo: `${SITE_ORIGIN}/icon.png`,
-        sameAs: [...ORG_SAME_AS],
-      },
+      buildOrganizationNode(),
       {
         "@type": "SoftwareApplication",
         "@id": `${SITE_ORIGIN}/app#app`,

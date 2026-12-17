@@ -3,7 +3,7 @@
   "info": {
     "title": "Savvy Clean Reviews & Public Content API",
     "version": "1.2.0",
-    "description": "Read-only access to Savvy's 98,021-place 3-tier catalog — combining the ad-free Clean Review Engine (7,356+ creator-verified places across 81 cities and 117 Taipei/Shanghai metro stations) with 92,550+ unreviewed Tier-3 map directory listings — plus the Streamable HTTP Remote MCP Server, travel guides, and public Threads posts. Authentication is not required. The API does not access personal trips, saved places or accounts.",
+    "description": "Read-only access to Savvy's 98,021-place 3-tier catalog — combining the ad-free Clean Review Engine (7,355+ verified places across 81 cities and 117 Taipei/Shanghai metro stations: 7,166 creator-consensus places plus 189 metro-exit editorial spots) with 92,550+ unreviewed Tier-3 map directory listings — plus the Streamable HTTP Remote MCP Server (/api/mcp, discovered via /.well-known/mcp.json), travel guides, and public Threads posts. Authentication is not required. Versioning & deprecation policy: REST endpoints use URL path versioning (/api/v1/) and emit API-Version (2026-12) and RFC RateLimit / RateLimit-Policy headers; breaking changes are announced at least 90 days in advance via standard Deprecation and Sunset response headers. The API does not access personal trips, saved places or accounts.",
     "contact": {
       "name": "Savvy API & MCP documentation",
       "url": "https://savvy.jeezlabs.io/docs"
@@ -102,7 +102,7 @@
       "get": {
         "operationId": "searchCleanReviews",
         "summary": "Search ad-free verified places and metro station restaurants",
-        "description": "Full-catalog free-text search across Savvy's 7,356+ verified places across 81 cities, 117 Taipei/Shanghai metro station food guides, and 92,550+ Tier-3 directory listings in the 98,021-place 3-tier catalog. Verified reviews always rank ahead of unreviewed directory listings, with sponsored PR posts and 5-star review incentives stripped and helpful nearby suggestions when a query is not yet listed.",
+        "description": "Full-catalog free-text search across Savvy's 7,355+ verified places across 81 cities, 117 Taipei/Shanghai metro station food guides, and 92,550+ Tier-3 directory listings in the 98,021-place 3-tier catalog. Verified reviews always rank ahead of unreviewed directory listings, with sponsored PR posts and 5-star review incentives stripped and helpful nearby suggestions when a query is not yet listed.",
         "security": [],
         "parameters": [
           {
@@ -965,6 +965,10 @@
           "protocolVersion": { "type": "string" },
           "transport": { "type": "string", "const": "streamable-http" },
           "endpoint": { "type": "string", "format": "uri" },
+          "manifest_url": { "type": "string", "format": "uri" },
+          "server_card_url": { "type": "string", "format": "uri" },
+          "docs_url": { "type": "string", "format": "uri" },
+          "openapi_url": { "type": "string", "format": "uri" },
           "description": { "type": "string" },
           "capabilities": { "type": "object" },
           "tools": { "type": "array", "items": { "type": "object" } },
@@ -1015,7 +1019,8 @@
             "enum": [
               400,
               404,
-              405
+              405,
+              429
             ]
           },
           "code": {
@@ -1030,7 +1035,8 @@
               "invalid_limit",
               "invalid_parameter",
               "invalid_slug",
-              "place_not_found"
+              "place_not_found",
+              "rate_limit_exceeded"
             ]
           },
           "detail": {
@@ -1041,6 +1047,24 @@
             "description": "An actionable recovery suggestion."
           }
         }
+      }
+    },
+    "headers": {
+      "API-Version": {
+        "description": "Current API release version (URL path /api/v1/ plus header version).",
+        "schema": { "type": "string", "example": "2026-12" }
+      },
+      "RateLimit-Policy": {
+        "description": "RFC RateLimit policy quota and window in seconds.",
+        "schema": { "type": "string", "example": "120;w=60" }
+      },
+      "RateLimit": {
+        "description": "Live per-caller RFC RateLimit quota state emitted on uncached (no-store) endpoints (/api/public/content, POST /api/mcp) and HTTP 429 responses (omitted on shared CDN-cached 200 responses to avoid cross-caller cache leakage).",
+        "schema": { "type": "string", "example": "limit=120, remaining=119, reset=60" }
+      },
+      "Retry-After": {
+        "description": "Seconds to wait before retrying after HTTP 429 rate_limit_exceeded.",
+        "schema": { "type": "integer", "minimum": 1, "example": 60 }
       }
     }
   }

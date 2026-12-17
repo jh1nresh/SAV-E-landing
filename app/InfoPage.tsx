@@ -1,14 +1,11 @@
 import { safeJsonLd } from "../lib/metro-guide.mjs";
-import { infoPages, SITE_ORIGIN } from "../lib/site-content";
+import {
+  ABOUT_FAQ_BY_LOCALE,
+  buildOrganizationNode,
+  infoPages,
+  SITE_ORIGIN,
+} from "../lib/site-content";
 import { InfoPageClient } from "./InfoPageClient";
-
-const ORG_SAME_AS = [
-  "https://www.threads.com/@savvysave_",
-  "https://www.instagram.com/savvysave_/",
-  "https://x.com/savvysave_",
-  "https://xhslink.cn/o/19TJXmbP1bp",
-  "https://github.com/jh1nresh/SAV-E-landing",
-];
 
 function infoStructuredData(name: keyof typeof infoPages) {
   const page = infoPages[name];
@@ -39,14 +36,7 @@ function infoStructuredData(name: keyof typeof infoPages) {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "Organization",
-        "@id": orgId,
-        name: "Savvy",
-        url: SITE_ORIGIN,
-        logo: `${SITE_ORIGIN}/icon.png`,
-        sameAs: ORG_SAME_AS,
-      },
+      buildOrganizationNode(),
       primaryNode,
       {
         "@type": "BreadcrumbList",
@@ -56,6 +46,24 @@ function infoStructuredData(name: keyof typeof infoPages) {
           { "@type": "ListItem", position: 2, name: page.title, item: url },
         ],
       },
+      ...(name === "about"
+        ? [
+            {
+              "@type": "FAQPage",
+              "@id": `${url}#faq`,
+              url,
+              inLanguage: "en",
+              mainEntity: ABOUT_FAQ_BY_LOCALE.en.map((item) => ({
+                "@type": "Question",
+                name: item.question,
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: item.answer,
+                },
+              })),
+            },
+          ]
+        : []),
     ],
   };
 }

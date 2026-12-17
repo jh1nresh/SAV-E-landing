@@ -85,7 +85,13 @@ import { FOOD_DISCLAIMER, foodShopRows } from "./metro-logic.mjs";
 import { APP_STORE_URL, METRO_MAP_COPY, TESTFLIGHT_URL, type SiteLang } from "../app/site";
 import { getCuratedHomeData } from "./home-curated";
 import { getCatalogStats } from "./clean-review-engine";
-import { infoPages, privacyGuidance, SITE_ORIGIN } from "./site-content";
+import {
+  ABOUT_FAQ_BY_LOCALE,
+  ABOUT_KEY_FACTS_BY_LOCALE,
+  infoPages,
+  privacyGuidance,
+  SITE_ORIGIN,
+} from "./site-content";
 import {
   findSocialPlaceForMetroShop,
   getSocialCities,
@@ -860,12 +866,26 @@ ${resources}
   const key = path.slice(1) as keyof typeof infoPages;
   if (Object.hasOwn(infoPages, key)) {
     const page = infoPages[key];
-    let docsSupplement = "";
-    if (key === "docs") {
+    let pageSupplement = "";
+    if (key === "about") {
+      const table = [
+        "## Key Facts",
+        "",
+        "| Attribute | Verified Detail |",
+        "| --- | --- |",
+        ...ABOUT_KEY_FACTS_BY_LOCALE.en.map((row) => `| ${row.label} | ${row.value.replaceAll("|", "\\|")} |`),
+      ].join("\n");
+      const faqs = [
+        "## Frequently Asked Questions",
+        "",
+        ...ABOUT_FAQ_BY_LOCALE.en.map((item) => `### ${item.question}\n\n${item.answer}`),
+      ].join("\n\n");
+      pageSupplement = `${table}\n\n${faqs}\n\n`;
+    } else if (key === "docs") {
       const catalogStats = getCatalogStats();
-      docsSupplement = `## Clean Reviews REST API & Remote MCP Server\n\nLive 3-tier catalog: ${catalogStats.verified_places.toLocaleString()}+ verified places across ${catalogStats.cities_covered} cities and ${catalogStats.metro_stations} Taipei/Shanghai metro stations, plus ${catalogStats.directory_places.toLocaleString()}+ Tier-3 directory listings (${catalogStats.total_catalog_places.toLocaleString()} total places).\n\n- Search API: \`GET ${SITE_ORIGIN}/api/v1/places/search?q=永康牛肉麵&city=taipei\`\n- Place lookup: \`GET ${SITE_ORIGIN}/api/v1/places/{slug}\`\n- Directory API (Tier-3 98k catalog): \`GET ${SITE_ORIGIN}/api/v1/places/directory?q=coffee&city=taipei&limit=5\`\n- Remote MCP Server (Streamable HTTP): \`POST ${SITE_ORIGIN}/api/mcp\` (\`savvy_verify_place\`, \`savvy_recommend_places\`, \`savvy_metro_food\`, \`savvy_china_survival_card\`)\n\n\`curl -i -H 'Accept: text/markdown' ${SITE_ORIGIN}/\`\n\n[OpenAPI specification](https://savvy.jeezlabs.io/openapi.json) · [Public guide catalog](https://savvy.jeezlabs.io/trips/library.json)\n\n[Website code on GitHub](https://github.com/jh1nresh/SAV-E-landing)\n\n`;
+      pageSupplement = `## Clean Reviews REST API & Remote MCP Server\n\nLive 3-tier catalog: ${catalogStats.verified_places.toLocaleString()}+ verified places across ${catalogStats.cities_covered} cities and ${catalogStats.metro_stations} Taipei/Shanghai metro stations, plus ${catalogStats.directory_places.toLocaleString()}+ Tier-3 directory listings (${catalogStats.total_catalog_places.toLocaleString()} total places).\n\n- Search API: \`GET ${SITE_ORIGIN}/api/v1/places/search?q=永康牛肉麵&city=taipei\`\n- Place lookup: \`GET ${SITE_ORIGIN}/api/v1/places/{slug}\`\n- Directory API (Tier-3 98k catalog): \`GET ${SITE_ORIGIN}/api/v1/places/directory?q=coffee&city=taipei&limit=5\`\n- Remote MCP Server (Streamable HTTP): \`POST ${SITE_ORIGIN}/api/mcp\` (\`savvy_verify_place\`, \`savvy_recommend_places\`, \`savvy_metro_food\`, \`savvy_china_survival_card\`) · Discovery manifest: \`GET ${SITE_ORIGIN}/.well-known/mcp.json\`\n- Versioning & rate limits: URL-path versioned (\`/api/v1/\`), \`API-Version: 2026-12\`, RFC \`RateLimit-Policy\` / \`RateLimit\` headers, minimum 90-day \`Deprecation\` / \`Sunset\` notice for breaking changes.\n\n\`curl -i -H 'Accept: text/markdown' ${SITE_ORIGIN}/\`\n\n[OpenAPI specification](https://savvy.jeezlabs.io/openapi.json) · [MCP manifest](https://savvy.jeezlabs.io/.well-known/mcp.json) · [Public guide catalog](https://savvy.jeezlabs.io/trips/library.json)\n\n[Website code on GitHub](https://github.com/jh1nresh/SAV-E-landing)\n\n`;
     }
-    return `# ${page.title}\n\n${page.description}\n\n${sections(page.sections)}\n\n${docsSupplement}${resources}\n`;
+    return `# ${page.title}\n\n${page.description}\n\n${sections(page.sections)}\n\n${pageSupplement}${resources}\n`;
   }
   if (path === "/privacy") return `# Savvy Privacy Policy\n\nSavvy is your private place memory. Places you confirm and save stay yours by default. We do not sell your map. ${LAUNCH_PRICING_EN}\n\n${sections(privacyGuidance)}\n\n${resources}\n`;
   if (path === "/support") return `# Savvy Support\n\nRead ${link("the HTML support page", "/support")} for the existing published support channel. Share a short, redacted problem description rather than passwords, tokens or an entire place collection.\n\n- [Pre-Order Savvy on the App Store](${APP_STORE_URL})\n- [Public TestFlight invitation (Try Now)](${TESTFLIGHT_URL})\n\nAvailability and version are determined by Apple and the current build.\n\n${resources}\n`;

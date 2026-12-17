@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getCuratedHomeData, type CuratedHomeData } from "../../lib/home-curated";
 import { safeJsonLd } from "../../lib/metro-guide.mjs";
-import { PRODUCT_TERMS, SITE_ORIGIN } from "../../lib/site-content";
+import { buildOrganizationNode, ORG_SAME_AS, PRODUCT_TERMS, SITE_ORIGIN } from "../../lib/site-content";
 import {
   APP_STORE_URL,
   TESTFLIGHT_URL,
@@ -12,16 +12,7 @@ import {
 import { BilingualText, DocumentTitleSync } from "../SiteChrome";
 import "./explore-home.css";
 
-export const ORG_SAME_AS = [
-  "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
-  "https://jeezlabs.io",
-  "https://sav-e.app",
-  "https://www.threads.com/@savvysave_",
-  "https://www.instagram.com/savvysave_/",
-  "https://x.com/savvysave_",
-  "https://xhslink.cn/o/19TJXmbP1bp",
-  "https://github.com/jh1nresh/SAV-E-landing",
-] as const;
+export { ORG_SAME_AS };
 
 export const HOME_HREFLANG: Record<SiteLang | "x-default", string> = {
   "zh-Hant": `${SITE_ORIGIN}/`,
@@ -161,14 +152,7 @@ export function buildExploreHomeSchema(locale: SiteLang, data: CuratedHomeData) 
           "query-input": "required name=search_term_string",
         },
       },
-      {
-        "@type": "Organization",
-        "@id": orgId,
-        name: "Savvy",
-        url: `${SITE_ORIGIN}/`,
-        logo: `${SITE_ORIGIN}/icon.png`,
-        sameAs: [...ORG_SAME_AS],
-      },
+      buildOrganizationNode(),
       {
         "@type": "WebPage",
         "@id": `${pageUrl}#webpage`,
@@ -837,11 +821,11 @@ export function ExploreHomeView({ locale = "zh-Hant" }: { locale?: SiteLang }) {
             <p className="eh-app-kicker">
               SAVVY FOR iOS ·{" "}
               {renderLabel(locale, dynamic, {
-                zh: "免費存 15 個地點 · 0 背景定位追蹤",
-                zhHans: "免费存 15 个地点 · 0 后台定位追踪",
-                en: "15 free places · 0 background GPS",
-                ja: "15か所無料 · 常時GPS追跡ゼロ",
-                ko: "15곳 무료 · 백그라운드 GPS 0",
+                zh: "免費存 15 個地點＋每日 10 次 AI · Pro $6.99/月或 $39.99/年（7 天試用）· 0 背景定位追蹤",
+                zhHans: "免费存 15 个地点＋每日 10 次 AI · Pro $6.99/月或 $39.99/年（7 天试用）· 0 后台定位追踪",
+                en: "Free: 15 places & 10 daily AI · Pro $6.99/mo or $39.99/yr (7-day trial) · 0 background GPS",
+                ja: "無料 15か所・1日10回AI · Pro $6.99/月・$39.99/年（7日間無料体験）· 常時GPS追跡ゼロ",
+                ko: "무료 15곳·일 10회 AI · Pro $6.99/월·$39.99/년(7일 체험) · 백그라운드 GPS 0",
               })}
             </p>
             <h2 id="eh-app-cta-heading" className="eh-app-title">
