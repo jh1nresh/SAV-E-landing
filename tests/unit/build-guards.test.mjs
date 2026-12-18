@@ -67,7 +67,7 @@ test("guard rejects floating dependency versions (latest/*) in package.json", ()
 test("dangerouslySetInnerHTML XSS guard permits safe serializers/static scripts and rejects raw JSON.stringify or dynamic concat", () => {
   const safeSamples = [
     `<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({ "@context": "https://schema.org", nested: { ok: true } }) }} />`,
-    `<script type="application/ld+json" dangerouslySetInnerHTML={{ // Drive's schema\n __html: serializeGuideSchema(schema) }} />`,
+    `<><p>Don't visit https://example.com</p><script type="application/ld+json" dangerouslySetInnerHTML={{ // Drive's schema\n __html: serializeGuideSchema(schema) }} /></>`,
     `<script dangerouslySetInnerHTML={{ __html: LANG_BOOT_SCRIPT }} />`,
     `<script dangerouslySetInnerHTML={{ __html: \`(function(){console.log("https://example.com")})()\` }} />`,
   ];
@@ -77,6 +77,8 @@ test("dangerouslySetInnerHTML XSS guard permits safe serializers/static scripts 
 
   const unsafeSamples = [
     `<script dangerouslySetInnerHTML={{ __html: JSON.stringify(payload) }} />`,
+    `<><p>https://example.com</p><script dangerouslySetInnerHTML={{ __html: JSON.stringify(payload) }} /></>`,
+    `<><p>Don't skip</p><script dangerouslySetInnerHTML={{ __html: JSON.stringify(payload) }} /></>`,
     `<script dangerouslySetInnerHTML={{ // Serialize the user's payload.\n __html: JSON.stringify(payload) }} />`,
     `<script dangerouslySetInnerHTML={{ /* } */ __html: JSON.stringify(payload) }} />`,
     `<script dangerouslySetInnerHTML={{ __html: safeJsonLd(payload) + extra }} />`,

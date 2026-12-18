@@ -237,8 +237,22 @@ function findBalancedDelimiter(text, openIdx, openCh, closeCh) {
   let depth = 0;
   let quote = "";
   let escaped = false;
+  let inLineComment = false;
+  let inBlockComment = false;
   for (let i = openIdx; i < text.length; i += 1) {
     const ch = text[i];
+    const next = i + 1 < text.length ? text[i + 1] : "";
+    if (inLineComment) {
+      if (ch === "\n") inLineComment = false;
+      continue;
+    }
+    if (inBlockComment) {
+      if (ch === "*" && next === "/") {
+        inBlockComment = false;
+        i += 1;
+      }
+      continue;
+    }
     if (quote) {
       if (escaped) {
         escaped = false;
@@ -249,7 +263,13 @@ function findBalancedDelimiter(text, openIdx, openCh, closeCh) {
       }
       continue;
     }
-    if (ch === '"' || ch === "'" || ch === "`") {
+    if (ch === "/" && next === "/") {
+      inLineComment = true;
+      i += 1;
+    } else if (ch === "/" && next === "*") {
+      inBlockComment = true;
+      i += 1;
+    } else if (ch === '"' || ch === "'" || ch === "`") {
       quote = ch;
     } else if (ch === openCh) {
       depth += 1;
@@ -284,19 +304,23 @@ function isApprovedSafeHtmlExpr(expr) {
  */
 export function findUnsafeHtmlInjections(text) {
   if (!text.includes("dangerouslySetInnerHTML")) return [];
-  const clean = stripJsCommentsPreservingStrings(text);
   const hits = [];
   const rx = /dangerouslySetInnerHTML\s*=\s*\{/g;
   let match;
-  while ((match = rx.exec(clean)) !== null) {
-    const line = clean.slice(0, match.index).split("\n").length;
+  while ((match = rx.exec(text)) !== null) {
+    const lineStart = text.lastIndexOf("\n", match.index) + 1;
+    const prefixOnLine = text.slice(lineStart, match.index);
+    if (/^\s*(?:\/\/|\*)/.test(prefixOnLine)) continue;
+    const line = text.slice(0, match.index).split("\n").length;
     const outerOpen = match.index + match[0].length - 1;
-    const outerClose = findBalancedDelimiter(clean, outerOpen, "{", "}");
+    const outerClose = findBalancedDelimiter(text, outerOpen, "{", "}");
     if (outerClose === -1) {
       hits.push(`line ${line}: unparseable dangerouslySetInnerHTML expression`);
       continue;
     }
-    const outerBody = clean.slice(outerOpen + 1, outerClose).trim();
+    const outerBody = stripJsCommentsPreservingStrings(
+      text.slice(outerOpen + 1, outerClose),
+    ).trim();
     const inner =
       outerBody.startsWith("{") && outerBody.endsWith("}")
         ? outerBody.slice(1, -1).trim()
