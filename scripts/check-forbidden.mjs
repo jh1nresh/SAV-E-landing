@@ -170,6 +170,69 @@ export function findSecretLeaks(text) {
   return hits;
 }
 
+function stripJsCommentsPreservingStrings(text) {
+  let out = "";
+  let quote = "";
+  let escaped = false;
+  let inLineComment = false;
+  let inBlockComment = false;
+
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    const next = i + 1 < text.length ? text[i + 1] : "";
+
+    if (inLineComment) {
+      if (ch === "\n") {
+        inLineComment = false;
+        out += "\n";
+      } else {
+        out += " ";
+      }
+      continue;
+    }
+
+    if (inBlockComment) {
+      if (ch === "*" && next === "/") {
+        inBlockComment = false;
+        out += "  ";
+        i += 1;
+      } else {
+        out += ch === "\n" ? "\n" : " ";
+      }
+      continue;
+    }
+
+    if (quote) {
+      out += ch;
+      if (escaped) {
+        escaped = false;
+      } else if (ch === "\\") {
+        escaped = true;
+      } else if (ch === quote) {
+        quote = "";
+      }
+      continue;
+    }
+
+    if (ch === "/" && next === "/") {
+      inLineComment = true;
+      out += "  ";
+      i += 1;
+    } else if (ch === "/" && next === "*") {
+      inBlockComment = true;
+      out += "  ";
+      i += 1;
+    } else {
+      if (ch === '"' || ch === "'" || ch === "`") {
+        quote = ch;
+      }
+      out += ch;
+    }
+  }
+
+  return out;
+}
+
 function findBalancedDelimiter(text, openIdx, openCh, closeCh) {
   let depth = 0;
   let quote = "";
@@ -221,25 +284,25 @@ function isApprovedSafeHtmlExpr(expr) {
  */
 export function findUnsafeHtmlInjections(text) {
   if (!text.includes("dangerouslySetInnerHTML")) return [];
+  const clean = stripJsCommentsPreservingStrings(text);
   const hits = [];
   const rx = /dangerouslySetInnerHTML\s*=\s*\{/g;
   let match;
-  while ((match = rx.exec(text)) !== null) {
+  while ((match = rx.exec(clean)) !== null) {
+    const line = clean.slice(0, match.index).split("\n").length;
     const outerOpen = match.index + match[0].length - 1;
-    const outerClose = findBalancedDelimiter(text, outerOpen, "{", "}");
-    if (outerClose === -1) continue;
-    const outerBody = text
-      .slice(outerOpen + 1, outerClose)
-      .replace(/\/\*[\s\S]*?\*\//g, "")
-      .replace(/\/\/[^\n]*/g, "")
-      .trim();
+    const outerClose = findBalancedDelimiter(clean, outerOpen, "{", "}");
+    if (outerClose === -1) {
+      hits.push(`line ${line}: unparseable dangerouslySetInnerHTML expression`);
+      continue;
+    }
+    const outerBody = clean.slice(outerOpen + 1, outerClose).trim();
     const inner =
       outerBody.startsWith("{") && outerBody.endsWith("}")
         ? outerBody.slice(1, -1).trim()
         : outerBody;
     const htmlMatch = /^__html\s*:\s*([\s\S]+)$/.exec(inner);
     const expr = htmlMatch ? htmlMatch[1].trim() : inner;
-    const line = text.slice(0, match.index).split("\n").length;
     if (/\bJSON\.stringify\s*\(/.test(expr)) {
       hits.push(`line ${line}: raw JSON.stringify inside dangerouslySetInnerHTML (use safeJsonLd or serializeGuideSchema)`);
     } else if (!isApprovedSafeHtmlExpr(expr)) {

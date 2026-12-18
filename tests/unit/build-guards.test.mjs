@@ -66,10 +66,10 @@ test("guard rejects floating dependency versions (latest/*) in package.json", ()
 
 test("dangerouslySetInnerHTML XSS guard permits safe serializers/static scripts and rejects raw JSON.stringify or dynamic concat", () => {
   const safeSamples = [
-    `<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({ nested: { ok: true } }) }} />`,
-    `<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeGuideSchema(schema) }} />`,
+    `<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({ "@context": "https://schema.org", nested: { ok: true } }) }} />`,
+    `<script type="application/ld+json" dangerouslySetInnerHTML={{ // Drive's schema\n __html: serializeGuideSchema(schema) }} />`,
     `<script dangerouslySetInnerHTML={{ __html: LANG_BOOT_SCRIPT }} />`,
-    `<script dangerouslySetInnerHTML={{ __html: \`(function(){console.log(1)})()\` }} />`,
+    `<script dangerouslySetInnerHTML={{ __html: \`(function(){console.log("https://example.com")})()\` }} />`,
   ];
   for (const sample of safeSamples) {
     assert.deepEqual(findUnsafeHtmlInjections(sample), [], sample);
@@ -77,9 +77,12 @@ test("dangerouslySetInnerHTML XSS guard permits safe serializers/static scripts 
 
   const unsafeSamples = [
     `<script dangerouslySetInnerHTML={{ __html: JSON.stringify(payload) }} />`,
+    `<script dangerouslySetInnerHTML={{ // Serialize the user's payload.\n __html: JSON.stringify(payload) }} />`,
+    `<script dangerouslySetInnerHTML={{ /* } */ __html: JSON.stringify(payload) }} />`,
     `<script dangerouslySetInnerHTML={{ __html: safeJsonLd(payload) + extra }} />`,
     `<script dangerouslySetInnerHTML={{ __html: \`<div>\${userInput}</div>\` }} />`,
     `<div dangerouslySetInnerHTML={{ __html: rawHtml }} />`,
+    `<script dangerouslySetInnerHTML={{ __html: safeJsonLd(unclosed`,
   ];
   for (const sample of unsafeSamples) {
     assert.ok(findUnsafeHtmlInjections(sample).length > 0, `expected violation for: ${sample}`);
