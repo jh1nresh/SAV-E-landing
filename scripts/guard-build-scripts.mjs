@@ -37,6 +37,29 @@ export function violationInText(text, needles = trailerNeedles()) {
   return null;
 }
 
+export const FLOATING_DEP_SPEC_RE = /^(?:latest|\*|next|canary|beta|alpha|rc)$/i;
+
+export function findFloatingDependencyViolations(root) {
+  const pkgPath = join(root, "package.json");
+  let pkg;
+  try {
+    pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+  } catch (err) {
+    return [`package.json: ${err instanceof Error ? err.message : err}`];
+  }
+  const hits = [];
+  for (const section of ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"]) {
+    const deps = pkg?.[section];
+    if (!deps || typeof deps !== "object") continue;
+    for (const [name, spec] of Object.entries(deps)) {
+      if (typeof spec === "string" && FLOATING_DEP_SPEC_RE.test(spec.trim())) {
+        hits.push(`package.json ${section}.${name}: floating version "${spec}" is forbidden (pin to an explicit semver range)`);
+      }
+    }
+  }
+  return hits;
+}
+
 export function findBuildScriptViolations(root) {
   const hits = [];
   for (const file of buildEntrypoints(root)) {
@@ -50,6 +73,7 @@ export function findBuildScriptViolations(root) {
     const why = violationInText(text);
     if (why) hits.push(`${relative(root, file)}: ${why}`);
   }
+  hits.push(...findFloatingDependencyViolations(root));
   return hits;
 }
 
