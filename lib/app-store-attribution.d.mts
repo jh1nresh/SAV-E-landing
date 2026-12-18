@@ -2,6 +2,8 @@ export type AppleCtaDestination = "app_store" | "testflight";
 
 export type SessionUtmAttribution = {
   referrer_host?: string;
+  ai_assistant?: string;
+  ai_referral_match?: string;
   utm_source?: string;
   utm_medium?: string;
   utm_campaign?: string;
@@ -26,6 +28,8 @@ export type AppStoreClickDetail = {
   page: string;
   ts: number;
   referrer_host?: string;
+  ai_assistant?: string;
+  ai_referral_match?: string;
   utm_source?: string;
   utm_medium?: string;
   utm_campaign?: string;

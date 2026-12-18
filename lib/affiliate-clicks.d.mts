@@ -21,6 +21,8 @@ export type AffiliateClickRow = {
   href: string;
   page: string;
   referrer_host: string | null;
+  ai_assistant: string | null;
+  ai_referral_match: "referrer" | "utm" | "both" | null;
   utm_source: string | null;
   utm_medium: string | null;
   utm_campaign: string | null;
