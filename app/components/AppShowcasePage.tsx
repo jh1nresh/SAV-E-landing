@@ -94,9 +94,9 @@ const APP_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<{ question: string; answ
         "免費版即可收藏 15 個已確認地點與每日 10 次 Savvy AI（AI 連結解析免費開放、零廣告），所有收藏與印章永久保留。需要無限收藏與無限 Savvy AI 時，可升級 Pro（美國基準 $6.99/月或 $39.99/年，年訂享 7 天免費試用）。",
     },
     {
-      question: "按「我到了」會在背景一直開著 GPS 嗎？",
+      question: "附近收藏提醒或「我到了」會把背景定位上傳嗎？",
       answer:
-        "不會。Savvy 維持 0 背景定位追蹤，只在你主動按下「我到了」那一秒做單次距離確認，也不會把你的 GPS 座標寫入紀錄。",
+        "不會。預設不啟用背景定位；按下「我到了」只在當下做單次距離確認。若你主動開啟選配的「200m 附近收藏提醒」，系統只在手機本機比對營業中的收藏店（每日上限 2 則、搭車不打擾），背景座標絕不上傳伺服器。",
     },
     {
       question: "如何預購或用 TestFlight 搶先試用 Savvy？",
@@ -115,9 +115,9 @@ const APP_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<{ question: string; answ
         "免费版即可收藏 15 个已确认地点与每日 10 次 Savvy AI（AI 链接解析免费开放、零广告），所有收藏与印章永久保留。需要无限收藏与无限 Savvy AI 时，可升级 Pro（美国基准 $6.99/月或 $39.99/年，年订享 7 天免费试用）。",
     },
     {
-      question: "点「我到了」会在后台一直开着 GPS 吗？",
+      question: "附近收藏提醒或「我到了」会把后台定位上传吗？",
       answer:
-        "不会。Savvy 维持 0 后台定位追踪，只在你主动点击「我到了」那一秒做单次距离确认，也不会把你的 GPS 坐标写入记录。",
+        "不会。默认不启用后台定位；点击「我到了」仅在当下做单次距离确认。若你主动开启选配的「200m 附近收藏提醒」，系统仅在手机本机比对营业中的收藏店（每日上限 2 条、乘车不打扰），后台坐标绝不上传服务器。",
     },
     {
       question: "如何预订或用 TestFlight 抢先试用 Savvy？",
@@ -136,9 +136,9 @@ const APP_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<{ question: string; answ
         "Free includes 15 confirmed saved places and 10 daily Savvy AI requests (AI link extraction included on Free, zero ads), and your saved spots never disappear. Savvy Pro ($6.99/mo or $39.99/yr US base, with a 7-day free trial on Annual) unlocks unlimited saved places and Savvy AI.",
     },
     {
-      question: "Does tapping Arrived run background GPS tracking?",
+      question: "Do nearby reminders or Arrived upload my background location?",
       answer:
-        "No. Savvy runs 0 background GPS tracking. It checks proximity once only at the moment you tap Arrived, and never logs GPS coordinates.",
+        "No. Background location is off by default; tapping Arrived checks distance once on demand. If you opt in to 200m nearby reminders, Savvy checks open saved places strictly on-device (max 2/day, skipped while in transit) and never uploads background coordinates to servers.",
     },
     {
       question: "How do I pre-order or try Savvy on TestFlight?",
@@ -157,9 +157,9 @@ const APP_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<{ question: string; answ
         "無料プランで15か所まで保存と1日10回の Savvy AI（AIリンク解析を含む・広告ゼロ）が利用できます。無制限の保存と Savvy AI は Pro プラン（米国基準 $6.99/月または $39.99/年、年額7日間無料体験）で解放されます。",
     },
     {
-      question: "「着いた」機能はバックグラウンドでGPSを追跡しますか？",
+      question: "付近リマインドや「着いた」で位置情報が送信されますか？",
       answer:
-        "いいえ。バックグラウンドGPS追跡は 0 です。「着いた」を押した瞬間だけ一度距離を確認し、GPS座標は保存しません。",
+        "いいえ。バックグラウンド位置情報は初期設定オフで、「着いた」は押した瞬間のみ確認します。任意で「200m 付近リマインド」を有効にした場合も、営業中の保存スポット判定は端末内で完結し（1日最大2回・移動中スキップ）、座標がサーバーに送信されることはありません。",
     },
     {
       question: "App Store 予約や TestFlight 先行テストの参加方法は？",
@@ -178,9 +178,9 @@ const APP_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<{ question: string; answ
         "무료 플랜은 15곳 저장과 하루 10회 Savvy AI(AI 링크 분석 포함·무광고)를 제공합니다. 무제한 저장과 Savvy AI는 Pro 플랜(미국 기준 월 $6.99 / 연 $39.99, 연간 7일 무료 체험)으로 업그레이드해 이용할 수 있습니다.",
     },
     {
-      question: "‘도착했어요’ 기능은 백그라운드에서 GPS를 추적하나요?",
+      question: "근처 알림이나 ‘도착했어요’가 백그라운드 위치를 전송하나요?",
       answer:
-        "아니요. Savvy는 백그라운드 GPS 추적이 0입니다. ‘도착했어요’를 누른 순간에만 1회 거리를 확인하며 좌표를 저장하지 않습니다.",
+        "아니요. 백그라운드 위치는 기본 꺼짐이며, ‘도착했어요’는 탭한 순간 1회만 확인합니다. 선택형 ‘200m 근처 알림’을 켜더라도 영업 중인 저장 장소 확인은 기기 내에서만 처리되며(하루 최대 2회·이동 중 제외), 백그라운드 좌표는 서버로 절대 전송되지 않습니다.",
     },
     {
       question: "App Store 사전 예약 및 TestFlight 체험은 어떻게 하나요?",

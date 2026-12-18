@@ -821,11 +821,11 @@ export function ExploreHomeView({ locale = "zh-Hant" }: { locale?: SiteLang }) {
             <p className="eh-app-kicker">
               SAVVY FOR iOS ·{" "}
               {renderLabel(locale, dynamic, {
-                zh: "免費存 15 個地點＋每日 10 次 AI · Pro $6.99/月或 $39.99/年（7 天試用）· 0 背景定位追蹤",
-                zhHans: "免费存 15 个地点＋每日 10 次 AI · Pro $6.99/月或 $39.99/年（7 天试用）· 0 后台定位追踪",
-                en: "Free: 15 places & 10 daily AI · Pro $6.99/mo or $39.99/yr (7-day trial) · 0 background GPS",
-                ja: "無料 15か所・1日10回AI · Pro $6.99/月・$39.99/年（7日間無料体験）· 常時GPS追跡ゼロ",
-                ko: "무료 15곳·일 10회 AI · Pro $6.99/월·$39.99/년(7일 체험) · 백그라운드 GPS 0",
+                zh: "免費存 15 個地點＋每日 10 次 AI · Pro $6.99/月或 $39.99/年（7 天試用）· 200m 附近收藏提醒",
+                zhHans: "免费存 15 个地点＋每日 10 次 AI · Pro $6.99/月或 $39.99/年（7 天试用）· 200m 附近收藏提醒",
+                en: "Free: 15 places & 10 daily AI · Pro $6.99/mo or $39.99/yr (7-day trial) · 200m nearby alerts",
+                ja: "無料 15か所・1日10回AI · Pro $6.99/月・$39.99/年（7日間無料体験）· 200m 付近スポット通知",
+                ko: "무료 15곳·일 10회 AI · Pro $6.99/월·$39.99/년(7일 체험) · 200m 근처 저장 장소 알림",
               })}
             </p>
             <h2 id="eh-app-cta-heading" className="eh-app-title">

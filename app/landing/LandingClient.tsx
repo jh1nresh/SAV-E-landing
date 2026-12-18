@@ -761,13 +761,13 @@ const PROOF_METRICS = [
     },
   },
   {
-    value: "0",
+    value: "200m",
     label: {
-      zh: "背景定位追蹤",
-      zhHans: "后台定位追踪",
-      en: "Background GPS",
-      ja: "バックグラウンドGPS",
-      ko: "백그라운드 GPS",
+      zh: "附近收藏提醒",
+      zhHans: "附近收藏提醒",
+      en: "Nearby spot alerts",
+      ja: "付近スポット通知",
+      ko: "근처 저장 장소 알림",
     },
   },
 ] as const;
@@ -825,20 +825,20 @@ const LAUNCH_SPECS = [
     },
   },
   {
-    value: "0",
+    value: "200m",
     label: {
-      zh: "背景 GPS 追蹤",
-      zhHans: "后台 GPS 追踪",
-      en: "Background GPS",
-      ja: "常時 GPS 追跡ゼロ",
-      ko: "백그라운드 GPS 0",
+      zh: "附近收藏提醒",
+      zhHans: "附近收藏提醒",
+      en: "Nearby spot alerts",
+      ja: "付近スポット通知",
+      ko: "근처 저장 장소 알림",
     },
     sub: {
-      zh: "僅按「我到了」單次確認",
-      zhHans: "仅点「我到了」单次确认",
-      en: "Single check on Arrived tap",
-      ja: "「着いた」押下時のみ確認",
-      ko: "도착 탭 시 1회만 확인",
+      zh: "選配本機圍欄・背景座標絕不上傳",
+      zhHans: "选配本机围栏 · 后台坐标绝不上传",
+      en: "Opt-in on-device · 0 GPS uploads",
+      ja: "任意オンデバイス・座標送信なし",
+      ko: "선택형 기기 내 처리 · 좌표 미전송",
     },
   },
 ] as const;
@@ -1293,11 +1293,11 @@ export function LandingClient() {
                     </strong>
                     <span className="sg-mono sg-stamp-gps">
                       <BilingualText
-                        zh="0 背景定位追蹤 · 抵達單次確認"
-                        zhHans="0 后台定位追踪 · 抵达单次确认"
-                        en="0 background GPS · 1-shot check"
-                        ja="バックグラウンドGPS 0 · 到着時のみ確認"
-                        ko="백그라운드 GPS 0 · 도착 시 1회 확인"
+                        zh="200m 附近營業提醒 · 背景座標絕不上傳"
+                        zhHans="200m 附近营业提醒 · 后台坐标绝不上传"
+                        en="200m open-now alerts · 0 GPS uploads"
+                        ja="200m 営業中通知 · 座標送信なし"
+                        ko="200m 영업 중 알림 · 좌표 미전송"
                       />
                     </span>
                   </div>
@@ -1534,11 +1534,11 @@ export function LandingClient() {
                 <summary className="sl-faq-summary">
                   <span>
                     <BilingualText
-                      zh="按「我到了」會在背景一直開著 GPS 嗎？"
-                      zhHans="点「我到了」会在后台一直开着 GPS 吗？"
-                      en="Does tapping Arrived run background GPS tracking?"
-                      ja="「着いた」機能はバックグラウンドでGPSを追跡しますか？"
-                      ko="‘도착했어요’ 기능은 백그라운드에서 GPS를 추적하나요?"
+                      zh="附近收藏提醒或「我到了」會把背景定位上傳嗎？"
+                      zhHans="附近收藏提醒或「我到了」会把后台定位上传吗？"
+                      en="Do nearby reminders or Arrived upload my background location?"
+                      ja="付近リマインドや「着いた」で位置情報が送信されますか？"
+                      ko="근처 알림이나 ‘도착했어요’가 백그라운드 위치를 전송하나요?"
                     />
                   </span>
                   <PlusIcon />
@@ -1546,11 +1546,11 @@ export function LandingClient() {
                 <div className="sl-faq-answer">
                   <p>
                     <BilingualText
-                      zh="不會。Savvy 維持 0 背景定位追蹤，只在你主動按下「我到了」那一秒做單次距離確認，也不會把你的 GPS 座標寫入紀錄。"
-                      zhHans="不会。Savvy 维持 0 后台定位追踪，只在你主动点击「我到了」那一秒做单次距离确认，也不会把你的 GPS 坐标写入记录。"
-                      en="No. Savvy runs 0 background GPS tracking. It checks proximity once only at the moment you tap Arrived, and never logs GPS coordinates."
-                      ja="いいえ。バックグラウンドGPS追跡は 0 です。「着いた」を押した瞬間だけ一度距離を確認し、GPS座標は保存しません。"
-                      ko="아니요. Savvy는 백그라운드 GPS 추적이 0입니다. ‘도착했어요’를 누른 순간에만 1회 거리를 확인하며 좌표를 저장하지 않습니다."
+                      zh="不會。預設不啟用背景定位；按下「我到了」只在當下做單次距離確認。若你主動開啟選配的「200m 附近收藏提醒」，系統只在手機本機比對營業中的收藏店（每日上限 2 則、搭車不打擾），背景座標絕不上傳伺服器。"
+                      zhHans="不会。默认不启用后台定位；点击「我到了」仅在当下做单次距离确认。若你主动开启选配的「200m 附近收藏提醒」，系统仅在手机本机比对营业中的收藏店（每日上限 2 条、乘车不打扰），后台坐标绝不上传服务器。"
+                      en="No. Background location is off by default; tapping Arrived checks distance once on demand. If you opt in to 200m nearby reminders, Savvy checks open saved places strictly on-device (max 2/day, skipped while in transit) and never uploads background coordinates to servers."
+                      ja="いいえ。バックグラウンド位置情報は初期設定オフで、「着いた」は押した瞬間のみ確認します。任意で「200m 付近リマインド」を有効にした場合も、営業中の保存スポット判定は端末内で完結し（1日最大2回・移動中スキップ）、座標がサーバーに送信されることはありません。"
+                      ko="아니요. 백그라운드 위치는 기본 꺼짐이며, ‘도착했어요’는 탭한 순간 1회만 확인합니다. 선택형 ‘200m 근처 알림’을 켜더라도 영업 중인 저장 장소 확인은 기기 내에서만 처리되며(하루 최대 2회·이동 중 제외), 백그라운드 좌표는 서버로 절대 전송되지 않습니다."
                     />
                   </p>
                 </div>
@@ -1677,11 +1677,11 @@ export function EarlyAccessPageClient() {
               <CheckIcon />
               <span>
                 <BilingualText
-                  zh="「我到了」單次確認蓋章，0 背景定位追蹤"
-                  zhHans="「我到了」单次确认盖章，0 后台定位追踪"
-                  en="One-tap arrival stamp with 0 background GPS tracking"
-                  ja="ワンタップ到着スタンプ・バックグラウンドGPS追跡 0"
-                  ko="원탭 도착 스탬프 · 백그라운드 GPS 추적 0"
+                  zh="200m 附近收藏營業中主動提醒（本機比對、絕不上傳座標）"
+                  zhHans="200m 附近收藏营业中主动提醒（本机比对、绝不上传坐标）"
+                  en="Opt-in 200m nearby open-spot alerts (on-device, 0 GPS uploads)"
+                  ja="200m 付近の営業中スポット通知（端末内完結・座標送信なし）"
+                  ko="200m 근처 영업 중 저장 장소 알림 (기기 내 처리 · 좌표 미전송)"
                 />
               </span>
             </li>
