@@ -511,7 +511,10 @@ test("launch-domino parity: zero stale 50-place claims across web HTML/JS/TSX su
     "public/landing/index.html",
     "public/landing/app.js",
     "app/page.tsx",
-    "app/privacy/PrivacyClient.tsx",
+    "lib/legal-content.ts",
+    "app/components/LegalDocumentView.tsx",
+    "app/privacy/page.tsx",
+    "app/terms/page.tsx",
     "app/TestList.tsx",
     "lib/site-content.ts",
   ];

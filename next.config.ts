@@ -160,6 +160,7 @@ const nextConfig: NextConfig = {
       { source: "/docs", headers: publicHtmlHeaders },
       { source: "/contact", headers: publicHtmlHeaders },
       { source: "/privacy", headers: publicHtmlHeaders },
+      { source: "/terms", headers: publicHtmlHeaders },
       { source: "/support", headers: publicHtmlHeaders },
     ];
   },

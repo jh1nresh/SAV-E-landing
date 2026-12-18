@@ -89,9 +89,15 @@ import {
   ABOUT_FAQ_BY_LOCALE,
   ABOUT_KEY_FACTS_BY_LOCALE,
   infoPages,
-  privacyGuidance,
   SITE_ORIGIN,
 } from "./site-content";
+import {
+  APPLE_MANAGE_SUBSCRIPTIONS_URL,
+  APPLE_STANDARD_EULA_URL,
+  PRIVACY_DOC_BY_LANG,
+  TERMS_DOC_BY_LANG,
+  renderLegalMarkdown,
+} from "./legal-content";
 import {
   findSocialPlaceForMetroShop,
   getSocialCities,
@@ -127,7 +133,7 @@ const LAUNCH_PRICING_ZH =
   "免費版含 15 個收藏地點與每日 10 次 Savvy AI 請求（零廣告）；Pro 版（美區定價 $6.99/月 或 $39.99/年，含 7 天免費試用）解鎖無限收藏地點與 AI 請求。";
 
 const resources = `## Public resources\n\n${[
-  ["About Savvy", "/about"], ["Contact Savvy", "/contact"], ["Privacy", "/privacy"],
+  ["About Savvy", "/about"], ["Contact Savvy", "/contact"], ["Privacy", "/privacy"], ["Terms of Use", "/terms"],
   ["Savvy API documentation and agent access", "/docs"], ["Savvy Explore Home", "/"], ["Savvy iOS App", "/app"],
   ["無業配創作者美食地圖與行程規劃", "/explore"],
   ["Shanghai metro food notes", "/shanghai"], ["Taipei and Shanghai food guides", "/metro"],
@@ -252,7 +258,7 @@ ${TAIPEI_LINES.map((line) => `- ${link(`Taipei ${line.nameEn} (${line.shortNameE
 ${flagshipEnTravel.map((g) => `- ${link(g.en.title, `${enTravelPath(g.slug)}.md`)}`).join("\n")}
 - ${link(`旅行攻略目錄 (${travelGuides.length} guides)`, `${TRAVEL_ROOT}.md`)} · ${link(`简体旅行攻略 (${zhCnTravelGuides.length})`, `${ZH_CN_TRAVEL_ROOT}.md`)} · ${link(`日本語旅行ガイド`, `${JA_TRAVEL_ROOT}.md`)} · ${link(`한국어 여행 가이드`, `${KO_TRAVEL_ROOT}.md`)}
 - ${link(`English Guides (${enGuides.length})`, `${EN_GUIDE_ROOT}.md`)} · ${link(`繁體指南 (${guides.length})`, `${GUIDE_ROOT}.md`)} · ${link(`简体指南 (${zhCnGuides.length})`, `${ZH_CN_GUIDE_ROOT}.md`)} · ${link(`日本語ガイド`, `${JA_GUIDE_ROOT}.md`)} · ${link(`한국어 가이드`, `${KO_GUIDE_ROOT}.md`)} · ${link("城市貼文", "/zh-tw/posts.md")}
-- ${link("Contact Savvy", "/contact.md")} · ${link("Privacy Policy", "/privacy.md")}
+- ${link("Contact Savvy", "/contact.md")} · ${link("Privacy Policy", "/privacy.md")} · ${link("Terms of Use", "/terms.md")}
 `;
   return cachedLlmsText;
 }
@@ -889,7 +895,12 @@ ${resources}
     }
     return `# ${page.title}\n\n${page.description}\n\n${sections(page.sections)}\n\n${pageSupplement}${resources}\n`;
   }
-  if (path === "/privacy") return `# Savvy Privacy Policy\n\nSavvy is your private place memory. Places you confirm and save stay yours by default. We do not sell your map. ${LAUNCH_PRICING_EN}\n\n${sections(privacyGuidance)}\n\n${resources}\n`;
+  if (path === "/privacy") {
+    return `${renderLegalMarkdown(PRIVACY_DOC_BY_LANG.en)}\n\n${link("Terms of Use", "/terms")} · ${link("Savvy Support", "/support")} · [Manage Apple Subscriptions](${APPLE_MANAGE_SUBSCRIPTIONS_URL})\n\n${resources}\n`;
+  }
+  if (path === "/terms") {
+    return `${renderLegalMarkdown(TERMS_DOC_BY_LANG.en)}\n\n${link("Privacy Policy", "/privacy")} · ${link("Savvy Support", "/support")} · [Manage Apple Subscriptions](${APPLE_MANAGE_SUBSCRIPTIONS_URL}) · [Apple Standard EULA](${APPLE_STANDARD_EULA_URL})\n\n${resources}\n`;
+  }
   if (path === "/support") return `# Savvy Support\n\nRead ${link("the HTML support page", "/support")} for the existing published support channel. Share a short, redacted problem description rather than passwords, tokens or an entire place collection.\n\n- [Pre-Order Savvy on the App Store](${APP_STORE_URL})\n- [Public TestFlight invitation (Try Now)](${TESTFLIGHT_URL})\n\nAvailability and version are determined by Apple and the current build.\n\n${resources}\n`;
   if (path === ZH_CN_GUIDE_ROOT) {
     return `# Savvy 收藏整理指南（简体中文）\n\n先留下来源，再确认分店。无需在网站上传私人收藏或导入文件。\n\n${zhCnGuides.map((g) => `- ${link(g.label, zhCnGuidePath(g.slug))}: ${g.description}`).join("\n")}\n\n${resources}\n`;

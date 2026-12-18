@@ -25,6 +25,13 @@ const LINK_LABELS = {
     ja: "プライバシー",
     ko: "개인정보처리방침",
   },
+  terms: {
+    "zh-Hant": "服務條款",
+    "zh-Hans": "服务条款",
+    en: "Terms",
+    ja: "利用規約",
+    ko: "이용약관",
+  },
   guides: {
     "zh-Hant": "繁體中文指南",
     "zh-Hans": "繁体中文指南",
@@ -184,6 +191,8 @@ export function InfoPageClient({ name }: { name: InfoPageKey }) {
         <a href={hrefWithLang("/support", lang)}>{pickLang(LINK_LABELS.support, activeLang)}</a>
         {" · "}
         <a href={hrefWithLang("/privacy", lang)}>{pickLang(LINK_LABELS.privacy, activeLang)}</a>
+        {" · "}
+        <a href={hrefWithLang("/terms", lang)}>{pickLang(LINK_LABELS.terms, activeLang)}</a>
         {" · "}
         <a href={hrefWithLang("/zh-tw/guides", lang)}>{pickLang(LINK_LABELS.guides, activeLang)}</a>
         {" · "}

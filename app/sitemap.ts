@@ -188,7 +188,7 @@ export function getCoreSitemapEntries(): MetadataRoute.Sitemap {
     { url: `${SITE_ORIGIN}/en/app`, lastModified: homeLastMod },
     { url: `${SITE_ORIGIN}/ja/app`, lastModified: homeLastMod },
     { url: `${SITE_ORIGIN}/ko/app`, lastModified: homeLastMod },
-    ...["about", "contact", "privacy", "support", "docs", "earlyaccess"].map((path) => ({
+    ...["about", "contact", "privacy", "terms", "support", "docs", "earlyaccess"].map((path) => ({
       url: `${SITE_ORIGIN}/${path}`,
     })),
   ];

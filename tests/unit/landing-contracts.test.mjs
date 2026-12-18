@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import vm from "node:vm";
-import { parseSiteLang, parseSiteLangStrict } from "../../lib/site-lang.mjs";
+import { parseSiteLang, parseSiteLangStrict, SITE_LANG_ALIASES } from "../../lib/site-lang.mjs";
 import { isEnglishLandingLang } from "../../lib/landing-ssr.mjs";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../..");
@@ -12,7 +12,7 @@ function extractLangBootScript() {
   const siteTs = readFileSync(resolve(REPO_ROOT, "app/site.ts"), "utf8");
   const match = siteTs.match(/export const LANG_BOOT_SCRIPT = `([\s\S]*?)`;/);
   assert.ok(match, "LANG_BOOT_SCRIPT must exist in app/site.ts");
-  return match[1];
+  return match[1].replace("${JSON.stringify(SITE_LANG_ALIASES)}", JSON.stringify(SITE_LANG_ALIASES));
 }
 
 function runLangBootScript({ search = "", pathname = "/", savedTheme = null } = {}) {

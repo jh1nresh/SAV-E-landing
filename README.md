@@ -56,8 +56,9 @@ npm run check
 - `/metro` combines the metro map and station guide directory; `/discover` redirects here. `/shanghai` retains its city map.
 - `/zh-tw/travel` travel guides, `/zh-tw/posts` Threads articles with readable slugs and original source links; `/metro/[station]` station guides. Old Threads-code URLs permanently redirect to the corresponding article.
 - `/privacy`
+- `/terms`
 - `/support`
-- `mailto:support@sav-e.app`
+- `mailto:savvy@muse.ai`
 
 ## Run
 

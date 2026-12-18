@@ -1,7 +1,7 @@
-import type { SiteLang } from "./site-lang.mjs";
+import { SUPPORT_EMAIL, type SiteLang } from "./site-lang.mjs";
 
 export const SITE_ORIGIN = "https://savvy.jeezlabs.io";
-export const ORG_SUPPORT_EMAIL = "support@sav-e.app";
+export const ORG_SUPPORT_EMAIL = SUPPORT_EMAIL;
 export const ORG_SAME_AS = [
   "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
   "https://jeezlabs.io",

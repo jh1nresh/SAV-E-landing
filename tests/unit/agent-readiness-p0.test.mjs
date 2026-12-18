@@ -149,9 +149,9 @@ test("P0 Organization schema completeness & /about Key Facts + FAQ parity (zero 
   const org = siteContentMod.buildOrganizationNode();
   assert.equal(org["@type"], "Organization");
   assert.equal(org["@id"], "https://savvy.jeezlabs.io/#organization");
-  assert.equal(org.email, "support@sav-e.app");
+  assert.equal(org.email, "savvy@muse.ai");
   assert.equal(org.contactPoint["@type"], "ContactPoint");
-  assert.equal(org.contactPoint.email, "support@sav-e.app");
+  assert.equal(org.contactPoint.email, "savvy@muse.ai");
   assert.equal(org.contactPoint.url, "https://savvy.jeezlabs.io/support");
   assert.ok(org.sameAs.includes("https://jeezlabs.io"));
   assert.ok(org.sameAs.includes("https://sav-e.app"));
