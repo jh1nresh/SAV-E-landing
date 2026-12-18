@@ -63,7 +63,14 @@ test("every paired .mjs and .d.ts/.d.mts file in lib/ and tests/ maintains 1:1 r
     for (const mjsName of mjsFiles) {
       const stem = mjsName.slice(0, -4);
       const dtsName = files.find((f) => f === `${stem}.d.mts` || f === `${stem}.d.ts`);
-      if (!dtsName) continue;
+      if (!dtsName) {
+        if (relDir === "lib") {
+          failures.push(
+            `${relDir}/${mjsName} is missing a paired ${stem}.d.mts or ${stem}.d.ts declaration (prevents silent any-typed imports)`,
+          );
+        }
+        continue;
+      }
 
       checkedPairs += 1;
       const mod = await import(pathToFileURL(join(absDir, mjsName)).href);

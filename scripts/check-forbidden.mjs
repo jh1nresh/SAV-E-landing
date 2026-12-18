@@ -82,6 +82,7 @@ const PRECHECK_BUFFERS = [
   "AKIA",
   "sk-ant-",
   "sk-proj-",
+  "dangerouslySetInnerHTML",
 ].map((s) => Buffer.from(s, "utf8"));
 const ELEPHANT_BUF = Buffer.from("小象", "utf8");
 const NOTES_DOUBLE_BUF = Buffer.from(`"${"not" + "es"}"`, "utf8");
@@ -169,6 +170,174 @@ export function findSecretLeaks(text) {
   return hits;
 }
 
+function stripJsCommentsPreservingStrings(text) {
+  let out = "";
+  let quote = "";
+  let escaped = false;
+  let inLineComment = false;
+  let inBlockComment = false;
+
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    const next = i + 1 < text.length ? text[i + 1] : "";
+
+    if (inLineComment) {
+      if (ch === "\n") {
+        inLineComment = false;
+        out += "\n";
+      } else {
+        out += " ";
+      }
+      continue;
+    }
+
+    if (inBlockComment) {
+      if (ch === "*" && next === "/") {
+        inBlockComment = false;
+        out += "  ";
+        i += 1;
+      } else {
+        out += ch === "\n" ? "\n" : " ";
+      }
+      continue;
+    }
+
+    if (quote) {
+      out += ch;
+      if (escaped) {
+        escaped = false;
+      } else if (ch === "\\") {
+        escaped = true;
+      } else if (ch === quote) {
+        quote = "";
+      }
+      continue;
+    }
+
+    if (ch === "/" && next === "/") {
+      inLineComment = true;
+      out += "  ";
+      i += 1;
+    } else if (ch === "/" && next === "*") {
+      inBlockComment = true;
+      out += "  ";
+      i += 1;
+    } else {
+      if (ch === '"' || ch === "'" || ch === "`") {
+        quote = ch;
+      }
+      out += ch;
+    }
+  }
+
+  return out;
+}
+
+function findBalancedDelimiter(text, openIdx, openCh, closeCh) {
+  let depth = 0;
+  let quote = "";
+  let escaped = false;
+  let inLineComment = false;
+  let inBlockComment = false;
+  for (let i = openIdx; i < text.length; i += 1) {
+    const ch = text[i];
+    const next = i + 1 < text.length ? text[i + 1] : "";
+    if (inLineComment) {
+      if (ch === "\n") inLineComment = false;
+      continue;
+    }
+    if (inBlockComment) {
+      if (ch === "*" && next === "/") {
+        inBlockComment = false;
+        i += 1;
+      }
+      continue;
+    }
+    if (quote) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === "\\") {
+        escaped = true;
+      } else if (ch === quote) {
+        quote = "";
+      }
+      continue;
+    }
+    if (ch === "/" && next === "/") {
+      inLineComment = true;
+      i += 1;
+    } else if (ch === "/" && next === "*") {
+      inBlockComment = true;
+      i += 1;
+    } else if (ch === '"' || ch === "'" || ch === "`") {
+      quote = ch;
+    } else if (ch === openCh) {
+      depth += 1;
+    } else if (ch === closeCh) {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+function isApprovedSafeHtmlExpr(expr) {
+  const trimmed = expr.replace(/,\s*$/, "").trim();
+  if (/^[A-Z][A-Z0-9_]*_SCRIPT$/.test(trimmed)) return true;
+  if (/^`[^`$]*`$/.test(trimmed) || /^"[^"]*"$/.test(trimmed) || /^'[^']*'$/.test(trimmed)) {
+    return true;
+  }
+  const fnMatch = /^(?:safeJsonLd|serializeGuideSchema)\s*\(/.exec(trimmed);
+  if (fnMatch) {
+    const openParen = fnMatch[0].length - 1;
+    const closeParen = findBalancedDelimiter(trimmed, openParen, "(", ")");
+    return closeParen === trimmed.length - 1;
+  }
+  return false;
+}
+
+/**
+ * Enforce that every `dangerouslySetInnerHTML={{ __html: ... }}` in app/ or lib/
+ * routes through an approved XSS-safe serializer (`safeJsonLd`, `serializeGuideSchema`),
+ * an uppercase static `*_SCRIPT` constant, or a static literal with zero `${...}` interpolation.
+ * Blocks raw `JSON.stringify(...)` (which allows `</script>` breakout) and unescaped dynamic HTML.
+ */
+export function findUnsafeHtmlInjections(text) {
+  if (!text.includes("dangerouslySetInnerHTML")) return [];
+  const hits = [];
+  const rx = /dangerouslySetInnerHTML\s*=\s*\{/g;
+  let match;
+  while ((match = rx.exec(text)) !== null) {
+    const lineStart = text.lastIndexOf("\n", match.index) + 1;
+    const prefixOnLine = text.slice(lineStart, match.index);
+    if (/^\s*(?:\/\/|\*)/.test(prefixOnLine)) continue;
+    const line = text.slice(0, match.index).split("\n").length;
+    const outerOpen = match.index + match[0].length - 1;
+    const outerClose = findBalancedDelimiter(text, outerOpen, "{", "}");
+    if (outerClose === -1) {
+      hits.push(`line ${line}: unparseable dangerouslySetInnerHTML expression`);
+      continue;
+    }
+    const outerBody = stripJsCommentsPreservingStrings(
+      text.slice(outerOpen + 1, outerClose),
+    ).trim();
+    const inner =
+      outerBody.startsWith("{") && outerBody.endsWith("}")
+        ? outerBody.slice(1, -1).trim()
+        : outerBody;
+    const htmlMatch = /^__html\s*:\s*([\s\S]+)$/.exec(inner);
+    const expr = htmlMatch ? htmlMatch[1].trim() : inner;
+    if (!isApprovedSafeHtmlExpr(expr)) {
+      if (/\bJSON\.stringify\s*\(/.test(expr)) {
+        hits.push(`line ${line}: raw JSON.stringify inside dangerouslySetInnerHTML (use safeJsonLd or serializeGuideSchema)`);
+      } else {
+        hits.push(`line ${line}: unapproved dangerouslySetInnerHTML expression (${expr.slice(0, 60)})`);
+      }
+    }
+  }
+  return hits;
+}
+
 export function runForbiddenChecks(rootDir) {
   const root = resolve(rootDir);
   const errors = [];
@@ -188,6 +357,7 @@ export function runForbiddenChecks(rootDir) {
   const vendorSourceHits = [];
   const elephantHits = [];
   const secretSourceHits = [];
+  const unsafeHtmlHits = [];
 
   // Single-pass scan over all source text files (zero binary decoding, zero git subprocesses / ENOBUFS).
   let libSocialPackBuf = null;
@@ -239,14 +409,24 @@ export function runForbiddenChecks(rootDir) {
     for (const label of secrets) {
       secretSourceHits.push(`${rel}: ${label}`);
     }
+
+    if (/\.(?:tsx?|jsx?|mjs)$/.test(rel) && (rel.startsWith("app/") || rel.startsWith("lib/"))) {
+      for (const hit of findUnsafeHtmlInjections(text)) {
+        unsafeHtmlHits.push(`${rel}: ${hit}`);
+      }
+    }
   }
 
-  // Secret-only scan over scripts/, .github/, content/, AGENTS.md, and DESIGN.md
+  // Secret-only scan over scripts/, .github/, content/, root config files, AGENTS.md, and DESIGN.md
   // (enforces the AGENTS.md "Never commit secrets/credentials" boundary across non-app files).
   const secretOnlyFiles = [
     ...walk(join(root, "scripts")),
     ...walk(join(root, ".github")),
     ...walk(join(root, "content")),
+    join(root, "proxy.ts"),
+    join(root, "next.config.ts"),
+    join(root, "vercel.json"),
+    join(root, "package.json"),
     join(root, "AGENTS.md"),
     join(root, "DESIGN.md"),
   ].filter((f) => existsSync(f));
@@ -274,6 +454,9 @@ export function runForbiddenChecks(rootDir) {
   }
   if (secretSourceHits.length) {
     errors.push("potential secret leaked in source:\n" + secretSourceHits.join("\n"));
+  }
+  if (unsafeHtmlHits.length) {
+    errors.push("unsafe dangerouslySetInnerHTML usage in source:\n" + unsafeHtmlHits.join("\n"));
   }
 
   // Single-pass scan over .next build output (explicitly skipping .next/cache).

@@ -5,7 +5,13 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { findBuildScriptViolations, MAX_BUILD_LINE, violationInText } from "../../scripts/guard-build-scripts.mjs";
+import {
+  findBuildScriptViolations,
+  findFloatingDependencyViolations,
+  MAX_BUILD_LINE,
+  violationInText,
+} from "../../scripts/guard-build-scripts.mjs";
+import { findUnsafeHtmlInjections } from "../../scripts/check-forbidden.mjs";
 import { decideIgnore, isSkippablePath } from "../../scripts/ignore-build.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -31,10 +37,58 @@ test("guard rejects an overlong line and the known trailer marker", () => {
   for (const name of ["postcss.config.js", "tailwind.config.ts", "next.config.ts", "proxy.ts"]) {
     writeFileSync(join(root, name), "export const answer = 1;\n");
   }
+  writeFileSync(join(root, "package.json"), JSON.stringify({ dependencies: { react: "^19.2.7" } }));
   assert.deepEqual(findBuildScriptViolations(root), []);
   writeFileSync(join(root, "postcss.config.js"), `module.exports = {};\n${"x".repeat(MAX_BUILD_LINE + 5)}\n`);
   assert.match(findBuildScriptViolations(root).join("\n"), /postcss\.config\.js/);
   rmSync(root, { recursive: true, force: true });
+});
+
+test("guard rejects floating dependency versions (latest/*) in package.json", () => {
+  assert.deepEqual(findFloatingDependencyViolations(repoRoot), []);
+  const root = mkdtempSync(join(tmpdir(), "guard-deps-"));
+  try {
+    writeFileSync(
+      join(root, "package.json"),
+      JSON.stringify({
+        dependencies: { react: "latest" },
+        devDependencies: { typescript: "*", eslint: "^9.0.0" },
+      }),
+    );
+    const hits = findFloatingDependencyViolations(root);
+    assert.equal(hits.length, 2);
+    assert.match(hits[0], /dependencies\.react.*latest/);
+    assert.match(hits[1], /devDependencies\.typescript.*\*/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("dangerouslySetInnerHTML XSS guard permits safe serializers/static scripts and rejects raw JSON.stringify or dynamic concat", () => {
+  const safeSamples = [
+    `<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({ "@context": "https://schema.org", text: JSON.stringify(payload), nested: { ok: true } }) }} />`,
+    `<><p>Don't visit https://example.com</p><script type="application/ld+json" dangerouslySetInnerHTML={{ // Drive's schema\n __html: serializeGuideSchema(schema) }} /></>`,
+    `<script dangerouslySetInnerHTML={{ __html: LANG_BOOT_SCRIPT }} />`,
+    `<script dangerouslySetInnerHTML={{ __html: \`(function(){console.log(JSON.stringify("https://example.com"))})()\` }} />`,
+  ];
+  for (const sample of safeSamples) {
+    assert.deepEqual(findUnsafeHtmlInjections(sample), [], sample);
+  }
+
+  const unsafeSamples = [
+    `<script dangerouslySetInnerHTML={{ __html: JSON.stringify(payload) }} />`,
+    `<><p>https://example.com</p><script dangerouslySetInnerHTML={{ __html: JSON.stringify(payload) }} /></>`,
+    `<><p>Don't skip</p><script dangerouslySetInnerHTML={{ __html: JSON.stringify(payload) }} /></>`,
+    `<script dangerouslySetInnerHTML={{ // Serialize the user's payload.\n __html: JSON.stringify(payload) }} />`,
+    `<script dangerouslySetInnerHTML={{ /* } */ __html: JSON.stringify(payload) }} />`,
+    `<script dangerouslySetInnerHTML={{ __html: safeJsonLd(payload) + extra }} />`,
+    `<script dangerouslySetInnerHTML={{ __html: \`<div>\${userInput}</div>\` }} />`,
+    `<div dangerouslySetInnerHTML={{ __html: rawHtml }} />`,
+    `<script dangerouslySetInnerHTML={{ __html: safeJsonLd(unclosed`,
+  ];
+  for (const sample of unsafeSamples) {
+    assert.ok(findUnsafeHtmlInjections(sample).length > 0, `expected violation for: ${sample}`);
+  }
 });
 
 test("ignore decision builds site and content changes, and skips docs, workflows, and the inbox branch", () => {
