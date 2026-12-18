@@ -265,7 +265,12 @@ test("all 3 Wave-3 JP guides have dedicated TRAVEL_SEEDS in affiliates-core.mjs 
 
     for (const locale of ["zh-Hant", "en"]) {
       const offers = getAffiliatesForPage("travel", spec.slug, { locale });
-      assert.ok(offers.length >= 4, `${spec.slug} (${locale}): expected >= 4 affiliate offers`);
+      assert.ok(offers.length >= 3, `${spec.slug} (${locale}): expected >= 3 affiliate offers`);
+      assert.equal(
+        offers.some((o) => o.merchant === "kkday"),
+        false,
+        `${spec.slug} (${locale}): Wave-3 JP Klook 12% guide should not dilute CTA clicks with KKday`,
+      );
       const primary = offers.find((o) => o.primary === true);
       assert.ok(primary, `${spec.slug} (${locale}): missing primary offer`);
       assert.equal(primary.merchant, spec.primaryMerchant, `${spec.slug} (${locale}): wrong primary merchant`);

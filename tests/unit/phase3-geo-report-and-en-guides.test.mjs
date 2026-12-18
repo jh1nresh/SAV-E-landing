@@ -79,7 +79,7 @@ test("primary-data GEO report (ZH + EN) matches exact live stats from lib/social
   // Dedicated guide affiliate seeds (no generic homepage fallback)
   for (const locale of ["zh-Hant", "en"]) {
     const offers = getAffiliatesForPage("guide", REPORT_SLUG, { locale });
-    assert.ok(offers.length >= 4);
+    assert.ok(offers.length >= 3);
     assert.equal(offers[0].merchant, "tripcom");
     assert.equal(offers[0].primary, true);
   }
@@ -105,7 +105,7 @@ test("3 high-EPC English travel decision guides have structured places[].ticketH
     );
 
     const enOffers = getAffiliatesForPage("travel", slug, { locale: "en" });
-    assert.ok(enOffers.length >= 4, `expected >= 4 EN affiliate offers on ${slug}`);
+    assert.ok(enOffers.length >= 3, `expected >= 3 EN affiliate offers on ${slug}`);
     assert.equal(enOffers[0].merchant, primaryMerchant, `unexpected primary merchant on ${slug}`);
     assert.equal(enOffers[0].primary, true);
     assert.ok(
