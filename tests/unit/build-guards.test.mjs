@@ -66,10 +66,10 @@ test("guard rejects floating dependency versions (latest/*) in package.json", ()
 
 test("dangerouslySetInnerHTML XSS guard permits safe serializers/static scripts and rejects raw JSON.stringify or dynamic concat", () => {
   const safeSamples = [
-    `<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({ "@context": "https://schema.org", nested: { ok: true } }) }} />`,
+    `<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({ "@context": "https://schema.org", text: JSON.stringify(payload), nested: { ok: true } }) }} />`,
     `<><p>Don't visit https://example.com</p><script type="application/ld+json" dangerouslySetInnerHTML={{ // Drive's schema\n __html: serializeGuideSchema(schema) }} /></>`,
     `<script dangerouslySetInnerHTML={{ __html: LANG_BOOT_SCRIPT }} />`,
-    `<script dangerouslySetInnerHTML={{ __html: \`(function(){console.log("https://example.com")})()\` }} />`,
+    `<script dangerouslySetInnerHTML={{ __html: \`(function(){console.log(JSON.stringify("https://example.com"))})()\` }} />`,
   ];
   for (const sample of safeSamples) {
     assert.deepEqual(findUnsafeHtmlInjections(sample), [], sample);

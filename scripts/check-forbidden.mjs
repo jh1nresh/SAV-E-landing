@@ -327,10 +327,12 @@ export function findUnsafeHtmlInjections(text) {
         : outerBody;
     const htmlMatch = /^__html\s*:\s*([\s\S]+)$/.exec(inner);
     const expr = htmlMatch ? htmlMatch[1].trim() : inner;
-    if (/\bJSON\.stringify\s*\(/.test(expr)) {
-      hits.push(`line ${line}: raw JSON.stringify inside dangerouslySetInnerHTML (use safeJsonLd or serializeGuideSchema)`);
-    } else if (!isApprovedSafeHtmlExpr(expr)) {
-      hits.push(`line ${line}: unapproved dangerouslySetInnerHTML expression (${expr.slice(0, 60)})`);
+    if (!isApprovedSafeHtmlExpr(expr)) {
+      if (/\bJSON\.stringify\s*\(/.test(expr)) {
+        hits.push(`line ${line}: raw JSON.stringify inside dangerouslySetInnerHTML (use safeJsonLd or serializeGuideSchema)`);
+      } else {
+        hits.push(`line ${line}: unapproved dangerouslySetInnerHTML expression (${expr.slice(0, 60)})`);
+      }
     }
   }
   return hits;
