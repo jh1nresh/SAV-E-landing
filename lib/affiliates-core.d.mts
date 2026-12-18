@@ -6,6 +6,10 @@ export type AffiliateMerchant =
   | "klook"
   | "tripcom"
   | "kkday"
+  | "tiqets"
+  | "gocity"
+  | "radicalstorage"
+  | "welcomepickups"
   | "getyourguide"
   | "airalo"
   | "agoda";
@@ -51,6 +55,40 @@ export const TRAVELPAYOUTS_PROGRAMS: Record<
   AffiliateMerchant,
   { id: string; active: boolean; directFallback: boolean }
 >;
+
+export type AffiliateParagraphLink = {
+  isAffiliate: true;
+  merchant: AffiliateMerchant;
+  href: string;
+  subId: string;
+};
+
+export function resolveAffiliateParagraphLink(
+  rawHref: string,
+  options?: {
+    slug?: string;
+    index?: number;
+    locale?: AffiliateLocale;
+    tripcomAllianceId?: string;
+    tripcomSid?: string;
+  },
+): AffiliateParagraphLink | null;
+
+export function normalizeAffiliateUrlForWeb(
+  rawHref: string,
+  options?: {
+    slug?: string;
+    index?: number;
+    locale?: AffiliateLocale;
+    tripcomAllianceId?: string;
+    tripcomSid?: string;
+  },
+): string;
+
+export function shouldShowMetroAffiliateCta(
+  stationOrSlug: string | { slug?: string } | null | undefined,
+  locale?: AffiliateLocale,
+): boolean;
 
 export function buildTravelpayoutsLink(args: {
   programId: string;

@@ -478,9 +478,12 @@ test("81-city single-source registry: URL validity, zero duplicate labels, exact
     assert.match(md, /^# Best /);
     assert.equal(hasUnapprovedVendorMention(md), false);
 
-    // Every one of the 81 cities resolves destination-appropriate Airalo eSIM + Klook + KKday affiliates with unique subIds
+    // Every one of the 81 cities resolves destination-appropriate Klook + Trip.com Hotels + Airalo eSIM + KKday affiliates with unique subIds
     const affs = getExploreAffiliatesForCity(entry.id, { locale: "en" });
-    assert.equal(affs.length, 3, `${entry.id} expected 3 explore affiliate offers`);
+    const expectedOfferCount = entry.id === "new_york" ? 5 : 4;
+    assert.equal(affs.length, expectedOfferCount, `${entry.id} expected ${expectedOfferCount} explore affiliate offers`);
+    const hotelOffer = affs.find((a) => a.merchant === "tripcom" && a.subId === `explore_${entry.id}_tripcom_hotels`);
+    assert.ok(hotelOffer, `${entry.id} missing city-specific Trip.com hotel offer`);
     const esimOffer = affs.find((a) => a.subId === `explore_${entry.id}_airalo_esim`);
     assert.ok(esimOffer, `${entry.id} missing city-specific Airalo eSIM subId`);
     const expectedAiraloPathByCountry = {

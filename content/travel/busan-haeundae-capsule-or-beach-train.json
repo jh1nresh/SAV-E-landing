@@ -3,8 +3,100 @@
   "title": "釜山海雲台一個人怎麼搭？尾浦、青沙浦的膠囊列車與海岸列車選票",
   "region": "韓國",
   "city": "釜山",
-  "date": "2026-11-25",
+  "date": "2026-12-16",
   "description": "先選從哪一站上車，再決定去回程要搭哪兩段。膠囊是單程，想中途停靠或自己出遊，可以先比較海岸列車。",
+  "places": [
+    {
+      "name": "海雲台藍線公園 尾浦站（天空膠囊起點）",
+      "nameEn": "Mipo Station — Haeundae Sky Capsule Start",
+      "localName": "해운대블루라인파크 미포정거장",
+      "localAddress": "부산광역시 해운대구 달맞이길62번길 13",
+      "metro": "釜山地鐵 2 號線中洞站 7 號出口步行約 15 分鐘／海雲台站搭計程車約 5 分鐘",
+      "metroEn": "Busan Metro Line 2 Jungdong Exit 7 (15-min walk) or 5-min cab from Haeundae Station",
+      "category": "空中膠囊・海景外側順向",
+      "categoryEn": "Sky Capsule · Seaside Outbound Track",
+      "curation": "從尾浦出發往青沙浦行駛在外側靠海軌道，海景視野最無遮擋，車程約 30 分鐘；日落前 1–2 小時場次最搶手，建議提前 2–4 週預訂。",
+      "curationEn": "Best outbound starting point: Mipo -> Cheongsapo rides on the ocean-side outer track with unobstructed sea views (~30 min). Sunset slots sell out 2–4 weeks ahead.",
+      "mapHref": "https://maps.apple.com/?q=Haeundae+Blueline+Park+Mipo+Station+Busan",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_busan-haeundae-capsule-or-beach-train_01&u=https%3A%2F%2Fwww.klook.com%2Fen-US%2Fsearch%2Fresult%2F%3Fquery%3DHaeundae%2BBlueline%2BPark",
+      "ticketLabel": "Klook 查膠囊與海岸列車票",
+      "ticketLabelEn": "Check Sky Capsule & Beach Train on Klook"
+    },
+    {
+      "name": "青沙浦站（海岸列車轉乘・紅白燈塔）",
+      "nameEn": "Cheongsapo Station — Beach Train & Twin Lighthouses",
+      "localName": "해운대블루라인파크 청사포정거장",
+      "localAddress": "부산광역시 해운대구 청사포로 116",
+      "metro": "天空膠囊終點站／海岸列車中途停靠站・步行可達墊腳石觀景台",
+      "metroEn": "Sky Capsule terminus & Beach Train hub · Walkable to Daritdol Skywalk & grilled clam alleys",
+      "category": "海岸列車・灌籃高手平交道",
+      "categoryEn": "Beach Train · Lighthouse & Café Village",
+      "curation": "搭膠囊抵達青沙浦後，可散步拍紅白燈塔、灌籃高手風格平交道與墊腳石展望台，回程再刷海岸列車（約 10 分鐘）輕鬆返抵尾浦。",
+      "curationEn": "Disembark the Sky Capsule here for the iconic railway crossing photo, twin lighthouses, Daritdol Skywalk, and oceanfront clam grills before riding the Beach Train (~10 min) back to Mipo.",
+      "mapHref": "https://maps.apple.com/?q=Haeundae+Blueline+Park+Cheongsapo+Station+Busan",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=9074&sub_id=web_busan-haeundae-capsule-or-beach-train_02&u=https%3A%2F%2Fwww.kkday.com%2Fen%2Fproduct%2Fproductlist%3Fkeyword%3DHaeundae%2BBlueline%2BPark",
+      "ticketLabel": "KKday 看藍線公園套票",
+      "ticketLabelEn": "Check Blueline combos on KKday"
+    },
+    {
+      "name": "松亭站（海岸列車東端終點・Visit Busan Pass 適用）",
+      "nameEn": "Songjeong Station — Beach Train Terminus & Visit Busan Pass",
+      "localName": "해운대블루라인파크 송정정거장",
+      "localAddress": "부산광역시 해운대구 송정중앙로8번길 60",
+      "metro": "東海線松亭站步行約 8 分鐘・海岸列車全線 4.8 公里終點",
+      "metroEn": "8-min walk from Donghae Line Songjeong Station · Full 4.8 km Beach Train eastern terminus",
+      "category": "海岸列車・釜山 Pass 必玩",
+      "categoryEn": "Beach Train · Visit Busan Pass Stop",
+      "curation": "天空膠囊不會開到松亭！想一路搭到松亭海灘與九德浦咖啡街，需選海岸列車全線票或直接搭配 Visit Busan Pass 省下單程購票成本。",
+      "curationEn": "Sky Capsule stops at Cheongsapo—only the Beach Train runs all the way to Songjeong Beach. Included on Visit Busan Pass (2-ride Beach Train benefit), ideal for solo travelers.",
+      "mapHref": "https://maps.apple.com/?q=Haeundae+Blueline+Park+Songjeong+Station+Busan",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_busan-haeundae-capsule-or-beach-train_03&u=https%3A%2F%2Fwww.klook.com%2Fen-US%2Fsearch%2Fresult%2F%3Fquery%3DVisit%2BBusan%2BPass",
+      "ticketLabel": "Klook 查 Visit Busan Pass",
+      "ticketLabelEn": "Check Visit Busan Pass on Klook"
+    },
+    {
+      "name": "海雲台尾浦海灘步行圈海景飯店",
+      "nameEn": "Haeundae Beachfront Hotels (Walk to Mipo Station)",
+      "localName": "해운대 해수욕장・미포 호텔 구역",
+      "localAddress": "부산광역시 해운대구 해운대해변로 일대",
+      "metro": "釜山地鐵 2 號線海雲台站 3／5 號出口・步行 5–12 分鐘至尾浦站",
+      "metroEn": "Busan Metro Line 2 Haeundae Station Exits 3/5 · 5–12 min walk along the beach to Mipo Station",
+      "category": "海雲台住宿・步行上車",
+      "categoryEn": "Haeundae · Beachfront Hotel Base",
+      "curation": "住海雲台東側（LCT／尾浦周邊）可清晨步行搶第一班無排隊膠囊列車，晚上散步逛海雲台傳統市場與沙灘夜景最順路。",
+      "curationEn": "Staying along eastern Haeundae Beach lets you walk straight to Mipo Station for morning or golden-hour departures and stroll Haeundae Traditional Market at night.",
+      "mapHref": "https://maps.apple.com/?q=Haeundae+Beach+Busan+South+Korea",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://www.trip.com/hotels/list?city=262&keyword=Haeundae&Allianceid=11467744&SID=336761006&trip_sub1=web_busan-haeundae-capsule-or-beach-train_04&locale=en-US",
+      "ticketLabel": "Trip.com 查海雲台飯店",
+      "ticketLabelEn": "Compare Haeundae hotels on Trip.com"
+    },
+    {
+      "name": "廣安里大橋海景飯店區",
+      "nameEn": "Gwangalli Beach Ocean-View Hotels",
+      "localName": "광안리 해수욕장 호텔 구역",
+      "localAddress": "부산광역시 수영구 광안해변로 일대",
+      "metro": "釜山地鐵 2 號線廣安站步行約 10 分鐘・搭地鐵 4 站即達海雲台",
+      "metroEn": "Busan Metro Line 2 Gwangan Station · 4 stops or 15-min taxi to Haeundae Mipo",
+      "category": "廣安里住宿・大橋夜景",
+      "categoryEn": "Gwangalli · Bridge-View Hotel Base",
+      "curation": "想在房內看廣安大橋點燈與週六無人機秀，同時 15 分鐘計程車直衝海雲台藍線公園，廣安里海景房的氣氛與性價比極受旅人歡迎。",
+      "curationEn": "Pair daytime Blueline Park rides with illuminated Gwangan Bridge views, Saturday drone shows, and beachfront cafes—just 15 minutes west of Haeundae by cab.",
+      "mapHref": "https://maps.apple.com/?q=Gwangalli+Beach+Busan+South+Korea",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://www.trip.com/hotels/list?city=262&keyword=Gwangalli&Allianceid=11467744&SID=336761006&trip_sub1=web_busan-haeundae-capsule-or-beach-train_05&locale=en-US",
+      "ticketLabel": "Trip.com 查廣安里海景房",
+      "ticketLabelEn": "Compare Gwangalli hotels on Trip.com"
+    }
+  ],
   "sections": [
     {
       "heading": "在訂票頁先認尾浦和青沙浦",
@@ -131,5 +223,171 @@
       "q": "海雲台膠囊列車需要提前多久訂票？",
       "a": "週末與日落前 1–2 小時的場次非常熱門，建議出發前 2–4 週先上官網或 Klook／KKday 確認時段並預訂。"
     }
-  ]
+  ],
+  "en": {
+    "title": "Busan Haeundae Sky Capsule vs Beach Train (2026): Mipo vs Cheongsapo, Solo Math & Tickets",
+    "region": "South Korea",
+    "city": "Busan",
+    "description": "Sky Capsule or Beach Train at Haeundae Blueline Park? Compare Mipo vs Cheongsapo departure tracks, solo traveler pricing, Visit Busan Pass coverage, sunset sellout timing, and nearby ocean-view hotels.",
+    "tldr": [
+      "Sky Capsule runs elevated private cabins (priced per cabin for 2–4 riders) nonstop between Mipo and Cheongsapo (~30 min); Beach Train runs at ground level along the full 4.8 km Mipo–Cheongsapo–Songjeong coast with per-person tickets and hop-on/hop-off stops.",
+      "Best classic loop: Ride the Sky Capsule outbound from Mipo -> Cheongsapo on the ocean-side outer track, explore the twin lighthouses and Daritdol Skywalk, then take the Beach Train (~10 min) back to Mipo.",
+      "Solo travelers: Because Sky Capsule charges a 2-person cabin minimum, compare the single-cabin cost against a Beach Train pass—or redeem the included 2-ride Beach Train benefit on the Visit Busan Pass.",
+      "Golden-hour and weekend Sky Capsule slots sell out 2–4 weeks ahead; compare official Blueline Park slots alongside Klook/KKday combos and book a walkable Haeundae hotel if targeting the first morning departure."
+    ],
+    "sections": [
+      {
+        "heading": "Sky Capsule vs. Beach Train: Side-by-Side Comparison",
+        "paragraphs": [
+          {
+            "text": "Haeundae Blueline Park operates two completely different trains on stacked tracks along Busan's eastern coast. Choosing between them—or combining both in one loop—depends on your group size, whether you want to visit Songjeong, and how early you booked."
+          }
+        ],
+        "table": {
+          "caption": "Haeundae Sky Capsule vs. Beach Train Decision Table (2026)",
+          "columns": [
+            "Feature",
+            "Sky Capsule (Elevated)",
+            "Beach Train (Ground-Level)"
+          ],
+          "rows": [
+            [
+              "Route & Distance",
+              "Mipo <-> Cheongsapo only (2 km, nonstop)",
+              "Mipo <-> Cheongsapo <-> Songjeong (4.8 km, 6 stops)"
+            ],
+            [
+              "Ride Duration",
+              "~30 minutes (slow panoramic crawl)",
+              "~10 min (Mipo–Cheongsapo) / ~25 min (full line)"
+            ],
+            [
+              "Pricing Structure",
+              "Per private cabin (2 / 3 / 4 riders; 1-way only)",
+              "Per passenger (1-ride, 2-ride, or all-stops pass)"
+            ],
+            [
+              "Visit Busan Pass Included?",
+              "No (requires separate paid reservation)",
+              "Yes (2-ride Beach Train benefit included)"
+            ],
+            [
+              "Best For",
+              "Couples, friends & families wanting private elevated ocean photos",
+              "Solo travelers, hop-on/hop-off explorers & Songjeong Beach trips"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "Mipo vs. Cheongsapo: Which Direction Has the Better Ocean View?",
+        "paragraphs": [
+          {
+            "text": "Always try to book Mipo -> Cheongsapo for your Sky Capsule leg. Outbound capsules from Mipo run on the outer seaside track directly above the cliffs, giving completely unobstructed ocean photos without passing capsules blocking your frame. Starting at Cheongsapo -> Mipo puts you on the inner hillside track—still scenic, and much easier to snag last-minute when Mipo sunset slots are gone.",
+            "links": [
+              {
+                "label": "Official Blueline Park station & booking page",
+                "href": "https://www.bluelinepark.com/eng/booking.do?pageNo=1"
+              }
+            ]
+          },
+          {
+            "text": "Treat outbound and return as two separate tickets: every Sky Capsule booking is one-way only with a strict boarding window. Leave 60–90 minutes in Cheongsapo for the red-and-white twin lighthouses, the coastal railway crossing photo spot, Daritdol Skywalk, and grilled clams before hopping the Beach Train back to Mipo."
+          }
+        ]
+      },
+      {
+        "heading": "Solo Traveler & Visit Busan Pass Strategy",
+        "paragraphs": [
+          {
+            "text": "Can you ride the Sky Capsule solo? Yes, but Blueline Park prices capsules by cabin tier (starting at the 2-person cabin fare) rather than per seat. If you are traveling solo and want to stretch your budget—or if you want to hop off at Dalmaji Tunnel, Cheongsapo, Daritdol Skywalk, and Songjeong—the Beach Train is dramatically better value.",
+            "links": [
+              {
+                "label": "Official Blueline Park fare tiers",
+                "href": "https://www.bluelinepark.com/eng/fare.do"
+              }
+            ]
+          },
+          {
+            "text": "If your Busan itinerary also includes Gamcheon Culture Village, Songdo Marine Cable Car, Busan X the SKY, or Spa Land Centum City, activating a 24-hour or 48-hour Visit Busan Pass covers your Beach Train rides alongside 30+ major Busan attractions."
+          }
+        ]
+      },
+      {
+        "heading": "Where to Stay Near Blueline Park: Haeundae vs. Gwangalli",
+        "paragraphs": [
+          {
+            "text": "Staying along eastern Haeundae Beach (near LCT and Mipo) puts you a 5-to-12-minute oceanfront stroll from Mipo Station—perfect for grabbing calm 09:30 morning departures before tour buses arrive. Prefer bridge views, Saturday night drone shows, and stylish beachfront cafes? Stay in Gwangalli and take a 15-minute taxi (under ₩12,000) to Mipo Station."
+          }
+        ]
+      },
+      {
+        "heading": "Official vs. Klook, KKday, Trip.com & Airalo eSIM: Booking Comparison",
+        "paragraphs": [
+          {
+            "text": "Blueline Park tickets open directly on the official website, while international travelers often bundle Visit Busan Pass, Sky Capsule tours, Haeundae ocean-view hotels, and South Korea eSIM data on global platforms for instant QR checkout:"
+          }
+        ],
+        "table": {
+          "caption": "Busan Blueline Park Tickets, Passes, Hotels & eSIM Booking Comparison",
+          "columns": [
+            "Platform",
+            "Payment & Interface",
+            "Best Ticket or Stay Options",
+            "Best For"
+          ],
+          "rows": [
+            [
+              "Official Website (Blueline Park)",
+              "English/Korean, international credit card",
+              "Direct one-way Sky Capsule time slots & Beach Train passes",
+              "Locking exact sunset Mipo -> Cheongsapo time windows 2–4 weeks ahead"
+            ],
+            [
+              "Klook",
+              "English & multi-currency cards / Apple Pay",
+              "Visit Busan Pass, Blueline Park tours & instant QR attraction vouchers",
+              "Bundling Beach Train with Busan X the SKY, Songdo Cable Car & day tours"
+            ],
+            [
+              "KKday",
+              "English & Asia local wallets/cards",
+              "Sky Capsule & Beach Train combo tours with Busan coastal pickup",
+              "Travelers wanting guaranteed seats when official sunset slots sell out"
+            ],
+            [
+              "Trip.com",
+              "English & multi-currency, free cancellation",
+              "Haeundae Beachfront & Gwangalli Ocean-View hotels near Mipo Station",
+              "Booking walkable stays near Blueline Park and KTX Seoul–Busan rail"
+            ],
+            [
+              "Airalo",
+              "Instant app & QR setup (no SIM swap)",
+              "South Korea 5G/4G travel eSIM data plans",
+              "Using Naver Map, Kakao T taxis & mobile QR boarding codes smoothly"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Should I take the Haeundae Sky Capsule from Mipo or Cheongsapo?",
+        "a": "Start at Mipo -> Cheongsapo if slots are available: outbound capsules ride on the elevated outer seaside track with unobstructed ocean views. Return from Cheongsapo to Mipo on the Beach Train (~10 min) so you experience both trains in one loop."
+      },
+      {
+        "q": "Can a solo traveler ride the Haeundae Sky Capsule?",
+        "a": "Yes, solo riders are allowed, but you must pay the minimum 2-person private cabin fare. If you prefer per-person pricing or want to stop along the coast all the way to Songjeong Beach, choose the Beach Train (which is also included with the Visit Busan Pass)."
+      },
+      {
+        "q": "How far in advance do Haeundae Sky Capsule tickets sell out?",
+        "a": "Weekend departures and sunset slots (1–2 hours before dusk) routinely sell out 2 to 4 weeks in advance, especially during spring cherry blossoms and autumn foliage. Book early on the official site or check Klook/KKday guided coastal combos."
+      },
+      {
+        "q": "Does the Visit Busan Pass cover the Sky Capsule?",
+        "a": "No. The Visit Busan Pass includes a 2-ride ticket for the Haeundae Beach Train, not the elevated Sky Capsule. Many travelers use Visit Busan Pass for the Beach Train return leg (plus Busan X the SKY and Songdo Cable Car) and buy one separate Mipo -> Cheongsapo Sky Capsule ticket."
+      }
+    ]
+  }
 }

@@ -15,21 +15,32 @@ export function enGuideMetadata(
   zhPath?: string,
 ): Metadata {
   const url = `${SITE_ORIGIN}${path}`;
+  let languages: Record<string, string> | undefined;
+  if (path === EN_GUIDE_ROOT) {
+    languages = {
+      "zh-Hant": `${SITE_ORIGIN}/zh-tw/guides`,
+      "zh-Hans": `${SITE_ORIGIN}/zh-cn/guides`,
+      en: url,
+      ja: `${SITE_ORIGIN}/ja/guides`,
+      ko: `${SITE_ORIGIN}/ko/guides`,
+      "x-default": url,
+    };
+  } else if (zhPath) {
+    const zhHansPath = zhPath.replace(/^\/zh-tw\//, "/zh-cn/");
+    languages = {
+      en: url,
+      "zh-Hant": `${SITE_ORIGIN}${zhPath}`,
+      ...(zhHansPath !== zhPath ? { "zh-Hans": `${SITE_ORIGIN}${zhHansPath}` } : {}),
+      "x-default": url,
+    };
+  }
   return {
     title,
     description,
     alternates: {
       canonical: url,
       types: { "text/markdown": `${url}.md` },
-      ...(zhPath
-        ? {
-            languages: {
-              en: url,
-              "zh-Hant": `${SITE_ORIGIN}${zhPath}`,
-              "x-default": url,
-            },
-          }
-        : {}),
+      ...(languages ? { languages } : {}),
     },
     openGraph: {
       title,

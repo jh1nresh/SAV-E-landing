@@ -12,6 +12,10 @@ import {
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validatePostImages } from '../lib/post-images.mjs';
+import {
+  normalizeAffiliateUrlForWeb,
+  resolveAffiliateParagraphLink,
+} from '../lib/affiliates-url.mjs';
 
 export const DEFAULT_OUTPUT_DIR = '/Users/jhinresh/projects/savvy/output';
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -564,11 +568,15 @@ function inferLinkLabel(url, isEn = false) {
   if (host === 'kkday.com' || host.endsWith('.kkday.com')) {
     return isEn ? 'Book on KKday' : '前往 KKday 預訂';
   }
+  if (host === 'airalo.com' || host.endsWith('.airalo.com')) {
+    return isEn ? 'Get eSIM on Airalo' : '前往 Airalo 購買 eSIM';
+  }
   if (host === 'tp.media' || host.endsWith('.tp.media')) {
     const target = (url.searchParams.get('u') ?? '').toLowerCase();
     if (target.includes('klook.com')) return isEn ? 'Book on Klook' : '前往 Klook 預訂';
     if (target.includes('trip.com')) return isEn ? 'Check on Trip.com' : '前往 Trip.com 查看';
     if (target.includes('kkday.com')) return isEn ? 'Book on KKday' : '前往 KKday 預訂';
+    if (target.includes('airalo.com')) return isEn ? 'Get eSIM on Airalo' : '前往 Airalo 購買 eSIM';
     return isEn ? 'Book via partner' : '前往合作平台預訂';
   }
   if (host === 'savvy.jeezlabs.io') {
@@ -587,7 +595,7 @@ function inferLinkLabel(url, isEn = false) {
  */
 export function buildParagraphFromText(
   rawText,
-  { isEn = false, selfSlug = '', dropIfSelfLinkOnly = false } = {},
+  { isEn = false, selfSlug = '', dropIfSelfLinkOnly = false, linkCounter = null } = {},
 ) {
   const input = String(rawText ?? '').trim();
   if (!input) {
@@ -610,11 +618,15 @@ export function buildParagraphFromText(
           removedSelfLink = true;
           return trailing;
         }
-        if (!seenHrefs.has(parsed.href)) {
-          seenHrefs.add(parsed.href);
+        const nextIndex = linkCounter ? ++linkCounter.value : links.length + 1;
+        const normalizedHref = selfSlug
+          ? normalizeAffiliateUrlForWeb(parsed.href, { slug: selfSlug, index: nextIndex })
+          : parsed.href;
+        if (!seenHrefs.has(normalizedHref)) {
+          seenHrefs.add(normalizedHref);
           links.push({
-            label: inferLinkLabel(parsed, isEn),
-            href: parsed.href,
+            label: inferLinkLabel(new URL(normalizedHref), isEn),
+            href: normalizedHref,
           });
         }
         return trailing;
@@ -1068,8 +1080,8 @@ function buildMerchantComparisonSection(city, region, title, isEn = false) {
           rows: [
             [
               'Klook',
-              'Taiwan HSR combos and attraction e-tickets with instant QR redemption',
-              `${placeLabel} food vouchers, HSR passes, and top attractions`,
+              'Taiwan HSR combos, theme parks, hot springs, and guided day tours with instant QR redemption',
+              `${placeLabel} day tours, theme parks, hot springs, and HSR passes`,
               'Travelers who want mobile QR vouchers and bundle discounts',
             ],
             [
@@ -1079,7 +1091,7 @@ function buildMerchantComparisonSection(city, region, title, isEn = false) {
               'Visitors pairing city food walks with nearby day excursions',
             ],
             [
-              'Trip.com eSIM',
+              'Airalo',
               'Taiwan 5G travel eSIM with instant QR activation and no SIM swap',
               'Live maps, queue tracking, and checking local opening hours',
               'International visitors needing reliable data from landing',
@@ -1125,7 +1137,7 @@ function buildMerchantComparisonSection(city, region, title, isEn = false) {
             'Families and small groups simplifying cross-city transfers',
           ],
           [
-            'Trip.com eSIM',
+            'Airalo',
             'Instant QR travel eSIM with no physical SIM card swap',
             `${placeLabel} navigation, translation, and live transit lookup`,
             'Travelers wanting seamless data immediately upon arrival',
@@ -1148,18 +1160,18 @@ function buildMerchantComparisonSection(city, region, title, isEn = false) {
         rows: [
           [
             'Klook',
-            '高鐵國旅聯票與台灣景點電子票一站式比價，QR 憑證即買即用',
-            `${placeLabel}熱門體驗、美食餐券與高鐵聯票`,
+            '高鐵國旅聯票、主題樂園、泡湯與一日遊電子票一站式比價，QR 憑證即買即用',
+            `${placeLabel}熱門一日遊、主題樂園、溫泉湯屋與高鐵聯票`,
             '想省交通與門票預算、偏好行動憑證的旅人',
           ],
           [
             'KKday',
             '繁體中文客服與在地一日遊、包車、伴手禮選項豐富',
-            `${placeLabel}周邊一日遊、接駁交通與特色餐券`,
+            `${placeLabel}周邊一日遊、接駁交通與特色體驗`,
             '想把美食清單串聯周邊景點與接送者',
           ],
           [
-            'Trip.com eSIM',
+            'Airalo',
             '台灣 5G 高速旅遊 eSIM，落地掃碼即連免換實體卡',
             '跨區查地圖導航、排隊叫號與即時公休資訊',
             '海外旅客或需要穩定行動上網的自由行旅人',
@@ -1205,7 +1217,7 @@ function buildMerchantComparisonSection(city, region, title, isEn = false) {
           '親子同行或不想煩惱跨區轉乘的旅人',
         ],
         [
-          'Trip.com eSIM',
+          'Airalo',
           '免換實體 SIM 卡，掃碼安裝落地即連高速網路',
           `${placeLabel}行程導航、即時查排隊與翻譯上網`,
           '重視落地不斷線與免租借 Wi-Fi 機的旅客',
@@ -1299,11 +1311,17 @@ export function buildTravelGuideFromPack(pack, options = {}) {
     tipParagraphs.push(para);
   };
 
+  const linkCounter = { value: 0 };
   for (const tip of parsedCopy.tips) {
     const normalizedTip = normalizeInlineText(tip, convertSc);
     if (!normalizedTip) continue;
     pushTipParagraph(
-      buildParagraphFromText(normalizedTip, { isEn, selfSlug: slug, dropIfSelfLinkOnly: true }),
+      buildParagraphFromText(normalizedTip, {
+        isEn,
+        selfSlug: slug,
+        dropIfSelfLinkOnly: true,
+        linkCounter,
+      }),
     );
   }
 
@@ -1350,6 +1368,7 @@ export function buildTravelGuideFromPack(pack, options = {}) {
     });
   }
 
+  const structuredPlaces = [];
   if (Array.isArray(slides?.items) && slides.items.length > 0) {
     const paragraphs = slides.items.map((item, idx) => {
       const num = String(item.index ?? String(idx + 1).padStart(2, '0'));
@@ -1372,7 +1391,7 @@ export function buildTravelGuideFromPack(pack, options = {}) {
         if (tagValue) pieces.push(`${tagLabel}: ${tagValue}`);
         para = buildParagraphFromText(
           pieces.map(p => p.replace(/[.。]+$/, '')).join('. ') + '.',
-          { isEn: true, selfSlug: slug },
+          { isEn: true, selfSlug: slug, linkCounter },
         );
       } else {
         const header = zone ? `${num} ${name}（${zone}）` : `${num} ${name}`;
@@ -1384,26 +1403,67 @@ export function buildTravelGuideFromPack(pack, options = {}) {
         para = buildParagraphFromText(pieces.join('。').replace(/。。+/g, '。'), {
           isEn: false,
           selfSlug: slug,
+          linkCounter,
         });
       }
 
       const matchedAppendix = appendixByIndex.get(normalizedIdx) ?? [];
+      let primaryAffiliateLink = null;
       if (matchedAppendix.length > 0) {
         const seenHrefs = new Set((para.links ?? []).map(l => l.href));
         const mergedLinks = [...(para.links ?? [])];
         for (const entry of matchedAppendix) {
-          if (!seenHrefs.has(entry.href)) {
-            seenHrefs.add(entry.href);
+          const normalizedHref = normalizeAffiliateUrlForWeb(entry.href, {
+            slug,
+            index: ++linkCounter.value,
+          });
+          if (!seenHrefs.has(normalizedHref)) {
+            seenHrefs.add(normalizedHref);
             mergedLinks.push({
-              label: inferLinkLabel(new URL(entry.href), isEn),
-              href: entry.href,
+              label: inferLinkLabel(new URL(normalizedHref), isEn),
+              href: normalizedHref,
             });
+          }
+          if (!primaryAffiliateLink) {
+            const resolved = resolveAffiliateParagraphLink(normalizedHref, { slug, index: idx + 1 });
+            if (resolved) primaryAffiliateLink = resolved;
           }
           attachedAppendixHrefs.add(entry.href);
         }
         if (mergedLinks.length > 0) {
           para.links = mergedLinks;
         }
+      }
+
+      if (primaryAffiliateLink && name) {
+        const addrText = tagValue || zone || `${city} ${name}`;
+        const curationText = [hook, desc].filter(Boolean).join('。') || name;
+        const merchant = primaryAffiliateLink.merchant;
+        const ticketLabels =
+          merchant === 'tripcom'
+            ? { zh: 'Trip.com 查即時房價', en: 'Check Live Rates on Trip.com' }
+            : merchant === 'kkday'
+              ? { zh: 'KKday 查優惠票價', en: 'Check Tickets on KKday' }
+              : merchant === 'airalo'
+                ? { zh: 'Airalo 購買 eSIM', en: 'Get eSIM on Airalo' }
+                : { zh: 'Klook 查優惠票價', en: 'Check Tickets on Klook' };
+        structuredPlaces.push({
+          name,
+          nameEn: name,
+          localName: name,
+          localAddress: addrText,
+          ...(zone ? { metro: zone, metroEn: zone } : {}),
+          category: zone || (merchant === 'tripcom' ? '精選住宿' : '精選票券'),
+          categoryEn: zone || (merchant === 'tripcom' ? 'Curated Stay' : 'Curated Ticket'),
+          curation: curationText,
+          curationEn: curationText,
+          mapHref: `https://maps.apple.com/?q=${encodeURIComponent(`${name} ${city}`)}`,
+          mapLabel: 'Apple 地圖查看位置',
+          mapLabelEn: 'Open in Apple Maps',
+          ticketHref: primaryAffiliateLink.href,
+          ticketLabel: ticketLabels.zh,
+          ticketLabelEn: ticketLabels.en,
+        });
       }
 
       return para;
@@ -1417,10 +1477,14 @@ export function buildTravelGuideFromPack(pack, options = {}) {
   for (const entry of appendixLinks) {
     if (attachedAppendixHrefs.has(entry.href)) continue;
     const labelText = normalizeInlineText(entry.label, convertSc);
-    const linkLabel = inferLinkLabel(new URL(entry.href), isEn);
+    const normalizedHref = normalizeAffiliateUrlForWeb(entry.href, {
+      slug,
+      index: ++linkCounter.value,
+    });
+    const linkLabel = inferLinkLabel(new URL(normalizedHref), isEn);
     pushTipParagraph({
       text: labelText || (isEn ? `${linkLabel} (official link)` : `${linkLabel}（官方連結）`),
-      links: [{ label: linkLabel, href: entry.href }],
+      links: [{ label: linkLabel, href: normalizedHref }],
     });
   }
 
@@ -1517,6 +1581,7 @@ export function buildTravelGuideFromPack(pack, options = {}) {
     description,
     images,
     ...(tldr.length > 0 ? { tldr } : {}),
+    ...(structuredPlaces.length > 0 ? { places: structuredPlaces } : {}),
     sections,
     ...(faqs.length > 0 ? { faqs } : {}),
     ...(isEn

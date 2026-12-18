@@ -68,6 +68,116 @@
     "訂上海跨年住宿前必看的 4 個現地避坑（免得踩雷被困在江邊）：",
     "外灘跨年夜「沒有官方煙火與倒數」：自 2014 年後外灘與南京東路維持無官方燈光秀、無煙火政策（想看官方跨年煙火需去上海迪士尼等園區）；但現場仍會湧入大批人潮，12/31 傍晚起地鐵 2／10 號線南京東路站常過站不停或封站、路面單向通行且管制區叫不到車，住外灘最大優勢就是散步走回飯店。"
   ],
+  "places": [
+    {
+      "name": "上海外灘南京東路亞朵酒店",
+      "nameEn": "Atour Hotel Shanghai The Bund East Nanjing Road",
+      "localName": "上海外滩南京东路亚朵酒店",
+      "localAddress": "上海市黃浦區福州路105-1號",
+      "metro": "地鐵 2／10 號線南京東路站步行 5 分鐘 · 步行外灘 3 分鐘",
+      "metroEn": "5-min walk from Metro Line 2/10 East Nanjing Rd · 3-min walk to The Bund",
+      "category": "外灘平價首選・免費洗烘",
+      "categoryEn": "The Bund · Value Hotel",
+      "curation": "平日約 ¥600–900／晚（NT$2,700–4,100）。跨年夜散步 3 分鐘回房免叫車，附免費自助洗烘與晚安粥；基礎房部分為內窗，訂房優先選外窗房型。",
+      "curationEn": "~¥600–900/night weekdays. Walk back from The Bund in 3 minutes after NYE crowd controls, with free 24H laundry; select an exterior-window room.",
+      "mapHref": "https://maps.apple.com/?q=%E4%B8%8A%E6%B5%B7%E5%A4%96%E6%BB%A9%E5%8D%97%E4%BA%AC%E4%B8%9C%E8%B7%AF%E4%BA%9A%E6%9C%B5%E9%85%92%E5%BA%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Shanghai&cityId=2&hotelId=444194&Allianceid=11467744&SID=336761006&trip_sub1=sh_nye_01_atour&locale=zh-TW",
+      "ticketLabel": "Trip.com 查外灘亞朵房價",
+      "ticketLabelEn": "Check Atour Bund on Trip.com"
+    },
+    {
+      "name": "上海外灘英迪格酒店",
+      "nameEn": "Hotel Indigo Shanghai on the Bund",
+      "localName": "上海外滩英迪格酒店",
+      "localAddress": "上海市黃浦區中山東二路585號",
+      "metro": "南外灘十六鋪碼頭核心 · 頂樓露台 270° 陸家嘴全景",
+      "metroEn": "South Bund Shiliupu Wharf · 270° Lujiazui rooftop skyline terrace",
+      "category": "南外灘江景・IHG潮牌",
+      "categoryEn": "South Bund · River-View Hotel",
+      "curation": "非江景約 ¥1,300+／江景約 ¥2,200+（約 NT$5,800–15,000+）。頂樓恰餐廳露台直望陸家嘴三件套夜景，鋪木地板親子友善。",
+      "curationEn": "Standard rooms from ¥1,300+ / river views from ¥2,200+. Rooftop CHAR terrace overlooks the Lujiazui skyline with family-friendly hardwood rooms.",
+      "mapHref": "https://maps.apple.com/?q=%E4%B8%8A%E6%B5%B7%E5%A4%96%E6%BB%A9%E8%8B%B1%E8%BF%AA%E6%A0%BC%E9%85%92%E5%BA%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Shanghai&cityId=2&hotelId=346405&Allianceid=11467744&SID=336761006&trip_sub1=sh_nye_02_indigo&locale=zh-TW",
+      "ticketLabel": "Trip.com 查外灘英迪格",
+      "ticketLabelEn": "Check Hotel Indigo Bund on Trip.com"
+    },
+    {
+      "name": "上海和平飯店",
+      "nameEn": "Fairmont Peace Hotel Shanghai",
+      "localName": "上海和平饭店",
+      "localAddress": "上海市黃浦區南京東路20號",
+      "metro": "外灘與南京東路交匯正第一排 · 百年 Art Deco 傳奇地標",
+      "metroEn": "Front row at The Bund & East Nanjing Rd · Historic Art Deco landmark",
+      "category": "外灘第一排・傳奇奢華",
+      "categoryEn": "The Bund · Luxury Landmark",
+      "curation": "約 ¥2,800–4,500+／晚（約 NT$12,500–20,000+）。《繁花》圓夢地標，老爵士酒吧與八角亭氛圍滿點，雙層窗隔音穩。",
+      "curationEn": "~¥2,800–4,500+/night. Iconic Bund Art Deco legend with the Old Jazz Bar and double-glazed quiet rooms right on the waterfront.",
+      "mapHref": "https://maps.apple.com/?q=%E4%B8%8A%E6%B5%B7%E5%92%8C%E5%B9%B3%E9%A5%AD%E5%BA%97+%E5%8D%97%E4%BA%AC%E4%B8%9C%E8%B7%AF20%E5%8F%B7",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Shanghai&cityId=2&hotelId=375539&Allianceid=11467744&SID=336761006&trip_sub1=sh_nye_03_peace&locale=zh-TW",
+      "ticketLabel": "Trip.com 查和平飯店房價",
+      "ticketLabelEn": "Check Fairmont Peace on Trip.com"
+    },
+    {
+      "name": "上海靜安逸扉酒店",
+      "nameEn": "UrCove by HYATT Shanghai Jing'an",
+      "localName": "上海静安逸扉酒店",
+      "localAddress": "上海市靜安區武定西路1185號",
+      "metro": "地鐵 14 號線武定路站步行 2 分鐘 · 1 站直抵靜安寺",
+      "metroEn": "2-min walk from Metro Line 14 Wuding Rd · 1 stop to Jing'an Temple",
+      "category": "靜安高CP・凱悅旗下",
+      "categoryEn": "Jing'an · Value Hotel",
+      "curation": "平日約 ¥500–700／晚（約 NT$2,200–3,200）。避開外灘跨年管制，配智能客控、膠囊咖啡與免費洗烘，Trip.com 評價高達 9.5 分。",
+      "curationEn": "~¥500–700/night weekdays. Avoids Bund traffic blocks, rated 9.5 on Trip.com with smart room controls and free self-service laundry.",
+      "mapHref": "https://maps.apple.com/?q=%E4%B8%8A%E6%B5%B7%E9%9D%99%E5%AE%89%E9%80%B8%E6%89%89%E9%85%92%E5%BA%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Shanghai&cityId=2&hotelId=1064521&Allianceid=11467744&SID=336761006&trip_sub1=sh_nye_04_urcove&locale=zh-TW",
+      "ticketLabel": "Trip.com 查靜安逸扉房價",
+      "ticketLabelEn": "Check UrCove Jing'an on Trip.com"
+    },
+    {
+      "name": "上海素凱泰酒店",
+      "nameEn": "The Sukhothai Shanghai",
+      "localName": "上海素凯泰酒店",
+      "localAddress": "上海市靜安區威海路380號",
+      "metro": "室內連廊直通興業太古匯與南京西路站 2／12／13 號線",
+      "metroEn": "Indoor link to HKRI Taikoo Hui & Metro Line 2/12/13 West Nanjing Rd",
+      "category": "南京西路・設計綠洲",
+      "categoryEn": "West Nanjing Rd · Design Hotel",
+      "curation": "平日約 ¥1,800–2,500+／晚（約 NT$8,000–11,000+）。如恩設計木質極簡美學，安靜舒壓且 Mini Bar 免酒精飲品免費。",
+      "curationEn": "~¥1,800–2,500+/night. Neri&Hu minimalist sanctuary connected directly to HKRI Taikoo Hui with complimentary non-alcoholic minibar.",
+      "mapHref": "https://maps.apple.com/?q=%E4%B8%8A%E6%B5%B7%E7%B4%A0%E5%87%AF%E6%B3%B0%E9%85%92%E5%BA%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Shanghai&cityId=2&hotelId=11022744&Allianceid=11467744&SID=336761006&trip_sub1=sh_nye_05_sukhothai&locale=zh-TW",
+      "ticketLabel": "Trip.com 查素凱泰房價",
+      "ticketLabelEn": "Check The Sukhothai on Trip.com"
+    },
+    {
+      "name": "上海靜安香格里拉大酒店",
+      "nameEn": "Jing An Shangri-La, Shanghai",
+      "localName": "上海静安香格里拉大酒店",
+      "localAddress": "上海市靜安區延安中路1218號",
+      "metro": "地下直連地鐵 2／7／14 號線靜安寺站與嘉里中心",
+      "metroEn": "Direct underground link to Metro Line 2/7/14 Jing'an Temple & Kerry Centre",
+      "category": "靜安寺直連・30–59F高空",
+      "categoryEn": "Jing'an Temple · 5-Star Hotel",
+      "curation": "基礎房約 ¥1,000–1,500+／晚（約 NT$4,500–7,000+）。下樓逛嘉里中心、過馬路即梧桐區餐酒館，高樓層俯瞰靜安寺與浦東天際線。",
+      "curationEn": "~¥1,000–1,500+/night. Direct subway & Kerry Centre access across from Former French Concession bistros, with 30–59F city views.",
+      "mapHref": "https://maps.apple.com/?q=%E4%B8%8A%E6%B5%B7%E9%9D%99%E5%AE%89%E9%A6%99%E6%A0%BC%E9%87%8C%E6%8B%89%E5%A4%A7%E9%85%92%E5%BA%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Shanghai&cityId=2&hotelId=451368&Allianceid=11467744&SID=336761006&trip_sub1=sh_nye_06_shangrila&locale=zh-TW",
+      "ticketLabel": "Trip.com 查靜安香格里拉",
+      "ticketLabelEn": "Check Jing An Shangri-La on Trip.com"
+    }
+  ],
   "sections": [
     {
       "heading": "上海跨年／市區住宿 6 選：外灘 vs 靜安速查總表",
@@ -202,7 +312,7 @@
           "links": [
             {
               "label": "前往 Trip.com 查看",
-              "href": "https://tw.trip.com/hotels/detail/?cityEnName=Shanghai&cityId=2&hotelId=444194&Allianceid=11467744&SID=336761006&trip_sub1=threads_sh_nye_atour&locale=zh-TW"
+              "href": "https://tw.trip.com/hotels/detail/?cityEnName=Shanghai&cityId=2&hotelId=444194&Allianceid=11467744&SID=336761006&trip_sub1=web_shanghai-nye-hotels_atour&locale=zh-TW"
             }
           ]
         },
@@ -246,7 +356,7 @@
             "親子同行或不想煩惱跨區轉乘的旅人"
           ],
           [
-            "Trip.com eSIM",
+            "Airalo",
             "免換實體 SIM 卡，掃碼安裝落地即連高速網路",
             "上海行程導航、即時查排隊與翻譯上網",
             "重視落地不斷線與免租借 Wi-Fi 機的旅客"

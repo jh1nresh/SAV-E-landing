@@ -17,7 +17,6 @@ import {
   formatShopHoursEn,
   formatShopPriceEn,
   guideStructuredDataEn,
-  isTouristHub,
   relatedEnglishTravelGuidesForStation,
   relatedStations,
   stationFaqEn,
@@ -62,6 +61,38 @@ function absoluteAssetUrl(path: string): string {
   return /^https?:\/\//.test(path) ? path : `${SITE_ORIGIN}${path}`;
 }
 
+function buildEnMetroSeoTitle(station: FoodStation): string {
+  const base = enStationTitle(station);
+  const { label: exitZh } = extractStationExits(station, 2);
+  const exitEn = formatExitsEn(exitZh);
+  if (!exitEn || /exit/i.test(base)) return base;
+  const enStation = stationNameEn(station.slug, station.name_en);
+  const transit = station.city === "shanghai" ? "Metro" : "MRT";
+  return `${enStation} ${transit} Food (${exitEn} · ${station.shops.length} Spots) | Savvy`;
+}
+
+function withEnEditorialPersonAuthor(schema: Record<string, unknown>, origin: string) {
+  const graph = Array.isArray(schema["@graph"]) ? schema["@graph"] : [];
+  const personAuthor = {
+    "@type": "Person",
+    "@id": `${origin}/about#editor-jhin`,
+    name: "Jhin (Savvy Editorial)",
+    url: `${origin}/about`,
+    sameAs: [
+      "https://www.threads.com/@savvysave_",
+      "https://github.com/jh1nresh/SAV-E-landing",
+    ],
+  };
+  return {
+    ...schema,
+    "@graph": graph.map((node: Record<string, unknown>) =>
+      node && node["@type"] === "Article"
+        ? { ...node, author: personAuthor }
+        : node,
+    ),
+  };
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -71,7 +102,7 @@ export async function generateMetadata({
   const station = stationBySlug.get(slug);
   if (!station) notFound();
 
-  const title = enStationTitle(station);
+  const title = buildEnMetroSeoTitle(station);
   const description = enStationDescription(station);
   const url = `${SITE_ORIGIN}/en/metro/${station.slug}`;
   const zhUrl = `${SITE_ORIGIN}/metro/${station.slug}`;
@@ -88,7 +119,10 @@ export async function generateMetadata({
       types: { "text/markdown": `${url}.md` },
       languages: {
         "zh-Hant": zhUrl,
+        "zh-Hans": `${SITE_ORIGIN}/zh-cn/metro/${station.slug}`,
         en: url,
+        ja: `${SITE_ORIGIN}/ja/metro/${station.slug}`,
+        ko: `${SITE_ORIGIN}/ko/metro/${station.slug}`,
         "x-default": zhUrl,
       },
     },
@@ -192,7 +226,133 @@ export default async function EnglishStationPage({
       ? `linear-gradient(90deg, ${lineBadges.map((b) => b.color).join(", ")})`
       : lineBadges[0]?.color ?? "var(--sakura-ink, #1e1d1b)";
 
-  const schema = guideStructuredDataEn(station, SITE_ORIGIN, faqs);
+  const schema = withEnEditorialPersonAuthor(
+    guideStructuredDataEn(station, SITE_ORIGIN, faqs) as Record<string, unknown>,
+    SITE_ORIGIN,
+  );
+
+  const renderEnShopCard = (view: (typeof shopViews)[number]) => (
+    <article
+      className={view.photo ? "guide-card" : "guide-card nophoto"}
+      id={view.anchor}
+      tabIndex={-1}
+      key={view.shop.key ?? view.index}
+    >
+      {view.photo ? (
+        <figure className="food-shop-photo">
+          <img
+            src={view.photo}
+            alt={`${view.displayName} near ${enStationName} ${enTransitName} Station`}
+            width={800}
+            height={600}
+            loading={view.index === 0 ? "eager" : "lazy"}
+            fetchPriority={view.index === 0 ? "high" : undefined}
+          />
+          <figcaption>{view.displayName}</figcaption>
+        </figure>
+      ) : (
+        <div className="food-nophoto-header">
+          <span className="food-shop-num">
+            {String(view.index + 1).padStart(2, "0")}
+          </span>
+          {view.exitEn && <span className="food-exit-pill">{view.exitEn}</span>}
+        </div>
+      )}
+
+      <h2>{view.displayName}</h2>
+
+      {!view.photo && view.dishPrimary && (
+        <p className="food-dish-highlight">Signature: {view.dishPrimary}</p>
+      )}
+
+      <dl>
+        {view.dishPrimary && (
+          <div className="food-row">
+            <dt>What to order</dt>
+            <dd>{view.dishPrimary}</dd>
+          </div>
+        )}
+        {view.hasConsensusEnDish &&
+          view.localDish &&
+          view.localDish !== view.dishPrimary && (
+            <div className="food-row">
+              <dt>Local menu name</dt>
+              <dd>{view.localDish}</dd>
+            </div>
+          )}
+        {view.priceEn && (
+          <div className="food-row">
+            <dt>{shanghai ? "Reference price (CNY)" : "Reference price (TWD)"}</dt>
+            <dd>{view.priceEn}</dd>
+          </div>
+        )}
+        {view.exitEn && (
+          <div className="food-row">
+            <dt>Exit &amp; walk</dt>
+            <dd>{view.exitEn}</dd>
+          </div>
+        )}
+        {view.hoursEn && (
+          <div className="food-row">
+            <dt>Hours</dt>
+            <dd>{view.hoursEn}</dd>
+          </div>
+        )}
+        {view.shop.address && (
+          <div className="food-row">
+            <dt>Local address (show taxi / map)</dt>
+            <dd>{view.shop.address}</dd>
+          </div>
+        )}
+      </dl>
+
+      <div className="food-map-actions">
+        <a
+          className="food-map-link"
+          href={view.mapHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${view.mapLabel} for ${view.displayName}`}
+        >
+          {view.mapLabel} ↗
+        </a>
+        {view.matchedSocial?.savvy_place_id && (
+          <a
+            className="food-search-link"
+            href={`/place/${view.matchedSocial.savvy_place_id}`}
+          >
+            Ad-free local reviews →
+          </a>
+        )}
+      </div>
+
+      {view.matchedSocial && (
+        <UnbiasedConsensus
+          savvyPlaceId={view.matchedSocial.savvy_place_id}
+          regionJurisdiction={view.matchedSocial.region_jurisdiction}
+          consensus={view.matchedSocial.unbiased_consensus}
+          links={view.matchedSocial.links}
+          lang="en"
+          compact
+        />
+      )}
+
+      {view.safeSources.length > 0 && (
+        <details className="food-sources">
+          <summary>Public reference sources ({view.safeSources.length})</summary>
+          <ul className="food-source-list">
+            {view.safeSources.map((url, srcIdx) => (
+              <li key={url}>
+                <a href={url} target="_blank" rel="noopener noreferrer">
+                  Public source {srcIdx + 1} ↗
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </article>
+  );
 
   return (
     <main className="guide-shell metro-food metro-detail">
@@ -269,7 +429,8 @@ export default async function EnglishStationPage({
 
         <div className="metro-detail-meta-bar">
           <p className="guide-small">
-            Original notes <time dateTime={station.date}>{station.date}</time> · Updated{" "}
+            Curated &amp; field-verified by <a href="/about">Jhin (Savvy Editorial)</a> · Original
+            notes <time dateTime={station.date}>{station.date}</time> · Updated{" "}
             <time dateTime={guideUpdatedAt(station)}>{guideUpdatedAt(station)}</time>
           </p>
           <p className="guide-small">{FOOD_DISCLAIMER_EN}</p>
@@ -359,135 +520,48 @@ export default async function EnglishStationPage({
         </section>
       )}
 
+      {exitSummaryEn && (
+        <section className="food-plan" aria-labelledby="en-food-exit-walk-heading">
+          <h2 id="en-food-exit-walk-heading">
+            {enStationName} {enTransitName} Exit-Walk Quick Guide ({exitSummaryEn})
+          </h2>
+          <ul>
+            {shopViews.map((view) =>
+              view.exitEn ? (
+                <li key={view.anchor}>
+                  <a href={`#${view.anchor}`}>
+                    <strong>{view.displayName}</strong>
+                  </a>
+                  {" — "}
+                  {view.exitEn}
+                  {view.priceEn ? ` (${view.priceEn})` : ""}
+                </li>
+              ) : null,
+            )}
+          </ul>
+        </section>
+      )}
+
       <div className="guide-grid food-shops">
-        {shopViews.map((view) => (
-          <article
-            className={view.photo ? "guide-card" : "guide-card nophoto"}
-            id={view.anchor}
-            tabIndex={-1}
-            key={view.shop.key ?? view.index}
-          >
-            {view.photo ? (
-              <figure className="food-shop-photo">
-                <img
-                  src={view.photo}
-                  alt={`${view.displayName} near ${enStationName} ${enTransitName} Station`}
-                  width={800}
-                  height={600}
-                  loading={view.index === 0 ? "eager" : "lazy"}
-                  fetchPriority={view.index === 0 ? "high" : undefined}
-                />
-                <figcaption>{view.displayName}</figcaption>
-              </figure>
-            ) : (
-              <div className="food-nophoto-header">
-                <span className="food-shop-num">
-                  {String(view.index + 1).padStart(2, "0")}
-                </span>
-                {view.exitEn && <span className="food-exit-pill">{view.exitEn}</span>}
-              </div>
-            )}
-
-            <h2>{view.displayName}</h2>
-
-            {!view.photo && view.dishPrimary && (
-              <p className="food-dish-highlight">Signature: {view.dishPrimary}</p>
-            )}
-
-            <dl>
-              {view.dishPrimary && (
-                <div className="food-row">
-                  <dt>What to order</dt>
-                  <dd>{view.dishPrimary}</dd>
-                </div>
-              )}
-              {view.hasConsensusEnDish &&
-                view.localDish &&
-                view.localDish !== view.dishPrimary && (
-                  <div className="food-row">
-                    <dt>Local menu name</dt>
-                    <dd>{view.localDish}</dd>
-                  </div>
-                )}
-              {view.priceEn && (
-                <div className="food-row">
-                  <dt>{shanghai ? "Reference price (CNY)" : "Reference price (TWD)"}</dt>
-                  <dd>{view.priceEn}</dd>
-                </div>
-              )}
-              {view.exitEn && (
-                <div className="food-row">
-                  <dt>Exit &amp; walk</dt>
-                  <dd>{view.exitEn}</dd>
-                </div>
-              )}
-              {view.hoursEn && (
-                <div className="food-row">
-                  <dt>Hours</dt>
-                  <dd>{view.hoursEn}</dd>
-                </div>
-              )}
-              {view.shop.address && (
-                <div className="food-row">
-                  <dt>Local address (show taxi / map)</dt>
-                  <dd>{view.shop.address}</dd>
-                </div>
-              )}
-            </dl>
-
-            <div className="food-map-actions">
-              <a
-                className="food-map-link"
-                href={view.mapHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${view.mapLabel} for ${view.displayName}`}
-              >
-                {view.mapLabel} ↗
-              </a>
-            </div>
-
-            {view.matchedSocial && (
-              <UnbiasedConsensus
-                savvyPlaceId={view.matchedSocial.savvy_place_id}
-                regionJurisdiction={view.matchedSocial.region_jurisdiction}
-                consensus={view.matchedSocial.unbiased_consensus}
-                links={view.matchedSocial.links}
-                lang="en"
-                compact
-              />
-            )}
-
-            {view.safeSources.length > 0 && (
-              <details className="food-sources">
-                <summary>Public reference sources ({view.safeSources.length})</summary>
-                <ul className="food-source-list">
-                  {view.safeSources.map((url, srcIdx) => (
-                    <li key={url}>
-                      <a href={url} target="_blank" rel="noopener noreferrer">
-                        Public source {srcIdx + 1} ↗
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
-          </article>
-        ))}
+        {shopViews.slice(0, 2).map((view) => renderEnShopCard(view))}
       </div>
 
-      {isTouristHub(station) && (
-        <BookingCta
-          surface="metro"
-          slug={slug}
-          locale="en"
-          variant="pill"
-          title={
-            shanghai
-              ? "Shanghai Hotels, Tickets & No-VPN eSIM"
-              : "Taipei Attractions, Passes & Transit Deals"
-          }
-        />
+      <BookingCta
+        surface="metro"
+        slug={slug}
+        locale="en"
+        variant="pill"
+        title={
+          shanghai
+            ? "Shanghai Hotels, Tickets & No-VPN eSIM"
+            : "Taipei Day Tours, Hot Springs, Hotels & eSIM"
+        }
+      />
+
+      {shopViews.length > 2 && (
+        <div className="guide-grid food-shops">
+          {shopViews.slice(2).map((view) => renderEnShopCard(view))}
+        </div>
       )}
 
       {lineNeighbors.length > 0 && (
@@ -583,7 +657,7 @@ export default async function EnglishStationPage({
           <TestList city={station.city} guideSlug={station.slug} lang="en" />
         </div>
         <div className="food-map-actions food-secondary-links">
-          <a className="food-search-link" href="/#app">
+          <a className="food-search-link" href="/en/app">
             Explore Savvy App features →
           </a>
           <a className="food-search-link" href="/explore">

@@ -53,7 +53,7 @@ test("verified /place/[slug] renders SEO/GEO/AEO JSON-LD, 1:1 FAQ, .md endpoint,
       );
 
       // Sakura editorial light mode + white .guide-header + zero 320px horizontal overflow
-      await expect(page.locator("body"), slug).toHaveCSS("background-color", "rgb(250, 249, 244)");
+      await expect(page.locator("body"), slug).toHaveCSS("background-color", "rgb(255, 255, 255)");
       await expect(page.locator("main .guide-header").first(), slug).toHaveCSS(
         "background-color",
         "rgb(255, 255, 255)",
@@ -61,16 +61,19 @@ test("verified /place/[slug] renders SEO/GEO/AEO JSON-LD, 1:1 FAQ, .md endpoint,
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(scrollWidth, `${slug} at 320px`).toBeLessThanOrEqual(320);
 
-      // JSON-LD presence, valid schema graph, zero fabricated ratings, 1:1 FAQ parity
-      const ldJsonRaw = await page
-        .locator('script[type="application/ld+json"]')
-        .first()
-        .textContent();
-      expect(ldJsonRaw, slug).toBeTruthy();
-      expect(ldJsonRaw, `${slug} must not fabricate aggregateRating`).not.toContain("aggregateRating");
-      expect(ldJsonRaw, `${slug} must not fabricate ratingValue`).not.toContain("ratingValue");
-      const schema = JSON.parse(ldJsonRaw!) as { "@graph": Array<Record<string, unknown>> };
-      const graph = schema["@graph"];
+      // JSON-LD presence, valid schema graph, zero fabricated ratings across all blocks, 1:1 FAQ parity
+      const ldJsonRaws = await page.locator('script[type="application/ld+json"]').allTextContents();
+      expect(ldJsonRaws.length, slug).toBeGreaterThanOrEqual(1);
+      for (const raw of ldJsonRaws) {
+        expect(raw, `${slug} must not fabricate aggregateRating`).not.toContain("aggregateRating");
+        expect(raw, `${slug} must not fabricate ratingValue`).not.toContain("ratingValue");
+      }
+      const parsedBlocks = ldJsonRaws.map((raw) => JSON.parse(raw) as Record<string, unknown>);
+      const schema = parsedBlocks.find((block) => Array.isArray(block["@graph"])) as
+        | { "@graph": Array<Record<string, unknown>> }
+        | undefined;
+      expect(schema, slug).toBeTruthy();
+      const graph = schema!["@graph"];
       expect(Array.isArray(graph), slug).toBe(true);
       expect(graph.some((n) => n["@type"] === "BreadcrumbList"), slug).toBe(true);
       const faqNode = graph.find((n) => n["@type"] === "FAQPage") as

@@ -6,9 +6,12 @@ export {
   SUPPORT_EMAIL,
   hrefWithLang,
   isSiteLang,
+  localeFromPathname,
+  localePathPrefix,
   parseSiteLang,
   parseSiteLangStrict,
   pickLang,
+  resolveLocaleNavigationPath,
   type SiteLang,
   type SiteLangOption,
 } from "../lib/site-lang.mjs";
@@ -228,9 +231,9 @@ export const LANG_BOOT_SCRIPT = `(() => {
   root.classList.add("js");
   try {
     const savedTheme = localStorage.getItem("savvy.workspace.theme");
-    if (savedTheme === "dark") root.dataset.theme = "dark";
     if (savedTheme === "dark" || savedTheme === "light") {
-      const themeColor = savedTheme === "dark" ? "#0a0a09" : "#faf9f4";
+      root.dataset.theme = savedTheme;
+      const themeColor = savedTheme === "dark" ? "#0a0a0a" : "#ffffff";
       document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
         meta.setAttribute("content", themeColor);
       });
@@ -238,9 +241,23 @@ export const LANG_BOOT_SCRIPT = `(() => {
   } catch {}
   const aliases = Object.assign(Object.create(null), ${JSON.stringify(SITE_LANG_ALIASES)});
   const rawLang = (query.get("lang") || "").trim().toLowerCase().replace(/_/g, "-");
-  const queryLang = Object.hasOwn(aliases, rawLang) ? aliases[rawLang] : "";
-  const pathEn = location.pathname === "/en" || location.pathname.startsWith("/en/");
-  root.lang = queryLang || (pathEn ? "en" : "zh-Hant");
+  const queryLang = Object.hasOwn(aliases, rawLang)
+    ? aliases[rawLang]
+    : /^en-[a-z0-9-]+$/.test(rawLang)
+      ? "en"
+      : "";
+  const p = location.pathname;
+  const pathLang =
+    p === "/zh-cn" || p.startsWith("/zh-cn/")
+      ? "zh-Hans"
+      : p === "/en" || p.startsWith("/en/")
+        ? "en"
+        : p === "/ja" || p.startsWith("/ja/")
+          ? "ja"
+          : p === "/ko" || p.startsWith("/ko/")
+            ? "ko"
+            : "zh-Hant";
+  root.lang = queryLang || pathLang;
   if (query.get("embed") !== "atlas" || !["/metro", "/shanghai"].includes(location.pathname)) return;
   try {
     if (window.parent === window || window.parent.location.origin !== location.origin) return;

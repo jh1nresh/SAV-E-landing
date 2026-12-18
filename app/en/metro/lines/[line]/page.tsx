@@ -30,6 +30,7 @@ import {
   type LineHubStationEntry,
 } from "../../../../../lib/metro-editorial";
 import { SITE_ORIGIN } from "../../../../../lib/site-content";
+import BookingCta from "../../../../components/BookingCta";
 import { APP_STORE_URL } from "../../../../site";
 import { enTravelGuides, enTravelPath } from "../../../../zh-tw/travel/content";
 import "../../../../zh-tw/guides/guides.css";
@@ -298,6 +299,14 @@ export default async function TaipeiMetroLineHubPage({
           </div>
         </section>
       )}
+
+      <BookingCta
+        surface="metro"
+        slug={`line-${line.slug}`}
+        locale="en"
+        variant="pill"
+        title={`Taipei ${line.shortNameEn} Line — Hotels, Day Tours & Taiwan eSIM`}
+      />
 
       <section
         className="metro-line-section metro-line-directory-section"

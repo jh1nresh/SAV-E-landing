@@ -19,7 +19,7 @@ function isPublicMapCitation(value) {
 }
 
 const APPROVED_VENDOR_PHRASES_RE =
-  /(?<![A-Za-z0-9_])(?:(?:Google Maps|Google Takeout|Google Places|Google Gemini|Google Sign-In|Sign in with Google)(?![A-Za-z0-9_])|Google地圖|Google 帳號|Google 账号|Google アカウント|Google 계정)|(?<![A-Za-z0-9])import-google-maps-saves(?![A-Za-z0-9])/g;
+  /(?<![A-Za-z0-9_])(?:(?:Google Maps|Google Takeout|Google Places|Google Gemini|Google Sign-In|Sign in with Google)(?![A-Za-z0-9_])|Google地圖|Google 帳號|Google 账号|Google アカウント|Google 계정)|(?<![A-Za-z0-9])(?:import-google-maps-saves|google-maps-saved-places-alternatives)(?![A-Za-z0-9])/g;
 
 export function hasUnapprovedVendorMention(text) {
   // Next embeds the same link twice in HTML, with an escaped ampersand in RSC.

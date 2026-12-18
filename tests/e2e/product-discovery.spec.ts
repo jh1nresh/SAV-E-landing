@@ -1,51 +1,111 @@
 import { expect, test } from "@playwright/test";
 
-const homeTitle = "Savvy · 存了就忘的好店，直接釘上地圖";
-const homeEnglishTitle = "Savvy · Turn Forgotten Saves Into Your Food Map";
+const homeTitle = "Savvy · 無業配創作者美食地圖、捷運出口美食與 81 城旅行攻略";
+const homeEnglishTitle = "Savvy · Ad-Free Creator Food Maps, Metro Exit Eats & 81-City Travel Guides";
+const appTitle = "Savvy · 存了就忘的好店，直接釘上地圖";
+const appEnglishTitle = "Savvy · Turn Forgotten Saves Into Your Food Map";
 
-test("homepage HTML and Markdown identify the same app and verified brand profiles", async ({ request }) => {
-  const response = await request.get("/");
-  expect(response.ok()).toBe(true);
-  const html = await response.text();
-  expect(html).toContain(`<title>${homeTitle}</title>`);
-  expect(html).toContain(`property="og:title" content="${homeTitle}"`);
-  const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
-  expect(json).toBeTruthy();
-  const graph = JSON.parse(json!)["@graph"];
-  const app = graph.find((node: { "@type": string }) => node["@type"] === "SoftwareApplication");
-  const organization = graph.find((node: { "@type": string }) => node["@type"] === "Organization");
-  expect(app).toMatchObject({ name: "Savvy", operatingSystem: "iOS", applicationCategory: "TravelApplication", publisher: { "@id": organization["@id"] } });
+test("homepage / and /app HTML and Markdown identify curated explore home, iOS app, and verified brand profiles", async ({ request }) => {
+  // 1. Curated Explore Home (/)
+  const homeRes = await request.get("/");
+  expect(homeRes.ok()).toBe(true);
+  expect(homeRes.headers()["cache-control"]).toContain("public");
+  expect(homeRes.headers()["cache-control"]).toContain("s-maxage=3600");
+  const homeHtml = await homeRes.text();
+  expect(homeHtml).toContain(`<title>${homeTitle}</title>`);
+  expect(homeHtml).toContain(`property="og:title" content="${homeTitle}"`);
+  const homeLd = [...homeHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  const homeGraph = homeLd.find((b: { "@graph"?: unknown[] }) => Array.isArray(b["@graph"]))?.["@graph"];
+  expect(Array.isArray(homeGraph)).toBe(true);
+  const website = homeGraph.find((node: { "@type": string }) => node["@type"] === "WebSite");
+  const organization = homeGraph.find((node: { "@type": string }) => node["@type"] === "Organization");
+  const itemLists = homeGraph.filter((node: { "@type": string }) => node["@type"] === "ItemList");
+  expect(website?.potentialAction?.["@type"]).toBe("SearchAction");
+  expect(itemLists.length).toBeGreaterThanOrEqual(2);
+  expect(organization.sameAs).toHaveLength(8);
+  for (const profile of [
+    "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
+    "https://www.threads.com/@savvysave_",
+    "https://www.instagram.com/savvysave_/",
+    "https://x.com/savvysave_",
+    "https://xhslink.cn/o/19TJXmbP1bp",
+    "https://github.com/jh1nresh/SAV-E-landing",
+  ]) {
+    expect(organization.sameAs).toContain(profile);
+    expect(homeHtml).toContain(`href="${profile}"`);
+  }
+  expect(organization.sameAs).toContain("https://jeezlabs.io");
+  expect(organization.sameAs).toContain("https://sav-e.app");
+
+  // Homepage /?lang=en remains static CDN-cacheable with canonical /
+  const enQueryRes = await request.get("/?lang=en");
+  expect(enQueryRes.ok()).toBe(true);
+  expect(enQueryRes.headers()["cache-control"]).toContain("public");
+  expect(enQueryRes.headers()["cache-control"]).toContain("s-maxage=3600");
+  expect(await enQueryRes.text()).toMatch(/rel="canonical" href="https:\/\/savvy\.jeezlabs\.io\/?"/);
+
+  // Dedicated /en localized home is pure SSR English
+  const enHomeRes = await request.get("/en");
+  expect(enHomeRes.ok()).toBe(true);
+  expect(enHomeRes.headers()["cache-control"]).toContain("public");
+  const enHomeHtml = await enHomeRes.text();
+  expect(enHomeHtml).toContain(`<title>${homeEnglishTitle.replaceAll("&", "&amp;")}</title>`);
+  expect(enHomeHtml).toContain('rel="canonical" href="https://savvy.jeezlabs.io/en"');
+
+  const homeMd = await (await request.get("/index.md")).text();
+  expect(homeMd).toContain("# Savvy");
+  expect(homeMd).toContain("https://savvy.jeezlabs.io/app");
+
+  // 2. Dedicated iOS App Showcase (/app)
+  const appRes = await request.get("/app");
+  expect(appRes.ok()).toBe(true);
+  expect(appRes.headers()["cache-control"]).toContain("public");
+  expect(appRes.headers()["cache-control"]).toContain("s-maxage=3600");
+  const appHtml = await appRes.text();
+  expect(appHtml).toContain(`<title>${appTitle}</title>`);
+  expect(appHtml).toContain('rel="canonical" href="https://savvy.jeezlabs.io/app"');
+  const appLd = [...appHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  const appGraph = appLd.find((b: { "@graph"?: unknown[] }) => Array.isArray(b["@graph"]))?.["@graph"];
+  const app = appGraph.find((node: { "@type": string }) => node["@type"] === "SoftwareApplication");
+  const faq = appGraph.find((node: { "@type": string }) => node["@type"] === "FAQPage");
+  expect(app).toMatchObject({
+    "@id": "https://savvy.jeezlabs.io/app#app",
+    name: "Savvy",
+    operatingSystem: "iOS",
+    applicationCategory: "TravelApplication",
+    publisher: { "@id": organization["@id"] },
+  });
   expect(app.description).toContain("美食地圖收藏 App");
   expect(app).not.toHaveProperty("aggregateRating");
-  expect(app).not.toHaveProperty("offers");
-  for (const profile of organization.sameAs) expect(html).toContain(`href="${profile}"`);
-  expect(organization.sameAs).toHaveLength(5);
+  expect(Array.isArray(app.offers)).toBe(true);
+  expect(app.offers.some((offer: { price?: string }) => offer.price === "0")).toBe(true);
+  expect(faq?.mainEntity?.length).toBe(4);
 
-  const enResponse = await request.get("/?lang=en");
-  expect(enResponse.ok()).toBe(true);
-  const enHtml = await enResponse.text();
-  expect(enHtml).toContain(`<title>${homeEnglishTitle}</title>`);
-  expect(enHtml).toContain(`property="og:title" content="${homeEnglishTitle}"`);
-  expect(enHtml).toContain('property="og:locale" content="en_US"');
-  expect(enHtml).toContain(`name="twitter:title" content="${homeEnglishTitle}"`);
-  expect(enHtml).toContain('"inLanguage":"en"');
-
-  const markdown = await (await request.get("/index.md")).text();
-  expect(markdown).toContain("# Savvy 美食地圖收藏 App");
-  expect(markdown).toContain("確認地點");
+  const appMd = await (await request.get("/app.md")).text();
+  expect(appMd).toContain("# Savvy 美食地圖收藏 App");
+  expect(appMd).toContain("確認地點");
 });
 
-test("flagship homepage / and /planner redirects keep product titles and visible app labels", async ({ page }) => {
+test("Explore Home (/), App Showcase (/app), and /planner redirects keep product titles and visible labels", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
 
   await page.goto("/");
-  await expect(page.locator("#sk-hero-heading")).toContainText("存了就忘的好店");
-  await expect(page.locator("#sk-hero-heading")).toContainText("釘上地圖");
-  await expect(page.locator(".sk-hero-sub")).toHaveText("貼上 IG、小紅書連結，出門打開就能順路吃。");
+  await expect(page.locator("#eh-hero-heading")).toContainText("無業配美食與旅行攻略");
+  await expect(page.locator('form.eh-search-form[action="/explore"] input[name="q"]')).toBeVisible();
   await expect(page).toHaveTitle(homeTitle);
 
   await page.goto("/?lang=en");
   await expect(page).toHaveTitle(homeEnglishTitle);
+  await expect(page.locator("#eh-hero-heading")).toContainText("Explore ad-free food maps");
+
+  await page.goto("/app");
+  await expect(page.locator("#sk-hero-heading")).toContainText("存了就忘的好店");
+  await expect(page.locator("#sk-hero-heading")).toContainText("釘上地圖");
+  await expect(page.locator(".sk-hero-sub")).toHaveText("貼上 IG、小紅書連結，出門打開就能順路吃。");
+  await expect(page).toHaveTitle(appTitle);
+
+  await page.goto("/app?lang=en");
+  await expect(page).toHaveTitle(appEnglishTitle);
   await expect(page.locator("#sk-hero-heading")).toContainText("Turn Forgotten Saves");
   await expect(page.locator("#sk-hero-heading")).toContainText("Your Food Map");
   await expect(page.locator(".sk-hero-sub")).toHaveText("Paste IG, RedNote, or Threads links and walk straight to every spot.");
@@ -56,8 +116,8 @@ test("flagship homepage / and /planner redirects keep product titles and visible
   await expect(page.locator('[data-explore-tab="planner"]')).toHaveAttribute("aria-selected", "true");
   await expect(page.locator('[data-explore-panel="planner"]')).toBeVisible();
 
-  // Legacy /planner#app redirects cleanly to flagship /
+  // Legacy /planner#app redirects cleanly to /app
   await page.goto("/planner#app");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/app$/);
   await expect(page.locator("#sk-hero-heading")).toContainText("存了就忘的好店");
 });

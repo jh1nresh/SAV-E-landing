@@ -1,0 +1,865 @@
+/* ============================================================================
+   Explore Home (/, /zh-cn, /en, /ja, /ko) — Pure Gallery White + Obsidian CTA
+   Tokens strictly aligned with DESIGN.md & public/assets/sakura-theme.css
+   ============================================================================ */
+
+.eh-page {
+  width: min(100% - clamp(2rem, 5vw, 4rem), var(--inner-shell-max));
+  max-width: var(--inner-shell-max);
+  margin-inline: auto;
+  padding-block: clamp(20px, 3vw, 36px) clamp(48px, 6vw, 80px);
+}
+
+/* 1. Editorial Hero + Native Search Form */
+.eh-hero {
+  padding-block: clamp(16px, 2.5vw, 32px) clamp(28px, 3.5vw, 44px);
+  border-bottom: 1px solid var(--sakura-line);
+}
+
+.eh-hero-inner {
+  max-width: 780px;
+}
+
+.eh-eyebrow {
+  margin: 0 0 10px;
+  color: var(--ink-accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.eh-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--ink-accent);
+  flex: 0 0 auto;
+}
+
+.eh-hero-title {
+  margin: 0 0 12px;
+  color: var(--sakura-ink);
+  font-family: var(--sakura-type);
+  font-size: clamp(1.85rem, 4vw, 2.9rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.eh-hero-sub {
+  margin: 0 0 22px;
+  color: var(--sakura-muted);
+  font-size: clamp(0.95rem, 1.5vw, 1.0625rem);
+  line-height: 1.6;
+  max-width: 64ch;
+  text-wrap: pretty;
+}
+
+.eh-search-form {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  max-width: 640px;
+  padding: 5px;
+  border-radius: 9999px;
+  border: 1px solid var(--sakura-line);
+  background-color: var(--sakura-surface);
+  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+
+.eh-search-form:focus-within {
+  border-color: var(--sakura-ink);
+  background-color: var(--sakura-paper);
+}
+
+.eh-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--sakura-ink);
+  font: 400 0.975rem/1.3 var(--sakura-type);
+  outline: none;
+}
+
+.eh-search-input::placeholder {
+  color: var(--sakura-muted);
+}
+
+.eh-search-submit {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 9999px;
+  background-color: var(--sakura-primary);
+  color: var(--sakura-action-ink);
+  font: 600 0.925rem/1 var(--sakura-type);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eh-search-submit:hover {
+    opacity: 0.9;
+  }
+}
+
+.eh-search-submit:focus-visible {
+  outline: 2px solid var(--sakura-focus);
+  outline-offset: 2px;
+}
+
+.eh-quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.eh-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--sakura-line);
+  background-color: var(--sakura-paper);
+  color: var(--sakura-ink);
+  text-decoration: none;
+  font: 600 0.85rem/1.2 var(--sakura-type);
+  white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eh-pill:hover {
+    background-color: var(--sakura-surface);
+    border-color: var(--sakura-ink);
+  }
+}
+
+.eh-pill:focus-visible {
+  outline: 2px solid var(--sakura-focus);
+  outline-offset: 2px;
+}
+
+.eh-pill-count {
+  color: var(--sakura-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.76rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Shared Section Rhythm */
+.eh-section {
+  padding-block: clamp(32px, 4.5vw, 52px);
+  border-bottom: 1px solid var(--sakura-line);
+}
+
+.eh-section--last {
+  border-bottom: 0;
+  padding-block-end: 0;
+}
+
+.eh-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 20px;
+}
+
+.eh-section-title {
+  margin: 0;
+  color: var(--sakura-ink);
+  font-family: var(--sakura-type);
+  font-size: clamp(1.35rem, 2.3vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.eh-section-sub {
+  margin: 6px 0 0;
+  color: var(--sakura-muted);
+  font-size: 0.925rem;
+  line-height: 1.5;
+}
+
+.eh-section-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  color: var(--sakura-ink);
+  text-decoration: none;
+  font: 600 0.875rem/1.2 var(--sakura-type);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--sakura-line);
+  transition: border-color 150ms var(--ease-out), opacity 150ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eh-section-link:hover {
+    border-color: var(--sakura-ink);
+  }
+}
+
+.eh-section-link:focus-visible {
+  outline: 2px solid var(--sakura-focus);
+  outline-offset: 2px;
+}
+
+/* 2. Auto-Driven Seasonal Events & Featured Travel Guides */
+.eh-locale-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.eh-locale-label {
+  color: var(--sakura-muted);
+  font-size: 0.8125rem;
+  margin-right: 4px;
+}
+
+.eh-locale-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 9999px;
+  border: 1px solid var(--sakura-line);
+  background-color: var(--sakura-paper);
+  color: var(--sakura-muted);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eh-locale-chip:hover {
+    color: var(--sakura-ink);
+    border-color: var(--sakura-ink);
+  }
+}
+
+.eh-seasonal-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.eh-guide-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid var(--sakura-line);
+  background-color: var(--sakura-paper);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eh-guide-card:hover {
+    border-color: var(--sakura-ink);
+    transform: translateY(-2px);
+  }
+}
+
+.eh-guide-card:focus-visible {
+  outline: 2px solid var(--sakura-focus);
+  outline-offset: 2px;
+}
+
+.eh-guide-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background-color: var(--sakura-surface);
+  overflow: hidden;
+  border-bottom: 1px solid var(--sakura-line);
+}
+
+.eh-guide-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.eh-guide-plate {
+  width: 100%;
+  height: 100%;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--sakura-surface);
+  color: var(--sakura-ink);
+}
+
+.eh-guide-plate-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1.65rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.eh-guide-plate-sub {
+  font-size: 0.85rem;
+  color: var(--sakura-muted);
+  line-height: 1.4;
+}
+
+.eh-guide-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+}
+
+.eh-guide-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  color: var(--sakura-muted);
+}
+
+.eh-guide-badge {
+  color: var(--ink-accent);
+  font-weight: 600;
+}
+
+.eh-guide-title {
+  margin: 0;
+  color: var(--sakura-ink);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.eh-guide-desc {
+  margin: 0;
+  color: var(--sakura-muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 3. Featured Cities Grid */
+.eh-cities-flagship {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.eh-city-photo-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid var(--sakura-line);
+  background-color: var(--sakura-paper);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eh-city-photo-card:hover {
+    border-color: var(--sakura-ink);
+    transform: translateY(-2px);
+  }
+}
+
+.eh-city-photo-card:focus-visible {
+  outline: 2px solid var(--sakura-focus);
+  outline-offset: 2px;
+}
+
+.eh-city-photo-wrap {
+  aspect-ratio: 4 / 3;
+  background-color: var(--sakura-surface);
+  overflow: hidden;
+  border-bottom: 1px solid var(--sakura-line);
+}
+
+.eh-city-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.eh-city-photo-meta {
+  padding: 12px 14px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.eh-city-name {
+  color: var(--sakura-ink);
+  font-size: 0.975rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.eh-city-count {
+  color: var(--sakura-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.eh-cities-more {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.eh-city-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--sakura-line);
+  background-color: var(--sakura-surface);
+  color: var(--sakura-ink);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eh-city-tile:hover {
+    background-color: var(--sakura-paper);
+    border-color: var(--sakura-ink);
+  }
+}
+
+.eh-city-tile:focus-visible {
+  outline: 2px solid var(--sakura-focus);
+  outline-offset: 2px;
+}
+
+/* 4. Metro Exit Food Picks */
+.eh-metro-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.eh-metro-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid var(--sakura-line);
+  background-color: var(--sakura-paper);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eh-metro-card:hover {
+    border-color: var(--sakura-ink);
+    transform: translateY(-2px);
+  }
+}
+
+.eh-metro-card:focus-visible {
+  outline: 2px solid var(--sakura-focus);
+  outline-offset: 2px;
+}
+
+.eh-metro-thumb {
+  aspect-ratio: 16 / 10;
+  background-color: var(--sakura-surface);
+  overflow: hidden;
+  border-bottom: 1px solid var(--sakura-line);
+}
+
+.eh-metro-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.eh-metro-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.eh-metro-line-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.74rem;
+  color: var(--sakura-muted);
+}
+
+.eh-metro-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  color: var(--sakura-ink);
+}
+
+.eh-metro-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  flex: 0 0 auto;
+}
+
+.eh-metro-name {
+  margin: 2px 0 0;
+  color: var(--sakura-ink);
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.eh-metro-exit {
+  margin: 0;
+  color: var(--sakura-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 5. Ad-Free Verified Places Picks */
+.eh-places-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.eh-place-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--sakura-line);
+  background-color: var(--sakura-paper);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eh-place-card:hover {
+    border-color: var(--sakura-ink);
+    transform: translateY(-2px);
+  }
+}
+
+.eh-place-card:focus-visible {
+  outline: 2px solid var(--sakura-focus);
+  outline-offset: 2px;
+}
+
+.eh-place-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.74rem;
+  color: var(--sakura-muted);
+}
+
+.eh-place-consensus {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--sakura-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.eh-place-name {
+  margin: 6px 0 4px;
+  color: var(--sakura-ink);
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.32;
+}
+
+.eh-place-summary {
+  margin: 0;
+  color: var(--sakura-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.eh-place-foot {
+  padding-top: 8px;
+  border-top: 1px solid var(--sakura-line);
+  color: var(--sakura-muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 6. Compact Obsidian iOS App CTA Card */
+.eh-app-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px 36px;
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: 28px;
+  background-color: #0a0a0a;
+  color: #f5f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.eh-app-kicker {
+  margin: 0 0 10px;
+  color: #ff6b4a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.eh-app-title {
+  margin: 0 0 10px;
+  color: #f5f5f7;
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.eh-app-desc {
+  margin: 0;
+  color: #a1a1aa;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.eh-app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.eh-app-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  text-decoration: none;
+  font: 600 0.925rem/1 var(--sakura-type);
+  white-space: nowrap;
+  transition: opacity 150ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eh-app-btn-primary:hover {
+    opacity: 0.9;
+  }
+}
+
+.eh-app-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background-color: #141414;
+  color: #f5f5f7;
+  text-decoration: none;
+  font: 600 0.88rem/1 var(--sakura-type);
+  white-space: nowrap;
+  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eh-app-btn-ghost:hover {
+    border-color: #ffffff;
+  }
+}
+
+.eh-app-btn-primary:focus-visible,
+.eh-app-btn-ghost:focus-visible {
+  outline: 2px solid #ff6b4a;
+  outline-offset: 2px;
+}
+
+.eh-app-sublinks {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 2px;
+}
+
+.eh-app-sublink {
+  color: #a1a1aa;
+  text-decoration: none;
+  font-size: 0.82rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  padding-bottom: 1px;
+  transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eh-app-sublink:hover {
+    color: #ffffff;
+    border-color: #ffffff;
+  }
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 960px) {
+  .eh-seasonal-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eh-cities-flagship,
+  .eh-cities-more,
+  .eh-metro-grid,
+  .eh-places-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eh-app-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .eh-app-actions,
+  .eh-app-sublinks {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .eh-page {
+    width: calc(100% - 24px);
+  }
+  .eh-search-form {
+    border-radius: 16px;
+    flex-direction: column;
+    padding: 6px;
+  }
+  .eh-search-submit {
+    width: 100%;
+  }
+  /* Horizontal scroll-snap strip on mobile without page overflow */
+  .eh-seasonal-strip {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 12px;
+    padding-bottom: 6px;
+  }
+  .eh-guide-card {
+    flex: 0 0 82%;
+    max-width: 310px;
+    scroll-snap-align: start;
+  }
+  .eh-cities-flagship,
+  .eh-metro-grid,
+  .eh-places-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .eh-cities-more {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eh-app-card {
+    border-radius: 20px;
+    padding: 22px 18px;
+  }
+  .eh-app-btn-primary,
+  .eh-app-btn-ghost {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eh-search-form,
+  .eh-search-submit,
+  .eh-pill,
+  .eh-section-link,
+  .eh-locale-chip,
+  .eh-guide-card,
+  .eh-city-photo-card,
+  .eh-city-tile,
+  .eh-metro-card,
+  .eh-place-card,
+  .eh-app-btn-primary,
+  .eh-app-btn-ghost,
+  .eh-app-sublink {
+    transition: none !important;
+  }
+  .eh-guide-card:hover,
+  .eh-city-photo-card:hover,
+  .eh-metro-card:hover,
+  .eh-place-card:hover {
+    transform: none !important;
+  }
+}

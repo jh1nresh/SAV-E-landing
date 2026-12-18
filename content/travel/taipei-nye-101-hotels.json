@@ -62,6 +62,98 @@
     "訂台北跨年 101 煙火飯店前必看的 4 個避坑（免得花大錢卻看不到煙火）：",
     "務必「看房名不看照片」：台北君悅、誠品行旅、遠東香格里拉、台北艾麗都有分「101 景觀房」與一般「城市／街景房」，訂房時房名沒有明確寫 101 景觀，跨年夜就只能去大廳外或飯店戶外區看；像台北艾麗近年受周邊新大樓影響，部分側角會微遮擋，誠品行旅也須避開被大巨蛋／側棟遮蔽的房間。"
   ],
+  "places": [
+    {
+      "name": "台北君悅酒店",
+      "nameEn": "Grand Hyatt Taipei",
+      "localName": "台北君悅酒店",
+      "localAddress": "台北市信義區松壽路2號",
+      "metro": "捷運台北 101／世貿站步行 2 分鐘 · 跨年多須連住 2 晚",
+      "metroEn": "2-min walk from MRT Taipei 101/World Trade Center · 2-night minimum on NYE",
+      "category": "信義第一排・101景觀",
+      "categoryEn": "Xinyi Front Row · Hotel",
+      "curation": "平日 NT$6,000+／跨年 101 景觀房 NT$18,000+ 起。下樓空橋直通 101 跨年會場，務必認明房名寫有「101 景觀」才能在房內正對煙火。",
+      "curationEn": "Weekdays from NT$6,000+ / NYE 101-view rooms from NT$18,000+. Direct skybridge to Taipei 101; confirm '101 View' in the room name.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%E5%90%9B%E6%82%85%E9%85%92%E5%BA%97+%E5%8F%B0%E5%8C%97%E5%B8%82%E4%BF%A1%E7%BE%A9%E5%8D%80%E6%9D%BE%E5%A3%BD%E8%B7%AF2%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Taipei&cityId=617&hotelId=700922&Allianceid=11467744&SID=336761006&trip_sub1=tp_nye_01_grandhyatt&locale=zh-TW",
+      "ticketLabel": "Trip.com 查台北君悅房價",
+      "ticketLabelEn": "Check Grand Hyatt on Trip.com"
+    },
+    {
+      "name": "誠品行旅",
+      "nameEn": "eslite hotel Taipei",
+      "localName": "誠品行旅",
+      "localAddress": "台北市信義區菸廠路98號",
+      "metro": "捷運國父紀念館站步行約 9 分鐘 · 位於松菸文創園區內",
+      "metroEn": "9-min walk from MRT Sun Yat-sen Memorial Hall · Inside Songshan Cultural Park",
+      "category": "松菸文創・獨立陽台",
+      "categoryEn": "Songshan Park · Boutique Hotel",
+      "curation": "平日 NT$6,000+／跨年三天兩夜 NT$27,324 起。台北極少數附私人戶外陽台的飯店，走出去即可舉杯遠眺 101 煙火，散場免擠松壽路核心。",
+      "curationEn": "Weekdays from NT$6,000+ / NYE 2-night package from NT$27,324+. Rare private balconies facing Taipei 101 away from core road closures.",
+      "mapHref": "https://maps.apple.com/?q=%E8%AA%A0%E5%93%81%E8%A1%8C%E6%97%85+%E5%8F%B0%E5%8C%97%E5%B8%82%E4%BF%A1%E7%BE%A9%E5%8D%80%E8%8F%B8%E5%BB%A0%E8%B7%AF98%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Taipei&cityId=617&hotelId=1547931&Allianceid=11467744&SID=336761006&trip_sub1=tp_nye_02_eslite&locale=zh-TW",
+      "ticketLabel": "Trip.com 查誠品行旅房價",
+      "ticketLabelEn": "Check eslite hotel on Trip.com"
+    },
+    {
+      "name": "台北遠東香格里拉",
+      "nameEn": "Shangri-La Far Eastern, Taipei",
+      "localName": "台北遠東香格里拉",
+      "localAddress": "台北市大安區敦化南路二段201號",
+      "metro": "捷運六張犁站步行約 7 分鐘 · 避開信義松壽路交管",
+      "metroEn": "7-min walk from MRT Liuzhangli · Outside Xinyi road-closure zone",
+      "category": "敦南遠企・43F高空",
+      "categoryEn": "Da'an · 5-Star Hotel",
+      "curation": "平日 NT$6,500+／跨年專案 NT$52,437+ 起。高空微距正望整棟 101 與信義天際線，完全避開信義核心封路人潮，配 43F 頂樓視野。",
+      "curationEn": "Weekdays from NT$6,500+ / NYE 2-night stays from NT$52,437+. Elevated panoramic 101 views while staying outside Xinyi traffic restrictions.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%E9%81%A0%E6%9D%B1%E9%A6%99%E6%A0%BC%E9%87%8C%E6%8B%89+%E5%8F%B0%E5%8C%97%E5%B8%82%E5%A4%A7%E5%AE%89%E5%8D%80%E6%95%A6%E5%8C%96%E5%8D%97%E8%B7%AF%E4%BA%8C%E6%AE%B5201%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Taipei&cityId=617&hotelId=701420&Allianceid=11467744&SID=336761006&trip_sub1=tp_nye_03_shangrila&locale=zh-TW",
+      "ticketLabel": "Trip.com 查遠東香格里拉",
+      "ticketLabelEn": "Check Shangri-La Taipei on Trip.com"
+    },
+    {
+      "name": "國聯大飯店",
+      "nameEn": "United Hotel Taipei",
+      "localName": "國聯大飯店",
+      "localAddress": "台北市大安區光復南路200號",
+      "metro": "捷運板南線國父紀念館站 1 號出口 1 分鐘 · 緊鄰台北大巨蛋",
+      "metroEn": "1-min walk from MRT Sun Yat-sen Memorial Hall Exit 1 · Next to Taipei Dome",
+      "category": "大巨蛋旁・單晚高CP",
+      "categoryEn": "Taipei Dome · Renovated Hotel",
+      "curation": "平日 NT$3,500+／跨年單晚 NT$19,999 起。近年剛完成全面翻新，高樓層窗外直望 101 且為少數提供跨年單晚預訂的高 CP 首選。",
+      "curationEn": "Weekdays from NT$3,500+ / NYE single-night stays from NT$19,999+. Newly renovated with direct 101 views and rare 1-night NYE booking flexibility.",
+      "mapHref": "https://maps.apple.com/?q=%E5%9C%8B%E8%81%AF%E5%A4%A7%E9%A3%AF%E5%BA%97+%E5%8F%B0%E5%8C%97%E5%B8%82%E5%A4%A7%E5%AE%89%E5%8D%80%E5%85%89%E5%BE%A9%E5%8D%97%E8%B7%AF200%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Taipei&cityId=617&hotelId=700965&Allianceid=11467744&SID=336761006&trip_sub1=tp_nye_04_united&locale=zh-TW",
+      "ticketLabel": "Trip.com 查國聯大飯店",
+      "ticketLabelEn": "Check United Hotel on Trip.com"
+    },
+    {
+      "name": "台北艾麗 希爾頓格芮精選酒店",
+      "nameEn": "Humble House Taipei, Curio Collection by Hilton",
+      "localName": "台北艾麗酒店",
+      "localAddress": "台北市信義區松高路18號",
+      "metro": "捷運板南線市政府站步行約 5 分鐘 · 7F 戶外花園近賞 101",
+      "metroEn": "5-min walk from MRT Taipei City Hall · 7F outdoor garden facing 101",
+      "category": "信義核心・7F花園",
+      "categoryEn": "Xinyi Core · Hilton Curio",
+      "curation": "平日 NT$7,000+／跨年兩晚 NT$40,000+ 起。跨年散場步行回房最省力，7 樓花園與煙火房近賞 101；留意冬季泳池不開放與部分側角微遮擋。",
+      "curationEn": "Weekdays from NT$7,000+ / NYE 2-night stays from NT$40,000+. Effortless walk back after NYE crowds plus 7F garden views of Taipei 101.",
+      "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%E8%89%BE%E9%BA%97%E9%85%92%E5%BA%97+%E5%8F%B0%E5%8C%97%E5%B8%82%E4%BF%A1%E7%BE%A9%E5%8D%80%E6%9D%BE%E9%AB%98%E8%B7%AF18%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tw.trip.com/hotels/detail/?cityEnName=Taipei&cityId=617&hotelId=735540&Allianceid=11467744&SID=336761006&trip_sub1=tp_nye_05_humblehouse&locale=zh-TW",
+      "ticketLabel": "Trip.com 查台北艾麗房價",
+      "ticketLabelEn": "Check Humble House on Trip.com"
+    }
+  ],
   "sections": [
     {
       "heading": "台北跨年看 101 煙火，還訂得到的 5 間飯店速查總表",
@@ -182,7 +274,7 @@
           "links": [
             {
               "label": "前往 Trip.com 查看",
-              "href": "https://tw.trip.com/hotels/detail/?cityEnName=Taipei&cityId=617&hotelId=700965&Allianceid=11467744&SID=336761006&trip_sub1=threads_tp_nye_united&locale=zh-TW"
+              "href": "https://tw.trip.com/hotels/detail/?cityEnName=Taipei&cityId=617&hotelId=700965&Allianceid=11467744&SID=336761006&trip_sub1=web_taipei-nye-101-hotels_united&locale=zh-TW"
             }
           ]
         },
@@ -208,28 +300,28 @@
         ],
         "rows": [
           [
+            "Trip.com",
+            "台北跨年 101 景觀房即時查空房，輸入 TRAVELERTW26H 享 95 折",
+            "台北君悅、誠品行旅、遠東香格里拉、國聯與台北艾麗",
+            "想即時比價與追蹤跨年釋出房的旅人"
+          ],
+          [
             "Klook",
-            "高鐵國旅聯票與台灣景點電子票一站式比價，QR 憑證即買即用",
-            "台北熱門體驗、美食餐券與高鐵聯票",
-            "想省交通與門票預算、偏好行動憑證的旅人"
+            "北投烏來泡湯與野柳九份一日遊電子憑證即買即用",
+            "跨年連假順遊北投享溫泉、烏來湯屋與主題樂園",
+            "想把跨年住宿串聯元旦泡湯與順遊行程者"
           ],
           [
             "KKday",
-            "繁體中文客服與在地一日遊、包車、伴手禮選項豐富",
-            "台北周邊一日遊、接駁交通與特色餐券",
-            "想把美食清單串聯周邊景點與接送者"
+            "繁體中文客服與機場專車接送、高鐵假期選擇豐富",
+            "桃園機場直達信義飯店接送與周邊一日遊",
+            "不想跨年連假提行李擠捷運的自由行旅人"
           ],
           [
-            "Trip.com eSIM",
+            "Airalo",
             "台灣 5G 高速旅遊 eSIM，落地掃碼即連免換實體卡",
-            "跨區查地圖導航、排隊叫號與即時公休資訊",
+            "跨年信義區人潮中查交管與捷運散場動線",
             "海外旅客或需要穩定行動上網的自由行旅人"
-          ],
-          [
-            "現場走訪與現金準備",
-            "保有最地道現場體驗，老店與夜市攤位多採現點現做",
-            "名單內各店現場點餐與排隊（建議備妥現金零錢）",
-            "深入在地街區與市場探索的美食旅人"
           ]
         ]
       }

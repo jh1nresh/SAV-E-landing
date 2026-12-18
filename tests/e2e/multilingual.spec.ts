@@ -90,8 +90,8 @@ test("5-language selector switches language, updates html[lang], and persists ac
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(LANGUAGES[3].aboutH1);
 
-  // Japanese Travel Guides nav link routes to /en/travel?lang=ja consistently across Next.js & /
-  await expect(page.locator('nav.top .editorial-tabs a[href="/en/travel?lang=ja"]')).toBeVisible();
+  // Japanese Travel Guides nav link routes to native /ja/travel
+  await expect(page.locator('nav.top .editorial-tabs a[href="/ja/travel"]')).toBeVisible();
 });
 
 test("/explore?tab=planner renders all 5 languages via header popover, locale aliases, and /planner#app redirects to /", async ({
@@ -118,9 +118,9 @@ test("/explore?tab=planner renders all 5 languages via header popover, locale al
     await noHorizontalOverflow(page);
   }
 
-  // Legacy /planner?lang=ko#app redirects cleanly to flagship / preserving language
+  // Legacy /planner?lang=ko#app redirects cleanly to /app preserving language
   await page.goto("/planner?lang=ko#app");
-  await expect(page).toHaveURL(/\/(?:\?lang=ko)?$/);
+  await expect(page).toHaveURL(/\/app\?lang=ko$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ko");
   await expect(page.locator("#sk-hero-heading")).toContainText("저장만 해둔 맛집을");
 });

@@ -7,6 +7,7 @@ import {
   buildCreatorCitiesIndex,
   buildPlaceSearchIndex,
   filterSocialPlaces,
+  isDisallowedAiBotHandle,
   isVerifiedPublicLink,
   isVerifiedSourcePermalink,
   matchSocialPlaceForShop,
@@ -338,6 +339,11 @@ test("bundled social-places.public.json passes quarantine, jurisdiction, and ven
     );
     assert.equal(link.anti_shill_flags.length, 0);
     assert.equal(
+      isVerifiedPublicLink(link),
+      true,
+      `bundled link failed isVerifiedPublicLink (e.g. disallowed AI bot or invalid permalink): ${link.creator_handle} ${link.canonical_url}`,
+    );
+    assert.equal(
       isVerifiedSourcePermalink(link.canonical_url, link.platform),
       true,
       `placeholder or invalid source permalink in public snapshot: ${link.canonical_url}`,
@@ -347,6 +353,14 @@ test("bundled social-places.public.json passes quarantine, jurisdiction, and ven
       assert.equal(link.attribution_required, true);
       assert.ok(link.evidence_quote.length <= 160);
     }
+  }
+
+  for (const creator of pack.creators) {
+    assert.equal(
+      isDisallowedAiBotHandle(creator.creator_handle) || isDisallowedAiBotHandle(creator.creator_id),
+      false,
+      `disallowed AI bot creator leaked into public pack: ${creator.creator_handle}`,
+    );
   }
 
   for (const place of pack.places) {
@@ -364,11 +378,12 @@ test("bundled social-places.public.json passes quarantine, jurisdiction, and ven
 });
 
 test("explore affiliates strictly render active Travelpayouts programs (klook, airalo p=8310, kkday; zero agoda/getyourguide) and top strip stays disjoint", () => {
+  const affUrlSrc = readFileSync(join(repoRoot, "lib/affiliates-url.mjs"), "utf8");
   const affSrc = readFileSync(join(repoRoot, "lib/affiliates-core.mjs"), "utf8");
-  assert.match(affSrc, /klook:\s*\{\s*id:\s*"4110",\s*active:\s*true/);
-  assert.match(affSrc, /airalo:\s*\{\s*id:\s*"8310",\s*active:\s*true/);
-  assert.match(affSrc, /kkday:\s*\{\s*id:\s*"9074",\s*active:\s*true/);
-  assert.match(affSrc, /tripcom:\s*\{\s*id:\s*"3778",\s*active:\s*false,\s*directFallback:\s*true/);
+  assert.match(affUrlSrc, /klook:\s*\{\s*id:\s*"4110",\s*active:\s*true/);
+  assert.match(affUrlSrc, /airalo:\s*\{\s*id:\s*"8310",\s*active:\s*true/);
+  assert.match(affUrlSrc, /kkday:\s*\{\s*id:\s*"9074",\s*active:\s*true/);
+  assert.match(affUrlSrc, /tripcom:\s*\{\s*id:\s*"3778",\s*active:\s*false,\s*directFallback:\s*true/);
   assert.deepEqual(TRAVELPAYOUTS_PROGRAMS.airalo, { id: "8310", active: true, directFallback: false });
 
   // EXPLORE_CITY_SEEDS must never reference unsubscribed non-fallback merchants
@@ -379,7 +394,12 @@ test("explore affiliates strictly render active Travelpayouts programs (klook, a
   for (const city of ["all", "shanghai", "taipei", "beijing", "shenzhen", "chengdu", "guangzhou", "tainan", "macau", "tokyo", "seoul", "sydney", "new_york"]) {
     for (const locale of ["zh-Hant", "en"]) {
       const items = getExploreAffiliatesForCity(city, { locale });
-      assert.equal(items.length, 3, `expected 3 explore offers for ${city}/${locale}`);
+      const expectedOfferCount = city === "new_york" ? 5 : 4;
+      assert.equal(items.length, expectedOfferCount, `expected ${expectedOfferCount} explore offers for ${city}/${locale}`);
+      assert.ok(
+        items.some((item) => item.merchant === "tripcom" && item.subId === `explore_${city}_tripcom_hotels`),
+        `expected Trip.com hotel offer for explore/${city}/${locale}`,
+      );
       assert.equal(
         new Set(items.map((item) => item.subId)).size,
         items.length,
@@ -399,9 +419,10 @@ test("explore affiliates strictly render active Travelpayouts programs (klook, a
 
       const topItems = getExploreTopAffiliatesForCity(city, { locale });
       assert.equal(topItems.length, 2, `expected 2 top-strip offers for explore/${city}/${locale}`);
+      const expectedTopMerchants = city === "new_york" ? ["gocity", "airalo"] : ["klook", "airalo"];
       assert.deepEqual(
         topItems.map((i) => i.merchant),
-        ["klook", "airalo"],
+        expectedTopMerchants,
       );
       const combinedSubIds = [...topItems, ...items].map((i) => i.subId);
       assert.equal(
@@ -418,7 +439,7 @@ test("explore affiliates strictly render active Travelpayouts programs (klook, a
   const resultsIdx = cityPageSrc.indexOf('className="explore-hub-results"');
   const bottomCtaIdx = cityPageSrc.indexOf('className="booking-cta booking-cta--card"');
   assert.ok(topStripIdx > 0 && resultsIdx > topStripIdx && bottomCtaIdx > resultsIdx);
-  assert.match(cityPageSrc, /getExploreTopAffiliatesForCity\(city\.id\)/);
+  assert.match(cityPageSrc, /getExploreTopAffiliatesForCity\(city\.id/);
   assert.match(cityPageSrc, /data-affiliate-variant="top_strip"/);
   assert.match(cityPageSrc, /data-affiliate-surface="explore"/);
 });

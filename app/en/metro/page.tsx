@@ -49,7 +49,10 @@ export const metadata: Metadata = {
     types: { "text/markdown": `${SITE_ORIGIN}/en/metro.md` },
     languages: {
       "zh-Hant": `${SITE_ORIGIN}/metro`,
+      "zh-Hans": `${SITE_ORIGIN}/zh-cn/metro`,
       en: `${SITE_ORIGIN}/en/metro`,
+      ja: `${SITE_ORIGIN}/ja/metro`,
+      ko: `${SITE_ORIGIN}/ko/metro`,
       "x-default": `${SITE_ORIGIN}/metro`,
     },
   },

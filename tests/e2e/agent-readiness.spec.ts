@@ -51,6 +51,7 @@ test("missing pages preserve 404 and give agents recovery links without reflecti
 });
 
 test("every public sitemap page has raw HTML, canonical identity and matching Markdown", async ({ request }) => {
+  test.setTimeout(120_000);
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
   expect(sitemap.headers()["content-type"]).toMatch(/xml/);
@@ -58,32 +59,67 @@ test("every public sitemap page has raw HTML, canonical identity and matching Ma
   for (const path of ["/", "/about", "/contact", "/privacy", "/terms", "/support", "/docs", "/metro", "/zh-tw/guides"]) expect(urls).toContain(origin + path);
   const placeUrls = urls.filter(url => url.startsWith(`${origin}/place/`));
   const nonPlaceUrls = urls.filter(url => !url.startsWith(`${origin}/place/`));
-  expect(placeUrls.length).toBeGreaterThanOrEqual(5000);
+  // Store-Review Substance gate indexes rich verified store reviews (~2,290) while excluding thin stubs.
+  expect(placeUrls.length).toBeGreaterThanOrEqual(1800);
+  expect(placeUrls.length).toBeLessThanOrEqual(3200);
+  // Core travel & metro hubs appear strictly before /place/* in /sitemap.xml.
+  expect(urls.findIndex(url => url.startsWith(`${origin}/place/`))).toBe(nonPlaceUrls.length);
+  // Split sitemaps partition /sitemap.xml cleanly into core hubs and /place/* store reviews.
+  const [coreSitemap, placesSitemap] = await Promise.all([
+    request.get("/sitemap-core.xml"),
+    request.get("/sitemap-places.xml"),
+  ]);
+  expect(coreSitemap.status()).toBe(200);
+  expect(coreSitemap.headers()["content-type"]).toMatch(/xml/);
+  expect(placesSitemap.status()).toBe(200);
+  expect(placesSitemap.headers()["content-type"]).toMatch(/xml/);
+  const coreUrls = [...(await coreSitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+  const splitPlaceUrls = [...(await placesSitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+  expect(coreUrls).toEqual(nonPlaceUrls);
+  expect(splitPlaceUrls).toEqual(placeUrls);
   // Check every non-place URL plus a representative sample of verified /place/ URLs within test timeout.
   const urlsToFetch = [...nonPlaceUrls, ...placeUrls.slice(0, 10)];
   for (const url of urls) {
     expect(url).toMatch(/^https:\/\/savvy\.jeezlabs\.io\//);
   }
-  for (const url of urlsToFetch) {
-    const path = new URL(url).pathname;
-    const html = await request.get(path, { headers: { Accept: "text/html" } });
-    expect(html.status(), path).toBe(200);
-    const body = await html.text();
-    const canonical = body.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
-    expect(canonical ? new URL(canonical).href : null, path).toBe(new URL(url).href);
-    expect(body, path).toMatch(/<h1\b/);
-    expect(body, path).not.toContain("sav-e-landing.vercel.app");
-    const md = await request.get(path, { headers: markdown });
-    expect(md.status(), path).toBe(200);
-    expect(md.headers()["content-type"], path).toContain("text/markdown");
-    expect(md.headers().vary, path).toMatch(/Accept/i);
-    const text = await md.text();
-    expect(text, path).toMatch(/^# .+/);
-    expect(text.length, path).toBeGreaterThan(100);
-    const explicit = await request.get(path === "/" ? "/index.md" : `${path}.md`);
-    expect(explicit.status(), path).toBe(200);
-    expect(await explicit.text(), path).toBe(text);
+  const CONCURRENCY = 4;
+  async function getWithKeepAliveRetry(path: string, options?: Parameters<typeof request.get>[1]) {
+    try {
+      return await request.get(path, options);
+    } catch (error) {
+      if (error instanceof Error && /ECONNRESET|socket hang up/i.test(error.message)) {
+        return await request.get(path, options);
+      }
+      throw error;
+    }
   }
+  let cursor = 0;
+  async function worker() {
+    while (cursor < urlsToFetch.length) {
+      const url = urlsToFetch[cursor++];
+      const path = new URL(url).pathname;
+      const [html, md, explicit] = await Promise.all([
+        getWithKeepAliveRetry(path, { headers: { Accept: "text/html" } }),
+        getWithKeepAliveRetry(path, { headers: markdown }),
+        getWithKeepAliveRetry(path === "/" ? "/index.md" : `${path}.md`),
+      ]);
+      expect(html.status(), path).toBe(200);
+      const body = await html.text();
+      const canonical = body.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+      expect(canonical ? new URL(canonical).href : null, path).toBe(new URL(url).href);
+      expect(body, path).toMatch(/<h1\b/);
+      expect(body, path).not.toContain("sav-e-landing.vercel.app");
+      expect(md.status(), path).toBe(200);
+      expect(md.headers()["content-type"], path).toContain("text/markdown");
+      expect(md.headers().vary, path).toMatch(/Accept/i);
+      const text = await md.text();
+      expect(text, path).toMatch(/^# .+/);
+      expect(text.length, path).toBeGreaterThan(100);
+      expect(explicit.status(), path).toBe(200);
+      expect(await explicit.text(), path).toBe(text);
+    }
+  }
+  await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);
   expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap.xml`);
@@ -91,8 +127,9 @@ test("every public sitemap page has raw HTML, canonical identity and matching Ma
   expect(instructions.status()).toBe(200);
   const text = await instructions.text();
   expect(text).toMatch(/^# Savvy\n\n> /);
-  expect(text).toContain("When to use this:");
-  expect(text).toContain("How to call:");
+  expect(text).toContain("## Canonical entity");
+  expect(text).toContain("## Machine interfaces");
+  expect(text).toContain(`${origin}/api/mcp`);
   expect(text).not.toContain("savvy@muse.ai");
   expect(text).not.toContain("support@sav-e.app");
   for (const [, url] of text.matchAll(/\]\((https:\/\/savvy\.jeezlabs\.io[^)]+)\)/g)) {

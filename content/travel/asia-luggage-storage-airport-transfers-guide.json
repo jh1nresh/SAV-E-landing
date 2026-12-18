@@ -1,0 +1,1099 @@
+{
+  "slug": "asia-luggage-storage-airport-transfers-guide",
+  "title": "2027 台北／東京／首爾行李寄放＆機場接送全攻略：車站寄包、專車接機與快線一次比",
+  "region": "東亞",
+  "city": "台北・東京・首爾",
+  "date": "2026-12-16",
+  "description": "2027 自由行上下機無縫銜接指南！實測比較台北車站／西門、東京新宿／澀谷／東京車站、首爾弘大／明洞的 Radical Storage 行李寄放 vs 車站投幣寄物櫃，以及 Welcome Pickups 專車接機、Klook 機場快線／利木津巴士（桃園機捷、成田利木津、仁川 AREX）與 Airalo 亞洲多國 eSIM。",
+  "tldr": [
+    "早班機未到 Check-in 或退房後搭晚班機最怕車站大型投幣櫃全滿！在台北車站、西門、新宿、澀谷、東京車站、弘大與明洞，用 Radical Storage 提前鎖定車站步行 2–5 分鐘合作門市，按件每日一口價且不限 29 吋大箱尺寸。",
+    "1–2 人輕裝進市區選機場快線或直達巴士最省錢（台北桃園機捷 35 分直達北車、東京成田利木津直停新宿／澀谷／東京車站飯店、首爾仁川 AREX 43 分直達首爾站），提前在 Klook 買好電子憑證免現場排售票機。",
+    "3–4 人同行、帶長輩小孩、或 22:00 後紅眼班機落地，直接預約 Welcome Pickups 固定車資專車接機（含即時航班追蹤與免費等機），攤提後每人常與機場快線＋市區轉乘計程車差不多價錢。",
+    "三城跨國或單城落地最需要即時查寄放門市路線、接機司機聯繫與車票 QR Code——出發前先裝好 Airalo 亞洲區域 5G eSIM（一張涵蓋台灣、日本、韓國等 14 區），下機立刻連網免排電信櫃檯。"
+  ],
+  "places": [
+    {
+      "name": "台北車站・桃園機捷 A1 站周邊行李寄放（Radical Storage）",
+      "nameEn": "Taipei Main Station & Airport MRT A1 Luggage Storage (Radical Storage)",
+      "localName": "台北車站・桃園機場捷運 A1 站步行圈",
+      "localAddress": "台北市中正區忠孝西路一段・市民大道一段周邊認證合作門市",
+      "metro": "桃園機場捷運 A1 站／台灣高鐵／台北捷運紅線與藍線交會步行 2–5 分鐘",
+      "metroEn": "2–5 min walk from Taoyuan Airport MRT A1, Taiwan HSR & Taipei MRT Red/Blue Lines",
+      "category": "台北寄放・機捷高鐵樞紐",
+      "categoryEn": "Taipei Storage · Airport MRT & HSR Hub",
+      "curation": "台北車站地下街大型投幣寄物櫃假日中午過後幾乎一位難求，且超過 28 吋硬殼箱常塞不進。先在 Radical Storage 線上預約 A1 站或北車出口旁認證門市，寄完立刻空手逛京站、吃牛肉麵或搭高鐵南下。",
+      "curationEn": "Large station lockers at Taipei Main fill up by late morning on weekends and often reject 28–30\" suitcases. Reserve a vetted Radical Storage shop steps from Airport MRT A1 to explore Taipei hands-free.",
+      "mapHref": "https://maps.apple.com/?q=Taipei+Main+Station+Taipei+Taiwan",
+      "mapLabel": "Apple 地圖查看台北車站",
+      "mapLabelEn": "Open Taipei Main Station in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=5867&sub_id=web_asia-luggage-storage-airport-transfers-guide_01&u=https%3A%2F%2Fradicalstorage.com%2Fluggage-storage%2Ftaipei%3Fq%3DTaipei%2BMain%2BStation",
+      "ticketLabel": "查台北車站 Radical Storage",
+      "ticketLabelEn": "Find Taipei Main Bag Storage"
+    },
+    {
+      "name": "台北西門町・捷運西門站 6 號出口行李寄放（Radical Storage）",
+      "nameEn": "Ximen Station Exit 6 Luggage Storage (Radical Storage)",
+      "localName": "捷運西門站・西門町徒步區周邊",
+      "localAddress": "台北市萬華區中華路一段・成都路周邊認證合作門市",
+      "metro": "台北捷運板南線／松山新店線西門站 6 號出口步行 2–4 分鐘",
+      "metroEn": "2–4 min walk from MRT Blue & Green Line Ximen Station Exit 6",
+      "category": "台北寄放・退房採買首選",
+      "categoryEn": "Taipei Storage · Check-Out Shopping Base",
+      "curation": "住西門町退房後若還想採買伴手禮、吃阿宗麵線與天天利滷肉飯再去桃園機場，車站內大尺寸寄物櫃數量偏少；預約西門出口旁 Radical Storage 按件計費，不限重且可同時寄放行李箱＋戰利品袋。",
+      "curationEn": "Ximen station has limited oversized coin lockers. Drop suitcases and souvenir bags at a Radical Storage partner near Exit 6 after check-out so you can grab street food before heading to TPE Airport.",
+      "mapHref": "https://maps.apple.com/?q=Ximen+Station+Taipei+Taiwan",
+      "mapLabel": "Apple 地圖查看西門站",
+      "mapLabelEn": "Open Ximen Station in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=5867&sub_id=web_asia-luggage-storage-airport-transfers-guide_02&u=https%3A%2F%2Fradicalstorage.com%2Fluggage-storage%2Ftaipei%3Fq%3DXimen%2BStation",
+      "ticketLabel": "查西門站 Radical Storage",
+      "ticketLabelEn": "Find Ximen Bag Storage"
+    },
+    {
+      "name": "東京新宿站・Busta 新宿巴士總站行李寄放（Radical Storage）",
+      "nameEn": "Shinjuku Station & Busta Bus Terminal Luggage Storage (Radical Storage)",
+      "localName": "JR 新宿駅・バスタ新宿周辺",
+      "localAddress": "東京都新宿区新宿3丁目・西新宿1丁目周邊認證合作門市",
+      "metro": "JR 新宿站東口／南口／西口與 Busta 新宿步行 2–5 分鐘",
+      "metroEn": "2–5 min walk from JR Shinjuku East/South/West Exits & Busta Bus Terminal",
+      "category": "東京寄放・破解滿櫃迷宮",
+      "categoryEn": "Tokyo Storage · Beat Shinjuku Locker Sellouts",
+      "curation": "新宿站號稱世界最複雜迷宮，站內可放 29 吋大箱的 ¥700–¥900 投幣櫃早上 9:30 就常全紅燈！去河口湖／箱根或等成田利木津巴士前，用 Radical Storage 直接導航到指定合作門市免繞圈找空櫃。",
+      "curationEn": "Shinjuku's ¥700–¥900 oversized coin lockers routinely turn 100% red by 9:30 AM. Pre-book Radical Storage near Shinjuku Station before day trips to Mt. Fuji or catching your airport limousine bus.",
+      "mapHref": "https://maps.apple.com/?q=Shinjuku+Station+Tokyo+Japan",
+      "mapLabel": "Apple 地圖查看新宿站",
+      "mapLabelEn": "Open Shinjuku Station in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=5867&sub_id=web_asia-luggage-storage-airport-transfers-guide_03&u=https%3A%2F%2Fradicalstorage.com%2Fluggage-storage%2Ftokyo%3Fq%3DShinjuku%2BStation",
+      "ticketLabel": "查新宿站 Radical Storage",
+      "ticketLabelEn": "Find Shinjuku Bag Storage"
+    },
+    {
+      "name": "東京澀谷站・Scramble Square 周邊行李寄放（Radical Storage）",
+      "nameEn": "Shibuya Station & Scramble Square Luggage Storage (Radical Storage)",
+      "localName": "渋谷駅・ハチ公口／道玄坂周辺",
+      "localAddress": "東京都渋谷区道玄坂・宇田川町周邊認證合作門市",
+      "metro": "JR 澀谷站八公口／東京地鐵銀座線・半藏門線步行 2–5 分鐘",
+      "metroEn": "2–5 min walk from JR Shibuya Hachiko Exit & Tokyo Metro lines",
+      "category": "東京寄放・逛街展望台前必用",
+      "categoryEn": "Tokyo Storage · Hands-Free Shopping & Shibuya Sky",
+      "curation": "澀谷站長期施工導致寄物櫃動線頻繁改道，加上 Shibuya Sky 展望台禁止帶大包與行李箱入場；預約澀谷站外 Radical Storage 據點，寄放一次玩完澀谷、原宿與表參道再去機場。",
+      "curationEn": "Ongoing Shibuya Station renovations hide lockers and Shibuya Sky bans suitcases. Reserve a Radical Storage shop right outside Hachiko Exit before exploring Shibuya, Harajuku, and Omotesando.",
+      "mapHref": "https://maps.apple.com/?q=Shibuya+Station+Tokyo+Japan",
+      "mapLabel": "Apple 地圖查看澀谷站",
+      "mapLabelEn": "Open Shibuya Station in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=5867&sub_id=web_asia-luggage-storage-airport-transfers-guide_04&u=https%3A%2F%2Fradicalstorage.com%2Fluggage-storage%2Ftokyo%3Fq%3DShibuya%2BStation",
+      "ticketLabel": "查澀谷站 Radical Storage",
+      "ticketLabelEn": "Find Shibuya Bag Storage"
+    },
+    {
+      "name": "東京車站・八重洲口／丸之內新幹線寄包（Radical Storage）",
+      "nameEn": "Tokyo Station Yaesu & Marunouchi Luggage Storage (Radical Storage)",
+      "localName": "東京駅・八重洲口／丸の内周辺",
+      "localAddress": "東京都千代田区丸の内・中央区八重洲周邊認證合作門市",
+      "metro": "JR 東京車站八重洲北口／南口（成田巴士與新幹線乘車口）步行 3–5 分鐘",
+      "metroEn": "3–5 min walk from Tokyo Station Yaesu Exits (Shinkansen & Narita Airport Buses)",
+      "category": "東京寄放・新幹線＆機場轉乘",
+      "categoryEn": "Tokyo Storage · Shinkansen & Airport Hub",
+      "curation": "東京車站同時承接全國新幹線與成田機場特快（N'EX）／低價巴士，站內大櫃經常上午滿檔。改用八重洲口或日本橋側的 Radical Storage，可預先鎖定空位、不限件數輕鬆轉乘。",
+      "curationEn": "As Tokyo's Shinkansen and Narita Express hub, Tokyo Station's oversized lockers sell out fast. Drop bags with Radical Storage outside the Yaesu exits for guaranteed space before boarding.",
+      "mapHref": "https://maps.apple.com/?q=Tokyo+Station+Tokyo+Japan",
+      "mapLabel": "Apple 地圖查看東京車站",
+      "mapLabelEn": "Open Tokyo Station in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=5867&sub_id=web_asia-luggage-storage-airport-transfers-guide_05&u=https%3A%2F%2Fradicalstorage.com%2Fluggage-storage%2Ftokyo%3Fq%3DTokyo%2BStation",
+      "ticketLabel": "查東京車站 Radical Storage",
+      "ticketLabelEn": "Find Tokyo Station Bag Storage"
+    },
+    {
+      "name": "首爾弘大入口站（AREX 機場快線直達）行李寄放（Radical Storage）",
+      "nameEn": "Seoul Hongdae / Hongik Univ. Station Luggage Storage (Radical Storage)",
+      "localName": "홍대입구역（AREX 공항철도・2호선）",
+      "localAddress": "서울특별시 마포구 양화로・홍대입구역 1–9번 출구 도보권",
+      "metro": "首爾地鐵 2 號線／AREX 機場快線弘大入口站步行 2–5 分鐘",
+      "metroEn": "2–5 min walk from Hongik Univ. Station (Direct AREX Airport Rail & Subway Line 2)",
+      "category": "首爾寄放・弘大逛街零負擔",
+      "categoryEn": "Seoul Storage · AREX Direct Hub",
+      "curation": "搭仁川機場 AREX 普通車直達弘大入口站，若早班機抵達或退房後想在延南洞喝咖啡、弘大最後補貨再回機場，站內 T-Locker 熱門時段常滿櫃；用 Radical Storage 預訂即享固定日費免搶櫃。",
+      "curationEn": "Hongdae sits directly on the Incheon AREX line, so station T-Lockers fill quickly on weekends. Reserve Radical Storage near exits 1–9 to enjoy Yeonnam-dong cafes and shopping hands-free.",
+      "mapHref": "https://maps.apple.com/?q=Hongik+University+Station+Seoul+South+Korea",
+      "mapLabel": "Apple 地圖查看弘大入口站",
+      "mapLabelEn": "Open Hongik Univ. Station in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=5867&sub_id=web_asia-luggage-storage-airport-transfers-guide_06&u=https%3A%2F%2Fradicalstorage.com%2Fluggage-storage%2Fseoul%3Fq%3DHongdae",
+      "ticketLabel": "查弘大站 Radical Storage",
+      "ticketLabelEn": "Find Hongdae Bag Storage"
+    },
+    {
+      "name": "首爾明洞站・乙支路入口商圈行李寄放（Radical Storage）",
+      "nameEn": "Seoul Myeongdong & Euljiro Luggage Storage (Radical Storage)",
+      "localName": "명동역・을지로입구역 상권",
+      "localAddress": "서울특별시 중구 퇴계로・명동길周邊認證合作門市",
+      "metro": "首爾地鐵 4 號線明洞站／2 號線乙支路入口站步行 2–5 分鐘",
+      "metroEn": "2–5 min walk from Myeongdong Station (Line 4) & Euljiro 1-ga (Line 2)",
+      "category": "首爾寄放・美妝伴手禮掃貨",
+      "categoryEn": "Seoul Storage · Myeongdong Shopping Hub",
+      "curation": "最後一天在明洞換錢、掃貨美妝、吃烤肉最討厭拖著 28 吋行李箱擠巷弄！透過 Radical Storage 把行李寄在明洞或乙支路認證門市，時間到直接取箱搭機場巴士 6015 或專車去仁川。",
+      "curationEn": "Avoid hauling rolling suitcases down Myeongdong's packed shopping lanes on departure day. Store bags via Radical Storage near Myeongdong Station, then pick up right before Airport Bus 6015 or your pickup.",
+      "mapHref": "https://maps.apple.com/?q=Myeongdong+Station+Seoul+South+Korea",
+      "mapLabel": "Apple 地圖查看明洞站",
+      "mapLabelEn": "Open Myeongdong Station in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=5867&sub_id=web_asia-luggage-storage-airport-transfers-guide_07&u=https%3A%2F%2Fradicalstorage.com%2Fluggage-storage%2Fseoul%3Fq%3DMyeongdong",
+      "ticketLabel": "查明洞站 Radical Storage",
+      "ticketLabelEn": "Find Myeongdong Bag Storage"
+    },
+    {
+      "name": "台北桃園機場（TPE）私人專車接機（Welcome Pickups）",
+      "nameEn": "Taipei Taoyuan Airport (TPE) Private Transfer (Welcome Pickups)",
+      "localName": "Taiwan Taoyuan International Airport (TPE) · Welcome Pickups",
+      "localAddress": "桃園市大園區航站南路9號（TPE 第一／第二航廈入境大廳接機）",
+      "metro": "固定車資直達西門／中山／大安／信義飯店門口・即時追蹤班機延誤",
+      "metroEn": "Fixed-fare door-to-door ride to Ximen, Zhongshan, Da'an & Xinyi hotels · Live flight tracking",
+      "category": "台北機場接送・紅眼親子首選",
+      "categoryEn": "Taipei Airport Transfer · Door-to-Door Pickup",
+      "curation": "桃園機捷末班車約 23:30，且抵達北車後轉搭捷運至大安、信義或提著 3–4 件行李並不輕鬆；預訂 Welcome Pickups 固定一口價含免費等機與英語司機舉牌，2–4 人直達飯店門口最省心。",
+      "curationEn": "Taoyuan Airport MRT stops running around 11:30 PM, and transferring to Da'an or Xinyi with 3–4 bags adds friction. Welcome Pickups tracks your flight and drops you directly at your hotel lobby for a fixed fare.",
+      "mapHref": "https://maps.apple.com/?q=Taiwan+Taoyuan+International+Airport",
+      "mapLabel": "Apple 地圖查看桃園國際機場",
+      "mapLabelEn": "Open Taoyuan Airport in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=8919&sub_id=web_asia-luggage-storage-airport-transfers-guide_08&u=https%3A%2F%2Fwww.welcomepickups.com%2Ftaipei%2Fairport-transfer-book%2F",
+      "ticketLabel": "預約台北 Welcome Pickups",
+      "ticketLabelEn": "Book Taipei Airport Pickup"
+    },
+    {
+      "name": "東京成田（NRT）／羽田（HND）私人專車接機（Welcome Pickups）",
+      "nameEn": "Tokyo Narita (NRT) & Haneda (HND) Private Transfer (Welcome Pickups)",
+      "localName": "Narita (NRT) / Haneda (HND) · Welcome Pickups Tokyo",
+      "localAddress": "成田國際機場（NRT）／東京國際機場羽田（HND）入境大廳舉牌接機",
+      "metro": "直達新宿／澀谷／東京車站／銀座飯店・免拉行李轉山手線階梯",
+      "metroEn": "Direct lobby drop-off in Shinjuku, Shibuya, Tokyo Station & Ginza · Zero subway transfers",
+      "category": "東京機場接送・大行李救星",
+      "categoryEn": "Tokyo Airport Transfer · Fixed-Rate Car",
+      "curation": "東京地鐵與 JR 轉乘通道長且尖峰時段（07:30–09:30／17:30–19:30）推大箱極為吃力。羽田深夜抵達或 3–4 人從成田進新宿／澀谷，用 Welcome Pickups 先鎖固定車資比現場排計程車透明安心。",
+      "curationEn": "Skip Tokyo's crowded Yamanote Line escalators and late-night Haneda taxi queues. Welcome Pickups guarantees fixed pricing, English-speaking drivers, and real-time flight monitoring straight to Shinjuku or Shibuya.",
+      "mapHref": "https://maps.apple.com/?q=Narita+International+Airport+Japan",
+      "mapLabel": "Apple 地圖查看成田機場",
+      "mapLabelEn": "Open Narita Airport in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=8919&sub_id=web_asia-luggage-storage-airport-transfers-guide_09&u=https%3A%2F%2Fwww.welcomepickups.com%2Ftokyo%2Fairport-transfer-book%2F",
+      "ticketLabel": "預約東京 Welcome Pickups",
+      "ticketLabelEn": "Book Tokyo Airport Pickup"
+    },
+    {
+      "name": "首爾仁川（ICN）／金浦（GMP）私人專車接機（Welcome Pickups）",
+      "nameEn": "Seoul Incheon (ICN) & Gimpo (GMP) Private Transfer (Welcome Pickups)",
+      "localName": "Incheon (ICN) / Gimpo (GMP) · Welcome Pickups Seoul",
+      "localAddress": "인천국제공항（T1／T2）／김포국제공항入境大廳舉牌接機",
+      "metro": "直達明洞／弘大／江南飯店門口・免等夜間機場巴士與語言溝通煩惱",
+      "metroEn": "Direct pickup to Myeongdong, Hongdae & Gangnam hotels · English driver & flight tracking",
+      "category": "首爾機場接送・紅眼團體首選",
+      "categoryEn": "Seoul Airport Transfer · Stress-Free Arrival",
+      "curation": "仁川機場距首爾市區約 60–75 分鐘車程，冬季大雪或晚班機落地拖行李等巴士非常消耗體力；3–4 人同行預約 Welcome Pickups 專車直達明洞／弘大飯店門口，價格清楚不怕夜間加價爭議。",
+      "curationEn": "Incheon sits 60–75 minutes from central Seoul. For groups of 3–4, families, or late-night landings, pre-booking Welcome Pickups avoids cold bus waits and unpredictable metered surcharges.",
+      "mapHref": "https://maps.apple.com/?q=Incheon+International+Airport+South+Korea",
+      "mapLabel": "Apple 地圖查看仁川機場",
+      "mapLabelEn": "Open Incheon Airport in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=8919&sub_id=web_asia-luggage-storage-airport-transfers-guide_10&u=https%3A%2F%2Fwww.welcomepickups.com%2Fseoul%2Fairport-transfer-book%2F",
+      "ticketLabel": "預約首爾 Welcome Pickups",
+      "ticketLabelEn": "Book Seoul Airport Pickup"
+    },
+    {
+      "name": "桃園機場捷運直達車電子票（Klook 預訂・35 分直達台北車站）",
+      "nameEn": "Taoyuan Airport MRT Express Ticket (Klook — 35 Min to Taipei Main)",
+      "localName": "桃園機場捷運 Taoyuan Airport MRT（TPE ↔ A1 台北車站）",
+      "localAddress": "桃園國際機場第一／第二航廈 B2 機場捷運站",
+      "metro": "紫色直達車 35 分鐘直達 A1 台北車站・約每 15 分鐘一班",
+      "metroEn": "Purple Express train reaches Taipei Main (A1) in 35 min · Runs every ~15 min",
+      "category": "台北機場快線・1–2 人最省錢",
+      "categoryEn": "Taipei Airport Rail · Best Solo/Duo Value",
+      "curation": "1–2 人白天落地桃園機場且住在台北車站、西門或中山，搭機捷紫色直達車（NT$160）最省時省錢！透過 Klook 預訂優惠單程／來回套票並可直接銜接北車 Radical Storage 寄包。",
+      "curationEn": "Unbeatable value for 1–2 daytime travelers staying around Taipei Main, Ximen, or Zhongshan—35 minutes nonstop to Station A1 for ~US$5. Book discounted single or round-trip QR vouchers on Klook.",
+      "mapHref": "https://maps.apple.com/?q=Taoyuan+Airport+MRT+Taipei+Main+Station",
+      "mapLabel": "Apple 地圖查看桃園機捷 A1 站",
+      "mapLabelEn": "Open Airport MRT A1 in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_11&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F11346-taoyuan-airport-mrt-ticket-taipei%2F",
+      "ticketLabel": "Klook 買桃園機捷優惠票",
+      "ticketLabelEn": "Book Taoyuan Airport MRT on Klook"
+    },
+    {
+      "name": "東京成田機場利木津巴士（Klook 預訂・直達新宿／澀谷／東京車站）",
+      "nameEn": "Tokyo Narita Airport Limousine Bus (Klook — Direct to Shinjuku/Shibuya)",
+      "localName": "東京空港交通 リムジンバス（成田空港 ↔ 新宿・渋谷・東京駅）",
+      "localAddress": "成田國際機場 T1／T2／T3 利木津巴士乘車處",
+      "metro": "專人搬大行李上車廂・直停 Busta 新宿、京王廣場、澀谷與東京車站周邊飯店",
+      "metroEn": "Attendant-loaded luggage bays · Direct stops at Busta Shinjuku, Shibuya & Tokyo Station hotels",
+      "category": "東京機場巴士・免搬行李轉車",
+      "categoryEn": "Tokyo Airport Bus · Zero Rail Transfers",
+      "curation": "帶兩件 28 吋大行李不想在日暮里或東京車站扛箱轉山手線？搭成田利木津巴士專人把箱子放進下層行李艙，一路睡到新宿、澀谷或主要飯店大廳門口，提前在 Klook 買 QR 票免現場比手畫腳。",
+      "curationEn": "Hate wrestling heavy suitcases up Tokyo train stairs? Airport Limousine Bus staff load your bags below deck and drop you straight at Shinjuku, Shibuya, or major hotel lobbies—instant QR booking via Klook.",
+      "mapHref": "https://maps.apple.com/?q=Busta+Shinjuku+Tokyo+Japan",
+      "mapLabel": "Apple 地圖查看 Busta 新宿",
+      "mapLabelEn": "Open Busta Shinjuku in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_12&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F2274-narita-airport-limousine-bus-tokyo%2F",
+      "ticketLabel": "Klook 買成田利木津巴士票",
+      "ticketLabelEn": "Book Narita Limousine Bus on Klook"
+    },
+    {
+      "name": "首爾仁川機場快線 AREX 直達車（Klook 預訂・43 分直達首爾站）",
+      "nameEn": "Seoul Incheon AREX Express Train Ticket (Klook — 43 Min to Seoul Station)",
+      "localName": "인천공항철도 AREX 직통열차（T1／T2 ↔ 서울역）",
+      "localAddress": "仁川國際機場 T1／T2 交通中心 B1 AREX 直達車月台",
+      "metro": "43 分鐘不停站直達首爾站・全車對號座附大型行李架與免費 Wi-Fi",
+      "metroEn": "43 min nonstop to Seoul Station · Reserved seats, dedicated luggage racks & onboard Wi-Fi",
+      "category": "首爾機場快線・準點不塞車",
+      "categoryEn": "Seoul Airport Rail · Traffic-Free Express",
+      "curation": "避開首爾上下班高速公路塞車的首選！仁川機場 T1 出發 43 分鐘直達首爾站（轉 4 號線 2 站即抵明洞），提前在 Klook 購買折扣憑證線上劃位，免在現場排隊買全價票。",
+      "curationEn": "Beat Seoul highway traffic with the 43-minute nonstop AREX Express from Incheon to Seoul Station (2 stops from Myeongdong on Line 4). Reserve discounted QR vouchers on Klook and pick your seat online.",
+      "mapHref": "https://maps.apple.com/?q=Seoul+Station+South+Korea",
+      "mapLabel": "Apple 地圖查看首爾站",
+      "mapLabelEn": "Open Seoul Station in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_13&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F1163-airport-to-seoul-city-center-arex-train-incheon%2F",
+      "ticketLabel": "Klook 買仁川 AREX 直達票",
+      "ticketLabelEn": "Book Incheon AREX Train on Klook"
+    },
+    {
+      "name": "亞洲 14 區高速 5G 旅遊 eSIM（Airalo Asialink・台日韓一張通用）",
+      "nameEn": "Asia 14-Country 5G Travel eSIM (Airalo Asialink — Taiwan, Japan & Korea)",
+      "localName": "Airalo Asialink Regional eSIM",
+      "localAddress": "Taiwan, Japan, South Korea & 11 Asia destinations (Instant QR Activation)",
+      "metro": "下機秒連導航查寄放據點、刷 AREX／機捷電子票與聯繫接機司機",
+      "metroEn": "Instant arrival data for bag-drop maps, rail QR tickets & pickup driver WhatsApp/LINE",
+      "category": "亞洲多國 eSIM・落地秒連網",
+      "categoryEn": "Asia Regional eSIM · 1 Plan for 3 Hubs",
+      "curation": "下飛機最需要網路的 30 分鐘就是核對接機司機位置、掃機場快線 QR 與查 Radical Storage 門市地址！裝一張 Airalo Asialink 區域 eSIM，飛台北、東京、首爾一鍵連網免拔實體 SIM 卡。",
+      "curationEn": "Your first 30 minutes after landing demand live data—for driver chat, QR train tickets, and walking to your Radical Storage drop-off. One Airalo Asialink eSIM covers Taiwan, Japan, and South Korea effortlessly.",
+      "mapHref": "https://maps.apple.com/?q=Tokyo+Japan",
+      "mapLabel": "查看台日韓東亞範圍",
+      "mapLabelEn": "View East Asia Coverage Region",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=8310&sub_id=web_asia-luggage-storage-airport-transfers-guide_14&u=https%3A%2F%2Fwww.airalo.com%2Fasia-esim",
+      "ticketLabel": "買 Airalo 亞洲多國 eSIM",
+      "ticketLabelEn": "Get Airalo Asia eSIM"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "為什麼 2027 逛台北・東京・首爾一定要先懂「寄放＋接機」分流？",
+      "paragraphs": [
+        {
+          "text": "多數東亞自由行都有兩段最崩潰的空窗期：第一天早上 10:00 落地但飯店下午 15:00 才開放 Check-in；最後一天上午 11:00 退房但班機在晚上 21:00 起飛。在台北車站、新宿、澀谷、東京車站與弘大，只要碰上週末或櫻花／楓葉／春節旺季，站內可容納 28–30 吋行李箱的大型投幣櫃常在上午 10 點前就被掃空，拖著大箱在迷宮車站繞半小時直接毀掉半天心情。"
+        }
+      ],
+      "table": {
+        "caption": "2027 台北・東京・首爾行李寄放方案比較：Radical Storage vs 車站投幣寄物櫃",
+        "columns": [
+          "比較項目",
+          "Radical Storage（線上預約門市）",
+          "車站投幣寄物櫃（Coin Locker / T-Locker）"
+        ],
+        "rows": [
+          [
+            "預約與滿櫃風險",
+            "可提前線上鎖定空位，抵達即放零風險",
+            "先搶先贏，台北車站／新宿／澀谷／弘大週末上午 10 點常滿櫃"
+          ],
+          [
+            "行李尺寸與重量限制",
+            "不限重量與尺寸（29–30 吋大箱、嬰兒車皆可收）",
+            "受限櫃體深度，特大箱與胖胖箱常卡住關不上門"
+          ],
+          [
+            "計價方式",
+            "按件每日統一價（含基本保障），不必多投延長費",
+            "依大中小櫃計費（東京大櫃約 ¥700–¥900／日，部分每 3 小時加計）"
+          ],
+          [
+            "最適合情境",
+            "大行李箱、多件戰利品、尖峰假日或不想在迷宮車站找空櫃",
+            "平日清晨、只有隨身登機箱或輕便後背包短停 2–3 小時"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "台北實戰動線：台北車站 A1＆西門寄包＋桃園機場接送選擇",
+      "paragraphs": [
+        {
+          "text": "台北自由行最順手的兩大樞紐是台北車站（桃園機捷 A1 直達 35 分鐘、銜接台灣高鐵）與西門站（藍線／綠線交會、飯店與宵夜最密集）。早到或退房後先把箱子放進 Radical Storage，就能直接空手走進台北車站與西門町在地小吃圈：",
+          "links": [
+            {
+              "label": "台北車站捷運美食地圖",
+              "href": "https://savvy.jeezlabs.io/metro/taipei-main-station"
+            },
+            {
+              "label": "西門站捷運美食地圖",
+              "href": "https://savvy.jeezlabs.io/metro/ximen"
+            },
+            {
+              "label": "台北五大捷運住宿圈比較（英文版指南）",
+              "href": "https://savvy.jeezlabs.io/en/travel/where-to-stay-in-taipei-by-mrt"
+            }
+          ]
+        },
+        {
+          "text": "從桃園機場（TPE）進台北：1–2 人日間抵達首推 Klook 桃園機捷優惠票（35 分鐘到 A1）；若 3–4 人帶大行李、住大安／信義區或搭深夜紅眼班機，建議直接預約 Welcome Pickups 專車接機或在 Klook 比價桃園機場專車直達飯店大廳。",
+          "links": [
+            {
+              "label": "Klook 桃園機場（TPE）私人專車接送比價",
+              "href": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_zh_1&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Fairport-transfers%2Fservice%2Ftpe-taiwan-taoyuan-international-airport%2F"
+            },
+            {
+              "label": "Welcome Pickups 台北桃園機場固定車資接機",
+              "href": "https://tp.media/r?marker=810133&trs=605221&p=8919&sub_id=web_asia-luggage-storage-airport-transfers-guide_zh_2&u=https%3A%2F%2Fwww.welcomepickups.com%2Ftaipei%2Fairport-transfer-book%2F"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "東京實戰動線：新宿／澀谷／東京車站寄包＋成田羽田接機攻略",
+      "paragraphs": [
+        {
+          "text": "東京三大轉運魔王站——新宿、澀谷、東京車站——站內大型寄物櫃不僅難找，尖峰時段還得扛著 25 公斤行李上下樓梯。提前透過 Radical Storage 鎖定站外步行 3 分鐘合作據點，寄完即可無縫逛街或等機場車；住新宿的旅人還可直接搭配跨年春節樞紐飯店與福岡機場進市區攻略一起規劃日本多城路線：",
+          "links": [
+            {
+              "label": "2027 東京新宿・首爾明洞弘大樞紐飯店 6 選",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/tokyo-seoul-nye-cny-2027-hotels"
+            },
+            {
+              "label": "福岡機場到博多車站 10 分鐘直達動線攻略",
+              "href": "https://savvy.jeezlabs.io/zh-tw/travel/fukuoka-airport-to-hakata"
+            }
+          ]
+        },
+        {
+          "text": "機場交通方面：1–2 人住新宿／澀谷且不想扛行李轉山手線，選 Klook 成田機場利木津巴士最省力；3–4 人家庭或羽田深夜落地，預約 Welcome Pickups 東京專車或 Klook 成田私人專車直停飯店門口最穩。",
+          "links": [
+            {
+              "label": "Klook 成田機場（NRT）私人專車接送比價",
+              "href": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_zh_3&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Fairport-transfers%2Fservice%2Fnrt-narita-international-airport%2F"
+            },
+            {
+              "label": "Welcome Pickups 東京成田／羽田專車接機",
+              "href": "https://tp.media/r?marker=810133&trs=605221&p=8919&sub_id=web_asia-luggage-storage-airport-transfers-guide_zh_4&u=https%3A%2F%2Fwww.welcomepickups.com%2Ftokyo%2Fairport-transfer-book%2F"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "首爾實戰動線：弘大／明洞寄放＋仁川 AREX 快線 vs 專車比較",
+      "paragraphs": [
+        {
+          "text": "首爾自由行 8 成旅客住在弘大（AREX 普通車直達）或明洞（機場巴士 6015／首爾站轉 4 號線 2 站）。退房當天把大箱寄放在弘大或明洞的 Radical Storage 門市，就能空手吃烤肉、逛 Olive Young 與聖水洞；若趕時間怕塞車選 Klook 仁川 AREX 直達車（43 分鐘到首爾站），帶戰利品超重或 3 人以上則直接選 Welcome Pickups 或 Klook 仁川專車直達航廈報到櫃檯。",
+          "links": [
+            {
+              "label": "Klook 仁川機場（ICN）私人專車接送比價",
+              "href": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_zh_5&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Fairport-transfers%2Fservice%2Ficn-incheon-international-airport%2F"
+            },
+            {
+              "label": "Welcome Pickups 首爾仁川／金浦機場接送",
+              "href": "https://tp.media/r?marker=810133&trs=605221&p=8919&sub_id=web_asia-luggage-storage-airport-transfers-guide_zh_6&u=https%3A%2F%2Fwww.welcomepickups.com%2Fseoul%2Fairport-transfer-book%2F"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "台北・東京・首爾 4 大交通寄放平台一次比較",
+      "paragraphs": [
+        {
+          "text": "把行李寄放、私人接機、機場快線／巴士與跨國 eSIM 交給對應最強平台，落地 30 分鐘內即可空手開玩："
+        }
+      ],
+      "table": {
+        "caption": "2027 東亞三城（台北・東京・首爾）行李寄放與機場接送平台比較",
+        "columns": [
+          "平台",
+          "最適用場景",
+          "推薦預訂項目",
+          "省時避坑提醒"
+        ],
+        "rows": [
+          [
+            "Radical Storage",
+            "台北車站／西門・新宿／澀谷／東京車站・弘大／明洞寄包",
+            "車站步行 2–5 分鐘合作門市日租寄放",
+            "週末與旺季務必提前預約，特大行李箱與胖胖箱皆不加價"
+          ],
+          [
+            "Welcome Pickups",
+            "3–4 人同行、長輩親子、紅眼班機私人專車接送",
+            "桃園 TPE・成田／羽田・仁川／金浦固定車資接機",
+            "下單填妥航班編號即可享即時延誤追蹤與免費等機"
+          ],
+          [
+            "Klook",
+            "1–2 人高 CP 機場快線／利木津巴士＆專車比價",
+            "桃園機捷（35 分）、成田利木津巴士、仁川 AREX 直達車（43 分）",
+            "電子憑證即買即用，仁川 AREX 記得線上先劃位"
+          ],
+          [
+            "Airalo",
+            "台・日・韓跨國／單國高速 5G 旅遊 eSIM",
+            "Asialink 亞洲區域 eSIM（一次覆蓋台日韓 14 區）",
+            "出發前先安裝，下機馬上開地圖找寄放點與聯繫接機司機"
+          ]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "q": "台北車站、東京新宿或首爾弘大用 Radical Storage 寄放 29 吋大行李箱會加收尺寸費嗎？",
+      "a": "不會。Radical Storage 採按件每日一口價計費，不論 20 吋登機箱或 29–30 吋胖胖箱皆同價且無重量限制，非常適合站內大型投幣櫃塞不下或已滿櫃時使用。"
+    },
+    {
+      "q": "台北桃園機場、東京成田與首爾仁川，幾個人以上搭專車接機比較划算？",
+      "a": "一般以 3 人以上（或 2 人攜帶 4 件大行李／搭 22:30 後紅眼班機）為黃金分界點。攤提車資後，Welcome Pickups 或 Klook 專車每人花費往往與機場快線再轉乘市區計程車相近，卻能直停飯店門口免搬行李。"
+    },
+    {
+      "q": "東京成田機場進新宿或澀谷，選利木津巴士還是搭鐵路轉車比較順？",
+      "a": "如果攜帶 2 件大行李箱且住在新宿西口／南口或澀谷周邊飯店，成田利木津巴士有專人將行李放進車廂下層並直停飯店或 Busta 新宿，比在日暮里或東京車站扛行李轉山手線省力非常多。"
+    },
+    {
+      "q": "首爾仁川機場 AREX 直達車有停弘大入口站嗎？",
+      "a": "沒有。AREX 橘色直達車（43 分鐘）不停靠中途站，從仁川 T1/T2 直達首爾站（適合住明洞／首爾站）；若住弘大入口站，請搭 AREX 藍色普通車（直達弘大免轉車，約 53 分鐘）或直接預約專車接送。"
+    },
+    {
+      "q": "台日韓三地跳點旅遊，Airalo Asialink 亞洲 eSIM 需要換設定嗎？",
+      "a": "不需要。Asialink 亞洲區域 eSIM 單一方案涵蓋台灣、日本與韓國等 14 個國家與地區，飛抵下一站打開行動數據與數據漫遊即可自動連線。"
+    }
+  ],
+  "en": {
+    "title": "Taipei, Tokyo & Seoul Luggage Storage & Airport Transfer Guide (2027): Radical Storage vs Lockers & Private Pickups",
+    "region": "East Asia",
+    "city": "Taipei, Tokyo & Seoul",
+    "description": "Solve early-arrival and post-checkout baggage stress in Taipei (Taipei Main & Ximen), Tokyo (Shinjuku, Shibuya & Tokyo Station), and Seoul (Hongdae & Myeongdong): Radical Storage vs coin lockers, Welcome Pickups private transfers, Klook airport express trains & limousine buses, plus Airalo Asia eSIM.",
+    "tldr": [
+      "Oversized station lockers sell out before 10 AM on weekends at Taipei Main, Shinjuku, Shibuya, Tokyo Station, and Hongdae—pre-book Radical Storage partner shops 2–5 minutes outside the exits for a flat daily per-bag fee with zero size limits.",
+      "For 1–2 daytime travelers, airport rail or direct limousine buses win on price: Taoyuan Airport MRT (35 min to Taipei Main), Narita Airport Limousine Bus (direct to Shinjuku/Shibuya hotels), and Seoul AREX Express (43 min to Seoul Station)—book mobile QR vouchers via Klook.",
+      "For 3–4 travelers, families, heavy suitcases, or post-10:30 PM landings, pre-booking Welcome Pickups fixed-fare private airport transfers (with live flight tracking and English-speaking drivers) eliminates midnight rail cutoffs and subway stairs.",
+      "Install an Airalo Asialink regional 5G eSIM before departure so you have instant data on arrival across Taiwan, Japan, and South Korea for bag-drop walking maps, QR rail tickets, and pickup driver messages."
+    ],
+    "sections": [
+      {
+        "heading": "Radical Storage vs Station Coin Lockers Across Taipei, Tokyo & Seoul",
+        "paragraphs": [
+          {
+            "text": "Every East Asia itinerary hits the same two friction windows: landing at 9 AM with a 3 PM hotel check-in, or checking out at 11 AM before a 9 PM flight. At major mega-hubs like Shinjuku, Shibuya, Tokyo Station, Taipei Main, and Hongdae, large lockers capable of fitting 28–30\" checked suitcases fill up fast—turning a quick bag drop into a 30-minute maze hunt:"
+          }
+        ],
+        "table": {
+          "caption": "2027 East Asia Transit-Hub Bag Drop: Radical Storage vs Coin Lockers",
+          "columns": [
+            "Factor",
+            "Radical Storage (Pre-Booked Shops)",
+            "Station Coin Lockers / T-Lockers"
+          ],
+          "rows": [
+            [
+              "Availability Guarantee",
+              "Pre-booked online—guaranteed slot waiting on arrival",
+              "First-come first-served; oversized boxes often 100% full by 9:30–10:00 AM"
+            ],
+            [
+              "Suitcase Size & Weight",
+              "No size or weight caps (fits 30\" trunk cases & strollers)",
+              "Strict box dimensions; deep trunk suitcases frequently don't fit"
+            ],
+            [
+              "Pricing Model",
+              "Flat daily per-bag rate including security guarantee",
+              "Tiered by locker size (¥700–¥900/day in Tokyo; some charge per 3–4 hours)"
+            ],
+            [
+              "Best Use Case",
+              "Checked suitcases, multiple shopping bags, weekends & mega-stations",
+              "Early weekday mornings with a single small carry-on or daypack"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "Taipei Transit Playbook: Taipei Main Station, Ximen & TPE Airport",
+        "paragraphs": [
+          {
+            "text": "Taipei's two highest-traffic bag-drop hubs are Taipei Main Station (where the 35-minute Taoyuan Airport MRT Express terminates at Station A1) and Ximen (1 stop away on the Blue Line). Drop your rollers at a vetted Radical Storage location outside the exits and dive straight into Taipei's walkable MRT street-food districts:",
+            "links": [
+              {
+                "label": "Explore Taipei Main Station MRT food map",
+                "href": "https://savvy.jeezlabs.io/en/metro/taipei-main-station"
+              },
+              {
+                "label": "Explore Ximen MRT food map",
+                "href": "https://savvy.jeezlabs.io/en/metro/ximen"
+              },
+              {
+                "label": "Where to Stay in Taipei by MRT (5 Districts Compared)",
+                "href": "https://savvy.jeezlabs.io/en/travel/where-to-stay-in-taipei-by-mrt"
+              }
+            ]
+          },
+          {
+            "text": "For TPE Airport to downtown: 1–2 daytime travelers staying near Taipei Main or Ximen get unbeatable speed with Klook's Taoyuan Airport MRT Express ticket (35 min flat). Groups of 3–4, families heading to Da'an or Xinyi, or late-night arrivals after 11:30 PM should lock in Welcome Pickups or compare Klook's TPE private car transfers.",
+            "links": [
+              {
+                "label": "Compare Klook Taoyuan Airport (TPE) Private Transfers",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_en_1&u=https%3A%2F%2Fwww.klook.com%2Fen-US%2Fairport-transfers%2Fservice%2Ftpe-taiwan-taoyuan-international-airport%2F"
+              },
+              {
+                "label": "Book Welcome Pickups Taipei TPE Fixed-Fare Pickup",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=8919&sub_id=web_asia-luggage-storage-airport-transfers-guide_en_2&u=https%3A%2F%2Fwww.welcomepickups.com%2Ftaipei%2Fairport-transfer-book%2F"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Tokyo Transit Playbook: Shinjuku, Shibuya, Tokyo Station & NRT/HND Transfers",
+        "paragraphs": [
+          {
+            "text": "Shinjuku, Shibuya, and Tokyo Station are notorious for disappearing oversized coin lockers and long staircase transfers. Booking Radical Storage 2–5 minutes outside the main exits lets you drop trunk suitcases before Shibuya Sky (no suitcases allowed), Mt. Fuji buses from Busta Shinjuku, or Shinkansen hops—and if your Japan trip also includes Kyushu, check our Fukuoka Airport-to-Hakata transit guide:",
+            "links": [
+              {
+                "label": "Tokyo Shinjuku & Seoul Myeongdong/Hongdae Hub Hotels (2027)",
+                "href": "https://savvy.jeezlabs.io/en/travel/tokyo-seoul-nye-cny-2027-hotels"
+              },
+              {
+                "label": "Fukuoka Airport to Hakata Station 10-Min Transit Guide",
+                "href": "https://savvy.jeezlabs.io/en/travel/fukuoka-airport-to-hakata"
+              }
+            ]
+          },
+          {
+            "text": "From Narita (NRT) to Shinjuku or Shibuya with heavy bags, Klook's Airport Limousine Bus beats rail transfers because staff load your suitcases under the coach and drop you at major hotel lobbies. For 3–4 travelers or late-night Haneda (HND) landings, pre-book Welcome Pickups or Klook's Narita private transfers for door-to-door ease.",
+            "links": [
+              {
+                "label": "Compare Klook Narita Airport (NRT) Private Transfers",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_en_3&u=https%3A%2F%2Fwww.klook.com%2Fen-US%2Fairport-transfers%2Fservice%2Fnrt-narita-international-airport%2F"
+              },
+              {
+                "label": "Book Welcome Pickups Tokyo NRT/HND Private Transfer",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=8919&sub_id=web_asia-luggage-storage-airport-transfers-guide_en_4&u=https%3A%2F%2Fwww.welcomepickups.com%2Ftokyo%2Fairport-transfer-book%2F"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Seoul Transit Playbook: Hongdae, Myeongdong & Incheon Airport (ICN)",
+        "paragraphs": [
+          {
+            "text": "In Seoul, store departure-day luggage via Radical Storage near Hongik Univ. Station (Hongdae) or Myeongdong Station so you can finish K-BBQ meals and skincare shopping hands-free. Heading to or from Incheon (ICN), choose Klook's nonstop AREX Express Train (43 minutes to Seoul Station, traffic-proof) for solo/duo stays near Myeongdong, or book Welcome Pickups / Klook Incheon private transfers when traveling with 3–4 people or extra shopping boxes.",
+            "links": [
+              {
+                "label": "Compare Klook Incheon Airport (ICN) Private Transfers",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_en_5&u=https%3A%2F%2Fwww.klook.com%2Fen-US%2Fairport-transfers%2Fservice%2Ficn-incheon-international-airport%2F"
+              },
+              {
+                "label": "Book Welcome Pickups Seoul ICN/GMP Private Transfer",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=8919&sub_id=web_asia-luggage-storage-airport-transfers-guide_en_6&u=https%3A%2F%2Fwww.welcomepickups.com%2Fseoul%2Fairport-transfer-book%2F"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Best 4-Platform Booking Stack for Taipei, Tokyo & Seoul Transfers",
+        "paragraphs": [
+          {
+            "text": "Combine these four verified platforms to move seamlessly from airplane door to hands-free exploring in all three East Asian hubs:"
+          }
+        ],
+        "table": {
+          "caption": "2027 Taipei, Tokyo & Seoul Luggage Storage, Transfers & eSIM Platforms",
+          "columns": [
+            "Platform",
+            "Best Use Case",
+            "Top Bookings",
+            "Practical Tip"
+          ],
+          "rows": [
+            [
+              "Radical Storage",
+              "Guaranteed bag drop near Taipei Main, Ximen, Shinjuku, Shibuya, Tokyo Station, Hongdae & Myeongdong",
+              "Flat daily per-bag storage at vetted shops 2–5 min from exits",
+              "Zero size/weight surcharges—ideal when 28–30\" station lockers sell out"
+            ],
+            [
+              "Welcome Pickups",
+              "Door-to-door private airport transfers for 2–4+ travelers & red-eye flights",
+              "Fixed-fare pickups at TPE (Taipei), NRT/HND (Tokyo) & ICN/GMP (Seoul)",
+              "Include your flight number for automatic delay tracking & free wait time"
+            ],
+            [
+              "Klook",
+              "Airport express trains, limousine buses & multi-vendor private van quotes",
+              "Taoyuan Airport MRT, Tokyo Narita Limousine Bus & Seoul AREX Express",
+              "Book QR vouchers ahead—reserve your AREX seat online right after checkout"
+            ],
+            [
+              "Airalo",
+              "One instant 5G eSIM covering Taiwan, Japan & South Korea",
+              "Airalo Asialink regional eSIM (14 Asian destinations)",
+              "Install on home Wi-Fi so maps, QR train passes & pickup chats work immediately"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Does Radical Storage charge extra for large 29–30 inch suitcases in Taipei, Tokyo, or Seoul?",
+        "a": "No. Radical Storage charges a flat daily fee per bag regardless of size or weight, which makes it much easier than hunting for rare oversized coin lockers at Shinjuku, Taipei Main, or Hongdae."
+      },
+      {
+        "q": "When is a private airport transfer (Welcome Pickups) worth it over trains in Taipei, Tokyo, or Seoul?",
+        "a": "Once you have 3+ travelers, 4+ checked bags, young kids, or a landing after 10:30 PM (when Airport MRT and express trains wind down), splitting a fixed-fare Welcome Pickups transfer often costs close to express rail plus local taxis—with zero staircase hauling."
+      },
+      {
+        "q": "For Tokyo Narita to Shinjuku or Shibuya, is the Airport Limousine Bus better than the train?",
+        "a": "Yes if you have large suitcases. While trains require carrying luggage through major interchange stations, the Narita Airport Limousine Bus stores your bags underneath and stops directly at Busta Shinjuku, Shibuya, and major hotel entrances."
+      },
+      {
+        "q": "Does the Seoul AREX Express Train stop at Hongdae (Hongik Univ. Station)?",
+        "a": "No. The orange AREX Express runs nonstop in 43 minutes from Incheon Airport to Seoul Station (best for Myeongdong). For Hongdae, take the blue AREX All-Stop train directly to Hongik Univ. Station (~53 min) or book a private transfer."
+      },
+      {
+        "q": "Can one Airalo eSIM work across Taiwan, Japan, and South Korea on a multi-city trip?",
+        "a": "Yes. Airalo's Asialink regional eSIM covers 14 Asian countries including Taiwan, Japan, and South Korea on a single data balance—just enable data roaming upon landing in each country."
+      }
+    ]
+  },
+  "zhHans": {
+    "title": "2027 台北／东京／首尔行李寄存＆机场接送全攻略：车站存包、专车接机与快线对比",
+    "region": "东亚",
+    "city": "台北・东京・首尔",
+    "description": "2027 东亚自由行落地衔接攻略！实测对比台北车站／西门、东京新宿／涩谷／东京站、首尔弘大／明洞的 Radical Storage 行李寄存 vs 投币寄存柜，以及 Welcome Pickups 专车接机、Klook 机场快线／利木津巴士（桃园机捷、成田利木津、仁川 AREX）与 Airalo 亚洲多国 eSIM。",
+    "tldr": [
+      "早班机未到酒店入住或退房后赶晚班机，台北车站、新宿、涩谷、东京站与弘大的大号投币柜周末上午 10 点前常满柜！提前用 Radical Storage 锁定车站步行 2–5 分钟认证门店，按件每日一口价且不限 29 寸大箱。",
+      "1–2 人日间进市区选机场快线或直达巴士性价比最高（桃园机捷 35 分钟到台北车站、成田利木津直停新宿／涩谷酒店、仁川 AREX 43 分钟到首尔站），提前在 Klook 购电子凭证免排队。",
+      "3–4 人同行、带大件行李或 22:30 后红眼航班落地，预约 Welcome Pickups 固定一口价专车接机（含实时航班追踪与免费等机），人均分摊接近快线加市内打车。",
+      "落地前先装好 Airalo Asialink 亚洲区域 5G eSIM（一张覆盖台湾、日本、韩国等 14 地），下机即查存包门店导航与电子票二维码。"
+    ],
+    "sections": [
+      {
+        "heading": "台北・东京・首尔存包怎么选：Radical Storage vs 车站投币柜",
+        "paragraphs": [
+          {
+            "text": "在台北车站、东京新宿／涩谷／东京站及首尔弘大／明洞，大件拉杆箱最怕遇到车站寄存柜全满或柜体塞不下，先对比两种存包方式的差异："
+          }
+        ],
+        "table": {
+          "caption": "2027 台北・东京・首尔行李寄存方案对比",
+          "columns": [
+            "对比维度",
+            "Radical Storage（线上预约门店）",
+            "车站投币寄存柜（Coin Locker / T-Locker）"
+          ],
+          "rows": [
+            [
+              "满柜风险",
+              "提前线上锁位，到店即存零扑空",
+              "先到先得，周末上午 10 点大号柜常全满"
+            ],
+            [
+              "尺寸重量",
+              "不限尺寸与重量（30 寸胖胖箱、婴儿车皆可）",
+              "受限柜格深度，特大箱常无法关门"
+            ],
+            [
+              "收费方式",
+              "按件每日一口价含保障",
+              "按大小分档（东京大柜约 ¥700–¥900／天，部分按时段加价）"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "三大枢纽城市存包与机场接送实战建议",
+        "paragraphs": [
+          {
+            "text": "台北：1–2 人日间抵达桃园机场（TPE）首选 Klook 桃园机捷直达票（35 分钟到 A1 台北车站），退房后可在台北车站或西门站旁 Radical Storage 存包；3–4 人或深夜航班直接预约 Welcome Pickups 专车送达酒店。",
+            "links": [
+              {
+                "label": "Radical Storage 台北车站存包网点",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=5867&sub_id=web_asia-luggage-storage-airport-transfers-guide_zhcn_1&u=https%3A%2F%2Fradicalstorage.com%2Fluggage-storage%2Ftaipei%3Fq%3DTaipei%2BMain%2BStation"
+              },
+              {
+                "label": "Klook 桃园机场地铁直达票",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_zhcn_2&u=https%3A%2F%2Fwww.klook.com%2Fzh-CN%2Factivity%2F11346-taoyuan-airport-mrt-ticket-taipei%2F"
+              },
+              {
+                "label": "Welcome Pickups 台北机场专车接机",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=8919&sub_id=web_asia-luggage-storage-airport-transfers-guide_zhcn_3&u=https%3A%2F%2Fwww.welcomepickups.com%2Ftaipei%2Fairport-transfer-book%2F"
+              }
+            ]
+          },
+          {
+            "text": "东京与首尔：新宿／涩谷／东京站及弘大／明洞均推荐提前锁定 Radical Storage 门店；东京成田带大箱首选 Klook 利木津巴士直停酒店门口，首尔仁川赶时间选 Klook AREX 直达列车（43 分钟至首尔站），多人同行则直接用 Welcome Pickups 专车并配一张 Airalo 亚洲 eSIM。",
+            "links": [
+              {
+                "label": "Radical Storage 东京新宿站存包",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=5867&sub_id=web_asia-luggage-storage-airport-transfers-guide_zhcn_4&u=https%3A%2F%2Fradicalstorage.com%2Fluggage-storage%2Ftokyo%3Fq%3DShinjuku%2BStation"
+              },
+              {
+                "label": "Radical Storage 首尔弘大／明洞存包",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=5867&sub_id=web_asia-luggage-storage-airport-transfers-guide_zhcn_5&u=https%3A%2F%2Fradicalstorage.com%2Fluggage-storage%2Fseoul%3Fq%3DHongdae"
+              },
+              {
+                "label": "Klook 成田机场利木津巴士车票",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_zhcn_6&u=https%3A%2F%2Fwww.klook.com%2Fzh-CN%2Factivity%2F2274-narita-airport-limousine-bus-tokyo%2F"
+              },
+              {
+                "label": "Klook 仁川机场 AREX 直达车票",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_zhcn_7&u=https%3A%2F%2Fwww.klook.com%2Fzh-CN%2Factivity%2F1163-airport-to-seoul-city-center-arex-train-incheon%2F"
+              },
+              {
+                "label": "Airalo 亚洲 14 区 5G 旅游 eSIM",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=8310&sub_id=web_asia-luggage-storage-airport-transfers-guide_zhcn_8&u=https%3A%2F%2Fwww.airalo.com%2Fasia-esim"
+              }
+            ]
+          }
+        ],
+        "table": {
+          "caption": "2027 东亚三城行李寄存与机场接送 4 大平台分工",
+          "columns": [
+            "平台",
+            "适用场景",
+            "推荐项目",
+            "实用建议"
+          ],
+          "rows": [
+            [
+              "Radical Storage",
+              "台北车站／西门、新宿／涩谷／东京站、弘大／明洞存包",
+              "车站周边认证门店日租寄存",
+              "大号箱不加价，周末旺季提前锁位"
+            ],
+            [
+              "Welcome Pickups",
+              "3–4 人同行、家庭与红眼航班专车接机",
+              "桃园 TPE、成田／羽田、仁川／金浦固定价接送",
+              "填好航班号享延误追踪与免费等机"
+            ],
+            [
+              "Klook",
+              "1–2 人高性价比机场快线与直达巴士",
+              "桃园机捷、成田利木津巴士、首尔仁川 AREX",
+              "电子凭证即买即用，AREX 购后先在线选座"
+            ],
+            [
+              "Airalo",
+              "台日韩多国高速 5G 旅游 eSIM",
+              "Asialink 亚洲区域流量套餐",
+              "出发前安装，落地即用导航与联系司机"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Radical Storage 寄存 29–30 寸超大行李箱会额外加钱吗？",
+        "a": "不会。Radical Storage 按件收取固定日费，不限尺寸和重量，比在新宿或台北车站苦找大号投币柜省心得多。"
+      },
+      {
+        "q": "几个人同行预订 Welcome Pickups 机场专车最划算？",
+        "a": "通常 3 人以上或深夜 22:30 后落地最划算，人均费用接近快线加市内打车，且免去搬行李换乘地铁的辛苦。"
+      },
+      {
+        "q": "东京成田去新宿／涩谷坐利木津巴士还是电车更方便？",
+        "a": "带多件大行李首选成田利木津巴士，工作人员帮忙搬行李入舱并直达新宿、涩谷与主要酒店门口，免在车站扛箱换乘。"
+      },
+      {
+        "q": "首尔仁川 AREX 直达列车停靠弘大入口站吗？",
+        "a": "不停靠。AREX 橙色直达车 43 分钟直达首尔站（适合明洞住宿）；住弘大请乘坐直达弘大的蓝色普通列车（约 53 分钟）或预订专车。"
+      }
+    ]
+  },
+  "ja": {
+    "title": "2027年台北・東京・ソウル手荷物預かり＆空港送迎完全ガイド：Radical Storage vs ロッカー＆定額送迎比較",
+    "region": "東アジア",
+    "city": "台北・東京・ソウル",
+    "description": "台北駅・西門、新宿・渋谷・東京駅、弘大・明洞でのチェックイン前後の荷物預かり（Radical Storage vs コインロッカー）と、Welcome Pickups 定額空港送迎・Klook 空港鉄道＆リムジンバス（桃園MRT・成田リムジン・仁川AREX）・Airalo アジア eSIM を徹底比較。",
+    "tldr": [
+      "台北駅・新宿・渋谷・東京駅・弘大の大型コインロッカーは週末午前10時前に満室になりがち。Radical Storage なら駅徒歩2〜5分の提携店を事前予約でき、サイズ・重量制限なしの一律日額料金で安心。",
+      "1〜2名の日中移動は鉄道・直通バスが最安＆確実（桃園空港MRT 35分、成田リムジンバス新宿・渋谷直通、仁川空港AREX直通列車 43分）。Klook のモバイルバウチャー事前購入で券売機待ちをカット。",
+      "3〜4名・ファミリー・深夜早朝便はフライト追跡付き定額の Welcome Pickups 専用車送迎が快適。乗り換えなしでホテル正面まで直行可能。",
+      "到着直後の店舗マップ確認・ドライバー連絡・QR乗車券表示には、台湾・日本・韓国を1枚でカバーする Airalo Asialink 5G eSIM の事前導入が必須。"
+    ],
+    "sections": [
+      {
+        "heading": "台北・東京・ソウル荷物預かり比較：Radical Storage vs コインロッカー",
+        "paragraphs": [
+          {
+            "text": "チェックイン前やチェックアウト後の空き時間に大型スーツケースを抱えて駅構内を探し回る無駄をなくすため、2つの選択肢を整理しました。"
+          }
+        ],
+        "table": {
+          "caption": "2027年 主要ハブ駅での荷物預かり比較",
+          "columns": [
+            "比較項目",
+            "Radical Storage（事前予約提携店）",
+            "駅コインロッカー / T-Locker"
+          ],
+          "rows": [
+            [
+              "空き確保",
+              "オンライン事前予約で100%枠確保",
+              "先着順・週末午前中に大型ロッカーは満杯になりやすい"
+            ],
+            [
+              "サイズ制限",
+              "サイズ・重量制限なし（大型キャリー・ベビーカー可）",
+              "ロッカー寸法に収まらない特大スーツケースは利用不可"
+            ],
+            [
+              "料金体系",
+              "1個あたりの定額日額料金（補償込み）",
+              "サイズ別料金（東京大型 ¥700〜¥900/日、時間加算制もあり）"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "都市別の駅近荷物預かり＆空港アクセス最適ルート",
+        "paragraphs": [
+          {
+            "text": "台北（台北駅・西門）：日中の1〜2名は Klook の桃園空港MRT直達車（35分）で台北駅 A1 へ直行し、そのまま駅近の Radical Storage へ荷物を預けて身軽にグルメ巡り。3〜4名や深夜便は Welcome Pickups の定額送迎が便利です。",
+            "links": [
+              {
+                "label": "Radical Storage 台北駅周辺の荷物預かり",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=5867&sub_id=web_asia-luggage-storage-airport-transfers-guide_ja_1&u=https%3A%2F%2Fradicalstorage.com%2Fluggage-storage%2Ftaipei%3Fq%3DTaipei%2BMain%2BStation"
+              },
+              {
+                "label": "Klook 桃園空港MRT乗車券を見る",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_ja_2&u=https%3A%2F%2Fwww.klook.com%2Fja-JP%2Factivity%2F11346-taoyuan-airport-mrt-ticket-taipei%2F"
+              },
+              {
+                "label": "Welcome Pickups 台北空港送迎を予約",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=8919&sub_id=web_asia-luggage-storage-airport-transfers-guide_ja_3&u=https%3A%2F%2Fwww.welcomepickups.com%2Ftaipei%2Fairport-transfer-book%2F"
+              }
+            ]
+          },
+          {
+            "text": "東京（新宿・渋谷・東京駅）＆ソウル（弘大・明洞）：新宿・渋谷や弘大・明洞では Radical Storage で事前に預け先を押さえつつ、成田空港からは乗換不要の Klook リムジンバス、仁川空港からは渋滞知らずの Klook AREX 直通列車（43分）または Welcome Pickups 専用車を使い分けましょう。",
+            "links": [
+              {
+                "label": "Radical Storage 新宿駅周辺の荷物預かり",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=5867&sub_id=web_asia-luggage-storage-airport-transfers-guide_ja_4&u=https%3A%2F%2Fradicalstorage.com%2Fluggage-storage%2Ftokyo%3Fq%3DShinjuku%2BStation"
+              },
+              {
+                "label": "Radical Storage ソウル弘大の荷物預かり",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=5867&sub_id=web_asia-luggage-storage-airport-transfers-guide_ja_5&u=https%3A%2F%2Fradicalstorage.com%2Fluggage-storage%2Fseoul%3Fq%3DHongdae"
+              },
+              {
+                "label": "Klook 成田空港リムジンバス乗車券",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_ja_6&u=https%3A%2F%2Fwww.klook.com%2Fja-JP%2Factivity%2F2274-narita-airport-limousine-bus-tokyo%2F"
+              },
+              {
+                "label": "Klook 仁川空港 AREX 直通列車チケット",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_ja_7&u=https%3A%2F%2Fwww.klook.com%2Fja-JP%2Factivity%2F1163-airport-to-seoul-city-center-arex-train-incheon%2F"
+              },
+              {
+                "label": "Airalo アジア14か国 5G eSIM",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=8310&sub_id=web_asia-luggage-storage-airport-transfers-guide_ja_8&u=https%3A%2F%2Fwww.airalo.com%2Fasia-esim"
+              }
+            ]
+          }
+        ],
+        "table": {
+          "caption": "台北・東京・ソウル 4大サービスの使い分け",
+          "columns": [
+            "サービス",
+            "最適なシーン",
+            "おすすめ予約",
+            "ポイント"
+          ],
+          "rows": [
+            [
+              "Radical Storage",
+              "台北駅・西門・新宿・渋谷・東京駅・弘大・明洞での手荷物預かり",
+              "駅徒歩2〜5分の認証店舗1日預かり",
+              "特大スーツケースでも追加料金なし"
+            ],
+            [
+              "Welcome Pickups",
+              "3〜4名・ファミリー・深夜早朝のプライベート空港送迎",
+              "桃園TPE・成田/羽田・仁川/金浦 定額ピックアップ",
+              "便名登録で遅延自動追跡＆無料待機付き"
+            ],
+            [
+              "Klook",
+              "1〜2名向けの空港鉄道・リムジンバス＆送迎比較",
+              "桃園空港MRT・成田リムジン・仁川AREX直通",
+              "QR即時発券、AREXは購入後オンライン座席指定"
+            ],
+            [
+              "Airalo",
+              "台湾・日本・韓国を1枚でカバーする 5G eSIM",
+              "Asialink アジア周遊 eSIM",
+              "出発前に自宅 Wi-Fi で設定して到着即接続"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Radical Storage は大型スーツケースでも追加料金はかかりませんか？",
+        "a": "はい、サイズ・重量制限なしの一律日額料金のため、大型ロッカーに入らないトランクケースでも安心して預けられます。"
+      },
+      {
+        "q": "空港送迎（Welcome Pickups）は何名からコスパが良くなりますか？",
+        "a": "3名以上、または22:30以降の深夜到着便なら、鉄道＋市内タクシーの合算とほぼ同水準でホテル玄関まで直行できます。"
+      },
+      {
+        "q": "ソウル仁川空港の AREX 直通列車は弘大入口駅に停まりますか？",
+        "a": "停まりません。直通列車（43分）はソウル駅直行のため明洞方面向きです。弘大へは一般列車（約53分）または専用車送迎をご利用ください。"
+      },
+      {
+        "q": "台湾・日本・韓国周遊で Airalo Asialink eSIM は設定変更が必要ですか？",
+        "a": "不要です。Asialink は台日韓を含む14か国・地域を1プランでカバーしており、到着時にデータローミングをオンにするだけで自動接続します。"
+      }
+    ]
+  },
+  "ko": {
+    "title": "2027 타이베이·도쿄·서울 짐 보관 & 공항 픽업 완벽 가이드: Radical Storage vs 코인락커 & 공항철도 비교",
+    "region": "동아시아",
+    "city": "타이베이·도쿄·서울",
+    "description": "타이베이 메인역·시먼, 도쿄 신주쿠·시부야·도쿄역, 서울 홍대·명동의 체크인 전후 짐 보관(Radical Storage vs 역 락커)과 Welcome Pickups 프라이빗 공항 픽업, Klook 공항철도·리무진 버스(타오위안 MRT·나리타 리무진·인천 AREX), Airalo 아시아 eSIM 총정리.",
+    "tldr": [
+      "타이베이 메인역·신주쿠·시부야·도쿄역·홍대의 대형 코인락커는 주말 오전 10시 전 만석이 흔합니다. Radical Storage로 역 도보 2~5분 제휴 매장을 미리 예약하면 크기·무게 제한 없이 일일 정액으로 맡길 수 있습니다.",
+      "1~2인 주간 이동은 공항철도·리무진 버스가 최고 가성비(타오위안 공항 MRT 35분, 나리타 리무진 신주쿠·시부야 직행, 인천 AREX 직통열차 43분). Klook QR 바우처로 현장 발권 대기를 줄이세요.",
+      "3~4인 일행·가족·심야 항공편이라면 항공편 실시간 추적과 고정 요금이 보장되는 Welcome Pickups 프라이빗 공항 픽업이 훨씬 편하고 합리적입니다.",
+      "도착 직후 짐 보관 매장 길찾기, 픽업 기사 연락, 열차 QR 티켓 확인을 위해 대만·일본·한국 14개 지역을 하나로 커버하는 Airalo Asialink 5G eSIM을 출국 전 설치하세요."
+    ],
+    "sections": [
+      {
+        "heading": "타이베이·도쿄·서울 짐 보관 비교: Radical Storage vs 역 코인락커",
+        "paragraphs": [
+          {
+            "text": "체크인 전이나 체크아웃 후 무거운 캐리어를 끌고 빈 락커를 찾아 헤매지 않으려면 두 방식의 차이를 미리 알고 선택하세요."
+          }
+        ],
+        "table": {
+          "caption": "2027 동아시아 주요 환승역 짐 보관 비교",
+          "columns": [
+            "비교 항목",
+            "Radical Storage (사전 예약 매장)",
+            "역 코인락커 / T-Locker"
+          ],
+          "rows": [
+            [
+              "자리 확보",
+              "온라인 사전 예약으로 100% 자리 보장",
+              "선착순—주말 오전 10시 대형 칸 매진 빈번"
+            ],
+            [
+              "크기·무게 제한",
+              "크기·무게 제한 없음(29~30인치 대형 캐리어 가능)",
+              "규격 초과 트렁크 캐리어는 보관 불가"
+            ],
+            [
+              "요금 구조",
+              "가방 1개당 일일 정액제(보상 포함)",
+              "크기별 차등(도쿄 대형 ¥700~¥900/일, 시간 초과 과금)"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "도시별 역 근처 짐 보관 및 공항 이동 실전 동선",
+        "paragraphs": [
+          {
+            "text": "타이베이(타이베이 메인역·시먼): 1~2인 주간 도착은 Klook 타오위안 공항 MRT 직달열차(35분)로 A1역 이동 후 근처 Radical Storage에 짐을 맡기고 바로 시먼·타이베이 맛집 투어를 시작하세요. 3~4인이나 심야 도착은 Welcome Pickups 고정요금 픽업이 안전합니다.",
+            "links": [
+              {
+                "label": "Radical Storage 타이베이 메인역 짐 보관",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=5867&sub_id=web_asia-luggage-storage-airport-transfers-guide_ko_1&u=https%3A%2F%2Fradicalstorage.com%2Fluggage-storage%2Ftaipei%3Fq%3DTaipei%2BMain%2BStation"
+              },
+              {
+                "label": "Klook 타오위안 공항 MRT 티켓 예매",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_ko_2&u=https%3A%2F%2Fwww.klook.com%2Fko-KR%2Factivity%2F11346-taoyuan-airport-mrt-ticket-taipei%2F"
+              },
+              {
+                "label": "Welcome Pickups 타이베이 공항 픽업",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=8919&sub_id=web_asia-luggage-storage-airport-transfers-guide_ko_3&u=https%3A%2F%2Fwww.welcomepickups.com%2Ftaipei%2Fairport-transfer-book%2F"
+              }
+            ]
+          },
+          {
+            "text": "도쿄(신주쿠·시부야·도쿄역) & 서울(홍대·명동): 신주쿠·시부야와 홍대·명동 모두 Radical Storage 사전 예약으로 락커 만석 스트레스를 없애고, 도쿄 나리타는 호텔 로비 직행 Klook 리무진 버스, 서울 인천은 43분 논스톱 Klook AREX 직통열차 또는 Welcome Pickups 픽업으로 깔끔하게 연결하세요.",
+            "links": [
+              {
+                "label": "Radical Storage 도쿄 신주쿠역 짐 보관",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=5867&sub_id=web_asia-luggage-storage-airport-transfers-guide_ko_4&u=https%3A%2F%2Fradicalstorage.com%2Fluggage-storage%2Ftokyo%3Fq%3DShinjuku%2BStation"
+              },
+              {
+                "label": "Radical Storage 서울 홍대 짐 보관",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=5867&sub_id=web_asia-luggage-storage-airport-transfers-guide_ko_5&u=https%3A%2F%2Fradicalstorage.com%2Fluggage-storage%2Fseoul%3Fq%3DHongdae"
+              },
+              {
+                "label": "Klook 도쿄 나리타 리무진 버스 티켓",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_ko_6&u=https%3A%2F%2Fwww.klook.com%2Fko-KR%2Factivity%2F2274-narita-airport-limousine-bus-tokyo%2F"
+              },
+              {
+                "label": "Klook 인천공항 AREX 직통열차 티켓",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_asia-luggage-storage-airport-transfers-guide_ko_7&u=https%3A%2F%2Fwww.klook.com%2Fko-KR%2Factivity%2F1163-airport-to-seoul-city-center-arex-train-incheon%2F"
+              },
+              {
+                "label": "Airalo 아시아 14개국 5G eSIM",
+                "href": "https://tp.media/r?marker=810133&trs=605221&p=8310&sub_id=web_asia-luggage-storage-airport-transfers-guide_ko_8&u=https%3A%2F%2Fwww.airalo.com%2Fasia-esim"
+              }
+            ]
+          }
+        ],
+        "table": {
+          "caption": "2027 타이베이·도쿄·서울 4대 필수 플랫폼 비교",
+          "columns": [
+            "플랫폼",
+            "최적 용도",
+            "추천 상품",
+            "이용 팁"
+          ],
+          "rows": [
+            [
+              "Radical Storage",
+              "타이베이·시먼, 신주쿠·시부야·도쿄역, 홍대·명동 짐 보관",
+              "역 도보 2~5분 제휴 매장 일일 보관",
+              "대형 캐리어 추가 요금 없음, 주말 사전 예약 필수"
+            ],
+            [
+              "Welcome Pickups",
+              "3~4인 일행·가족·심야 항공편 공항 픽업",
+              "타오위안 TPE·나리타/하네다·인천/김포 고정가 픽업",
+              "항공편 번호 입력 시 지연 실시간 추적 및 무료 대기"
+            ],
+            [
+              "Klook",
+              "1~2인 가성비 공항철도·리무진 버스",
+              "타오위안 MRT·나리타 리무진·인천 AREX 직통",
+              "즉시 QR 발급, AREX는 구매 후 온라인 좌석 지정"
+            ],
+            [
+              "Airalo",
+              "대만·일본·한국 통합 5G eSIM",
+              "Asialink 아시아 지역 eSIM(14개국 지원)",
+              "출국 전 설치해 도착 즉시 지도와 QR 티켓 사용"
+            ]
+          ]
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Radical Storage에 29~30인치 대형 캐리어를 맡겨도 추가 요금이 없나요?",
+        "a": "네, 크기와 무게 제한 없이 가방 1개당 일일 정액 요금이 적용되어 대형 락커를 찾기 어려운 신주쿠·타이베이 메인역·홍대에서 특히 유용합니다."
+      },
+      {
+        "q": "Welcome Pickups 프라이빗 공항 픽업은 몇 명부터 가성비가 좋나요?",
+        "a": "3명 이상이거나 밤 10시 30분 이후 심야 도착, 대형 캐리어가 많은 경우 공항철도+시내 택시 비용과 비슷하면서도 호텔 앞까지 환승 없이 이동할 수 있습니다."
+      },
+      {
+        "q": "인천공항 AREX 직통열차는 홍대입구역에 정차하나요?",
+        "a": "정차하지 않습니다. 직통열차(43분)는 서울역까지 무정차 운행(명동 숙소 추천)하며, 홍대는 공항철도 일반열차(약 53분)나 프라이빗 픽업을 이용하세요."
+      },
+      {
+        "q": "대만·일본·한국 연계 여행 시 Airalo Asialink eSIM 하나로 되나요?",
+        "a": "네. Asialink 지역 eSIM 하나로 3개국을 포함한 아시아 14개 지역에서 유심 교체 없이 자동 로밍 연결됩니다."
+      }
+    ]
+  }
+}

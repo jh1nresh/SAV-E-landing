@@ -264,7 +264,7 @@ test("Cairns travel guide includes Trip.com Reef Fleet Terminal hotels in top/fo
   }
 });
 
-test("zh-Hant Taipei local posts and Taipei metro pages pitch local exhibitions/dining + outbound travel instead of Taipei hotels", () => {
+test("zh-Hant Taipei local posts and Taipei metro pages pitch Klook 12% hot springs/day tours + KKday + outbound travel instead of Taipei hotels or 0% events", () => {
   const taipeiLocalSamples = [
     ["post", "taipei-hot-pot-top-10"],
     ["post", "taipei-sesame-oil-chicken-top-6"],
@@ -280,7 +280,8 @@ test("zh-Hant Taipei local posts and Taipei metro pages pitch local exhibitions/
     const primary = items[0];
     assert.equal(primary.primary, true);
     assert.equal(primary.merchant, "klook");
-    assert.match(primary.label, /特展|早鳥/);
+    assert.match(primary.label, /溫泉|湯屋|一日遊/);
+    assert.equal(/特展|展覽|餐券/.test(primary.label), false);
     assertValidOfferHref(primary);
 
     for (const item of items) {
@@ -448,17 +449,29 @@ test("all published travel guides emit zero unsubscribed tp.media links, exactly
     }
 
     const localeTables = [
-      ["zh-Hant", guide.sections, "tw.trip.com"],
-      ...(guide.en?.sections ? [["en", guide.en.sections, "www.trip.com"]] : []),
+      ["zh-Hant", guide.sections],
+      ...(guide.en?.sections ? [["en", guide.en.sections]] : []),
     ];
-    for (const [locale, sections, expectedTripHost] of localeTables) {
+    for (const [locale, sections] of localeTables) {
       let linkedMerchantRows = 0;
       const tableSubIds = new Set();
       for (const section of sections) {
         if (!section.table) continue;
         for (const [firstCell] of section.table.rows) {
           const tableLink = getTravelMerchantLink(guide.slug, firstCell, { locale });
-          if (["Klook", "Trip.com", "Trip.com eSIM", "KKday"].includes(firstCell)) {
+          if (
+            [
+              "Klook",
+              "Trip.com",
+              "Trip.com eSIM",
+              "Airalo",
+              "KKday",
+              "Go City",
+              "Tiqets",
+              "Radical Storage",
+              "Welcome Pickups",
+            ].includes(firstCell)
+          ) {
             assert.ok(
               tableLink,
               `expected table link for ${firstCell} in ${guide.slug} (${locale})`,
@@ -470,13 +483,15 @@ test("all published travel guides emit zero unsubscribed tp.media links, exactly
               `duplicate table subId ${tableLink.subId} in ${guide.slug} (${locale})`,
             );
             tableSubIds.add(tableLink.subId);
-            if (firstCell === "Trip.com eSIM") {
-              assert.equal(tableLink.merchant, "tripcom");
-              assert.equal(tableLink.subId, `travel_${guide.slug}_table_tripcom_esim`);
+            if (firstCell === "Trip.com eSIM" || firstCell === "Airalo") {
+              assert.equal(tableLink.merchant, "airalo");
+              assert.equal(tableLink.subId, `travel_${guide.slug}_table_airalo_esim`);
               const url = new URL(tableLink.href);
-              assert.equal(url.hostname, expectedTripHost);
-              assert.equal(url.pathname, "/things-to-do/list");
-              assert.match(url.searchParams.get("keyword") ?? "", /eSIM/);
+              assert.equal(url.origin + url.pathname, "https://tp.media/r");
+              assert.equal(url.searchParams.get("p"), "8310");
+              const dest = new URL(url.searchParams.get("u") ?? "");
+              assert.equal(dest.hostname, "www.airalo.com");
+              assert.match(dest.pathname, /^\/[a-z-]+-esim$/);
             }
             linkedMerchantRows += 1;
           } else {
@@ -619,10 +634,11 @@ test("all published posts, all metro stations, all guides, and all explore citie
       );
       const topItems = getExploreTopAffiliatesForCity(city, { locale });
       assert.equal(topItems.length, 2, `expected 2 top-strip offers for explore/${city} (${locale})`);
+      const expectedTopMerchants = city === "new_york" ? ["gocity", "airalo"] : ["klook", "airalo"];
       assert.deepEqual(
         topItems.map((i) => i.merchant),
-        ["klook", "airalo"],
-        `expected top strip to prioritize klook + airalo for explore/${city}`,
+        expectedTopMerchants,
+        `expected top strip to prioritize ${expectedTopMerchants.join(" + ")} for explore/${city}`,
       );
       const bottomSubIds = new Set(items.map((i) => i.subId));
       for (const topItem of topItems) {
@@ -680,12 +696,16 @@ test("Cross-strait launch guides materialize direct Trip.com and active Klook CT
     assert.ok(zhTableEsim && enTableEsim);
     assertValidOfferHref(zhTableEsim);
     assertValidOfferHref(enTableEsim);
-    assert.equal(zhTableEsim.subId, `travel_${slug}_table_tripcom_esim`);
-    assert.equal(enTableEsim.subId, `travel_${slug}_table_tripcom_esim`);
-    assert.equal(new URL(zhTableEsim.href).hostname, "tw.trip.com");
-    assert.equal(new URL(enTableEsim.href).hostname, "www.trip.com");
-    assert.equal(new URL(zhTableEsim.href).pathname, "/things-to-do/list");
-    assert.equal(new URL(enTableEsim.href).pathname, "/things-to-do/list");
+    assert.equal(zhTableEsim.merchant, "airalo");
+    assert.equal(enTableEsim.merchant, "airalo");
+    assert.equal(zhTableEsim.subId, `travel_${slug}_table_airalo_esim`);
+    assert.equal(enTableEsim.subId, `travel_${slug}_table_airalo_esim`);
+    assert.equal(new URL(zhTableEsim.href).searchParams.get("p"), "8310");
+    assert.equal(new URL(enTableEsim.href).searchParams.get("p"), "8310");
+    assert.equal(
+      new URL(zhTableEsim.href).searchParams.get("u"),
+      slug.startsWith("shanghai-") ? AIRALO_ESIM_URLS.china : AIRALO_ESIM_URLS.taiwan,
+    );
 
     const zhKlook = zhItems.find((item) => item.merchant === "klook");
     const enKlook = enItems.find((item) => item.merchant === "klook");

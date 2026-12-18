@@ -1,44 +1,44 @@
 :root {
   --sakura-type: "Avenir Next", "PingFang TC", "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", "Noto Sans TC", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", system-ui, sans-serif;
   --sakura-display: "Avenir Next", "PingFang TC", "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", "Noto Sans TC", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", system-ui, sans-serif;
-  --sakura-canvas: #faf9f4;
+  --sakura-canvas: #ffffff;
   --sakura-paper: #ffffff;
-  --sakura-surface: #ffffff;
-  --sakura-ink: #1e1d1b;
-  --sakura-muted: #5f5b55;
-  --sakura-line: rgba(30, 29, 27, 0.14);
-  --sakura-edge: rgba(30, 29, 27, 0.22);
-  --sakura-wash: #f2efe9;
-  --sakura-primary: #1e1d1b;
-  --sakura-action-ink: #faf9f4;
-  --sakura-shadow: rgba(30, 29, 27, 0.12);
-  --sakura-petal: #efece6;
-  --sakura-brand: #1e1d1b;
-  --sakura-focus: #b8481f;
-  --ink-accent: #b8481f;
-  --sakura-tab-active: #f2efe9;
+  --sakura-surface: #f4f4f5;
+  --sakura-ink: #111111;
+  --sakura-muted: #6e6e73;
+  --sakura-line: #e4e4e7;
+  --sakura-edge: rgba(17, 17, 17, 0.16);
+  --sakura-wash: #f4f4f5;
+  --sakura-primary: #111111;
+  --sakura-action-ink: #ffffff;
+  --sakura-shadow: rgba(17, 17, 17, 0.08);
+  --sakura-petal: #ebebee;
+  --sakura-brand: #111111;
+  --sakura-focus: #c93b1e;
+  --ink-accent: #c93b1e;
+  --sakura-tab-active: #f4f4f5;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --sakura-canvas: #0a0a09;
-  --sakura-paper: #141413;
-  --sakura-surface: #141413;
-  --sakura-ink: #faf9f4;
-  --sakura-muted: #9e9b95;
+  --sakura-canvas: #0a0a0a;
+  --sakura-paper: #141414;
+  --sakura-surface: #141414;
+  --sakura-ink: #f5f5f7;
+  --sakura-muted: #a1a1aa;
   --sakura-line: rgba(255, 255, 255, 0.11);
   --sakura-edge: rgba(255, 255, 255, 0.18);
-  --sakura-wash: #1d1c1a;
-  --sakura-primary: #faf9f4;
-  --sakura-action-ink: #0a0a09;
+  --sakura-wash: #1c1c1e;
+  --sakura-primary: #f5f5f7;
+  --sakura-action-ink: #0a0a0a;
   --sakura-shadow: rgba(0, 0, 0, 0.45);
-  --sakura-petal: #242320;
-  --sakura-brand: #faf9f4;
-  --sakura-focus: #d9693e;
-  --ink-accent: #d9693e;
-  --sakura-tab-active: #282724;
+  --sakura-petal: #242426;
+  --sakura-brand: #f5f5f7;
+  --sakura-focus: #ff6b4a;
+  --ink-accent: #ff6b4a;
+  --sakura-tab-active: #1c1c1e;
 }
 
 /* Unified Site Header & Brand Lockup (shared across / and all Next.js routes) */
@@ -260,21 +260,21 @@
   justify-content: center;
   min-height: 40px;
   padding: 0 16px;
-  border: 1px solid transparent;
+  border: 1px solid var(--sakura-primary);
   border-radius: 9999px;
-  background: var(--ink-accent);
+  background: var(--sakura-primary);
   color: var(--sakura-action-ink);
-  box-shadow: 0 1px 2px rgba(30, 29, 27, 0.14), 0 4px 12px rgba(184, 72, 31, 0.18);
-  font: 700 0.8125rem/1.2 var(--sakura-type);
-  letter-spacing: 0.01em;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.08);
+  font: 600 0.8125rem/1.2 var(--sakura-type);
+  letter-spacing: 0;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 160ms var(--ease-out), transform 150ms var(--ease-out);
+  transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease, transform 150ms var(--ease-out);
 }
 
 :root[data-theme="dark"] .header-cta {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(217, 105, 62, 0.22);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -287,14 +287,12 @@
     background: var(--sakura-wash);
   }
   .header-cta:hover {
-    background: #9e3b17;
-    box-shadow: 0 2px 4px rgba(30, 29, 27, 0.16), 0 8px 18px rgba(184, 72, 31, 0.24);
+    opacity: 0.88;
     transform: translateY(-1px);
     text-decoration: none;
   }
   :root[data-theme="dark"] .header-cta:hover {
-    background: #e47b52;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42), 0 8px 20px rgba(217, 105, 62, 0.3);
+    opacity: 0.9;
   }
 }
 

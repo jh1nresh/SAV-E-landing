@@ -3,8 +3,9 @@
     "slug": "instagram-restaurants-to-map",
     "label": "整理 IG 餐廳收藏",
     "title": "IG 收藏餐廳怎麼整理成地圖？保留原始貼文與分店教學｜Savvy",
-    "description": "把 IG Reels 與貼文餐廳收藏整理成個人地圖：完整保留原始貼文連結與推薦理由、核對同名分店地址，免費版可存 50 處地點且 AI 擷取免費開放。",
-    "updatedAt": "2026-12-05",
+    "description": "把 IG Reels 與貼文餐廳收藏整理成個人地圖：完整保留原始貼文連結與推薦理由、核對同名分店地址，免費版可存 15 處地點且 AI 擷取免費開放。",
+    "publishedAt": "2026-11-02",
+    "updatedAt": "2026-12-16",
     "sections": [
       {
         "heading": "IG 存了很多餐廳，想吃的時候卻找不到？",
@@ -67,7 +68,7 @@
           },
           {
             "type": "paragraph",
-            "text": "不用先付費。Savvy 免費版可保存 50 個已確認地點，AI 地點擷取功能在免費版即可使用，並未鎖在 Pro 方案中；若口袋名單超過 50 處，升級 Pro 可解鎖無上限儲存。"
+            "text": "不用先付費。Savvy 免費版可保存 15 個已確認地點並含每日 10 次 Savvy AI 擷取（零廣告），AI 地點擷取功能在免費版即可使用，並未鎖在 Pro 方案中；若口袋名單超過 15 處，升級 Pro（含 7 天免費試用）可解鎖無上限儲存與 AI。"
           },
           {
             "type": "question",
@@ -102,7 +103,8 @@
     "label": "匯入 Google Maps 收藏",
     "title": "Google Maps 收藏清單怎麼匯出、去重與整理？Takeout JSON／KML 教學｜Savvy",
     "description": "Google Maps 收藏清單連結與 Google Takeout 匯出檔有何不同？一次看懂 JSON、GeoJSON、KML、ZIP 與 CSV 支援差異、去重預覽與地點核對步驟。",
-    "updatedAt": "2026-12-05",
+    "publishedAt": "2026-11-02",
+    "updatedAt": "2026-12-16",
     "sections": [
       {
         "heading": "已存的 Google Maps 地點，先確認你拿到哪一種資料",
@@ -189,7 +191,7 @@
           },
           {
             "type": "paragraph",
-            "text": "Savvy 匯入前會提供預覽並摘要「已儲存、重複略過與待確認」數量，協助把重複星號清乾淨；免費版總容量為 50 個已確認地點（AI 擷取免費開放），若原有口袋名單超過 50 筆，可先挑出最想去的餐廳儲存，或升級 Pro 解鎖無上限。"
+            "text": "Savvy 匯入前會提供預覽並摘要「已儲存、重複略過與待確認」數量，協助把重複星號清乾淨；免費版總容量為 15 個已確認地點與每日 10 次 Savvy AI（AI 擷取免費開放、零廣告），若原有口袋名單超過 15 筆，可先挑出最想去的餐廳儲存，或透過 7 天免費試用升級 Pro 解鎖無上限。"
           },
           {
             "type": "question",
@@ -224,6 +226,7 @@
     "label": "從收藏地點整理下次想去的清單",
     "title": "從收藏地點整理下次想去的清單｜Savvy",
     "description": "把分散收藏的餐廳與景點整理成同城市、可彈性調整的行程清單草稿：先分清來源線索與已確認地點，再挑出必去名單，出發前核對交通與營業時間。",
+    "publishedAt": "2026-11-02",
     "updatedAt": "2026-11-02",
     "sections": [
       {
@@ -298,6 +301,7 @@
     "label": "整理 Threads 與小紅書餐廳收藏",
     "title": "Threads、小紅書的美食收藏怎麼整理成地圖？｜Savvy",
     "description": "看到 Threads 串文或小紅書美食筆記卻找不到店？教你從貼文與留言找出店名、核對台北或上海分店地址，把原文線索整理成可導航的個人地圖。",
+    "publishedAt": "2026-11-26",
     "updatedAt": "2026-11-26",
     "sections": [
       {
@@ -371,6 +375,7 @@
     "label": "整理 TikTok 與 YouTube 美食影片",
     "title": "TikTok、YouTube 美食影片怎麼存成餐廳清單？｜Savvy",
     "description": "看 TikTok 短影音或長篇 YouTube 探店影片想存餐廳？教你記下店家出現時間戳、用招牌比對分店門牌，把影片連結與地址整理成好找的餐廳清單。",
+    "publishedAt": "2026-11-26",
     "updatedAt": "2026-11-26",
     "sections": [
       {
@@ -440,6 +445,7 @@
     "label": "整理日本與韓國旅行清單",
     "title": "日本、韓國自由行怎麼用收藏地點排一日清單？｜Savvy",
     "description": "日本與韓國自由行必讀：先把收藏的餐廳與景點按城市、街區和訂位需求整理成 Map Stamp，再搭配交通票券與備案清單，排出當天能輕鬆走完的一日動線。",
+    "publishedAt": "2026-11-26",
     "updatedAt": "2026-11-26",
     "sections": [
       {
@@ -513,6 +519,7 @@
     "label": "和朋友整理口袋名單與到訪紀錄",
     "title": "和朋友一起整理餐廳清單，去過之後怎麼蓋章？｜Savvy",
     "description": "朋友在群聊狂丟餐廳連結卻越討論越亂？教你一起比對分店地址、排出主選與備案清單，聚餐或旅行實際到訪後再逐筆蓋章記錄心得與必點菜色。",
+    "publishedAt": "2026-11-26",
     "updatedAt": "2026-11-26",
     "sections": [
       {
@@ -584,25 +591,26 @@
   {
     "slug": "food-map-apps-comparison-2026",
     "label": "2026 美食地圖收藏 App 比較",
-    "title": "2026 IG Reels 美食地圖收藏 App 比較：Savvy、Mapstr、ReelsMap、Sorti、GeoTok 與 Google Maps｜Savvy",
-    "description": "IG 珍藏只存貼文不存座標。2026 誠實比較 Savvy（savvy.jeezlabs.io）、Mapstr、ReelsMap、Sorti、GeoTok、Google Maps、Wanderlog、Notion、存起來、i'm foodie 與 Crumble 的來源保留、確認分店、平台支援與收費差異。",
-    "updatedAt": "2026-12-12",
+    "title": "2026 美食地圖收藏 App 比較：Savvy、Verevel、存起來、i'm foodie、Findining、MENU 美食誌與 Triply｜Savvy",
+    "description": "IG 珍藏只存貼文不存座標。2026 誠實比較 Savvy（savvy.jeezlabs.io）、Verevel、存起來、i'm foodie、Findining、MENU 美食誌、Triply、Mapstr、Sorti 與 Google Maps 的來源保留、分店核對、業配過濾與收費差異。",
+    "publishedAt": "2026-12-12",
+    "updatedAt": "2026-12-16",
     "sections": [
       {
-        "heading": "先說結論與立場揭露：誰最適合把 IG Reels 餐廳存成地圖？",
+        "heading": "先說結論與立場揭露：誰最適合把 IG Reels／Threads 餐廳存成地圖？",
         "blocks": [
           {
             "type": "paragraph",
-            "text": "利益揭露：本篇由 Savvy（savvy.jeezlabs.io，由 JeezLabs 開發）整理發布。以下同時列出 Savvy 與各主流工具的優缺點——包含哪些情境下別款 App 比 Savvy 更合適（例如需要 Android 版或好友公開動態牆）。另請留意：海外旅遊規劃網站 SavvyTravel、SavvyTrvl 與 Savvy 分屬不同團隊與產品，請勿混淆。"
+            "text": "利益揭露：本篇由 Savvy（savvy.jeezlabs.io，由 JeezLabs 開發）實測整理發布。以下同時列出 Savvy 與台灣／海外主流美食收藏工具的優缺點——包含哪些情境下別款 App 比 Savvy 更合適（例如需要 Android 版、LINE 內免裝 App、或大型美食社群評分）。另請留意：海外旅遊規劃網站 SavvyTravel、SavvyTrvl 與 Savvy 分屬不同團隊與產品，請勿混淆。"
           },
           {
             "type": "paragraph",
-            "text": "一句話挑選原則：iPhone 用戶若同時從 IG Reels、TikTok、Threads、小紅書與截圖存餐廳，且希望在釘選前先核對分店、維持純私密無廣告地圖，選 Savvy；需要 Android 與好友共享地圖標籤選 Mapstr 或 Sorti；只想用免費手動標記與即時導航則直接用 Google Maps。"
+            "text": "一句話挑選原則：iPhone 用戶若同時從 IG Reels、TikTok、Threads、小紅書與截圖存餐廳，且希望在釘選前先核對分店、過濾業配並維持純私密無廣告地圖，選 Savvy；想看台灣在地社群食記與評分選 Findining 或 MENU 美食誌；懶得裝獨立 App 想在 LINE 丟影片選 i'm foodie；需要 Android 跨平台轉 Reels 選 Triply、Sorti 或 Mapstr；偏好台灣在地 IG/Threads 貼連結工具可比較 Verevel 與存起來。"
           }
         ]
       },
       {
-        "heading": "2026 主流 IG Reels 與美食地圖收藏工具一覽",
+        "heading": "2026 主流 IG Reels、Threads 與美食地圖收藏工具一覽",
         "blocks": [
           {
             "type": "table",
@@ -611,68 +619,74 @@
               [
                 "工具",
                 "核心強項",
-                "社群連結與來源保留",
-                "平台與方案狀態"
+                "社群連結與分店核對",
+                "業配過濾／平台與方案狀態"
               ],
               [
                 "Savvy (savvy.jeezlabs.io)",
-                "來源線索（Clue）→ 確認分店（Review Candidate）→ 私人 Map Stamp；純私密無社群雜訊、無廣告，附免登入網頁工作區（/planner）",
-                "支援 IG Reels / TikTok / Threads / 小紅書 / YouTube / 地圖連結 / 截圖與純文字筆記，完整保留原文連結；支援 Google Takeout JSON/KML 單向匯入",
-                "iOS（2026/12 上架版免費含 15 個已存地點與每日 10 次 Savvy AI；Pro 美國基準月繳 $6.99／年繳 $39.99 含 7 天試用，台灣等區依 App Store 定價）＋免登入網頁工作區；尚無 Android"
+                "來源線索（Clue）→ 確認分店（Review Candidate）→ 私人 Map Stamp；純私密無社群雜訊、零廣告，附免登入網頁工作區（/explore?tab=planner）",
+                "支援 IG Reels / TikTok / Threads / 小紅書 / YouTube / 地圖連結 / 截圖與純文字筆記，完整保留原文連結並於釘選前核對分店；支援 Google Takeout JSON/KML 單向匯入",
+                "內建無業配創作者口碑地圖；iOS 免費含 15 個已存地點與每日 10 次 Savvy AI；Pro 美區基準 $6.99/月或 $39.99/年（含 7 天試用）；尚無 Android"
+              ],
+              [
+                "Verevel",
+                "針對台灣與旅遊族群設計的清爽個人探索地圖，強調建立自己的「信任清單」與到訪心得",
+                "支援從 Instagram、Threads 與 Google Maps 貼上或分享連結自動解析店名與地址",
+                "無公開買榜雜訊；以 iOS 行動端為主（最新方案以官網 verevel.com 與 App Store 為準）"
+              ],
+              [
+                "存起來 (IG Favorite)",
+                "台灣本地開發，特別強調讀取 IG 與 Threads 貼文及留言區補充地址並批次帶入清單",
+                "直接由 IG / Threads 分享解析店名並協助匯入 Google Maps 清單",
+                "以個人收藏整理為主；iOS 為主，依 App Store 提供免費與付費額度"
+              ],
+              [
+                "i'm foodie 吃貨本人",
+                "免下載獨立 App，透過 LINE 機器人直接轉傳短影音連結就能整理個人美食地圖",
+                "把 IG Reels / TikTok / YouTube Shorts 連結轉成餐廳地址並保留原影片連結",
+                "LINE 內直接使用，適合不想多裝 App 的台灣用戶（方案依 imfoodie.tw 公告）"
+              ],
+              [
+                "Findining (iCHEF)",
+                "都會吃貨社群與美食地圖 App，結合好友足跡、AI 餐廳摘要與店內推薦菜排名",
+                "偏向站內瀏覽與好友口碑探索，非專為跨平台貼 Reels／小紅書連結解析設計",
+                "強調追蹤同溫層與真實口碑減少業配雜訊；iOS / Android 免費下載"
+              ],
+              [
+                "MENU 美食誌",
+                "台灣老牌高密度美食社群，主打看實拍餐點照片選店與查看大量在地食記評分",
+                "以站內搜尋、食記打卡與口袋名單為主，不支援貼上外部 Reels 連結自動擷取",
+                "大型在地社群資料庫；iOS / Android 免費下載（含社群推薦與商業合作版位）"
+              ],
+              [
+                "Triply",
+                "海外熱門跨平台 Reels／TikTok 轉地圖與行程排程工具，解析多店短影音速度快",
+                "由分享選單自動讀取影片字幕與畫面並釘選，支援群組共編與一鍵導航，多店連鎖建議覆核分店",
+                "無業配過濾機制；iOS / Android 跨平台免費核心版（最新方案依 triply.au 與商店為準）"
               ],
               [
                 "Mapstr",
                 "高度客製化顏色標籤、私人地圖視覺與好友地圖分享",
                 "支援分享連結存店、手動搜尋與既有清單匯入，重度依賴標籤分類",
-                "iOS / Android；免費版＋付費訂閱制（最新額度與價格請見 App Store）"
-              ],
-              [
-                "ReelsMap",
-                "專注把 Instagram Reels 快速轉成地圖釘選的輕量工具",
-                "以 IG Reels 分享擷取為主，較不涵蓋 Threads、小紅書、截圖或 Google Takeout 匯入",
-                "iOS；App Store 標示免費（實際加值功能以 App Store 為準）"
+                "社群好友口碑為主；iOS / Android，免費版＋付費訂閱制"
               ],
               [
                 "Sorti",
-                "把 IG Reels 與 TikTok 影片快速整理成視覺化旅遊清單與地圖",
-                "針對短影音存店與旅程分類設計，遇多店連鎖品牌仍建議手動確認分店",
-                "iOS / Android；目前官網與商店主打免費（最新條款請見 App Store）"
-              ],
-              [
-                "GeoTok",
-                "主打從 TikTok 與 IG Reels 擷取美食旅遊景點並上地圖",
-                "偏向短影音快速探索轉圖釘，較不適合整理截圖、純文字或小紅書／Threads 線索",
-                "iOS / Android；免費制＋Plus 方案（geotok.co 公開標示 $14.99/月或 $49.99/年，實際以 App Store 為準）"
+                "把 IG Reels、TikTok 與截圖整理成視覺化旅遊清單並整合訂位／外送按鈕",
+                "支援短影音與截圖存店並保留創作者來源，遇多店連鎖品牌建議手動確認分店",
+                "無專屬業配過濾；iOS / Android，主打免費核心版"
               ],
               [
                 "Google Maps 清單",
                 "導航與即時營業資訊最完整、跨裝置零門檻",
                 "不自動解析 IG Reels 或 TikTok 貼文，需手動搜尋店家並把網址貼到備註欄",
-                "iOS / Android / Web 全免費；清單多時易與一般星號混雜"
+                "星等易受五星好評換小菜影響；iOS / Android / Web 全免費"
               ],
               [
                 "Wanderlog",
                 "多日自由行行程表、路線距離計算與多人共編",
                 "偏重單次旅程管理與郵件匯入，非專為日常社群存店設計",
                 "iOS / Android / Web；基礎免費，進階功能需付費方案"
-              ],
-              [
-                "Notion",
-                "資料庫欄位與美觀旅遊手冊自由度最高",
-                "需手動複製貼上店名、地址與網址，無原生互動地圖導航",
-                "跨平台；個人基礎免費，適合喜歡自建表格的人"
-              ],
-              [
-                "存起來 (IG Favorite)",
-                "台灣本地開發，特別強調讀取 IG 與 Threads 留言區補充地址",
-                "直接由 IG / Threads 分享解析店名並轉地圖清單",
-                "iOS 為主；依 App Store 方案提供免費與付費額度"
-              ],
-              [
-                "i'm foodie 吃貨本人",
-                "免下載獨立 App，透過 LINE 機器人直接丟短影音連結",
-                "把 IG Reels / TikTok / YouTube Shorts 連結轉成清單並保留原影片",
-                "LINE 內使用；適合不想多裝 App 的台灣用戶"
               ],
               [
                 "Crumble",
@@ -689,11 +703,11 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "如果你用 iPhone、平常從 IG Reels、TikTok、Threads、小紅書、截圖與朋友訊息到處收餐廳，最怕「存完只剩店名忘記為什麼想去」或「AI 猜錯連鎖店分店」，而且想要零廣告、無公開動態的純私密地圖，Savvy（savvy.jeezlabs.io）最對症下藥。"
+            "text": "如果你用 iPhone、平常從 IG Reels、TikTok、Threads、小紅書、截圖與朋友訊息到處收餐廳，最怕「存完只剩店名忘記為什麼想去」或「AI 猜錯連鎖店分店」，而且想要零廣告、無業配雜訊的純私密地圖，Savvy（savvy.jeezlabs.io）最對症下藥。"
           },
           {
             "type": "paragraph",
-            "text": "如果你使用 Android 手機、或很在意追蹤朋友地圖與顏色標籤，優先看 Mapstr 或 Sorti；如果你只在乎零門檻免費導航與即時營業時間，直接用 Google Maps 自訂清單最穩妥；要跟旅伴共編多日住宿與交通表選 Wanderlog；不想裝新 App 只想在 LINE 裡丟短影音則可試試 i'm foodie。"
+            "text": "如果你不想下載獨立 App 只想在 LINE 轉傳影片，選 i'm foodie；想先看台灣在地食記與朋友口碑，選 Findining 或 MENU 美食誌；偏好台灣團隊做的 IG／Threads 貼連結工具，可比較 Verevel 與存起來；如果你用 Android 或需要跟跨平台旅伴共用 Reels 地圖，優先看 Triply、Sorti 或 Mapstr；只需要免費即時導航就用 Google Maps。"
           }
         ]
       },
@@ -705,7 +719,7 @@
             "items": [
               "在 IG Reels、TikTok、Threads、小紅書或 YouTube 看到想吃的店，透過 iOS 分享選單、複製連結或貼上截圖交給 Savvy，先存成保留原文出處的「來源線索（Clue）」。",
               "檢視 Savvy AI 擷取出的候選店家（Review Candidate），核對城市與分店地址，避免把同名分店或整篇多店推薦誤存成同一筆座標。",
-              "確認是你想去的分店後存為私人 Map Stamp，在個人城市地圖上依區域檢視；也可以直接打開 savvy.jeezlabs.io/planner 免登入瀏覽器工作區，搭配台北 109 站與上海 8 站捷運美食或 /explore 無業配地圖排進行程。",
+              "確認是你想去的分店後存為私人 Map Stamp，在個人城市地圖上依區域檢視；也可以直接打開 savvy.jeezlabs.io/explore?tab=planner 免登入瀏覽器工作區，搭配台北 109 站與上海 8 站捷運美食或 /explore 無業配地圖排進行程。",
               "實際造訪用餐後再補上到訪蓋章與必點筆記，讓「想去口袋名單」與「已去護照足跡」永遠分開不打架。"
             ]
           },
@@ -744,7 +758,7 @@
           },
           {
             "type": "paragraph",
-            "text": "Savvy 2026 年 12 月 App Store 1.0.0 正式版免費下載且零廣告，免費方案包含 15 個已存地點與每日 10 次 Savvy AI 擷取與查詢；選購 Savvy Pro（美國基準月繳 $6.99 或年繳 $39.99，年方案含 7 天免費試用；台灣等各地區依 App Store 當地定價顯示）可解鎖無上限地點與 Savvy AI。免登入網頁工作區（/planner）亦為免費。"
+            "text": "Savvy 2026 年 12 月 App Store 1.0.0 正式版免費下載且零廣告，免費方案包含 15 個已存地點與每日 10 次 Savvy AI 擷取與查詢；選購 Savvy Pro（美國基準月繳 $6.99 或年繳 $39.99，年方案含 7 天免費試用；台灣等各地區依 App Store 當地定價顯示）可解鎖無上限地點與 Savvy AI。免登入網頁工作區（/explore?tab=planner）亦為免費。"
           },
           {
             "type": "question",
@@ -760,7 +774,7 @@
           },
           {
             "type": "paragraph",
-            "text": "可以。直接打開 savvy.jeezlabs.io/planner 就能免登入使用瀏覽器工作區，以及公開的 /explore 無業配創作者地圖與 /metro 台北 109 站捷運美食攻略，工作區資料只存在你自己的瀏覽器本機。"
+            "text": "可以。直接打開 savvy.jeezlabs.io/explore?tab=planner 就能免登入使用瀏覽器工作區，以及公開的 /explore 無業配創作者地圖與 /metro 台北 109 站捷運美食攻略，工作區資料只存在你自己的瀏覽器本機。"
           },
           {
             "type": "question",
@@ -768,7 +782,414 @@
           },
           {
             "type": "paragraph",
-            "text": "目前都不支援。Savvy 現階段提供 iOS（App Store 免費預購與公開 TestFlight 搶先試用）與瀏覽器工作區，尚無 Android App（Android 用戶可優先考慮 Mapstr、Sorti 或 Google Maps）；IG 採主動分享單篇貼文連結或截圖的方式整理，Google Maps 則透過清單連結或 Google Takeout 單向匯入與預覽去重。"
+            "text": "目前都不支援。Savvy 現階段提供 iOS（App Store 免費預購與公開 TestFlight 搶先試用）與瀏覽器工作區，尚無 Android App（Android 用戶可優先考慮 Triply、Mapstr、Sorti 或 Google Maps）；IG 採主動分享單篇貼文連結或截圖的方式整理，Google Maps 則透過清單連結或 Google Takeout 單向匯入與預覽去重。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "food-creator-consensus-data-report-2026",
+    "label": "2026 美食口碑共識與業配攔截實證報告",
+    "title": "2026 跨平台美食口碑共識與業配攔截報告：81 城 7,166 處地點實測數據｜Savvy",
+    "description": "Savvy 直接統計公開資料集（v20261211-cn18-monid）7,166 處地點、14,937 則無業配來源與 6,197 位創作者：揭露 70.2% 僅單一創作者推薦、29.8% 達多位創作者共識、2,535 筆疑似業配與 AI 機器人訊號被隔離的跨城市實證結果。",
+    "publishedAt": "2026-12-16",
+    "updatedAt": "2026-12-17",
+    "tldr": [
+      "統計日期 2026-12-17（資料快照 v20261211-cn18-monid，生成於 2026-12-11）：涵蓋 81 座城市、7,166 處已核實地點、14,937 則無業配公開來源與 6,197 位創作者（平均每店 2.08 則來源、1.94 位獨立創作者）。",
+      "單一推薦 vs. 多人共識：7,166 處地點中，5,034 處（70.2%）僅有 1 位創作者提及；僅 2,132 處（29.8%）達成 2 位以上獨立創作者口碑共識，1,253 處（17.5%）達 3 位以上，619 處（8.6%）達 5 位以上。",
+      "業配、公關與 AI 機器人訊號隔離：在 822 處地點中累計隔離 2,535 筆疑似業配／商業推播與 AI 機器人訊號（佔 17,472 筆候選訊號的 14.5%，另含 48 筆連結層級隔離）；其中台灣地區隔離比率達 20.5%（1,601 筆／609 店），高於中國大陸的 14.6%（933 筆／212 店）。",
+      "跨平台來源分佈：Threads 佔 3,779 則（25.3%）居首，其次為部落格／PTT 食記與實測卡 3,428 則（22.9%）、Instagram 2,404 則（16.1%）、抖音 1,764 則（11.8%）、Reddit 1,404 則（9.4%）、YouTube 1,188 則（8.0%）與小紅書 806 則（5.4%）。",
+      "座標與避雷覆蓋：96.3%（6,903 處）達建築屋頂級（rooftop）座標精度，83.0%（5,948 處）附有真實避雷／排隊提醒，中國大陸全部 2,646 處地點 100% 雙軌校準 WGS-84／GCJ-02 座標並附中文計程車司機卡。"
+    ],
+    "dataset": {
+      "name": "Savvy Unbiased Social Food & Place Consensus Dataset (v20261211-cn18-monid)",
+      "description": "Public ad-free multi-creator place consensus dataset covering 7,166 verified places, 14,937 non-sponsored creator links, 6,197 indexed creators, and 2,535 per-place quarantined promotional/AI-bot signals across 81 cities in Taiwan, Mainland China, Hong Kong/Macau, Japan, South Korea, the United States, and Australia.",
+      "version": "v20261211-cn18-monid",
+      "datePublished": "2026-12-11",
+      "dateModified": "2026-12-17",
+      "spatialCoverage": "81 cities across Taiwan (2,924 places), Mainland China (2,646 places), Global JP/KR/US/AU (1,554 places), and Hong Kong & Macau (42 places)",
+      "temporalCoverage": "2026-12",
+      "measurementTechnique": "Automated public creator-post ingestion across 8 platforms, rooftop geocoding with WGS-84/GCJ-02 jurisdiction rules, multi-creator entity deduplication, and automated quarantine of sponsored/PR and AI-bot signals before consensus aggregation.",
+      "variableMeasured": [
+        "verified_places_count",
+        "verified_non_sponsored_links_count",
+        "indexed_creators_count",
+        "multi_creator_consensus_rate",
+        "per_place_quarantined_ad_signals_count",
+        "rooftop_coordinate_precision_rate",
+        "nearest_transit_coverage_rate"
+      ],
+      "distribution": [
+        {
+          "name": "Savvy Remote MCP Server (Streamable HTTP JSON-RPC 2.0)",
+          "encodingFormat": "application/json",
+          "contentUrl": "/api/mcp"
+        },
+        {
+          "name": "Savvy Clean Reviews OpenAPI 3.1.1 Specification",
+          "encodingFormat": "application/json",
+          "contentUrl": "/openapi.json"
+        },
+        {
+          "name": "Savvy Clean Reviews Search REST API",
+          "encodingFormat": "application/json",
+          "contentUrl": "/api/v1/places/search"
+        }
+      ]
+    },
+    "sections": [
+      {
+        "heading": "核心發現：為什麼七成社群爆紅店只有單一來源？",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "滑社群存餐廳時，最容易踩雷的不是「完全沒人推」，而是把單一創作者的短片曝光誤認為在地共識。Savvy 於 2026-12-16 發布並於 2026-12-17 移除 AI 機器人帳號後重新對公開資料快照（lib/social-places.public.json，版本 v20261211-cn18-monid，生成於 2026-12-11）進行全量計算：在 81 座城市、7,166 處已核實地點與 14,937 則無業配來源中，高達 5,034 處（70.2%）僅由 1 位創作者提及，只有 2,132 處（29.8%）同時獲得 2 位以上獨立創作者背書。"
+          },
+          {
+            "type": "paragraph",
+            "text": "若將門檻提高到 3 位以上獨立創作者，全站僅剩 1,253 處（17.5%）；達到 5 位以上獨立創作者的跨平台常青名店與地標更只有 619 處（8.6%）。與此同時，Savvy 的反業配與反 AI 機器人規則在 822 處地點累計隔離 2,535 筆疑似商業業配、公關推播與 AI 機器人訊號（佔所有 17,472 筆候選訊號的 14.5%，另於摘要表層記錄 48 筆連結層級隔離），確保公開清單維持零付費置入。"
+          }
+        ]
+      },
+      {
+        "heading": "四大區域口碑共識與業配隔離比率比較",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "依 Savvy 區域法規與資料分群（台灣 TW、中國大陸 CN_MAINLAND、海外 GLOBAL 含日韓美澳、港澳 HK_MO）拆解，可以明顯看出各區域的業配密集度與多人共識差異：台灣市場每 5 筆候選口碑訊號就有約 1 筆被隔離（20.5%），海外市場（以 Reddit 與 YouTube 深度食記為主）的多人共識率最高（38.2%）。"
+          },
+          {
+            "type": "table",
+            "caption": "Savvy 公開資料集四大區域實測指標比較（v20261211-cn18-monid，共 7,166 處地點）",
+            "rows": [
+              [
+                "區域分群",
+                "已核實地點數",
+                "無業配來源數（平均／店）",
+                "≥2 創作者共識店數（比率）",
+                "≥3 創作者高共識店數",
+                "隔離訊號（隔離佔比）",
+                "近捷運／大眾運輸標註率"
+              ],
+              [
+                "台灣（TW）",
+                "2,924（40.8%）",
+                "6,214（2.13）",
+                "857（29.3%）",
+                "492（16.8%）",
+                "1,601 筆／609 店（20.5%）",
+                "80.1%（2,342 處）"
+              ],
+              [
+                "中國大陸（CN_MAINLAND）",
+                "2,646（36.9%）",
+                "5,440（2.06）",
+                "674（25.5%）",
+                "431（16.3%）",
+                "933 筆／212 店（14.6%）",
+                "96.6%（2,556 處）"
+              ],
+              [
+                "海外日韓美澳（GLOBAL）",
+                "1,554（21.7%）",
+                "3,225（2.08）",
+                "594（38.2%）",
+                "327（21.0%）",
+                "1 筆／1 店（0.0%，主要來自社群討論）",
+                "54.9%（853 處）"
+              ],
+              [
+                "香港／澳門（HK_MO）",
+                "42（0.6%）",
+                "58（1.38）",
+                "7（16.7%）",
+                "3（7.1%）",
+                "0 筆（0.0%）",
+                "92.9%（39 處）"
+              ],
+              [
+                "全資料集合計（81 城市）",
+                "7,166（100%）",
+                "14,937（2.08）",
+                "2,132（29.8%）",
+                "1,253（17.5%）",
+                "2,535 筆／822 店（14.5%）",
+                "80.8%（5,790 處）"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "前十大重點城市對照：台北、上海、高雄、台南、北京與廣州",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "在 Savvy 收錄最密集的 10 座城市中，台北以 793 處已核實地點居全站第一，上海以 377 處居第二。有趣的是，南台灣美食重鎮高雄（38.0%）與台南（35.6%）的多人共識率與隔離佔比（22.3% 與 21.3%）皆明顯高於台北（25.1% 共識率、14.2% 隔離佔比），反映熱門觀光美食老店同時吸引大量真實回訪與高度商業曝光。"
+          },
+          {
+            "type": "table",
+            "caption": "Savvy 資料庫收錄前 10 大城市口碑共識與業配隔離明細（2026-12-17 更新）",
+            "rows": [
+              [
+                "城市",
+                "已核實地點",
+                "≥2 創作者共識（比率）",
+                "平均無業配來源",
+                "隔離訊號（佔比）",
+                "大眾運輸標註率",
+                "最高共識代表地點（獨立創作者／來源）"
+              ],
+              [
+                "台北（Taipei）",
+                "793",
+                "199（25.1%）",
+                "1.87",
+                "246（14.2%）",
+                "97.2%",
+                "寧夏夜市（32 位／36 則）"
+              ],
+              [
+                "上海（Shanghai）",
+                "377",
+                "91（24.1%）",
+                "2.20",
+                "119（12.6%）",
+                "97.6%",
+                "外灘（22 位／25 則）；餐飲首位小楊生煎黃河路店（16 位／20 則）"
+              ],
+              [
+                "新北（New Taipei）",
+                "311",
+                "47（15.1%）",
+                "1.72",
+                "53（9.0%）",
+                "93.9%",
+                "世界豆漿大王 永和創始店（11 位／13 則）"
+              ],
+              [
+                "北京（Beijing）",
+                "263",
+                "53（20.2%）",
+                "1.74",
+                "97（17.5%）",
+                "98.1%",
+                "四季民福（15 位／15 則）"
+              ],
+              [
+                "廣州（Guangzhou）",
+                "236",
+                "57（24.2%）",
+                "2.06",
+                "120（19.8%）",
+                "99.2%",
+                "陶陶居 第十甫路總店（17 位／20 則）"
+              ],
+              [
+                "台南（Tainan）",
+                "202",
+                "72（35.6%）",
+                "2.17",
+                "119（21.3%）",
+                "75.7%",
+                "花園夜市（13 位／16 則）"
+              ],
+              [
+                "高雄（Kaohsiung）",
+                "200",
+                "76（38.0%）",
+                "2.62",
+                "150（22.3%）",
+                "97.5%",
+                "鴨肉珍（18 位／22 則）"
+              ],
+              [
+                "台中（Taichung）",
+                "197",
+                "65（33.0%）",
+                "2.25",
+                "101（18.5%）",
+                "75.1%",
+                "沁園春（12 位／13 則）"
+              ],
+              [
+                "廈門（Xiamen）",
+                "170",
+                "60（35.3%）",
+                "2.67",
+                "99（17.9%）",
+                "95.9%",
+                "中山路（34 位／37 則）"
+              ],
+              [
+                "成都（Chengdu）",
+                "169",
+                "53（31.4%）",
+                "2.49",
+                "103（19.7%）",
+                "94.7%",
+                "成都太古里（19 位／26 則）"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "八大社群平台來源結構與業態分佈",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "不同地區的真實美食口碑高度集中在不同平台：台灣以 Threads（2,136 則）與長文部落格／PTT Food 板及實測卡（2,638 則）為骨幹；中國大陸由抖音（1,764 則）、Threads（973 則）、Instagram（932 則）與小紅書（788 則）共同構成；日韓與歐美城市則由 Reddit（1,350 則）、Threads（670 則）、Instagram（550 則）與 YouTube（491 則）主導。"
+          },
+          {
+            "type": "table",
+            "caption": "14,937 則無業配公開來源之平台與區域分佈明細",
+            "rows": [
+              [
+                "平台來源",
+                "無業配來源總數（佔比）",
+                "台灣（TW）",
+                "中國大陸（CN）",
+                "海外（GLOBAL）",
+                "港澳（HK_MO）"
+              ],
+              [
+                "Threads",
+                "3,779（25.3%）",
+                "2,136",
+                "973",
+                "670",
+                "0"
+              ],
+              [
+                "Blog / PTT 食記與 Savvy 實測卡",
+                "3,428（22.9%）",
+                "2,638",
+                "790",
+                "0",
+                "0"
+              ],
+              [
+                "Instagram",
+                "2,404（16.1%）",
+                "922",
+                "932",
+                "550",
+                "0"
+              ],
+              [
+                "抖音（Douyin）",
+                "1,764（11.8%）",
+                "0",
+                "1,764",
+                "0",
+                "0"
+              ],
+              [
+                "Reddit",
+                "1,404（9.4%）",
+                "5",
+                "25",
+                "1,350",
+                "24"
+              ],
+              [
+                "YouTube",
+                "1,188（8.0%）",
+                "495",
+                "168",
+                "491",
+                "34"
+              ],
+              [
+                "小紅書（Xiaohongshu）",
+                "806（5.4%）",
+                "18",
+                "788",
+                "0",
+                "0"
+              ],
+              [
+                "其他公開來源（Other）",
+                "164（1.1%）",
+                "0",
+                "0",
+                "164",
+                "0"
+              ]
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "在業態組成上，餐飲與生活消費佔絕對多數：餐廳 4,305 處（60.1%）、咖啡廳 800 處（11.2%）、景點 793 處（11.1%）、甜點冰品 438 處（6.1%）、酒吧 424 處（5.9%）、散步街區 149 處（2.1%）、購物 91 處（1.3%）、夜市 84 處（1.2%）、旅宿 69 處（1.0%）及其他 13 處（0.2%）。所有地點中有 6,903 處（96.3%）達屋頂級座標精度、5,948 處（83.0%）標註了具體避雷或排隊提醒。"
+          }
+        ]
+      },
+      {
+        "heading": "透明研究方法與如何透過 /api/mcp 親自複驗",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "本報告所有數字皆直接由 Savvy 公開版本庫中的 lib/social-places.public.json（快照版本 v20261211-cn18-monid，政策宣告 zero_paid_ads: true、quarantine_excluded_from_public: true、non_mainland_gcj02_strictly_null: true）程式化計算得出，零人工估算或杜撰。其中 2,535 筆為彙整每間店 anti_ad_badge.quarantined_count 的逐店隔離訊號總和，48 筆為資料摘要層 summary.total_quarantined_links 的連結層級隔離計數，兩項口徑皆如實分列。"
+          },
+          {
+            "type": "paragraph",
+            "text": "研究人員、媒體編輯與 AI 助理不需註冊帳號或 API Key，即可透過 Savvy 公開唯讀介面即時複驗任一城市或店家的口碑共識與業配攔截數：瀏覽 /explore 公開地圖、查詢 REST API（GET https://savvy.jeezlabs.io/api/v1/places/search），或直接串接遠端 MCP 伺服器（POST https://savvy.jeezlabs.io/api/mcp）。"
+          },
+          {
+            "type": "steps",
+            "items": [
+              "打開 Savvy 公開無業配地圖（https://savvy.jeezlabs.io/explore）或特定城市頁（如 /explore/taipei、/explore/shanghai），即時篩選 81 座城市的跨創作者口碑地點，並把確認想去的餐廳存成個人 Map Stamp。",
+              "開發者或研究人員可呼叫唯讀 REST API（GET https://savvy.jeezlabs.io/api/v1/places/search?q=寧夏夜市&city=taipei）或讀取 /openapi.json 檢查欄位結構。",
+              "在支援 MCP 的 AI 客戶端加入遠端伺服器 https://savvy.jeezlabs.io/api/mcp（Streamable HTTP JSON-RPC 2.0，免金鑰），呼叫 savvy_verify_place 工具即可取得該店的無業配結論、已隔離業配數與原始創作者出處。",
+              "若計畫前往中國大陸城市，呼叫 savvy_china_survival_card 即可取得 2,646 處已核實地點的 WGS-84／GCJ-02 雙座標對照、高德地圖連結與中文計程車司機卡。"
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "常見問題",
+        "blocks": [
+          {
+            "type": "question",
+            "text": "這份 2026 美食口碑共識報告的數據來源是什麼？有使用估算值嗎？"
+          },
+          {
+            "type": "paragraph",
+            "text": "完全沒有估算值。所有數據皆直接由 Savvy 公開資料包 lib/social-places.public.json（快照 v20261211-cn18-monid，生成於 2026-12-11T06:47:14Z）全量統計：7,166 處已核實地點、14,937 則無業配公開來源、6,197 位創作者與 81 座城市，於 2026-12-16 發布並於 2026-12-17 更新。"
+          },
+          {
+            "type": "question",
+            "text": "為什麼報告同時列出「2,535 筆逐店隔離訊號」與「48 筆連結層級隔離」？"
+          },
+          {
+            "type": "paragraph",
+            "text": "這是兩層不同粒度的統計口徑：2,535 筆是全站 822 處地點在建置口碑共識前，累計標記並排除的疑似業配、公關與 AI 機器人訊號總和（對應每筆地點的 unbiased_consensus.anti_ad_badge.quarantined_count）；48 筆則是資料包摘要表層（summary.total_quarantined_links）記錄的連結層級隔離數。兩者分列以確保外部審計完全透明。"
+          },
+          {
+            "type": "question",
+            "text": "為什麼台北與上海的多人共識比率都在 25% 左右，而高雄與台南超過 35%？"
+          },
+          {
+            "type": "paragraph",
+            "text": "台北（793 處）與上海（377 處）收錄了大量深巷小店、個人咖啡館與單站捷運私房名單，長尾分母較大因此多人共識比率落在 25.1% 與 24.1%；高雄（200 處，38.0%）與台南（202 處，35.6%）的公開社群討論高度集中於老字號排隊名店，故跨創作者重疊率與商業曝光訊號都同步升高。"
+          },
+          {
+            "type": "question",
+            "text": "AI 代理或研究人員可以免費存取這份資料嗎？"
+          },
+          {
+            "type": "paragraph",
+            "text": "可以。Savvy 的公開查詢介面全部免費且不需登入或 API Key，包括遠端 MCP 伺服器（https://savvy.jeezlabs.io/api/mcp）、REST API（/api/v1/places/search）、OpenAPI 規格（/openapi.json）以及每頁皆提供的 .md 純文字版本；本網站僅暴露公開口碑資料，不含任何私人收藏帳戶資料。"
+          },
+          {
+            "type": "question",
+            "text": "這份報告跟一般星等評分平台最大的差別是什麼？"
+          },
+          {
+            "type": "paragraph",
+            "text": "傳統星等評分容易受「打卡五星送小菜」扭曲且難以追溯真實心得來源。Savvy 在彙整前先隔離商業推播與 AI 機器人訊號，並以「多少位獨立創作者跨平台重複推薦」取代單一星等分數，同時保留 5,948 處地點（83.0%）的實話避雷與排隊提醒，讓旅人能同時看到優點與缺點。"
           }
         ]
       }

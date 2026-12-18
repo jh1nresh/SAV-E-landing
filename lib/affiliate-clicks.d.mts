@@ -1,7 +1,17 @@
 export type AffiliateClickRow = {
   clicked_at: string;
   sub_id: string;
-  merchant: "klook" | "tripcom" | "kkday" | "airalo" | "getyourguide" | "agoda";
+  merchant:
+    | "klook"
+    | "tripcom"
+    | "kkday"
+    | "tiqets"
+    | "gocity"
+    | "radicalstorage"
+    | "welcomepickups"
+    | "airalo"
+    | "getyourguide"
+    | "agoda";
   surface: "travel" | "guide" | "post" | "metro" | "explore";
   slug: string;
   variant: string;

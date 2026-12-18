@@ -1,0 +1,579 @@
+#!/usr/bin/env node
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { extname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const BINARY_EXTENSIONS = new Set([
+  ".png",
+  ".webp",
+  ".jpg",
+  ".jpeg",
+  ".gif",
+  ".ico",
+  ".mp4",
+  ".mov",
+  ".webm",
+  ".woff",
+  ".woff2",
+  ".ttf",
+  ".otf",
+  ".eot",
+  ".pdf",
+  ".zip",
+  ".gz",
+]);
+
+const TEXT_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".mjs", ".cjs", ".json", ".md"]);
+
+// Savvy Free tier is 15 saved places (never stale 50-place copy).
+const STALE_PRICING_PATTERNS = [
+  { label: "stale '50 處地點'", re: /50\s*處地點/g },
+  { label: "stale '50 個已確認地點'", re: /50\s*個已確認地點/g },
+  { label: "stale '50 個地點'", re: /50\s*個地點/g },
+  { label: "stale '超過 50 處/筆/個地點'", re: /超過\s*50\s*(?:處|筆|個地點)/g },
+  { label: "stale '50 saved places'", re: /\b50\s+(?:free\s+)?saved\s+places\b/gi },
+  { label: "stale '50 free places'", re: /\b50\s+free\s+places\b/gi },
+];
+
+const UNWRAPPED_AFFILIATE_HOST_RE =
+  /(?:^|\.)(?:klook|kkday|airalo|tiqets|gocity|radicalstorage|welcomepickups)\.com$/i;
+const URL_TOKEN_RE = /https?:\/\/[^\s"'<>)\]]+/gi;
+const SUB_ID_FIELD_KEY_RE = /^(?:sub_?id|trip_sub1)$/i;
+
+// Klook 0%-commission exclusion signals (Events/Exhibitions, Dining Vouchers, Taipei 101 18104, Maokong 16902).
+const KLOOK_EXCLUSION_PATTERNS = [
+  { label: "Klook 0%-commission Events/Exhibitions ('展覽'/'特展'/'exhibition')", re: /展覽|特展|\bexhibition/i },
+  { label: "Klook 0%-commission Dining Vouchers ('餐券'/'dining voucher')", re: /餐券|\bdining\s+voucher/i },
+  { label: "Klook 0%-commission Taipei 101 activity 18104", re: /(?:\/activity\/|\b)18104(?:-|\b)/i },
+  { label: "Klook 0%-commission Maokong Gondola activity 16902", re: /(?:\/activity\/|\b)16902(?:-|\b)/i },
+];
+
+const REQUIRED_ROBOTS_QUERY_DISALLOWS = [
+  "/*?*place=",
+  "/*?*city=",
+  "/*?*lang=",
+];
+
+const REQUIRED_ROBOTS_PRIVATE_DISALLOWS = [
+  "/r/",
+  "/u/",
+  "/my/",
+  "/api/affiliate-click/",
+];
+
+const BEGIN_NEXTJS = "<!-- BEGIN:nextjs-agent-rules -->";
+const END_NEXTJS = "<!-- END:nextjs-agent-rules -->";
+const MAX_AGENTS_CUSTOM_PROSE_BYTES = 1024;
+const AGENTS_FORBIDDEN_PATTERNS = [
+  /\bSwift\/Xcode\b/i,
+  /\bxcodebuild\b/i,
+  /\bSolidity\b/i,
+  /\bFoundry\b/i,
+  /\bHardhat\b/i,
+  /~\/|\/Users\/|\/workspace\//,
+];
+
+function walkTextFiles(dir, acc = []) {
+  if (!existsSync(dir)) return acc;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const name = entry.name;
+    if (name === "node_modules" || name === ".git" || name === ".next" || name === "assets") {
+      continue;
+    }
+    const fullPath = join(dir, name);
+    if (entry.isDirectory()) {
+      walkTextFiles(fullPath, acc);
+    } else if (entry.isFile()) {
+      if (name.endsWith(".public.json")) continue;
+      const ext = extname(name).toLowerCase();
+      if (BINARY_EXTENSIONS.has(ext)) continue;
+      if (!TEXT_EXTENSIONS.has(ext)) continue;
+      acc.push(fullPath);
+    }
+  }
+  return acc;
+}
+
+function lineNumberAt(text, index) {
+  let line = 1;
+  for (let i = 0; i < index; i += 1) {
+    if (text.charCodeAt(i) === 10) line += 1;
+  }
+  return line;
+}
+
+function safeDecodePercent(text) {
+  return text.replace(/(?:%[0-9A-Fa-f]{2})+/g, (seq) => {
+    try {
+      return decodeURIComponent(seq);
+    } catch {
+      return seq;
+    }
+  });
+}
+
+/**
+ * 1. Stale pricing drift check ("50 saved places" / "50 處地點" vs canonical 15 free places).
+ */
+export function findStalePricingDriftInText(text) {
+  const hits = [];
+  for (const { label, re } of STALE_PRICING_PATTERNS) {
+    re.lastIndex = 0;
+    let match;
+    while ((match = re.exec(text)) !== null) {
+      hits.push({
+        label,
+        match: match[0],
+        line: lineNumberAt(text, match.index),
+      });
+    }
+  }
+  return hits;
+}
+
+export function checkStalePricingDrift(rootDir) {
+  const root = resolve(rootDir);
+  const errors = [];
+  const files = [
+    ...walkTextFiles(join(root, "app")),
+    ...walkTextFiles(join(root, "lib")),
+    ...walkTextFiles(join(root, "content")),
+    ...walkTextFiles(join(root, "data")),
+  ];
+
+  for (const file of files) {
+    const rel = relative(root, file).replace(/\\/g, "/");
+    const text = readFileSync(file, "utf8");
+    for (const hit of findStalePricingDriftInText(text)) {
+      errors.push(`${rel}:${hit.line}: ${hit.label} ("${hit.match}")`);
+    }
+  }
+  return errors;
+}
+
+/**
+ * 2. Travel JSON affiliate hygiene:
+ *    - Zero `threads_*` sub-IDs in content/travel/*.json
+ *    - Zero raw unwrapped klook.com / kkday.com / airalo.com URLs in content/travel/*.json
+ */
+export function auditTravelContentJson(data, relPath = "travel.json") {
+  const errors = [];
+
+  function inspectString(value, jsonPath) {
+    URL_TOKEN_RE.lastIndex = 0;
+    let match;
+    while ((match = URL_TOKEN_RE.exec(value)) !== null) {
+      // Trim trailing punctuation commonly attached in prose/markdown.
+      const rawUrl = match[0].replace(/[.,;:!?]+$/, "");
+      let parsed;
+      try {
+        parsed = new URL(rawUrl);
+      } catch {
+        continue;
+      }
+
+      if (UNWRAPPED_AFFILIATE_HOST_RE.test(parsed.hostname)) {
+        errors.push(
+          `${relPath} (${jsonPath}): raw unwrapped affiliate URL (${parsed.hostname}): ${rawUrl}`,
+        );
+      }
+
+      for (const [key, paramVal] of parsed.searchParams.entries()) {
+        if (SUB_ID_FIELD_KEY_RE.test(key) && /^threads_/i.test(paramVal.trim())) {
+          errors.push(
+            `${relPath} (${jsonPath}): disallowed threads_ sub-ID in ${key}=${paramVal}`,
+          );
+        }
+      }
+    }
+  }
+
+  function visit(node, jsonPath) {
+    if (typeof node === "string") {
+      inspectString(node, jsonPath);
+      return;
+    }
+    if (Array.isArray(node)) {
+      for (let i = 0; i < node.length; i += 1) {
+        visit(node[i], `${jsonPath}[${i}]`);
+      }
+      return;
+    }
+    if (node && typeof node === "object") {
+      for (const [key, val] of Object.entries(node)) {
+        const nextPath = jsonPath ? `${jsonPath}.${key}` : key;
+        if (typeof val === "string" && SUB_ID_FIELD_KEY_RE.test(key) && /^threads_/i.test(val.trim())) {
+          errors.push(`${relPath} (${nextPath}): disallowed threads_ sub-ID field "${val}"`);
+        }
+        visit(val, nextPath);
+      }
+    }
+  }
+
+  visit(data, "$");
+  return errors;
+}
+
+export function checkTravelContentAffiliates(rootDir) {
+  const root = resolve(rootDir);
+  const travelDir = join(root, "content/travel");
+  if (!existsSync(travelDir)) return [];
+
+  const errors = [];
+  const entries = readdirSync(travelDir, { withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith(".json"))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  for (const entry of entries) {
+    const file = join(travelDir, entry.name);
+    const rel = relative(root, file).replace(/\\/g, "/");
+    let parsed;
+    try {
+      parsed = JSON.parse(readFileSync(file, "utf8"));
+    } catch (err) {
+      errors.push(`${rel}: invalid JSON (${err instanceof Error ? err.message : String(err)})`);
+      continue;
+    }
+    errors.push(...auditTravelContentJson(parsed, rel));
+  }
+  return errors;
+}
+
+function maskCommentsAndStrings(code) {
+  // Replace comments and non-merchant string contents with spaces so property checks
+  // like `primary: true` never false-match text inside comments or label strings.
+  let out = "";
+  let mode = "code";
+  let esc = false;
+  for (let i = 0; i < code.length; i += 1) {
+    const ch = code[i];
+    const next = code[i + 1];
+    if (mode === "line") {
+      if (ch === "\n") {
+        mode = "code";
+        out += "\n";
+      } else {
+        out += " ";
+      }
+      continue;
+    }
+    if (mode === "block") {
+      if (ch === "*" && next === "/") {
+        mode = "code";
+        out += "  ";
+        i += 1;
+      } else {
+        out += ch === "\n" ? "\n" : " ";
+      }
+      continue;
+    }
+    if (mode === "sq" || mode === "dq" || mode === "tpl") {
+      if (esc) {
+        esc = false;
+        out += " ";
+        continue;
+      }
+      if (ch === "\\") {
+        esc = true;
+        out += " ";
+        continue;
+      }
+      if (
+        (mode === "sq" && ch === "'") ||
+        (mode === "dq" && ch === '"') ||
+        (mode === "tpl" && ch === "`")
+      ) {
+        mode = "code";
+        out += ch;
+      } else {
+        out += ch === "\n" ? "\n" : " ";
+      }
+      continue;
+    }
+    if (ch === "/" && next === "/") {
+      mode = "line";
+      out += "  ";
+      i += 1;
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      mode = "block";
+      out += "  ";
+      i += 1;
+      continue;
+    }
+    if (ch === "'") {
+      mode = "sq";
+      out += ch;
+      continue;
+    }
+    if (ch === '"') {
+      mode = "dq";
+      out += ch;
+      continue;
+    }
+    if (ch === "`") {
+      mode = "tpl";
+      out += ch;
+      continue;
+    }
+    out += ch;
+  }
+  return out;
+}
+
+/**
+ * 3. Klook 0%-commission exclusions must NEVER be marked `primary: true` in lib/affiliates-core.mjs.
+ *    Uses a comment- and string-aware balanced-brace scanner so apostrophes in comments/labels never desync parsing.
+ */
+export function findKlookPrimaryExclusionsInSource(source) {
+  const errors = [];
+  const braceStack = [];
+  let mode = "code"; // code | sq | dq | tpl | line | block
+  let esc = false;
+
+  for (let i = 0; i < source.length; i += 1) {
+    const ch = source[i];
+    const next = source[i + 1];
+
+    if (mode === "line") {
+      if (ch === "\n") mode = "code";
+      continue;
+    }
+    if (mode === "block") {
+      if (ch === "*" && next === "/") {
+        mode = "code";
+        i += 1;
+      }
+      continue;
+    }
+    if (mode === "sq" || mode === "dq" || mode === "tpl") {
+      if (esc) {
+        esc = false;
+        continue;
+      }
+      if (ch === "\\") {
+        esc = true;
+        continue;
+      }
+      if (
+        (mode === "sq" && ch === "'") ||
+        (mode === "dq" && ch === '"') ||
+        (mode === "tpl" && ch === "`")
+      ) {
+        mode = "code";
+      }
+      continue;
+    }
+
+    if (ch === "/" && next === "/") {
+      mode = "line";
+      i += 1;
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      mode = "block";
+      i += 1;
+      continue;
+    }
+    if (ch === "'") {
+      mode = "sq";
+      continue;
+    }
+    if (ch === '"') {
+      mode = "dq";
+      continue;
+    }
+    if (ch === "`") {
+      mode = "tpl";
+      continue;
+    }
+
+    if (ch === "{") {
+      braceStack.push(i);
+    } else if (ch === "}" && braceStack.length > 0) {
+      const start = braceStack.pop();
+      const slice = source.slice(start, i + 1);
+      const masked = maskCommentsAndStrings(slice);
+      // Leaf seed objects have no nested object braces in actual code.
+      if (masked.slice(1, -1).includes("{")) continue;
+      if (!/(?:^|[{,\s])primary\s*:\s*true\b/.test(masked)) continue;
+      // Check merchant property at code level and read its literal value from the unmasked slice.
+      const merchantKeyMatch = /(?:^|[{,\s])merchant\s*:\s*(?=["'])/.exec(masked);
+      if (!merchantKeyMatch) continue;
+      const valStart = merchantKeyMatch.index + merchantKeyMatch[0].length;
+      if (!/^["']klook["']/.test(slice.slice(valStart))) continue;
+
+      const decoded = safeDecodePercent(slice);
+      const line = lineNumberAt(source, start);
+      const labelMatch = slice.match(/\blabel\s*:\s*["']([^"']+)["']/);
+      const labelSummary = labelMatch ? ` ("${labelMatch[1]}")` : "";
+
+      for (const { label, re } of KLOOK_EXCLUSION_PATTERNS) {
+        if (re.test(decoded)) {
+          errors.push(`lib/affiliates-core.mjs:${line}: ${label} marked primary: true${labelSummary}`);
+        }
+      }
+    }
+  }
+
+  return errors;
+}
+
+export function checkKlookPrimaryExclusions(rootDir) {
+  const file = join(resolve(rootDir), "lib/affiliates-core.mjs");
+  if (!existsSync(file)) {
+    return ["lib/affiliates-core.mjs: missing file"];
+  }
+  return findKlookPrimaryExclusionsInSource(readFileSync(file, "utf8"));
+}
+
+/**
+ * 4. app/robots.ts must block parameterized duplicate query URLs and preserve private disallows
+ *    without globally blocking root `/`.
+ */
+export function auditRobotsSource(source) {
+  const errors = [];
+
+  for (const pattern of REQUIRED_ROBOTS_QUERY_DISALLOWS) {
+    if (!source.includes(`"${pattern}"`) && !source.includes(`'${pattern}'`)) {
+      errors.push(`app/robots.ts: missing required query-param disallow "${pattern}"`);
+    }
+  }
+
+  for (const priv of REQUIRED_ROBOTS_PRIVATE_DISALLOWS) {
+    if (!source.includes(`"${priv}"`) && !source.includes(`'${priv}'`)) {
+      errors.push(`app/robots.ts: missing required private path disallow "${priv}"`);
+    }
+  }
+
+  // Catch accidental blanket disallow of root "/".
+  if (/\bdisallow\s*:\s*(?:["']\/["']|\[\s*["']\/["'])/.test(source)) {
+    errors.push('app/robots.ts: blanket disallow "/" detected');
+  }
+  const disallowArrayMatch = source.match(/DISALLOW[^=]*=\s*\[([\s\S]*?)\]/g);
+  if (disallowArrayMatch) {
+    for (const block of disallowArrayMatch) {
+      if (/(?:^|[,[\s])["']\/["'](?=\s*[,\]])/.test(block)) {
+        errors.push('app/robots.ts: blanket disallow "/" inside disallow list');
+      }
+    }
+  }
+
+  return errors;
+}
+
+export function checkRobotsQueryDisallows(rootDir) {
+  const file = join(resolve(rootDir), "app/robots.ts");
+  if (!existsSync(file)) {
+    return ["app/robots.ts: missing file"];
+  }
+  return auditRobotsSource(readFileSync(file, "utf8"));
+}
+
+/**
+ * 5. AGENTS.md deterministic contract guard (script parity, Next.js managed markers,
+ *    irreducible safety boundaries, no wrong-stack/personal paths, prose byte budget).
+ */
+export function auditAgentsMd(text, packageScripts = {}) {
+  const errors = [];
+
+  for (const forbidden of AGENTS_FORBIDDEN_PATTERNS) {
+    if (forbidden.test(text)) {
+      errors.push(`AGENTS.md matched forbidden pattern ${forbidden}`);
+    }
+  }
+
+  const beginIdx = text.indexOf(BEGIN_NEXTJS);
+  const endIdx = text.indexOf(END_NEXTJS);
+  if (beginIdx === -1 || endIdx === -1 || endIdx <= beginIdx) {
+    errors.push("AGENTS.md missing or misordered Next.js managed agent-rules markers");
+  }
+
+  const scriptRefs = new Set();
+  for (const match of text.matchAll(/`npm run ([a-zA-Z0-9:_-]+)`/g)) {
+    scriptRefs.add(match[1]);
+  }
+  for (const scriptName of scriptRefs) {
+    if (!Object.prototype.hasOwnProperty.call(packageScripts, scriptName)) {
+      errors.push(`AGENTS.md references unknown package.json script: npm run ${scriptName}`);
+    }
+  }
+
+  if (!/never commit secrets/i.test(text)) {
+    errors.push("AGENTS.md missing secrets/credentials safety boundary");
+  }
+  if (!/explicit approval/i.test(text)) {
+    errors.push("AGENTS.md missing explicit-approval safety boundary");
+  }
+
+  const customProse =
+    beginIdx !== -1 && endIdx > beginIdx
+      ? `${text.slice(0, beginIdx)}${text.slice(endIdx + END_NEXTJS.length)}`
+      : text;
+  const customBytes = Buffer.byteLength(customProse.trim(), "utf8");
+  if (customBytes > MAX_AGENTS_CUSTOM_PROSE_BYTES) {
+    errors.push(
+      `AGENTS.md custom prose is ${customBytes} bytes (max ${MAX_AGENTS_CUSTOM_PROSE_BYTES} bytes)`,
+    );
+  }
+
+  return errors;
+}
+
+export function checkAgentsMdContract(rootDir) {
+  const root = resolve(rootDir);
+  const agentsFile = join(root, "AGENTS.md");
+  const pkgFile = join(root, "package.json");
+  if (!existsSync(agentsFile)) return ["AGENTS.md: missing file"];
+  if (!existsSync(pkgFile)) return ["package.json: missing file"];
+  const agentsText = readFileSync(agentsFile, "utf8");
+  const pkg = JSON.parse(readFileSync(pkgFile, "utf8"));
+  return auditAgentsMd(agentsText, pkg.scripts ?? {});
+}
+
+export function runSeoAffiliateGuards(rootDir) {
+  const root = resolve(rootDir);
+  const stalePricing = checkStalePricingDrift(root);
+  const travelAffiliates = checkTravelContentAffiliates(root);
+  const klookPrimaryExclusions = checkKlookPrimaryExclusions(root);
+  const robotsDisallows = checkRobotsQueryDisallows(root);
+  const agentsContract = checkAgentsMdContract(root);
+
+  const errors = [
+    ...stalePricing,
+    ...travelAffiliates,
+    ...klookPrimaryExclusions,
+    ...robotsDisallows,
+    ...agentsContract,
+  ];
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    summary: {
+      stalePricing,
+      travelAffiliates,
+      klookPrimaryExclusions,
+      robotsDisallows,
+      agentsContract,
+    },
+  };
+}
+
+const isCli =
+  process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isCli) {
+  const targetRoot = process.argv[2] ? resolve(process.argv[2]) : process.cwd();
+  const result = runSeoAffiliateGuards(targetRoot);
+  if (!result.ok) {
+    console.error(`check-seo-affiliate-guards: failed (${result.errors.length} violation(s)):`);
+    for (const err of result.errors) {
+      console.error(`  - ${err}`);
+    }
+    process.exit(1);
+  }
+  console.log("check-seo-affiliate-guards: ok");
+  process.exit(0);
+}

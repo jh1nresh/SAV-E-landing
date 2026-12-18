@@ -9,11 +9,19 @@ test("homepage / and /explore are crawlable with 301 /planner redirects and link
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   expect(canonical ? new URL(canonical).href : null).toBe("https://savvy.jeezlabs.io/");
   expect(html).toMatch(/<meta name="apple-itunes-app" content="app-id=6769216556"\s*\/?>/);
-  expect(html).toMatch(/<h1\b[^>]*id="sk-hero-heading"/);
-  expect(html).toContain("釘上地圖");
-  for (const path of ["/explore", "/zh-tw/travel", "/zh-tw/posts", "/zh-tw/guides", "/metro", "/shanghai", "/explore?tab=planner", "/privacy", "/support"]) {
+  expect(html).toMatch(/<h1\b[^>]*id="eh-hero-heading"/);
+  expect(html).toContain('action="/explore"');
+  for (const path of ["/app", "/explore", "/zh-tw/travel", "/zh-tw/posts", "/zh-tw/guides", "/metro", "/shanghai", "/explore?tab=planner", "/privacy", "/support"]) {
     expect(html).toContain(`href="${path}"`);
   }
+  const appPage = await request.get("/app", { headers: { Accept: "text/html" } });
+  expect(appPage.ok()).toBe(true);
+  expect(appPage.headers()["cache-control"]).toContain("public");
+  expect(appPage.headers()["cache-control"]).toContain("s-maxage=3600");
+  const appHtml = await appPage.text();
+  expect(appHtml).toContain('<link rel="canonical" href="https://savvy.jeezlabs.io/app"');
+  expect(appHtml).toMatch(/<h1\b[^>]*id="sk-hero-heading"/);
+  expect(appHtml).toContain("釘上地圖");
   for (const [from, to] of [
     ["/planner", "/explore?tab=planner"],
     ["/planner/", "/explore?tab=planner"],
@@ -50,39 +58,53 @@ test("homepage / and /explore are crawlable with 301 /planner redirects and link
   }
 });
 
-test("flagship / Kree8 landing page covers download CTAs, interactive previews, language switch, legacy hash redirects, and responsive fit", async ({ page }) => {
+test("Explore Home (/) and /app Kree8 showcase cover search, seasonal strip, interactive previews, language switch, legacy hash redirects, and responsive fit", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [320, 390, 1280, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    expect(overflow, `flagship / overflow at ${width}px`).toBeLessThanOrEqual(0);
+    const homeOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(homeOverflow, `Explore Home / overflow at ${width}px`).toBeLessThanOrEqual(0);
+    await page.goto("/app");
+    const appOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(appOverflow, `/app overflow at ${width}px`).toBeLessThanOrEqual(0);
   }
 
   await page.setViewportSize({ width: 1280, height: 844 });
   await page.goto("/");
   await expect(page.locator("header.site-chrome nav.top")).toBeVisible();
-  for (const href of ["/explore", "/metro", "/zh-tw/travel", "/zh-tw/posts"]) {
+  for (const href of ["/explore", "/metro", "/zh-tw/travel", "/zh-tw/posts", "/app"]) {
     await expect(page.locator(`header.site-chrome .editorial-tabs a[href="${href}"]`)).toBeVisible();
   }
   await expect(page.locator('header.site-chrome .editorial-tabs a[href="/planner#app"]')).toHaveCount(0);
+  await expect(page.locator("header.site-chrome a.header-cta")).toHaveAttribute("href", "/app");
+  await expect(page.locator("#eh-hero-heading")).toBeVisible();
+  await expect(page.locator(".eh-seasonal-strip .eh-guide-card")).toHaveCount(6);
+  await expect(page.locator(".eh-cities-flagship .eh-city-photo-card")).toHaveCount(4);
+  await expect(page.locator(".eh-places-grid .eh-place-card")).toHaveCount(8);
+
+  // Dedicated /app Kree8 showcase & interactive demos
+  await page.goto("/app");
   await expect(page.locator("#sk-hero-heading")).toContainText("存了就忘的好店");
   await expect(page.locator(".sl-hero-actions a.sk-btn-accent")).toHaveAttribute(
     "href",
     "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
   );
 
-  // Interactive Taxi Card toggle & iOS app screen switcher
-  const taxiBtn = page.locator(".sk-mini-btn");
-  await taxiBtn.click();
-  await expect(page.locator(".sk-mini-driver")).toBeVisible();
-  await taxiBtn.click();
-  await expect(page.locator(".sk-mini-place")).toBeVisible();
+  // Interactive Clue tabs, Saved Spot Card toggle & Arrived stamp
+  const demoTabs = page.locator('[id^="demo-tab-"]');
+  await expect(demoTabs).toHaveCount(3);
+  await demoTabs.nth(1).click();
+  await expect(demoTabs.nth(1)).toHaveAttribute("aria-selected", "true");
 
-  const craftTabs = page.locator('[id^="craft-tab-"]');
-  await expect(craftTabs).toHaveCount(4);
-  await craftTabs.first().click();
-  await expect(craftTabs.first()).toHaveAttribute("aria-selected", "true");
+  const spotToggleBtn = page.locator(".sg-flip-btn");
+  await spotToggleBtn.click();
+  await expect(page.locator(".sg-spot-face")).toBeVisible();
+  await spotToggleBtn.click();
+  await expect(page.locator(".sg-place-face")).toBeVisible();
+
+  await page.locator(".sl-btn-stamp").click();
+  await expect(page.locator(".sl-arrival-seal")).toBeVisible();
 
   // Mobile 320px opens drawer menu cleanly without overflow
   await page.setViewportSize({ width: 320, height: 740 });
@@ -93,16 +115,16 @@ test("flagship / Kree8 landing page covers download CTAs, interactive previews, 
   await expect(mobileNav).not.toHaveAttribute("open", "");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 
-  // Language switcher translates homepage copy to English cleanly
+  // Language switcher translates /app copy to English cleanly
   await page.setViewportSize({ width: 1280, height: 844 });
   await page.locator("[data-lang-trigger]").click();
   await page.locator('#site-lang-menu [data-l="en"]').click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("#sk-hero-heading")).toContainText("Turn Forgotten Saves");
 
-  // Legacy /#app stays on flagship / (no redirect loop)
+  // Legacy /#app redirects cleanly to /app
   await page.goto("/#app");
-  await expect(page).toHaveURL(/\/#app$/);
+  await expect(page).toHaveURL(/\/app$/);
   await expect(page.locator("#sk-hero-heading")).toBeVisible();
 
   // Legacy homepage planner hashes redirect directly into /explore?tab=planner (1 hop)
@@ -151,11 +173,11 @@ test("/planner redirects to /explore?tab=planner, preserves localStorage trips, 
   await expect(panel).toBeVisible();
   await expect(panel).toContainText("京都咖啡散步");
 
-  // Legacy /planner#app and /explore#app redirect cleanly to flagship /
+  // Legacy /planner#app and /explore#app redirect cleanly to /app
   await page.goto("/planner#app");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/app$/);
   await page.goto("/explore#app");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/app$/);
 });
 
 test("the brand, language controls, and hamburger fit at 320px in both languages", async ({ page }) => {
@@ -209,7 +231,7 @@ test("/earlyaccess renders the dedicated TestFlight & Pre-Order conversion page 
   await expect(zhCard.getByRole("status")).toContainText("已寄出 iOS TestFlight 試用邀請");
   expect(payloads).toEqual([{ email: "early@example.com", guideSlug: "earlyaccess" }]);
   await page.locator(".sl-ea-back").click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/app$/);
 
   await page.goto("/earlyaccess?lang=en");
   await expect(page.locator("#sl-ea-title")).toContainText("Try Savvy early");

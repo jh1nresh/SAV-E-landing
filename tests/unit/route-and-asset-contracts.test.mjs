@@ -6,6 +6,9 @@ import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
+  OPTION_A_REQUIRED_ROUTES,
+  checkAppRouterCoverage,
+  checkHomepageBundleIsolation,
   checkPlannerDataContracts,
   checkPublicAssetRefs,
   checkRetiredPlannerContracts,
@@ -185,18 +188,16 @@ test("every sitemap.ts URL is unique, allowed by robots.ts, non-redirected, cach
       true,
       `sitemap URL ${pathname} is not marked cacheable in proxy.ts`,
     );
-    if (pathname !== "/") {
-      assert.equal(
-        matchesNextHeader(nextHeaders, pathname),
-        true,
-        `sitemap URL ${pathname} is missing publicHtmlHeaders in next.config.ts`,
-      );
-      assert.equal(
-        vercelVaryRules.some((re) => re.test(pathname)),
-        true,
-        `sitemap URL ${pathname} is missing Vary: Accept rule in vercel.json`,
-      );
-    }
+    assert.equal(
+      matchesNextHeader(nextHeaders, pathname),
+      true,
+      `sitemap URL ${pathname} is missing publicHtmlHeaders in next.config.ts`,
+    );
+    assert.equal(
+      vercelVaryRules.some((re) => re.test(pathname)),
+      true,
+      `sitemap URL ${pathname} is missing Vary: Accept rule in vercel.json`,
+    );
 
     const md = markdownMod.markdownFor(pathname);
     assert.ok(
@@ -433,4 +434,113 @@ export const PLANNER_SEED_PLACES = [
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("Option A App-Router coverage, root / parity, sitemap/markdown coverage, and homepage bundle-isolation gates", () => {
+  const liveCoverage = checkAppRouterCoverage(repoRoot);
+  assert.equal(liveCoverage.ok, true, `App Router coverage drift:\n${liveCoverage.errors.join("\n")}`);
+  assert.ok(liveCoverage.staticRoutesChecked >= 25, `expected >= 25 static App Router routes, got ${liveCoverage.staticRoutesChecked}`);
+
+  const liveIsolation = checkHomepageBundleIsolation(repoRoot);
+  assert.equal(liveIsolation.ok, true, `Homepage bundle boundary violation:\n${liveIsolation.errors.join("\n")}`);
+  assert.ok(liveIsolation.filesChecked >= 5, `expected >= 5 checked homepage files, got ${liveIsolation.filesChecked}`);
+
+  // All 10 Option A routes exist in sitemap.ts and return non-empty markdownFor()
+  const sitemapPathnames = new Set(sitemapMod.default().map((e) => new URL(e.url).pathname));
+  for (const route of OPTION_A_REQUIRED_ROUTES) {
+    assert.equal(sitemapPathnames.has(route), true, `sitemap.ts missing Option A route ${route}`);
+    const md = markdownMod.markdownFor(route);
+    assert.ok(typeof md === "string" && md.trim().length > 100, `markdownFor(${route}) returned empty/short markdown`);
+  }
+
+  // Synthetic negative probes for App-Router coverage (missing /en in proxy & /app in vercel) and homepage bundle isolation
+  const dir = mkdtempSync(join(tmpdir(), "savvy-option-a-gates-"));
+  try {
+    for (const route of OPTION_A_REQUIRED_ROUTES) {
+      const pageDir = route === "/" ? join(dir, "app") : join(dir, "app", route.slice(1));
+      mkdirSync(pageDir, { recursive: true });
+      writeFileSync(join(pageDir, "page.tsx"), "export default function Page() { return null; }\n");
+    }
+    mkdirSync(join(dir, "app/components"), { recursive: true });
+    writeFileSync(
+      join(dir, "app/page.tsx"),
+      'import { Helper } from "./components/Helper";\nexport default function Home() { return <Helper />; }\n',
+    );
+    writeFileSync(
+      join(dir, "app/components/Helper.tsx"),
+      'import { ExploreClient } from "../explore/ExploreClient";\nexport const Helper = ExploreClient;\n',
+    );
+    writeFileSync(
+      join(dir, "proxy.ts"),
+      `export function isPublicCacheableHtmlPath(path: string): boolean {
+  return path === "/" || path === "/app" || path.startsWith("/en/") || path === "/zh-cn" || path.startsWith("/zh-cn/") || path === "/ja" || path.startsWith("/ja/") || path === "/ko" || path.startsWith("/ko/");
+}
+`,
+    );
+    writeFileSync(
+      join(dir, "next.config.ts"),
+      `const nextConfig = {
+  async headers() {
+    const publicHtmlHeaders = [];
+    return [
+      { source: "/", headers: publicHtmlHeaders },
+      { source: "/app", headers: publicHtmlHeaders },
+      { source: "/zh-cn/:path*", headers: publicHtmlHeaders },
+      { source: "/en/:path*", headers: publicHtmlHeaders },
+      { source: "/ja/:path*", headers: publicHtmlHeaders },
+      { source: "/ko/:path*", headers: publicHtmlHeaders },
+    ];
+  },
+};
+export default nextConfig;
+`,
+    );
+    writeFileSync(
+      join(dir, "vercel.json"),
+      JSON.stringify({
+        headers: [
+          { source: "/", headers: [{ key: "Vary", value: "Accept" }] },
+          { source: "/(zh-cn|en|ja|ko)(/.*)?", headers: [{ key: "Vary", value: "Accept" }] },
+        ],
+      }),
+    );
+
+    const covProbe = checkAppRouterCoverage(dir);
+    assert.equal(covProbe.ok, false);
+    assert.ok(covProbe.errors.some((e) => e.includes("/en ") && e.includes("proxy.ts")));
+    assert.ok(covProbe.errors.some((e) => e.includes("/app ") && e.includes("vercel.json")));
+
+    const isoProbe = checkHomepageBundleIsolation(dir);
+    assert.equal(isoProbe.ok, false);
+    assert.ok(isoProbe.errors.some((e) => e.includes("Helper.tsx") && e.includes("ExploreClient")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("verify-evidence.mjs DEFAULT_ROUTES match live non-redirecting sitemap routes and validateJsonLdBlocks rejects bad JSON-LD", async () => {
+  const { DEFAULT_ROUTES, validateJsonLdBlocks } = await import("../../scripts/verify-evidence.mjs");
+  const sitemapPathnames = new Set(sitemapMod.default().map((e) => new URL(e.url).pathname));
+  const redirects = await nextConfigMod.default.redirects();
+
+  assert.ok(DEFAULT_ROUTES.includes("/"));
+  assert.ok(DEFAULT_ROUTES.includes("/app"));
+  assert.ok(DEFAULT_ROUTES.includes("/explore"));
+  assert.ok(DEFAULT_ROUTES.includes("/metro"));
+  assert.equal(DEFAULT_ROUTES.includes("/zh-tw"), false, "redirecting /zh-tw must not be in DEFAULT_ROUTES");
+
+  for (const route of DEFAULT_ROUTES) {
+    assert.equal(sitemapPathnames.has(route), true, `DEFAULT_ROUTES entry ${route} missing from sitemap.ts`);
+    assert.equal(
+      redirects.some((r) => !r.has && r.source === route),
+      false,
+      `DEFAULT_ROUTES entry ${route} must not be shadowed by a redirect`,
+    );
+  }
+
+  assert.equal(validateJsonLdBlocks(['{"@context":"https://schema.org","@type":"WebSite"}']).ok, true);
+  assert.equal(validateJsonLdBlocks(['{"@context":"https://schema.org","@graph":[{"@type":"Organization"}]}']).ok, true);
+  assert.equal(validateJsonLdBlocks([]).ok, false);
+  assert.equal(validateJsonLdBlocks(["{not valid json"]).ok, false);
+  assert.equal(validateJsonLdBlocks(['{"foo":"bar"}']).ok, false);
 });

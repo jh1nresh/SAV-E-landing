@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -111,4 +111,58 @@ test("ignore command exit code skips a docs-only diff and builds an app diff", (
   const docsRename = run({ VERCEL_GIT_PREVIOUS_SHA: noted, VERCEL_GIT_COMMIT_SHA: renamed, VERCEL_GIT_COMMIT_REF: "cursor/docs-rename-5e95" });
   assert.equal(docsRename.status, 0, docsRename.stderr);
   rmSync(cwd, { recursive: true, force: true });
+});
+
+function findUnguardedGitCommitTests(testsDir) {
+  const violations = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (entry.isFile() && entry.name.endsWith(".mjs")) {
+        const src = readFileSync(full, "utf8");
+        const stripped = src
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .replace(/\/\/[^\n]*/g, "");
+        const invokesGit =
+          /(?:execFileSync|spawnSync|execSync)\s*\(\s*["']git["']/.test(stripped) &&
+          /(?:["']commit["']|git\s+[^`"'\n]*\bcommit\b)/.test(stripped);
+        if (!invokesGit) continue;
+        const disablesGpgSign =
+          /commit\.gpgsign\s*=\s*false/i.test(stripped) ||
+          /["']commit\.gpgsign["']\s*,\s*["']false["']/i.test(stripped);
+        if (!disablesGpgSign) {
+          violations.push(
+            `${full}: invokes git commit without disabling commit.gpgsign (pass -c commit.gpgsign=false or git config commit.gpgsign false so tests never hang on SSH/GPG signing)`,
+          );
+        }
+      }
+    }
+  };
+  walk(testsDir);
+  return violations;
+}
+
+test("hermetic git guard: every test running git commit disables commit.gpgsign and rejects unguarded git commits", () => {
+  const liveViolations = findUnguardedGitCommitTests(join(repoRoot, "tests"));
+  assert.deepEqual(liveViolations, []);
+
+  // Synthetic negative probe
+  const dir = mkdtempSync(join(tmpdir(), "git-hermetic-probe-"));
+  try {
+    writeFileSync(
+      join(dir, "bad.test.mjs"),
+      `import { execFileSync } from "node:child_process";\nexecFileSync("git", ["commit", "-m", "boom"]);\n`,
+    );
+    writeFileSync(
+      join(dir, "good.test.mjs"),
+      `import { execFileSync } from "node:child_process";\nexecFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", "ok"]);\n`,
+    );
+    const probe = findUnguardedGitCommitTests(dir);
+    assert.equal(probe.length, 1);
+    assert.match(probe[0], /bad\.test\.mjs.*commit\.gpgsign/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

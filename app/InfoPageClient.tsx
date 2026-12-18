@@ -1,6 +1,12 @@
 "use client";
 
-import { infoPagesByLang, SITE_ORIGIN, type InfoPageKey } from "../lib/site-content";
+import {
+  ABOUT_FAQ_BY_LOCALE,
+  ABOUT_KEY_FACTS_BY_LOCALE,
+  infoPagesByLang,
+  SITE_ORIGIN,
+  type InfoPageKey,
+} from "../lib/site-content";
 import { hrefWithLang, pickLang } from "./site";
 import { useSiteLang } from "./SiteChrome";
 
@@ -89,6 +95,98 @@ export function InfoPageClient({ name }: { name: InfoPageKey }) {
           <p>{section.text}</p>
         </div>
       ))}
+      {name === "about" && (
+        <>
+          <section aria-labelledby="about-key-facts-heading">
+            <h2 id="about-key-facts-heading">
+              {pickLang(
+                {
+                  "zh-Hant": "重點事實速查表",
+                  "zh-Hans": "重点事实速查表",
+                  en: "Key Facts",
+                  ja: "基本情報（Key Facts）",
+                  ko: "핵심 정보 (Key Facts)",
+                },
+                activeLang,
+              )}
+            </h2>
+            <div style={{ overflowX: "auto", margin: "12px 0 20px" }}>
+              <table
+                style={{
+                  width: "100%",
+                  borderCollapse: "collapse",
+                  fontSize: "0.95rem",
+                  textAlign: "left",
+                }}
+              >
+                <thead>
+                  <tr>
+                    <th style={{ padding: "8px 12px 8px 0", borderBottom: "1px solid currentColor" }}>
+                      {pickLang(
+                        { "zh-Hant": "項目", "zh-Hans": "项目", en: "Attribute", ja: "項目", ko: "항목" },
+                        activeLang,
+                      )}
+                    </th>
+                    <th style={{ padding: "8px 0", borderBottom: "1px solid currentColor" }}>
+                      {pickLang(
+                        { "zh-Hant": "說明", "zh-Hans": "说明", en: "Verified Detail", ja: "詳細", ko: "내용" },
+                        activeLang,
+                      )}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ABOUT_KEY_FACTS_BY_LOCALE[activeLang].map((row) => (
+                    <tr key={row.label}>
+                      <th
+                        scope="row"
+                        style={{
+                          padding: "8px 12px 8px 0",
+                          borderBottom: "1px solid rgba(128,128,128,0.22)",
+                          whiteSpace: "nowrap",
+                          verticalAlign: "top",
+                          fontWeight: 600,
+                        }}
+                      >
+                        {row.label}
+                      </th>
+                      <td
+                        style={{
+                          padding: "8px 0",
+                          borderBottom: "1px solid rgba(128,128,128,0.22)",
+                          verticalAlign: "top",
+                        }}
+                      >
+                        {row.value}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section aria-labelledby="about-faq-heading">
+            <h2 id="about-faq-heading">
+              {pickLang(
+                {
+                  "zh-Hant": "常見問題",
+                  "zh-Hans": "常见问题",
+                  en: "Frequently Asked Questions",
+                  ja: "よくある質問",
+                  ko: "자주 묻는 질문",
+                },
+                activeLang,
+              )}
+            </h2>
+            {ABOUT_FAQ_BY_LOCALE[activeLang].map((faq) => (
+              <div key={faq.question}>
+                <h3>{faq.question}</h3>
+                <p>{faq.answer}</p>
+              </div>
+            ))}
+          </section>
+        </>
+      )}
       <p>
         <a href={hrefWithLang("/support", lang)}>{pickLang(LINK_LABELS.support, activeLang)}</a>
         {" · "}

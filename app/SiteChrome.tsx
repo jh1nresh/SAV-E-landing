@@ -12,12 +12,14 @@ import {
   type ReactNode,
 } from "react";
 import {
-  APP_STORE_URL,
   SITE_LANG_OPTIONS,
   hrefWithLang,
+  localeFromPathname,
+  localePathPrefix,
   parseSiteLang,
   parseSiteLangStrict,
   pickLang,
+  resolveLocaleNavigationPath,
   type SiteLang,
 } from "./site";
 
@@ -59,7 +61,7 @@ function resolveMultiLang(props: MultiLangProps, lang: SiteLang): string {
 }
 
 function syncThemeColor(theme: "dark" | "light") {
-  const color = theme === "dark" ? "#0a0a09" : "#faf9f4";
+  const color = theme === "dark" ? "#0a0a0a" : "#ffffff";
   const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
   if (metas.length === 0) {
     const meta = document.createElement("meta");
@@ -74,29 +76,33 @@ function syncThemeColor(theme: "dark" | "light") {
 }
 
 export function BilingualText(props: MultiLangProps) {
-  const { lang, hydrated } = useSiteLang();
-  if (hydrated) return <>{resolveMultiLang(props, lang)}</>;
-  return (
-    <>
-      <span className="zh">{props.zh}</span>
-      <span className="zh-hans">{props.zhHans ?? props.zh}</span>
-      <span className="en">{props.en}</span>
-      <span className="ja">{props.ja ?? props.en}</span>
-      <span className="ko">{props.ko ?? props.en}</span>
-    </>
-  );
-}
-
-export function LocalizedText(props: MultiLangProps) {
   const { lang } = useSiteLang();
   return <>{resolveMultiLang(props, lang)}</>;
 }
+
+export const LocalizedText = BilingualText;
 
 export function DocumentTitleSync(props: MultiLangProps) {
   const { lang } = useSiteLang();
   const { zh, zhHans, en, ja, ko } = props;
   useEffect(() => {
-    document.title = resolveMultiLang({ zh, zhHans, en, ja, ko }, lang);
+    const expected = resolveMultiLang({ zh, zhHans, en, ja, ko }, lang);
+    const apply = () => {
+      if (document.title !== expected) {
+        document.title = expected;
+      }
+    };
+    apply();
+    if (typeof MutationObserver === "undefined" || !document.head) return;
+    // Next.js 16 async generateMetadata() can stream <title> after client hydration,
+    // clobbering the translated document.title; keep it synchronized while mounted.
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    return () => observer.disconnect();
   }, [lang, zh, zhHans, en, ja, ko]);
   return null;
 }
@@ -111,16 +117,15 @@ function persistLang(lang: SiteLang) {
 
 export function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [lang, setLangState] = useState<SiteLang>("zh-Hant");
+  const routeDefaultLang: SiteLang = localeFromPathname(pathname) ?? "zh-Hant";
+  const [lang, setLangState] = useState<SiteLang>(routeDefaultLang);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     const read = (): SiteLang => {
       const param = parseSiteLangStrict(new URLSearchParams(window.location.search).get("lang"));
       if (param) return param;
-      return window.location.pathname === "/en" || window.location.pathname.startsWith("/en/")
-        ? "en"
-        : "zh-Hant";
+      return localeFromPathname(window.location.pathname) ?? "zh-Hant";
     };
     const sync = () => {
       const next = read();
@@ -138,30 +143,25 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem("savvy.workspace.locale", next);
     } catch {}
-    if (
-      (next === "en" || next === "ja" || next === "ko") &&
-      (currentPath === "/zh-tw/travel" || currentPath.startsWith("/zh-tw/travel/"))
-    ) {
-      const enLink = document.querySelector<HTMLLinkElement>('link[rel="alternate"][hreflang="en"]');
-      if (enLink?.href) {
-        const target = new URL(enLink.href, window.location.origin);
-        if (target.pathname.startsWith("/en/")) {
-          const nextPath = next === "en" ? target.pathname : hrefWithLang(target.pathname, next);
-          window.location.assign(`${nextPath}${window.location.hash}`);
-          return;
-        }
+    const alternates: Partial<Record<SiteLang, string>> = {};
+    document
+      .querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]')
+      .forEach((linkEl) => {
+        const hrefLang = parseSiteLangStrict(linkEl.getAttribute("hreflang"));
+        if (!hrefLang || !linkEl.href) return;
+        try {
+          const parsed = new URL(linkEl.href, window.location.origin);
+          if (parsed.origin === window.location.origin) {
+            alternates[hrefLang] = parsed.pathname;
+          }
+        } catch {}
+      });
+    const navPath = resolveLocaleNavigationPath(currentPath, next, alternates);
+    if (navPath) {
+      if (navPath !== currentPath || window.location.search) {
+        window.location.assign(`${navPath}${window.location.hash}`);
+        return;
       }
-    }
-    if (
-      (next === "zh-Hant" || next === "zh-Hans") &&
-      (currentPath === "/en/travel" || currentPath.startsWith("/en/travel/"))
-    ) {
-      const zhLink = document.querySelector<HTMLLinkElement>('link[rel="alternate"][hreflang="zh-Hant"]');
-      const targetPath = zhLink?.href
-        ? new URL(zhLink.href, window.location.origin).pathname
-        : currentPath.replace(/^\/en\//, "/zh-tw/");
-      window.location.assign(`${hrefWithLang(targetPath, next)}${window.location.hash}`);
-      return;
     }
     setLangState(next);
     persistLang(next);
@@ -260,8 +260,10 @@ function useThemeMode() {
   useEffect(() => {
     const update = () => {
       const current = document.documentElement.dataset.theme;
-      setDark(current === "dark");
+      const isDark = current === "dark";
+      setDark(isDark);
       if (current === "dark" || current === "light") syncThemeColor(current);
+      else syncThemeColor("light");
     };
     update();
     const observer = new MutationObserver(update);
@@ -301,16 +303,18 @@ function SiteNav() {
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [menuOpen]);
 
+  const homeHref = lang === "zh-Hant" ? "/" : localePathPrefix(lang);
+  const appHref = lang === "zh-Hant" ? "/app" : `${localePathPrefix(lang)}/app`;
+
   const primaryNav = [
-    { key: "home", href: "/", zh: "Home", zhHans: "Home", en: "Home", ja: "Home", ko: "Home" },
     { key: "explore", href: "/explore", zh: "探索", zhHans: "探索", en: "Explore", ja: "探索", ko: "탐색" },
     { key: "metro", href: "/metro", zh: "捷運美食", zhHans: "地铁美食", en: "Metro", ja: "駅グルメ", ko: "역 맛집" },
     { key: "travel", href: "/zh-tw/travel", enHref: "/en/travel", zh: "旅行攻略", zhHans: "旅行攻略", en: "Travel", ja: "旅ガイド", ko: "여행" },
     { key: "posts", href: "/zh-tw/posts", zh: "城市貼文", zhHans: "城市贴文", en: "Posts", ja: "街ポスト", ko: "포스트" },
+    { key: "app", href: "/app", zh: "App", zhHans: "App", en: "App", ja: "アプリ", ko: "앱" },
   ] as const;
   const primaryLinks = primaryNav.map((item) => {
     const isCurrent =
-      (item.key === "home" && pathname === "/") ||
       (item.key === "explore" &&
         (pathname === "/explore" ||
           pathname.startsWith("/explore/") ||
@@ -319,21 +323,19 @@ function SiteNav() {
         (pathname === "/metro" ||
           pathname.startsWith("/metro/") ||
           pathname === "/shanghai" ||
-          pathname.startsWith("/shanghai/"))) ||
+          pathname.startsWith("/shanghai/") ||
+          /^\/(?:zh-cn|en|ja|ko)\/metro(?:\/|$)/.test(pathname))) ||
       (item.key === "travel" &&
-        (pathname === "/zh-tw/travel" ||
-          pathname.startsWith("/zh-tw/travel/") ||
-          pathname === "/en/travel" ||
-          pathname.startsWith("/en/travel/"))) ||
-      (item.key === "posts" && (pathname === "/zh-tw/posts" || pathname.startsWith("/zh-tw/posts/")));
+        /^\/(?:zh-tw|zh-cn|en|ja|ko)\/travel(?:\/|$)/.test(pathname)) ||
+      (item.key === "posts" && (pathname === "/zh-tw/posts" || pathname.startsWith("/zh-tw/posts/"))) ||
+      (item.key === "app" &&
+        (pathname === "/app" || /^\/(?:zh-tw|zh-cn|en|ja|ko)\/app$/.test(pathname)));
     const resolvedHref =
-      "enHref" in item
-        ? lang === "en"
-          ? item.enHref
-          : lang === "ja" || lang === "ko"
-            ? hrefWithLang(item.enHref, lang)
-            : hrefWithLang(item.href, lang)
-        : hrefWithLang(item.href, lang);
+      item.key === "travel"
+        ? `${localePathPrefix(lang)}/travel`
+        : item.key === "app"
+          ? appHref
+          : hrefWithLang(item.href, lang);
     return (
       <a key={item.key} href={resolvedHref} aria-current={isCurrent ? "page" : undefined}>
         <BilingualText zh={item.zh} zhHans={item.zhHans} en={item.en} ja={item.ja} ko={item.ko} />
@@ -346,7 +348,7 @@ function SiteNav() {
   return (
     <header className="site-chrome">
       <nav className="top editorial-nav" aria-label={pickLang(NAV_ARIA.mainNav, lang)}>
-        <a className="brand" href={hrefWithLang("/", lang)} aria-label={pickLang(NAV_ARIA.home, lang)}>
+        <a className="brand" href={homeHref} aria-label={pickLang(NAV_ARIA.home, lang)}>
           <img className="brand-icon" src="/icon.png" alt="" width={28} height={28} />
           <img className="brand-wordmark" src="/assets/savvy-wordmark.webp" alt="Savvy" width={66} height={22} />
         </a>
@@ -381,19 +383,13 @@ function SiteNav() {
               />
             </svg>
           </button>
-          <a
-            className="header-cta app-download"
-            href={APP_STORE_URL}
-            data-swap="appstore-url"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a className="header-cta app-download" href={appHref}>
             <BilingualText
-              zh="預購 iOS App"
-              zhHans="预订 iOS App"
-              en="Pre-Order App"
-              ja="Appを予約"
-              ko="앱 사전 예약"
+              zh="下載 App"
+              zhHans="下载 App"
+              en="Download App"
+              ja="アプリ"
+              ko="앱 다운로드"
             />
           </a>
         </div>
@@ -426,6 +422,8 @@ function SiteNav() {
             <button
               type="button"
               className="mobile-nav-theme"
+              role="switch"
+              aria-checked={dark}
               onClick={toggleTheme}
             >
               <span>{darkLabel}</span>
@@ -605,138 +603,184 @@ function SiteFooter() {
 
   return (
     <footer className="site">
-      <nav className="editorial-links" aria-label={pickLang(NAV_ARIA.resources, lang)}>
-        <a href={hrefWithLang("/explore", lang)}>
-          <BilingualText
-            zh="無業配創作者地圖"
-            zhHans="无广创作者地图"
-            en="Creator Map"
-            ja="広告なしマップ"
-            ko="광고 없는 지도"
-          />
-        </a>
-        <a href="/zh-tw/travel" lang="zh-Hant">旅行攻略</a>
-        <a href="/en/travel" lang="en">Travel Guides</a>
-        <a href={hrefWithLang("/zh-tw/posts", lang)}>
-          <BilingualText zh="城市貼文" zhHans="城市贴文" en="City Posts" ja="街ポスト" ko="도시 포스트" />
-        </a>
-        <a href={hrefWithLang("/zh-tw/guides", lang)}>
-          <BilingualText
-            zh="收藏整理指南（繁體中文）"
-            zhHans="收藏整理指南（繁体中文）"
-            en="Saving Guides (zh-Hant)"
-            ja="保存・整理ガイド（繁体字）"
-            ko="저장·정리 가이드 (번체)"
-          />
-        </a>
-        <a href={hrefWithLang("/metro", lang)}>
-          <BilingualText
-            zh="台北捷運美食"
-            zhHans="台北捷运美食"
-            en="Taipei MRT Food"
-            ja="台北MRTグルメ"
-            ko="타이베이 MRT 맛집"
-          />
-        </a>
-        <a href={hrefWithLang("/shanghai", lang)}>
-          <BilingualText
-            zh="上海地鐵美食"
-            zhHans="上海地铁美食"
-            en="Shanghai Metro Food"
-            ja="上海地下鉄グルメ"
-            ko="상하이 지하철 맛집"
-          />
-        </a>
-        <a href={hrefWithLang("/explore?tab=planner", lang)}>
-          <BilingualText
-            zh="行程工作台"
-            zhHans="行程工作台"
-            en="Trip Planner"
-            ja="旅程プランナー"
-            ko="여행 플래너"
-          />
-        </a>
-        <a href={hrefWithLang("/privacy", lang)}>
-          <BilingualText
-            zh="Savvy 隱私權政策"
-            zhHans="Savvy 隐私政策"
-            en="Savvy Privacy Policy"
-            ja="Savvy プライバシーポリシー"
-            ko="Savvy 개인정보처리방침"
-          />
-        </a>
-        <a href={hrefWithLang("/terms", lang)}>
-          <BilingualText
-            zh="Savvy 服務條款"
-            zhHans="Savvy 服务条款"
-            en="Savvy Terms of Use"
-            ja="Savvy 利用規約"
-            ko="Savvy 이용약관"
-          />
-        </a>
-        <a href={hrefWithLang("/support", lang)}>
-          <BilingualText
-            zh="Savvy 支援"
-            zhHans="Savvy 支持"
-            en="Savvy Support"
-            ja="Savvy サポート"
-            ko="Savvy 고객지원"
-          />
-        </a>
-      </nav>
-      <nav className="editorial-social" aria-label={pickLang(NAV_ARIA.social, lang)}>
-        <a href="https://x.com/savvysave_" aria-label="X" title="X" rel="noopener noreferrer">
-          <svg aria-hidden="true" focusable="false">
-            <use href="/trips/assets/savvy-social-icons.svg#x" />
-          </svg>
-        </a>
-        <a href="https://www.instagram.com/savvysave_/" aria-label="Instagram" title="Instagram" rel="noopener noreferrer">
-          <svg aria-hidden="true" focusable="false">
-            <use href="/trips/assets/savvy-social-icons.svg#instagram" />
-          </svg>
-        </a>
-        <a href="https://www.threads.com/@savvysave_" aria-label="Threads" title="Threads" rel="noopener noreferrer">
-          <svg aria-hidden="true" focusable="false">
-            <use href="/trips/assets/savvy-social-icons.svg#threads" />
-          </svg>
-        </a>
-        <a
-          href="https://xhslink.cn/o/19TJXmbP1bp"
-          aria-label={pickLang(NAV_ARIA.rednote, lang)}
-          title={pickLang(NAV_ARIA.rednote, lang)}
-          rel="noopener noreferrer"
-        >
-          <svg className="social-rednote" aria-hidden="true" focusable="false">
-            <use href="/trips/assets/savvy-social-icons.svg#xiaohongshu" />
-          </svg>
-        </a>
-      </nav>
-      <a href={hrefWithLang("/about", lang)}>
-        <BilingualText zh="關於 Savvy" zhHans="关于 Savvy" en="About Savvy" ja="Savvy について" ko="Savvy 소개" />
-      </a>
-      <a href={hrefWithLang("/contact", lang)}>
-        <BilingualText zh="聯絡我們" zhHans="联系我们" en="Contact" ja="お問い合わせ" ko="문의하기" />
-      </a>
-      <a href={hrefWithLang("/docs", lang)}>
-        <BilingualText
-          zh="Savvy API 文件"
-          zhHans="Savvy API 文档"
-          en="Savvy API documentation"
-          ja="Savvy API ドキュメント"
-          ko="Savvy API 문서"
-        />
-      </a>
-      <a href="https://github.com/jh1nresh/SAV-E-landing">GitHub</a>
-      <span>Savvy (savvy.jeezlabs.io) · JeezLabs</span>
-      <p>
-        <a
-          href="https://www.openstreetmap.org/copyright"
-          rel="noopener noreferrer"
-          data-testid="osm-attribution"
-        >
-          Map data © OpenStreetMap contributors
-        </a>
-      </p>
+      <div className="site-footer-inner">
+        <div className="site-footer-brand">
+          <a
+            className="brand site-footer-logo"
+            href={lang === "zh-Hant" ? "/" : localePathPrefix(lang)}
+            aria-label={pickLang(NAV_ARIA.home, lang)}
+          >
+            <img className="brand-icon" src="/icon.png" alt="" width={22} height={22} />
+            <img className="brand-wordmark" src="/assets/savvy-wordmark.webp" alt="Savvy" width={54} height={18} />
+          </a>
+
+          <nav className="editorial-social" aria-label={pickLang(NAV_ARIA.social, lang)}>
+            <a href="https://x.com/savvysave_" aria-label="X" title="X" rel="noopener noreferrer">
+              <svg aria-hidden="true" focusable="false">
+                <use href="/trips/assets/savvy-social-icons.svg#x" />
+              </svg>
+            </a>
+            <a href="https://www.instagram.com/savvysave_/" aria-label="Instagram" title="Instagram" rel="noopener noreferrer">
+              <svg aria-hidden="true" focusable="false">
+                <use href="/trips/assets/savvy-social-icons.svg#instagram" />
+              </svg>
+            </a>
+            <a href="https://www.threads.com/@savvysave_" aria-label="Threads" title="Threads" rel="noopener noreferrer">
+              <svg aria-hidden="true" focusable="false">
+                <use href="/trips/assets/savvy-social-icons.svg#threads" />
+              </svg>
+            </a>
+            <a
+              href="https://xhslink.cn/o/19TJXmbP1bp"
+              aria-label={pickLang(NAV_ARIA.rednote, lang)}
+              title={pickLang(NAV_ARIA.rednote, lang)}
+              rel="noopener noreferrer"
+            >
+              <svg className="social-rednote" aria-hidden="true" focusable="false">
+                <use href="/trips/assets/savvy-social-icons.svg#xiaohongshu" />
+              </svg>
+            </a>
+          </nav>
+
+          <div className="site-footer-meta">
+            <span>Savvy (savvy.jeezlabs.io) · JeezLabs</span>
+            <p className="site-footer-osm">
+              <a
+                href="https://www.openstreetmap.org/copyright"
+                rel="noopener noreferrer"
+                data-testid="osm-attribution"
+              >
+                Map data © OpenStreetMap contributors
+              </a>
+            </p>
+          </div>
+        </div>
+
+        <nav className="editorial-links site-footer-cols" aria-label={pickLang(NAV_ARIA.resources, lang)}>
+          <div className="site-footer-col">
+            <p className="site-footer-col-title">
+              <BilingualText zh="探索地圖" zhHans="探索地图" en="Explore" ja="探索" ko="탐색" />
+            </p>
+            <a href={lang === "zh-Hant" ? "/app" : `${localePathPrefix(lang)}/app`}>
+              <BilingualText
+                zh="Savvy iOS App"
+                zhHans="Savvy iOS App"
+                en="Savvy iOS App"
+                ja="Savvy iOS アプリ"
+                ko="Savvy iOS 앱"
+              />
+            </a>
+            <a href={hrefWithLang("/explore", lang)}>
+              <BilingualText
+                zh="無業配創作者地圖"
+                zhHans="无广创作者地图"
+                en="Creator Map"
+                ja="広告なしマップ"
+                ko="광고 없는 지도"
+              />
+            </a>
+            <a href={hrefWithLang("/metro", lang)}>
+              <BilingualText
+                zh="台北捷運美食"
+                zhHans="台北捷运美食"
+                en="Taipei MRT Food"
+                ja="台北MRTグルメ"
+                ko="타이베이 MRT 맛집"
+              />
+            </a>
+            <a href={hrefWithLang("/shanghai", lang)}>
+              <BilingualText
+                zh="上海地鐵美食"
+                zhHans="上海地铁美食"
+                en="Shanghai Metro Food"
+                ja="上海地下鉄グルメ"
+                ko="상하이 지하철 맛집"
+              />
+            </a>
+            <a href={hrefWithLang("/explore?tab=planner", lang)}>
+              <BilingualText
+                zh="行程工作台"
+                zhHans="行程工作台"
+                en="Trip Planner"
+                ja="旅程プランナー"
+                ko="여행 플래너"
+              />
+            </a>
+            <a href={hrefWithLang("/docs", lang)}>
+              <BilingualText
+                zh="Savvy API 文件"
+                zhHans="Savvy API 文档"
+                en="Savvy API documentation"
+                ja="Savvy API ドキュメント"
+                ko="Savvy API 문서"
+              />
+            </a>
+          </div>
+
+          <div className="site-footer-col">
+            <p className="site-footer-col-title">
+              <BilingualText zh="攻略指南" zhHans="攻略指南" en="Guides" ja="ガイド" ko="가이드" />
+            </p>
+            <a href="/zh-tw/travel" lang="zh-Hant">旅行攻略（繁中）</a>
+            <a href="/zh-cn/travel" lang="zh-Hans">旅行攻略（简中）</a>
+            <a href="/en/travel" lang="en">Travel Guides</a>
+            <a href="/ja/travel" lang="ja">旅行ガイド</a>
+            <a href="/ko/travel" lang="ko">여행 가이드</a>
+            <a href={hrefWithLang("/zh-tw/posts", lang)}>
+              <BilingualText zh="城市貼文" zhHans="城市贴文" en="City Posts" ja="街ポスト" ko="도시 포스트" />
+            </a>
+            <a href={`${localePathPrefix(lang)}/guides`}>
+              <BilingualText
+                zh="收藏整理指南"
+                zhHans="收藏整理指南"
+                en="Saving Guides"
+                ja="保存・整理ガイド"
+                ko="저장·정리 가이드"
+              />
+            </a>
+          </div>
+
+          <div className="site-footer-col">
+            <p className="site-footer-col-title">
+              <BilingualText zh="關於與條款" zhHans="关于与条款" en="Company & Legal" ja="運営・規約" ko="정보 및 약관" />
+            </p>
+            <a href={hrefWithLang("/about", lang)}>
+              <BilingualText zh="關於 Savvy" zhHans="关于 Savvy" en="About Savvy" ja="Savvy について" ko="Savvy 소개" />
+            </a>
+            <a href={hrefWithLang("/contact", lang)}>
+              <BilingualText zh="聯絡我們" zhHans="联系我们" en="Contact" ja="お問い合わせ" ko="문의하기" />
+            </a>
+            <a href={hrefWithLang("/support", lang)}>
+              <BilingualText
+                zh="Savvy 支援"
+                zhHans="Savvy 支持"
+                en="Savvy Support"
+                ja="Savvy サポート"
+                ko="Savvy 고객지원"
+              />
+            </a>
+            <a href={hrefWithLang("/privacy", lang)}>
+              <BilingualText
+                zh="Savvy 隱私權政策"
+                zhHans="Savvy 隐私政策"
+                en="Savvy Privacy Policy"
+                ja="Savvy プライバシーポリシー"
+                ko="Savvy 개인정보처리방침"
+              />
+            </a>
+            <a href={hrefWithLang("/terms", lang)}>
+              <BilingualText
+                zh="Savvy 服務條款"
+                zhHans="Savvy 服务条款"
+                en="Savvy Terms of Use"
+                ja="Savvy 利用規約"
+                ko="Savvy 이용약관"
+              />
+            </a>
+            <a href="https://github.com/jh1nresh/SAV-E-landing">GitHub</a>
+          </div>
+        </nav>
+      </div>
     </footer>
   );
 }

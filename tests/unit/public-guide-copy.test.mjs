@@ -16,6 +16,7 @@ test("only explicit editorial names and the guide slug are exempt", () => {
     "Google アカウント",
     "Google 계정",
     "/zh-tw/guides/import-google-maps-saves",
+    "/en/guides/google-maps-saved-places-alternatives",
     "guide_import-google-maps-saves_klook",
   ]) {
     assert.equal(hasUnapprovedVendorMention(text), false, text);

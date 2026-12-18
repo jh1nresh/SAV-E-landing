@@ -31,10 +31,27 @@ for (const width of [390, 1280]) {
             "href",
             `${origin}/en/guides/best-apps-save-restaurants-from-instagram-reels-to-map`,
           );
+        } else if (path === `${root}/food-creator-consensus-data-report-2026`) {
+          await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+            "href",
+            `${origin}/en/guides/food-creator-consensus-data-report-2026`,
+          );
         } else {
-          await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
+          const slug = path.slice(`${root}/`.length);
+          await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(3);
+          await expect(page.locator('link[rel="alternate"][hreflang="zh-Hant"]')).toHaveAttribute(
+            "href",
+            `${origin}${path}`,
+          );
+          await expect(page.locator('link[rel="alternate"][hreflang="zh-Hans"]')).toHaveAttribute(
+            "href",
+            `${origin}/zh-cn/guides/${slug}`,
+          );
+          await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveCount(0);
         }
         const overflow = await page.evaluate(() => ({ page: document.documentElement.scrollWidth > innerWidth, elements: [...document.querySelectorAll("main *")].filter(el => {
+          const scrollContainer = el.closest(".guide-table-scroll");
+          if (scrollContainer && scrollContainer !== el) return false;
           const r = el.getBoundingClientRect(); return r.width > 0 && (r.left < -1 || r.right > innerWidth + 1);
         }).map(el => el.tagName) }));
         expect(overflow).toEqual({ page: false, elements: [] });
@@ -44,7 +61,8 @@ for (const width of [390, 1280]) {
           for (const section of guide.sections) await expect(page.getByRole("heading", { name: section.heading, exact: true })).toBeVisible();
           await expect(page.locator(".guide-next").getByRole("button", { name: "TestFlight 搶先試用" })).toBeVisible();
           await expect(page.locator('.guide-next a[href*="apps.apple.com/app/savvy-turn-links-into-pins/id6769216556"]')).toHaveCount(1);
-          await expect(page.locator("article")).toContainText("測試版操作參考");
+          await expect(page.locator("article")).toContainText("Jhin（Savvy 編輯部）");
+          await expect(page.locator("article")).toContainText("iOS 操作參考");
           await expect(page.locator("article")).toContainText("Map Stamp");
           for (const entry of guides.filter(g => g.slug !== guide.slug)) await expect(page.locator(`a[href="${root}/${entry.slug}"]`)).toBeVisible();
         }
@@ -83,9 +101,11 @@ test("guide links, keyboard navigation and sitemap use only public canonical pag
     expect(exploreCityUrls).toContain(`${origin}/explore/${slug}`);
   }
   const placeUrls = urls.filter(url => url.startsWith(`${origin}/place/`));
-  expect(placeUrls.length).toBeGreaterThanOrEqual(5000);
+  // Store-Review Substance gate indexes rich verified store reviews (~2,290) while excluding thin stubs.
+  expect(placeUrls.length).toBeGreaterThanOrEqual(1800);
+  expect(placeUrls.length).toBeLessThanOrEqual(3200);
   expect(placeUrls.every(url => /^https:\/\/savvy\.jeezlabs\.io\/place\/svp_[a-z0-9_-]+$/i.test(url))).toBe(true);
-  expect(urls.filter(url => !metroUrls.includes(url) && !exploreCityUrls.includes(url) && !placeUrls.includes(url) && !/\/(?:zh-tw\/(?:travel|posts)|en\/(?:travel|guides|metro))(?:\/|$)/.test(url))).toEqual([`${origin}/`, `${origin}/shanghai`, ...["about", "contact", "earlyaccess", "explore", "privacy", "support", "terms", "docs"].map(path => `${origin}/${path}`), ...paths.map(path => origin + path)].sort());
+  expect(urls.filter(url => !metroUrls.includes(url) && !exploreCityUrls.includes(url) && !placeUrls.includes(url) && !/\/(?:zh-tw\/(?:travel|posts)|(?:zh-cn|en|ja|ko)\/(?:travel|guides|metro))(?:\/|$)/.test(url))).toEqual([`${origin}/`, `${origin}/shanghai`, ...["about", "app", "contact", "docs", "earlyaccess", "en", "en/app", "explore", "ja", "ja/app", "ko", "ko/app", "privacy", "support", "terms", "zh-cn", "zh-cn/app"].map(path => `${origin}/${path}`), ...paths.map(path => origin + path)].sort());
   expect(urls).toContain(`${origin}/en/guides`);
   expect(urls).toContain(`${origin}/en/guides/best-apps-save-restaurants-from-instagram-reels-to-map`);
   expect(urls).toContain(`${origin}/en/metro`);

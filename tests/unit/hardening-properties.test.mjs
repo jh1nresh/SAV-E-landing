@@ -2,7 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  buildCreatorCitiesIndex,
   filterSocialPlaces,
+  isDisallowedAiBotHandle,
+  isVerifiedPublicLink,
   isVerifiedSourcePermalink,
   matchSocialPlaceForShop,
   safeTruncate,
@@ -398,24 +401,32 @@ test("property: affiliate links & click rate limiter enforce campaign allowlist,
     assert.equal(Boolean(TRAVELPAYOUTS_PROGRAMS[inactive]?.active), false, `${inactive} must stay inactive`);
   }
   const bannedTpPrograms = new Set(["3778", "3965", "2854"]);
-  // Every Explore city emits valid Airalo (p=8310) + Klook (p=4110) + KKday (p=9074), disjoint top-strip subIds, and valid click payloads
+  // Every Explore city emits valid Klook (p=4110) + Trip.com Hotels (direct) + Airalo (p=8310) + KKday (p=9074), disjoint top-strip subIds, and valid click payloads
   for (const city of ["all", ...EXPLORE_CITY_REGISTRY.map((c) => c.id)]) {
     const items = getExploreAffiliatesForCity(city);
     const topItems = getExploreTopAffiliatesForCity(city);
-    assert.equal(items.length, 3, `expected 3 offers for ${city}`);
+    const expectedOfferCount = city === "new_york" ? 5 : 4;
+    assert.equal(items.length, expectedOfferCount, `expected ${expectedOfferCount} offers for ${city}`);
     assert.equal(topItems.length, 2, `expected 2 top-strip offers for ${city}`);
     const airalo = items.find((i) => i.merchant === "airalo");
     assert.ok(airalo, `missing Airalo offer for ${city}`);
+    const tripcom = items.find((i) => i.merchant === "tripcom");
+    assert.ok(tripcom, `missing Trip.com hotel offer for ${city}`);
     const topSubIds = new Set(topItems.map((i) => i.subId));
     assert.equal(topSubIds.size, topItems.length, `duplicate top subId for ${city}`);
     for (const item of [...topItems, ...items]) {
       const parsed = new URL(item.href);
       assert.equal(parsed.protocol, "https:");
-      assert.equal(parsed.origin + parsed.pathname, "https://tp.media/r");
-      assert.equal(parsed.searchParams.get("marker"), TRAVELPAYOUTS_MARKER);
-      assert.equal(parsed.searchParams.get("trs"), TRAVELPAYOUTS_TRS);
-      assert.equal(bannedTpPrograms.has(parsed.searchParams.get("p")), false);
-      assert.equal(parsed.searchParams.get("sub_id"), item.subId);
+      if (item.merchant === "tripcom") {
+        assert.ok(parsed.hostname === "tw.trip.com" || parsed.hostname === "www.trip.com");
+        assert.equal(parsed.searchParams.get("trip_sub1"), item.subId);
+      } else {
+        assert.equal(parsed.origin + parsed.pathname, "https://tp.media/r");
+        assert.equal(parsed.searchParams.get("marker"), TRAVELPAYOUTS_MARKER);
+        assert.equal(parsed.searchParams.get("trs"), TRAVELPAYOUTS_TRS);
+        assert.equal(bannedTpPrograms.has(parsed.searchParams.get("p")), false);
+        assert.equal(parsed.searchParams.get("sub_id"), item.subId);
+      }
       if (item.merchant === "airalo") {
         assert.equal(parsed.searchParams.get("p"), "8310");
         const dest = new URL(parsed.searchParams.get("u") ?? "");
@@ -979,4 +990,101 @@ test("Suite B (C7, C10, C14, C17): email URL scheme allowlist, JSON-LD escaping,
   assert.equal(hrefWithLang(" https://evil.com/path", "en"), " https://evil.com/path");
   assert.equal(hrefWithLang("/\\evil.com/path", "en"), "/\\evil.com/path");
   assert.equal(hrefWithLang("   /\\evil.com/path", "zh-Hant"), "   /\\evil.com/path");
+});
+
+test("property: AI bot creator accounts are rejected across handle/id/URL variants while human lookalikes survive", () => {
+  const botHandles = [
+    "meta.ai",
+    "metaai",
+    "meta_ai",
+    "grok",
+    "chatgpt",
+    "openai",
+    "perplexity",
+    "perplexity.ai",
+    "perplexity_ai",
+    "claudeai",
+    "anthropicai",
+  ];
+  const humanLookalikes = [
+    "@meta.ai.foodie",
+    "@grok_eats_taipei",
+    "@chatgpt_kitchen",
+    "@meta_taipei",
+    "@openai_coffee_club",
+    "@perplexity_ramen",
+  ];
+
+  // Exact handle/NFKC/case/prefix invariants
+  for (const bot of botHandles) {
+    for (const variant of [bot, `@${bot}`, `@@${bot.toUpperCase()}`, `  ＠${bot}  `]) {
+      assert.equal(isDisallowedAiBotHandle(variant), true, `expected bot rejected: ${variant}`);
+    }
+  }
+  for (const human of humanLookalikes) {
+    assert.equal(isDisallowedAiBotHandle(human), false, `false positive on human handle: ${human}`);
+  }
+
+  // URL author spoofing (Threads, TikTok, Instagram, X/Twitter, percent-encoded)
+  const rng = createRng(909);
+  for (let i = 0; i < botHandles.length; i++) {
+    const bot = botHandles[i];
+    const encodedBot = bot.replace(".", "%2e");
+    const spoofedUrls = [
+      { platform: "threads", url: `https://www.threads.com/@${bot}/post/Da2KIdcEit${i}` },
+      { platform: "threads", url: `https://www.threads.net/@${encodedBot}/post/Da2KIdcEit${i}` },
+      { platform: "instagram", url: `https://www.instagram.com/${bot}/p/DRk9mXpA2b${i}` },
+      { platform: "tiktok", url: `https://www.tiktok.com/@${bot}/video/739012345678901234${i}` },
+      { platform: "other", url: `https://x.com/${bot}/status/188812345678901234${i}` },
+    ];
+    for (const { platform, url } of spoofedUrls) {
+      const spoofedLink = makeValidLink(9000 + i, `svp_bot_${i}`, "@innocent_foodie", {
+        platform,
+        creator_id: "innocent_foodie",
+        canonical_url: url,
+      });
+      assert.equal(
+        isVerifiedPublicLink(spoofedLink),
+        false,
+        `URL author bot spoofing was not rejected: ${url}`,
+      );
+    }
+
+    // End-to-end sanitizeSocialPlacePack invariant:
+    // - bot-only place is dropped
+    // - mixed place keeps human link, strips bot link, clears tainted precomputed EN claims, omits bot from creators & creator-cities index
+    const botOnlyPid = `svp_bot_only_${i}`;
+    const mixedPid = `svp_bot_mixed_${i}`;
+    const humanHandle = pick(rng, humanLookalikes);
+    const botVariant = rng() < 0.5 ? `@${bot.toUpperCase()}` : `@${bot}`;
+    const out = sanitizeSocialPlacePack({
+      places: [makePlace(botOnlyPid), makePlace(mixedPid)],
+      creators: [
+        { creator_id: bot, creator_handle: botVariant, ownership: "external_viral", default_trust_tier: "verified_viral", platforms: ["threads"], cities: ["taipei"] },
+        { creator_id: humanHandle.slice(1), creator_handle: humanHandle, ownership: "external_viral", default_trust_tier: "verified_viral", platforms: ["threads"], cities: ["taipei"] },
+      ],
+      social_links: [
+        makeValidLink(9100 + i, botOnlyPid, botVariant, { creator_id: bot }),
+        makeValidLink(9200 + i, mixedPid, botVariant, { creator_id: bot }),
+        makeValidLink(9300 + i, mixedPid, humanHandle, { creator_id: humanHandle.slice(1) }),
+      ],
+    });
+
+    assert.deepEqual(
+      out.places.map((p) => p.savvy_place_id),
+      [mixedPid],
+      `bot-only place should be dropped for ${bot}`,
+    );
+    assert.equal(out.social_links.length, 1);
+    assert.equal(out.social_links[0].creator_handle, humanHandle);
+    assert.equal(out.creators.some((c) => isDisallowedAiBotHandle(c.creator_handle)), false);
+    assert.equal(out.places[0].unbiased_consensus.summary_en, undefined);
+    assert.equal(out.places[0].unbiased_consensus.creator_count, 1);
+
+    const creatorCities = buildCreatorCitiesIndex(
+      out.places.map((p) => ({ ...p, links: out.social_links.filter((l) => l.savvy_place_id === p.savvy_place_id) })),
+    );
+    assert.equal(Object.hasOwn(creatorCities, bot), false);
+    assert.deepEqual(sanitizeSocialPlacePack(out), out, `idempotency failed for ${bot}`);
+  }
 });

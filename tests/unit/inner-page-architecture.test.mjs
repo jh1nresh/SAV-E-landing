@@ -18,6 +18,7 @@ const INNER_STYLESHEETS = [
   "app/components/booking-cta.css",
   "app/components/unbiased-consensus.css",
   "app/components/china-survival-kit.css",
+  "app/components/explore-home.css",
   "app/zh-tw/posts/post-gallery.css",
   "app/test-list.css",
 ];
@@ -164,7 +165,16 @@ test("Gate 3: every inner Next.js page enforces single-chrome and canonical <mai
   assert.ok(pageFiles.length >= 16, `Expected >=16 inner page.tsx routes, found ${pageFiles.length}`);
 
   const delegateMap = {
-    "app/page.tsx": ["app/landing/LandingClient.tsx"],
+    "app/page.tsx": ["app/components/ExploreHomeView.tsx"],
+    "app/zh-cn/page.tsx": ["app/components/ExploreHomeView.tsx"],
+    "app/en/page.tsx": ["app/components/ExploreHomeView.tsx"],
+    "app/ja/page.tsx": ["app/components/ExploreHomeView.tsx"],
+    "app/ko/page.tsx": ["app/components/ExploreHomeView.tsx"],
+    "app/app/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
+    "app/zh-cn/app/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
+    "app/en/app/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
+    "app/ja/app/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
+    "app/ko/app/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
     "app/earlyaccess/page.tsx": ["app/landing/LandingClient.tsx"],
     "app/about/page.tsx": ["app/InfoPage.tsx"],
     "app/contact/page.tsx": ["app/InfoPage.tsx"],
@@ -173,10 +183,33 @@ test("Gate 3: every inner Next.js page enforces single-chrome and canonical <mai
     "app/explore/page.tsx": ["app/explore/ExploreClient.tsx"],
     "app/zh-tw/travel/page.tsx": ["app/components/TravelGuideViews.tsx"],
     "app/zh-tw/travel/[slug]/page.tsx": ["app/components/TravelGuideViews.tsx"],
+    "app/zh-cn/travel/page.tsx": ["app/components/TravelGuideViews.tsx"],
+    "app/zh-cn/travel/[slug]/page.tsx": ["app/components/TravelGuideViews.tsx"],
     "app/en/travel/page.tsx": ["app/components/TravelGuideViews.tsx"],
     "app/en/travel/[slug]/page.tsx": ["app/components/TravelGuideViews.tsx"],
+    "app/ja/travel/page.tsx": ["app/components/TravelGuideViews.tsx"],
+    "app/ja/travel/[slug]/page.tsx": ["app/components/TravelGuideViews.tsx"],
+    "app/ko/travel/page.tsx": ["app/components/TravelGuideViews.tsx"],
+    "app/ko/travel/[slug]/page.tsx": ["app/components/TravelGuideViews.tsx"],
+    "app/zh-cn/metro/page.tsx": ["app/components/LocalizedMetroViews.tsx"],
+    "app/zh-cn/metro/[slug]/page.tsx": ["app/components/LocalizedMetroViews.tsx"],
+    "app/ja/metro/page.tsx": ["app/components/LocalizedMetroViews.tsx"],
+    "app/ja/metro/[slug]/page.tsx": ["app/components/LocalizedMetroViews.tsx"],
+    "app/ko/metro/page.tsx": ["app/components/LocalizedMetroViews.tsx"],
+    "app/ko/metro/[slug]/page.tsx": ["app/components/LocalizedMetroViews.tsx"],
+    "app/zh-cn/guides/page.tsx": ["app/components/LocalizedGuidesViews.tsx"],
+    "app/zh-cn/guides/[slug]/page.tsx": ["app/components/LocalizedGuidesViews.tsx"],
+    "app/ja/guides/page.tsx": ["app/components/LocalizedGuidesViews.tsx"],
+    "app/ko/guides/page.tsx": ["app/components/LocalizedGuidesViews.tsx"],
   };
-  const landingRoutes = new Set(["app/page.tsx", "app/earlyaccess/page.tsx"]);
+  const landingRoutes = new Set([
+    "app/app/page.tsx",
+    "app/zh-cn/app/page.tsx",
+    "app/en/app/page.tsx",
+    "app/ja/app/page.tsx",
+    "app/ko/app/page.tsx",
+    "app/earlyaccess/page.tsx",
+  ]);
   const landingMainRe = /<main\b[^>]*className=["'][^"']*\b(?:sl-page|sl-ea-page)\b/;
 
   const violations = [];
@@ -266,14 +299,28 @@ test("Gate 5: Emil Design Engineering motion & reduced-motion invariants across 
   assert.match(sakuraTheme, /@starting-style\s*\{[\s\S]*?\.lang-menu:not\(\[hidden\]\)[\s\S]*?scale\(0\.95\)/);
 });
 
-test("Gate 6: Home (/) Kree8 Links-to-Pins hero, localized metadata, and legacy hash redirects stay intact", () => {
+test("Gate 6: Home (/) lightweight Explore Home + legacy hash redirects AND /app Kree8 iOS showcase stay intact", () => {
   const homePage = readRel("app/page.tsx");
+  const exploreHomeView = readRel("app/components/ExploreHomeView.tsx");
+  const appPage = readRel("app/app/page.tsx");
+  const appShowcase = readRel("app/components/AppShowcasePage.tsx");
   const landingClient = readRel("app/landing/LandingClient.tsx");
+
+  // Home (/) is pure SSR Curated Explore Home (no ExploreClient bloat) with legacy hash redirects
   assert.match(homePage, /export async function generateMetadata/);
-  assert.match(homePage, /LandingClient/);
+  assert.match(homePage, /ExploreHomeView/);
+  assert.doesNotMatch(homePage, /ExploreClient/);
+  assert.doesNotMatch(exploreHomeView, /ExploreClient/);
   assert.match(homePage, /trips\|new-trip\|trip\\\\\/\[\^\?\\\\s\]\+\|collection\|atlas\|journey/);
+  assert.match(homePage, /#app/);
+  assert.match(homePage, /location\.replace\(["']\/app/);
   assert.doesNotMatch(homePage, /location\.replace\(["']\/planner/);
-  assert.doesNotMatch(homePage, /app\|trips/);
+
+  // Dedicated /app hosts the Pure Gallery White Kree8 iOS App showcase
+  assert.match(appPage, /export async function generateMetadata/);
+  assert.match(appShowcase, /LandingClient/);
+  assert.match(appShowcase, /"@type":\s*"SoftwareApplication"/);
+  assert.match(appShowcase, /"@type":\s*"FAQPage"/);
   assert.match(landingClient, /id="sk-hero-heading"/);
   assert.match(landingClient, /LinksToPinsConveyor/);
 });

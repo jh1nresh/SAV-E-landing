@@ -130,8 +130,10 @@ export default async function ExploreCityHubPage({
     faqs,
     generatedAt,
   });
-  const topAffiliates = getExploreTopAffiliatesForCity(city.id);
-  const affiliates = getExploreAffiliatesForCity(city.id);
+  const affiliateLocale =
+    city.regionId === "tw" || city.regionId === "cn" ? "zh-Hant" : "en";
+  const topAffiliates = getExploreTopAffiliatesForCity(city.id, { locale: affiliateLocale });
+  const affiliates = getExploreAffiliatesForCity(city.id, { locale: affiliateLocale });
 
   const sameRegionCities = allCities.filter(
     (other) => other.id !== city.id && other.regionId === meta.regionId,
@@ -266,7 +268,7 @@ export default async function ExploreCityHubPage({
                   data-affiliate-variant="top_strip"
                   data-affiliate-position={index}
                   data-affiliate-label={item.label}
-                  data-affiliate-locale="zh-Hant"
+                  data-affiliate-locale={affiliateLocale}
                 >
                   <span className="booking-strip__body">
                     <span className="booking-strip__meta">
@@ -284,7 +286,8 @@ export default async function ExploreCityHubPage({
                         : "booking-strip__cta"
                     }
                   >
-                    {item.ctaText ?? "查即時票價"} <span aria-hidden="true">↗</span>
+                    {item.ctaText ?? (affiliateLocale === "en" ? "Check price" : "查即時票價")}{" "}
+                    <span aria-hidden="true">↗</span>
                   </span>
                 </a>
               ))}
@@ -635,7 +638,7 @@ export default async function ExploreCityHubPage({
                   data-affiliate-variant="card"
                   data-affiliate-position={index}
                   data-affiliate-label={item.label}
-                  data-affiliate-locale="zh-Hant"
+                  data-affiliate-locale={affiliateLocale}
                 >
                   <span className="booking-cta__item-body">
                     <span className="booking-cta__item-top">
@@ -657,7 +660,8 @@ export default async function ExploreCityHubPage({
                           : "booking-cta__action"
                       }
                     >
-                      {item.ctaText ?? "查看優惠"} <span aria-hidden="true">↗</span>
+                      {item.ctaText ?? (affiliateLocale === "en" ? "Check deals" : "查看優惠")}{" "}
+                      <span aria-hidden="true">↗</span>
                     </span>
                   </span>
                 </a>
