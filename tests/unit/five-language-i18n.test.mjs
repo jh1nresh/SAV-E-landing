@@ -57,6 +57,7 @@ const socialPlaces = await import("../../lib/social-places.ts");
 const sitemapMod = await import("../../app/sitemap.ts");
 const markdownMod = await import("../../lib/markdown.ts");
 const proxyMod = await import("../../proxy.ts");
+const homeCuratedMod = await import("../../lib/home-curated.ts");
 
 function makeReq(path, { method = "GET", accept = "*/*" } = {}) {
   return new NextRequest(`${ORIGIN}${path}`, {
@@ -283,6 +284,15 @@ test("SiteChrome 5-language switcher resolves clean locale paths across travel, 
     siteLang.resolveLocaleNavigationPath("/ja/guides", "ko"),
     "/ko/guides",
   );
+  assert.equal(siteLang.resolveLocaleNavigationPath("/", "zh-Hant"), "/");
+  assert.equal(siteLang.resolveLocaleNavigationPath("/", "zh-Hans"), "/zh-cn");
+  assert.equal(siteLang.resolveLocaleNavigationPath("/", "en"), "/en");
+  assert.equal(siteLang.resolveLocaleNavigationPath("/", "ja"), "/ja");
+  assert.equal(siteLang.resolveLocaleNavigationPath("/", "ko"), "/ko");
+  assert.equal(siteLang.resolveLocaleNavigationPath("/en", "zh-Hant"), "/");
+  assert.equal(siteLang.resolveLocaleNavigationPath("/en", "ja"), "/ja");
+  assert.equal(siteLang.resolveLocaleNavigationPath("/ko/app", "zh-Hant"), "/app");
+  assert.equal(siteLang.resolveLocaleNavigationPath("/ko/app", "zh-Hans"), "/zh-cn/app");
 });
 
 test("sitemap, proxy x-savvy-locale, .md mirrors, affiliate localization, and /llms.txt <= 12 KB hold across all 5 locales", async () => {
@@ -291,6 +301,15 @@ test("sitemap, proxy x-savvy-locale, .md mirrors, affiliate localization, and /l
 
   // All 5-language hubs exist in sitemap
   for (const path of [
+    "/zh-cn",
+    "/en",
+    "/ja",
+    "/ko",
+    "/app",
+    "/zh-cn/app",
+    "/en/app",
+    "/ja/app",
+    "/ko/app",
     "/metro",
     "/zh-cn/metro",
     "/en/metro",
@@ -329,6 +348,16 @@ test("sitemap, proxy x-savvy-locale, .md mirrors, affiliate localization, and /l
 
   // proxy sets x-savvy-locale accurately for all 5 locales
   for (const [path, expectedLocale] of [
+    ["/", "zh-Hant"],
+    ["/zh-cn", "zh-Hans"],
+    ["/en", "en"],
+    ["/ja", "ja"],
+    ["/ko", "ko"],
+    ["/app", "zh-Hant"],
+    ["/zh-cn/app", "zh-Hans"],
+    ["/en/app", "en"],
+    ["/ja/app", "ja"],
+    ["/ko/app", "ko"],
     ["/zh-tw/travel", "zh-Hant"],
     ["/zh-cn/travel", "zh-Hans"],
     ["/en/travel", "en"],
@@ -366,12 +395,12 @@ test("sitemap, proxy x-savvy-locale, .md mirrors, affiliate localization, and /l
   }
 });
 
-test("Place-First indexation gate indexes single-creator rich places, excludes empty stubs, and maintains 0% BFS crawl orphans", () => {
+test("Store-Review Substance indexation gate indexes rich single-review places, excludes thin/boilerplate stubs, and maintains 0% BFS crawl orphans", () => {
   const indexable = socialPlaces.getIndexableVerifiedSocialPlaces();
   const eligible = socialPlaces.getVerifiedEligibleSocialPlaces();
 
-  // Synthetic Place-First unit checks
-  const richSingleCreator = {
+  // Synthetic Store-Review Substance checks (not gated on author/creator count)
+  const richSingleReviewPlace = {
     savvy_place_id: "svp_taipei_rich_single_01",
     canonical_name: "富錦樹台菜香檳",
     city: "taipei",
@@ -381,26 +410,46 @@ test("Place-First indexation gate indexes single-creator rich places, excludes e
       creator_count: 1,
       source_count: 1,
       summary: "主打細緻台菜搭配香檳的台北指標餐廳，老皮嫩肉與蒼蠅頭口碑穩定。",
-      must_order: [{ local: "老皮嫩肉", en: "Crispy Egg Tofu" }],
-      caveats: [],
+      summary_en:
+        "Refined Taiwanese dining in Songshan pairing classic dishes with champagne and attentive service.",
+      highlights_en: [
+        "Signature crispy egg tofu and fragrant chive flower stir-fry",
+        "Bright tree-lined Minsheng Community dining room suited for small groups",
+      ],
+      must_order: [
+        { local: "老皮嫩肉", en: "Crispy Egg Tofu" },
+        { local: "松花蒼蠅頭", en: "Chive Flower Pork" },
+      ],
+      caveats_en: ["Book dinner tables ahead on weekends as walk-in seats fill quickly"],
       anti_ad_badge: { zero_paid_ads: true },
     },
     links: [{ trust_tier: "verified_creator", anti_shill_flags: [], canonical_url: "https://www.threads.com/@u/post/1" }],
   };
-  assert.equal(placeSeo.isVerifiedPlaceIndexable(richSingleCreator), true);
+  assert.equal(placeSeo.isVerifiedPlaceIndexable(richSingleReviewPlace), true);
 
-  const missingAddressStub = { ...richSingleCreator, savvy_place_id: "svp_taipei_no_addr_01", address: "" };
+  // Single-review stub with only 1 dish or boilerplate caveats must stay noindex
+  const thinSingleDishStub = {
+    ...richSingleReviewPlace,
+    savvy_place_id: "svp_taipei_thin_single_dish_01",
+    unbiased_consensus: {
+      ...richSingleReviewPlace.unbiased_consensus,
+      must_order: [{ local: "老皮嫩肉", en: "Crispy Egg Tofu" }],
+    },
+  };
+  assert.equal(placeSeo.isVerifiedPlaceIndexable(thinSingleDishStub), false);
+
+  const missingAddressStub = { ...richSingleReviewPlace, savvy_place_id: "svp_taipei_no_addr_01", address: "" };
   assert.equal(placeSeo.isVerifiedPlaceIndexable(missingAddressStub), false);
 
   const invalidGeoStub = {
-    ...richSingleCreator,
+    ...richSingleReviewPlace,
     savvy_place_id: "svp_taipei_bad_geo_01",
     canonical_wgs84: { lat: 0, lng: 0 },
   };
   assert.equal(placeSeo.isVerifiedPlaceIndexable(invalidGeoStub), false);
 
   const ultraThinStub = {
-    ...richSingleCreator,
+    ...richSingleReviewPlace,
     savvy_place_id: "svp_taipei_thin_01",
     unbiased_consensus: {
       creator_count: 1,
@@ -413,8 +462,8 @@ test("Place-First indexation gate indexes single-creator rich places, excludes e
   };
   assert.equal(placeSeo.isVerifiedPlaceIndexable(ultraThinStub), false);
 
-  // Full live catalog BFS orphan proof across ALL Place-First indexed places
-  assert.ok(indexable.length >= 6000 && indexable.length < eligible.length);
+  // Full live catalog BFS orphan proof across ALL store-review indexed places
+  assert.ok(indexable.length >= 1800 && indexable.length <= 3200 && indexable.length < eligible.length);
   const indexableByCity = new Map();
   for (const p of indexable) {
     const arr = indexableByCity.get(p.city) ?? [];
@@ -440,4 +489,51 @@ test("Place-First indexation gate indexes single-creator rich places, excludes e
     }
   }
   assert.equal(orphans, 0, `expected 0 crawl orphans across ${indexable.length} Place-First places`);
+});
+
+test("Option A home-curated auto-scores seasonal guides, respects featured overrides, and populates all 5 locales", () => {
+  const plainGuide = {
+    slug: "taipei-normal-food",
+    title: "台北日常小吃",
+    description: "日常街頭美食",
+    city: "台北",
+    region: "台灣",
+    date: "2026-06-01",
+  };
+  const seasonalGuide = {
+    slug: "taipei-nye-2027-guide",
+    title: "2027 台北跨年攻略",
+    description: "跨年煙火與住宿",
+    city: "台北",
+    region: "台灣",
+    date: "2026-12-01",
+  };
+  const featuredGuide = {
+    ...plainGuide,
+    slug: "pinned-campaign",
+    featured: true,
+    featuredPriority: 5,
+  };
+  assert.ok(
+    homeCuratedMod.scoreSeasonalGuide(seasonalGuide).score >
+      homeCuratedMod.scoreSeasonalGuide(plainGuide).score,
+    "seasonal event guide must outrank plain older guide",
+  );
+  assert.ok(
+    homeCuratedMod.scoreSeasonalGuide(featuredGuide).score >
+      homeCuratedMod.scoreSeasonalGuide(seasonalGuide).score,
+    "explicit featured: true guide must outrank unflagged guides",
+  );
+
+  for (const locale of ["zh-Hant", "zh-Hans", "en", "ja", "ko"]) {
+    const data = homeCuratedMod.getCuratedHomeData(locale);
+    assert.equal(data.seasonalGuides.length, 6, `${locale} seasonalGuides count`);
+    assert.equal(data.flagshipCities.length, 4, `${locale} flagshipCities count`);
+    assert.equal(data.moreCities.length, 8, `${locale} moreCities count`);
+    assert.ok(data.metroPicks.length >= 6, `${locale} metroPicks count`);
+    assert.equal(data.verifiedPlaces.length, 8, `${locale} verifiedPlaces count`);
+    for (const g of data.seasonalGuides) {
+      assert.notEqual(g.slug, "taipei-mrt-zhongxiao-xinsheng", "must exclude redirected duplicate travel slug");
+    }
+  }
 });

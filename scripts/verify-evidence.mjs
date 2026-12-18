@@ -13,18 +13,30 @@ import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const ROOT = process.cwd();
-const DEFAULT_ROUTES = ["/", "/explore", "/metro", "/zh-tw"];
+export const DEFAULT_ROUTES = [
+  "/",
+  "/app",
+  "/explore",
+  "/metro",
+  "/en",
+  "/en/app",
+  "/ja",
+  "/ko",
+  "/zh-cn",
+];
 const VIEWPORTS = [
   { name: "mobile", width: 390, height: 844 },
   { name: "desktop", width: 1440, height: 900 },
 ];
 
-function parseArgs(argv) {
+export function parseArgs(argv) {
   const opts = {
     visualOnly: false,
+    prod: false,
     url: null,
     port: Number(process.env.VERIFY_PORT || 3107),
     routes: DEFAULT_ROUTES,
@@ -33,6 +45,8 @@ function parseArgs(argv) {
     const arg = argv[i];
     if (arg === "--visual-only") {
       opts.visualOnly = true;
+    } else if (arg === "--prod") {
+      opts.prod = true;
     } else if (arg === "--url" && argv[i + 1]) {
       opts.url = argv[++i].replace(/\/+$/, "");
     } else if (arg === "--port" && argv[i + 1]) {
@@ -46,6 +60,50 @@ function parseArgs(argv) {
     }
   }
   return opts;
+}
+
+export function validateJsonLdBlocks(rawBlocks) {
+  const errors = [];
+  let validCount = 0;
+  if (!Array.isArray(rawBlocks) || rawBlocks.length === 0) {
+    return {
+      ok: false,
+      validCount: 0,
+      errors: ["missing <script type=\"application/ld+json\"> structured data block"],
+    };
+  }
+  for (let i = 0; i < rawBlocks.length; i += 1) {
+    const raw = typeof rawBlocks[i] === "string" ? rawBlocks[i].trim() : "";
+    if (!raw) {
+      errors.push(`json-ld[${i}]: empty script body`);
+      continue;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") {
+        errors.push(`json-ld[${i}]: top-level JSON-LD must be an object or array`);
+        continue;
+      }
+      const nodes = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray(parsed["@graph"])
+          ? parsed["@graph"]
+          : [parsed];
+      const hasTypedNode = nodes.some(
+        (n) => n && typeof n === "object" && typeof n["@type"] !== "undefined",
+      );
+      if (!hasTypedNode) {
+        errors.push(`json-ld[${i}]: parsed JSON-LD has no @type node`);
+        continue;
+      }
+      validCount += 1;
+    } catch (err) {
+      errors.push(
+        `json-ld[${i}]: invalid JSON (${err instanceof Error ? err.message : String(err)})`,
+      );
+    }
+  }
+  return { ok: errors.length === 0, validCount, errors };
 }
 
 function runCmd(label, cmd, args) {
@@ -153,7 +211,9 @@ async function captureVisualEvidence(baseUrl, routes, outDir) {
         const targetUrl = `${baseUrl}${route}`;
         const t0 = Date.now();
         let status = 0;
+        let redirectedFrom = null;
         let overflowPx = 0;
+        let jsonLd = { ok: false, validCount: 0, errors: [] };
         const shotPath = path.join(outDir, `${routeSlug(route)}-${vp.name}.png`);
 
         try {
@@ -162,12 +222,20 @@ async function captureVisualEvidence(baseUrl, routes, outDir) {
             timeout: 30_000,
           });
           status = resp ? resp.status() : 0;
+          redirectedFrom = resp?.request()?.redirectedFrom()?.url() ?? null;
           await page.waitForTimeout(300);
 
           overflowPx = await page.evaluate(() => {
             const doc = document.documentElement;
             return Math.max(0, Math.round(doc.scrollWidth - window.innerWidth));
           });
+
+          const rawJsonLdBlocks = await page.evaluate(() =>
+            Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map(
+              (el) => el.textContent ?? "",
+            ),
+          );
+          jsonLd = validateJsonLdBlocks(rawJsonLdBlocks);
 
           await page.screenshot({ path: shotPath, fullPage: true });
         } catch (err) {
@@ -179,8 +247,9 @@ async function captureVisualEvidence(baseUrl, routes, outDir) {
         }
 
         const passed =
-          status >= 200 &&
-          status < 400 &&
+          status === 200 &&
+          redirectedFrom === null &&
+          jsonLd.ok &&
           pageErrors.length === 0 &&
           consoleErrors.length === 0 &&
           failedRequests.length === 0 &&
@@ -190,7 +259,10 @@ async function captureVisualEvidence(baseUrl, routes, outDir) {
           route,
           viewport: vp.name,
           status,
+          redirected_from: redirectedFrom,
           overflow_px: overflowPx,
+          json_ld_count: jsonLd.validCount,
+          json_ld_errors: jsonLd.errors,
           console_errors: consoleErrors,
           page_errors: pageErrors,
           failed_requests: failedRequests,
@@ -231,7 +303,8 @@ async function main() {
     if (!baseUrl) {
       await assertPortFree(opts.port);
       baseUrl = `http://127.0.0.1:${opts.port}`;
-      serverProc = spawn("npm", ["run", "dev", "--", "--port", String(opts.port)], {
+      const serverScript = opts.prod ? "start" : "dev";
+      serverProc = spawn("npm", ["run", serverScript, "--", "--port", String(opts.port)], {
         cwd: ROOT,
         stdio: "ignore",
         detached: true,
@@ -284,8 +357,8 @@ async function main() {
   }
   for (const r of visualResults) {
     const note = r.passed
-      ? `HTTP ${r.status}, overflow=${r.overflow_px}px`
-      : `HTTP ${r.status}, overflow=${r.overflow_px}px, console=${r.console_errors.length}, pageErr=${r.page_errors.length}, reqFail=${r.failed_requests.length}`;
+      ? `HTTP ${r.status}, jsonLd=${r.json_ld_count}, overflow=${r.overflow_px}px`
+      : `HTTP ${r.status}, redirected=${Boolean(r.redirected_from)}, jsonLdErr=${r.json_ld_errors.length}, overflow=${r.overflow_px}px, console=${r.console_errors.length}, pageErr=${r.page_errors.length}, reqFail=${r.failed_requests.length}`;
     console.log(`  - [${r.passed ? "OK" : "FAIL"}] ${r.route} (${r.viewport}): ${note}`);
     console.log(`      screenshot: ${r.screenshot}`);
   }
@@ -293,4 +366,9 @@ async function main() {
   process.exit(allPassed ? 0 : 1);
 }
 
-main();
+const isCli =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isCli) {
+  main();
+}

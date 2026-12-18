@@ -121,7 +121,7 @@ test('Shuanglian offers weekday and weekend picks, comparison table, FAQ, and ex
     await expect(shop.getByText('價格出處')).toBeHidden();
     await shop.locator('summary').press('Enter');
     await expect(shop.getByText('價格出處')).toBeVisible();
-    await expect(page.getByRole('link', { name: '了解 Savvy App 功能 →' })).toHaveAttribute('href', '/#app');
+    await expect(page.getByRole('link', { name: '了解 Savvy App 功能 →' })).toHaveAttribute('href', '/app');
     await expect(page.locator('.food-plan').last().getByRole('button', { name: 'TestFlight 搶先試用' })).toBeVisible();
     await expect(page.locator('.food-plan a[href*="apps.apple.com/app/savvy-turn-links-into-pins/id6769216556"]')).toHaveCount(1);
     await expect(page.locator('meta[name="apple-itunes-app"]')).toHaveAttribute('content', 'app-id=6769216556');

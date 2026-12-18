@@ -344,8 +344,8 @@ export function DocsHubClient({ stats }: { stats: DocsCatalogStats }) {
         </h2>
         <p className="docs-section-sub">
           {isZh
-            ? "所有端點均開啟 CORS（Access-Control-Allow-Origin: *），錯誤採用 RFC 7807 application/problem+json，無需帳號或 API Key。"
-            : "All endpoints support CORS (Access-Control-Allow-Origin: *), RFC 7807 application/problem+json errors, and zero-auth read access."}
+            ? "所有端點均開啟 CORS（Access-Control-Allow-Origin: *）、採用 URL 路徑版本控管（/api/v1/），回傳 API-Version 與 RFC RateLimit-Policy / RateLimit 標頭（若有破壞性變更將提前至少 90 天透過 Deprecation / Sunset 標頭公告），錯誤採用 RFC 7807 application/problem+json，無需帳號或 API Key。"
+            : "All endpoints support CORS (Access-Control-Allow-Origin: *), URL-path versioning (/api/v1/), API-Version and RFC RateLimit-Policy / RateLimit response headers (breaking changes announced at least 90 days ahead via Deprecation / Sunset headers), RFC 7807 application/problem+json errors, and zero-auth read access."}
         </p>
 
         <div className="docs-rest-list">
@@ -443,7 +443,8 @@ export function DocsHubClient({ stats }: { stats: DocsCatalogStats }) {
 
       <nav className="docs-links-bar" aria-label="Developer and policy links">
         <a href="/openapi.json">{isZh ? "OpenAPI 3.1.1 規格" : "OpenAPI 3.1.1 spec"}</a>
-        <a href="/api/mcp">{isZh ? "MCP 探索清單 (JSON)" : "MCP discovery manifest (JSON)"}</a>
+        <a href="/.well-known/mcp.json">{isZh ? "MCP 探索清單 (/.well-known/mcp.json)" : "MCP discovery manifest (/.well-known/mcp.json)"}</a>
+        <a href="/api/mcp">{isZh ? "Remote MCP 端點 (/api/mcp)" : "Remote MCP endpoint (/api/mcp)"}</a>
         <a href="/llms.txt">{isZh ? "Agent 說明文件 (/llms.txt)" : "Agent instructions (/llms.txt)"}</a>
         <a href="/trips/library.json">{isZh ? "公開攻略目錄 (JSON)" : "Public guide catalog (JSON)"}</a>
         <a href={hrefWithLang("/explore", lang)}>{isZh ? "即時試用 /explore 搜尋" : "Try live search on /explore"}</a>

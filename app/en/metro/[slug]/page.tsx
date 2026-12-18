@@ -657,7 +657,7 @@ export default async function EnglishStationPage({
           <TestList city={station.city} guideSlug={station.slug} lang="en" />
         </div>
         <div className="food-map-actions food-secondary-links">
-          <a className="food-search-link" href="/#app">
+          <a className="food-search-link" href="/en/app">
             Explore Savvy App features →
           </a>
           <a className="food-search-link" href="/explore">

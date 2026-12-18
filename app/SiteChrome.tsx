@@ -12,7 +12,6 @@ import {
   type ReactNode,
 } from "react";
 import {
-  APP_STORE_URL,
   SITE_LANG_OPTIONS,
   hrefWithLang,
   localeFromPathname,
@@ -304,16 +303,18 @@ function SiteNav() {
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [menuOpen]);
 
+  const homeHref = lang === "zh-Hant" ? "/" : localePathPrefix(lang);
+  const appHref = lang === "zh-Hant" ? "/app" : `${localePathPrefix(lang)}/app`;
+
   const primaryNav = [
-    { key: "home", href: "/", zh: "Home", zhHans: "Home", en: "Home", ja: "Home", ko: "Home" },
     { key: "explore", href: "/explore", zh: "探索", zhHans: "探索", en: "Explore", ja: "探索", ko: "탐색" },
     { key: "metro", href: "/metro", zh: "捷運美食", zhHans: "地铁美食", en: "Metro", ja: "駅グルメ", ko: "역 맛집" },
     { key: "travel", href: "/zh-tw/travel", enHref: "/en/travel", zh: "旅行攻略", zhHans: "旅行攻略", en: "Travel", ja: "旅ガイド", ko: "여행" },
     { key: "posts", href: "/zh-tw/posts", zh: "城市貼文", zhHans: "城市贴文", en: "Posts", ja: "街ポスト", ko: "포스트" },
+    { key: "app", href: "/app", zh: "App", zhHans: "App", en: "App", ja: "アプリ", ko: "앱" },
   ] as const;
   const primaryLinks = primaryNav.map((item) => {
     const isCurrent =
-      (item.key === "home" && pathname === "/") ||
       (item.key === "explore" &&
         (pathname === "/explore" ||
           pathname.startsWith("/explore/") ||
@@ -326,11 +327,15 @@ function SiteNav() {
           /^\/(?:zh-cn|en|ja|ko)\/metro(?:\/|$)/.test(pathname))) ||
       (item.key === "travel" &&
         /^\/(?:zh-tw|zh-cn|en|ja|ko)\/travel(?:\/|$)/.test(pathname)) ||
-      (item.key === "posts" && (pathname === "/zh-tw/posts" || pathname.startsWith("/zh-tw/posts/")));
+      (item.key === "posts" && (pathname === "/zh-tw/posts" || pathname.startsWith("/zh-tw/posts/"))) ||
+      (item.key === "app" &&
+        (pathname === "/app" || /^\/(?:zh-tw|zh-cn|en|ja|ko)\/app$/.test(pathname)));
     const resolvedHref =
       item.key === "travel"
         ? `${localePathPrefix(lang)}/travel`
-        : hrefWithLang(item.href, lang);
+        : item.key === "app"
+          ? appHref
+          : hrefWithLang(item.href, lang);
     return (
       <a key={item.key} href={resolvedHref} aria-current={isCurrent ? "page" : undefined}>
         <BilingualText zh={item.zh} zhHans={item.zhHans} en={item.en} ja={item.ja} ko={item.ko} />
@@ -343,7 +348,7 @@ function SiteNav() {
   return (
     <header className="site-chrome">
       <nav className="top editorial-nav" aria-label={pickLang(NAV_ARIA.mainNav, lang)}>
-        <a className="brand" href={hrefWithLang("/", lang)} aria-label={pickLang(NAV_ARIA.home, lang)}>
+        <a className="brand" href={homeHref} aria-label={pickLang(NAV_ARIA.home, lang)}>
           <img className="brand-icon" src="/icon.png" alt="" width={28} height={28} />
           <img className="brand-wordmark" src="/assets/savvy-wordmark.webp" alt="Savvy" width={66} height={22} />
         </a>
@@ -378,19 +383,13 @@ function SiteNav() {
               />
             </svg>
           </button>
-          <a
-            className="header-cta app-download"
-            href={APP_STORE_URL}
-            data-swap="appstore-url"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a className="header-cta app-download" href={appHref}>
             <BilingualText
-              zh="預購 iOS App"
-              zhHans="预订 iOS App"
-              en="Pre-Order App"
-              ja="Appを予約"
-              ko="앱 사전 예약"
+              zh="下載 App"
+              zhHans="下载 App"
+              en="Download App"
+              ja="アプリ"
+              ko="앱 다운로드"
             />
           </a>
         </div>
@@ -608,7 +607,7 @@ function SiteFooter() {
         <div className="site-footer-brand">
           <a
             className="brand site-footer-logo"
-            href={hrefWithLang("/", lang)}
+            href={lang === "zh-Hant" ? "/" : localePathPrefix(lang)}
             aria-label={pickLang(NAV_ARIA.home, lang)}
           >
             <img className="brand-icon" src="/icon.png" alt="" width={22} height={22} />
@@ -662,6 +661,15 @@ function SiteFooter() {
             <p className="site-footer-col-title">
               <BilingualText zh="探索地圖" zhHans="探索地图" en="Explore" ja="探索" ko="탐색" />
             </p>
+            <a href={lang === "zh-Hant" ? "/app" : `${localePathPrefix(lang)}/app`}>
+              <BilingualText
+                zh="Savvy iOS App"
+                zhHans="Savvy iOS App"
+                en="Savvy iOS App"
+                ja="Savvy iOS アプリ"
+                ko="Savvy iOS 앱"
+              />
+            </a>
             <a href={hrefWithLang("/explore", lang)}>
               <BilingualText
                 zh="無業配創作者地圖"

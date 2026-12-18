@@ -10,9 +10,10 @@ import {
   LANG_BOOT_SCRIPT,
   SITE_DESCRIPTION_ZH,
   SITE_TITLE_ZH,
+  SUPPORT_EMAIL,
 } from "./site";
 import { safeJsonLd } from "../lib/metro-guide.mjs";
-import { SITE_ORIGIN, PRODUCT_TERMS } from "../lib/site-content";
+import { ORG_CONTACT_POINT, SITE_ORIGIN, PRODUCT_TERMS } from "../lib/site-content";
 
 const SITEWIDE_ORGANIZATION_SCHEMA = {
   "@context": "https://schema.org",
@@ -21,6 +22,8 @@ const SITEWIDE_ORGANIZATION_SCHEMA = {
   name: "Savvy",
   url: `${SITE_ORIGIN}/`,
   logo: `${SITE_ORIGIN}/icon.png`,
+  email: SUPPORT_EMAIL,
+  contactPoint: ORG_CONTACT_POINT,
   sameAs: [
     APP_STORE_URL,
     "https://jeezlabs.io",

@@ -118,9 +118,9 @@ test("/explore?tab=planner renders all 5 languages via header popover, locale al
     await noHorizontalOverflow(page);
   }
 
-  // Legacy /planner?lang=ko#app redirects cleanly to flagship / preserving language
+  // Legacy /planner?lang=ko#app redirects cleanly to /app preserving language
   await page.goto("/planner?lang=ko#app");
-  await expect(page).toHaveURL(/\/(?:\?lang=ko)?$/);
+  await expect(page).toHaveURL(/\/app\?lang=ko$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ko");
   await expect(page.locator("#sk-hero-heading")).toContainText("저장만 해둔 맛집을");
 });

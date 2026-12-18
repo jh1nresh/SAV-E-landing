@@ -240,8 +240,7 @@ export function checkRouteHeaderParity(rootDir) {
     )
     .map((rule) => new RegExp(`^${rule.source}$`));
 
-  const nonRootSamples = extracted.samples.filter((p) => p !== "/");
-  for (const sample of nonRootSamples) {
+  for (const sample of extracted.samples) {
     if (!nextPublicSources.some((src) => matchesNextHeaderSource(src, sample))) {
       errors.push(
         `route cache parity drift: ${sample} is cacheable in proxy.ts but missing publicHtmlHeaders in next.config.ts`,
@@ -254,7 +253,246 @@ export function checkRouteHeaderParity(rootDir) {
     }
   }
 
-  return { ok: errors.length === 0, checkedRoutes: nonRootSamples.length, errors };
+  return { ok: errors.length === 0, checkedRoutes: extracted.samples.length, errors };
+}
+
+function extractProxyCacheableMatcher(proxySource) {
+  const fnMatch = proxySource.match(
+    /export\s+function\s+isPublicCacheableHtmlPath\s*\([^)]*\)[^{]*\{([\s\S]*?)\n\}/,
+  );
+  if (!fnMatch) return null;
+  const body = fnMatch[1];
+  const exact = new Set();
+  const prefixes = [];
+
+  for (const m of body.matchAll(/path\s*===\s*["'](\/[^"']*)["']/g)) {
+    exact.add(m[1]);
+  }
+  for (const m of body.matchAll(/path\.startsWith\(\s*["'](\/[^"']*\/)["']\s*\)/g)) {
+    prefixes.push(m[1]);
+  }
+  const arrayMatches = body.matchAll(/\[([\s\S]*?)\]\.includes\(\s*path\s*\)/g);
+  for (const arr of arrayMatches) {
+    for (const item of arr[1].matchAll(/["'](\/[^"']*)["']/g)) {
+      exact.add(item[1]);
+    }
+  }
+
+  return (pathname) => exact.has(pathname) || prefixes.some((p) => pathname.startsWith(p));
+}
+
+export const OPTION_A_REQUIRED_ROUTES = [
+  "/",
+  "/zh-cn",
+  "/en",
+  "/ja",
+  "/ko",
+  "/app",
+  "/zh-cn/app",
+  "/en/app",
+  "/ja/app",
+  "/ko/app",
+];
+
+function discoverStaticAppRoutes(appDir) {
+  const routes = [];
+  if (!existsSync(appDir)) return routes;
+
+  const walk = (dir, segments) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === "node_modules" || entry.name === ".git" || entry.name === ".next") {
+        continue;
+      }
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        // Skip dynamic segments ([slug]), route groups, and API routes.
+        if (entry.name.startsWith("[") || entry.name.startsWith("(") || entry.name === "api") {
+          continue;
+        }
+        walk(full, [...segments, entry.name]);
+      } else if (entry.isFile() && entry.name === "page.tsx") {
+        routes.push(segments.length === 0 ? "/" : `/${segments.join("/")}`);
+      }
+    }
+  };
+
+  walk(appDir, []);
+  return routes.sort();
+}
+
+/**
+ * Verify every static App Router page under app/ (including all 10 Option A 5-locale
+ * home & /app routes) is registered across proxy.ts, next.config.ts, and vercel.json.
+ */
+export function checkAppRouterCoverage(rootDir) {
+  const root = resolve(rootDir);
+  const errors = [];
+  const appDir = join(root, "app");
+  const proxyPath = join(root, "proxy.ts");
+  const nextConfigPath = join(root, "next.config.ts");
+  const vercelPath = join(root, "vercel.json");
+
+  if (!existsSync(appDir) || !existsSync(proxyPath) || !existsSync(nextConfigPath) || !existsSync(vercelPath)) {
+    return { ok: true, staticRoutesChecked: 0, errors };
+  }
+
+  const discovered = discoverStaticAppRoutes(appDir);
+  const discoveredSet = new Set(discovered);
+
+  for (const requiredRoute of OPTION_A_REQUIRED_ROUTES) {
+    if (!discoveredSet.has(requiredRoute)) {
+      const expectedFile = requiredRoute === "/" ? "app/page.tsx" : `app${requiredRoute}/page.tsx`;
+      errors.push(`Option A route missing App Router page: ${requiredRoute} (expected ${expectedFile})`);
+    }
+  }
+
+  const proxySrc = readFileSync(proxyPath, "utf8");
+  const isCacheableInProxy = extractProxyCacheableMatcher(proxySrc);
+  if (!isCacheableInProxy) {
+    errors.push("proxy.ts missing isPublicCacheableHtmlPath()");
+    return { ok: false, staticRoutesChecked: discovered.length, errors };
+  }
+
+  const nextConfigSrc = readFileSync(nextConfigPath, "utf8");
+  const headersBlock = nextConfigSrc.match(/async\s+headers\s*\(\)\s*\{([\s\S]*?)\n  \},?/)?.[1] ?? "";
+  const nextPublicSources = [];
+  for (const m of headersBlock.matchAll(
+    /source:\s*["']([^"']+)["']\s*,\s*headers:\s*publicHtmlHeaders/g,
+  )) {
+    nextPublicSources.push(m[1]);
+  }
+
+  let vercelConfig;
+  try {
+    vercelConfig = JSON.parse(readFileSync(vercelPath, "utf8"));
+  } catch {
+    return { ok: false, staticRoutesChecked: discovered.length, errors: ["vercel.json is invalid JSON"] };
+  }
+  const vercelHeaders = Array.isArray(vercelConfig.headers) ? vercelConfig.headers : [];
+  const vercelVaryRules = vercelHeaders
+    .filter(
+      (rule) =>
+        typeof rule?.source === "string" &&
+        Array.isArray(rule.headers) &&
+        rule.headers.some((h) => h.key === "Vary" && /\bAccept\b/.test(String(h.value ?? ""))),
+    )
+    .map((rule) => new RegExp(`^${rule.source}$`));
+
+  for (const route of discovered) {
+    if (!isCacheableInProxy(route)) {
+      errors.push(
+        `App Router coverage drift: ${route} has a page.tsx but is NOT matched by isPublicCacheableHtmlPath() in proxy.ts`,
+      );
+    }
+    if (!nextPublicSources.some((src) => matchesNextHeaderSource(src, route))) {
+      errors.push(
+        `App Router coverage drift: ${route} has a page.tsx but is missing publicHtmlHeaders in next.config.ts`,
+      );
+    }
+    if (!vercelVaryRules.some((re) => re.test(route))) {
+      errors.push(
+        `App Router coverage drift: ${route} has a page.tsx but is missing Vary: Accept rule in vercel.json`,
+      );
+    }
+  }
+
+  return { ok: errors.length === 0, staticRoutesChecked: discovered.length, errors };
+}
+
+const HOME_ENTRYPOINT_FILES = [
+  "app/page.tsx",
+  "app/zh-cn/page.tsx",
+  "app/en/page.tsx",
+  "app/ja/page.tsx",
+  "app/ko/page.tsx",
+];
+
+const HOME_BANNED_IMPORT_RE =
+  /(?:^|\/)(?:ExploreClient|ExplorePlannerPanel|TrustLensStage|social-places\.public\.json)(?:\.(?:ts|tsx|js|jsx|mjs|cjs))?$/;
+
+function resolveLocalAppImport(fromFile, specifier) {
+  if (!specifier.startsWith("./") && !specifier.startsWith("../")) return null;
+  const base = resolve(fromFile, "..", specifier);
+  for (const candidate of [
+    base,
+    `${base}.tsx`,
+    `${base}.ts`,
+    `${base}.mjs`,
+    `${base}.js`,
+    join(base, "index.tsx"),
+    join(base, "index.ts"),
+  ]) {
+    if (existsSync(candidate) && CODE_EXTENSIONS.has(extname(candidate).toLowerCase())) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+/**
+ * Enforce Option A SSR Homepage bundle-isolation boundary:
+ * Neither `/` nor any localized home root (`/zh-cn`, `/en`, `/ja`, `/ko`) nor any
+ * app/ module transitively imported by them may import heavy interactive Explore
+ * client modules (`ExploreClient`, `ExplorePlannerPanel`, `TrustLensStage`).
+ */
+export function checkHomepageBundleIsolation(rootDir) {
+  const root = resolve(rootDir);
+  const appRoot = join(root, "app");
+  const errors = [];
+  const visited = new Set();
+  const queue = [];
+
+  for (const rel of HOME_ENTRYPOINT_FILES) {
+    const abs = join(root, rel);
+    if (existsSync(abs)) {
+      queue.push({ abs, chain: [rel] });
+    }
+  }
+
+  const staticImportRe =
+    /(?:^|\r?\n)[ \t]*import\s+(?:(type\b)[\s\S]*?from\s*|[\s\S]*?\bfrom\s*)?["']([^"']+)["']/g;
+  const dynamicImportRe = /\b(?:import|require)\s*\(\s*["']([^"']+)["']\s*\)/g;
+
+  while (queue.length > 0) {
+    const { abs, chain } = queue.shift();
+    if (visited.has(abs)) continue;
+    visited.add(abs);
+
+    const rel = toPosix(relative(root, abs));
+    const src = readFileSync(abs, "utf8");
+
+    staticImportRe.lastIndex = 0;
+    let m;
+    while ((m = staticImportRe.exec(src)) !== null) {
+      const isTypeOnly = Boolean(m[1]);
+      const specifier = m[2];
+      if (isTypeOnly) continue;
+      const line = lineNumberAt(src, m.index + (m[0].startsWith("\n") || m[0].startsWith("\r") ? 1 : 0));
+      if (HOME_BANNED_IMPORT_RE.test(specifier)) {
+        errors.push(
+          `${rel}:${line}: homepage SSR bundle boundary violation — must not import "${specifier}" (via ${chain.join(" -> ")})`,
+        );
+        continue;
+      }
+      const resolvedTarget = resolveLocalAppImport(abs, specifier);
+      if (resolvedTarget && resolvedTarget.startsWith(appRoot + "/") && !visited.has(resolvedTarget)) {
+        queue.push({ abs: resolvedTarget, chain: [...chain, toPosix(relative(root, resolvedTarget))] });
+      }
+    }
+
+    dynamicImportRe.lastIndex = 0;
+    while ((m = dynamicImportRe.exec(src)) !== null) {
+      const specifier = m[1];
+      const line = lineNumberAt(src, m.index);
+      if (HOME_BANNED_IMPORT_RE.test(specifier)) {
+        errors.push(
+          `${rel}:${line}: homepage SSR bundle boundary violation — must not dynamically load "${specifier}" (via ${chain.join(" -> ")})`,
+        );
+      }
+    }
+  }
+
+  return { ok: errors.length === 0, filesChecked: visited.size, errors };
 }
 
 const TRAVEL_INTERNAL_LINK_RE =
@@ -602,6 +840,8 @@ export function checkPlannerDataContracts(rootDir) {
 export function runRouteContractChecks(rootDir) {
   const assets = checkPublicAssetRefs(rootDir);
   const parity = checkRouteHeaderParity(rootDir);
+  const appCoverage = checkAppRouterCoverage(rootDir);
+  const homeIsolation = checkHomepageBundleIsolation(rootDir);
   const contentLinks = checkContentInternalLinks(rootDir);
   const plannerRetirement = checkRetiredPlannerContracts(rootDir);
   const plannerLinks = checkRetiredPlannerLinks(rootDir);
@@ -609,6 +849,8 @@ export function runRouteContractChecks(rootDir) {
   const errors = [
     ...assets.errors,
     ...parity.errors,
+    ...appCoverage.errors,
+    ...homeIsolation.errors,
     ...contentLinks.errors,
     ...plannerRetirement.errors,
     ...plannerLinks.errors,
@@ -619,6 +861,8 @@ export function runRouteContractChecks(rootDir) {
     filesScanned: assets.filesScanned,
     refsChecked: assets.refsChecked,
     checkedRoutes: parity.checkedRoutes,
+    staticRoutesChecked: appCoverage.staticRoutesChecked,
+    homeBoundaryFilesChecked: homeIsolation.filesChecked,
     contentLinksChecked: contentLinks.linksChecked,
     plannerGuidesChecked: plannerData.guidesChecked,
     plannerScenesChecked: plannerData.scenesChecked,
@@ -639,7 +883,7 @@ if (isCli) {
     process.exit(1);
   }
   console.log(
-    `check-route-contracts: ok (${result.refsChecked} asset refs across ${result.filesScanned} files, ${result.checkedRoutes} cacheable route contracts, ${result.contentLinksChecked} internal content links, ${result.plannerGuidesChecked} planner guides, ${result.plannerScenesChecked} pocket-city scenes)`,
+    `check-route-contracts: ok (${result.refsChecked} asset refs across ${result.filesScanned} files, ${result.checkedRoutes} cacheable route contracts, ${result.staticRoutesChecked} static App Router pages, ${result.homeBoundaryFilesChecked} home bundle-boundary files, ${result.contentLinksChecked} internal content links, ${result.plannerGuidesChecked} planner guides, ${result.plannerScenesChecked} pocket-city scenes)`,
   );
   // Stop before any statement appended after this call can run.
   process.exit(0);

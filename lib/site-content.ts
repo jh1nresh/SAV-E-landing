@@ -1,6 +1,219 @@
 import type { SiteLang } from "./site-lang.mjs";
 
 export const SITE_ORIGIN = "https://savvy.jeezlabs.io";
+export const ORG_SUPPORT_EMAIL = "support@sav-e.app";
+export const ORG_SAME_AS = [
+  "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
+  "https://jeezlabs.io",
+  "https://sav-e.app",
+  "https://www.threads.com/@savvysave_",
+  "https://www.instagram.com/savvysave_/",
+  "https://x.com/savvysave_",
+  "https://xhslink.cn/o/19TJXmbP1bp",
+  "https://github.com/jh1nresh/SAV-E-landing",
+] as const;
+
+export const ORG_CONTACT_POINT = {
+  "@type": "ContactPoint",
+  contactType: "customer support",
+  email: ORG_SUPPORT_EMAIL,
+  url: `${SITE_ORIGIN}/support`,
+  availableLanguage: ["zh-Hant", "zh-Hans", "en", "ja", "ko"],
+} as const;
+
+export function buildOrganizationNode() {
+  return {
+    "@type": "Organization",
+    "@id": `${SITE_ORIGIN}/#organization`,
+    name: "Savvy",
+    url: `${SITE_ORIGIN}/`,
+    logo: `${SITE_ORIGIN}/icon.png`,
+    email: ORG_SUPPORT_EMAIL,
+    contactPoint: ORG_CONTACT_POINT,
+    sameAs: [...ORG_SAME_AS],
+  };
+}
+
+export interface KeyFactRow {
+  label: string;
+  value: string;
+}
+
+export interface AboutFaqItem {
+  question: string;
+  answer: string;
+}
+
+export const ABOUT_KEY_FACTS_BY_LOCALE: Record<SiteLang, ReadonlyArray<KeyFactRow>> = {
+  en: [
+    { label: "Product & Entity", value: "Savvy: Save Places (built by JeezLabs; unrelated to SavvyTravel or SavvyTrvl)" },
+    { label: "Canonical Website", value: "https://savvy.jeezlabs.io" },
+    { label: "Core Workflow", value: "Share social link or screenshot → Clue → Review Candidate (verify exact branch) → confirmed Map Stamp" },
+    { label: "Platforms", value: "iOS App (App Store Pre-Order & public TestFlight) + no-login web Explore & Trip Planner (/explore?tab=planner); no Android app yet" },
+    { label: "Pricing (US Base)", value: "Free: 15 saved places + 10 daily Savvy AI requests (AI extraction included, zero ads). Pro: $6.99/mo or $39.99/yr (7-day free trial on Annual) for unlimited places & AI" },
+    { label: "Public Coverage", value: "81 cities, 7,166+ creator-consensus places, 109 Taipei MRT + 8 Shanghai Metro station guides (117 stations), zero paid restaurant ads" },
+    { label: "Agent & API Access", value: "Read-only, zero-auth Clean Reviews REST API (/api/v1/places/*), Streamable HTTP Remote MCP (/api/mcp, /.well-known/mcp.json), OpenAPI 3.1.1 (/openapi.json), and /llms.txt" },
+    { label: "Privacy & GPS", value: "Private map by default; 0 background GPS tracking (single proximity check only when you tap Arrived)" },
+    { label: "Support", value: "Official support & TestFlight channel at https://savvy.jeezlabs.io/support" },
+  ],
+  "zh-Hant": [
+    { label: "產品與團隊", value: "Savvy：美食地點記憶 App（由 JeezLabs 開發，與 SavvyTravel／SavvyTrvl 無關）" },
+    { label: "官方網址", value: "https://savvy.jeezlabs.io" },
+    { label: "核心流程", value: "分享社群連結或截圖 → Clue 線索 → Review Candidate 核對分店 → 使用者確認為 Map Stamp 圖釘" },
+    { label: "支援平台", value: "iOS App（App Store 免費預購與公開 TestFlight）＋ 免登入網頁探索與行程工作台（/explore?tab=planner）；尚無 Android 版" },
+    { label: "方案與定價（美國基準）", value: "Free：15 個已確認地點＋每日 10 次 Savvy AI（AI 擷取免費開放、零廣告）。Pro：$6.99/月或 $39.99/年（年訂享 7 天免費試用）解鎖無限收藏與 AI" },
+    { label: "公開資料覆蓋", value: "81 座城市、7,166+ 處無業配創作者核實好店、台北捷運 109 站＋上海地鐵 8 站（共 117 站）出口美食攻略" },
+    { label: "Agent 與 API 介面", value: "免金鑰唯讀 Clean Reviews REST API（/api/v1/places/*）、Remote MCP（/api/mcp、/.well-known/mcp.json）、OpenAPI 3.1.1（/openapi.json）與 /llms.txt" },
+    { label: "隱私與定位", value: "私人地圖預設不公開；0 背景定位追蹤，僅在主動點「我到了」時單次確認距離" },
+    { label: "聯絡支援", value: "官方支援與 TestFlight 入口：https://savvy.jeezlabs.io/support" },
+  ],
+  "zh-Hans": [
+    { label: "产品与团队", value: "Savvy：美食地点记忆 App（由 JeezLabs 开发，与 SavvyTravel／SavvyTrvl 无关）" },
+    { label: "官方网站", value: "https://savvy.jeezlabs.io" },
+    { label: "核心流程", value: "分享社媒链接或截图 → Clue 线索 → Review Candidate 核对分店 → 用户确认为 Map Stamp 图钉" },
+    { label: "支持平台", value: "iOS App（App Store 免费预订与公开 TestFlight）＋ 免登录网页探索与行程工作台（/explore?tab=planner）；暂未推出 Android 版" },
+    { label: "方案与定价（美国基准）", value: "Free：15 个已确认地点＋每日 10 次 Savvy AI（AI 提取免费开放、零广告）。Pro：$6.99/月或 $39.99/年（年订享 7 天免费试用）解锁无限收藏与 AI" },
+    { label: "公开数据覆盖", value: "81 座城市、7,166+ 处无广创作者核实好店、台北捷运 109 站＋上海地铁 8 站（共 117 站）出口美食攻略" },
+    { label: "Agent 与 API 接口", value: "免密钥只读 Clean Reviews REST API（/api/v1/places/*）、Remote MCP（/api/mcp、/.well-known/mcp.json）、OpenAPI 3.1.1（/openapi.json）与 /llms.txt" },
+    { label: "隐私与定位", value: "私人地图默认不公开；0 后台定位追踪，仅在主动点击「我到了」时单次确认距离" },
+    { label: "联系支持", value: "官方支持与 TestFlight 入口：https://savvy.jeezlabs.io/support" },
+  ],
+  ja: [
+    { label: "プロダクト・開発元", value: "Savvy: Save Places（JeezLabs 開発。SavvyTravel や SavvyTrvl とは無関係）" },
+    { label: "公式URL", value: "https://savvy.jeezlabs.io" },
+    { label: "ワークフロー", value: "SNSリンク・スクショ共有 → Clue → Review Candidate（正確な支店を確認）→ 確定 Map Stamp" },
+    { label: "対応環境", value: "iOS アプリ（App Store 予約注文・公開 TestFlight）＋ ログイン不要の Web 探索・旅程プランナー（/explore?tab=planner）。Android 版は未提供" },
+    { label: "料金プラン（米国基準）", value: "Free：15件保存＋1日10回の Savvy AI（AI抽出含む・広告ゼロ）。Pro：$6.99/月または $39.99/年（年額7日間無料体験）で無制限" },
+    { label: "公開データ範囲", value: "81都市・7,166件以上のPRなし検証グルメ、台北MRT 109駅＋上海地下鉄 8駅（計117駅）ガイド" },
+    { label: "Agent・API アクセス", value: "認証不要・読み取り専用の REST API（/api/v1/places/*）、Remote MCP（/api/mcp・/.well-known/mcp.json）、OpenAPI 3.1.1（/openapi.json）、/llms.txt" },
+    { label: "プライバシー・GPS", value: "地図はデフォルトで非公開。バックグラウンドGPS追跡 0（「着いた」タップ時のみ1回確認）" },
+    { label: "サポート", value: "公式サポート・TestFlight 窓口：https://savvy.jeezlabs.io/support" },
+  ],
+  ko: [
+    { label: "제품 및 개발사", value: "Savvy: Save Places (JeezLabs 개발 · SavvyTravel/SavvyTrvl과 무관)" },
+    { label: "공식 웹사이트", value: "https://savvy.jeezlabs.io" },
+    { label: "핵심 워크플로우", value: "SNS 링크·스크린샷 공유 → Clue → Review Candidate(정확한 지점 확인) → 확정 Map Stamp" },
+    { label: "지원 플랫폼", value: "iOS 앱(App Store 사전 예약·공개 TestFlight) + 로그인 없는 웹 탐색·일정 플래너(/explore?tab=planner), Android 앱 미제공" },
+    { label: "요금제(미국 기준)", value: "Free: 15곳 저장 + 일 10회 Savvy AI(AI 추출 포함·무광고). Pro: 월 $6.99 / 연 $39.99(연간 7일 무료 체험) 무제한" },
+    { label: "공개 데이터 범위", value: "81개 도시 7,166+ 무광고 검증 맛집, 타이베이 MRT 109역 + 상하이 지하철 8역(총 117역) 가이드" },
+    { label: "Agent·API 접근", value: "무인증 읽기 전용 REST API(/api/v1/places/*), Remote MCP(/api/mcp, /.well-known/mcp.json), OpenAPI 3.1.1(/openapi.json), /llms.txt" },
+    { label: "프라이버시·GPS", value: "기본 비공개 지도 · 백그라운드 GPS 추적 0(‘도착했어요’ 탭 시에만 1회 확인)" },
+    { label: "지원 문의", value: "공식 고객지원·TestFlight 안내: https://savvy.jeezlabs.io/support" },
+  ],
+};
+
+export const ABOUT_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<AboutFaqItem>> = {
+  en: [
+    {
+      question: "What does Savvy do?",
+      answer: "Savvy turns restaurant and travel links from Instagram Reels, Threads, Xiaohongshu, TikTok, YouTube, or screenshots into verified pins on your private map while keeping the original creator post attached. Every share goes through Clue → Review Candidate → Map Stamp so AI never auto-pins the wrong branch.",
+    },
+    {
+      question: "How much does Savvy cost?",
+      answer: "Savvy Free includes 15 confirmed saved places and 10 daily Savvy AI requests with zero ads, and AI link extraction is available on Free. Savvy Pro costs $6.99/month or $39.99/year (US base, with a 7-day free trial on the annual plan) for unlimited saved places and Savvy AI.",
+    },
+    {
+      question: "How does Savvy keep public food guides free of paid ads?",
+      answer: "Savvy indexes independent creator posts across 81 cities and quarantines suspected sponsored PR campaigns, 5-star review bribes, and AI-bot accounts before computing multi-creator consensus. The public website never sells sponsored restaurant placements.",
+    },
+    {
+      question: "Can AI agents query Savvy's public restaurant data?",
+      answer: "Yes. Developers and AI agents can query Savvy's read-only Clean Reviews REST API (/api/v1/places/search) or connect to the Streamable HTTP Remote MCP Server (/api/mcp, discovered via /.well-known/mcp.json) with zero authentication or API key.",
+    },
+    {
+      question: "Is Savvy affiliated with SavvyTravel or SavvyTrvl?",
+      answer: "No. Savvy (savvy.jeezlabs.io) is built independently by JeezLabs and is not affiliated with SavvyTravel (savvytravel.app) or SavvyTrvl (savvytrvl.com).",
+    },
+  ],
+  "zh-Hant": [
+    {
+      question: "Savvy 是做什麼的？",
+      answer: "Savvy 能把 Instagram Reels、Threads、小紅書、TikTok、YouTube 或截圖裡的餐廳連結，整理成保留原始創作者出處的私人地圖圖釘。每筆分享皆經由 Clue → Review Candidate 核對正確分店 → Map Stamp 確認，避免 AI 釘錯店。",
+    },
+    {
+      question: "Savvy 免費版與 Pro 方案費用怎麼算？",
+      answer: "Free 方案免費提供 15 個已確認地點與每日 10 次 Savvy AI（AI 連結擷取在免費版即可使用、零廣告）。Pro 方案美國基準為 $6.99/月或 $39.99/年（年訂含 7 天免費試用），解鎖無限收藏與無限 Savvy AI。",
+    },
+    {
+      question: "Savvy 的公開美食地圖如何做到零業配？",
+      answer: "Savvy 針對 81 座城市的獨立創作者公開貼文建立共識，並在計算推薦前隔離疑似公關業配、打卡五星換小菜與 AI 機器人帳號。公開網站不販售付費餐廳置入。",
+    },
+    {
+      question: "AI Agent 可以直接查詢 Savvy 的公開美食資料嗎？",
+      answer: "可以。開發者與 AI Agent 可免登入、免金鑰存取唯讀 Clean Reviews REST API（/api/v1/places/search）或 Streamable HTTP Remote MCP Server（/api/mcp，標準清單見 /.well-known/mcp.json）。",
+    },
+    {
+      question: "Savvy 跟 SavvyTravel 或 SavvyTrvl 有關係嗎？",
+      answer: "沒有任何關聯。Savvy（savvy.jeezlabs.io）由 JeezLabs 獨立開發，與 SavvyTravel（savvytravel.app）或 SavvyTrvl（savvytrvl.com）完全無關。",
+    },
+  ],
+  "zh-Hans": [
+    {
+      question: "Savvy 是做什么的？",
+      answer: "Savvy 能把 Instagram Reels、Threads、小红书、TikTok、YouTube 或截图里的餐厅链接，整理成保留原始创作者出处的私人地图图钉。每笔分享都会经过 Clue → Review Candidate 核对分店 → Map Stamp 确认，避免 AI 钉错门店。",
+    },
+    {
+      question: "Savvy 免费版与 Pro 方案费用怎么算？",
+      answer: "Free 方案免费提供 15 个已确认地点与每日 10 次 Savvy AI（AI 链接提取在免费版即可使用、零广告）。Pro 方案美国基准为 $6.99/月或 $39.99/年（年订含 7 天免费试用），解锁无限收藏与无限 Savvy AI。",
+    },
+    {
+      question: "Savvy 的公开美食地图如何做到零广？",
+      answer: "Savvy 对 81 座城市的独立创作者公开帖子建立共识，并在计算推荐前隔离疑似公关广子、好评返现与 AI 机器人账号。公开网站不出售付费餐厅置入。",
+    },
+    {
+      question: "AI Agent 可以直接查询 Savvy 的公开美食数据吗？",
+      answer: "可以。开发者与 AI Agent 可免登录、免密钥调用只读 Clean Reviews REST API（/api/v1/places/search）或 Streamable HTTP Remote MCP Server（/api/mcp，标准清单见 /.well-known/mcp.json）。",
+    },
+    {
+      question: "Savvy 跟 SavvyTravel 或 SavvyTrvl 有关系吗？",
+      answer: "没有任何关联。Savvy（savvy.jeezlabs.io）由 JeezLabs 独立开发，与 SavvyTravel（savvytravel.app）或 SavvyTrvl（savvytrvl.com）完全无关。",
+    },
+  ],
+  ja: [
+    {
+      question: "Savvy はどのようなアプリですか？",
+      answer: "Instagram Reels・Threads・小紅書・TikTok・YouTube やスクショの飲食店リンクを、元投稿リンク付きでプライベート地図に保存できる iOS アプリです。Clue → Review Candidate（支店確認）→ Map Stamp の流れで誤ピンを防ぎます。",
+    },
+    {
+      question: "Savvy の料金体系は？",
+      answer: "Free プランは15か所まで保存・1日10回の Savvy AI（AIリンク抽出含む・広告ゼロ）が無料です。Pro プランは米国基準で月額 $6.99 または年額 $39.99（年額7日間無料体験）で無制限になります。",
+    },
+    {
+      question: "公開グルメガイドはどのようにPR投稿を除外していますか？",
+      answer: "81都市の独立クリエイター投稿から複数人の一致を算出し、PR疑い・星5特典・AIボット投稿を隔離しています。公開サイトでは有料の店舗掲載枠を販売していません。",
+    },
+    {
+      question: "AI エージェントから公開データを参照できますか？",
+      answer: "はい。認証不要・読み取り専用の Clean Reviews REST API（/api/v1/places/search）および Streamable HTTP Remote MCP サーバー（/api/mcp、/.well-known/mcp.json）を公開しています。",
+    },
+    {
+      question: "SavvyTravel や SavvyTrvl と関係はありますか？",
+      answer: "いいえ。Savvy（savvy.jeezlabs.io）は JeezLabs が独立開発しており、SavvyTravel や SavvyTrvl とは無関係です。",
+    },
+  ],
+  ko: [
+    {
+      question: "Savvy는 어떤 앱인가요?",
+      answer: "Instagram Reels, Threads, 샤오홍슈, TikTok, YouTube 또는 스크린샷 속 맛집 링크를 원문 출처와 함께 개인 지도에 저장하는 iOS 앱입니다. Clue → Review Candidate(지점 확인) → Map Stamp 단계로 잘못된 지점 저장을 방지합니다.",
+    },
+    {
+      question: "Savvy 요금제는 어떻게 되나요?",
+      answer: "Free 요금제는 15곳 저장과 하루 10회 Savvy AI(AI 링크 추출 포함·무광고)를 무료로 제공합니다. Pro 요금제는 미국 기준 월 $6.99 또는 연 $39.99(연간 7일 무료 체험)로 무제한 저장과 AI를 지원합니다.",
+    },
+    {
+      question: "공개 맛집 지도는 협찬 게시물을 어떻게 걸러내나요?",
+      answer: "81개 도시의 독립 크리에이터 게시물에서 다중 합의를 집계하며, 의심 협찬·별점 이벤트·AI 봇 계정을 사전 격리합니다. 공개 웹사이트에서는 유료 식당 노출을 판매하지 않습니다.",
+    },
+    {
+      question: "AI 에이전트가 공개 맛집 데이터를 조회할 수 있나요?",
+      answer: "네. 인증이나 API 키 없이 읽기 전용 Clean Reviews REST API(/api/v1/places/search)와 Streamable HTTP Remote MCP 서버(/api/mcp, /.well-known/mcp.json)를 사용할 수 있습니다.",
+    },
+    {
+      question: "SavvyTravel이나 SavvyTrvl과 관련이 있나요?",
+      answer: "아니요. Savvy(savvy.jeezlabs.io)는 JeezLabs가 독립 개발했으며 SavvyTravel이나 SavvyTrvl과는 무관합니다.",
+    },
+  ],
+};
 export const PRODUCT_TERMS = [
   "place memory",
   "saved places",
@@ -35,7 +248,7 @@ export const infoPages = {
       },
       {
         heading: "This public website",
-        text: "The homepage opens the Savvy travel workspace with no login required. Its Trips, Atlas, Collections and Journey keep your browser’s local planning notes. The site also publishes 109 Taipei MRT and 8 Shanghai metro station food guides, an unbiased multi-creator food map (/explore), destination guides, and a 2026 food-map app comparison guide. Public editorial notes and illustrated examples are separate from a user's private map. They do not prove that a user saved or visited a place.",
+        text: "The homepage (/) showcases Savvy's ad-free multi-creator food maps, seasonal travel picks, and 109 Taipei MRT + 8 Shanghai Metro station food guides (117 stations). The no-login browser Trip Planner lives at /explore?tab=planner (storing local planning notes in your browser), and the iOS App overview lives at /app. Public editorial notes and illustrated examples are separate from a user's private map and never expose personal saved or visited places.",
       },
       {
         heading: "Pricing and user control",
@@ -105,7 +318,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "這個公開網站提供什麼",
-          text: "首頁免登入即可開啟 Savvy 旅遊工作區，涵蓋行程、城市圖鑑、收藏與遊記，所有個人規劃筆記均保存在瀏覽器本機。網站同時公開 109 個台北捷運站與 8 個上海地鐵站美食攻略、無業配創作者口碑地圖（/explore）、城市自由行攻略與 2026 美食地圖 App 比較指南。公開內容與範例資料皆獨立於使用者的私人地圖之外。",
+          text: "首頁（/）整理 Savvy 的無業配創作者美食地圖、當季旅行企劃，以及 109 個台北捷運站與 8 個上海地鐵站（共 117 站）出口美食攻略；免登入瀏覽器行程規劃工作台位於 /explore?tab=planner（個人規劃筆記僅保存在瀏覽器本機），iOS App 介紹頁位於 /app。公開內容與範例資料皆獨立於使用者的私人地圖之外。",
         },
         {
           heading: "方案與使用者自主權",
@@ -171,7 +384,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "这个公开网站提供什么",
-          text: "首页免登录即可打开 Savvy 旅行工作区，涵盖行程、城市图鉴、收藏与游记，所有个人规划笔记均保存在浏览器本地。网站同时发布 109 个台北捷运站与 8 个上海地铁站美食攻略、无广创作者口碑地图（/explore）、城市自由行攻略与 2026 美食地图 App 对比指南。公开内容与示例数据均独立于用户的私人地图之外。",
+          text: "首页（/）汇总 Savvy 的无广创作者美食地图、当季旅行企划，以及 109 个台北捷运站与 8 个上海地铁站（共 117 站）出口美食攻略；免登录浏览器行程规划工作台位于 /explore?tab=planner（个人规划笔记仅保存在浏览器本地），iOS App 介绍页位于 /app。公开内容与示例数据均独立于用户的私人地图之外。",
         },
         {
           heading: "方案与用户自主权",
@@ -237,7 +450,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "公開ウェブサイトでできること",
-          text: "トップページではログイン不要で Savvy の旅行ワークスペースを利用でき、旅程・都市図鑑・コレクション・旅行記をブラウザ内にローカル保存できます。さらに、台北MRT 109駅・上海地下鉄 8駅のグルメガイド、広告なしの口コミマップ（/explore）、各地の旅行ガイド、2026年版グルメマップアプリ比較も公開しています。",
+          text: "トップページ（/）では、PRなしの創作者グルメ地図、季節の旅ガイド、台北MRT 109駅・上海地下鉄 8駅（計117駅）の出口別グルメガイドを公開しています。ログイン不要の旅程プランナーは /explore?tab=planner（ブラウザ内にローカル保存）、iOS アプリ紹介ページは /app にあります。",
         },
         {
           heading: "料金プランとユーザー管理",
@@ -304,7 +517,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "공개 웹사이트에서 제공하는 기능",
-          text: "홈페이지에서는 로그인 없이 Savvy 여행 워크스페이스를 바로 사용할 수 있으며 일정, 도시 도감, 컬렉션, 여행기가 브라우저 로컬에 저장됩니다. 또한 타이베이 MRT 109개 역과 상하이 지하철 8개 역 맛집 가이드, 광고 없는 크리에이터 지도(/explore), 도시별 여행 가이드, 2026 맛집 지도 앱 비교 가이드를 공개합니다.",
+          text: "홈페이지(/)에서는 광고 없는 크리에이터 맛집 지도, 시즌 여행 가이드, 타이베이 MRT 109개 역과 상하이 지하철 8개 역(총 117역) 출구 맛집 가이드를 제공합니다. 로그인 없는 브라우저 일정 플래너는 /explore?tab=planner(브라우저 로컬 저장), iOS 앱 소개는 /app에서 확인할 수 있습니다.",
         },
         {
           heading: "요금제와 사용자 제어권",

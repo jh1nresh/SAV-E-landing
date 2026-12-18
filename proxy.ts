@@ -12,6 +12,8 @@ const PUBLIC_STATIC_PATHS = [
   "/850b3fcf1638fd2912636c027536fcaa.txt",
   "/robots.txt",
   "/sitemap.xml",
+  "/sitemap-core.xml",
+  "/sitemap-places.xml",
   "/openapi.json",
   "/icon.png",
   "/og.png",
@@ -23,6 +25,11 @@ export const PUBLIC_DOC_CACHE = "public, max-age=0, s-maxage=3600, stale-while-r
 export function isPublicCacheableHtmlPath(path: string): boolean {
   return (
     path === "/" ||
+    path === "/app" ||
+    path === "/zh-cn" ||
+    path === "/en" ||
+    path === "/ja" ||
+    path === "/ko" ||
     path === "/metro" ||
     path.startsWith("/metro/") ||
     path === "/shanghai" ||
