@@ -311,9 +311,10 @@ test("Gate 6: Home (/) lightweight Explore Home + legacy hash redirects AND /app
   assert.match(homePage, /ExploreHomeView/);
   assert.doesNotMatch(homePage, /ExploreClient/);
   assert.doesNotMatch(exploreHomeView, /ExploreClient/);
-  assert.match(homePage, /trips\|new-trip\|trip\\\\\/\[\^\?\\\\s\]\+\|collection\|atlas\|journey/);
-  assert.match(homePage, /#app/);
-  assert.match(homePage, /location\.replace\(["']\/app/);
+  assert.match(exploreHomeView, /trips\|new-trip\|trip\\\\\/\[\^\?\\\\s\]\+\|collection\|atlas\|journey/);
+  assert.match(exploreHomeView, /#app/);
+  assert.match(exploreHomeView, /const target = pathLang \? p \+ "\/app" : "\/app"/);
+  assert.doesNotMatch(exploreHomeView, /location\.replace\(["']\/planner/);
   assert.doesNotMatch(homePage, /location\.replace\(["']\/planner/);
 
   // Dedicated /app hosts the Pure Gallery White Kree8 iOS App showcase

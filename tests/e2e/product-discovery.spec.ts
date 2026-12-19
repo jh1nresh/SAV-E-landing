@@ -37,12 +37,16 @@ test("homepage / and /app HTML and Markdown identify curated explore home, iOS a
   expect(organization.sameAs).toContain("https://jeezlabs.io");
   expect(organization.sameAs).toContain("https://sav-e.app");
 
-  // Homepage /?lang=en remains static CDN-cacheable with canonical /
+  // Legacy /?lang=en canonicalizes via 301 to CDN-cacheable pure-SSR English /en
+  const enQueryRedirect = await request.get("/?lang=en", { maxRedirects: 0 });
+  expect(enQueryRedirect.status()).toBe(301);
+  expect(enQueryRedirect.headers()["location"]).toMatch(/\/en$/);
+  expect(enQueryRedirect.headers()["vary"]).toContain("Accept");
   const enQueryRes = await request.get("/?lang=en");
   expect(enQueryRes.ok()).toBe(true);
   expect(enQueryRes.headers()["cache-control"]).toContain("public");
   expect(enQueryRes.headers()["cache-control"]).toContain("s-maxage=3600");
-  expect(await enQueryRes.text()).toMatch(/rel="canonical" href="https:\/\/savvy\.jeezlabs\.io\/?"/);
+  expect(await enQueryRes.text()).toContain('rel="canonical" href="https://savvy.jeezlabs.io/en"');
 
   // Dedicated /en localized home is pure SSR English
   const enHomeRes = await request.get("/en");

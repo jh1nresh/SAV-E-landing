@@ -14,6 +14,37 @@ import "./explore-home.css";
 
 export { ORG_SAME_AS };
 
+// Preserve compatibility redirects for legacy homepage planner hashes
+// (/#trips, /#new-trip, /#trip/<id>, /#collection, /#atlas, /#journey) straight into /explore?tab=planner,
+// and route legacy /#app cleanly to the dedicated iOS App Showcase page (/app or /<locale>/app)
+// across all 5 localized homepages.
+const LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT = `(() => {
+  const LOCALE_BY_PATH = { "/zh-cn": "zh-Hans", "/en": "en", "/ja": "ja", "/ko": "ko" };
+  const redirect = () => {
+    const p = location.pathname;
+    const pathLang = LOCALE_BY_PATH[p] || "";
+    if (p !== "/" && !pathLang) return;
+    const params = new URLSearchParams(location.search);
+    if (params.get("screenshot") === "1") return;
+    if (/^#app(?:[/?].*)?$/i.test(location.hash)) {
+      const search = params.toString();
+      const target = pathLang ? p + "/app" : "/app";
+      location.replace(target + (search ? "?" + search : ""));
+      return;
+    }
+    if (/^#(?:trips|new-trip|trip\\/[^?\\s]+|collection|atlas|journey)(?:\\?.*)?$/i.test(location.hash)) {
+      if (pathLang && !params.has("lang")) params.set("lang", pathLang);
+      params.set("tab", "planner");
+      location.replace("/explore?" + params.toString() + location.hash);
+    }
+  };
+  redirect();
+  if (!window.__savvyLegacyHashBound) {
+    window.__savvyLegacyHashBound = true;
+    window.addEventListener("hashchange", redirect);
+  }
+})();`;
+
 export const HOME_HREFLANG: Record<SiteLang | "x-default", string> = {
   "zh-Hant": `${SITE_ORIGIN}/`,
   "zh-Hans": `${SITE_ORIGIN}/zh-cn`,
@@ -271,6 +302,9 @@ export function ExploreHomeView({ locale = "zh-Hant" }: { locale?: SiteLang }) {
 
   return (
     <main className="guide-shell eh-page" id="main-content">
+      <script
+        dangerouslySetInnerHTML={{ __html: LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}

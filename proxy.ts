@@ -3,7 +3,7 @@ import { negotiate } from "./lib/negotiate.mjs";
 import { publicProblem } from "./lib/public-api";
 import { getLlmsFullText, getLlmsText, markdownFor, notFoundMarkdown } from "./lib/markdown";
 import { resolveCanonicalRedirectPath } from "./lib/canonical-redirects.mjs";
-import { localeFromPathname } from "./lib/site-lang.mjs";
+import { localeFromPathname, localePathPrefix, parseSiteLangStrict } from "./lib/site-lang.mjs";
 import { SITE_ORIGIN } from "./lib/site-content";
 
 const PUBLIC_STATIC_PATHS = [
@@ -135,6 +135,25 @@ export function proxy(request: NextRequest) {
         : {}),
     };
     return respond(body ?? notFoundMarkdown, body ? 200 : 404, "text/markdown", cacheControl, mdHeaders);
+  }
+  // Canonicalize legacy `/?lang=` and `/app?lang=` entry links (e.g. US App Store sellerUrl
+  // `https://savvy.jeezlabs.io?lang=en`, `/en/*` back-links, and `#app` redirects) onto their
+  // locale-prefixed SSR routes (`/en`, `/en/app`, `/zh-cn`, `/ja`, `/ko`) while keeping UTMs.
+  if (path === "/" || path === "/app") {
+    const queryLang = parseSiteLangStrict(request.nextUrl.searchParams.get("lang"));
+    if (
+      queryLang &&
+      queryLang !== "zh-Hant" &&
+      !(path === "/" && /^(?:taipei|shanghai)$/.test(request.nextUrl.searchParams.get("city") ?? ""))
+    ) {
+      const targetUrl = new URL(request.url);
+      const prefix = localePathPrefix(queryLang);
+      targetUrl.pathname = path === "/" ? prefix : `${prefix}/app`;
+      targetUrl.searchParams.delete("lang");
+      const redirectResponse = NextResponse.redirect(targetUrl, 301);
+      redirectResponse.headers.set("Vary", "Accept");
+      return redirectResponse;
+    }
   }
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(
