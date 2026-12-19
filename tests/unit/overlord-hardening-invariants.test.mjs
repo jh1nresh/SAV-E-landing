@@ -256,3 +256,69 @@ test("Seed 8: Single-source-of-truth redirect/sitemap parity & adversarial /plac
   assert.equal(placeSeoMod.isVerifiedPlaceEligible(thinPlace), true);
   assert.equal(placeSeoMod.isVerifiedPlaceIndexable(thinPlace), false);
 });
+
+test("Seed 9: proxy.ts canonicalizes /?lang= and /app?lang= to localized SSR routes, resists grief inputs, preserves UTMs, and is idempotent", () => {
+  const cases = [
+    ["/?lang=en", "/en"],
+    ["/?lang=EN-US&utm_source=x&utm_campaign=launch_d1", "/en?utm_source=x&utm_campaign=launch_d1"],
+    ["/?lang=%20en%20&city=tokyo", "/en?city=tokyo"],
+    ["/?lang=en&lang=ja&ref=dup", "/en?ref=dup"],
+    ["/?lang=zh-Hans&ref=hero", "/zh-cn?ref=hero"],
+    ["/?lang=zh_CN", "/zh-cn"],
+    ["/?lang=ja", "/ja"],
+    ["/?lang=ja_JP", "/ja"],
+    ["/?lang=ko&utm_medium=social", "/ko?utm_medium=social"],
+    ["/app?lang=en", "/en/app"],
+    ["/app?lang=en-US&utm_source=appstore", "/en/app?utm_source=appstore"],
+    ["/app?lang=zh-Hans", "/zh-cn/app"],
+    ["/app?lang=ja", "/ja/app"],
+    ["/app?lang=ko_KR", "/ko/app"],
+  ];
+
+  for (const [input, expectedPathAndQuery] of cases) {
+    for (const method of ["GET", "HEAD"]) {
+      const res = proxyMod.proxy(makeReq(input, { method, accept: "text/html" }));
+      assert.equal(res.status, 301, `${method} ${input} must 301 redirect`);
+      const location = res.headers.get("location");
+      assert.equal(location, `${ORIGIN}${expectedPathAndQuery}`, `${method} ${input} location mismatch`);
+      assert.equal(new URL(location).origin, ORIGIN, `${method} ${input} must never redirect off-origin`);
+      assert.equal(res.headers.get("vary"), "Accept", `${method} ${input} redirect must carry Vary: Accept`);
+    }
+
+    // Idempotency invariant: following the redirect target must never redirect again.
+    const follow = proxyMod.proxy(makeReq(expectedPathAndQuery, { accept: "text/html" }));
+    assert.equal(follow.status, 200, `redirect target ${expectedPathAndQuery} must not redirect again`);
+  }
+
+  // Non-redirect & adversarial grief invariants:
+  // default zh-Hant, prototype keys, open-redirect payloads, legacy city=taipei|shanghai, and non-HTML negotiation.
+  for (const unchanged of [
+    "/",
+    "/app",
+    "/?lang=zh-Hant",
+    "/?lang=zh-TW",
+    "/?lang=fr",
+    "/?lang=",
+    "/?lang=__proto__",
+    "/?lang=constructor",
+    "/?lang=toString",
+    "/?lang=//evil.com",
+    "/?lang=en/../../evil",
+    `/?lang=${"e".repeat(4096)}`,
+    "/?lang=en%00",
+    "/?lang=en%E2%80%8B",
+    "/app?lang=zh-Hant",
+    "/app?lang=invalid",
+    "/?city=taipei&lang=en",
+    "/?city=shanghai&lang=ja",
+    "/explore?lang=en",
+  ]) {
+    const res = proxyMod.proxy(makeReq(unchanged, { accept: "text/html" }));
+    assert.equal(res.status, 200, `${unchanged} must not be redirected by locale query guard`);
+  }
+
+  // Content negotiation and HTTP verb boundaries remain intact on /?lang=en.
+  assert.equal(proxyMod.proxy(makeReq("/?lang=en", { accept: "text/markdown" })).status, 200);
+  assert.equal(proxyMod.proxy(makeReq("/?lang=en", { accept: "application/json" })).status, 406);
+  assert.equal(proxyMod.proxy(makeReq("/?lang=en", { method: "POST", accept: "text/html" })).status, 200);
+});
