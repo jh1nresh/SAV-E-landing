@@ -400,11 +400,22 @@ test("CLI live mode retries key verification and submits both GSC and IndexNow p
   );
 });
 
-test("isSitemapIndexXml detects sitemapindex and expands same-origin child sitemaps while ignoring foreign hosts & self-loops", async () => {
+test("isSitemapIndexXml detects sitemapindex and expands same-origin child sitemaps while ignoring comments, foreign hosts, nested indexes & self-loops", async () => {
   assert.equal(isSitemapIndexXml('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></sitemapindex>'), true);
   assert.equal(isSitemapIndexXml("<SITEMAPINDEX><sitemap><loc>x</loc></sitemap></SITEMAPINDEX>"), true);
   assert.equal(isSitemapIndexXml('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>'), false);
   assert.equal(isSitemapIndexXml(""), false);
+
+  // Overlord Replay Seed A: XML comment spoofing <sitemapindex> inside <urlset>
+  assert.equal(
+    isSitemapIndexXml('<?xml version="1.0"?><!-- <sitemapindex> --><urlset><url><loc>https://savvy.jeezlabs.io/</loc></url></urlset>'),
+    false,
+  );
+  // Overlord Replay Seed B: commented-out <loc> inside XML must never leak into IndexNow
+  assert.deepEqual(
+    parseSitemapUrls('<?xml version="1.0"?><urlset><!-- <url><loc>https://savvy.jeezlabs.io/draft-secret</loc></url> --><url><loc>https://savvy.jeezlabs.io/</loc></url></urlset>'),
+    ["https://savvy.jeezlabs.io/"],
+  );
 
   let receivedIndexNow = null;
   let dynamicBaseUrl = "";
@@ -425,6 +436,16 @@ test("isSitemapIndexXml detects sitemapindex and expands same-origin child sitem
             `<sitemap><loc>https://evil.example/sitemap.xml</loc></sitemap>` +
             `</sitemapindex>`,
         );
+        return;
+      }
+      if (req.url === "/sitemap-nested.xml") {
+        res.writeHead(200, { "Content-Type": "application/xml" });
+        res.end(`<sitemapindex><sitemap><loc>${dynamicBaseUrl}/sitemap-child-index.xml</loc></sitemap></sitemapindex>`);
+        return;
+      }
+      if (req.url === "/sitemap-child-index.xml") {
+        res.writeHead(200, { "Content-Type": "application/xml" });
+        res.end(`<sitemapindex><sitemap><loc>${dynamicBaseUrl}/sitemap-core.xml</loc></sitemap></sitemapindex>`);
         return;
       }
       if (req.url === "/sitemap-core.xml") {
@@ -469,6 +490,16 @@ test("isSitemapIndexXml detects sitemapindex and expands same-origin child sitem
         "https://savvy.jeezlabs.io/en/guides/mapstr-alternatives",
         "https://savvy.jeezlabs.io/place/svp_taipei_poi_09845316",
       ]);
+
+      // Overlord Replay Seed D: nested <sitemapindex> inside child sitemap must fail cleanly
+      const nestedResult = await runCliAsync(["--indexnow-only"], {
+        NOTIFY_SITEMAP_URL: `${baseUrl}/sitemap-nested.xml`,
+        NOTIFY_KEY_LOCATION: `${baseUrl}/${DEFAULT_INDEXNOW_KEY}.txt`,
+        NOTIFY_INDEXNOW_ENDPOINT: `${baseUrl}/indexnow`,
+        NOTIFY_KEY_RETRY_MS: "10",
+      });
+      assert.notEqual(nestedResult.code, 0);
+      assert.match(nestedResult.stderr, /Nested <sitemapindex>/);
     },
   );
 });

@@ -13,6 +13,7 @@ import {
 } from "react";
 import {
   SITE_LANG_OPTIONS,
+  getFeaturedBofuGuideLinks,
   hrefWithLang,
   localeFromPathname,
   localePathPrefix,
@@ -738,32 +739,11 @@ function SiteFooter() {
                 ko="저장·정리 가이드"
               />
             </a>
-            {lang === "zh-Hant" || lang === "zh-Hans" ? (
-              <>
-                <a href={`${localePathPrefix(lang)}/guides/food-map-apps-comparison-2026`}>
-                  <BilingualText
-                    zh="2026 美食地圖 App 比較"
-                    zhHans="2026 美食地图 App 对比"
-                    en="2026 Food Map Apps Comparison"
-                  />
-                </a>
-                <a href={`${localePathPrefix(lang)}/guides/food-creator-consensus-data-report-2026`}>
-                  <BilingualText
-                    zh="2026 無業配口碑數據報告"
-                    zhHans="2026 无广口碑数据报告"
-                    en="2026 Ad-Free Data Report"
-                  />
-                </a>
-              </>
-            ) : (
-              <>
-                <a href="/en/guides/mapstr-alternatives" lang="en">Mapstr Alternatives (2026)</a>
-                <a href="/en/guides/triply-vs-savvy" lang="en">Triply vs Savvy</a>
-                <a href="/en/guides/food-creator-consensus-data-report-2026" lang="en">
-                  2026 Ad-Free Data Report
-                </a>
-              </>
-            )}
+            {getFeaturedBofuGuideLinks(lang).map((item) => (
+              <a key={item.href} href={item.href} lang={item.lang}>
+                {item.label}
+              </a>
+            ))}
           </div>
 
           <div className="site-footer-col">

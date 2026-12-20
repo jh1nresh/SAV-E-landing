@@ -50,6 +50,7 @@ const socialPlacesMod = await import("../../lib/social-places.ts");
 const sitemapMod = await import("../../app/sitemap.ts");
 const robotsMod = await import("../../app/robots.ts");
 const proxyMod = await import("../../proxy.ts");
+const siteMod = await import("../../app/site.ts");
 
 function makeReq(path, { method = "GET", accept = "*/*" } = {}) {
   return new NextRequest(`${ORIGIN}${path}`, {
@@ -222,21 +223,47 @@ test("SEO invariant (a2): sitemap.xml orders core real-travel & food hubs before
     );
   }
 
-  // Homepage and global SiteFooter link directly to BoFu comparison & GEO data report hubs
+  // Homepage and global SiteFooter wire getFeaturedBofuGuideLinks() from app/site.ts,
+  // and every returned href across all 5 locales resolves to a live sitemap URL
   const homeSrc = readFileSync(join(repoRoot, "app/components/ExploreHomeView.tsx"), "utf8");
   const chromeSrc = readFileSync(join(repoRoot, "app/SiteChrome.tsx"), "utf8");
   assert.match(homeSrc, /href="\/zh-tw\/travel"/);
   assert.match(homeSrc, /href="\/en\/metro"/);
   assert.match(homeSrc, /href="\/metro"/);
-  for (const slug of [
-    "food-map-apps-comparison-2026",
-    "food-creator-consensus-data-report-2026",
-    "mapstr-alternatives",
-    "triply-vs-savvy",
-  ]) {
-    assert.ok(homeSrc.includes(slug), `ExploreHomeView.tsx missing direct link to ${slug}`);
-    assert.ok(chromeSrc.includes(slug), `SiteChrome.tsx missing footer link to ${slug}`);
+  assert.match(homeSrc, /getFeaturedBofuGuideLinks\(/);
+  assert.match(chromeSrc, /getFeaturedBofuGuideLinks\(/);
+
+  const coreUrlSet = new Set(coreEntries.map((e) => e.url));
+  const featuredHrefs = new Set();
+  for (const locale of siteMod.SITE_LANGS) {
+    const links = siteMod.getFeaturedBofuGuideLinks(locale);
+    assert.ok(links.length >= 2, `expected >= 2 BoFu links for ${locale}`);
+    for (const link of links) {
+      assert.ok(
+        coreUrlSet.has(`${ORIGIN}${link.href}`),
+        `featured BoFu link ${link.href} (${locale}) missing from sitemap-core.xml`,
+      );
+      featuredHrefs.add(link.href);
+    }
   }
+  for (const requiredHref of [
+    "/zh-tw/guides/food-map-apps-comparison-2026",
+    "/zh-tw/guides/food-creator-consensus-data-report-2026",
+    "/en/guides/mapstr-alternatives",
+    "/en/guides/triply-vs-savvy",
+    "/en/guides/food-creator-consensus-data-report-2026",
+  ]) {
+    assert.ok(featuredHrefs.has(requiredHref), `getFeaturedBofuGuideLinks missing ${requiredHref}`);
+  }
+
+  // Sitemap index XML escaping & invalid-date boundary guard + never references /sitemap.xml
+  const idxEntries = sitemapMod.getSitemapIndexEntries();
+  assert.equal(idxEntries.some((e) => e.url.endsWith("/sitemap.xml")), false);
+  const escapedIndexXml = sitemapMod.renderSitemapIndexXml([
+    { url: `${ORIGIN}/s?a=1&b=<x>`, lastModified: new Date("invalid") },
+  ]);
+  assert.ok(escapedIndexXml.includes("&amp;b=&lt;x&gt;"));
+  assert.equal(escapedIndexXml.includes("Invalid Date"), false);
 });
 
 test("SEO invariant (b): BFS from /explore/[city] top-16 seeds + getRelatedVerifiedPlacesInCity reaches 100% (0 orphans) of all indexed /place/* pages", () => {

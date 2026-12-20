@@ -48,11 +48,17 @@ function decodeXmlEntities(text) {
   );
 }
 
+function stripXmlComments(xml) {
+  return typeof xml === "string" ? xml.replace(/<!--[\s\S]*?-->/g, "") : "";
+}
+
 /**
  * Returns true when an XML document is a `<sitemapindex>` pointing to child sitemaps.
+ * Strips XML comments first so commented-out tags never misclassify a `<urlset>`.
  */
 export function isSitemapIndexXml(xml) {
-  return typeof xml === "string" && /<\s*sitemapindex(?:\s|>)/i.test(xml);
+  const uncommented = stripXmlComments(xml);
+  return uncommented.trim().length > 0 && /<\s*sitemapindex(?:\s|>)/i.test(uncommented);
 }
 
 /**
@@ -60,7 +66,8 @@ export function isSitemapIndexXml(xml) {
  * filters strictly to allowedOrigin, and deduplicates while preserving order.
  */
 export function parseSitemapUrls(xml, allowedOrigin = DEFAULT_SITE_ORIGIN) {
-  if (typeof xml !== "string" || !xml.trim()) return [];
+  const uncommented = stripXmlComments(xml);
+  if (!uncommented.trim()) return [];
 
   let targetOrigin;
   try {
@@ -73,7 +80,7 @@ export function parseSitemapUrls(xml, allowedOrigin = DEFAULT_SITE_ORIGIN) {
   const seen = new Set();
   const urls = [];
 
-  for (const match of xml.matchAll(locRegex)) {
+  for (const match of uncommented.matchAll(locRegex)) {
     let raw = match[1].trim();
     if (raw.startsWith("<![CDATA[") && raw.endsWith("]]>")) {
       raw = raw.slice(9, -3).trim();
@@ -426,6 +433,9 @@ async function notifyIndexNow({ dryRun, env = process.env }) {
         throw new Error(`Failed to fetch child sitemap ${childUrl} (HTTP ${childRes.status})`);
       }
       const childXml = await childRes.text();
+      if (isSitemapIndexXml(childXml)) {
+        throw new Error(`Nested <sitemapindex> is not allowed in child sitemap ${childUrl}`);
+      }
       for (const pageUrl of parseSitemapUrls(childXml, allowedOrigin)) {
         if (!seen.has(pageUrl)) {
           seen.add(pageUrl);

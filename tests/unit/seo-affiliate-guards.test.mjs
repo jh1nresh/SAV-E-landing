@@ -10,7 +10,9 @@ import {
   auditTravelContentJson,
   checkAgentsMdContract,
   findKlookPrimaryExclusionsInSource,
+  findStaleLaunchDateDriftInText,
   findStalePricingDriftInText,
+  findUnscopedE2eAnchorLocators,
   runSeoAffiliateGuards,
 } from "../../scripts/check-seo-affiliate-guards.mjs";
 
@@ -284,4 +286,23 @@ test("End-to-end CLI and runner pass on clean synthetic workspace and exit non-z
   } finally {
     rmSync(cleanDir, { recursive: true, force: true });
   }
+});
+
+test("Rule 6 & 7: guards catch stale 12/21 launch date claims and unscoped E2E page.locator('a[href...]') calls", () => {
+  // Rule 6: catches stale launch date, ignores unrelated shop hours like 12/21–22 臨時調整
+  assert.equal(findStaleLaunchDateDriftInText("Savvy 12/21 iOS 上線，免費存 15 家").length, 1);
+  assert.equal(findStaleLaunchDateDriftInText("Dec 21, 2026 iOS app launch").length, 1);
+  assert.equal(findStaleLaunchDateDriftInText("2027/1/12 iOS 上線；首頁另有 12/21–22 臨時調整公告").length, 0);
+
+  // Rule 7: catches strict-mode-vulnerable unscoped page.locator('a[href...]'), permits scoped, .first(), & commented lines
+  const badSpec = `
+    // page.locator('a[href="/ignored-comment"]')
+    await expect(page.locator(\`a[href="/zh-tw/guides/foo"]\`)).toBeVisible();
+    await expect(page.locator('a[href*="trip.com"]').first()).toBeVisible();
+    await expect(page.locator('main .guide-related a[href="/zh-tw/guides/foo"]')).toBeVisible();
+    await expect(page.locator('footer.site a[href="/about"]')).toBeVisible();
+  `;
+  const hits = findUnscopedE2eAnchorLocators(badSpec, "tests/e2e/sample.spec.ts");
+  assert.equal(hits.length, 1);
+  assert.match(hits[0], /tests\/e2e\/sample\.spec\.ts:3:.*unscoped page\.locator/);
 });
