@@ -5,6 +5,7 @@ import { buildOrganizationNode, ORG_SAME_AS, PRODUCT_TERMS, SITE_ORIGIN } from "
 import {
   APP_STORE_URL,
   TESTFLIGHT_URL,
+  getFeaturedBofuGuideLinks,
   hrefWithLang,
   localePathPrefix,
   type SiteLang,
@@ -932,6 +933,11 @@ export function ExploreHomeView({ locale = "zh-Hant" }: { locale?: SiteLang }) {
                   ko: "로그인 없는 웹 여행 플래너",
                 })}
               </a>
+              {getFeaturedBofuGuideLinks(locale).map((item) => (
+                <a key={item.href} className="eh-app-sublink" href={item.href} lang={item.lang}>
+                  {item.label}
+                </a>
+              ))}
             </div>
           </div>
         </div>

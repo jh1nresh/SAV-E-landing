@@ -1,4 +1,4 @@
-import { SITE_LANG_ALIASES } from "../lib/site-lang.mjs";
+import { SITE_LANG_ALIASES, localePathPrefix as _localePathPrefix, type SiteLang as _SiteLang } from "../lib/site-lang.mjs";
 export {
   SITE_LANGS,
   SITE_LANG_OPTIONS,
@@ -268,3 +268,35 @@ export const LANG_BOOT_SCRIPT = `(() => {
     document.head.append(base);
   } catch {}
 })();`;
+
+export type FeaturedBofuGuideLink = {
+  href: string;
+  label: string;
+  lang?: "en";
+};
+
+/**
+ * Single source of truth for flagship BoFu comparison & GEO primary-data report links
+ * rendered in both the 5-locale homepage (ExploreHomeView) and global footer (SiteChrome).
+ */
+export function getFeaturedBofuGuideLinks(lang: _SiteLang): readonly FeaturedBofuGuideLink[] {
+  if (lang === "zh-Hant") {
+    const prefix = _localePathPrefix(lang);
+    return [
+      { href: `${prefix}/guides/food-map-apps-comparison-2026`, label: "2026 美食地圖 App 比較" },
+      { href: `${prefix}/guides/food-creator-consensus-data-report-2026`, label: "2026 無業配口碑數據報告" },
+    ];
+  }
+  if (lang === "zh-Hans") {
+    const prefix = _localePathPrefix(lang);
+    return [
+      { href: `${prefix}/guides/food-map-apps-comparison-2026`, label: "2026 美食地图 App 对比" },
+      { href: `${prefix}/guides/food-creator-consensus-data-report-2026`, label: "2026 无广口碑数据报告" },
+    ];
+  }
+  return [
+    { href: "/en/guides/mapstr-alternatives", label: "Mapstr Alternatives (2026)", lang: "en" },
+    { href: "/en/guides/triply-vs-savvy", label: "Triply vs Savvy", lang: "en" },
+    { href: "/en/guides/food-creator-consensus-data-report-2026", label: "2026 Ad-Free Data Report", lang: "en" },
+  ];
+}

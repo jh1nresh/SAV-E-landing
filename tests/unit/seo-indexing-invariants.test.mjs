@@ -50,6 +50,7 @@ const socialPlacesMod = await import("../../lib/social-places.ts");
 const sitemapMod = await import("../../app/sitemap.ts");
 const robotsMod = await import("../../app/robots.ts");
 const proxyMod = await import("../../proxy.ts");
+const siteMod = await import("../../app/site.ts");
 
 function makeReq(path, { method = "GET", accept = "*/*" } = {}) {
   return new NextRequest(`${ORIGIN}${path}`, {
@@ -195,16 +196,74 @@ test("SEO invariant (a2): sitemap.xml orders core real-travel & food hubs before
   const coreRes = sitemapMod.buildSitemapXmlResponse(coreEntries);
   assert.equal(coreRes.status, 200);
   assert.equal(coreRes.headers.get("content-type"), "application/xml; charset=utf-8");
-  for (const path of ["/sitemap-core.xml", "/sitemap-places.xml"]) {
+  const indexRes = sitemapMod.buildSitemapIndexXmlResponse();
+  assert.equal(indexRes.status, 200);
+  assert.equal(indexRes.headers.get("content-type"), "application/xml; charset=utf-8");
+  const indexXml = sitemapMod.renderSitemapIndexXml(sitemapMod.getSitemapIndexEntries());
+  assert.match(indexXml, /<sitemapindex xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  assert.ok(indexXml.includes(`<loc>${ORIGIN}/sitemap-core.xml</loc>`));
+  assert.ok(indexXml.includes(`<loc>${ORIGIN}/sitemap-places.xml</loc>`));
+  for (const path of ["/sitemap-index.xml", "/sitemap-core.xml", "/sitemap-places.xml"]) {
     const proxyRes = proxyMod.proxy(makeReq(path, { accept: "application/xml" }));
     assert.equal(proxyRes.status, 200, `proxy must pass through ${path} cleanly`);
   }
 
-  // Homepage links directly to both /zh-tw/travel and /en/metro hubs
+  // BoFu comparison & GEO data report guides are promoted near the top of sitemap-core.xml (top 50)
+  const firstMetroIdx = coreEntries.findIndex((e) => e.url === `${ORIGIN}/metro`);
+  for (const bofuUrl of [
+    `${ORIGIN}/zh-tw/guides/food-map-apps-comparison-2026`,
+    `${ORIGIN}/en/guides/mapstr-alternatives`,
+    `${ORIGIN}/en/guides/triply-vs-savvy`,
+    `${ORIGIN}/en/guides/food-creator-consensus-data-report-2026`,
+  ]) {
+    const idx = coreEntries.findIndex((e) => e.url === bofuUrl);
+    assert.ok(
+      idx >= 0 && idx < 50 && idx < firstMetroIdx,
+      `${bofuUrl} must be prioritized in top 50 before /metro (idx=${idx}, firstMetro=${firstMetroIdx})`,
+    );
+  }
+
+  // Homepage and global SiteFooter wire getFeaturedBofuGuideLinks() from app/site.ts,
+  // and every returned href across all 5 locales resolves to a live sitemap URL
   const homeSrc = readFileSync(join(repoRoot, "app/components/ExploreHomeView.tsx"), "utf8");
+  const chromeSrc = readFileSync(join(repoRoot, "app/SiteChrome.tsx"), "utf8");
   assert.match(homeSrc, /href="\/zh-tw\/travel"/);
   assert.match(homeSrc, /href="\/en\/metro"/);
   assert.match(homeSrc, /href="\/metro"/);
+  assert.match(homeSrc, /getFeaturedBofuGuideLinks\(/);
+  assert.match(chromeSrc, /getFeaturedBofuGuideLinks\(/);
+
+  const coreUrlSet = new Set(coreEntries.map((e) => e.url));
+  const featuredHrefs = new Set();
+  for (const locale of siteMod.SITE_LANGS) {
+    const links = siteMod.getFeaturedBofuGuideLinks(locale);
+    assert.ok(links.length >= 2, `expected >= 2 BoFu links for ${locale}`);
+    for (const link of links) {
+      assert.ok(
+        coreUrlSet.has(`${ORIGIN}${link.href}`),
+        `featured BoFu link ${link.href} (${locale}) missing from sitemap-core.xml`,
+      );
+      featuredHrefs.add(link.href);
+    }
+  }
+  for (const requiredHref of [
+    "/zh-tw/guides/food-map-apps-comparison-2026",
+    "/zh-tw/guides/food-creator-consensus-data-report-2026",
+    "/en/guides/mapstr-alternatives",
+    "/en/guides/triply-vs-savvy",
+    "/en/guides/food-creator-consensus-data-report-2026",
+  ]) {
+    assert.ok(featuredHrefs.has(requiredHref), `getFeaturedBofuGuideLinks missing ${requiredHref}`);
+  }
+
+  // Sitemap index XML escaping & invalid-date boundary guard + never references /sitemap.xml
+  const idxEntries = sitemapMod.getSitemapIndexEntries();
+  assert.equal(idxEntries.some((e) => e.url.endsWith("/sitemap.xml")), false);
+  const escapedIndexXml = sitemapMod.renderSitemapIndexXml([
+    { url: `${ORIGIN}/s?a=1&b=<x>`, lastModified: new Date("invalid") },
+  ]);
+  assert.ok(escapedIndexXml.includes("&amp;b=&lt;x&gt;"));
+  assert.equal(escapedIndexXml.includes("Invalid Date"), false);
 });
 
 test("SEO invariant (b): BFS from /explore/[city] top-16 seeds + getRelatedVerifiedPlacesInCity reaches 100% (0 orphans) of all indexed /place/* pages", () => {

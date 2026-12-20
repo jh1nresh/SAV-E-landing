@@ -11,6 +11,7 @@ import {
   createServiceAccountJwt,
   DEFAULT_INDEXNOW_KEY,
   INDEXNOW_MAX_URLS,
+  isSitemapIndexXml,
   parseCliArgs,
   parseSitemapUrls,
 } from "../../scripts/notify-search-engines.mjs";
@@ -395,6 +396,110 @@ test("CLI live mode retries key verification and submits both GSC and IndexNow p
         keyLocation: `${baseUrl}/${DEFAULT_INDEXNOW_KEY}.txt`,
         urlList: ["https://savvy.jeezlabs.io/"],
       });
+    },
+  );
+});
+
+test("isSitemapIndexXml detects sitemapindex and expands same-origin child sitemaps while ignoring comments, foreign hosts, nested indexes & self-loops", async () => {
+  assert.equal(isSitemapIndexXml('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></sitemapindex>'), true);
+  assert.equal(isSitemapIndexXml("<SITEMAPINDEX><sitemap><loc>x</loc></sitemap></SITEMAPINDEX>"), true);
+  assert.equal(isSitemapIndexXml('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>'), false);
+  assert.equal(isSitemapIndexXml(""), false);
+
+  // Overlord Replay Seed A: XML comment spoofing <sitemapindex> inside <urlset>
+  assert.equal(
+    isSitemapIndexXml('<?xml version="1.0"?><!-- <sitemapindex> --><urlset><url><loc>https://savvy.jeezlabs.io/</loc></url></urlset>'),
+    false,
+  );
+  // Overlord Replay Seed B: commented-out <loc> inside XML must never leak into IndexNow
+  assert.deepEqual(
+    parseSitemapUrls('<?xml version="1.0"?><urlset><!-- <url><loc>https://savvy.jeezlabs.io/draft-secret</loc></url> --><url><loc>https://savvy.jeezlabs.io/</loc></url></urlset>'),
+    ["https://savvy.jeezlabs.io/"],
+  );
+
+  let receivedIndexNow = null;
+  let dynamicBaseUrl = "";
+  await withMockServer(
+    async (req, res) => {
+      if (req.url === `/${DEFAULT_INDEXNOW_KEY}.txt`) {
+        res.writeHead(200, { "Content-Type": "text/plain" });
+        res.end(DEFAULT_INDEXNOW_KEY);
+        return;
+      }
+      if (req.url === "/sitemap-index.xml") {
+        res.writeHead(200, { "Content-Type": "application/xml" });
+        res.end(
+          `<?xml version="1.0"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` +
+            `<sitemap><loc>${dynamicBaseUrl}/sitemap-index.xml</loc></sitemap>` +
+            `<sitemap><loc>${dynamicBaseUrl}/sitemap-core.xml</loc></sitemap>` +
+            `<sitemap><loc>${dynamicBaseUrl}/sitemap-places.xml</loc></sitemap>` +
+            `<sitemap><loc>https://evil.example/sitemap.xml</loc></sitemap>` +
+            `</sitemapindex>`,
+        );
+        return;
+      }
+      if (req.url === "/sitemap-nested.xml") {
+        res.writeHead(200, { "Content-Type": "application/xml" });
+        res.end(`<sitemapindex><sitemap><loc>${dynamicBaseUrl}/sitemap-child-index.xml</loc></sitemap></sitemapindex>`);
+        return;
+      }
+      if (req.url === "/sitemap-child-index.xml") {
+        res.writeHead(200, { "Content-Type": "application/xml" });
+        res.end(`<sitemapindex><sitemap><loc>${dynamicBaseUrl}/sitemap-core.xml</loc></sitemap></sitemapindex>`);
+        return;
+      }
+      if (req.url === "/sitemap-core.xml") {
+        res.writeHead(200, { "Content-Type": "application/xml" });
+        res.end(
+          `<urlset><url><loc>https://savvy.jeezlabs.io/</loc></url>` +
+            `<url><loc>https://savvy.jeezlabs.io/en/guides/mapstr-alternatives</loc></url></urlset>`,
+        );
+        return;
+      }
+      if (req.url === "/sitemap-places.xml") {
+        res.writeHead(200, { "Content-Type": "application/xml" });
+        res.end(
+          `<urlset><url><loc>https://savvy.jeezlabs.io/</loc></url>` +
+            `<url><loc>https://savvy.jeezlabs.io/place/svp_taipei_poi_09845316</loc></url></urlset>`,
+        );
+        return;
+      }
+      if (req.url === "/indexnow") {
+        const chunks = [];
+        for await (const chunk of req) chunks.push(chunk);
+        receivedIndexNow = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+        res.writeHead(200);
+        res.end();
+        return;
+      }
+      res.writeHead(404);
+      res.end("not found");
+    },
+    async (baseUrl) => {
+      dynamicBaseUrl = baseUrl;
+      const result = await runCliAsync(["--indexnow-only"], {
+        NOTIFY_SITEMAP_URL: `${baseUrl}/sitemap-index.xml`,
+        NOTIFY_KEY_LOCATION: `${baseUrl}/${DEFAULT_INDEXNOW_KEY}.txt`,
+        NOTIFY_INDEXNOW_ENDPOINT: `${baseUrl}/indexnow`,
+        NOTIFY_KEY_RETRY_MS: "10",
+      });
+      assert.equal(result.code, 0, result.stderr);
+      assert.ok(receivedIndexNow);
+      assert.deepEqual(receivedIndexNow.urlList, [
+        "https://savvy.jeezlabs.io/",
+        "https://savvy.jeezlabs.io/en/guides/mapstr-alternatives",
+        "https://savvy.jeezlabs.io/place/svp_taipei_poi_09845316",
+      ]);
+
+      // Overlord Replay Seed D: nested <sitemapindex> inside child sitemap must fail cleanly
+      const nestedResult = await runCliAsync(["--indexnow-only"], {
+        NOTIFY_SITEMAP_URL: `${baseUrl}/sitemap-nested.xml`,
+        NOTIFY_KEY_LOCATION: `${baseUrl}/${DEFAULT_INDEXNOW_KEY}.txt`,
+        NOTIFY_INDEXNOW_ENDPOINT: `${baseUrl}/indexnow`,
+        NOTIFY_KEY_RETRY_MS: "10",
+      });
+      assert.notEqual(nestedResult.code, 0);
+      assert.match(nestedResult.stderr, /Nested <sitemapindex>/);
     },
   );
 });

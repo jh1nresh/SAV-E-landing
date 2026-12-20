@@ -14,6 +14,7 @@ import {
 import {
   APP_STORE_URL,
   SITE_LANG_OPTIONS,
+  getFeaturedBofuGuideLinks,
   hrefWithLang,
   localeFromPathname,
   localePathPrefix,
@@ -746,6 +747,11 @@ function SiteFooter() {
                 ko="저장·정리 가이드"
               />
             </a>
+            {getFeaturedBofuGuideLinks(lang).map((item) => (
+              <a key={item.href} href={item.href} lang={item.lang}>
+                {item.label}
+              </a>
+            ))}
           </div>
 
           <div className="site-footer-col">

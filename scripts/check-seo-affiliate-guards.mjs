@@ -25,6 +25,22 @@ const BINARY_EXTENSIONS = new Set([
 
 const TEXT_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".mjs", ".cjs", ".json", ".md"]);
 
+// Stale pre-postponement launch date (moved from 2026-12-21 to 2027-01-12).
+const STALE_LAUNCH_DATE_PATTERNS = [
+  {
+    label: "stale '12/21' iOS launch date (moved to 2027/1/12)",
+    re: /(?:12\/21|12\s*月\s*21\s*日?)\s*(?:iOS\s*)?(?:正式)?(?:上線|上线|上架|launch)/gi,
+  },
+  {
+    label: "stale 'Dec 21' iOS launch date (moved to Jan 12, 2027)",
+    re: /\b(?:Dec(?:ember)?\.?\s*21(?:st)?(?:,?\s*2026)?)\s+(?:iOS\s+)?(?:app\s+)?(?:launch|release)\b/gi,
+  },
+];
+
+// Playwright strict-mode footgun: unscoped `page.locator('a[href=...]')` without `.first()/.nth()/.count()`
+// breaks whenever a matching link is added to SiteChrome header/footer. Scope to main/header/footer/nav/container.
+const UNSCOPED_E2E_ANCHOR_RE =
+  /\bpage\.locator\(\s*(['"`])a\[href[^\n]*?\1\s*\)(?!\s*\.(?:first|last|nth|count)\s*\()/g;
 // Savvy Free tier is 15 saved places (never stale 50-place copy).
 const STALE_PRICING_PATTERNS = [
   { label: "stale '50 處地點'", re: /50\s*處地點/g },
@@ -532,20 +548,99 @@ export function checkAgentsMdContract(rootDir) {
   return auditAgentsMd(agentsText, pkg.scripts ?? {});
 }
 
+/**
+ * 6. Stale launch-date drift check (iOS launch postponed from 12/21 to 2027/1/12).
+ */
+export function findStaleLaunchDateDriftInText(text) {
+  const hits = [];
+  for (const { label, re } of STALE_LAUNCH_DATE_PATTERNS) {
+    re.lastIndex = 0;
+    let match;
+    while ((match = re.exec(text)) !== null) {
+      hits.push({
+        label,
+        match: match[0],
+        line: lineNumberAt(text, match.index),
+      });
+    }
+  }
+  return hits;
+}
+
+export function checkStaleLaunchDateDrift(rootDir) {
+  const root = resolve(rootDir);
+  const errors = [];
+  const files = [
+    ...walkTextFiles(join(root, "app")),
+    ...walkTextFiles(join(root, "lib")),
+    ...walkTextFiles(join(root, "content")),
+    ...walkTextFiles(join(root, "data")),
+  ];
+
+  for (const file of files) {
+    const rel = relative(root, file).replace(/\\/g, "/");
+    const text = readFileSync(file, "utf8");
+    for (const hit of findStaleLaunchDateDriftInText(text)) {
+      errors.push(`${rel}:${hit.line}: ${hit.label} ("${hit.match}")`);
+    }
+  }
+  return errors;
+}
+
+/**
+ * 7. E2E strict-mode guard: disallow unscoped `page.locator('a[href...]')` in tests/e2e/*.spec.ts
+ *    so adding sitewide header/footer navigation links never breaks unrelated E2E assertions.
+ */
+export function findUnscopedE2eAnchorLocators(source, relPath = "spec.ts") {
+  const errors = [];
+  const masked = maskCommentsAndStrings(source);
+  // Scan original source at offsets where the call itself is in live code (not commented out).
+  UNSCOPED_E2E_ANCHOR_RE.lastIndex = 0;
+  let match;
+  while ((match = UNSCOPED_E2E_ANCHOR_RE.exec(source)) !== null) {
+    if (masked.slice(match.index, match.index + 4) !== "page") continue;
+    const line = lineNumberAt(source, match.index);
+    errors.push(
+      `${relPath}:${line}: unscoped page.locator('a[href...]') violates Playwright strict-mode hygiene; scope to main, header, nav, footer, or a container selector`,
+    );
+  }
+  return errors;
+}
+
+export function checkScopedE2eAnchorLocators(rootDir) {
+  const root = resolve(rootDir);
+  const e2eDir = join(root, "tests/e2e");
+  if (!existsSync(e2eDir)) return [];
+  const errors = [];
+  const entries = readdirSync(e2eDir, { withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith(".spec.ts"))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  for (const entry of entries) {
+    const file = join(e2eDir, entry.name);
+    const rel = relative(root, file).replace(/\\/g, "/");
+    errors.push(...findUnscopedE2eAnchorLocators(readFileSync(file, "utf8"), rel));
+  }
+  return errors;
+}
+
 export function runSeoAffiliateGuards(rootDir) {
   const root = resolve(rootDir);
   const stalePricing = checkStalePricingDrift(root);
+  const staleLaunchDate = checkStaleLaunchDateDrift(root);
   const travelAffiliates = checkTravelContentAffiliates(root);
   const klookPrimaryExclusions = checkKlookPrimaryExclusions(root);
   const robotsDisallows = checkRobotsQueryDisallows(root);
   const agentsContract = checkAgentsMdContract(root);
+  const scopedE2eAnchors = checkScopedE2eAnchorLocators(root);
 
   const errors = [
     ...stalePricing,
+    ...staleLaunchDate,
     ...travelAffiliates,
     ...klookPrimaryExclusions,
     ...robotsDisallows,
     ...agentsContract,
+    ...scopedE2eAnchors,
   ];
 
   return {
@@ -553,10 +648,12 @@ export function runSeoAffiliateGuards(rootDir) {
     errors,
     summary: {
       stalePricing,
+      staleLaunchDate,
       travelAffiliates,
       klookPrimaryExclusions,
       robotsDisallows,
       agentsContract,
+      scopedE2eAnchors,
     },
   };
 }
