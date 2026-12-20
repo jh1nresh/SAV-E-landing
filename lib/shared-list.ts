@@ -26,6 +26,25 @@ const MAX_LIST_PAYLOAD_BYTES = 64 * 1024;
 const MAX_LIST_ITEMS = 50;
 const VISIBLE_ITEM_LIMIT = 12;
 const DEFAULT_FETCH_TIMEOUT_MS = 3500;
+const DEFAULT_TESTFLIGHT_URL = "https://testflight.apple.com/join/aSVm9hRJ";
+
+function resolveTestFlightUrl(override?: string): string {
+  const candidates = [override, process.env.NEXT_PUBLIC_TESTFLIGHT_URL];
+  for (const candidate of candidates) {
+    if (typeof candidate !== "string") continue;
+    const trimmed = candidate.trim();
+    if (!trimmed) continue;
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === "https:" && !parsed.username && !parsed.password) {
+        return parsed.toString();
+      }
+    } catch {
+      // Ignore malformed env overrides and fall back safely.
+    }
+  }
+  return DEFAULT_TESTFLIGHT_URL;
+}
 
 export type SharedListRole = "viewer" | "editor" | "owner";
 
@@ -86,6 +105,7 @@ export type RenderSharedListOptions = {
   userAgent?: string;
   acceptLanguage?: string;
   appStoreUrl?: string;
+  testflightUrl?: string;
   providerToken?: string;
   supabaseHost?: string | null;
 };
@@ -363,7 +383,10 @@ export function buildAttributedListAppStoreUrl(
   providerToken?: string,
 ): string {
   const resolvedProvider =
-    providerToken ?? process.env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN ?? undefined;
+    providerToken ??
+    (process.env.NEXT_PUBLIC_APPLE_APP_STORE_PROVIDER_TOKEN?.trim() ||
+      process.env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN?.trim() ||
+      undefined);
   const attribution = {
     utm_source: query.utmSource ?? query.ref ?? "shared_list",
     ...(query.utmMedium ? { utm_medium: query.utmMedium } : {}),
@@ -532,10 +555,147 @@ const SHARED_LIST_EXTRA_CSS = `
   white-space: nowrap;
   border: 0;
 }
+.list-sticky-bar {
+  display: none;
+}
+@media (max-width: 768px) {
+  body.has-list-sticky {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+  .list-sticky-bar {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 40;
+    display: flex;
+    justify-content: center;
+    padding: 10px max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left));
+    background: var(--canvas);
+    border-top: 1px solid var(--hairline);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+  }
+  .list-sticky-bar[hidden] {
+    display: none;
+  }
+  .list-sticky-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    max-width: 560px;
+    min-width: 0;
+  }
+  .list-sticky-hook {
+    margin: 0;
+    min-width: 0;
+    flex: 1 1 auto;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .list-sticky-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .list-sticky-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 7px 12px;
+    border-radius: 9999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .list-sticky-btn-primary {
+    background: var(--ink);
+    color: var(--canvas);
+    border: 1px solid var(--ink);
+  }
+  .list-sticky-btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--hairline);
+  }
+  .list-sticky-dismiss {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 9999px;
+    border: 1px solid var(--hairline);
+    background: var(--canvas);
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+}
 `.trim();
 
 // Strictly static progressive-enhancement script (ZERO user-controlled values interpolated).
 const LIST_CRM_SCRIPT = `(() => {
+  const FUNNEL_URL = "https://save-backend-production.up.railway.app/v0/analytics/events";
+  const stickyBar = document.querySelector("[data-savvy-list-sticky]");
+  const stickyDismiss = document.querySelector("[data-savvy-list-sticky-dismiss]");
+  if (stickyBar && stickyDismiss) {
+    stickyDismiss.addEventListener("click", () => {
+      stickyBar.hidden = true;
+      document.body.classList.remove("has-list-sticky");
+    });
+  }
+
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const anchor = target.closest("a[data-savvy-cta]");
+    if (!(anchor instanceof HTMLAnchorElement)) return;
+    const destination = anchor.dataset.savvyCta;
+    if (destination !== "app_store" && destination !== "testflight") return;
+    const params = new URLSearchParams(window.location.search);
+    let appleCt;
+    let applePt;
+    try {
+      const destUrl = new URL(anchor.href);
+      appleCt = destUrl.searchParams.get("ct") || undefined;
+      applePt = destUrl.searchParams.get("pt") || undefined;
+    } catch {}
+    const payload = JSON.stringify({
+      event: destination === "testflight" ? "testflight_cta_click" : "app_store_cta_click",
+      distinct_id: "web_list_" + Date.now(),
+      timestamp: new Date().toISOString(),
+      properties: {
+        platform: "web",
+        destination,
+        surface: anchor.dataset.ctaSurface || "shared_list",
+        page: window.location.pathname,
+        locale: document.documentElement.lang || "",
+        ...(params.get("utm_source") ? { utm_source: params.get("utm_source").slice(0, 64) } : {}),
+        ...(params.get("utm_medium") ? { utm_medium: params.get("utm_medium").slice(0, 64) } : {}),
+        ...(params.get("utm_campaign") ? { utm_campaign: params.get("utm_campaign").slice(0, 64) } : {}),
+        ...(params.get("utm_content") ? { utm_content: params.get("utm_content").slice(0, 64) } : {}),
+        ...(appleCt ? { apple_ct: appleCt } : {}),
+        ...(applePt ? { apple_pt: applePt } : {}),
+      },
+    });
+    if (typeof navigator.sendBeacon === "function") {
+      try {
+        navigator.sendBeacon(FUNNEL_URL, new Blob([payload], { type: "text/plain" }));
+      } catch {}
+    }
+  }, { capture: true, passive: true });
+
   const form = document.querySelector("form[data-savvy-list-crm]");
   if (!form) return;
   const input = form.querySelector('input[name="email"]');
@@ -684,6 +844,7 @@ function renderListDocument(doc: {
   ogImageAlt: string;
   topbarRightHtml?: string;
   mainHtml: string;
+  stickyBarHtml?: string;
 }): string {
   const escTitle = escapeHtml(doc.title);
   const escOgTitle = escapeHtml(doc.ogTitle);
@@ -722,7 +883,7 @@ function renderListDocument(doc: {
   <style>${SHARED_PLACE_CSS}
 ${SHARED_LIST_EXTRA_CSS}</style>
 </head>
-<body>
+<body${doc.stickyBarHtml ? ' class="has-list-sticky"' : ""}>
   <main class="shell">
     <header class="topbar">
       <a class="brand" href="${SITE_ORIGIN}/">
@@ -731,7 +892,7 @@ ${SHARED_LIST_EXTRA_CSS}</style>
       </a>${doc.topbarRightHtml ? `\n      <div class="chips">${doc.topbarRightHtml}</div>` : ""}
     </header>
     ${doc.mainHtml}
-  </main>
+  </main>${doc.stickyBarHtml ? `\n  ${doc.stickyBarHtml}` : ""}
   <script>${LIST_CRM_SCRIPT}</script>
 </body>
 </html>`;
@@ -788,6 +949,7 @@ export function renderSharedListHtml(options: RenderSharedListOptions): {
   const en = prefersEnglish(options.acceptLanguage ?? "");
   const browser = detectInAppBrowser(options.userAgent ?? "");
   const baseAppStoreUrl = resolveAppStoreUrl(options.appStoreUrl);
+  const testflightUrl = resolveTestFlightUrl(options.testflightUrl);
   const resolvedCode = options.resolution.kind === "ok" ? options.resolution.code : options.query.code;
   const includeValidatedData = options.resolution.kind === "ok" && !resolvedCode;
   const canonicalUrl = buildListCanonicalUrl(options.query, {
@@ -816,8 +978,11 @@ export function renderSharedListHtml(options: RenderSharedListOptions): {
       <h1>${escapeHtml(info.heading)}</h1>
       <p class="addr">${escapeHtml(info.body)}</p>
       <div class="actions">
-        <a class="btn btn-primary" href="${escapeHtml(attributedAppStoreUrl)}" target="_blank" rel="noopener noreferrer">${
-          en ? "Get Savvy on iOS" : "前往 App Store 免費預購"
+        <a class="btn btn-primary" href="${escapeHtml(attributedAppStoreUrl)}" data-savvy-cta="app_store" data-cta-surface="shared_list_fallback" target="_blank" rel="noopener noreferrer">${
+          en ? "Pre-Order on App Store" : "App Store 免費預購"
+        }</a>
+        <a class="btn btn-secondary" href="${escapeHtml(testflightUrl)}" data-savvy-cta="testflight" data-cta-surface="shared_list_fallback" target="_blank" rel="noopener noreferrer">${
+          en ? "Try Today on TestFlight" : "TestFlight 立即試用"
         }</a>
         <a class="btn btn-secondary" href="${SITE_ORIGIN}/explore">${
           en ? "Explore Ad-Free Food Map" : "逛無業配創作者美食地圖"
@@ -922,8 +1087,11 @@ export function renderSharedListHtml(options: RenderSharedListOptions): {
         <a class="btn btn-primary" href="${escapeHtml(deepLinkUrl)}">${
           en ? "Open List in Savvy" : "在 Savvy 中開啟清單"
         }</a>
-        <a class="btn btn-secondary" href="${escapeHtml(attributedAppStoreUrl)}" target="_blank" rel="noopener noreferrer">${
-          en ? "Get Savvy on iOS" : "下載 Savvy iOS App"
+        <a class="btn btn-secondary" href="${escapeHtml(attributedAppStoreUrl)}" data-savvy-cta="app_store" data-cta-surface="shared_list" target="_blank" rel="noopener noreferrer">${
+          en ? "Pre-Order on App Store" : "App Store 免費預購"
+        }</a>
+        <a class="btn btn-secondary" href="${escapeHtml(testflightUrl)}" data-savvy-cta="testflight" data-cta-surface="shared_list" target="_blank" rel="noopener noreferrer">${
+          en ? "Try Today on TestFlight" : "TestFlight 立即試用"
         }</a>
       </div>
     </article>
@@ -933,11 +1101,38 @@ export function renderSharedListHtml(options: RenderSharedListOptions): {
     ${emailCaptureHtml}
 
     <nav class="footer-links" aria-label="Savvy links">
-      <a href="${escapeHtml(attributedAppStoreUrl)}" target="_blank" rel="noopener noreferrer">${
+      <a href="${escapeHtml(attributedAppStoreUrl)}" data-savvy-cta="app_store" data-cta-surface="shared_list_footer" target="_blank" rel="noopener noreferrer">${
         en ? "App Store Pre-Order" : "App Store 免費預購"
       }</a>
-      <a href="${SITE_ORIGIN}/earlyaccess">${en ? "Join iOS Beta" : "加入 TestFlight 測試"}</a>
+      <a href="${escapeHtml(testflightUrl)}" data-savvy-cta="testflight" data-cta-surface="shared_list_footer" target="_blank" rel="noopener noreferrer">${
+        en ? "Join iOS TestFlight" : "加入 TestFlight 搶先試用"
+      }</a>
+      <a href="${SITE_ORIGIN}/earlyaccess">${en ? "Early Access Info" : "測試與預購說明"}</a>
     </nav>`;
+
+  const stickyBarHtml =
+    list.items.length > 0
+      ? `<aside class="list-sticky-bar" data-savvy-list-sticky aria-label="${
+          en ? "Savvy quick actions" : "Savvy 快速行動列"
+        }">
+    <div class="list-sticky-inner">
+      <p class="list-sticky-hook">${escapeHtml(
+        en ? `Save all ${list.items.length} spots` : `把這 ${list.items.length} 家存進 Savvy`,
+      )}</p>
+      <div class="list-sticky-actions">
+        <a class="list-sticky-btn list-sticky-btn-secondary" href="${escapeHtml(testflightUrl)}" data-savvy-cta="testflight" data-cta-surface="shared_list_sticky" target="_blank" rel="noopener noreferrer">${
+          en ? "Try Beta" : "先試用"
+        }</a>
+        <a class="list-sticky-btn list-sticky-btn-primary" href="${escapeHtml(attributedAppStoreUrl)}" data-savvy-cta="app_store" data-cta-surface="shared_list_sticky" target="_blank" rel="noopener noreferrer">${
+          en ? "Pre-Order" : "免費預購"
+        }</a>
+        <button class="list-sticky-dismiss" type="button" data-savvy-list-sticky-dismiss aria-label="${
+          en ? "Dismiss bar" : "關閉行動列"
+        }"><span aria-hidden="true">×</span></button>
+      </div>
+    </div>
+  </aside>`
+      : "";
 
   return {
     status: 200,
@@ -951,6 +1146,7 @@ export function renderSharedListHtml(options: RenderSharedListOptions): {
       ogImageAlt: list.title,
       topbarRightHtml: topbarChips,
       mainHtml,
+      stickyBarHtml,
     }),
   };
 }

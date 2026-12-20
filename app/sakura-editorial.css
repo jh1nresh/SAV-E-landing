@@ -1284,10 +1284,10 @@ nav.top .editorial-tabs {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.top .chip:not(.lang-trigger), .editorial-theme, .guide-button, .test-list-launch, .test-list-actions button, .guide-place-ticket, .guide-table-cta, .guide-place-link, .mobile-sticky-ticket-bar__cta, .mobile-sticky-ticket-bar__dismiss) {
+  :is(.top .chip:not(.lang-trigger), .editorial-theme, .guide-button, .test-list-launch, .test-list-actions button, .guide-place-ticket, .guide-table-cta, .guide-place-link, .mobile-sticky-ticket-bar__cta, .mobile-sticky-ticket-bar__secondary, .mobile-sticky-ticket-bar__dismiss) {
     transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
   }
-  :is(.top .chip:not(.lang-trigger), .editorial-theme, .guide-button, .test-list-launch, .test-list-actions button, .guide-place-ticket, .guide-table-cta, .guide-place-link, .mobile-sticky-ticket-bar__cta, .mobile-sticky-ticket-bar__dismiss):active:not(:disabled) {
+  :is(.top .chip:not(.lang-trigger), .editorial-theme, .guide-button, .test-list-launch, .test-list-actions button, .guide-place-ticket, .guide-table-cta, .guide-place-link, .mobile-sticky-ticket-bar__cta, .mobile-sticky-ticket-bar__secondary, .mobile-sticky-ticket-bar__dismiss):active:not(:disabled) {
     transform: scale(0.97);
   }
 }
@@ -1491,6 +1491,24 @@ nav.top .editorial-tabs {
     white-space: nowrap;
   }
 
+  .guide-shell .mobile-sticky-ticket-bar__secondary,
+  .mobile-sticky-ticket-bar a.mobile-sticky-ticket-bar__secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: var(--sakura-paper, #fff);
+    border: 1px solid var(--editorial-hairline);
+    color: var(--sakura-ink, #1e1d1b);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
   .mobile-sticky-ticket-bar__dismiss {
     display: inline-grid;
     place-items: center;
@@ -1531,6 +1549,13 @@ nav.top .editorial-tabs {
 :root[data-theme="dark"] .mobile-sticky-ticket-bar {
   background: color-mix(in srgb, var(--sakura-paper, #141413) 96%, transparent);
   border-top-color: var(--sakura-line, rgba(255, 255, 255, 0.14));
+}
+
+:root[data-theme="dark"] .guide-shell .mobile-sticky-ticket-bar__secondary,
+:root[data-theme="dark"] .mobile-sticky-ticket-bar a.mobile-sticky-ticket-bar__secondary {
+  background: var(--sakura-paper, #141413);
+  border-color: var(--sakura-line, rgba(255, 255, 255, 0.22));
+  color: var(--sakura-ink, #faf9f4);
 }
 
 :root[data-theme="dark"] .mobile-sticky-ticket-bar[data-visible="true"] {

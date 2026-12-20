@@ -22,7 +22,7 @@ import { STATION_POST_REDIRECTS, postPath, threadPosts, type ThreadPost } from '
 import { LangHref } from '../../LangHref';
 import { DocumentTitleSync, LocalizedText } from '../../SiteChrome';
 import TestList from '../../TestList';
-import { APP_STORE_URL } from '../../site';
+import { APP_STORE_URL, TESTFLIGHT_URL } from '../../site';
 import { SITE_ORIGIN } from '../../../lib/site-content';
 import {
   compactExitWalk,
@@ -50,6 +50,7 @@ import {
 import { findSocialPlaceForMetroShop } from '../../../lib/social-places';
 import BookingCta from '../../components/BookingCta';
 import EmailCaptureBar from '../../components/EmailCaptureBar';
+import MobileStickyAppBar from '../../components/MobileStickyAppBar';
 import UnbiasedConsensus from '../../components/UnbiasedConsensus';
 import '../../zh-tw/guides/guides.css';
 import '../food.css';
@@ -734,7 +735,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         ))}
       </section>
     )}
-    <section className="food-plan" aria-labelledby="food-save-heading">
+    <section className="food-plan" id="food-save-section" aria-labelledby="food-save-heading">
       <h2 id="food-save-heading">
         <LocalizedText
           zh={`一鍵把這 ${station.shops.length} 家店存進 Savvy 地圖`}
@@ -758,6 +759,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
           className="guide-button"
           href={APP_STORE_URL}
           data-swap="appstore-url"
+          data-cta-surface="metro_save_card"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -767,6 +769,21 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
             en="Pre-Order on the App Store ↗"
             ja="App Store で無料予約 ↗"
             ko="App Store 무료 사전 예약 ↗"
+          />
+        </a>
+        <a
+          className="test-list-launch"
+          href={TESTFLIGHT_URL}
+          data-cta-surface="metro_save_card"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <LocalizedText
+            zh="TestFlight 立即試用 ↗"
+            zhHans="TestFlight 立即试用 ↗"
+            en="Try Today on TestFlight ↗"
+            ja="TestFlight で今すぐ試す ↗"
+            ko="TestFlight로 바로 체험 ↗"
           />
         </a>
         <TestList city={station.city} guideSlug={station.slug} />
@@ -989,6 +1006,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         />
       </p>
     </details>
+    <MobileStickyAppBar shopCount={station.shops.length} targetId="food-save-section" />
   </main>;
 }
 

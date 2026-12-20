@@ -40,9 +40,10 @@ import {
 } from "../../../../lib/metro-guide.mjs";
 import { findSocialPlaceForMetroShop } from "../../../../lib/social-places";
 import { SITE_ORIGIN } from "../../../../lib/site-content";
-import { APP_STORE_URL } from "../../../site";
+import { APP_STORE_URL, TESTFLIGHT_URL } from "../../../site";
 import TestList from "../../../TestList";
 import BookingCta from "../../../components/BookingCta";
+import MobileStickyAppBar from "../../../components/MobileStickyAppBar";
 import UnbiasedConsensus from "../../../components/UnbiasedConsensus";
 import { enTravelGuides, enTravelPath } from "../../../zh-tw/travel/content";
 import "../../../zh-tw/guides/guides.css";
@@ -635,7 +636,7 @@ export default async function EnglishStationPage({
         </section>
       )}
 
-      <section className="food-plan" aria-labelledby="en-food-save-heading">
+      <section className="food-plan" id="food-save-section" aria-labelledby="en-food-save-heading">
         <h2 id="en-food-save-heading">
           Save all {station.shops.length} spots to your Savvy map
         </h2>
@@ -649,10 +650,20 @@ export default async function EnglishStationPage({
             className="guide-button"
             href={APP_STORE_URL}
             data-swap="appstore-url"
+            data-cta-surface="metro_save_card"
             target="_blank"
             rel="noopener noreferrer"
           >
             Pre-Order on the App Store ↗
+          </a>
+          <a
+            className="test-list-launch"
+            href={TESTFLIGHT_URL}
+            data-cta-surface="metro_save_card"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Try Today on TestFlight ↗
           </a>
           <TestList city={station.city} guideSlug={station.slug} lang="en" />
         </div>
@@ -734,6 +745,7 @@ export default async function EnglishStationPage({
           {shanghai ? "Amap" : "Apple Maps"}. Walking times are estimates from station exits.
         </p>
       </details>
+      <MobileStickyAppBar locale="en" shopCount={station.shops.length} targetId="food-save-section" />
     </main>
   );
 }

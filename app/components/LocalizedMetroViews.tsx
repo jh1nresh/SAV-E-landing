@@ -47,9 +47,10 @@ import {
 import { findSocialPlaceForMetroShop } from "../../lib/social-places";
 import { SITE_ORIGIN } from "../../lib/site-content";
 import { toZhHans } from "../../lib/zh-convert.mjs";
-import { APP_STORE_URL } from "../site";
+import { APP_STORE_URL, TESTFLIGHT_URL } from "../site";
 import TestList from "../TestList";
 import BookingCta from "./BookingCta";
+import MobileStickyAppBar from "./MobileStickyAppBar";
 import UnbiasedConsensus from "./UnbiasedConsensus";
 
 export type LocalizedMetroLocale = "zh-Hans" | "ja" | "ko";
@@ -1427,7 +1428,7 @@ export function LocalizedMetroStationView({
         </section>
       )}
 
-      <section className="food-plan">
+      <section className="food-plan" id="food-save-section">
         <h2>{ui.saveHeading(station.shops.length)}</h2>
         <p>{ui.saveBody(shortName)}</p>
         <div className="food-map-actions">
@@ -1435,10 +1436,24 @@ export function LocalizedMetroStationView({
             className="guide-button"
             href={APP_STORE_URL}
             data-swap="appstore-url"
+            data-cta-surface="metro_save_card"
             target="_blank"
             rel="noopener noreferrer"
           >
             {ui.appStoreCta}
+          </a>
+          <a
+            className="test-list-launch"
+            href={TESTFLIGHT_URL}
+            data-cta-surface="metro_save_card"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {locale === "zh-Hans"
+              ? "TestFlight 立即试用 ↗"
+              : locale === "ja"
+                ? "TestFlight で今すぐ試す ↗"
+                : "TestFlight로 바로 체험 ↗"}
           </a>
           <TestList city={station.city} guideSlug={station.slug} lang={locale} />
         </div>
@@ -1457,6 +1472,7 @@ export function LocalizedMetroStationView({
           </div>
         </nav>
       )}
+      <MobileStickyAppBar locale={locale} shopCount={station.shops.length} targetId="food-save-section" />
     </main>
   );
 }
