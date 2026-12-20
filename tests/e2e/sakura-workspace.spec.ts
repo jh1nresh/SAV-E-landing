@@ -86,9 +86,22 @@ test("Explore Home (/) and /app Kree8 showcase cover search, seasonal strip, int
   // Dedicated /app Kree8 showcase & interactive demos
   await page.goto("/app");
   await expect(page.locator("#sk-hero-heading")).toContainText("存了就忘的好店");
+  await expect(page.locator("header.site-chrome a.header-cta")).toHaveAttribute(
+    "href",
+    "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
+  );
+  await expect(page.locator("header.site-chrome a.header-cta")).toHaveAttribute("target", "_blank");
   await expect(page.locator(".sl-hero-actions a.sk-btn-accent")).toHaveAttribute(
     "href",
     "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
+  );
+  await expect(page.locator(".sl-hero-actions a.sk-btn-earlyaccess")).toHaveAttribute(
+    "href",
+    "/earlyaccess",
+  );
+  await expect(page.locator("#early-access a.sl-btn-launch-ghost")).toHaveAttribute(
+    "href",
+    "/earlyaccess",
   );
 
   // Interactive Clue tabs, Saved Spot Card toggle & Arrived stamp
@@ -121,6 +134,18 @@ test("Explore Home (/) and /app Kree8 showcase cover search, seasonal strip, int
   await page.locator('#site-lang-menu [data-l="en"]').click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("#sk-hero-heading")).toContainText("Turn Forgotten Saves");
+  await expect(page.locator("header.site-chrome a.header-cta")).toHaveAttribute(
+    "href",
+    "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
+  );
+  await expect(page.locator(".sl-hero-actions a.sk-btn-earlyaccess")).toHaveAttribute(
+    "href",
+    "/earlyaccess?lang=en",
+  );
+  await expect(page.locator("#early-access a.sl-btn-launch-ghost")).toHaveAttribute(
+    "href",
+    "/earlyaccess?lang=en",
+  );
 
   // Legacy /#app redirects cleanly to /app
   await page.goto("/#app");

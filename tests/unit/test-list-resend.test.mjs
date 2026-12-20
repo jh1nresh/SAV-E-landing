@@ -471,3 +471,25 @@ test("/earlyaccess App Router page wires TestFlight signup, canonical metadata, 
   assert.ok(readFileSync(join(process.cwd(), "next.config.ts"), "utf8").includes('"/earlyaccess"'));
   assert.ok(readFileSync(join(process.cwd(), "app", "sitemap.ts"), "utf8").includes('"earlyaccess"'));
 });
+
+test("/app header download CTA links to App Store and /app TestFlight CTAs route to /earlyaccess (Resend)", () => {
+  const chromeSource = readFileSync(join(process.cwd(), "app", "SiteChrome.tsx"), "utf8");
+  const appPageReMatch = chromeSource.match(/const isAppPage = (\/[^;]+\/)\.test\(pathname\);/);
+  assert.ok(appPageReMatch, "SiteChrome.tsx must define anchored isAppPage pathname matcher");
+  const isAppPageRe = new RegExp(appPageReMatch[1].slice(1, -1));
+
+  for (const path of ["/app", "/app/", "/zh-tw/app", "/zh-cn/app", "/en/app", "/ja/app", "/ko/app", "/en/app/"]) {
+    assert.equal(isAppPageRe.test(path), true, `Expected ${path} to match isAppPage`);
+  }
+  for (const path of ["/", "/explore", "/metro", "/earlyaccess", "/apple", "/apps", "/en/apps", "/app/foo"]) {
+    assert.equal(isAppPageRe.test(path), false, `Expected ${path} NOT to match isAppPage`);
+  }
+
+  assert.match(chromeSource, /href=\{isAppPage \? APP_STORE_URL : appHref\}/);
+  assert.match(chromeSource, /data-swap=\{isAppPage \? "appstore-url" : undefined\}/);
+
+  const clientSource = readFileSync(join(process.cwd(), "app", "landing", "LandingClient.tsx"), "utf8");
+  assert.match(clientSource, /className="sk-btn-earlyaccess"[\s\S]*?href=\{hrefWithLang\("\/earlyaccess", lang\)\}/);
+  assert.match(clientSource, /className="sl-btn-launch-ghost"[\s\S]*?href=\{hrefWithLang\("\/earlyaccess", lang\)\}/);
+  assert.match(clientSource, /className="sl-btn-ghost"[\s\S]*?href=\{TESTFLIGHT_URL\}/);
+});
