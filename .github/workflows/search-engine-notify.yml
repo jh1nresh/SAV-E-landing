@@ -38,6 +38,7 @@ jobs:
       - name: Notify Google Search Console and IndexNow
         env:
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          NOTIFY_SITEMAP_URL: https://savvy.jeezlabs.io/sitemap-index.xml
           DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
         run: |
           set -euo pipefail
