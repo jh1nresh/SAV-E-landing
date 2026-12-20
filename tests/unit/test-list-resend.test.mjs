@@ -465,7 +465,10 @@ test("/earlyaccess App Router page wires TestFlight signup, canonical metadata, 
   assert.ok(pageSource.includes("EarlyAccessPageClient"));
   const clientSource = readFileSync(join(process.cwd(), "app", "landing", "LandingClient.tsx"), "utf8");
   assert.ok(clientSource.includes('action="/api/test-list"'));
-  assert.ok(clientSource.includes('guideSlug="earlyaccess"'));
+  assert.ok(clientSource.includes('useTestListSignup(lang, "earlyaccess")'));
+  assert.ok(clientSource.includes('className="sl-ea-modal"'));
+  assert.equal(clientSource.includes("sl-ea-hero"), false, "old /earlyaccess hero layout should be removed");
+  assert.equal(clientSource.includes("sl-craft-device"), false, "old /earlyaccess phone mockup should be removed");
   assert.ok(readFileSync(join(process.cwd(), "proxy.ts"), "utf8").includes('"/earlyaccess"'));
   assert.ok(readFileSync(join(process.cwd(), "vercel.json"), "utf8").includes("earlyaccess"));
   assert.ok(readFileSync(join(process.cwd(), "next.config.ts"), "utf8").includes('"/earlyaccess"'));
@@ -491,5 +494,16 @@ test("/app header download CTA links to App Store and /app TestFlight CTAs route
   const clientSource = readFileSync(join(process.cwd(), "app", "landing", "LandingClient.tsx"), "utf8");
   assert.match(clientSource, /className="sk-btn-earlyaccess"[\s\S]*?href=\{hrefWithLang\("\/earlyaccess", lang\)\}/);
   assert.match(clientSource, /className="sl-btn-launch-ghost"[\s\S]*?href=\{hrefWithLang\("\/earlyaccess", lang\)\}/);
-  assert.match(clientSource, /className="sl-btn-ghost"[\s\S]*?href=\{TESTFLIGHT_URL\}/);
+  // Direct TESTFLIGHT_URL on /earlyaccess is only exposed post-submit inside showDirectDownload.
+  const eaBlock = clientSource.slice(clientSource.indexOf("export function EarlyAccessPageClient()"));
+  assert.ok(eaBlock.includes("showDirectDownload"));
+  assert.equal(
+    eaBlock.slice(0, eaBlock.indexOf("showDirectDownload")).includes("TESTFLIGHT_URL"),
+    false,
+    "/earlyaccess must not expose direct TESTFLIGHT_URL before email submission",
+  );
+  assert.ok(
+    eaBlock.slice(eaBlock.indexOf("showDirectDownload")).includes("href={TESTFLIGHT_URL}"),
+    "/earlyaccess must reveal TESTFLIGHT_URL after email submission",
+  );
 });
