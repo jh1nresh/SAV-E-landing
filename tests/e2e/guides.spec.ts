@@ -64,7 +64,7 @@ for (const width of [390, 1280]) {
           await expect(page.locator("article")).toContainText("Jhin（Savvy 編輯部）");
           await expect(page.locator("article")).toContainText("iOS 操作參考");
           await expect(page.locator("article")).toContainText("Map Stamp");
-          for (const entry of guides.filter(g => g.slug !== guide.slug)) await expect(page.locator(`a[href="${root}/${entry.slug}"]`)).toBeVisible();
+          for (const entry of guides.filter(g => g.slug !== guide.slug)) await expect(page.locator(`main .guide-related a[href="${root}/${entry.slug}"]`)).toBeVisible();
         }
         if (process.env.UPDATE_SCREENSHOTS === "1") {
           await mkdir("guide-screenshots", { recursive: true });
