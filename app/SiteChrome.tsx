@@ -386,11 +386,11 @@ function SiteNav() {
           </button>
           <a
             className="header-cta app-download"
-            href={isAppPage ? APP_STORE_URL : appHref}
-            data-swap={isAppPage ? "appstore-url" : undefined}
-            data-cta-surface={isAppPage ? "header_nav" : undefined}
-            target={isAppPage ? "_blank" : undefined}
-            rel={isAppPage ? "noopener noreferrer" : undefined}
+            href={APP_STORE_URL}
+            data-swap="appstore-url"
+            data-cta-surface="header_nav"
+            target="_blank"
+            rel="noopener noreferrer"
           >
             <BilingualText
               zh="下載 App"

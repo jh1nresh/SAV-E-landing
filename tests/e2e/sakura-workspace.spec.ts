@@ -77,7 +77,11 @@ test("Explore Home (/) and /app Kree8 showcase cover search, seasonal strip, int
     await expect(page.locator(`header.site-chrome .editorial-tabs a[href="${href}"]`)).toBeVisible();
   }
   await expect(page.locator('header.site-chrome .editorial-tabs a[href="/planner#app"]')).toHaveCount(0);
-  await expect(page.locator("header.site-chrome a.header-cta")).toHaveAttribute("href", "/app");
+  await expect(page.locator("header.site-chrome a.header-cta")).toHaveAttribute(
+    "href",
+    "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
+  );
+  await expect(page.locator("header.site-chrome a.header-cta")).toHaveAttribute("target", "_blank");
   await expect(page.locator("#eh-hero-heading")).toBeVisible();
   await expect(page.locator(".eh-seasonal-strip .eh-guide-card")).toHaveCount(6);
   await expect(page.locator(".eh-cities-flagship .eh-city-photo-card")).toHaveCount(4);
