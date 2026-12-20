@@ -195,16 +195,48 @@ test("SEO invariant (a2): sitemap.xml orders core real-travel & food hubs before
   const coreRes = sitemapMod.buildSitemapXmlResponse(coreEntries);
   assert.equal(coreRes.status, 200);
   assert.equal(coreRes.headers.get("content-type"), "application/xml; charset=utf-8");
-  for (const path of ["/sitemap-core.xml", "/sitemap-places.xml"]) {
+  const indexRes = sitemapMod.buildSitemapIndexXmlResponse();
+  assert.equal(indexRes.status, 200);
+  assert.equal(indexRes.headers.get("content-type"), "application/xml; charset=utf-8");
+  const indexXml = sitemapMod.renderSitemapIndexXml(sitemapMod.getSitemapIndexEntries());
+  assert.match(indexXml, /<sitemapindex xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  assert.ok(indexXml.includes(`<loc>${ORIGIN}/sitemap-core.xml</loc>`));
+  assert.ok(indexXml.includes(`<loc>${ORIGIN}/sitemap-places.xml</loc>`));
+  for (const path of ["/sitemap-index.xml", "/sitemap-core.xml", "/sitemap-places.xml"]) {
     const proxyRes = proxyMod.proxy(makeReq(path, { accept: "application/xml" }));
     assert.equal(proxyRes.status, 200, `proxy must pass through ${path} cleanly`);
   }
 
-  // Homepage links directly to both /zh-tw/travel and /en/metro hubs
+  // BoFu comparison & GEO data report guides are promoted near the top of sitemap-core.xml (top 50)
+  const firstMetroIdx = coreEntries.findIndex((e) => e.url === `${ORIGIN}/metro`);
+  for (const bofuUrl of [
+    `${ORIGIN}/zh-tw/guides/food-map-apps-comparison-2026`,
+    `${ORIGIN}/en/guides/mapstr-alternatives`,
+    `${ORIGIN}/en/guides/triply-vs-savvy`,
+    `${ORIGIN}/en/guides/food-creator-consensus-data-report-2026`,
+  ]) {
+    const idx = coreEntries.findIndex((e) => e.url === bofuUrl);
+    assert.ok(
+      idx >= 0 && idx < 50 && idx < firstMetroIdx,
+      `${bofuUrl} must be prioritized in top 50 before /metro (idx=${idx}, firstMetro=${firstMetroIdx})`,
+    );
+  }
+
+  // Homepage and global SiteFooter link directly to BoFu comparison & GEO data report hubs
   const homeSrc = readFileSync(join(repoRoot, "app/components/ExploreHomeView.tsx"), "utf8");
+  const chromeSrc = readFileSync(join(repoRoot, "app/SiteChrome.tsx"), "utf8");
   assert.match(homeSrc, /href="\/zh-tw\/travel"/);
   assert.match(homeSrc, /href="\/en\/metro"/);
   assert.match(homeSrc, /href="\/metro"/);
+  for (const slug of [
+    "food-map-apps-comparison-2026",
+    "food-creator-consensus-data-report-2026",
+    "mapstr-alternatives",
+    "triply-vs-savvy",
+  ]) {
+    assert.ok(homeSrc.includes(slug), `ExploreHomeView.tsx missing direct link to ${slug}`);
+    assert.ok(chromeSrc.includes(slug), `SiteChrome.tsx missing footer link to ${slug}`);
+  }
 });
 
 test("SEO invariant (b): BFS from /explore/[city] top-16 seeds + getRelatedVerifiedPlacesInCity reaches 100% (0 orphans) of all indexed /place/* pages", () => {

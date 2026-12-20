@@ -898,6 +898,49 @@ export function ExploreHomeView({ locale = "zh-Hant" }: { locale?: SiteLang }) {
                   ko: "로그인 없는 웹 여행 플래너",
                 })}
               </a>
+              {locale === "zh-Hant" || locale === "zh-Hans" ? (
+                <>
+                  <a
+                    className="eh-app-sublink"
+                    href={`${localePathPrefix(locale)}/guides/food-map-apps-comparison-2026`}
+                  >
+                    {renderLabel(locale, dynamic, {
+                      zh: "2026 美食地圖 App 比較",
+                      zhHans: "2026 美食地图 App 对比",
+                      en: "2026 Food Map Apps Comparison",
+                      ja: "2026 グルメ地図アプリ比較",
+                      ko: "2026 맛집 지도 앱 비교",
+                    })}
+                  </a>
+                  <a
+                    className="eh-app-sublink"
+                    href={`${localePathPrefix(locale)}/guides/food-creator-consensus-data-report-2026`}
+                  >
+                    {renderLabel(locale, dynamic, {
+                      zh: "2026 無業配口碑數據報告",
+                      zhHans: "2026 无广口碑数据报告",
+                      en: "2026 Creator Consensus Data Report",
+                      ja: "2026 PRなし口コミデータ報告",
+                      ko: "2026 광고 없는 리뷰 데이터 리포트",
+                    })}
+                  </a>
+                </>
+              ) : (
+                <>
+                  <a className="eh-app-sublink" href="/en/guides/mapstr-alternatives">
+                    Mapstr Alternatives (2026)
+                  </a>
+                  <a className="eh-app-sublink" href="/en/guides/triply-vs-savvy">
+                    Triply vs Savvy
+                  </a>
+                  <a
+                    className="eh-app-sublink"
+                    href="/en/guides/food-creator-consensus-data-report-2026"
+                  >
+                    2026 Ad-Free Data Report
+                  </a>
+                </>
+              )}
             </div>
           </div>
         </div>

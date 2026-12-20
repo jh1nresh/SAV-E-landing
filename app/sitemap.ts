@@ -144,37 +144,7 @@ export function getCoreSitemapEntries(): MetadataRoute.Sitemap {
     { url: `${SITE_ORIGIN}/en`, lastModified: homeLastMod },
     { url: `${SITE_ORIGIN}/ja`, lastModified: homeLastMod },
     { url: `${SITE_ORIGIN}/ko`, lastModified: homeLastMod },
-    // 2. Real Travel Guides (5 languages; ja/ko emit translated slugs only)
-    { url: `${SITE_ORIGIN}${TRAVEL_ROOT}`, lastModified: travelLastMod },
-    ...indexableTravelGuides.map((g) => ({ url: SITE_ORIGIN + travelPath(g.slug), lastModified: g.date })),
-    { url: `${SITE_ORIGIN}${EN_TRAVEL_ROOT}`, lastModified: enTravelLastMod },
-    ...indexableEnTravelGuides.map((g) => ({ url: SITE_ORIGIN + enTravelPath(g.slug), lastModified: g.date })),
-    { url: `${SITE_ORIGIN}${ZH_CN_TRAVEL_ROOT}`, lastModified: zhCnTravelLastMod },
-    ...indexableZhCnTravelGuides.map((g) => ({ url: SITE_ORIGIN + zhCnTravelPath(g.slug), lastModified: g.date })),
-    { url: `${SITE_ORIGIN}${JA_TRAVEL_ROOT}`, lastModified: jaTravelLastMod },
-    ...indexableJaTravelGuides.map((g) => ({ url: SITE_ORIGIN + jaTravelPath(g.slug), lastModified: g.date })),
-    { url: `${SITE_ORIGIN}${KO_TRAVEL_ROOT}`, lastModified: koTravelLastMod },
-    ...indexableKoTravelGuides.map((g) => ({ url: SITE_ORIGIN + koTravelPath(g.slug), lastModified: g.date })),
-    // 3. Metro Exit Food Reviews (primary zh-Hant & en hubs first, then zh-cn/ja/ko)
-    { url: `${SITE_ORIGIN}/metro`, lastModified: metroLastMod },
-    ...allStations.map((s) => ({ url: `${SITE_ORIGIN}/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
-    { url: `${SITE_ORIGIN}/en/metro`, lastModified: metroLastMod },
-    ...taipeiLineHubEntries,
-    ...allStations.map((s) => ({ url: `${SITE_ORIGIN}/en/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
-    { url: `${SITE_ORIGIN}/shanghai`, lastModified: shanghaiLastMod },
-    { url: `${SITE_ORIGIN}/zh-cn/metro`, lastModified: metroLastMod },
-    ...allStations.map((s) => ({ url: `${SITE_ORIGIN}/zh-cn/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
-    { url: `${SITE_ORIGIN}/ja/metro`, lastModified: metroLastMod },
-    ...allStations.map((s) => ({ url: `${SITE_ORIGIN}/ja/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
-    { url: `${SITE_ORIGIN}/ko/metro`, lastModified: metroLastMod },
-    ...allStations.map((s) => ({ url: `${SITE_ORIGIN}/ko/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
-    // 4. City Store-Review Hubs (/explore + 81 cities)
-    { url: `${SITE_ORIGIN}/explore`, lastModified: exploreLastMod },
-    ...exploreCities.map((city) => ({ url: `${SITE_ORIGIN}/explore/${city.id}`, lastModified: exploreLastMod })),
-    // 5. Thematic Food Lists
-    { url: `${SITE_ORIGIN}/zh-tw/posts`, lastModified: postsLastMod },
-    ...indexableThreadPosts.map((p) => ({ url: SITE_ORIGIN + postPath(p), lastModified: p.date })),
-    // 6. Product Guides, App Showcase & Info Pages
+    // 2. Product BoFu Guides, GEO Data Reports & App Showcase (high-priority commercial & AEO hubs)
     { url: `${SITE_ORIGIN}${GUIDE_ROOT}`, lastModified: guidesLastMod },
     ...guides.map((guide) => ({ url: `${SITE_ORIGIN}${guidePath(guide.slug)}`, lastModified: guide.updatedAt })),
     { url: `${SITE_ORIGIN}${EN_GUIDE_ROOT}`, lastModified: enGuidesLastMod },
@@ -188,6 +158,36 @@ export function getCoreSitemapEntries(): MetadataRoute.Sitemap {
     { url: `${SITE_ORIGIN}/en/app`, lastModified: homeLastMod },
     { url: `${SITE_ORIGIN}/ja/app`, lastModified: homeLastMod },
     { url: `${SITE_ORIGIN}/ko/app`, lastModified: homeLastMod },
+    // 3. Real Travel Guides (5 languages; ja/ko emit translated slugs only)
+    { url: `${SITE_ORIGIN}${TRAVEL_ROOT}`, lastModified: travelLastMod },
+    ...indexableTravelGuides.map((g) => ({ url: SITE_ORIGIN + travelPath(g.slug), lastModified: g.date })),
+    { url: `${SITE_ORIGIN}${EN_TRAVEL_ROOT}`, lastModified: enTravelLastMod },
+    ...indexableEnTravelGuides.map((g) => ({ url: SITE_ORIGIN + enTravelPath(g.slug), lastModified: g.date })),
+    { url: `${SITE_ORIGIN}${ZH_CN_TRAVEL_ROOT}`, lastModified: zhCnTravelLastMod },
+    ...indexableZhCnTravelGuides.map((g) => ({ url: SITE_ORIGIN + zhCnTravelPath(g.slug), lastModified: g.date })),
+    { url: `${SITE_ORIGIN}${JA_TRAVEL_ROOT}`, lastModified: jaTravelLastMod },
+    ...indexableJaTravelGuides.map((g) => ({ url: SITE_ORIGIN + jaTravelPath(g.slug), lastModified: g.date })),
+    { url: `${SITE_ORIGIN}${KO_TRAVEL_ROOT}`, lastModified: koTravelLastMod },
+    ...indexableKoTravelGuides.map((g) => ({ url: SITE_ORIGIN + koTravelPath(g.slug), lastModified: g.date })),
+    // 4. Metro Exit Food Reviews (primary zh-Hant & en hubs first, then zh-cn/ja/ko)
+    { url: `${SITE_ORIGIN}/metro`, lastModified: metroLastMod },
+    ...allStations.map((s) => ({ url: `${SITE_ORIGIN}/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
+    { url: `${SITE_ORIGIN}/en/metro`, lastModified: metroLastMod },
+    ...taipeiLineHubEntries,
+    ...allStations.map((s) => ({ url: `${SITE_ORIGIN}/en/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
+    { url: `${SITE_ORIGIN}/shanghai`, lastModified: shanghaiLastMod },
+    { url: `${SITE_ORIGIN}/zh-cn/metro`, lastModified: metroLastMod },
+    ...allStations.map((s) => ({ url: `${SITE_ORIGIN}/zh-cn/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
+    { url: `${SITE_ORIGIN}/ja/metro`, lastModified: metroLastMod },
+    ...allStations.map((s) => ({ url: `${SITE_ORIGIN}/ja/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
+    { url: `${SITE_ORIGIN}/ko/metro`, lastModified: metroLastMod },
+    ...allStations.map((s) => ({ url: `${SITE_ORIGIN}/ko/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
+    // 5. City Store-Review Hubs (/explore + 81 cities)
+    { url: `${SITE_ORIGIN}/explore`, lastModified: exploreLastMod },
+    ...exploreCities.map((city) => ({ url: `${SITE_ORIGIN}/explore/${city.id}`, lastModified: exploreLastMod })),
+    // 6. Thematic Food Lists & Info Pages
+    { url: `${SITE_ORIGIN}/zh-tw/posts`, lastModified: postsLastMod },
+    ...indexableThreadPosts.map((p) => ({ url: SITE_ORIGIN + postPath(p), lastModified: p.date })),
     ...["about", "contact", "privacy", "terms", "support", "docs", "earlyaccess"].map((path) => ({
       url: `${SITE_ORIGIN}/${path}`,
     })),
@@ -230,14 +230,59 @@ export function renderSitemapXml(entries: MetadataRoute.Sitemap): string {
   ].join("\n");
 }
 
+const XML_SITEMAP_HEADERS = {
+  "Content-Type": "application/xml; charset=utf-8",
+  "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+  "X-Content-Type-Options": "nosniff",
+} as const;
+
 export function buildSitemapXmlResponse(entries: MetadataRoute.Sitemap): Response {
   return new Response(renderSitemapXml(entries), {
     status: 200,
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
-      "X-Content-Type-Options": "nosniff",
-    },
+    headers: XML_SITEMAP_HEADERS,
+  });
+}
+
+export type SitemapIndexItem = {
+  url: string;
+  lastModified?: string | Date;
+};
+
+export function getSitemapIndexEntries(): SitemapIndexItem[] {
+  const coreLastMod = maxDate(
+    getCoreSitemapEntries().map((entry) => formatLastMod(entry.lastModified) ?? undefined),
+  );
+  const placeLastMod = maxDate(
+    getPlaceSitemapEntries().map((entry) => formatLastMod(entry.lastModified) ?? undefined),
+  );
+  return [
+    { url: `${SITE_ORIGIN}/sitemap-core.xml`, lastModified: coreLastMod },
+    { url: `${SITE_ORIGIN}/sitemap-places.xml`, lastModified: placeLastMod },
+  ];
+}
+
+export function renderSitemapIndexXml(entries: readonly SitemapIndexItem[]): string {
+  const rows = entries.map((entry) => {
+    const lastMod = formatLastMod(entry.lastModified);
+    return lastMod
+      ? `  <sitemap>\n    <loc>${escapeXml(entry.url)}</loc>\n    <lastmod>${escapeXml(lastMod)}</lastmod>\n  </sitemap>`
+      : `  <sitemap>\n    <loc>${escapeXml(entry.url)}</loc>\n  </sitemap>`;
+  });
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...rows,
+    "</sitemapindex>",
+    "",
+  ].join("\n");
+}
+
+export function buildSitemapIndexXmlResponse(
+  entries: readonly SitemapIndexItem[] = getSitemapIndexEntries(),
+): Response {
+  return new Response(renderSitemapIndexXml(entries), {
+    status: 200,
+    headers: XML_SITEMAP_HEADERS,
   });
 }
 

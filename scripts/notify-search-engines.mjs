@@ -49,6 +49,13 @@ function decodeXmlEntities(text) {
 }
 
 /**
+ * Returns true when an XML document is a `<sitemapindex>` pointing to child sitemaps.
+ */
+export function isSitemapIndexXml(xml) {
+  return typeof xml === "string" && /<\s*sitemapindex(?:\s|>)/i.test(xml);
+}
+
+/**
  * Extracts <loc> URLs from a sitemap XML document, decodes XML entities,
  * filters strictly to allowedOrigin, and deduplicates while preserving order.
  */
@@ -403,7 +410,32 @@ async function notifyIndexNow({ dryRun, env = process.env }) {
   }
 
   const xml = await sitemapRes.text();
-  const urls = parseSitemapUrls(xml, allowedOrigin);
+  let urls;
+  if (isSitemapIndexXml(xml)) {
+    const sitemapOrigin = new URL(sitemapUrl).origin;
+    const childSitemaps = parseSitemapUrls(xml, sitemapOrigin).filter((u) => u !== sitemapUrl);
+    const seen = new Set();
+    urls = [];
+    for (const childUrl of childSitemaps) {
+      const childRes = await fetch(childUrl, {
+        method: "GET",
+        headers: { Accept: "application/xml, text/xml;q=0.9, */*;q=0.1" },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+      if (!childRes.ok) {
+        throw new Error(`Failed to fetch child sitemap ${childUrl} (HTTP ${childRes.status})`);
+      }
+      const childXml = await childRes.text();
+      for (const pageUrl of parseSitemapUrls(childXml, allowedOrigin)) {
+        if (!seen.has(pageUrl)) {
+          seen.add(pageUrl);
+          urls.push(pageUrl);
+        }
+      }
+    }
+  } else {
+    urls = parseSitemapUrls(xml, allowedOrigin);
+  }
   if (urls.length === 0) {
     throw new Error(`Parsed 0 URLs from sitemap ${sitemapUrl} for origin ${allowedOrigin}`);
   }
