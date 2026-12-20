@@ -220,26 +220,6 @@ function PlatformItemsList({
    Quiet Monochrome Icons for Launch Chapters 2-5
    ============================================================================ */
 
-function CheckIcon() {
-  return (
-    <svg
-      className="sl-check-icon"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M3.25 8.5 6.5 11.75 12.75 4.75"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 function PlusIcon() {
   return (
     <svg
@@ -353,29 +333,14 @@ function ArrivalStampSeal({
 }
 
 /* ============================================================================
-   Reusable Launch Finale / Early Access Card (App Store + TestFlight + QR)
-   Supports light/surface default (/earlyaccess) & full-bleed Obsidian (/)
+   Shared Resend TestFlight Signup Hook (/api/test-list)
    ============================================================================ */
 
-function EarlyAccessFormCard({
-  guideSlug,
-  sectionId,
-  variant = "default",
-}: {
-  guideSlug?: string;
-  sectionId?: string;
-  variant?: "default" | "launch";
-}) {
-  const { lang } = useSiteLang();
-  const uid = useId();
-  const headingId = `${uid}-ea-heading`;
-  const descId = `${uid}-ea-desc`;
-  const emailId = `${uid}-ea-email`;
+function useTestListSignup(lang: SiteLang, guideSlug?: string) {
   const [state, setState] = useState("");
   const busy = state === "submitting";
   const message = FEEDBACK[state];
   const showDirectDownload = state === "confirmed" || state === "preview";
-  const isLaunch = variant === "launch";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -408,11 +373,34 @@ function EarlyAccessFormCard({
     }
   }
 
+  function clearFeedbackOnInput() {
+    if (!busy && state) setState("");
+  }
+
+  return { state, busy, message, showDirectDownload, handleSubmit, clearFeedbackOnInput };
+}
+
+/* ============================================================================
+   Launch Finale Card on /app (Full-bleed Obsidian + App Store + TestFlight + QR)
+   ============================================================================ */
+
+function EarlyAccessFormCard({
+  guideSlug,
+  sectionId,
+}: {
+  guideSlug?: string;
+  sectionId?: string;
+}) {
+  const { lang } = useSiteLang();
+  const uid = useId();
+  const headingId = `${uid}-ea-heading`;
+  const descId = `${uid}-ea-desc`;
+  const emailId = `${uid}-ea-email`;
+  const { state, busy, message, showDirectDownload, handleSubmit, clearFeedbackOnInput } =
+    useTestListSignup(lang, guideSlug);
+
   return (
-    <div
-      id={sectionId}
-      className={isLaunch ? "sl-early-surface sl-early-surface--launch" : "sl-early-surface"}
-    >
+    <div id={sectionId} className="sl-early-surface sl-early-surface--launch">
       <div className="sl-early-main">
         <div className="sl-early-top-row">
           <p className="sg-mono sl-early-meta">
@@ -424,27 +412,17 @@ function EarlyAccessFormCard({
               ko="Savvy for iOS · 15곳 무료 · AI 무료 · Pro 7일 무료 체험"
             />
           </p>
-          {isLaunch && <ArrivalStampSeal code="iOS" lang={lang} variant="launch" />}
+          <ArrivalStampSeal code="iOS" lang={lang} variant="launch" />
         </div>
 
         <h2 id={headingId}>
-          {isLaunch ? (
-            <BilingualText
-              zh="把存過的每一間好店，變成你的城市地圖"
-              zhHans="把存过的每一家好店，变成你的城市地图"
-              en="Turn every saved spot into your city map"
-              ja="保存したすべてのお店を、自分の都市マップへ"
-              ko="저장한 모든 맛집을 나만의 도시 지도로"
-            />
-          ) : (
-            <BilingualText
-              zh="在 iPhone 打開你的口袋地圖"
-              zhHans="在 iPhone 打开你的口袋地图"
-              en="Carry your saved food map on iPhone"
-              ja="iPhone で自分だけのグルメ地図を持ち歩く"
-              ko="iPhone에서 나만의 맛집 지도를 바로 열어보세요"
-            />
-          )}
+          <BilingualText
+            zh="把存過的每一間好店，變成你的城市地圖"
+            zhHans="把存过的每一家好店，变成你的城市地图"
+            en="Turn every saved spot into your city map"
+            ja="保存したすべてのお店を、自分の都市マップへ"
+            ko="저장한 모든 맛집을 나만의 도시 지도로"
+          />
         </h2>
 
         <p id={descId} className="sl-early-lead">
@@ -468,7 +446,7 @@ function EarlyAccessFormCard({
 
         <div className="sl-early-cta-row">
           <a
-            className={isLaunch ? "sl-btn-launch" : "sl-btn-primary"}
+            className="sl-btn-launch"
             href={APP_STORE_URL}
             data-swap="appstore-url"
             target="_blank"
@@ -482,37 +460,19 @@ function EarlyAccessFormCard({
               ko="App Store 무료 사전 예약"
             />
           </a>
-          {isLaunch ? (
-            <a
-              className="sl-btn-launch-ghost"
-              href={hrefWithLang("/earlyaccess", lang)}
-              data-cta-surface="app_finale_testflight"
-            >
-              <BilingualText
-                zh="TestFlight 搶先試用"
-                zhHans="TestFlight 抢先试用"
-                en="Try on TestFlight"
-                ja="TestFlight で試す"
-                ko="TestFlight 먼저 써보기"
-              />
-            </a>
-          ) : (
-            <a
-              className="sl-btn-ghost"
-              href={TESTFLIGHT_URL}
-              data-swap="testflight-url"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <BilingualText
-                zh="直接開啟 TestFlight"
-                zhHans="直接打开 TestFlight"
-                en="Open TestFlight"
-                ja="TestFlight を開く"
-                ko="TestFlight 열기"
-              />
-            </a>
-          )}
+          <a
+            className="sl-btn-launch-ghost"
+            href={hrefWithLang("/earlyaccess", lang)}
+            data-cta-surface="app_finale_testflight"
+          >
+            <BilingualText
+              zh="TestFlight 搶先試用"
+              zhHans="TestFlight 抢先试用"
+              en="Try on TestFlight"
+              ja="TestFlight で試す"
+              ko="TestFlight 먼저 써보기"
+            />
+          </a>
         </div>
 
         <form
@@ -542,13 +502,11 @@ function EarlyAccessFormCard({
             aria-describedby={descId}
             aria-invalid={state === "invalid" || undefined}
             className="sl-early-input"
-            onInput={() => {
-              if (!busy && state) setState("");
-            }}
+            onInput={clearFeedbackOnInput}
           />
           <button
             type="submit"
-            className={isLaunch ? "sl-btn-launch-submit" : "sl-btn-secondary"}
+            className="sl-btn-launch-submit"
             disabled={busy || state === "confirmed" || state === "confirmation_unknown"}
           >
             <BilingualText
@@ -1490,10 +1448,7 @@ export function LandingClient() {
 
       <section className="sl-launch-finale" aria-label="Download Savvy for iOS">
         <div className="sl-container">
-          <EarlyAccessFormCard
-            sectionId="early-access"
-            variant="launch"
-          />
+          <EarlyAccessFormCard sectionId="early-access" />
         </div>
       </section>
 
@@ -1657,11 +1612,16 @@ export function LandingClient() {
 }
 
 /* ============================================================================
-   Dedicated /earlyaccess Page Client (Preserved Contract + Pure Gallery White)
+   Dedicated /earlyaccess Page Client — Focused Direct Email Signup Box (Resend)
    ============================================================================ */
 
 export function EarlyAccessPageClient() {
   const { lang } = useSiteLang();
+  const uid = useId();
+  const descId = `${uid}-ea-desc`;
+  const emailId = `${uid}-ea-email`;
+  const { state, busy, message, showDirectDownload, handleSubmit, clearFeedbackOnInput } =
+    useTestListSignup(lang, "earlyaccess");
 
   return (
     <main className="sl-ea-page" id="main-content">
@@ -1673,93 +1633,171 @@ export function EarlyAccessPageClient() {
         ko="Savvy 얼리 액세스 · TestFlight 체험 및 App Store 사전 예약"
       />
 
-      <a className="sl-ea-back" href={hrefWithLang("/app", lang)}>
-        <BilingualText
-          zh="← 回到 Savvy iOS App 介紹"
-          zhHans="← 返回 Savvy iOS App 介绍"
-          en="← Back to Savvy iOS App"
-          ja="← Savvy iOS アプリ紹介へ戻る"
-          ko="← Savvy iOS 앱 소개로 돌아가기"
-        />
-      </a>
+      <div className="sl-ea-shell">
+        <a className="sl-ea-back" href={hrefWithLang("/app", lang)}>
+          <BilingualText
+            zh="← 回到 Savvy iOS App 介紹"
+            zhHans="← 返回 Savvy iOS App 介绍"
+            en="← Back to Savvy iOS App"
+            ja="← Savvy iOS アプリ紹介へ戻る"
+            ko="← Savvy iOS 앱 소개로 돌아가기"
+          />
+        </a>
 
-      <section className="sl-ea-hero" aria-labelledby="sl-ea-title">
-        <div>
-          <h1 id="sl-ea-title">
+        <section
+          id="early-access"
+          className="sl-ea-modal"
+          aria-labelledby="sl-ea-title"
+        >
+          <div className="sl-ea-brand">
+            <img
+              src="/assets/icon.png"
+              width={36}
+              height={36}
+              alt=""
+              className="sl-ea-icon"
+            />
+            <span className="sl-ea-brand-name">Savvy</span>
+            <span className="sg-mono sl-ea-badge">TestFlight</span>
+          </div>
+
+          <h1 id="sl-ea-title" className="sl-ea-title">
             <BilingualText
-              zh="搶先試用 Savvy，把連結存成你的地圖。"
-              zhHans="抢先试用 Savvy，把链接存成你的地图。"
-              en="Try Savvy early and turn links into your map."
-              ja="Savvy をいち早く体験し、リンクを自分の地図へ。"
-              ko="Savvy를 먼저 써보고 링크를 나만의 지도로 만드세요."
+              zh="搶先試用 Savvy"
+              zhHans="抢先试用 Savvy"
+              en="Try Savvy early"
+              ja="Savvy を先行体験"
+              ko="Savvy 먼저 체험하기"
             />
           </h1>
 
-          <ul className="sl-ea-points">
-            <li>
-              <CheckIcon />
-              <span>
-                <BilingualText
-                  zh="免費版保存 15 個已確認地點，AI 連結解析完全免費，Pro 提供 7 天免費試用"
-                  zhHans="免费版保存 15 个已确认地点，AI 链接解析完全免费，Pro 提供 7 天免费试用"
-                  en="15 free confirmed saved places with AI extraction included free and a 7-day Pro trial"
-                  ja="確認済みスポット 15 か所まで無料・AI リンク解析も無料・Pro 7日間無料体験"
-                  ko="확인된 장소 15곳 무료 저장 · AI 링크 분석 무료 · Pro 7일 무료 체험"
-                />
-              </span>
-            </li>
-            <li>
-              <CheckIcon />
-              <span>
-                <BilingualText
-                  zh="200m 附近收藏營業中主動提醒（本機比對、絕不上傳座標）"
-                  zhHans="200m 附近收藏营业中主动提醒（本机比对、绝不上传坐标）"
-                  en="Opt-in 200m nearby open-spot alerts (on-device, 0 GPS uploads)"
-                  ja="200m 付近の営業中スポット通知（端末内完結・座標送信なし）"
-                  ko="200m 근처 영업 중 저장 장소 알림 (기기 내 처리 · 좌표 미전송)"
-                />
-              </span>
-            </li>
-            <li>
-              <CheckIcon />
-              <span>
-                <BilingualText
-                  zh="支援 IG、小紅書、Threads、TikTok 連結與 5 國介面語言"
-                  zhHans="支持 IG、小红书、Threads、TikTok 链接与 5 国界面语言"
-                  en="Supports Instagram, RedNote, Threads, and TikTok links in 5 languages"
-                  ja="Instagram・小紅書・Threads・TikTok リンクと 5 言語インターフェースに対応"
-                  ko="Instagram, 샤오홍슈, Threads, TikTok 링크 및 5개 언어 지원"
-                />
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        <div className="sl-ea-preview">
-          <figure className="sl-craft-device">
-            <img
-              src="/trips/assets/app/v9-saved-wall.webp"
-              width={640}
-              height={1391}
-              fetchPriority="high"
-              alt={pickLang(
-                {
-                  "zh-Hant": "Savvy iOS 收藏照片牆實機預覽",
-                  "zh-Hans": "Savvy iOS 收藏照片墙实机预览",
-                  en: "Savvy iOS saved places photo wall preview",
-                  ja: "Savvy iOS 保存スポット写真ウォールプレビュー",
-                  ko: "Savvy iOS 저장 장소 포토월 미리보기",
-                },
-                lang,
-              )}
+          <p id={descId} className="sl-ea-lead">
+            <BilingualText
+              zh="輸入 Email，送出後我們立刻透過信件寄出 iOS TestFlight 下載邀請連結。閱讀 "
+              zhHans="输入 Email，提交后我们立刻通过邮件发送 iOS TestFlight 下载邀请链接。阅读 "
+              en="Enter your email and we’ll send your iOS TestFlight invite link right away. Read our "
+              ja="メールアドレスを入力すると、iOS TestFlight 招待リンクをすぐメールでお届けします。"
+              ko="이메일을 입력하면 iOS TestFlight 초대 링크를 바로 메일로 보내드립니다. "
             />
-          </figure>
-        </div>
-      </section>
+            <a href={hrefWithLang("/privacy", lang)}>
+              <BilingualText
+                zh="隱私權政策"
+                zhHans="隐私政策"
+                en="Privacy policy"
+                ja="プライバシーポリシー"
+                ko="개인정보처리방침"
+              />
+            </a>
+          </p>
 
-      <section aria-label="TestFlight Early Access">
-        <EarlyAccessFormCard guideSlug="earlyaccess" sectionId="early-access" />
-      </section>
+          <form
+            method="post"
+            action="/api/test-list"
+            onSubmit={handleSubmit}
+            className="sl-ea-form"
+            aria-labelledby="sl-ea-title"
+          >
+            <label htmlFor={emailId} className="sl-ea-label">
+              Email
+            </label>
+            <input
+              id={emailId}
+              name="email"
+              type="email"
+              inputMode="email"
+              enterKeyHint="send"
+              autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              autoFocus
+              placeholder={pickLang(ARIA_TEXT.emailPlaceholder, lang)}
+              maxLength={254}
+              required
+              readOnly={busy}
+              aria-describedby={descId}
+              aria-invalid={state === "invalid" || undefined}
+              className="sl-ea-input"
+              onInput={clearFeedbackOnInput}
+            />
+            <button
+              type="submit"
+              className="sl-btn-primary sl-ea-submit"
+              disabled={busy || state === "confirmed" || state === "confirmation_unknown"}
+            >
+              <BilingualText
+                zh="寄出 TestFlight 邀請"
+                zhHans="发送 TestFlight 邀请"
+                en="Send TestFlight invite"
+                ja="TestFlight 招待を受け取る"
+                ko="TestFlight 초대 받기"
+              />
+            </button>
+          </form>
+
+          <div className="sl-ea-feedback" role="status" aria-live="polite">
+            {message && <p className="sl-ea-status">{pickLang(message, lang)}</p>}
+            {showDirectDownload && (
+              <div className="sl-ea-download-links">
+                <a
+                  className="sl-btn-primary sl-ea-download-btn"
+                  href={TESTFLIGHT_URL}
+                  data-swap="testflight-url"
+                  data-cta-surface="earlyaccess_confirmed"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <BilingualText
+                    zh="立即開啟 TestFlight 試用 ↗"
+                    zhHans="立即打开 TestFlight 试用 ↗"
+                    en="Open TestFlight download ↗"
+                    ja="TestFlight を開いて試す ↗"
+                    ko="TestFlight에서 바로 체험 ↗"
+                  />
+                </a>
+                <a
+                  className="sl-inline-link"
+                  href={APP_STORE_URL}
+                  data-swap="appstore-url"
+                  data-cta-surface="earlyaccess_confirmed"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <BilingualText
+                    zh="同時前往 App Store 免費預購 ↗"
+                    zhHans="同时前往 App Store 免费预订 ↗"
+                    en="Pre-order on the App Store ↗"
+                    ja="App Store で無料予約 ↗"
+                    ko="App Store 무료 사전 예약 ↗"
+                  />
+                </a>
+              </div>
+            )}
+            {state === "preview" && (
+              <a className="sl-inline-link" href="/api/test-list?preview=email">
+                <BilingualText
+                  zh="查看本機確認信預覽"
+                  zhHans="查看本地确认邮件预览"
+                  en="Preview the confirmation email"
+                  ja="確認メールをプレビュー"
+                  ko="확인 이메일 미리보기"
+                />
+              </a>
+            )}
+            {state === "confirmation_unknown" && (
+              <a className="sl-inline-link" href={hrefWithLang("/contact", lang)}>
+                <BilingualText
+                  zh="聯絡 Savvy"
+                  zhHans="联系 Savvy"
+                  en="Contact Savvy"
+                  ja="Savvy に問い合わせる"
+                  ko="Savvy 문의하기"
+                />
+              </a>
+            )}
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

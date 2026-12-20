@@ -248,12 +248,20 @@ test("/earlyaccess renders the dedicated TestFlight & Pre-Order conversion page 
   expect(enSsrHtml).toContain('property="og:locale" content="en_US"');
 
   await page.goto("/earlyaccess");
+  await expect(page.locator(".sl-ea-hero")).toHaveCount(0);
+  await expect(page.locator(".sl-craft-device")).toHaveCount(0);
   await expect(page.locator("#sl-ea-title")).toContainText("搶先試用 Savvy");
   const zhCard = page.locator("#early-access");
   await expect(zhCard).toBeVisible();
-  await zhCard.getByRole("textbox", { name: "Email" }).fill("early@example.com");
+  const zhEmailInput = zhCard.getByRole("textbox", { name: "Email" });
+  const zhEmailBox = await zhEmailInput.boundingBox();
+  expect(zhEmailBox, "Email input must be immediately visible above the fold on mobile").not.toBeNull();
+  expect((zhEmailBox?.y ?? 9999) + (zhEmailBox?.height ?? 0)).toBeLessThanOrEqual(844);
+  await expect(zhCard.locator('a[href*="testflight.apple.com"]')).toHaveCount(0);
+  await zhEmailInput.fill("early@example.com");
   await zhCard.getByRole("button", { name: "寄出 TestFlight 邀請" }).click();
   await expect(zhCard.getByRole("status")).toContainText("已寄出 iOS TestFlight 試用邀請");
+  await expect(zhCard.locator('a[href*="testflight.apple.com"]')).toHaveCount(1);
   expect(payloads).toEqual([{ email: "early@example.com", guideSlug: "earlyaccess" }]);
   await page.locator(".sl-ea-back").click();
   await expect(page).toHaveURL(/\/app$/);
@@ -262,9 +270,11 @@ test("/earlyaccess renders the dedicated TestFlight & Pre-Order conversion page 
   await expect(page.locator("#sl-ea-title")).toContainText("Try Savvy early");
   const enCard = page.locator("#early-access");
   await expect(enCard).toBeVisible();
+  await expect(enCard.locator('a[href*="testflight.apple.com"]')).toHaveCount(0);
   await enCard.getByRole("textbox", { name: "Email" }).fill("early-en@example.com");
   await enCard.getByRole("button", { name: "Send TestFlight invite" }).click();
   await expect(enCard.getByRole("status")).toContainText("Your iOS TestFlight invite email is on the way.");
+  await expect(enCard.locator('a[href*="testflight.apple.com"]')).toHaveCount(1);
   expect(payloads[1]).toEqual({ email: "early-en@example.com", guideSlug: "earlyaccess", lang: "en" });
 });
 
