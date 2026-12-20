@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  APP_STORE_URL,
   SITE_LANG_OPTIONS,
   hrefWithLang,
   localeFromPathname,
@@ -305,6 +306,7 @@ function SiteNav() {
 
   const homeHref = lang === "zh-Hant" ? "/" : localePathPrefix(lang);
   const appHref = lang === "zh-Hant" ? "/app" : `${localePathPrefix(lang)}/app`;
+  const isAppPage = /^\/(?:(?:zh-tw|zh-cn|en|ja|ko)\/)?app\/?$/.test(pathname);
 
   const primaryNav = [
     { key: "explore", href: "/explore", zh: "探索", zhHans: "探索", en: "Explore", ja: "探索", ko: "탐색" },
@@ -328,8 +330,7 @@ function SiteNav() {
       (item.key === "travel" &&
         /^\/(?:zh-tw|zh-cn|en|ja|ko)\/travel(?:\/|$)/.test(pathname)) ||
       (item.key === "posts" && (pathname === "/zh-tw/posts" || pathname.startsWith("/zh-tw/posts/"))) ||
-      (item.key === "app" &&
-        (pathname === "/app" || /^\/(?:zh-tw|zh-cn|en|ja|ko)\/app$/.test(pathname)));
+      (item.key === "app" && isAppPage);
     const resolvedHref =
       item.key === "travel"
         ? `${localePathPrefix(lang)}/travel`
@@ -383,7 +384,14 @@ function SiteNav() {
               />
             </svg>
           </button>
-          <a className="header-cta app-download" href={appHref}>
+          <a
+            className="header-cta app-download"
+            href={isAppPage ? APP_STORE_URL : appHref}
+            data-swap={isAppPage ? "appstore-url" : undefined}
+            data-cta-surface={isAppPage ? "header_nav" : undefined}
+            target={isAppPage ? "_blank" : undefined}
+            rel={isAppPage ? "noopener noreferrer" : undefined}
+          >
             <BilingualText
               zh="下載 App"
               zhHans="下载 App"

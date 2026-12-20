@@ -482,21 +482,37 @@ function EarlyAccessFormCard({
               ko="App Store 무료 사전 예약"
             />
           </a>
-          <a
-            className={isLaunch ? "sl-btn-launch-ghost" : "sl-btn-ghost"}
-            href={TESTFLIGHT_URL}
-            data-swap="testflight-url"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <BilingualText
-              zh="直接開啟 TestFlight"
-              zhHans="直接打开 TestFlight"
-              en="Open TestFlight"
-              ja="TestFlight を開く"
-              ko="TestFlight 열기"
-            />
-          </a>
+          {isLaunch ? (
+            <a
+              className="sl-btn-launch-ghost"
+              href={hrefWithLang("/earlyaccess", lang)}
+              data-cta-surface="app_finale_testflight"
+            >
+              <BilingualText
+                zh="TestFlight 搶先試用"
+                zhHans="TestFlight 抢先试用"
+                en="Try on TestFlight"
+                ja="TestFlight で試す"
+                ko="TestFlight 먼저 써보기"
+              />
+            </a>
+          ) : (
+            <a
+              className="sl-btn-ghost"
+              href={TESTFLIGHT_URL}
+              data-swap="testflight-url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <BilingualText
+                zh="直接開啟 TestFlight"
+                zhHans="直接打开 TestFlight"
+                en="Open TestFlight"
+                ja="TestFlight を開く"
+                ko="TestFlight 열기"
+              />
+            </a>
+          )}
         </div>
 
         <form
@@ -960,6 +976,7 @@ export function LandingClient() {
               className="sk-btn-accent"
               href={APP_STORE_URL}
               data-swap="appstore-url"
+              data-cta-surface="app_hero"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -973,6 +990,24 @@ export function LandingClient() {
                 />
               </span>
               <span className="sk-btn-arrow" aria-hidden="true">
+                <ArrowRightIcon />
+              </span>
+            </a>
+            <a
+              className="sk-btn-earlyaccess"
+              href={hrefWithLang("/earlyaccess", lang)}
+              data-cta-surface="app_hero_testflight"
+            >
+              <span>
+                <BilingualText
+                  zh="TestFlight 搶先試用"
+                  zhHans="TestFlight 抢先试用"
+                  en="Try on TestFlight"
+                  ja="TestFlight で試す"
+                  ko="TestFlight 먼저 써보기"
+                />
+              </span>
+              <span className="sk-btn-earlyaccess-arrow" aria-hidden="true">
                 <ArrowRightIcon />
               </span>
             </a>
