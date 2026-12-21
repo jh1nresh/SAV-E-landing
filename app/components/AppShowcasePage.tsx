@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT, HOME_HREFLANG, homePathForLocale } from "./ExploreHomeView";
 import type { Metadata } from "next";
 import { safeJsonLd } from "../../lib/metro-guide.mjs";
 import { buildOrganizationNode, PRODUCT_TERMS, SITE_ORIGIN } from "../../lib/site-content";
@@ -189,9 +190,9 @@ const APP_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<{ question: string; answ
   ],
 };
 
-export function getAppShowcaseMetadata(locale: SiteLang = "zh-Hant"): Metadata {
+export function getAppShowcaseMetadata(locale: SiteLang = "zh-Hant", home = false): Metadata {
   const copy = APP_META_BY_LOCALE[locale];
-  const path = appCanonicalPath(locale);
+  const path = home ? homePathForLocale(locale) : appCanonicalPath(locale);
   const canonicalUrl = `${SITE_ORIGIN}${path}`;
 
   return {
@@ -201,9 +202,9 @@ export function getAppShowcaseMetadata(locale: SiteLang = "zh-Hant"): Metadata {
     alternates: {
       canonical: canonicalUrl,
       types: {
-        "text/markdown": `${canonicalUrl}.md`,
+        "text/markdown": path === "/" ? `${SITE_ORIGIN}/index.md` : `${canonicalUrl}.md`,
       },
-      languages: APP_HREFLANG,
+      languages: home ? HOME_HREFLANG : APP_HREFLANG,
     },
     openGraph: {
       title: copy.title,
@@ -230,9 +231,9 @@ export function getAppShowcaseMetadata(locale: SiteLang = "zh-Hant"): Metadata {
   };
 }
 
-export function buildAppShowcaseSchema(locale: SiteLang = "zh-Hant") {
+export function buildAppShowcaseSchema(locale: SiteLang = "zh-Hant", home = false) {
   const copy = APP_META_BY_LOCALE[locale];
-  const path = appCanonicalPath(locale);
+  const path = home ? homePathForLocale(locale) : appCanonicalPath(locale);
   const pageUrl = `${SITE_ORIGIN}${path}`;
   const orgId = `${SITE_ORIGIN}/#organization`;
   const faqItems = APP_FAQ_BY_LOCALE[locale];
@@ -310,13 +311,14 @@ export function buildAppShowcaseSchema(locale: SiteLang = "zh-Hant") {
   };
 }
 
-export function AppShowcaseView({ locale = "zh-Hant" }: { locale?: SiteLang }) {
+export function AppShowcaseView({ locale = "zh-Hant", home = false }: { locale?: SiteLang; home?: boolean }) {
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(buildAppShowcaseSchema(locale)) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(buildAppShowcaseSchema(locale, home)) }}
       />
+      {home && <script dangerouslySetInnerHTML={{ __html: LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT }} />}
       <LandingClient />
     </>
   );

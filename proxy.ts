@@ -161,6 +161,15 @@ export function proxy(request: NextRequest) {
     "x-savvy-locale",
     localeFromPathname(path) ?? "zh-Hant",
   );
+  // Keep the app homepage static. Food discovery has its own date-sensitive render.
+  if (request.nextUrl.searchParams.get("view") === "food" && ["/","/en","/ja","/ko","/zh-cn"].includes(path)) {
+    const target = request.nextUrl.clone();
+    target.pathname = "/discover/" + (localeFromPathname(path) ?? "zh-Hant");
+    const food = NextResponse.rewrite(target, { request: { headers: requestHeaders } });
+    food.headers.set("Vary", "Accept");
+    food.headers.set("Cache-Control", "private, no-store");
+    return food;
+  }
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Vary", "Accept");
   if (!isPublicCacheableHtmlPath(path)) {

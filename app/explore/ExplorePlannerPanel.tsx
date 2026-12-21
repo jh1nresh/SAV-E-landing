@@ -1,4 +1,5 @@
 "use client";
+import SectionMark from "../components/SectionMark";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { hrefWithLang, pickLang, type SiteLang } from "../site";
@@ -41,7 +42,7 @@ import {
 
 const PLANNER_COPY = {
   title: {
-    "zh-Hant": "行程規劃與旅行工具",
+    "zh-Hant": "行程規劃",
     "zh-Hans": "行程规划与旅行工具",
     en: "Trip Planner & Travel Tools",
     ja: "旅程プランナー・旅行ツール",
@@ -49,7 +50,7 @@ const PLANNER_COPY = {
   },
   lead: {
     "zh-Hant":
-      "免登入就能在瀏覽器把收藏的好店排進每日路線，資料保存在本機，並附參考換匯與城市時間。",
+      "把想去的店排進每日路線，行程會保存在這台裝置。",
     "zh-Hans":
       "免登录即可在浏览器把收藏的好店排进每日路线，数据保存在本地，并附参考换汇与城市时间。",
     en: "Organize saved spots into day-by-day routes right in your browser with local storage, offline FX rates, and world clocks.",
@@ -675,7 +676,7 @@ export default function ExplorePlannerPanel({
           <header className="explore-planner__head">
             <div className="explore-planner__head-copy">
               <h1 id="explore-planner-heading" className="explore-planner__title">
-                {pickLang(PLANNER_COPY.title, lang)}
+                {pickLang(PLANNER_COPY.title, lang)}<SectionMark kind="plan"/>
               </h1>
               <p className="explore-planner__lead">{pickLang(PLANNER_COPY.lead, lang)}</p>
             </div>

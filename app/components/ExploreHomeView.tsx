@@ -11,6 +11,7 @@ import {
   type SiteLang,
 } from "../site";
 import { BilingualText, DocumentTitleSync } from "../SiteChrome";
+import { cityLabel, foodCopy, stationLabel } from "./food-copy";
 import "./explore-home.css";
 
 export { ORG_SAME_AS };
@@ -19,7 +20,7 @@ export { ORG_SAME_AS };
 // (/#trips, /#new-trip, /#trip/<id>, /#collection, /#atlas, /#journey) straight into /explore?tab=planner,
 // and route legacy /#app cleanly to the dedicated iOS App Showcase page (/app or /<locale>/app)
 // across all 5 localized homepages.
-const LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT = `(() => {
+export const LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT = `(() => {
   const LOCALE_BY_PATH = { "/zh-cn": "zh-Hans", "/en": "en", "/ja": "ja", "/ko": "ko" };
   const redirect = () => {
     const p = location.pathname;
@@ -119,7 +120,7 @@ export const EXPLORE_HOME_META: Record<SiteLang, HomeLocaleMeta> = {
 export function getExploreHomeMetadata(locale: SiteLang = "zh-Hant"): Metadata {
   const copy = EXPLORE_HOME_META[locale];
   const path = homePathForLocale(locale);
-  const canonicalUrl = path === "/" ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${path}`;
+  const canonicalUrl = `${SITE_ORIGIN}${path}?view=food`;
   const markdownUrl = path === "/" ? `${SITE_ORIGIN}/index.md` : `${SITE_ORIGIN}${path}.md`;
 
   return {
@@ -131,7 +132,7 @@ export function getExploreHomeMetadata(locale: SiteLang = "zh-Hant"): Metadata {
       types: {
         "text/markdown": markdownUrl,
       },
-      languages: HOME_HREFLANG,
+      languages: Object.fromEntries(Object.entries(HOME_HREFLANG).map(([lang, href]) => [lang, href+"?view=food"])),
     },
     openGraph: {
       title: copy.title,
@@ -161,7 +162,7 @@ export function getExploreHomeMetadata(locale: SiteLang = "zh-Hant"): Metadata {
 export function buildExploreHomeSchema(locale: SiteLang, data: CuratedHomeData) {
   const copy = EXPLORE_HOME_META[locale];
   const path = homePathForLocale(locale);
-  const pageUrl = path === "/" ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${path}`;
+  const pageUrl = `${SITE_ORIGIN}${path}?view=food`;
   const orgId = `${SITE_ORIGIN}/#organization`;
   const allCities = [...data.flagshipCities, ...data.moreCities];
 
@@ -203,48 +204,23 @@ export function buildExploreHomeSchema(locale: SiteLang, data: CuratedHomeData) 
       {
         "@type": "ItemList",
         "@id": `${pageUrl}#featured-cities`,
-        name:
-          locale === "zh-Hans"
-            ? "热门美食城市"
-            : locale === "en"
-              ? "Featured Food Cities"
-              : locale === "ja"
-                ? "注目のグルメ都市"
-                : locale === "ko"
-                  ? "인기 맛집 도시"
-                  : "熱門美食城市",
+        name: foodCopy[locale].popular,
         itemListElement: allCities.map((city, idx) => ({
           "@type": "ListItem",
           position: idx + 1,
-          name:
-            locale === "zh-Hans"
-              ? city.labelZhHans
-              : locale === "en" || locale === "ko"
-                ? city.labelEn
-                : locale === "ja"
-                  ? `${city.labelZh} (${city.labelEn})`
-                  : city.labelZh,
-          url: `${SITE_ORIGIN}${city.href}`,
+          name: cityLabel(city, locale),
+          url: `${SITE_ORIGIN}${hrefWithLang(city.href, locale)}`,
         })),
       },
       {
         "@type": "ItemList",
-        "@id": `${pageUrl}#verified-places`,
-        name:
-          locale === "zh-Hans"
-            ? "无广多创作者认证好店"
-            : locale === "en"
-              ? "Ad-Free Multi-Creator Verified Places"
-              : locale === "ja"
-                ? "PRなし・複数クリエイター推薦店"
-                : locale === "ko"
-                  ? "광고 없는 다수 크리에이터 검증 맛집"
-                  : "無業配多創作者認證好店",
-        itemListElement: data.verifiedPlaces.map((place, idx) => ({
+        "@id": `${pageUrl}#featured-stations`,
+        name: foodCopy[locale].metro,
+        itemListElement: data.metroPicks.map((station, idx) => ({
           "@type": "ListItem",
           position: idx + 1,
-          name: place.name,
-          url: `${SITE_ORIGIN}${place.href}`,
+          name: stationLabel(station.slug, locale, station.nameEn),
+          url: `${SITE_ORIGIN}${station.href}`,
         })),
       },
     ],

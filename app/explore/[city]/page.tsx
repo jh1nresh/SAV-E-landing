@@ -1,3 +1,7 @@
+import { localizedUI, type LocaleQuery } from "../../components/local-ui";
+import { cityLabel } from "../../components/food-copy";
+import { metroHref, discoveryHref } from "../../site";
+import { getCityAtlasArtwork } from "../city-artwork";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
@@ -68,8 +72,9 @@ function resolveCityContext(rawCity: string) {
 }
 
 export async function generateMetadata({
-  params,
+  params, searchParams,
 }: {
+  searchParams: LocaleQuery;
   params: Promise<{ city: string }>;
 }): Promise<Metadata> {
   const { city: rawCity } = await params;
@@ -77,17 +82,19 @@ export async function generateMetadata({
   if (!ctx) notFound();
 
   const { meta } = ctx;
+  const {text,lang}=localizedUI(await searchParams);
+  const title = cityLabel(ctx.city,lang)+text("美食地圖"," food map","グルメマップ"," 맛집 지도")+" · Savvy";
   const ogImageUrl = `${SITE_ORIGIN}/assets/savvy-share-monochrome.png`;
 
   return {
-    title: meta.title,
+    title,
     description: meta.description,
     alternates: {
       canonical: meta.canonicalUrl,
       types: { "text/markdown": `${meta.canonicalUrl}.md` },
     },
     openGraph: {
-      title: meta.title,
+      title,
       description: meta.description,
       url: meta.canonicalUrl,
       type: "website",
@@ -104,7 +111,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: meta.title,
+      title,
       description: meta.description,
       images: [ogImageUrl],
     },
@@ -112,8 +119,9 @@ export async function generateMetadata({
 }
 
 export default async function ExploreCityHubPage({
-  params,
+  params, searchParams,
 }: {
+  searchParams: LocaleQuery;
   params: Promise<{ city: string }>;
 }) {
   const { city: rawCity } = await params;
@@ -121,6 +129,9 @@ export default async function ExploreCityHubPage({
   if (!ctx) notFound();
 
   const { city, allCities, generatedAt, topPlaces, stats, meta, faqs } = ctx;
+  const artwork = getCityAtlasArtwork(city.id);
+  const {lang,link,text,local,international}=localizedUI(await searchParams);
+  const cityName=cityLabel(city,lang);
   const schema = buildCityHubSchema({
     origin: SITE_ORIGIN,
     city,
@@ -131,7 +142,7 @@ export default async function ExploreCityHubPage({
     generatedAt,
   });
   const affiliateLocale =
-    city.regionId === "tw" || city.regionId === "cn" ? "zh-Hant" : "en";
+    lang;
   const topAffiliates = getExploreTopAffiliatesForCity(city.id, { locale: affiliateLocale });
   const affiliates = getExploreAffiliatesForCity(city.id, { locale: affiliateLocale });
 
@@ -148,58 +159,39 @@ export default async function ExploreCityHubPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
       />
-      <main className="guide-shell explore-shell" lang="zh-Hant">
-        <a className="guide-back" href="/explore">
-          ← All {allCities.length} Cities · 返回無業配創作者地圖
+      <main className="guide-shell explore-shell detail-city" lang={lang}>
+        <a className="guide-back" href={discoveryHref(lang)}>
+          ← {text("探索全部城市","Explore cities","都市を探す","도시 탐색")} ({allCities.length})
         </a>
 
         <header className="guide-header">
-          <p className="guide-eyebrow">
-            AD-FREE LOCAL CONSENSUS · {meta.countryNameEn.toUpperCase()} · {city.labelZh}無業配美食地圖
-          </p>
-          <h1 className="guide-title">
-            {meta.h1En} — {city.labelZh}無業配口碑
-          </h1>
+          <div className="detail-intro">
+          <p className="guide-eyebrow">{meta.countryNameEn} · {city.labelEn}</p>
+          <h1 className="guide-title">{cityName}{text("美食地圖", " food map", "グルメマップ", " 맛집 지도")}</h1>
           <p className="guide-lead">
-            {stats.totalPlaces} ad-free local spots in {city.labelEn} ({city.labelZh}) distilled from{" "}
-            {stats.verifiedLinks} real 2025–2026 reviews across {stats.uniqueCreators} independent
-            creators, with {stats.quarantinedLinks} suspected paid ads quarantined. Showing the top{" "}
-            {topPlaces.length} consensus picks with English summaries and bilingual Point &amp; Order
-            dishes.
+            {text(`從 ${stats.uniqueCreators} 位創作者的 ${stats.verifiedLinks} 則口碑，整理出 ${stats.totalPlaces} 個地點。`,`Explore ${stats.totalPlaces} places reviewed by ${stats.uniqueCreators} creators. Filter by neighborhood or dish.`,`${stats.uniqueCreators}人の投稿者による${stats.totalPlaces}件のスポットをエリアや料理で検索できます。`,`크리에이터 ${stats.uniqueCreators}명이 소개한 ${stats.totalPlaces}곳을 지역과 메뉴로 검색해 보세요.`)}
           </p>
           <div className="explore-hub-cta-row">
-            <a className="guide-button" href={`/explore?city=${city.id}`}>
-              Search all {stats.totalPlaces} {city.labelEn} spots interactively →
+            <a className="guide-button" href={link(`/explore?city=${city.id}`)}>
+              {text("搜尋全部地點","Search all places","すべて検索","전체 검색")} ({stats.totalPlaces}) →
             </a>
             {city.id === "taipei" && (
-              <a className="explore-funnel__secondary" href="/metro">
-                Taipei MRT 109-Station Food Guide →
+              <a className="explore-funnel__secondary" href={metroHref(lang)}>
+                {text("台北捷運美食", "Taipei MRT guide", "台北MRTグルメ", "타이베이 MRT 맛집")} →
               </a>
             )}
             {city.id === "shanghai" && (
-              <a className="explore-funnel__secondary" href="/shanghai">
-                Shanghai Metro Food Guide →
+              <a className="explore-funnel__secondary" href={lang==="zh-Hant"?"/shanghai":metroHref(lang)+"#shanghai"}>
+                {text("上海地鐵美食", "Shanghai metro guide", "上海地下鉄グルメ", "상하이 지하철 맛집")} →
               </a>
             )}
-            <a
-              className="explore-funnel__secondary"
-              href={APP_STORE_URL}
-              data-swap="appstore-url"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Pre-Order on App Store ↗
-            </a>
-            <a
-              className="explore-funnel__secondary"
-              href={TESTFLIGHT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Try Now on TestFlight ↗
-            </a>
           </div>
 
+          </div>
+          {artwork && <figure className="detail-cover">
+            <img src={artwork.src} alt={artwork.altZh} width="640" height="480" />
+          </figure>}
+        </header>
           <div
             className="explore-stats"
             aria-label={`${city.labelEn} verification statistics`}
@@ -207,29 +199,28 @@ export default async function ExploreCityHubPage({
             <div className="explore-stat">
               <span className="explore-stat__num">{stats.totalPlaces}</span>
               <span className="explore-stat__label">
-                Verified Spots · 已核實地點
+                {text("已核實地點", "Verified places", "確認済みスポット", "확인된 장소")}
               </span>
             </div>
             <div className="explore-stat">
               <span className="explore-stat__num">{stats.verifiedLinks}</span>
               <span className="explore-stat__label">
-                Real Reviews · 無業配來源
+                {text("無業配來源", "Independent reviews", "広告なしの口コミ", "광고 없는 후기")}
               </span>
             </div>
             <div className="explore-stat">
               <span className="explore-stat__num">{stats.uniqueCreators}</span>
               <span className="explore-stat__label">
-                Creators · 獨立創作者
+                {text("獨立創作者", "Creators", "投稿者", "크리에이터")}
               </span>
             </div>
             <div className="explore-stat">
               <span className="explore-stat__num">{stats.quarantinedLinks}</span>
               <span className="explore-stat__label">
-                Ads Filtered · 攔截疑似業配
+                {text("攔截疑似業配", "Promotions filtered", "広告の可能性で除外", "광고 의심 제외")}
               </span>
             </div>
           </div>
-        </header>
 
         {topAffiliates.length > 0 && (
           <aside
@@ -239,14 +230,14 @@ export default async function ExploreCityHubPage({
             <div className="booking-strip__head">
               <div className="booking-strip__title-row">
                 <span className="booking-strip__eyebrow" id="city-top-booking-heading">
-                  {city.labelEn} Travel Essentials · {city.labelZh}行前快訂
+                  {cityName}{text("行前快訂", " travel essentials", "旅行の予約", " 여행 예약")}
                 </span>
                 <span className="booking-strip__disclosure">
-                  Affiliate · 含合作連結，不影響售價
+                  {text("含合作連結，不影響售價", "Affiliate links at no extra cost", "追加料金なしの提携リンク", "추가 요금 없는 제휴 링크")}
                 </span>
               </div>
               <a className="booking-strip__more" href="#city-booking-heading">
-                All partners ↓
+                {text("所有合作夥伴", "All partners", "提携先一覧", "전체 제휴사")} ↓
               </a>
             </div>
             <div className="booking-strip__grid">
@@ -286,7 +277,7 @@ export default async function ExploreCityHubPage({
                         : "booking-strip__cta"
                     }
                   >
-                    {item.ctaText ?? (affiliateLocale === "en" ? "Check price" : "查即時票價")}{" "}
+                    {item.ctaText ?? (text("查即時票價","Check price","料金を見る","가격 보기"))}{" "}
                     <span aria-hidden="true">↗</span>
                   </span>
                 </a>
@@ -298,10 +289,10 @@ export default async function ExploreCityHubPage({
         <section className="explore-hub-results" aria-labelledby="city-top-places-heading">
           <div className="explore-results-meta">
             <h2 id="city-top-places-heading" className="explore-hub-section-title">
-              Top {topPlaces.length} Verified Spots in {city.labelEn} ({city.labelZh}精選排行)
+              {text("精選地點","Top picks","おすすめ","추천 장소")} · {topPlaces.length}
             </h2>
-            <a className="explore-card__action-link" href={`/explore?city=${city.id}`}>
-              Filter all {stats.totalPlaces} {city.labelEn} spots →
+            <a className="explore-card__action-link" href={link(`/explore?city=${city.id}`)}>
+              {text("篩選全部地點", "All filters", "絞り込む", "필터 보기")} →
             </a>
           </div>
 
@@ -317,16 +308,8 @@ export default async function ExploreCityHubPage({
                 enName &&
                 enName.toLowerCase() !== place.canonical_name.trim().toLowerCase();
               const mustOrder = (place.unbiased_consensus.must_order ?? []).slice(0, 4);
-              const highlightsEn = (
-                place.unbiased_consensus.highlights_en?.length
-                  ? place.unbiased_consensus.highlights_en
-                  : place.unbiased_consensus.highlights
-              ).slice(0, 2);
-              const caveatsEn = (
-                place.unbiased_consensus.caveats_en?.length
-                  ? place.unbiased_consensus.caveats_en
-                  : place.unbiased_consensus.caveats
-              ).slice(0, 2);
+              const highlights = place.unbiased_consensus.highlights.slice(0, 2);
+              const caveats = place.unbiased_consensus.caveats.slice(0, 2);
               const kitSummary = formatChinaKitInlineSummary(place.inbound_china_kit);
 
               return (
@@ -337,7 +320,7 @@ export default async function ExploreCityHubPage({
                 >
                   <div className="explore-card__top">
                     <span className="explore-tag">
-                      {catLabel.en} · {catLabel.zh}
+                      {catLabel[lang==="zh-Hant"?"zh":lang==="zh-Hans"?"zhHans":lang]}
                     </span>
                     {place.district && (
                       <span className="explore-tag">{place.district}</span>
@@ -347,13 +330,13 @@ export default async function ExploreCityHubPage({
                         China Survival Kit
                       </span>
                     )}
-                    <span className="explore-tag">{precLabel.en}</span>
+                    <span className="explore-tag">{precLabel[lang==="zh-Hant"?"zh":lang==="zh-Hans"?"zhHans":lang]}</span>
                   </div>
 
                   <h3 className="explore-card__title">
                     <a
                       className="explore-card__title-link"
-                      href={`/place/${place.savvy_place_id}`}
+                      href={link(`/place/${place.savvy_place_id}`)}
                     >
                       {place.canonical_name}
                     </a>
@@ -367,19 +350,19 @@ export default async function ExploreCityHubPage({
                   <ul className="explore-card__facts">
                     {place.nearest_transit && (
                       <li>
-                        <strong>Transit: </strong>
+                        <strong>{text("交通　", "Transit · ", "アクセス　", "교통　")}</strong>
                         {place.nearest_transit}
                       </li>
                     )}
                     {place.address && (
                       <li>
-                        <strong>Address: </strong>
+                        <strong>{text("地址", "Address", "住所", "주소")}　</strong>
                         {place.address}
                       </li>
                     )}
                     {place.place_info?.opening_hours && (
                       <li>
-                        <strong>Hours: </strong>
+                        <strong>{text("營業時間", "Hours", "営業時間", "영업시간")}　</strong>
                         {place.place_info.opening_hours}
                       </li>
                     )}
@@ -417,35 +400,28 @@ export default async function ExploreCityHubPage({
                   >
                     <div className="consensus-box__head">
                       <div className="consensus-box__heading-group">
-                        <span className="consensus-box__eyebrow">WHAT PEOPLE SAY</span>
+                        <span className="consensus-box__eyebrow">{text("大家怎麼說", "What people say", "口コミ", "방문 후기")}</span>
                         <span className="consensus-box__badge" data-zero-ad="true">
                           <span aria-hidden="true">✓</span>
-                          <span>{place.unbiased_consensus.anti_ad_badge.label_en}</span>
+                          <span>{text("無業配","Ad-free","広告なし","광고 없음")}</span>
                         </span>
                       </div>
                       <span className="consensus-box__meta">
-                        {place.unbiased_consensus.source_count} sources ·{" "}
-                        {place.unbiased_consensus.creator_count} creators
+                        {place.unbiased_consensus.source_count}{text(" 則來源 ·", " reviews ·", "件の投稿 ·", "개 후기 ·")}{" "}
+                        {place.unbiased_consensus.creator_count}{text(" 位創作者", " creators", "人の投稿者", "명 크리에이터")}
                       </span>
                     </div>
 
-                    {place.unbiased_consensus.summary_en ? (
-                      <p className="consensus-box__summary" lang="en">
-                        {place.unbiased_consensus.summary_en}
-                      </p>
-                    ) : (
-                      <p className="consensus-box__summary">
-                        {place.unbiased_consensus.summary}
-                      </p>
-                    )}
-
+                    <p className="consensus-box__summary">
+                      {international && place.unbiased_consensus.summary_en || local(place.unbiased_consensus.summary)}
+                    </p>
                     {mustOrder.length > 0 && (
                       <div
                         className="consensus-must-order"
                         aria-label="Point and order dishes"
                       >
                         <span className="consensus-must-order__label">
-                          Point &amp; Order · 必點招牌
+                          {text("必點招牌", "What to order", "おすすめメニュー", "추천 메뉴")}
                         </span>
                         <div className="consensus-must-order__chips">
                           {mustOrder.map((dish) => (
@@ -463,23 +439,23 @@ export default async function ExploreCityHubPage({
                       </div>
                     )}
 
-                    {(highlightsEn.length > 0 || caveatsEn.length > 0) && (
+                    {(highlights.length > 0 || caveats.length > 0) && (
                       <div className="consensus-box__columns">
-                        {highlightsEn.length > 0 && (
+                        {highlights.length > 0 && (
                           <div className="consensus-box__col consensus-box__col--highlights">
-                            <h4 className="consensus-box__col-title">Highlights</h4>
+                            <h4 className="consensus-box__col-title">{text("好評亮點", "Highlights", "おすすめポイント", "추천 포인트")}</h4>
                             <ul>
-                              {highlightsEn.map((item) => (
+                              {highlights.map((item) => (
                                 <li key={item}>{item}</li>
                               ))}
                             </ul>
                           </div>
                         )}
-                        {caveatsEn.length > 0 && (
+                        {caveats.length > 0 && (
                           <div className="consensus-box__col consensus-box__col--caveats">
-                            <h4 className="consensus-box__col-title">Honest Watch-outs</h4>
+                            <h4 className="consensus-box__col-title">{text("出發前留意", "Before you go", "訪問前に", "방문 전 확인")}</h4>
                             <ul>
-                              {caveatsEn.map((item) => (
+                              {caveats.map((item) => (
                                 <li key={item}>{item}</li>
                               ))}
                             </ul>
@@ -513,7 +489,7 @@ export default async function ExploreCityHubPage({
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Apple Maps ↗
+                      {text("Apple 地圖導航", "Apple Maps", "Appleマップ", "Apple 지도")} ↗
                     </a>
                     {place.region_jurisdiction === "CN_MAINLAND" &&
                       place.inbound_china_kit?.amap_map_url && (
@@ -523,20 +499,20 @@ export default async function ExploreCityHubPage({
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          Amap 高德地圖 ↗
+                          {text("高德地圖", "Amap", "高徳地図", "고덕지도")} ↗
                         </a>
                       )}
                     <a
                       className="explore-card__action-link"
-                      href={`/place/${place.savvy_place_id}`}
+                      href={link(`/place/${place.savvy_place_id}`)}
                     >
-                      Place Guide →
+                      {text("店家資訊", "Place details", "店舗情報", "매장 정보")} →
                     </a>
                     <a
                       className="explore-card__action-link"
-                      href={`/explore?city=${city.id}#${place.savvy_place_id}`}
+                      href={link(`/explore?city=${city.id}&place=${place.savvy_place_id}`)}
                     >
-                      Interactive View →
+                      {text("查看口碑", "See reviews", "口コミを見る", "후기 보기")} →
                     </a>
                     <a
                       className="explore-card__save-btn"
@@ -545,7 +521,7 @@ export default async function ExploreCityHubPage({
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Save in Savvy ↗
+                      {text("App Store 預購", "Pre-order on the App Store", "App Store で予約", "App Store 사전 예약")} ↗
                     </a>
                   </div>
                 </article>
@@ -556,16 +532,14 @@ export default async function ExploreCityHubPage({
 
         <section className="explore-funnel" aria-labelledby="city-interactive-cta">
           <h2 id="city-interactive-cta">
-            Explore all {stats.totalPlaces} ad-free spots in {city.labelEn} ({city.labelZh})
+            {cityName} · {stats.totalPlaces}
           </h2>
           <p>
-            Search by dish name, creator handle, district, or transit stop across all{" "}
-            {stats.totalPlaces} verified {city.labelEn} listings in Savvy&apos;s interactive
-            directory — or save your favorite spots to your personal map in the Savvy iOS app.
+            {text("依料理、創作者、區域或車站搜尋，也可以用 Savvy 把想去的店存進自己的地圖。", "Search by dish, creator, area or station and save places to your map.", "料理やエリア、駅で検索して地図に保存。", "음식, 지역, 역으로 검색하고 지도에 저장하세요.")}
           </p>
           <div className="explore-funnel__actions">
-            <a className="guide-button" href={`/explore?city=${city.id}`}>
-              Open Interactive {city.labelEn} Search ({stats.totalPlaces} spots) →
+            <a className="guide-button" href={link(`/explore?city=${city.id}`)}>
+              {text("搜尋","Search","検索","검색")} · {cityName} →
             </a>
             <a
               className="explore-funnel__secondary"
@@ -574,7 +548,7 @@ export default async function ExploreCityHubPage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Pre-Order on App Store ↗
+              {text("App Store 預購", "Pre-order on the App Store", "App Store で予約", "App Store 사전 예약")} ↗
             </a>
             <a
               className="explore-funnel__secondary"
@@ -582,14 +556,14 @@ export default async function ExploreCityHubPage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Try Now on TestFlight ↗
+              {text("TestFlight 試用", "Try TestFlight", "TestFlight で試す", "TestFlight 체험")} ↗
             </a>
           </div>
         </section>
 
         <section className="explore-faq" aria-labelledby="city-faq-heading">
           <h2 id="city-faq-heading">
-            {city.labelEn} Food &amp; Travel FAQ ({city.labelZh}常見問題)
+            {cityName}{text("常見問題（英文）", " FAQ", " よくある質問（英語）", " 자주 묻는 질문 (영어)")}
           </h2>
           <dl className="explore-faq__list">
             {faqs.map((faq) => (
@@ -612,12 +586,9 @@ export default async function ExploreCityHubPage({
           >
             <div className="booking-cta__head">
               <h2 className="booking-cta__title" id="city-booking-heading">
-                {city.isMainland
-                  ? `${city.labelEn} Travel Essentials & China eSIM`
-                  : `${city.labelEn} Travel Essentials & Instant eSIM`}{" "}
-                · {city.labelZh}行前必備
+                {cityName} · {text("行前必備","Travel essentials","旅行の準備","여행 준비")}
               </h2>
-              <span className="booking-cta__tag">合作預訂｜Active Partners</span>
+              <span className="booking-cta__tag">{text("合作預訂｜Active Partners", "Booking partners", "提携先", "제휴사")}</span>
             </div>
             <div className="booking-cta__grid">
               {affiliates.map((item, index) => (
@@ -660,7 +631,7 @@ export default async function ExploreCityHubPage({
                           : "booking-cta__action"
                       }
                     >
-                      {item.ctaText ?? (affiliateLocale === "en" ? "Check deals" : "查看優惠")}{" "}
+                      {item.ctaText ?? (text("查看優惠","Check deals","特典を見る","혜택 보기"))}{" "}
                       <span aria-hidden="true">↗</span>
                     </span>
                   </span>
@@ -668,8 +639,7 @@ export default async function ExploreCityHubPage({
               ))}
             </div>
             <p className="booking-cta__disclosure">
-              含合作夥伴連結（僅顯示啟用中之合作平台），透過連結預訂我們可能獲得分潤，不影響您的購買價格。Affiliate
-              links: we may earn a commission at no extra cost to you.
+              {text("透過合作連結預訂，我們可能獲得分潤，不影響您的購買價格。","We may earn a commission when you book through these links, at no extra cost to you.","提携リンクから予約すると当サイトに報酬が支払われる場合があります。追加料金はかかりません。","제휴 링크를 통해 예약하면 추가 비용 없이 저희가 수수료를 받을 수 있습니다.")}
             </p>
           </section>
         )}
@@ -681,12 +651,12 @@ export default async function ExploreCityHubPage({
           {sameRegionCities.length > 0 && (
             <>
               <h2>
-                More Ad-Free City Guides in {meta.countryNameEn} ({meta.countryNameZh}其他城市)
+                {international ? meta.countryNameEn : local(meta.countryNameZh)} · {text("其他城市","More cities","他の都市","다른 도시")}
               </h2>
               <ul className="explore-city-hubs__grid">
                 {sameRegionCities.map((other) => (
                   <li key={other.id}>
-                    <a className="explore-city-hubs__link" href={`/explore/${other.id}`}>
+                    <a className="explore-city-hubs__link" href={link(`/explore/${other.id}`)}>
                       <span>
                         {other.labelEn} · {other.labelZh}
                       </span>
@@ -701,12 +671,12 @@ export default async function ExploreCityHubPage({
           {otherRegionGroups.map(({ region, cities: groupCities }) => (
             <div key={region.id}>
               <h3 className="explore-city-hubs__subhead">
-                {region.labelEn} Ad-Free City Guides ({region.labelZh} {groupCities.length} 城市)
+                {international ? region.labelEn : local(region.labelZh)} ({groupCities.length})
               </h3>
               <ul className="explore-city-hubs__grid">
                 {groupCities.map((other) => (
                   <li key={other.id}>
-                    <a className="explore-city-hubs__link" href={`/explore/${other.id}`}>
+                    <a className="explore-city-hubs__link" href={link(`/explore/${other.id}`)}>
                       <span>
                         {other.labelEn} · {other.labelZh}
                       </span>
@@ -721,9 +691,9 @@ export default async function ExploreCityHubPage({
 
         <nav className="guide-related" aria-label="More Savvy guides">
           <h2>Explore more Savvy guides · 延伸探索</h2>
-          <a href="/explore">All {allCities.length} cities interactive search · 全部城市互動篩選 →</a>
-          <a href="/metro">Taipei MRT 109-station food map · 台北捷運美食地圖 →</a>
-          <a href="/shanghai">Shanghai Metro food map · 上海地鐵美食地圖 →</a>
+          <a href={discoveryHref(lang)}>All {allCities.length} cities interactive search · 全部城市互動篩選 →</a>
+          <a href={metroHref(lang)}>Taipei MRT 109-station food map · 台北捷運{text("美食地圖", " food map", "グルメマップ", " 맛집 지도")} →</a>
+          <a href={lang==="zh-Hant"?"/shanghai":metroHref(lang)+"#shanghai"}>Shanghai Metro food map · 上海地鐵{text("美食地圖", " food map", "グルメマップ", " 맛집 지도")} →</a>
           <a href="/en/travel">English travel guides · 英文自由行攻略 →</a>
           <a href="/zh-tw/travel">Traditional Chinese travel guides · 自由行攻略總覽 →</a>
         </nav>

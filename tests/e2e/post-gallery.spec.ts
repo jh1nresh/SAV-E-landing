@@ -33,7 +33,7 @@ test('published galleries expose every local image in HTML, metadata and Markdow
 });
 
 for (const width of [390, 1280]) {
-  test(`gallery images are uncropped and keyboard reachable at ${width}px`, async ({ page }, testInfo) => {
+  test(`gallery images are uncropped and keyboard reachable at ${width}px`, async ({ page, browserName }, testInfo) => {
     test.skip(!illustrated.length, 'No gallery content in this infrastructure-only slice.');
     const post = illustrated[0];
     await page.setViewportSize({ width, height: 900 });
@@ -47,9 +47,11 @@ for (const width of [390, 1280]) {
     expect(Math.abs(geometry.width / geometry.height - geometry.ratio)).toBeLessThan(.01);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await track.focus();
-    await page.keyboard.press('Tab');
+    // macOS WebKit uses Option-Tab to include links in keyboard navigation.
+    const nextLink = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+    await page.keyboard.press(nextLink);
     await expect(track.locator('a').first()).toBeFocused();
-    for (let i = 1; i < post.images.length; i++) await page.keyboard.press('Tab');
+    for (let i = 1; i < post.images.length; i++) await page.keyboard.press(nextLink);
     await expect(track.locator('a').last()).toBeFocused();
     if (await track.evaluate(el => el.scrollWidth > el.clientWidth)) {
       await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
@@ -112,23 +114,23 @@ test('travel gallery shows two unsliced cards on desktop with working prev/next 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/zh-tw/travel/taipei-dec-2026-exhibitions');
 
-  const header = page.locator('.guide-header');
+  const column = page.locator('.reading-copy');
   const gallery = page.locator('.post-gallery');
   const track = page.getByRole('region', { name: '攻略圖卡，可左右捲動' });
   const cards = track.locator('ol > li');
 
   await expect(cards).toHaveCount(8);
 
-  // Gallery aligns flush with the article header (no leaked global section padding).
-  const [headerBox, galleryBox, trackBox, firstBox, secondBox] = await Promise.all([
-    header.boundingBox(),
+  // Gallery aligns flush with the article column (no leaked global section padding).
+  const [columnBox, galleryBox, trackBox, firstBox, secondBox] = await Promise.all([
+    column.boundingBox(),
     gallery.boundingBox(),
     track.boundingBox(),
     cards.nth(0).boundingBox(),
     cards.nth(1).boundingBox(),
   ]);
-  expect(Math.abs(galleryBox!.x - headerBox!.x)).toBeLessThanOrEqual(2);
-  expect(Math.abs(galleryBox!.width - headerBox!.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(galleryBox!.x - columnBox!.x)).toBeLessThanOrEqual(2);
+  expect(Math.abs(galleryBox!.width - columnBox!.width)).toBeLessThanOrEqual(2);
 
   // Both card #1 and card #2 fit completely inside the visible track without slicing card #2.
   expect(firstBox!.x).toBeGreaterThanOrEqual(trackBox!.x - 1);

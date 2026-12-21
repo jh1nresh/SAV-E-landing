@@ -437,7 +437,9 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
     );
   };
 
-  return <main className="guide-shell metro-food">
+  const featured = station.shops.find(shop => shopPhoto(station, shop));
+  const featuredPhoto = featured && shopPhoto(station, featured);
+  return <main className="guide-shell metro-food detail-station">
     <DocumentTitleSync
       zh={guideTitle(station)}
       zhHans={guideTitle(station)}
@@ -456,15 +458,6 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         ),
       }}
     />
-    <LangHref className="guide-back" href={shanghai ? '/shanghai' : '/metro'}>
-      <LocalizedText
-        zh={shanghai ? '← 回到上海地鐵美食攻略' : '← 全部台北捷運美食攻略'}
-        zhHans={shanghai ? '← 返回上海地铁美食攻略' : '← 全部台北捷运美食攻略'}
-        en={shanghai ? '← Shanghai Metro Food Guide' : '← All Taipei MRT Food Guides'}
-        ja={shanghai ? '← 上海地下鉄グルメガイド' : '← 台北MRTグルメ一覧'}
-        ko={shanghai ? '← 상하이 지하철 맛집 가이드' : '← 타이베이 MRT 전체 맛집'}
-      />
-    </LangHref>
     <nav className="food-breadcrumbs" aria-label="目前位置">
       <LangHref href="/">Savvy</LangHref>
       <span aria-hidden="true">／</span>
@@ -486,6 +479,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
     </nav>
 
     <header className="guide-header">
+      <div className="detail-intro">
       <div className="food-eyebrow-row">
         <span className="guide-eyebrow">
           <LocalizedText zh={guideCityName(station)} zhHans={guideCityName(station)} en={enCityName} ja={jaCityName} ko={koCityName} />
@@ -581,6 +575,11 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
           ))}
         </div>
       )}
+      </div>
+      {featuredPhoto && <figure className="detail-cover">
+        <img src={featuredPhoto} alt={featured?.dish || featured?.name || ""} width="800" height="600" />
+        <figcaption>{featured?.name} · <LocalizedText zh="料理示意圖" zhHans="料理示意图" en="Illustration" ja="イメージ" ko="예시 이미지" /></figcaption>
+      </figure>}
     </header>
     {comparisonRows.length > 0 && (
       <section className="food-comparison guide-section food-quick-index" aria-labelledby="food-comparison-heading">

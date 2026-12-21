@@ -5,7 +5,7 @@ test("official Savvy API resources are discoverable and describe live read opera
   expect(html).toContain('rel="service-desc" href="/openapi.json"');
   expect(html).toMatch(/href="\/docs"[^>]*>[\s\S]*?Savvy API/);
   expect(html).toContain('https://github.com/jh1nresh/SAV-E-landing');
-  expect(html).toMatch(/<h1\b[^>]*id="eh-hero-heading"/);
+  expect(html).toMatch(/<h1\b[^>]*id="sk-hero-heading"/);
   const appHtml = await (await request.get("/app")).text();
   expect(appHtml).toContain('"keywords":"美食地圖收藏 App, 美食地圖, 旅行攻略, place memory"');
   expect(appHtml).toMatch(/<h1\b[^>]*id="sk-hero-heading"/);

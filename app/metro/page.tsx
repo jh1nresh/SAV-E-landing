@@ -1,3 +1,4 @@
+import SectionMark from "../components/SectionMark";
 import { getFoodStations, getShanghaiFoodStations } from '../../lib/metro';
 import {
   TAIPEI_LINES,
@@ -15,6 +16,7 @@ import {
   guideStationName,
   metroHubSchema,
   safeJsonLd,
+  shopPhoto,
   stationNameEn,
 } from '../../lib/metro-guide.mjs';
 import { extraSearchTerms, topDishesEn, topDishesLabel } from '../../lib/metro-editorial';
@@ -75,6 +77,7 @@ export default function MetroFoodPage() {
         l: [...net.lines],
         c: true,
         k: live.shops.length,
+        photo: shopPhoto(live, live.shops[0]),
         ...(exits ? { e: exits, ee: formatExitsEn(exits) } : {}),
         ...(floorLabel ? { p: floorLabel, pe: formatPriceEn(floorLabel) } : {}),
         d: preview,
@@ -120,7 +123,7 @@ export default function MetroFoodPage() {
     ],
   });
   return (
-    <main className="guide-shell metro-food metro-hub">
+    <main className="guide-shell metro-food metro-hub preview-metro">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
@@ -138,16 +141,17 @@ export default function MetroFoodPage() {
       <header className="guide-header metro-hub-header">
         <h1 className="guide-title">
           <LocalizedText
-            zh="台北捷運美食攻略：依路線與出口找在地餐廳（2026）"
+            zh="台北捷運美食"
             zhHans="台北捷运美食攻略：按线路与出口找地道餐厅（2026）"
             en="Taipei MRT Food Guide: Local Eats by Line & Exit (2026)"
             ja="台北MRTグルメガイド：路線・出口別に探す人気店（2026）"
             ko="타이베이 MRT 맛집 가이드: 노선·출구별 로컬 맛집 (2026)"
           />
+          <SectionMark kind="train"/>
         </h1>
         <p className="guide-lead">
           <LocalizedText
-            zh={`收錄 ${taipeiStations.length} 站、${totalShops} 家在地餐廳，輸入站名或料理搜尋，或依路線挑出口美食。`}
+            zh={`沿著 ${taipeiStations.length} 個捷運站，找出站就能吃的 ${totalShops} 家好店。`}
             zhHans={`收录 ${taipeiStations.length} 站、${totalShops} 家地道餐厅，输入站名或料理搜索，或按线路挑出口美食。`}
             en={`${taipeiStations.length} stations · ${totalShops} local eateries. Search by station or dish, or browse by line.`}
             ja={`${taipeiStations.length}駅・${totalShops}店を収録。駅名や料理で検索、路線から出口すぐの店も探せます。`}
@@ -157,7 +161,7 @@ export default function MetroFoodPage() {
         <nav className="food-city-index" aria-label="台北站點導覽與城市切換">
           <LangHref className="metro-city-switch-link" href="/shanghai">
             <LocalizedText
-              zh={`上海地鐵美食攻略（${shanghaiCount} 站）→`}
+              zh={`上海地鐵美食（${shanghaiCount} 站）→`}
               zhHans={`上海地铁美食攻略（${shanghaiCount} 站）→`}
               en={`Shanghai Metro Food Guide (${shanghaiCount} stations) →`}
               ja={`上海地下鉄グルメガイド（${shanghaiCount}駅）→`}
@@ -166,7 +170,7 @@ export default function MetroFoodPage() {
           </LangHref>
           <LangHref className="metro-city-switch-link" href="/explore">
             <LocalizedText
-              zh="無業配創作者地圖 →"
+              zh="探索其他城市 →"
               zhHans="无广创作者地图 →"
               en="Ad-Free Creator Map →"
               ja="広告なしクリエイターマップ →"
@@ -177,6 +181,7 @@ export default function MetroFoodPage() {
       </header>
 
       <MetroGuideDirectory
+        placeholder="搜尋站名、料理或區域"
         items={searchItems}
         lines={lineMeta}
         lineSections={lineSections}

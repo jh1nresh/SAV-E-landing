@@ -159,7 +159,7 @@ test("no-JS metro hub and trust pages expose meaningful content and metadata", a
     await expect(page.locator('meta[name="keywords"]')).toHaveAttribute("content", /place memory/);
     await expect(page.locator('meta[name="keywords"]')).toHaveAttribute("content", /地點記憶/);
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("台北捷運美食攻略：依路線與出口找在地餐廳（2026）");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("台北捷運美食");
     await expect(page.locator("#taipei .metro-line-section")).toHaveCount(6);
     await expect(page.locator("#taipei a.metro-station-card[href='/metro/shuanglian']").first()).toBeVisible();
     await expect(page.locator("a.metro-city-switch-link[href='/shanghai']")).toBeVisible();

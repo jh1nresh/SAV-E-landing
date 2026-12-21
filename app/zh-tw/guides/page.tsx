@@ -50,7 +50,7 @@ export default function GuidesIndex() {
   };
 
   return (
-    <main className="guide-shell" lang="zh-Hant">
+    <main className="guide-shell preview-index" lang="zh-Hant">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeGuideSchema(schema) }} />
       <a className="guide-back" href="/metro">← 回到捷運美食地圖</a>
       <header className="guide-header guide-header--index">

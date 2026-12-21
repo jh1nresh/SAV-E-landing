@@ -1,4 +1,4 @@
-import { SITE_LANG_ALIASES, localePathPrefix as _localePathPrefix, type SiteLang as _SiteLang } from "../lib/site-lang.mjs";
+import { SITE_LANG_ALIASES, localePathPrefix, hrefWithLang, type SiteLang } from "../lib/site-lang.mjs";
 export {
   SITE_LANGS,
   SITE_LANG_OPTIONS,
@@ -15,6 +15,21 @@ export {
   type SiteLang,
   type SiteLangOption,
 } from "../lib/site-lang.mjs";
+
+export function discoveryHref(lang: SiteLang) {
+  return (lang === "zh-Hant" ? "/" : localePathPrefix(lang)) + "?view=food";
+}
+
+export function metroHref(lang: SiteLang) {
+  return (lang === "zh-Hant" ? "" : localePathPrefix(lang)) + "/metro";
+}
+
+export function contentHref(path:string, lang:SiteLang) {
+  if (path === "/metro" || path.startsWith("/metro/")) return metroHref(lang)+path.slice(6);
+  if (path === "/shanghai") return lang === "zh-Hant" ? path : metroHref(lang)+"#shanghai";
+  if (path === "/zh-tw/travel") return localePathPrefix(lang)+"/travel";
+  return hrefWithLang(path,lang);
+}
 
 export const APP_STORE_ID = "6769216556";
 export const DEFAULT_APP_STORE_URL =
@@ -279,16 +294,16 @@ export type FeaturedBofuGuideLink = {
  * Single source of truth for flagship BoFu comparison & GEO primary-data report links
  * rendered in both the 5-locale homepage (ExploreHomeView) and global footer (SiteChrome).
  */
-export function getFeaturedBofuGuideLinks(lang: _SiteLang): readonly FeaturedBofuGuideLink[] {
+export function getFeaturedBofuGuideLinks(lang: SiteLang): readonly FeaturedBofuGuideLink[] {
   if (lang === "zh-Hant") {
-    const prefix = _localePathPrefix(lang);
+    const prefix = localePathPrefix(lang);
     return [
       { href: `${prefix}/guides/food-map-apps-comparison-2026`, label: "2026 美食地圖 App 比較" },
       { href: `${prefix}/guides/food-creator-consensus-data-report-2026`, label: "2026 無業配口碑數據報告" },
     ];
   }
   if (lang === "zh-Hans") {
-    const prefix = _localePathPrefix(lang);
+    const prefix = localePathPrefix(lang);
     return [
       { href: `${prefix}/guides/food-map-apps-comparison-2026`, label: "2026 美食地图 App 对比" },
       { href: `${prefix}/guides/food-creator-consensus-data-report-2026`, label: "2026 无广口碑数据报告" },

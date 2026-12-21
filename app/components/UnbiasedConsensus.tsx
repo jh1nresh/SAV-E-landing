@@ -228,6 +228,7 @@ export interface UnbiasedConsensusProps {
   links: PlaceSocialLinkPublic[];
   lang?: SiteLang;
   compact?: boolean;
+  resultPreview?: boolean;
   onSelectCreator?: (handle: string) => void;
 }
 
@@ -238,6 +239,7 @@ export default function UnbiasedConsensus({
   links,
   lang,
   compact = false,
+  resultPreview = false,
   onSelectCreator,
 }: UnbiasedConsensusProps) {
   const { lang: siteLang } = useSiteLang();
@@ -314,7 +316,20 @@ export default function UnbiasedConsensus({
       : consensus.caveats;
   const visibleHighlights = sourceHighlights.slice(0, 3);
   const visibleCaveats = sourceCaveats.slice(0, 2);
-  const mustOrder = consensus.must_order ?? [];
+  const dishes = consensus.must_order ?? [];
+  const brief = resultPreview && activeLang === "zh-Hant";
+  const mustOrder = brief ? dishes.flatMap((dish, i) => {
+    // The search catalog may split a parenthesized YYYY/MM note at the slash.
+    const left = (value: string) => /（\d{4}$/.test(value);
+    const right = (value: string) => /^\d{1,2}\s*食記）/.test(value);
+    if (right(dish.local) && left(dishes[i-1]?.local ?? "")) return [];
+    if (left(dish.local) && right(dishes[i+1]?.local ?? "")) {
+      return [{...dish, local: dish.local + "/" + dishes[i+1].local}];
+    }
+    if (dishes.slice(0,i).some(prev => prev.local.includes(dish.local))) return [];
+    return [dish];
+  }) : dishes;
+  const showSummary = !brief || !/^(已濾除|彙整|已過濾)/.test(summaryText ?? "");
 
   return (
     <section
@@ -350,7 +365,7 @@ export default function UnbiasedConsensus({
         </span>
       </div>
 
-      <p className="consensus-box__summary">{summaryText}</p>
+      {showSummary && <p className="consensus-box__summary">{summaryText}</p>}
 
       {mustOrder.length > 0 && (
         <div className="consensus-must-order" aria-label={pickLang(COPY.pointOrder, activeLang)}>

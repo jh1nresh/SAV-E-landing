@@ -1,0 +1,42 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const baseURL = process.env.PREVIEW_URL || "http://localhost:3210";
+
+test("spotlight moves forward, pauses, wraps in both directions and honors reduced motion", {timeout:60000}, async t => {
+  const browser = await chromium.launch({channel:"chrome"});
+  t.after(() => browser.close());
+  const p = await browser.newPage({baseURL,viewport:{width:390,height:844},hasTouch:true});
+  const errors=[];
+  p.on("pageerror",e=>errors.push(e.message));
+  await p.goto("/?view=food");
+  const rail=p.locator(".fh-topics");
+  const first=rail.locator(".topic-title").first();
+  const href=await first.getAttribute("href");
+  const buttons=rail.locator("button");
+  const position=n=>p.waitForFunction(n=>document.querySelector(".topic-toolbar span")?.textContent===n+" / 5", n, {timeout:12000});
+  assert.equal(await rail.locator(".topic-title:visible").count(),1);
+  await position(2);
+  assert.notEqual(await first.getAttribute("href"),href);
+  await buttons.first().click();
+  await p.getByRole("button",{name:"播放輪播"}).waitFor();
+  await p.waitForTimeout(5700);
+  await position(2);
+  await buttons.nth(1).click();
+  await position(1);
+  assert.equal(await first.getAttribute("href"),href);
+  await buttons.nth(1).click();
+  await position(5);
+  await buttons.last().click();
+  await position(1);
+  await p.emulateMedia({reducedMotion:"reduce"});
+  await p.reload();
+  await p.waitForFunction(()=>document.querySelectorAll(".topic-toolbar button").length===2);
+  await rail.locator(".topic-window").dispatchEvent("touchstart",{touches:[{identifier:1,clientX:260,clientY:80}]});
+  await rail.locator(".topic-window").dispatchEvent("touchend",{changedTouches:[{identifier:1,clientX:60,clientY:80}]});
+  await position(2);
+  await p.setViewportSize({width:1366,height:840});
+  assert.equal(await rail.locator(".topic-title:visible").count(),3);
+  assert.deepEqual(errors,[]);
+});

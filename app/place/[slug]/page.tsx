@@ -1,3 +1,7 @@
+import { localizedUI, type LocaleQuery } from "../../components/local-ui";
+import { cityLabel } from "../../components/food-copy";
+import { metroHref, discoveryHref } from "../../site";
+import SectionMark from "../../components/SectionMark";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -35,6 +39,14 @@ import "../../components/unbiased-consensus.css";
 import "../../zh-tw/guides/guides.css";
 import "../../explore/explore.css";
 import "../place.css";
+
+// Match the photographed branch, never a similarly named shop in another district.
+const storefronts: Record<string, string> = {
+  svp_taipei_poi_05776f90: "/assets/venues/yong-kang.webp",
+  svp_taipei_poi_e16986c0: "/assets/venues/fu-hang-soy-milk.webp",
+  svp_taipei_poi_8e8b5254: "/assets/venues/ay-chung-ximen.webp",
+  svp_taipei_poi_3c60625d: "/assets/venues/ay-chung-ximen.webp",
+};
 
 export const dynamicParams = true;
 export const revalidate = 86400;
@@ -78,8 +90,9 @@ function formatPlatformDisplay(link: PlaceSocialLinkPublic): string {
 }
 
 export async function generateMetadata({
-  params,
+  params, searchParams,
 }: {
+  searchParams: LocaleQuery;
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
@@ -87,7 +100,11 @@ export async function generateMetadata({
   if (!base) notFound();
 
   const { meta, place, city } = base;
-  const coverUrl = isSafeImageUrl(place.cover_image?.url) ? place.cover_image!.url : null;
+  const {text,lang}=localizedUI(await searchParams);
+  const title = lang === "en" ? meta.title : text(
+    meta.displayName+" · "+city.labelZh+"店家資訊｜Savvy",meta.title,
+    meta.displayName+" · 店舗情報｜Savvy",meta.displayName+" · 매장 정보 | Savvy");
+  const coverUrl = isSafeImageUrl(place.cover_image?.url) ? place.cover_image!.url : storefronts[place.savvy_place_id];
   const ogImageUrl = coverUrl
     ? coverUrl.startsWith("/")
       ? `${SITE_ORIGIN}${coverUrl}`
@@ -97,7 +114,7 @@ export async function generateMetadata({
   const indexable = isVerifiedPlaceIndexable(place);
 
   return {
-    title: meta.title,
+    title,
     description: meta.description,
     ...(indexable ? {} : { robots: { index: false, follow: true } }),
     alternates: {
@@ -105,7 +122,7 @@ export async function generateMetadata({
       types: { "text/markdown": `${meta.canonicalUrl}.md` },
     },
     openGraph: {
-      title: meta.title,
+      title,
       description: meta.description,
       url: meta.canonicalUrl,
       type: "article",
@@ -122,7 +139,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: meta.title,
+      title,
       description: meta.description,
       images: [ogImageUrl],
     },
@@ -130,8 +147,9 @@ export async function generateMetadata({
 }
 
 export default async function VerifiedPlacePage({
-  params,
+  params, searchParams,
 }: {
+  searchParams: LocaleQuery;
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
@@ -144,6 +162,8 @@ export default async function VerifiedPlacePage({
   const caveats = cleanPlaceCaveats(place);
   const faqs = buildPlaceFaq({ place, city, meta, highlights, caveats });
   const related = getRelatedVerifiedPlacesInCity(place, 6);
+  const {lang,link,text,local,international}=localizedUI(await searchParams);
+  const cityName=cityLabel(city,lang);
   const schema = buildPlaceSchema({
     origin: SITE_ORIGIN,
     place,
@@ -154,6 +174,9 @@ export default async function VerifiedPlacePage({
   });
 
   const consensus = place.unbiased_consensus;
+  const recommendation = consensus.highlights.find(item =>
+    item.startsWith("推薦重點：") && item.length < 64
+  )?.slice("推薦重點：".length);
   const precLabel =
     EXPLORE_PRECISION_LABELS[place.coord_precision] ?? EXPLORE_PRECISION_LABELS.street;
   const mustOrder = consensus.must_order ?? [];
@@ -171,7 +194,7 @@ export default async function VerifiedPlacePage({
     lat <= 90 &&
     lng >= -180 &&
     lng <= 180;
-  const safeCoverUrl = isSafeImageUrl(place.cover_image?.url) ? place.cover_image!.url : null;
+  const safeCoverUrl = isSafeImageUrl(place.cover_image?.url) ? place.cover_image!.url : storefronts[place.savvy_place_id];
   const safeAmapUrl =
     meta.isMainland && isSafeExternalUrl(place.inbound_china_kit?.amap_map_url)
       ? place.inbound_china_kit!.amap_map_url!
@@ -182,7 +205,7 @@ export default async function VerifiedPlacePage({
   const safeOfficialSocials = (place.place_info?.official_socials ?? [])
     .filter(isSafeExternalUrl)
     .slice(0, 4);
-  const hasCityAffiliates = getExploreAffiliatesForCity(city.id, { locale: "en" }).length > 0;
+  const hasCityAffiliates = getExploreAffiliatesForCity(city.id, { locale: lang }).length > 0;
 
   return (
     <>
@@ -190,12 +213,12 @@ export default async function VerifiedPlacePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
       />
-      <main className="guide-shell place-shell" lang={consensus.summary_en ? "en" : "zh-Hant"}>
+      <main className="guide-shell place-shell" lang={lang}>
         <nav className="place-breadcrumb" aria-label="Breadcrumb">
-          <a href="/explore">Explore 無業配地圖</a>
+          <a href={discoveryHref(lang)}>{text("探索","Explore","探索","탐색")}</a>
           <span className="place-breadcrumb__sep" aria-hidden="true">/</span>
-          <a href={`/explore/${city.id}`}>
-            {city.labelEn} · {city.labelZh}
+          <a href={link(`/explore/${city.id}`)}>
+            {cityName}
           </a>
           <span className="place-breadcrumb__sep" aria-hidden="true">/</span>
           <span className="place-breadcrumb__current" aria-current="page">
@@ -204,25 +227,10 @@ export default async function VerifiedPlacePage({
         </nav>
 
         <header className="guide-header">
+          <div className="detail-intro">
           <p className="guide-eyebrow">
-            AD-FREE VERIFIED PLACE · {meta.countryNameEn.toUpperCase()} · {city.labelZh}無業配核實口碑
+            {local(place.district || cityName)} · {international ? meta.categoryLabelEn : local(meta.categoryLabelZh)}
           </p>
-
-          <div className="place-hero-tags">
-            <span className="explore-tag">
-              {meta.categoryLabelEn} · {meta.categoryLabelZh}
-            </span>
-            {place.district && <span className="explore-tag">{place.district}</span>}
-            <span className="explore-tag">{precLabel.en}</span>
-            <span className="consensus-box__badge" data-zero-ad="true">
-              <span aria-hidden="true">✓</span>
-              <span>{consensus.anti_ad_badge.label_en}</span>
-            </span>
-            {meta.isMainland && place.inbound_china_kit && (
-              <span className="explore-tag explore-tag--cn">China Survival Kit</span>
-            )}
-          </div>
-
           <h1 className="guide-title">{meta.displayName}</h1>
           {meta.hasDistinctEnglishName && meta.englishName && (
             <p className="place-hero-sub" lang="en">
@@ -230,20 +238,16 @@ export default async function VerifiedPlacePage({
             </p>
           )}
 
-          {consensus.summary_en ? (
-            <>
-              <p className="guide-lead" lang="en">
-                {consensus.summary_en}
-              </p>
-              {consensus.summary &&
-                consensus.summary.trim() !== consensus.summary_en.trim() && (
-                  <p className="place-hero-lead-zh">{consensus.summary}</p>
-                )}
-            </>
-          ) : (
-            <p className="guide-lead">{consensus.summary}</p>
+          <p className="guide-lead">{international
+            ? consensus.summary_en || text("口碑來源","Independent reviews","広告なしの口コミ","광고 없는 후기")+" · "+consensus.source_count
+            : local(recommendation ? "口碑亮點　" + recommendation : consensus.summary || consensus.summary_en || "")}</p>
+          {!international && consensus.summary_en && consensus.summary && consensus.summary.trim() !== consensus.summary_en.trim() && (
+            <details className="detail-english" lang="en">
+              <summary>English summary</summary>
+              <p>{consensus.summary_en}</p>
+            </details>
           )}
-
+          {safeCoverUrl && place.nearest_transit && <p className="detail-access"><SectionMark kind="train" />{place.nearest_transit}</p>}
           <div className="explore-hub-cta-row">
             <a
               className="guide-button"
@@ -251,7 +255,7 @@ export default async function VerifiedPlacePage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Open in Apple Maps ↗
+              {text("Apple 地圖導航", "Apple Maps", "Appleマップ", "Apple 지도")} ↗
             </a>
             {safeAmapUrl && (
               <a
@@ -260,112 +264,106 @@ export default async function VerifiedPlacePage({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Open in Amap 高德地圖 ↗
+                {text("高德地圖", "Amap", "高徳地図", "고덕지도")} ↗
               </a>
             )}
             <a
               className="explore-funnel__secondary"
-              href={`/explore?city=${city.id}&place=${place.savvy_place_id}`}
+              href={link(`/explore?city=${city.id}&place=${place.savvy_place_id}`)}
             >
-              View on {city.labelEn} Map →
+              {text("查看口碑", "See reviews", "口コミを見る", "후기 보기")} →
             </a>
-            <a
-              className="explore-funnel__secondary"
-              href={APP_STORE_URL}
-              data-swap="appstore-url"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Save in Savvy iOS ↗
-            </a>
+
           </div>
 
+          </div>
+          {safeCoverUrl ? (
+            <figure className="detail-cover">
+              <img src={safeCoverUrl} alt={meta.bilingualName} width={960} height={720} />
+              {place.cover_image?.url === safeCoverUrl && place.cover_image.attribution && (
+                <figcaption>{place.cover_image.attribution}</figcaption>
+              )}
+            </figure>
+          ) : (
+            <aside className="detail-location">
+              <SectionMark kind="map" />
+              <h2>{cityName}{place.district && place.district !== city.labelZh ? " · " + place.district : ""}</h2>
+              {place.address && <p>{place.address}</p>}
+              {place.nearest_transit && <p>{place.nearest_transit}</p>}
+              <small>{precLabel[lang==="zh-Hant"?"zh":lang==="zh-Hans"?"zhHans":lang]}</small>
+            </aside>
+          )}
+        </header>
           <div
             className="explore-stats"
             aria-label={`${meta.displayName} verification statistics`}
           >
             <div className="explore-stat">
               <span className="explore-stat__num">{consensus.source_count}</span>
-              <span className="explore-stat__label">Real Sources · 無業配來源</span>
+              <span className="explore-stat__label">{text("無業配來源", "Independent reviews", "広告なしの口コミ", "광고 없는 후기")}</span>
             </div>
             <div className="explore-stat">
               <span className="explore-stat__num">{consensus.creator_count}</span>
-              <span className="explore-stat__label">Creators · 獨立創作者</span>
+              <span className="explore-stat__label">{text("獨立創作者", "Creators", "投稿者", "크리에이터")}</span>
             </div>
             <div className="explore-stat">
               <span className="explore-stat__num">
                 {consensus.anti_ad_badge.quarantined_count}
               </span>
-              <span className="explore-stat__label">Ads Filtered · 攔截業配</span>
+              <span className="explore-stat__label">{text("排除疑似業配", "Promotions filtered", "広告の可能性で除外", "광고 의심 제외")}</span>
             </div>
             <div className="explore-stat">
               <span className="explore-stat__num">{updatedDate}</span>
-              <span className="explore-stat__label">Verified · 最近核對</span>
+              <span className="explore-stat__label">{text("最近核對", "Last checked", "最終確認", "최근 확인")}</span>
             </div>
           </div>
-        </header>
-
-        {safeCoverUrl && (
-          <figure className="place-cover">
-            <img
-              src={safeCoverUrl}
-              alt={meta.bilingualName}
-              width={960}
-              height={540}
-            />
-            {place.cover_image?.attribution && (
-              <figcaption>{place.cover_image.attribution}</figcaption>
-            )}
-          </figure>
-        )}
-
         <section className="place-section-card" aria-labelledby="place-facts-heading">
           <div className="place-section-card__head">
             <h2 id="place-facts-heading" className="place-section-card__title">
-              Location &amp; Practical Info · 地址與交通資訊
+              {text("店家資訊", "Place details", "店舗情報", "매장 정보")}
             </h2>
             <span className="place-section-card__meta">
-              {city.labelEn} · {city.labelZh}
+              {cityName}
             </span>
           </div>
 
           <dl className="place-facts-grid">
             <div className="place-fact">
-              <dt>City &amp; District · 城市區域</dt>
+              <dt>{text("城市區域", "Area", "エリア", "지역")}</dt>
               <dd>
-                {city.labelEn} ({city.labelZh})
+                {city.labelEn} ({cityName})
                 {place.district ? ` · ${place.district}` : ""}
               </dd>
             </div>
             {place.address && (
               <div className="place-fact">
-                <dt>Address · 地址</dt>
+                <dt>{text("地址", "Address", "住所", "주소")}</dt>
                 <dd>{place.address}</dd>
               </div>
             )}
             {place.nearest_transit && (
               <div className="place-fact">
-                <dt>Nearest Transit · 鄰近捷運／地鐵</dt>
+                <dt>{text("鄰近捷運／地鐵", "Nearest station", "最寄り駅", "가까운 역")}</dt>
                 <dd>{place.nearest_transit}</dd>
               </div>
             )}
             {place.place_info?.opening_hours && (
               <div className="place-fact">
-                <dt>Opening Hours · 營業時間</dt>
+                <dt>{text("營業時間", "Hours", "営業時間", "영업시간")}</dt>
                 <dd>{place.place_info.opening_hours}</dd>
               </div>
             )}
             {place.place_info?.phone && (
               <div className="place-fact">
-                <dt>Phone · 電話</dt>
+                <dt>{text("電話", "Phone", "電話", "전화")}</dt>
                 <dd>{place.place_info.phone}</dd>
               </div>
             )}
             {hasValidCoords && (
               <div className="place-fact">
-                <dt>WGS-84 Coordinates · 座標</dt>
+                <dt>{text("WGS-84 座標", "Coordinates", "座標", "좌표")}</dt>
                 <dd>
-                  {lat.toFixed(6)}, {lng.toFixed(6)} ({precLabel.en})
+                  {lat.toFixed(6)}, {lng.toFixed(6)} ({precLabel[lang==="zh-Hant"?"zh":lang==="zh-Hans"?"zhHans":lang]})
                 </dd>
               </div>
             )}
@@ -380,7 +378,7 @@ export default async function VerifiedPlacePage({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Official Website ↗
+                  {text("官方網站", "Official website", "公式サイト", "공식 웹사이트")} ↗
                 </a>
               )}
               {safeOfficialSocials.map((socialUrl) => (
@@ -402,10 +400,10 @@ export default async function VerifiedPlacePage({
           <section className="place-section-card" aria-labelledby="place-must-order-heading">
             <div className="place-section-card__head">
               <h2 id="place-must-order-heading" className="place-section-card__title">
-                Point &amp; Order · 必點招牌
+                {text("必點招牌", "What to order", "おすすめメニュー", "추천 메뉴")}
               </h2>
               <span className="place-section-card__meta">
-                Show local name when ordering
+                {text("點餐時可出示當地名稱", "Show the local name when ordering", "注文時に現地名を提示", "주문할 때 현지 이름을 보여주세요")}
               </span>
             </div>
             <ul className="place-dishes-grid">
@@ -426,16 +424,16 @@ export default async function VerifiedPlacePage({
         <section className="place-section-card" aria-labelledby="place-consensus-heading">
           <div className="place-section-card__head">
             <h2 id="place-consensus-heading" className="place-section-card__title">
-              Ad-Free Highlights &amp; Honest Watch-Outs · 好評亮點與老實說避雷
+              {text("大家怎麼說", "What people say", "口コミ", "방문 후기")}
             </h2>
             <span className="place-section-card__meta">
-              Zero paid promos · {consensus.creator_count} creators
+              {text("創作者","Creators","投稿者","크리에이터")} · {consensus.creator_count}
             </span>
           </div>
 
           <div className="place-consensus-cols">
             <div className="place-consensus-col">
-              <h3>Highlights · 好評亮點</h3>
+              <h3>{text("好評亮點", "Highlights", "おすすめポイント", "추천 포인트")}</h3>
               {highlights.length > 0 ? (
                 <ul>
                   {highlights.map((item) => (
@@ -444,14 +442,13 @@ export default async function VerifiedPlacePage({
                 </ul>
               ) : (
                 <p className="consensus-box__empty">
-                  Verified organic recommendation across {consensus.source_count} creator source
-                  {consensus.source_count === 1 ? "" : "s"}.
+                  {text("推薦數","Recommendations","おすすめ件数","추천 수")} · {consensus.source_count}
                 </p>
               )}
             </div>
 
             <div className="place-consensus-col place-consensus-col--caveats">
-              <h3>Honest Watch-Outs · 老實說避雷</h3>
+              <h3>{text("出發前留意", "Before you go", "訪問前に", "방문 전 확인")}</h3>
               {caveats.length > 0 ? (
                 <ul>
                   {caveats.map((item) => (
@@ -460,7 +457,7 @@ export default async function VerifiedPlacePage({
                 </ul>
               ) : (
                 <p className="consensus-box__empty">
-                  No major caveats flagged yet — verify current hours and queue times before visiting.
+                  {text("出發前可先確認當天營業時間和排隊狀況。", "Check opening hours and wait times before visiting.", "お出かけ前に営業時間と待ち時間をご確認ください。", "방문 전 영업시간과 대기 시간을 확인하세요.")}
                 </p>
               )}
             </div>
@@ -481,10 +478,10 @@ export default async function VerifiedPlacePage({
           <section className="place-section-card" aria-labelledby="place-sources-heading">
             <div className="place-section-card__head">
               <h2 id="place-sources-heading" className="place-section-card__title">
-                Verifiable Creator Sources · 獨立創作者出處
+                {text("推薦來源", "Sources", "出典", "출처")}
               </h2>
               <span className="place-section-card__meta">
-                {verifiedLinks.length} verified link{verifiedLinks.length === 1 ? "" : "s"} · facts &amp; attribution only
+                {text("已核對","Verified","確認済み","확인됨")} · {verifiedLinks.length}
               </span>
             </div>
 
@@ -514,7 +511,7 @@ export default async function VerifiedPlacePage({
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Read original post on {platformLabel} ↗
+                      {platformLabel} ↗
                     </a>
                   </li>
                 );
@@ -527,15 +524,15 @@ export default async function VerifiedPlacePage({
           <BookingCta
             surface="explore"
             slug={city.id}
-            locale="en"
+            locale={lang}
             variant="pill"
-            title={`${city.labelEn} Travel Essentials & No-VPN eSIM · ${city.labelZh}行前預訂`}
+            title={`${cityName}行前預訂`}
           />
         )}
 
         <section className="explore-faq" aria-labelledby="place-faq-heading">
           <h2 id="place-faq-heading">
-            {meta.displayName} FAQ · 常見問題
+            {meta.displayName}{text("常見問題（英文）", " FAQ", " よくある質問（英語）", " 자주 묻는 질문 (영어)")}
           </h2>
           <dl className="explore-faq__list">
             {faqs.map((faq) => (
@@ -555,10 +552,10 @@ export default async function VerifiedPlacePage({
           <section className="place-section-card" aria-labelledby="place-related-heading">
             <div className="place-section-card__head">
               <h2 id="place-related-heading" className="place-section-card__title">
-                More Verified Spots in {city.labelEn} · {city.labelZh}同城口碑好店
+                {cityName} · {text("同城口碑好店","More places","他のおすすめ","다른 맛집")}
               </h2>
-              <a className="explore-card__action-link" href={`/explore/${city.id}`}>
-                All {city.count} {city.labelEn} spots →
+              <a className="explore-card__action-link" href={link(`/explore/${city.id}`)}>
+                {text("查看全部","All places","すべて見る","전체 보기")} ({city.count}) →
               </a>
             </div>
             <ul className="place-related-grid">
@@ -570,7 +567,7 @@ export default async function VerifiedPlacePage({
                   <li key={other.savvy_place_id}>
                     <a
                       className="place-related-card"
-                      href={`/place/${other.savvy_place_id}`}
+                      href={link(`/place/${other.savvy_place_id}`)}
                     >
                       <span className="place-related-card__title">
                         {other.canonical_name}
@@ -591,12 +588,10 @@ export default async function VerifiedPlacePage({
 
         <section className="explore-funnel" aria-labelledby="place-savvy-cta">
           <h2 id="place-savvy-cta">
-            Save {meta.displayName} to your personal map in Savvy iOS
+            {text("存進 Savvy","Save in Savvy","Savvy に保存","Savvy에 저장")} · {meta.displayName}
           </h2>
           <p>
-            Share any Instagram Reel, Threads post, Xiaohongshu note, or TikTok link to Savvy on
-            iPhone to verify the exact branch, strip paid promos, and organize your walkable trip
-            itinerary — with zero ads.
+            {text("分享 IG、Threads 或小紅書貼文到 Savvy，確認分店後就能存到自己的地圖。", "Share a post with Savvy and confirm the branch to save it on your map.", "投稿を Savvy に共有し、店舗を確認して地図に保存。", "게시물을 Savvy에 공유하고 지점을 확인한 후 지도에 저장하세요.")}
           </p>
           <div className="explore-funnel__actions">
             <a
@@ -606,7 +601,7 @@ export default async function VerifiedPlacePage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Pre-Order on App Store ↗
+              {text("App Store 預購", "Pre-order on the App Store", "App Store で予約", "App Store 사전 예약")} ↗
             </a>
             <a
               className="explore-funnel__secondary"
@@ -614,25 +609,25 @@ export default async function VerifiedPlacePage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Try Now on TestFlight ↗
+              {text("TestFlight 試用", "Try TestFlight", "TestFlight で試す", "TestFlight 체험")} ↗
             </a>
-            <a className="explore-funnel__secondary" href={`/explore/${city.id}`}>
-              Browse {city.labelEn} ({city.labelZh}) Guide →
+            <a className="explore-funnel__secondary" href={link(`/explore/${city.id}`)}>
+              {text("探索","Explore","探索","탐색")} · {cityName} →
             </a>
           </div>
         </section>
 
         <nav className="guide-related" aria-label="More Savvy guides">
-          <h2>Explore more Savvy guides · 延伸探索</h2>
-          <a href={`/explore/${city.id}`}>
-            {city.labelEn} ({city.labelZh}) ad-free food &amp; local reviews →
+          <h2>{text("延伸探索", "Explore more", "もっと見る", "더 둘러보기")}</h2>
+          <a href={link(`/explore/${city.id}`)}>
+            {cityName}{text("美食地圖", " food map", "グルメマップ", " 맛집 지도")} →
           </a>
-          <a href="/explore">All verified cities interactive map · 全部城市無業配地圖 →</a>
+          <a href={link("/explore")}>{text("全部城市無業配地圖", "All cities", "すべての都市", "모든 도시")} →</a>
           {city.id === "taipei" && (
-            <a href="/metro">Taipei MRT 109-station food map · 台北捷運美食地圖 →</a>
+            <a href={metroHref(lang)}>{text("台北捷運美食地圖", "Taipei MRT food guide", "台北MRTグルメ", "타이베이 MRT 맛집")} →</a>
           )}
           {city.id === "shanghai" && (
-            <a href="/shanghai">Shanghai Metro food map · 上海地鐵美食地圖 →</a>
+            <a href={lang==="zh-Hant"?"/shanghai":metroHref(lang)+"#shanghai"}>{text("上海地鐵美食地圖", "Shanghai metro food guide", "上海地下鉄グルメ", "상하이 지하철 맛집")} →</a>
           )}
         </nav>
       </main>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360">
+ <defs>
+  <linearGradient id="dawn" x2="0" y2="1">
+   <stop stop-color="#285582"/><stop offset=".52" stop-color="#edaa82"/><stop offset=".81" stop-color="#ffd69d"/>
+  </linearGradient>
+  <linearGradient id="glass" x2=".9" y2=".1"><stop stop-color="#7dc3d2"/><stop offset="1" stop-color="#304369"/></linearGradient>
+  <pattern id="lights" width="36" height="12" patternUnits="userSpaceOnUse">
+   <path d="M7 6H9" stroke="#ffc374" stroke-linecap="round" stroke-width="5"/>
+  </pattern>
+ </defs>
+ <path fill="url(#dawn)" d="M0 0h800v360H0z"/>
+ <circle fill="#ffe0a7" cx="534" cy="167" r="89"/>
+ <path fill="#bb7779" d="m0 186 90-25 70 7 121 29 72-8 114 35 79-13 80-5 85-24 89-9v187H0z"/>
+ <path fill="#735975" d="M0 179q147 29 233 25t192 13q136 17 237-12t138-10v165H0z"/>
+ <path fill="#192f4a" d="M0 271h111v-48h95v-20h31v18h64v29h110v-16h83v-8h31v25h93v-37h10v-70l-13-17v-12h10l14-11V71h4v33l14 11h10v12l-13 17v70h14v33h132v113H0Z"/>
+ <path d="M620 120h42l-6 10h-30z" fill="url(#glass)"/>
+ <path d="M0 283h800v12H0zM0 319h800v12H0z" fill="url(#lights)"/>
+ <g transform="translate(280 130) rotate(-17)" fill="#142944">
+  <path d="m-123-5-29-53 14-1 49 47 188-4q18 0 33 11 21 5 10 12-12 8-49 8l-175-1q-28 0-57-12Z"/>
+  <path d="m-3-7-64-93h18L56-9zM3 8l-91 65h25L65 9Z"/>
+  <rect x="15" y="24" width="34" height="15" rx="6"/>
+  <rect x="-20" y="42" width="28" height="13" rx="6"/>
+ </g>
+</svg>
