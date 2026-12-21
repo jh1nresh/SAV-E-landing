@@ -202,7 +202,7 @@ export function getAppShowcaseMetadata(locale: SiteLang = "zh-Hant", home = fals
     alternates: {
       canonical: canonicalUrl,
       types: {
-        "text/markdown": `${canonicalUrl}.md`,
+        "text/markdown": path === "/" ? `${SITE_ORIGIN}/index.md` : `${canonicalUrl}.md`,
       },
       languages: home ? HOME_HREFLANG : APP_HREFLANG,
     },

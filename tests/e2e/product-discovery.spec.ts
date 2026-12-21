@@ -5,6 +5,24 @@ const homeEnglishTitle = "Savvy · Ad-Free Creator Food Maps, Metro Exit Eats & 
 const appTitle = "Savvy · 存了就忘的好店，直接釘上地圖";
 const appEnglishTitle = "Savvy · Turn Forgotten Saves Into Your Food Map";
 
+test("discovery schema lists exactly the visible city and station destinations in every locale", async ({ page }) => {
+  for (const home of ["/", "/zh-cn", "/en", "/ja", "/ko"]) {
+    await page.goto(home + "?view=food");
+    const schema = JSON.parse(await page.locator('.food-home script[type="application/ld+json"]').textContent() ?? '{}');
+    for (const [id, selector, count] of [
+      ["featured-cities", ".fh-cities a, .fh-more a", 12],
+      ["featured-stations", ".fh-metro a", 8],
+    ] as const) {
+      const list = schema["@graph"].find((node: { "@id": string }) => node["@id"]?.endsWith("#" + id));
+      const links = await page.locator(selector).evaluateAll(nodes =>
+        nodes.map(node => new URL(node.getAttribute("href")!, "https://savvy.jeezlabs.io").href),
+      );
+      expect(links).toHaveLength(count);
+      expect(list.itemListElement.map((entry: { url: string }) => entry.url)).toEqual(links);
+    }
+  }
+});
+
 test("homepage / and /app HTML and Markdown identify curated explore home, iOS app, and verified brand profiles", async ({ request }) => {
   // The static app homepage links to the date-sensitive discovery view.
   const homeRes = await request.get("/");
@@ -63,7 +81,11 @@ test("homepage / and /app HTML and Markdown identify curated explore home, iOS a
   expect(await (await request.get("/en?view=food")).text()).toContain(`<title>${homeEnglishTitle.replaceAll("&", "&amp;")}</title>`);
   expect(enHomeHtml).toContain('rel="canonical" href="https://savvy.jeezlabs.io/en"');
 
-  const homeMd = await (await request.get("/index.md")).text();
+  const alternate = appHome.match(/<link rel="alternate" type="text\/markdown" href="([^"]+)"/)?.[1];
+  expect(alternate).toBe("https://savvy.jeezlabs.io/index.md");
+  const mdResponse = await request.get(new URL(alternate!).pathname);
+  expect(mdResponse.ok()).toBe(true);
+  const homeMd = await mdResponse.text();
   expect(homeMd).toContain("# Savvy");
   expect(homeMd).toContain("https://savvy.jeezlabs.io/app");
 
