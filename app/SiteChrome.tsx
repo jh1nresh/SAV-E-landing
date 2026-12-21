@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_ORIGIN } from "../lib/site-content";
 import { usePathname } from "next/navigation";
 import {
   createContext,
@@ -15,6 +16,9 @@ import {
   APP_STORE_URL,
   SITE_LANG_OPTIONS,
   getFeaturedBofuGuideLinks,
+  contentHref,
+  discoveryHref,
+  metroHref,
   hrefWithLang,
   localeFromPathname,
   localePathPrefix,
@@ -119,7 +123,10 @@ function persistLang(lang: SiteLang) {
 
 export function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const routeDefaultLang: SiteLang = localeFromPathname(pathname) ?? "zh-Hant";
+  // The food rewrite exposes /discover/<locale> during SSR and the public path in the browser.
+  const routeDefaultLang: SiteLang = (pathname.startsWith("/discover/")
+    ? parseSiteLangStrict(pathname.slice("/discover/".length))
+    : localeFromPathname(pathname)) ?? "zh-Hant";
   const [lang, setLangState] = useState<SiteLang>(routeDefaultLang);
   const [hydrated, setHydrated] = useState(false);
 
@@ -145,6 +152,23 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem("savvy.workspace.locale", next);
     } catch {}
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("view") === "food" && (currentPath === "/" || currentPath === localePathPrefix(lang))) {
+      window.location.assign(discoveryHref(next));
+      return;
+    }
+    if (currentPath === "/shanghai" && next !== "zh-Hant") {
+      window.location.assign(contentHref(currentPath,next));
+      return;
+    }
+    if (currentPath === "/metro" || currentPath.startsWith("/metro/")) {
+      window.location.assign(metroHref(next) + currentPath.slice(6) + window.location.hash);
+      return;
+    }
+    if (/^\/(?:zh-tw\/posts|place|explore\/[^/]+)(?:\/|$)/.test(currentPath)) {
+      window.location.assign(hrefWithLang(currentPath + window.location.search + window.location.hash, next));
+      return;
+    }
     const alternates: Partial<Record<SiteLang, string>> = {};
     document
       .querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]')
@@ -153,7 +177,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         if (!hrefLang || !linkEl.href) return;
         try {
           const parsed = new URL(linkEl.href, window.location.origin);
-          if (parsed.origin === window.location.origin) {
+          if (parsed.origin === window.location.origin || parsed.origin === SITE_ORIGIN) {
             alternates[hrefLang] = parsed.pathname;
           }
         } catch {}
@@ -167,7 +191,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     }
     setLangState(next);
     persistLang(next);
-  }, []);
+  }, [lang]);
 
   useEffect(() => {
     const page = document.documentElement;
@@ -306,20 +330,21 @@ function SiteNav() {
   }, [menuOpen]);
 
   const homeHref = lang === "zh-Hant" ? "/" : localePathPrefix(lang);
-  const appHref = lang === "zh-Hant" ? "/app" : `${localePathPrefix(lang)}/app`;
-  const isAppPage = /^\/(?:(?:zh-tw|zh-cn|en|ja|ko)\/)?app\/?$/.test(pathname);
+  const [foodView, setFoodView] = useState(false);
+  useEffect(() => {
+    setFoodView(pathname === homeHref && new URLSearchParams(window.location.search).get("view") === "food");
+  }, [pathname, homeHref]);
 
   const primaryNav = [
-    { key: "explore", href: "/explore", zh: "探索", zhHans: "探索", en: "Explore", ja: "探索", ko: "탐색" },
-    { key: "metro", href: "/metro", zh: "捷運美食", zhHans: "地铁美食", en: "Metro", ja: "駅グルメ", ko: "역 맛집" },
-    { key: "travel", href: "/zh-tw/travel", enHref: "/en/travel", zh: "旅行攻略", zhHans: "旅行攻略", en: "Travel", ja: "旅ガイド", ko: "여행" },
-    { key: "posts", href: "/zh-tw/posts", zh: "城市貼文", zhHans: "城市贴文", en: "Posts", ja: "街ポスト", ko: "포스트" },
-    { key: "app", href: "/app", zh: "App", zhHans: "App", en: "App", ja: "アプリ", ko: "앱" },
+    { key: "explore", href: discoveryHref(lang), zh: "探索", zhHans: "探索", en: "Explore", ja: "探索", ko: "탐색" },
+    { key: "metro", href: metroHref(lang), zh: "捷運美食", zhHans: "地铁美食", en: "Metro", ja: "駅グルメ", ko: "역 맛집" },
+    { key: "travel", href: `${localePathPrefix(lang)}/travel`, zh: "旅行攻略", zhHans: "旅行攻略", en: "Travel", ja: "旅ガイド", ko: "여행" },
+    { key: "posts", href: hrefWithLang("/zh-tw/posts", lang), zh: "城市貼文", zhHans: "城市贴文", en: "Posts", ja: "街ポスト", ko: "포스트" },
   ] as const;
   const primaryLinks = primaryNav.map((item) => {
     const isCurrent =
       (item.key === "explore" &&
-        (pathname === "/explore" ||
+        (foodView || pathname === "/explore" ||
           pathname.startsWith("/explore/") ||
           pathname.startsWith("/place/"))) ||
       (item.key === "metro" &&
@@ -330,16 +355,9 @@ function SiteNav() {
           /^\/(?:zh-cn|en|ja|ko)\/metro(?:\/|$)/.test(pathname))) ||
       (item.key === "travel" &&
         /^\/(?:zh-tw|zh-cn|en|ja|ko)\/travel(?:\/|$)/.test(pathname)) ||
-      (item.key === "posts" && (pathname === "/zh-tw/posts" || pathname.startsWith("/zh-tw/posts/"))) ||
-      (item.key === "app" && isAppPage);
-    const resolvedHref =
-      item.key === "travel"
-        ? `${localePathPrefix(lang)}/travel`
-        : item.key === "app"
-          ? appHref
-          : hrefWithLang(item.href, lang);
+      (item.key === "posts" && (pathname === "/zh-tw/posts" || pathname.startsWith("/zh-tw/posts/")));
     return (
-      <a key={item.key} href={resolvedHref} aria-current={isCurrent ? "page" : undefined}>
+      <a key={item.key} href={item.href} aria-current={isCurrent ? "page" : undefined}>
         <BilingualText zh={item.zh} zhHans={item.zhHans} en={item.en} ja={item.ja} ko={item.ko} />
       </a>
     );
@@ -385,20 +403,13 @@ function SiteNav() {
               />
             </svg>
           </button>
-          <a
-            className="header-cta app-download"
-            href={APP_STORE_URL}
-            data-swap="appstore-url"
-            data-cta-surface="header_nav"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a className="header-cta app-download" href={APP_STORE_URL} data-swap="appstore-url" data-cta-surface="header_nav" target="_blank" rel="noopener noreferrer">
             <BilingualText
-              zh="下載 App"
-              zhHans="下载 App"
-              en="Download App"
-              ja="アプリ"
-              ko="앱 다운로드"
+              zh="預購 App"
+              zhHans="预订 App"
+              en="Pre-order"
+              ja="予約する"
+              ko="사전 예약"
             />
           </a>
         </div>
@@ -688,7 +699,7 @@ function SiteFooter() {
                 ko="광고 없는 지도"
               />
             </a>
-            <a href={hrefWithLang("/metro", lang)}>
+            <a href={metroHref(lang)}>
               <BilingualText
                 zh="台北捷運美食"
                 zhHans="台北捷运美食"
@@ -697,7 +708,7 @@ function SiteFooter() {
                 ko="타이베이 MRT 맛집"
               />
             </a>
-            <a href={hrefWithLang("/shanghai", lang)}>
+            <a href={contentHref("/shanghai", lang)}>
               <BilingualText
                 zh="上海地鐵美食"
                 zhHans="上海地铁美食"

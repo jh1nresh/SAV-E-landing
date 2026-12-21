@@ -22,7 +22,7 @@ test("all six homepage resources use the Sakura reading layout, including articl
       await expect(page.locator("nav.top .editorial-tabs")).toBeHidden();
       await expect(exploreLink).toBeHidden();
       await menu.locator("summary").press("Enter");
-      await expect(exploreLink).toHaveAttribute("href", "/explore");
+      await expect(exploreLink).toHaveAttribute("href", "/?view=food");
       await expect(exploreLink).toBeVisible();
       await menu.locator("summary").press("Enter");
       await expect(exploreLink).toBeHidden();
@@ -131,7 +131,7 @@ test("all 5 languages keep editorial tabs the same dimensions without clipping",
     await expect(tabs.getByRole("link", { name: "捷運美食", exact: true })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const chinese = await dimensions();
-    expect(chinese.cells).toHaveLength(5);
+    expect(chinese.cells).toHaveLength(4);
     expect(chinese.cells.every(cell => cell.fits)).toBe(true);
     for (const [optName, metroLabel] of [
       ["简体中文", "地铁美食"],

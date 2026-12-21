@@ -1,3 +1,5 @@
+import MetroDirectory from "./MetroDirectory";
+import SectionMark from "./SectionMark";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
@@ -524,7 +526,7 @@ export function LocalizedMetroIndexView({ locale }: { locale: LocalizedMetroLoca
   ].filter((item) => item.code !== locale);
 
   return (
-    <main className="guide-shell metro-food metro-hub" lang={locale}>
+    <main className="guide-shell metro-food metro-hub preview-metro" lang={locale}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
@@ -535,7 +537,7 @@ export function LocalizedMetroIndexView({ locale }: { locale: LocalizedMetroLoca
 
       <header className="guide-header metro-hub-header">
         <p className="guide-eyebrow">{copy.eyebrow}</p>
-        <h1 className="guide-title">{copy.h1}</h1>
+        <h1 className="guide-title">{locale==="ja"?"駅近グルメ":locale==="ko"?"역 주변 맛집":"地铁美食"}<SectionMark kind="train"/></h1>
         <p className="guide-lead">{copy.lead}</p>
         <nav className="food-city-index" aria-label={copy.eyebrow}>
           <a href="#taipei" aria-current="page">
@@ -561,6 +563,7 @@ export function LocalizedMetroIndexView({ locale }: { locale: LocalizedMetroLoca
         </nav>
       </header>
 
+      <MetroDirectory stations={allStations} locale={locale} lineLabels={LINE_LABELS_BY_LOCALE[locale]}>
       <div id="taipei" className="metro-line-sections">
         {taipeiLineGroups.map(({ line, stations }, groupIdx) => {
           const locLine = localizedLineLabel(line.code, line.name, line.nameEn, locale);
@@ -630,6 +633,7 @@ export function LocalizedMetroIndexView({ locale }: { locale: LocalizedMetroLoca
         </section>
       </div>
 
+      </MetroDirectory>
       <p className="guide-small metro-hub-disclaimer">{FOOD_DISCLAIMER_BY_LANG[locale]}</p>
 
       <section className="food-plan metro-hub-crosslink" aria-labelledby="loc-metro-save-heading">
@@ -1085,8 +1089,9 @@ export function LocalizedMetroStationView({
     { code: "ko", href: `/ko/metro/${station.slug}`, label: "한국어" },
   ].filter((item) => item.code !== locale);
 
+  const featured = shopViews.find(view => view.photo);
   return (
-    <main className="guide-shell metro-food metro-detail" lang={locale}>
+    <main className="guide-shell metro-food metro-detail detail-station" lang={locale}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
@@ -1117,7 +1122,7 @@ export function LocalizedMetroStationView({
         className="guide-header metro-detail-header"
         style={{ "--metro-track": trackAccent } as CSSProperties}
       >
-        <div className="metro-detail-track" aria-hidden="true" />
+        <div className="detail-intro">
         <h1 className="guide-title">{heading}</h1>
         <p className="guide-lead food-intro">{intro}</p>
 
@@ -1148,6 +1153,13 @@ export function LocalizedMetroStationView({
           </p>
           <p className="guide-small">{FOOD_DISCLAIMER_BY_LANG[locale]}</p>
         </div>
+        </div>
+        {featured?.photo && (
+          <figure className="detail-cover">
+            <img src={featured.photo} alt={featured.displayName} width="800" height="600" />
+            <figcaption>{featured.displayName} · {locale === "ja" ? "イメージ" : locale === "ko" ? "예시 이미지" : "料理示意图"}</figcaption>
+          </figure>
+        )}
       </header>
 
       {shopViews.length > 0 && (

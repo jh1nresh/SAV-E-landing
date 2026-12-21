@@ -19,7 +19,7 @@ export { ORG_SAME_AS };
 // (/#trips, /#new-trip, /#trip/<id>, /#collection, /#atlas, /#journey) straight into /explore?tab=planner,
 // and route legacy /#app cleanly to the dedicated iOS App Showcase page (/app or /<locale>/app)
 // across all 5 localized homepages.
-const LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT = `(() => {
+export const LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT = `(() => {
   const LOCALE_BY_PATH = { "/zh-cn": "zh-Hans", "/en": "en", "/ja": "ja", "/ko": "ko" };
   const redirect = () => {
     const p = location.pathname;
@@ -119,7 +119,7 @@ export const EXPLORE_HOME_META: Record<SiteLang, HomeLocaleMeta> = {
 export function getExploreHomeMetadata(locale: SiteLang = "zh-Hant"): Metadata {
   const copy = EXPLORE_HOME_META[locale];
   const path = homePathForLocale(locale);
-  const canonicalUrl = path === "/" ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${path}`;
+  const canonicalUrl = `${SITE_ORIGIN}${path}?view=food`;
   const markdownUrl = path === "/" ? `${SITE_ORIGIN}/index.md` : `${SITE_ORIGIN}${path}.md`;
 
   return {
@@ -131,7 +131,7 @@ export function getExploreHomeMetadata(locale: SiteLang = "zh-Hant"): Metadata {
       types: {
         "text/markdown": markdownUrl,
       },
-      languages: HOME_HREFLANG,
+      languages: Object.fromEntries(Object.entries(HOME_HREFLANG).map(([lang, href]) => [lang, href+"?view=food"])),
     },
     openGraph: {
       title: copy.title,
@@ -161,7 +161,7 @@ export function getExploreHomeMetadata(locale: SiteLang = "zh-Hant"): Metadata {
 export function buildExploreHomeSchema(locale: SiteLang, data: CuratedHomeData) {
   const copy = EXPLORE_HOME_META[locale];
   const path = homePathForLocale(locale);
-  const pageUrl = path === "/" ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${path}`;
+  const pageUrl = `${SITE_ORIGIN}${path}?view=food`;
   const orgId = `${SITE_ORIGIN}/#organization`;
   const allCities = [...data.flagshipCities, ...data.moreCities];
 

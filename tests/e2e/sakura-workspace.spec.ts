@@ -9,8 +9,9 @@ test("homepage / and /explore are crawlable with 301 /planner redirects and link
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   expect(canonical ? new URL(canonical).href : null).toBe("https://savvy.jeezlabs.io/");
   expect(html).toMatch(/<meta name="apple-itunes-app" content="app-id=6769216556"\s*\/?>/);
-  expect(html).toMatch(/<h1\b[^>]*id="eh-hero-heading"/);
-  expect(html).toContain('action="/explore"');
+  expect(html).toMatch(/<h1\b[^>]*id="sk-hero-heading"/);
+  expect(html).toContain('href="/?view=food"');
+  expect(await (await request.get("/?view=food")).text()).toContain('action="/explore"');
   for (const path of ["/app", "/explore", "/zh-tw/travel", "/zh-tw/posts", "/zh-tw/guides", "/metro", "/shanghai", "/explore?tab=planner", "/privacy", "/support"]) {
     expect(html).toContain(`href="${path}"`);
   }
@@ -58,13 +59,13 @@ test("homepage / and /explore are crawlable with 301 /planner redirects and link
   }
 });
 
-test("Explore Home (/) and /app Kree8 showcase cover search, seasonal strip, interactive previews, language switch, legacy hash redirects, and responsive fit", async ({ page }) => {
+test("App home and food discovery and /app Kree8 showcase cover search, seasonal strip, interactive previews, language switch, legacy hash redirects, and responsive fit", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [320, 390, 1280, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     const homeOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    expect(homeOverflow, `Explore Home / overflow at ${width}px`).toBeLessThanOrEqual(0);
+    expect(homeOverflow, `App home / overflow at ${width}px`).toBeLessThanOrEqual(0);
     await page.goto("/app");
     const appOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(appOverflow, `/app overflow at ${width}px`).toBeLessThanOrEqual(0);
@@ -73,7 +74,7 @@ test("Explore Home (/) and /app Kree8 showcase cover search, seasonal strip, int
   await page.setViewportSize({ width: 1280, height: 844 });
   await page.goto("/");
   await expect(page.locator("header.site-chrome nav.top")).toBeVisible();
-  for (const href of ["/explore", "/metro", "/zh-tw/travel", "/zh-tw/posts", "/app"]) {
+  for (const href of ["/?view=food", "/metro", "/zh-tw/travel", "/zh-tw/posts"]) {
     await expect(page.locator(`header.site-chrome .editorial-tabs a[href="${href}"]`)).toBeVisible();
   }
   await expect(page.locator('header.site-chrome .editorial-tabs a[href="/planner#app"]')).toHaveCount(0);
@@ -82,10 +83,17 @@ test("Explore Home (/) and /app Kree8 showcase cover search, seasonal strip, int
     "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
   );
   await expect(page.locator("header.site-chrome a.header-cta")).toHaveAttribute("target", "_blank");
-  await expect(page.locator("#eh-hero-heading")).toBeVisible();
-  await expect(page.locator(".eh-seasonal-strip .eh-guide-card")).toHaveCount(6);
-  await expect(page.locator(".eh-cities-flagship .eh-city-photo-card")).toHaveCount(4);
-  await expect(page.locator(".eh-places-grid .eh-place-card")).toHaveCount(8);
+  await expect(page.locator("#sk-hero-heading")).toBeVisible();
+  await expect(page.locator('.editorial-tabs a[href="/app"]')).toHaveCount(0);
+  await page.locator('.editorial-tabs a[href="/?view=food"]').click();
+  await expect(page.locator(".fh-intro h1")).toBeVisible();
+  const picks = page.locator(".topic-story .topic-title");
+  await expect(picks).toHaveCount(5);
+  expect(new Set(await picks.evaluateAll(links => links.map(link => link.getAttribute("href")))).size).toBe(5);
+  await expect(page.locator(".fh-cities a")).toHaveCount(4);
+  await expect(page.locator(".fh-metro a")).toHaveCount(8);
+  await page.locator("nav.top .brand").click();
+  await expect(page.locator("#sk-hero-heading")).toBeVisible();
 
   // Dedicated /app Kree8 showcase & interactive demos
   await page.goto("/app");
@@ -127,7 +135,7 @@ test("Explore Home (/) and /app Kree8 showcase cover search, seasonal strip, int
   await page.setViewportSize({ width: 320, height: 740 });
   const mobileNav = page.locator("header.site-chrome details.mobile-nav");
   await mobileNav.locator("summary").click();
-  await expect(mobileNav.locator('a[href="/explore"]')).toBeVisible();
+  await expect(mobileNav.locator('a[href="/?view=food"]')).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(mobileNav).not.toHaveAttribute("open", "");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

@@ -21,7 +21,7 @@ const LEGACY_SLUGS = [
   "taipei-city-hall",
 ] as const;
 
-const TAIPEI_HUB_H1 = "台北捷運美食攻略：依路線與出口找在地餐廳（2026）";
+const TAIPEI_HUB_H1 = "台北捷運美食";
 const TAIPEI_HUB_H1_EN = "Taipei MRT Food Guide: Local Eats by Line & Exit (2026)";
 const SHANGHAI_HUB_H1 = "上海地鐵美食攻略（2026）";
 const SHANGHAI_HUB_H1_EN = "Shanghai Metro Food Guide (2026)";
@@ -41,7 +41,7 @@ test("metro hub defaults to Taipei, links to Shanghai, and supports instant sear
     await expect(page.locator('nav.top .editorial-tabs a[href="/metro"]')).toHaveAttribute("aria-current", "page");
     const shanghaiLink = page.locator('a.metro-city-switch-link[href="/shanghai"]');
     await expect(shanghaiLink).toBeVisible();
-    await expect(shanghaiLink).toContainText("上海地鐵美食攻略");
+    await expect(shanghaiLink).toHaveText(`上海地鐵美食（${getShanghaiFoodStations().length} 站）→`);
     await noHorizontalOverflow(page);
     await page.close();
   }
@@ -113,16 +113,16 @@ test("/taipei permanently redirects to /metro and keeps the query string", async
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(TAIPEI_HUB_H1_EN);
   await expect(page.locator(".metro-search-panel")).toBeVisible();
   await expect(page.locator("#line-heading-R")).toHaveText("Tamsui-Xinyi Line (Red) Food Guide");
-  await expect(page.locator('#taipei a.metro-station-card[href="/metro/xiaojudan?lang=en"] h3')).toContainText("Taipei Arena");
-  await expect(page.locator('#taipei a.metro-station-card[href="/metro/xiaojudan?lang=en"] .metro-card-cta')).toHaveText("View station guide →");
+  await expect(page.locator('#taipei a.metro-station-card[href="/en/metro/xiaojudan"] h3')).toContainText("Taipei Arena");
+  await expect(page.locator('#taipei a.metro-station-card[href="/en/metro/xiaojudan"] .metro-card-cta')).toHaveText("View station guide →");
 
   await page.goto("/shanghai?lang=en");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(SHANGHAI_HUB_H1_EN);
-  await expect(page.locator('#shanghai a.metro-station-card[href="/metro/shanghai-yuyuan?lang=en"] h3')).toContainText("Yuyuan");
+  await expect(page.locator('#shanghai a.metro-station-card[href="/en/metro/shanghai-yuyuan"] h3')).toContainText("Yuyuan");
 
   await page.goto("/metro/xiaojudan?lang=en");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Taipei Arena Station Food Guide");
-  await expect(page.locator(".guide-back")).toHaveAttribute("href", "/metro?lang=en");
+  await expect(page.locator('.food-breadcrumbs a[href="/metro?lang=en"]')).toHaveAttribute("href", "/metro?lang=en");
 });
 
 test("legacy Taipei station URLs stay intact, hubs cover all 109 Taipei and 8 Shanghai stations, and /metro defaults to Taipei", async ({ request }) => {
@@ -164,7 +164,7 @@ test("legacy Taipei station URLs stay intact, hubs cover all 109 Taipei and 8 Sh
 
   const stationPage = await request.get("/metro/xiaojudan");
   const stationHtml = await stationPage.text();
-  expect(stationHtml).toContain("全部台北捷運美食攻略");
+  expect(stationHtml).toContain("查看全部台北捷運美食 →");
   expect(stationHtml).toContain('href="/metro"');
 
   const city = await request.get("/taipei", { maxRedirects: 0 });
@@ -200,7 +200,7 @@ test.describe("Shanghai map-free directory and station guides work across viewpo
       await expect(page.locator("main")).toContainText("價格（人民幣）");
       await noHorizontalOverflow(page);
 
-      await page.getByRole("link", { name: "← 回到上海地鐵美食攻略" }).click();
+      await page.locator(".food-breadcrumbs").getByRole("link", { name: "上海地鐵美食攻略" }).click();
       await expect(page).toHaveURL(/\/shanghai$/);
     });
   }

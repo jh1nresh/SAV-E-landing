@@ -1,5 +1,7 @@
 "use client";
 
+import { topicAliases } from "../../lib/topic-search.mjs";
+import SectionMark from "../components/SectionMark";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AffiliateItem } from "../../lib/affiliates";
@@ -30,8 +32,8 @@ import {
   type SocialPlaceWithLinks,
   type SocialPlatform,
 } from "../../lib/social-places-utils";
-import { APP_STORE_URL, hrefWithLang, pickLang, type SiteLang } from "../site";
-import { useSiteLang } from "../SiteChrome";
+import { APP_STORE_URL, hrefWithLang, contentHref, metroHref, pickLang, type SiteLang } from "../site";
+import { DocumentTitleSync, useSiteLang } from "../SiteChrome";
 import AffiliateClickTracker from "../components/AffiliateClickTracker";
 import ChinaSurvivalKit from "../components/ChinaSurvivalKit";
 import UnbiasedConsensus from "../components/UnbiasedConsensus";
@@ -441,11 +443,14 @@ const EXPLORE_COPY = {
     ko: "TestFlight 베타 체험 →",
   },
   title: {
-    "zh-Hant": "刷到的店，先來查無業配真話。",
-    "zh-Hans": "刷到的店，先来查无广真话。",
-    en: "Check the real consensus before you go.",
-    ja: "見つけたお店、行く前に広告なしの本音をチェック。",
-    ko: "SNS에서 본 맛집, 가기 전에 광고 없는 진짜 후기부터.",
+    "zh-Hant":"搜尋結果","zh-Hans":"搜索结果",en:"Search results",ja:"検索結果",ko:"검색 결과",
+  },
+  resultLead: {
+    "zh-Hant":"輸入店名或料理，查看創作者評價與推薦菜色。",
+    "zh-Hans":"输入店名或菜品，查看创作者评价与推荐菜品。",
+    en:"Search by restaurant or dish to see reviews and what to order.",
+    ja:"店名や料理名から、口コミやおすすめメニューを探せます。",
+    ko:"식당이나 음식 이름으로 후기와 추천 메뉴를 찾아보세요.",
   },
   lead: {
     "zh-Hant":
@@ -527,35 +532,35 @@ const EXPLORE_COPY = {
     ko: "전체 크리에이터",
   },
   searchPlaceholder: {
-    "zh-Hant": "刷到的店名或料理",
-    "zh-Hans": "刷到的店名或料理",
+    "zh-Hant": "店名或料理",
+    "zh-Hans": "店名或料理",
     en: "any spot or dish",
     ja: "お店や料理",
     ko: "가게나 메뉴",
   },
   activeSearchPlaceholder: {
-    "zh-Hant": "輸入在 IG / Threads / 小紅書刷到的店名，3 秒濾業配、看必點與避雷…",
+    "zh-Hant": "城市、餐廳、捷運站或料理",
     "zh-Hans": "输入在小红书 / IG / Threads 刷到的店名，3 秒滤推广、看必点与避坑…",
     en: "Search place, district, metro stop, or dish...",
     ja: "店名・エリア・駅・名物料理で検索…",
     ko: "매장명, 지역, 지하철역, 대표 메뉴 검색…",
   },
   searchAria: {
-    "zh-Hant": "輸入刷到的店名或料理",
-    "zh-Hans": "输入刷到的店名或料理",
+    "zh-Hant": "輸入店名或料理",
+    "zh-Hans": "输入店名或料理",
     en: "Type any spot or dish to check",
     ja: "お店や料理を入力",
     ko: "가게나 메뉴 입력",
   },
   cityPickerPlaceholder: {
-    "zh-Hant": "篩選 73 座城市…",
+    "zh-Hant": "搜尋城市…",
     "zh-Hans": "筛选 73 座城市…",
     en: "Filter 73 cities...",
     ja: "73都市から絞り込む…",
     ko: "73개 도시 검색…",
   },
   lensConsensus: {
-    "zh-Hant": "無業配真話與必點",
+    "zh-Hant": "口碑與必點",
     "zh-Hans": "无广真话与必点",
     en: "unbiased consensus",
     ja: "PR抜きの本音",
@@ -604,7 +609,7 @@ const EXPLORE_COPY = {
     ko: "중국 본토 키트 보기",
   },
   liveSearching: {
-    "zh-Hant": "即時比對 5,127+ 處無業配資料庫中…",
+    "zh-Hant": "正在搜尋地點…",
     "zh-Hans": "实时检索 5,127+ 处无广数据库中…",
     en: "Searching 5,127+ ad-free places...",
     ja: "5,127件以上の広告なしデータを検索中…",
@@ -681,21 +686,21 @@ const EXPLORE_COPY = {
     ko: "예원·징안쓰·우캉루 일대 엄선 맛집과 택시 카드를 담았습니다.",
   },
   chinaKitOnly: {
-    "zh-Hant": "只看進大陸安心條",
+    "zh-Hant": "中國旅遊資訊",
     "zh-Hans": "仅看内地贴士",
     en: "China Kit only",
     ja: "中国本土キットのみ",
     ko: "중국 키트만",
   },
   resetFilters: {
-    "zh-Hant": "返回填空總覽",
-    "zh-Hans": "返回填空总览",
-    en: "Back to sentence search",
+    "zh-Hant": "回到探索",
+    "zh-Hans": "返回探索",
+    en: "Back to Explore",
     ja: "トップ検索に戻る",
     ko: "초기 화면으로",
   },
   loadingPlaces: {
-    "zh-Hant": "載入無業配核實地點中…",
+    "zh-Hant": "正在搜尋地點…",
     "zh-Hans": "加载无广核实地点中…",
     en: "Loading verified places...",
     ja: "認証済みスポットを読み込み中…",
@@ -709,7 +714,7 @@ const EXPLORE_COPY = {
     ko: "현재 조건에 맞는 검증된 장소가 없습니다. 도시나 검색어를 바꿔보세요.",
   },
   cnTag: {
-    "zh-Hant": "含進大陸安心條",
+    "zh-Hant": "附中國旅遊資訊",
     "zh-Hans": "含内地出行贴士",
     en: "CN Survival Kit",
     ja: "中国本土ガイド付き",
@@ -800,48 +805,6 @@ function pickCatLabel(
       return entry.ja ?? entry.en;
     case "ko":
       return entry.ko ?? entry.en;
-  }
-}
-
-function formatMastheadMeta(
-  summary: SocialPlacePackPublic["summary"],
-  cityCount: number,
-  lang: SiteLang,
-): string {
-  const places = summary.total_places.toLocaleString("en-US");
-  const creators = summary.creators_indexed.toLocaleString("en-US");
-  const blocked = summary.total_quarantined_links.toLocaleString("en-US");
-  switch (lang) {
-    case "en":
-      return `${places} verified places · ${cityCount} cities · ${creators} creators · ${blocked} ads blocked`;
-    case "zh-Hans":
-      return `${places} 处核实地点 · ${cityCount} 城市 · ${creators} 位创作者 · 已拦截 ${blocked} 条推广`;
-    case "ja":
-      return `認証済み ${places}件 · ${cityCount}都市 · クリエイター ${creators}名 · PR除外 ${blocked}件`;
-    case "ko":
-      return `검증된 장소 ${places}곳 · ${cityCount}개 도시 · 크리에이터 ${creators}명 · 광고 차단 ${blocked}건`;
-    default:
-      return `${places} 處核實地點 · ${cityCount} 城市 · ${creators} 位創作者 · 已攔截 ${blocked} 則業配`;
-  }
-}
-
-function formatWhisperMeta(
-  summary: SocialPlacePackPublic["summary"],
-  cityCount: number,
-  lang: SiteLang,
-): string {
-  const places = summary.total_places.toLocaleString("en-US");
-  switch (lang) {
-    case "en":
-      return `Paid promos filtered across Threads, IG & Xiaohongshu · ${places} verified places · ${cityCount} cities`;
-    case "zh-Hans":
-      return `跨小红书、Threads、IG 滤掉五星打卡推广 · ${places} 处核实地点 · ${cityCount} 城市`;
-    case "ja":
-      return `Threads・IG・小紅書からPR投稿を除外 · 認証済み ${places}件 · ${cityCount}都市`;
-    case "ko":
-      return `Threads·IG·샤오홍슈 협찬 자동 제외 · 검증된 ${places}곳 · ${cityCount}개 도시`;
-    default:
-      return `跨 Threads、IG、小紅書濾掉五星打卡業配 · ${places} 處核實地點 · ${cityCount} 城市`;
   }
 }
 
@@ -988,6 +951,11 @@ function formatShanghaiQuickLink(count: number, lang: SiteLang): string {
 }
 
 export interface ExploreClientProps {
+  initialLang?: SiteLang | null;
+  initialQuery?: string;
+  initialCity?: string;
+  initialPlaceId?: string;
+  initialPlanner?: boolean;
   initialPlaces: SocialPlaceWithLinks[];
   creators: CreatorProfilePublic[];
   cities: CityFacet[];
@@ -998,6 +966,18 @@ export interface ExploreClientProps {
   travelGuideCount?: number;
   cityDirectory?: ReactNode;
   children?: ReactNode;
+}
+
+// Search the existing directory vocabulary without changing what the reader typed.
+const foodAliases = new Map([
+  ...topicAliases,
+  ["永康牛肉面", "永康牛肉麵"], ["beef noodles", "牛肉麵"], ["牛肉麺","牛肉麵"], ["우육면","牛肉麵"],
+  ["小笼包","小籠包"], ["xiaolongbao","小籠包"], ["샤오룽바오","小籠包"],
+  ["东门站","東門站"], ["dongmen","東門"], ["東門駅","東門站"], ["둥먼역","東門站"],
+]);
+function directoryQuery(raw:string) {
+  const q = raw.trim();
+  return foodAliases.get(q.toLowerCase()) ?? q;
 }
 
 const PAGE_SIZE = 24;
@@ -1015,6 +995,11 @@ function collectPersistedTripStopIds(): Record<string, boolean> {
 }
 
 export default function ExploreClient({
+  initialLang,
+  initialQuery = "",
+  initialCity = "",
+  initialPlaceId = "",
+  initialPlanner = false,
   initialPlaces,
   creators,
   cities,
@@ -1025,21 +1010,25 @@ export default function ExploreClient({
   cityDirectory,
   children,
 }: ExploreClientProps) {
-  const { lang } = useSiteLang();
+  const site = useSiteLang();
+  const lang = !site.hydrated && initialLang ? initialLang : site.lang;
   const preferEn = lang === "en" || lang === "ja" || lang === "ko";
 
-  const [activeTab, setActiveTab] = useState<"discover" | "planner">("discover");
+  const [activeTab, setActiveTab] = useState<"discover" | "planner">(initialPlanner ? "planner" : "discover");
   const [plannerHashRoute, setPlannerHashRoute] = useState<
     Exclude<PlannerHashAction, { kind: "app" }> | null
   >(null);
   const [addedToTripIds, setAddedToTripIds] = useState<Record<string, boolean>>({});
   const [places, setPlaces] = useState<SocialPlaceWithLinks[]>(initialPlaces);
   const [creatorDirectory, setCreatorDirectory] = useState<CreatorProfilePublic[]>(creators);
-  const [selectedCity, setSelectedCity] = useState<string>("all");
+  const [selectedCity, setSelectedCity] = useState<string>(() => {
+    const id = initialCity ? normalizeExploreCitySlug(initialCity) : "";
+    return cities.some(city => city.id === id) ? id : "all";
+  });
   const [selectedCreator, setSelectedCreator] = useState<string>("all");
-  const [query, setQuery] = useState<string>("");
+  const [query, setQuery] = useState(initialQuery);
   const [onlyChinaKit, setOnlyChinaKit] = useState<boolean>(false);
-  const [deepLinkPlaceId, setDeepLinkPlaceId] = useState<string | null>(null);
+  const [deepLinkPlaceId, setDeepLinkPlaceId] = useState<string | null>(initialPlaceId.trim() || null);
   const [draftCity, setDraftCity] = useState<string>("taipei");
   const [draftCityTouched, setDraftCityTouched] = useState<boolean>(false);
   const [draftQuery, setDraftQuery] = useState<string>("");
@@ -1051,8 +1040,13 @@ export default function ExploreClient({
   const [liveLensVerdict, setLiveLensVerdict] = useState<CleanReviewVerdictPublic | null>(null);
   const [liveSearchResponse, setLiveSearchResponse] = useState<LiveSearchApiResponse | null>(null);
   const [liveSearchFilterKey, setLiveSearchFilterKey] = useState<string>("");
-  const [isLoadingLiveSearch, setIsLoadingLiveSearch] = useState<boolean>(false);
-  const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [catalogDone, setCatalogDone] = useState("");
+  const [shardDone, setShardDone] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [editingResults, setEditingResults] = useState(false);
+  const catalogKey = JSON.stringify([query, selectedCity, selectedCreator]);
+  const shardKey = JSON.stringify([selectedCity, selectedCreator]);
+  const [highlightedId, setHighlightedId] = useState<string | null>(initialPlaceId.trim() || null);
   const [minimapOpen, setMinimapOpen] = useState<boolean>(false);
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const [remoteNextOffset, setRemoteNextOffset] = useState<number | null>(null);
@@ -1267,7 +1261,7 @@ export default function ExploreClient({
 
   async function fetchRemoteCatalogPage(offset: number, generation: number): Promise<void> {
     if (!apiBase) return;
-    const trimmedQ = query.trim();
+    const trimmedQ = directoryQuery(query);
     if (selectedCity === "all" && selectedCreator === "all" && trimmedQ.length < 2) return;
     const params = new URLSearchParams();
     params.set("limit", "100");
@@ -1306,16 +1300,18 @@ export default function ExploreClient({
     } finally {
       if (generation === remoteFilterGenRef.current) {
         setIsLoadingRemote(false);
+        if (offset === 0) setCatalogDone(catalogKey);
       }
     }
   }
 
   useEffect(() => {
     const generation = ++remoteFilterGenRef.current;
+    setCatalogDone("");
     remoteAbortRef.current?.abort();
     remoteAbortRef.current = null;
     if (!apiBase) return;
-    const trimmedQ = query.trim();
+    const trimmedQ = directoryQuery(query);
     if (selectedCity === "all" && selectedCreator === "all" && trimmedQ.length < 2) {
       setRemoteNextOffset(null);
       setRemoteTotal(null);
@@ -1450,9 +1446,11 @@ export default function ExploreClient({
   }
 
   useEffect(() => {
+    setShardDone("");
     if (selectedCity !== "all") {
       setIsLoadingCreatorShards(false);
       if (cityShardCacheRef.current.has(selectedCity)) {
+        setShardDone(shardKey);
         setIsLoadingCityShard(false);
         return;
       }
@@ -1464,7 +1462,7 @@ export default function ExploreClient({
           /* keep initial SSR featured places and/or remote catalog results */
         })
         .finally(() => {
-          if (active) setIsLoadingCityShard(false);
+          if (active) { setIsLoadingCityShard(false); setShardDone(shardKey); }
         });
       return () => {
         active = false;
@@ -1507,7 +1505,7 @@ export default function ExploreClient({
           }),
         );
       } finally {
-        if (active) setIsLoadingCreatorShards(false);
+        if (active) { setIsLoadingCreatorShards(false); setShardDone(shardKey); }
       }
     })();
 
@@ -1686,6 +1684,8 @@ export default function ExploreClient({
   }
 
   function handleResetToAtlas() {
+    setEditingResults(false);
+    setFiltersOpen(false);
     userChangedCreatorRef.current = true;
     exampleShardAbortRef.current?.abort();
     setSelectedCity("all");
@@ -1724,7 +1724,7 @@ export default function ExploreClient({
     if (!isMainlandVerdict) {
       setOnlyChinaKit(false);
     }
-    setLiveSearchFilterKey(`${verdict.name}|${verdict.city}|${nextOnlyChina ? "1" : "0"}`);
+    setLiveSearchFilterKey(`${verdict.name}|${verdict.city}|${nextOnlyChina ? "1" : "0"}|${lang}`);
     setLiveSearchResponse({
       status: isDirectoryVerdict ? "directory_only" : "verified",
       query: verdict.name,
@@ -1827,7 +1827,7 @@ export default function ExploreClient({
 
   // Debounced live typeahead search via GET /api/v1/places/search as user types in Blank 2
   useEffect(() => {
-    const trimmed = draftQuery.trim();
+    const trimmed = directoryQuery(draftQuery);
     if (!trimmed) {
       setTypeaheadResponse(null);
       setIsLoadingTypeahead(false);
@@ -1876,19 +1876,17 @@ export default function ExploreClient({
 
   // Full live catalog search via GET /api/v1/places/search whenever an active query is entered
   useEffect(() => {
-    const trimmed = query.trim();
+    const trimmed = directoryQuery(query);
     // Always invalidate previous live search results when filters change so stale results never linger
     setLiveSearchResponse(null);
     setLiveSearchFilterKey("");
     if (!trimmed || selectedCreator !== "all") {
-      setIsLoadingLiveSearch(false);
       return;
     }
 
-    const requestKey = `${trimmed}|${selectedCity}|${onlyChinaKit ? "1" : "0"}|${lang}`;
+    const requestKey = currentLiveSearchKey;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      setIsLoadingLiveSearch(true);
       const params = new URLSearchParams();
       params.set("q", trimmed);
       if (selectedCity !== "all") params.set("city", selectedCity);
@@ -1903,23 +1901,13 @@ export default function ExploreClient({
         .then((res) => (res.ok ? (res.json() as Promise<LiveSearchApiResponse>) : null))
         .then((payload) => {
           if (controller.signal.aborted) return;
-          if (!payload) {
-            setLiveSearchResponse(null);
-            setLiveSearchFilterKey("");
-            return;
-          }
           setLiveSearchResponse(payload);
           setLiveSearchFilterKey(requestKey);
         })
         .catch(() => {
           if (!controller.signal.aborted) {
             setLiveSearchResponse(null);
-            setLiveSearchFilterKey("");
-          }
-        })
-        .finally(() => {
-          if (!controller.signal.aborted) {
-            setIsLoadingLiveSearch(false);
+            setLiveSearchFilterKey(requestKey);
           }
         });
     }, 140);
@@ -2018,7 +2006,7 @@ export default function ExploreClient({
           city: selectedCity,
           creator: selectedCreator,
           onlyChinaKit,
-          query,
+          query: directoryQuery(query),
         },
         searchIndex,
       ),
@@ -2155,7 +2143,16 @@ export default function ExploreClient({
     onlyChinaKit ||
     Boolean(deepLinkPlaceId);
 
-  const isExploringResults = hasActiveFilters;
+  const filterCount = [selectedCity !== "all", selectedCreator !== "all", onlyChinaKit].filter(Boolean).length;
+  const isExploringResults = hasActiveFilters || editingResults;
+  const pageTitle = activeTab==="planner" ? EXPLORE_COPY.tabPlanner :
+    isExploringResults ? EXPLORE_COPY.title : EXPLORE_COPY.tabDiscover;
+
+  // Compare to the requested filters during render, including the time before
+  // effects and debounce timers run. An old response cannot settle a new query.
+  const wantsSearch = Boolean(query.trim()) && selectedCreator === "all";
+  const wantsShard = selectedCity !== "all" || selectedCreator !== "all";
+  const wantsCatalog = apiBase && (wantsShard || query.trim().length >= 2);
 
   const displayPlaces = useMemo(() => {
     let baseList = filteredPlaces;
@@ -2189,6 +2186,15 @@ export default function ExploreClient({
     if (!exact) return baseList;
     return [exact, ...baseList.filter((p) => p.savvy_place_id !== deepLinkPlaceId)];
   }, [filteredPlaces, places, query, selectedCreator, liveSearchResponse, liveSearchFilterKey, currentLiveSearchKey, deepLinkPlaceId]);
+
+  // The featured subset may contain other shops in this city before the linked shop arrives.
+  const missingLinkedPlace = Boolean(deepLinkPlaceId && displayPlaces[0]?.savvy_place_id !== deepLinkPlaceId);
+  const waitingForResults = isLoadingCityShard || isResolvingCreatorParam || isLoadingCreatorShards ||
+    (wantsShard && shardDone !== shardKey) ||
+    (wantsSearch && liveSearchFilterKey !== currentLiveSearchKey) ||
+    ((missingLinkedPlace || displayPlaces.length === 0) && wantsCatalog && catalogDone !== catalogKey);
+  const searchFailed = wantsSearch && !waitingForResults && !liveSearchResponse && !displayPlaces.length;
+
 
   const unverifiedSuggestionPlaces = useMemo(() => {
     if (
@@ -2544,7 +2550,7 @@ export default function ExploreClient({
               </span>
             </button>
             <div className="explore-popover__divider" role="separator" />
-            <a className="explore-popover__option" href={hrefWithLang("/metro", lang)}>
+            <a className="explore-popover__option" href={metroHref(lang)}>
               <span className="explore-popover__option-main">
                 <span
                   className="explore-metro-bridge__dot explore-metro-bridge__dot--taipei"
@@ -2556,7 +2562,7 @@ export default function ExploreClient({
                 →
               </span>
             </a>
-            <a className="explore-popover__option" href={hrefWithLang("/shanghai", lang)}>
+            <a className="explore-popover__option" href={contentHref("/shanghai", lang)}>
               <span className="explore-popover__option-main">
                 <span
                   className="explore-metro-bridge__dot explore-metro-bridge__dot--shanghai"
@@ -2575,7 +2581,9 @@ export default function ExploreClient({
   );
 
   return (
-    <main className="guide-shell explore-shell" lang={lang}>
+    <main className="guide-shell explore-shell preview-explore" lang={lang}>
+      <DocumentTitleSync zh={pageTitle["zh-Hant"]+" · Savvy"} zhHans={pageTitle["zh-Hans"]+" · Savvy"}
+        en={pageTitle.en+" · Savvy"} ja={pageTitle.ja+" · Savvy"} ko={pageTitle.ko+" · Savvy"} />
       <div className="explore-mode-bar">
         <div
           className="explore-mode-tabs"
@@ -2622,44 +2630,16 @@ export default function ExploreClient({
                 onSubmit={handleSubmitSentence}
               >
                 <h1 className="explore-sentence">
-                  {lang === "en" ? (
-                    <>
-                      Check {queryBlankNode}
-                      <br />
-                      in {cityBlankNode}
-                      <br />
-                      for {lensBlankNode}.
-                    </>
-                  ) : lang === "ja" ? (
-                    <>
-                      {cityBlankNode} で見つけた
-                      <br />
-                      {queryBlankNode} の
-                      <br />
-                      {lensBlankNode} を調べる。
-                    </>
-                  ) : lang === "ko" ? (
-                    <>
-                      {cityBlankNode}에서 본
-                      <br />
-                      {queryBlankNode}의
-                      <br />
-                      {lensBlankNode} 확인하기.
-                    </>
-                  ) : (
-                    <>
-                      我想在 {cityBlankNode}
-                      <br />
-                      查 {queryBlankNode}，
-                      <br />
-                      看 {lensBlankNode}。
-                    </>
-                  )}
+                  <span className="preview-form-title">
+                    {pickLang({"zh-Hant":"探索好店","zh-Hans":"探索好店",en:"Find local favorites",ja:"お店を探す",ko:"맛집 찾기"},lang)}
+                    <SectionMark kind="search"/>
+                  </span>
                 </h1>
-
-                <p className="explore-sentence-whisper">
-                  {formatWhisperMeta(summary, cities.length, lang)}
-                </p>
+                <div className="preview-lookup">
+                  <p>{pickLang({"zh-Hant":"選一座城市，看看大家推薦什麼。","zh-Hans":"选一座城市，看看大家推荐什么。",en:"Pick a city to see local recommendations.",ja:"都市を選んで、地元のおすすめをチェック。",ko:"도시를 선택하고 현지 추천 맛집을 확인하세요."},lang)}</p>
+                  <div>{cityBlankNode}{queryBlankNode}</div>
+                  <div>{pickLang({"zh-Hant":"想看","zh-Hans":"想看",en:"Show ",ja:"表示内容 ",ko:"보기 "},lang)}{lensBlankNode}</div>
+                </div>
 
                 <div className="explore-sentence-actions">
                   <button type="submit" className="explore-sentence-cta">
@@ -2681,9 +2661,9 @@ export default function ExploreClient({
           ) : (
             <>
               <header className="explore-masthead explore-masthead--compact">
-                <h1 className="explore-masthead__title">{pickLang(EXPLORE_COPY.title, lang)}</h1>
+                <h1 className="explore-masthead__title">{pickLang(EXPLORE_COPY.title, lang)}<SectionMark kind="search"/></h1>
                 <p className="explore-masthead__meta">
-                  {formatMastheadMeta(summary, cities.length, lang)}
+                  {pickLang(EXPLORE_COPY.resultLead,lang)}
                 </p>
               </header>
 
@@ -2716,6 +2696,7 @@ export default function ExploreClient({
                   value={query}
                   onChange={(event) => {
                     const nextValue = event.target.value;
+                    setEditingResults(true);
                     setQuery(nextValue);
                     setVisibleCount(PAGE_SIZE);
                     syncUrl(selectedCity, selectedCreator, nextValue);
@@ -2729,7 +2710,9 @@ export default function ExploreClient({
                     className="explore-search-clear"
                     aria-label={pickLang(EXPLORE_COPY.clearSearch, lang)}
                     onClick={() => {
+                      setEditingResults(true);
                       setQuery("");
+                      searchInputRef.current?.focus();
                       setVisibleCount(PAGE_SIZE);
                       syncUrl(selectedCity, selectedCreator, "");
                     }}
@@ -2739,6 +2722,15 @@ export default function ExploreClient({
                 )}
               </div>
 
+              <button type="button" className="result-toggle" aria-controls="result-options"
+                aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.8" strokeLinecap="round">
+                  <path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+                </svg>
+                {pickLang({"zh-Hant":"篩選","zh-Hans":"筛选",en:"Filters",ja:"絞り込み",ko:"필터"},lang)}
+                {filterCount > 0 && <span>{filterCount}</span>}
+              </button>
+              <div id="result-options" data-open={filtersOpen}>
               <select
                 className="explore-select"
                 value={selectedCity}
@@ -2794,6 +2786,7 @@ export default function ExploreClient({
                   {pickLang(EXPLORE_COPY.chinaKitOnly, lang)}
                 </button>
               )}
+              </div>
             </div>
           </section>
         </>
@@ -2856,7 +2849,7 @@ export default function ExploreClient({
               })}
             </div>
             <div className="explore-metro-strip" aria-label={pickLang(EXPLORE_COPY.metroBridgesAria, lang)}>
-              <a className="explore-metro-strip__link" href={hrefWithLang("/metro", lang)}>
+              <a className="explore-metro-strip__link" href={metroHref(lang)}>
                 <span
                   className="explore-metro-bridge__dot explore-metro-bridge__dot--taipei"
                   aria-hidden="true"
@@ -2868,7 +2861,7 @@ export default function ExploreClient({
                   {pickLang(EXPLORE_COPY.taipeiBridgeDesc, lang)}
                 </span>
               </a>
-              <a className="explore-metro-strip__link" href={hrefWithLang("/shanghai", lang)}>
+              <a className="explore-metro-strip__link" href={contentHref("/shanghai", lang)}>
                 <span
                   className="explore-metro-bridge__dot explore-metro-bridge__dot--shanghai"
                   aria-hidden="true"
@@ -3007,26 +3000,9 @@ export default function ExploreClient({
 
           <div className="explore-results-meta" role="status">
             <span className="explore-results-meta__count">
-              {isLoadingCityShard
-                ? lang === "en"
-                  ? `Loading ${activeCityLabel.en} verified spots...`
-                  : lang === "ja"
-                    ? `${activeCityText}の認証済みスポットを読み込み中…`
-                    : lang === "ko"
-                      ? `${activeCityText} 검증된 장소 불러오는 중…`
-                      : lang === "zh-Hans"
-                        ? `加载 ${activeCityText} 无广核实地点中…`
-                        : `載入 ${activeCityLabel.zh} 無業配核實地點中…`
-                : isResolvingCreatorParam || isLoadingCreatorShards
-                  ? lang === "en"
-                    ? `Loading ${selectedCreator !== "all" ? selectedCreator : "creator"} verified spots...`
-                    : lang === "ja"
-                      ? `${selectedCreator !== "all" ? selectedCreator : "クリエイター"}のスポットを読み込み中…`
-                      : lang === "ko"
-                        ? `${selectedCreator !== "all" ? selectedCreator : "크리에이터"} 장소 불러오는 중…`
-                        : lang === "zh-Hans"
-                          ? `加载 ${selectedCreator !== "all" ? selectedCreator : "创作者"} 无广核实地点中…`
-                          : `載入 ${selectedCreator !== "all" ? selectedCreator : "創作者"} 無業配核實地點中…`
+              {waitingForResults
+                ? pickLang(EXPLORE_COPY.loadingPlaces, lang)
+                : searchFailed ? pickLang({ "zh-Hant": "搜尋暫時無法使用", "zh-Hans": "搜索暂时不可用", en: "Search unavailable", ja: "検索できません", ko: "검색할 수 없습니다" }, lang)
                   : lang === "en"
                     ? `Showing ${displayPlaces.length} verified ${displayPlaces.length === 1 ? "place" : "places"}`
                     : lang === "ja"
@@ -3035,7 +3011,7 @@ export default function ExploreClient({
                         ? `검증된 장소 ${displayPlaces.length}곳 표시 중`
                         : lang === "zh-Hans"
                           ? `当前显示 ${displayPlaces.length} 处无广核实地点`
-                          : `目前顯示 ${displayPlaces.length} 處無業配核實地點`}
+                          : `找到 ${displayPlaces.length} 處地點`}
             </span>
 
             <div className="explore-active-filters">
@@ -3066,19 +3042,16 @@ export default function ExploreClient({
             </div>
           </div>
 
-          {displayPlaces.length === 0 ? (
-            !(
-              liveSearchResponse?.status === "unverified_query" &&
-              !isLoadingLiveSearch &&
-              query.trim().length > 0
-            ) &&
-            (isLoadingCityShard ||
-              isResolvingCreatorParam ||
-              isLoadingCreatorShards ||
-              isLoadingLiveSearch ||
-              (isLoadingRemote && !liveSearchResponse)) ? (
-              <div className="explore-empty">
-                <p>{pickLang(EXPLORE_COPY.loadingPlaces, lang)}</p>
+          {displayPlaces.length === 0 || (missingLinkedPlace && waitingForResults) ? (
+            waitingForResults ? (
+              <div className="result-loading" aria-busy="true">
+                {[0,1,2,3].map(i => <div key={i} aria-hidden="true"><i/><i/><i/></div>)}
+              </div>
+            ) : searchFailed ? (
+              <div className="result-error">
+                <button type="button" onClick={() => window.location.reload()}>
+                  {pickLang({"zh-Hant":"重新搜尋","zh-Hans":"重新搜索",en:"Try again",ja:"再試行",ko:"다시 시도"},lang)}
+                </button>
               </div>
             ) : query.trim().length > 0 ? (
               <section className="explore-unverified" aria-live="polite">
@@ -3132,7 +3105,7 @@ export default function ExploreClient({
                                   {hasPlacePage ? (
                                     <a
                                       className="explore-card__title-link"
-                                      href={`/place/${place.savvy_place_id}`}
+                                      href={hrefWithLang(`/place/${place.savvy_place_id}`,lang)}
                                     >
                                       {place.canonical_name}
                                     </a>
@@ -3174,7 +3147,7 @@ export default function ExploreClient({
                                   {hasPlacePage && (
                                     <a
                                       className="explore-card__action-link"
-                                      href={`/place/${place.savvy_place_id}`}
+                                      href={hrefWithLang(`/place/${place.savvy_place_id}`,lang)}
                                     >
                                       {pickLang(EXPLORE_COPY.placeDetail, lang)}
                                     </a>
@@ -3224,7 +3197,7 @@ export default function ExploreClient({
             )
           ) : (
             <>
-              <div className="explore-grid">
+              <div className="explore-grid result-list">
                 {displayPlaces.slice(0, visibleCount).map((place, index) => {
               const cityLabel = getCityDisplayLabel(place.city);
               const categoryLabel =
@@ -3318,14 +3291,9 @@ export default function ExploreClient({
                           width={800}
                           height={500}
                         />
-                        <span className="explore-card__media-scrim" aria-hidden="true" />
-                        <span className="explore-card__media-pin">
-                          <span className="explore-card__pin-dot" aria-hidden="true" />
-                          <span>
-                            {preferEn ? cityLabel.en : cityLabel.zh}
-                            {place.district ? ` · ${place.district}` : ""}
-                          </span>
-                        </span>
+                        {place.cover_image.url.startsWith("/metro/images/") && (
+                          <span className="result-illustration">{pickLang({"zh-Hant":"料理示意","zh-Hans":"菜品示意",en:"Illustration",ja:"イメージ",ko:"예시 이미지"},lang)}</span>
+                        )}
                         {place.cover_image.source === "wikimedia_commons" &&
                           place.cover_image.attribution && (
                             <figcaption className="explore-card__credit">
@@ -3340,7 +3308,7 @@ export default function ExploreClient({
                           {hasPlacePage ? (
                             <a
                               className="explore-card__title-link"
-                              href={`/place/${place.savvy_place_id}`}
+                              href={hrefWithLang(`/place/${place.savvy_place_id}`,lang)}
                             >
                               {displayName}
                             </a>
@@ -3394,7 +3362,7 @@ export default function ExploreClient({
                           {hasPlacePage ? (
                             <a
                               className="explore-card__title-link"
-                              href={`/place/${place.savvy_place_id}`}
+                              href={hrefWithLang(`/place/${place.savvy_place_id}`,lang)}
                             >
                               {displayName}
                             </a>
@@ -3468,6 +3436,7 @@ export default function ExploreClient({
 
                   <div className="explore-card__body">
                     <UnbiasedConsensus
+                      resultPreview
                       savvyPlaceId={place.savvy_place_id}
                       regionJurisdiction={place.region_jurisdiction}
                       consensus={place.unbiased_consensus}
@@ -3566,7 +3535,7 @@ export default function ExploreClient({
                         {hasPlacePage && (
                           <a
                             className="explore-card__action-link"
-                            href={`/place/${place.savvy_place_id}`}
+                            href={hrefWithLang(`/place/${place.savvy_place_id}`,lang)}
                           >
                             {pickLang(EXPLORE_COPY.placeDetail, lang)}
                           </a>

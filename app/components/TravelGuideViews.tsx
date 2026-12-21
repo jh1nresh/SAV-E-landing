@@ -1,3 +1,5 @@
+import SectionMark from "./SectionMark";
+import TravelShelf from "./TravelShelf";
 import { notFound } from "next/navigation";
 import {
   EN_TRAVEL_ROOT,
@@ -28,6 +30,7 @@ import {
   getTravelMerchantLink,
   resolveAffiliateParagraphLink,
 } from "../../lib/affiliates";
+import DetailCover from "./DetailCover";
 import { getTravelCover } from "../../lib/editorial-covers";
 import { DUPLICATE_TRAVEL_CANONICAL_REDIRECTS } from "../../lib/canonical-redirects.mjs";
 import { SITE_ORIGIN } from "../../lib/site-content";
@@ -222,7 +225,7 @@ const ARTICLE_UI: Record<
     galleryHeading: "特展圖卡總覽",
     gallerySubtitle: (n) => `共 ${n} 張 · 左右滑看，點圖放大`,
     galleryRegion: "攻略圖卡，可左右捲動",
-    tldrHeading: "TL;DR 快速結論",
+    tldrHeading: "快速看重點",
     tocAria: "文章目錄",
     placesHeadingCn: "精選地點清單（含當地地址與導航）",
     placesHeadingOther: "精選地點清單（含當地地址與導航）",
@@ -412,6 +415,12 @@ export function TravelIndexView({ locale }: { locale: TravelLocale }) {
   const guides = guidesForLocale(locale).filter(
     (entry) => !Object.hasOwn(DUPLICATE_TRAVEL_CANONICAL_REDIRECTS, entry.slug),
   );
+  {
+    const picks = ["shanghai-streets-disney","taipei-traditional-breakfast","taipei-dec-2026-exhibitions"];
+    const rank = (slug:string) => picks.includes(slug) ? picks.indexOf(slug) : picks.length;
+    guides.sort((a,b)=>rank(a.slug)-rank(b.slug) ||
+      Number(getTravelCover(b.slug,b.region,b.city).kind==="photo")-Number(getTravelCover(a.slug,a.region,a.city).kind==="photo"));
+  }
   const url = `${SITE_ORIGIN}${copy.root}`;
   const itemPath = (slug: string) => travelPathForLocale(slug, locale);
 
@@ -453,32 +462,7 @@ export function TravelIndexView({ locale }: { locale: TravelLocale }) {
     ],
   };
 
-  return (
-    <main className="guide-shell" lang={locale}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
-      <a className="guide-back" href={copy.backHref}>{copy.backLabel}</a>
-      <header className="guide-header guide-header--index">
-        <div className="guide-header-top">
-          <p className="guide-eyebrow">{copy.eyebrow}</p>
-          <span className="guide-header-count">{copy.countLabel(guides.length)}</span>
-        </div>
-        <h1 className="guide-title">{copy.title}</h1>
-        <p className="guide-lead">{copy.lead}</p>
-      </header>
-      <nav className="guide-related guide-related--inline" aria-label={copy.relatedAria}>
-        <a href={copy.exploreHref}>{copy.exploreLabel}</a>
-        <a href={copy.metroHref}>{copy.metroLabel}</a>
-        <a href={copy.guidesHref}>{copy.guidesLabel}</a>
-        {locale === "zh-Hant" ? <a href="/zh-tw/posts">城市貼文</a> : null}
-        {otherLocales.map((code) => (
-          <a key={code} href={travelRootForLocale(code)} hrefLang={code} lang={code}>
-            {LOCALE_SWITCH_LABELS[code]} →
-          </a>
-        ))}
-      </nav>
-      {guides.length ? (
-        <div className="guide-grid">
-          {guides.map((guide, index) => {
+  const cards = guides.map((guide, index) => {
             const localized = pickLocalizedContent(guide, locale);
             const cover = getTravelCover(guide.slug, guide.region, guide.city);
             const coverAlt = isIntl
@@ -528,8 +512,38 @@ export function TravelIndexView({ locale }: { locale: TravelLocale }) {
                 </div>
               </a>
             );
-          })}
+          });
+  const related = (
+      <nav className="guide-related guide-related--inline" aria-label={copy.relatedAria}>
+        <a href={copy.exploreHref}>{copy.exploreLabel}</a>
+        <a href={copy.metroHref}>{copy.metroLabel}</a>
+        <a href={copy.guidesHref}>{copy.guidesLabel}</a>
+        {locale === "zh-Hant" ? <a href="/zh-tw/posts">城市貼文</a> : null}
+        {otherLocales.map((code) => (
+          <a key={code} href={travelRootForLocale(code)} hrefLang={code} lang={code}>
+            {LOCALE_SWITCH_LABELS[code]} →
+          </a>
+        ))}
+      </nav>
+  );
+  return (
+    <main className="guide-shell preview-index preview-travel" lang={locale}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
+      <a className="guide-back" href={copy.backHref}>{copy.backLabel}</a>
+      <header className="guide-header guide-header--index">
+        <div className="guide-header-top">
+          <p className="guide-eyebrow">{copy.eyebrow}</p>
+          <span className="guide-header-count">{copy.countLabel(guides.length)}</span>
         </div>
+        <h1 className="guide-title">{copy.title}<SectionMark kind="map"/></h1>
+        <p className="guide-lead">{locale === "zh-Hant" ? "從街邊早餐到週末小旅行，找下一趟出門的靈感。" : copy.lead}</p>
+      </header>
+      {guides.length ? (
+        <TravelShelf locale={locale} entries={guides.map(g=>{
+          const local=pickLocalizedContent(g,locale);
+          const region = local.region === "Taiwan" && !isIntl ? (isZhHans ? "台湾" : "台灣") : local.region;
+          return { region, title:[region,local.city,local.title,g.city,g.title].join(" ") };
+        })}>{cards}</TravelShelf>
       ) : (
         <section className="guide-section">
           <p>{copy.emptyText}</p>
@@ -570,6 +584,7 @@ export function TravelIndexView({ locale }: { locale: TravelLocale }) {
           </div>
         </section>
       )}
+      {related}
     </main>
   );
 }
@@ -931,7 +946,10 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
   };
 
   const isChineseRegion = guide.region === "中國" || guide.region === "台灣";
-  const placesHeading = isChineseRegion ? ui.placesHeadingCn : ui.placesHeadingOther;
+  const exhibitions = guide.slug === "taipei-dec-2026-exhibitions";
+  const placesHeading = exhibitions
+    ? (isIntl ? "Exhibition tickets & directions" : isZhHans ? "展览门票与交通" : "展覽門票與交通")
+    : isChineseRegion ? ui.placesHeadingCn : ui.placesHeadingOther;
   const merchantOpts = { locale } as const;
   let paragraphAffiliateCounter = 0;
 
@@ -941,6 +959,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
       <a className="guide-back" href={root}>{ui.backLabel}</a>
       <article>
         <header className="guide-header">
+          <div className="detail-intro">
           <p className="guide-eyebrow">{content.region} · {content.city}</p>
           <h1 className="guide-title">{content.title}</h1>
           <p className="guide-lead">{content.description}</p>
@@ -960,7 +979,21 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
               ))}
             </p>
           ) : null}
+          </div>
+          <DetailCover cover={getTravelCover(guide.slug, guide.region, guide.city)} locale={locale} />
         </header>
+        <div className="reading-layout">
+        <nav className="guide-toc" aria-label={ui.tocAria}>
+          <ol>
+            {guide.places?.length ? (
+              <li><a href="#places">{placesHeading}</a></li>
+            ) : null}
+            {content.sections.map((section, index) => (
+              <li key={section.heading}><a href={`#section-${index + 1}`}>{section.heading}</a></li>
+            ))}
+          </ol>
+        </nav>
+        <div className="reading-copy">
         {guide.images?.length ? (
           <PostGallery
             images={
@@ -992,16 +1025,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
           title={ui.pillCtaTitle(content.city)}
           variant="pill"
         />
-        <nav className="guide-toc" aria-label={ui.tocAria}>
-          <ol>
-            {guide.places?.length ? (
-              <li><a href="#places">{placesHeading}</a></li>
-            ) : null}
-            {content.sections.map((section, index) => (
-              <li key={section.heading}><a href={`#section-${index + 1}`}>{section.heading}</a></li>
-            ))}
-          </ol>
-        </nav>
+
         {guide.places?.length ? (
           <section className="guide-section" id="places">
             <h2>{placesHeading}</h2>
@@ -1019,11 +1043,14 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                   : isZhHans
                     ? toZhHans(place.curation)
                     : place.curation;
+                // Presale deadlines differ across shows. Keep the evergreen
+                // booking action separate from the dated presale details.
+                const ticketText = exhibitions
+                  ? place.ticketLabel?.replace("預售票", "門票")
+                  : place.ticketLabel;
                 const ticketLabel = isIntl
                   ? place.ticketLabelEn
-                  : isZhHans && place.ticketLabel
-                    ? toZhHans(place.ticketLabel)
-                    : place.ticketLabel;
+                  : isZhHans && ticketText ? toZhHans(ticketText) : ticketText;
                 const metroText = isIntl
                   ? place.metroEn
                   : isZhHans && place.metro
@@ -1263,6 +1290,8 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
             <TestList city={content.city} guideSlug={guide.slug} lang={locale} />
           </div>
         </aside>
+        </div>
+        </div>
       </article>
       <BookingCta
         surface="travel"

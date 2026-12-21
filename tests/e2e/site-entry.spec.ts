@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { noHorizontalOverflow } from "./helpers";
 
-const TAIPEI_HUB_H1 = "台北捷運美食攻略：依路線與出口找在地餐廳（2026）";
+const TAIPEI_HUB_H1 = "台北捷運美食";
 const SHANGHAI_HUB_H1 = "上海地鐵美食攻略（2026）";
 
 for (const width of [320, 1280]) {
@@ -17,18 +17,18 @@ for (const width of [320, 1280]) {
     await expect(page.locator("a.download-entry, .hero-stk")).toHaveCount(0);
     await expect(page.locator("nav.top")).toHaveCount(1);
     await expect(page.locator("footer.site")).toHaveCount(1);
-    await expect(page.locator('nav.top .editorial-tabs a[href="/explore"]')).toHaveText("探索");
+    await expect(page.locator('nav.top .editorial-tabs a[href="/?view=food"]')).toHaveText("探索");
     await expect(page.locator('nav.top .editorial-tabs a[href="/metro"]')).toHaveAttribute("aria-current", "page");
     await expect(page.locator('a.metro-city-switch-link[href="/shanghai"]')).toBeVisible();
     const langTrigger = page.locator("button[data-lang-trigger]");
     await langTrigger.press("Enter");
     await page.getByRole("option", { name: "English", exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.locator('nav.top .editorial-tabs a[href="/explore?lang=en"]')).toHaveText("Explore");
-    await expect(page.locator('nav.top .editorial-tabs a[href="/metro?lang=en"]')).toHaveText("Metro");
+    await expect(page.locator('nav.top .editorial-tabs a[href="/en?view=food"]')).toHaveText("Explore");
+    await expect(page.locator('nav.top .editorial-tabs a[href="/en/metro"]')).toHaveText("Metro");
     await expect(page.locator('nav.top .editorial-tabs a[href="/en/travel"]')).toHaveText("Travel");
-    await expect(page.locator('a.metro-city-switch-link[href="/shanghai?lang=en"]')).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Taipei MRT Food Guide: Local Eats by Line & Exit (2026)");
+    await expect(page.locator('a.metro-city-switch-link[href="#shanghai"]')).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Metro food guide");
     await noHorizontalOverflow(page);
   });
 }

@@ -165,11 +165,12 @@ test("Gate 3: every inner Next.js page enforces single-chrome and canonical <mai
   assert.ok(pageFiles.length >= 16, `Expected >=16 inner page.tsx routes, found ${pageFiles.length}`);
 
   const delegateMap = {
-    "app/page.tsx": ["app/components/ExploreHomeView.tsx"],
-    "app/zh-cn/page.tsx": ["app/components/ExploreHomeView.tsx"],
-    "app/en/page.tsx": ["app/components/ExploreHomeView.tsx"],
-    "app/ja/page.tsx": ["app/components/ExploreHomeView.tsx"],
-    "app/ko/page.tsx": ["app/components/ExploreHomeView.tsx"],
+    "app/discover/[lang]/page.tsx": ["app/components/FoodHome.tsx"],
+    "app/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
+    "app/zh-cn/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
+    "app/en/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
+    "app/ja/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
+    "app/ko/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
     "app/app/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
     "app/zh-cn/app/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
     "app/en/app/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
@@ -203,6 +204,7 @@ test("Gate 3: every inner Next.js page enforces single-chrome and canonical <mai
     "app/ko/guides/page.tsx": ["app/components/LocalizedGuidesViews.tsx"],
   };
   const landingRoutes = new Set([
+    "app/page.tsx", "app/en/page.tsx", "app/zh-cn/page.tsx", "app/ja/page.tsx", "app/ko/page.tsx",
     "app/app/page.tsx",
     "app/zh-cn/app/page.tsx",
     "app/en/app/page.tsx",
@@ -216,14 +218,15 @@ test("Gate 3: every inner Next.js page enforces single-chrome and canonical <mai
   for (const relPath of pageFiles) {
     const src = readRel(relPath);
     const delegates = (delegateMap[relPath] ?? []).map(readRel);
+    const isFood = relPath === "app/discover/[lang]/page.tsx";
     const isLandingRoute = landingRoutes.has(relPath);
     violations.push(
       ...checkPageSingleChromeAndShell(
         relPath,
         src,
         [src, ...delegates],
-        isLandingRoute ? landingMainRe : undefined,
-        isLandingRoute ? "sl-page|sl-ea-page" : "guide-shell|legal",
+        isLandingRoute ? landingMainRe : isFood ? /<main\b[^>]*className="food-home"/ : undefined,
+        isLandingRoute ? "sl-page|sl-ea-page" : isFood ? "food-home" : "guide-shell|legal",
       ),
     );
   }
@@ -254,6 +257,8 @@ test("Gate 4: 100% of JSX classes in /explore/[city] and ExplorePlannerPanel hav
   const cityPage = readRel("app/explore/[city]/page.tsx");
   const plannerPanel = readRel("app/explore/ExplorePlannerPanel.tsx");
   const combinedCss = [
+    "app/editorial-details.css",
+    "app/editorial-sections.css",
     "app/globals.css",
     "app/sakura-editorial.css",
     "app/zh-tw/guides/guides.css",
@@ -299,16 +304,21 @@ test("Gate 5: Emil Design Engineering motion & reduced-motion invariants across 
   assert.match(sakuraTheme, /@starting-style\s*\{[\s\S]*?\.lang-menu:not\(\[hidden\]\)[\s\S]*?scale\(0\.95\)/);
 });
 
-test("Gate 6: Home (/) lightweight Explore Home + legacy hash redirects AND /app Kree8 iOS showcase stay intact", () => {
+test("Gate 6: Home (/) App showcase and food discovery + legacy hash redirects AND /app Kree8 iOS showcase stay intact", () => {
   const homePage = readRel("app/page.tsx");
   const exploreHomeView = readRel("app/components/ExploreHomeView.tsx");
   const appPage = readRel("app/app/page.tsx");
   const appShowcase = readRel("app/components/AppShowcasePage.tsx");
   const landingClient = readRel("app/landing/LandingClient.tsx");
 
-  // Home (/) is pure SSR Curated Explore Home (no ExploreClient bloat) with legacy hash redirects
+  // Home (/) is a static app showcase (no ExploreClient bloat) with legacy hash redirects
   assert.match(homePage, /export async function generateMetadata/);
-  assert.match(homePage, /ExploreHomeView/);
+  assert.match(homePage, /AppShowcaseView home/);
+  assert.match(homePage, /getAppShowcaseMetadata/);
+  assert.match(appShowcase, /LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT/);
+  const discovery = readRel("app/discover/[lang]/page.tsx");
+  assert.match(discovery, /<FoodHome locale=/);
+  assert.doesNotMatch(discovery, /ExploreClient/);
   assert.doesNotMatch(homePage, /ExploreClient/);
   assert.doesNotMatch(exploreHomeView, /ExploreClient/);
   assert.match(exploreHomeView, /trips\|new-trip\|trip\\\\\/\[\^\?\\\\s\]\+\|collection\|atlas\|journey/);

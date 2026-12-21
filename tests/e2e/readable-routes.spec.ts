@@ -89,7 +89,7 @@ test('discover moves to the metro hub while keeping query state and guide links'
   expect(sitemap).toContain('<loc>' + origin + '/shanghai</loc>');
   await page.goto('/metro');
   await expect(page.locator('main h1:visible')).toHaveCount(1);
-  await expect(page.locator('main h1')).toHaveText('台北捷運美食攻略：依路線與出口找在地餐廳（2026）');
+  await expect(page.locator('main h1')).toHaveText('台北捷運美食');
   await expect(page.locator('.metro-search-panel')).toBeVisible();
   await expect(page.locator('#taipei a.metro-station-card[href="/metro/shuanglian"]').first()).toBeVisible();
   await page.locator('.metro-line-chips button.metro-line-chip', { hasText: '紅線' }).click();

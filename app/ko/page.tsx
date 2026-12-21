@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { ExploreHomeView, getExploreHomeMetadata } from "../components/ExploreHomeView";
+import { AppShowcaseView, getAppShowcaseMetadata } from "../components/AppShowcasePage";
 
-export const metadata: Metadata = getExploreHomeMetadata("ko");
+export async function generateMetadata(): Promise<Metadata> {
+  return getAppShowcaseMetadata("ko", true);
+}
 
-export default function KoHomePage() {
-  return <ExploreHomeView locale="ko" />;
+export default function HomePage() {
+  return <AppShowcaseView home locale="ko" />;
 }

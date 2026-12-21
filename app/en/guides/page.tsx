@@ -50,7 +50,7 @@ export default function EnglishGuidesIndex() {
   };
 
   return (
-    <main className="guide-shell" lang="en">
+    <main className="guide-shell preview-index" lang="en">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeGuideSchema(schema) }}

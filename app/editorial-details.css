@@ -1,0 +1,193 @@
+/* Shared reading and destination pages. */
+main.guide-shell:is(.guide-article,.detail-station,.place-shell,.detail-city) {
+  --editorial-serif:var(--savvy-type);
+  --gutter:clamp(36px,6vw,80px);
+  --detail-gap:clamp(24px,3vw,42px);
+  width:min(1180px,100% - var(--gutter));
+  max-width:none;
+  padding:24px 0 72px;
+  margin:0 auto;
+  font-family:var(--savvy-type);
+}
+main.guide-shell:is(.guide-article,.detail-station,.place-shell,.detail-city) .guide-header {
+  margin:0 0 var(--detail-gap);
+  padding:0;
+  background:var(--paper);border:none;box-shadow:none;border-radius:0;
+}
+main.guide-shell :is(.detail-intro,.reading-copy) {min-width:0}
+main.guide-shell .guide-header:has(>.detail-intro) {
+  display:grid;gap:clamp(28px,4.5vw,72px);align-items:center;
+}
+main.guide-shell .guide-header:has(>.detail-intro + *) {
+  grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+}
+main.guide-shell:is(.guide-article,.detail-station,.place-shell,.detail-city) :is(.guide-back,.place-breadcrumb){
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:fit-content;margin:0 0 22px;
+  text-decoration:none;font:600 14px/1.55 var(--savvy-type);color:var(--muted);
+}
+main.guide-shell :is(.guide-back,.place-breadcrumb a):hover {color:var(--ink-accent)}
+main.guide-shell:is(.guide-article,.detail-station,.place-shell,.detail-city) .guide-header .guide-title {
+  font:700 clamp(36px,4.3vw,62px)/1.18 var(--savvy-type);letter-spacing:-.048em;
+  color:var(--ink);margin:10px 0 0;text-wrap:balance;overflow-wrap:anywhere;
+}
+main.guide-shell.guide-article .guide-header .guide-title {
+  font-size:clamp(32px,3.22vw,46px);line-height:1.25;letter-spacing:-.033em;
+}
+main.guide-shell .detail-intro .guide-eyebrow {
+  color:var(--ink-accent);font:700 15px/1.4 var(--savvy-type);margin:0;letter-spacing:.01em;
+}
+main.guide-shell .detail-intro .guide-lead,main.guide-article .guide-header .guide-lead {
+  font:450 clamp(16px,1.25vw,18px)/1.75 var(--savvy-type);margin:18px 0 0;color:var(--muted);
+  max-width:58ch;overflow-wrap:anywhere;
+}
+main.guide-shell .detail-intro .guide-small {margin:16px 0 0;font-size:14px;color:var(--muted)}
+main.guide-shell .detail-intro .guide-lang-switch {margin:10px 0 0;font-size:14px}
+main.guide-shell .detail-cover {
+  position:relative;margin:0;overflow:hidden;border-radius:18px;
+  aspect-ratio:1.46;background:var(--sakura-wash);
+}
+main.guide-shell .detail-cover img {display:block;width:100%;height:100%;object-fit:cover}
+main.guide-shell .detail-cover figcaption {
+  position:absolute;inset:auto 14px 14px auto;max-width:85%;background:rgba(0,0,0,.68);
+  color:white;border-radius:10px;padding:5px 10px;font:500 12px/1.5 var(--savvy-type);
+}
+.detail-plate,.detail-location {
+  background:var(--sakura-wash);border-radius:18px;padding:clamp(22px,3vw,40px);
+}
+.detail-plate {
+  display:flex;justify-content:center;align-items:center;aspect-ratio:1.58;
+  color:var(--ink);font:800 clamp(56px,7vw,104px)/1 var(--savvy-type);letter-spacing:-.06em;
+}
+.detail-plate .section-mark {width:.68em;height:.68em;transform:rotate(12deg)}
+/* Cap the text measure independently of the gallery. */
+main.guide-shell.guide-article > article > :not(:has(>.detail-intro),.reading-layout),
+main.guide-shell.guide-article > :is(.guide-related,.booking-cta) {
+  max-width:790px;margin-inline:auto;
+}
+main.guide-article .reading-layout {
+  display:grid;grid-template-columns:minmax(210px, .36fr) minmax(0,1fr);
+  gap:clamp(30px,5vw,72px);align-items:start;
+  padding-top:var(--detail-gap);border-top:1px solid var(--line);
+}
+main.guide-article .reading-layout .guide-toc {
+  position:sticky;top:88px;max-height:calc(100dvh - 110px);overflow:auto;
+  border:0;background:none;padding:0 12px 0 0;box-shadow:none;border-radius:0;margin:0;
+}
+main.guide-article .reading-layout .guide-toc:before {
+  content:attr(aria-label);display:block;font-weight:700;font-size:18px;margin-bottom:14px;
+}
+main.guide-article .reading-layout .guide-toc ol {
+  list-style:decimal-leading-zero;padding:0 0 0 28px;margin:0;color:var(--ink-accent);font:650 14px/1.55 var(--savvy-type)
+}
+main.guide-article .reading-layout .guide-toc a {text-decoration:none;color:var(--muted);padding:6px 0 6px 6px;font-weight:500}
+main.guide-article .reading-layout .guide-toc a:hover {color:var(--ink-accent)}
+main.guide-article .reading-copy {max-width:790px}
+main.guide-article .guide-tldr, main.guide-article section[aria-labelledby="post-tldr-heading"] {
+  background:var(--sakura-wash);padding:clamp(18px,2.2vw,30px);border:0;border-radius:16px;box-shadow:none;
+  margin-block:0 24px;
+}
+main.guide-article :is(.guide-section,.guide-tldr) :is(p,li) {font:450 17px/1.88 var(--savvy-type);letter-spacing:.004em}
+main.guide-article :is(.guide-section,.guide-tldr) > :last-child {margin-bottom:0}
+main.guide-shell:is(.guide-article,.detail-station,.place-shell,.detail-city) :is(.guide-section h2,.place-section-card__title,.explore-hub-section-title,.guide-related h2,.explore-faq h2){
+  font:700 clamp(23px,2.1vw,30px)/1.36 var(--savvy-type);letter-spacing:-.025em;margin-top:0;
+}
+main.guide-article :is(.guide-tldr h2,#post-tldr-heading) {
+  color:var(--ink-accent);font:700 21px/1.4 var(--savvy-type);margin:0 0 10px;
+}
+main.guide-article .guide-section {scroll-margin-top:88px}
+main.guide-article .guide-place-card,main.detail-station .food-shops .guide-card,main.detail-city .explore-card {
+  border:1px solid var(--line);border-radius:16px;box-shadow:none;
+}
+/* Place, city and metro pages */
+main.detail-station .food-breadcrumbs {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 22px;font:600 14px/1.55 var(--savvy-type);color:var(--muted)}
+main.detail-station .food-breadcrumbs a {text-decoration:none}
+main.detail-station .food-breadcrumbs a:hover {color:var(--ink-accent)}
+main.detail-station .food-breadcrumbs a[lang] {margin-left:auto}
+main.detail-station .food-breadcrumbs span:nth-last-child(2) {display:none}
+@media (max-width:700px) {
+  main.detail-station .food-breadcrumbs :is([aria-current],span:nth-child(4)) {display:none}
+}
+main.detail-station .food-quick-index {border-top:1px solid var(--line);padding-top:var(--detail-gap)}
+main.detail-station .food-intro {margin-top:8px}
+main.detail-station .food-shops .guide-card h2 {font:700 23px/1.35 var(--savvy-type)}
+main.place-shell .place-hero-sub {margin:6px 0 0;color:var(--muted);font-size:17px}
+.detail-english {margin-top:10px;font-size:14px;cursor:pointer}
+.detail-english p {line-height:1.55}
+.detail-access {display:flex;align-items:center;gap:8px;margin:16px 0 0;font-weight:600}
+.detail-location .section-mark,.detail-access .section-mark {margin:0;flex-shrink:0}
+.detail-access .section-mark {width:22px;height:22px;transform:none}
+.detail-location .section-mark {width:46px;height:46px}
+.detail-location h2 {font:700 26px/1.35 var(--savvy-type);margin:16px 0 12px}
+.detail-location p {margin:6px 0;line-height:1.65}
+.detail-location small {display:block;margin-top:14px;color:var(--muted)}
+main.guide-shell:is(.detail-city,.place-shell) .explore-hub-cta-row {
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:24px 0 0;
+}
+main.guide-shell:is(.detail-city,.place-shell) .explore-hub-cta-row a {
+  padding:0 17px;min-height:46px;border-radius:999px;font:650 15px/1.3 var(--savvy-type);
+  display:flex;align-items:center;justify-content:center;text-decoration:none;
+}
+main.guide-shell:is(.detail-city,.place-shell) .explore-hub-cta-row .guide-button {
+  color:var(--paper);background:var(--ink);border:1px solid var(--ink);
+}
+main.guide-shell:is(.detail-city,.place-shell) .explore-hub-cta-row a:hover {background:var(--ink-accent);color:white}
+main.guide-shell:is(.detail-city,.place-shell) .explore-stats {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:22px 0;margin:0 0 32px;
+  border-block:1px solid var(--line);gap:0;
+}
+main.guide-shell:is(.detail-city,.place-shell) .explore-stat {
+  border:0;background:none;border-radius:0;padding:0 clamp(10px,2vw,34px);
+}
+main.guide-shell:is(.detail-city,.place-shell) .explore-stat + .explore-stat {border-left:1px solid var(--line)}
+main.guide-shell:is(.detail-city,.place-shell) .explore-stat__num {font:700 clamp(23px,2.1vw,32px)/1.3 var(--savvy-type);letter-spacing:-.03em}
+main.guide-shell:is(.detail-city,.place-shell) .explore-stat__label {font-size:14px}
+main.place-shell .place-section-card {
+  margin:0 0 32px;padding:0 0 32px;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:none;
+}
+main.place-shell .place-facts-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+main.place-shell .place-fact dt {font:500 14px/1.4 var(--savvy-type);color:var(--muted)}
+main.place-shell .place-fact dd {font:600 16px/1.6 var(--savvy-type)}
+main.place-shell .place-dish-card__local {order:-1;font-size:17px;color:var(--ink);font-weight:650}
+main.place-shell .place-dish-card__en:has(+span) {font-size:14px;color:var(--muted);font-weight:450}
+@media (max-width:900px) {
+  main.guide-shell .guide-header:has(>.detail-intro + *),main.guide-article .reading-layout {grid-template-columns:minmax(0,1fr);gap:22px}
+  main.guide-shell .detail-cover {aspect-ratio:1.93}
+  main.guide-article .reading-layout .guide-toc {position:static;max-height:none;overflow:visible}
+  main.guide-article .reading-layout .guide-toc ol {display:flex;gap:8px;overflow:auto;list-style:none;padding:0 0 6px}
+  main.guide-article .reading-layout .guide-toc a {display:block;white-space:nowrap;max-width:72vw;overflow:hidden;text-overflow:ellipsis;padding:10px 14px;border:1px solid var(--line);border-radius:24px;color:var(--ink)}
+  main.guide-article .reading-layout .guide-toc:before {margin-bottom:10px}
+  main.guide-article .reading-copy {max-width:none}
+  main.place-shell .place-facts-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px) {
+  main.guide-shell:is(.guide-article,.detail-station,.place-shell,.detail-city) {padding-top:16px}
+  main.guide-shell:is(.guide-article,.detail-station,.place-shell,.detail-city) .guide-header .guide-title {font-size:34px;line-height:1.27}
+  main.guide-shell.guide-article .guide-header .guide-title {font-size:28px}
+  main.guide-shell .detail-intro .guide-lead {margin-top:12px;font-size:16px}
+  main.guide-shell .detail-cover {aspect-ratio:1.65;border-radius:14px}
+  main.guide-shell .detail-plate {display:none}
+  main.guide-shell:is(.detail-city,.place-shell) .explore-hub-cta-row {gap:7px;margin-top:18px}
+  main.guide-shell:is(.detail-city,.place-shell) .explore-hub-cta-row a {padding:0 12px;font-size:14px;min-height:44px}
+  main.guide-shell:is(.detail-city,.place-shell) .explore-stats {grid-template-columns:1fr 1fr;row-gap:18px;padding:18px 0}
+  main.guide-shell:is(.detail-city,.place-shell) .explore-stat:nth-child(odd) {border:none;padding-left:0}
+  main.place-shell .place-facts-grid {grid-template-columns:1fr;gap:16px}
+  main.guide-article :is(.guide-section,.guide-tldr) :is(p,li) {font-size:16px}
+}
+
+main.guide-shell.guide-article:not(:has(.detail-intro)) {max-width:790px}
+main.guide-shell.guide-article:not(:has(.reading-layout)) .guide-toc {box-shadow:none;border-color:var(--line);border-radius:16px}
+main.detail-city .explore-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+main.detail-city .explore-card__title {font:700 24px/1.3 var(--savvy-type)}
+main.detail-city .explore-card .consensus-box {background:var(--sakura-wash);border-radius:12px;padding:16px}
+main.detail-city .explore-card .consensus-box ul {overflow-wrap:anywhere}
+main.detail-city .explore-card__facts {font-size:15px}
+@media (max-width:820px) {
+  main.detail-city .explore-grid {grid-template-columns:minmax(0,1fr)}
+}
+main.detail-station .metro-station-strip {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:12px}
+main.detail-station .metro-station-strip--1 {grid-template-columns:1fr}
+main.detail-station .metro-strip-frame {border-radius:14px;overflow:hidden}
+main.detail-station .metro-strip-frame img {display:block;width:100%;height:auto;aspect-ratio:1.6;object-fit:cover}
+main.detail-station .metro-strip-caption {font:600 14px/1.5 var(--savvy-type)}
+main.preview-index a.guide-card h2 {font:650 21px/1.38 var(--savvy-type)}
+main.guide-shell.guide-article .guide-header:not(:has(.detail-intro)) {margin-top:26px}

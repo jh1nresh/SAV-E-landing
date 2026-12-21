@@ -1,3 +1,5 @@
+import MetroDirectory from "../../components/MetroDirectory";
+import SectionMark from "../../components/SectionMark";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import {
@@ -172,7 +174,7 @@ export default function EnglishMetroDirectoryPage() {
   });
 
   return (
-    <main className="guide-shell metro-food metro-hub">
+    <main className="guide-shell metro-food metro-hub preview-metro">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
@@ -185,7 +187,7 @@ export default function EnglishMetroDirectoryPage() {
       <header className="guide-header metro-hub-header">
         <p className="guide-eyebrow">SAVVY METRO FOOD GUIDE</p>
         <h1 className="guide-title">
-          Taipei &amp; Shanghai MRT Food Guide (2026)
+          Metro food guide<SectionMark kind="train"/>
         </h1>
         <p className="guide-lead">
           {totalShops} verified local eateries across {taipeiStations.length} Taipei MRT stations
@@ -228,24 +230,7 @@ export default function EnglishMetroDirectoryPage() {
         </div>
       </nav>
 
-      <nav className="metro-search-panel" aria-label="Jump to MRT line on this page">
-        <div className="metro-line-chips">
-          {taipeiLineGroups.map(({ line, stations }) => (
-            <a key={line.code} className="metro-line-chip" href={`#line-${line.code}`}>
-              <span
-                className="metro-line-dot"
-                style={{ backgroundColor: line.color }}
-                aria-hidden="true"
-              />
-              {line.shortNameEn} ({stations.length})
-            </a>
-          ))}
-          <a className="metro-line-chip" href="#shanghai">
-            Shanghai ({shanghaiStations.length})
-          </a>
-        </div>
-      </nav>
-
+      <MetroDirectory stations={allStations} locale="en">
       <div id="taipei" className="metro-line-sections">
         {taipeiLineGroups.map(({ line, stations }, groupIdx) => {
           const photoStations = stations.filter((s) => Boolean(shopPhoto(s, s.shops[0])));
@@ -334,6 +319,7 @@ export default function EnglishMetroDirectoryPage() {
         </section>
       </div>
 
+      </MetroDirectory>
       <p className="guide-small metro-hub-disclaimer">{FOOD_DISCLAIMER_EN}</p>
 
       {relatedTravelGuides.length > 0 && (

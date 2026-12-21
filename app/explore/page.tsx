@@ -12,6 +12,7 @@ import {
 import { safeJsonLd } from "../../lib/metro-guide.mjs";
 import { getFoodStations, getShanghaiFoodStations } from "../../lib/metro";
 import { SITE_ORIGIN } from "../../lib/site-content";
+import { parseSiteLangStrict } from "../site";
 import {
   getInitialFeaturedSocialPlaces,
   getSocialPlaceSummary,
@@ -32,7 +33,9 @@ export const metadata: Metadata = guideMetadata(
   "/explore",
 );
 
-export default function ExplorePage() {
+export default async function ExplorePage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
+  const params = await searchParams;
+  const query = Array.isArray(params.q) ? params.q[0] : params.q;
   const socialSummary = getSocialPlaceSummary();
   const initialPlaces = getInitialFeaturedSocialPlaces(16).map((place) => ({
     ...place,
@@ -70,6 +73,11 @@ export default function ExplorePage() {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
       />
       <ExploreClient
+        initialLang={parseSiteLangStrict(Array.isArray(params.lang) ? params.lang[0] : params.lang)}
+        initialQuery={query?.trim()}
+        initialCity={Array.isArray(params.city) ? params.city[0] : params.city}
+        initialPlaceId={Array.isArray(params.place) ? params.place[0] : params.place}
+        initialPlanner={params.tab === "planner"}
         initialPlaces={initialPlaces}
         creators={creators}
         cities={cities}

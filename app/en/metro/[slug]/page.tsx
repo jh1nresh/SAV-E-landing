@@ -355,7 +355,7 @@ export default async function EnglishStationPage({
   );
 
   return (
-    <main className="guide-shell metro-food metro-detail">
+    <main className="guide-shell metro-food metro-detail detail-station">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
@@ -382,7 +382,7 @@ export default async function EnglishStationPage({
         className="guide-header metro-detail-header"
         style={{ "--metro-track": trackAccent } as CSSProperties}
       >
-        <div className="metro-detail-track" aria-hidden="true" />
+        <div className="detail-intro">
         <h1 className="guide-title">{enHeading}</h1>
         <p className="guide-lead food-intro">{enIntro}</p>
 
@@ -436,7 +436,8 @@ export default async function EnglishStationPage({
           <p className="guide-small">{FOOD_DISCLAIMER_EN}</p>
         </div>
 
-        {stripPhotos.length >= 2 && (
+        </div>
+        {stripPhotos.length > 0 && (
           <div
             className={`metro-station-strip metro-station-strip--${stripPhotos.length}`}
             aria-label="Featured dishes near this station"

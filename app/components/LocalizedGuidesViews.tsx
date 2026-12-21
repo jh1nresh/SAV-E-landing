@@ -207,7 +207,7 @@ export function LocalizedGuidesIndexView({ locale }: { locale: LocalizedGuidesLo
   };
 
   return (
-    <main className="guide-shell" lang={locale}>
+    <main className="guide-shell preview-index" lang={locale}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeGuideSchema(schema) }}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { hrefWithLang, pickLang, type SiteLang } from "../site";
+import { metroHref, hrefWithLang, pickLang, type SiteLang } from "../site";
 import { useSiteLang } from "../SiteChrome";
 
 export type MetroLineMeta = {
@@ -28,6 +28,8 @@ export type MetroLineSectionGroup = {
 };
 
 export type MetroSearchItem = {
+  photo?: string;
+  display?: string;
   /** Station slug */
   s: string;
   /** Station display name without 站 suffix if needed */
@@ -232,7 +234,8 @@ function StationCard({
   const countText = station.k ? formatSpotCount(station.k, lang) : null;
 
   return (
-    <a className="metro-station-card" href={hrefWithLang(`/metro/${station.s}`, lang)}>
+    <a className="metro-station-card" href={metroHref(lang)+"/"+station.s}>
+      {station.photo && <img className="station-photo" src={station.photo} alt="" width={108} height={108} loading="lazy"/>}
       <div className="metro-card-top">
         <div className="metro-card-badges">
           {station.l.map((code) => {
@@ -254,7 +257,7 @@ function StationCard({
         {priceTag && <span className="metro-price-tag">{priceTag}</span>}
       </div>
       <h3>
-        {stationTitle}
+        {station.display ?? stationTitle}
         {countText ? <small>{countText}</small> : null}
       </h3>
       {exitTag && <span className="metro-exit-tag">{exitTag}</span>}

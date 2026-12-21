@@ -5,7 +5,9 @@ const LANGUAGES = [
   {
     code: "zh-Hant",
     option: "繁體中文",
-    metroH1: "台北捷運美食攻略：依路線與出口找在地餐廳（2026）",
+    metroPath: "/metro",
+    nativeMetroH1: "台北捷運美食",
+    legacyMetroH1: "台北捷運美食",
     shanghaiH1: "上海地鐵美食攻略（2026）",
     exploreH1: "無業配真話與必點",
     aboutH1: "關於 Savvy",
@@ -14,7 +16,9 @@ const LANGUAGES = [
   {
     code: "zh-Hans",
     option: "简体中文",
-    metroH1: "台北捷运美食攻略：按线路与出口找地道餐厅（2026）",
+    metroPath: "/zh-cn/metro",
+    nativeMetroH1: "地铁美食",
+    legacyMetroH1: "台北捷运美食攻略：按线路与出口找地道餐厅（2026）",
     shanghaiH1: "上海地铁美食攻略（2026）",
     exploreH1: "无广真话与必点",
     aboutH1: "关于 Savvy",
@@ -23,7 +27,9 @@ const LANGUAGES = [
   {
     code: "en",
     option: "English",
-    metroH1: "Taipei MRT Food Guide: Local Eats by Line & Exit (2026)",
+    metroPath: "/en/metro",
+    nativeMetroH1: "Metro food guide",
+    legacyMetroH1: "Taipei MRT Food Guide: Local Eats by Line & Exit (2026)",
     shanghaiH1: "Shanghai Metro Food Guide (2026)",
     exploreH1: "unbiased consensus",
     aboutH1: "About Savvy",
@@ -32,7 +38,9 @@ const LANGUAGES = [
   {
     code: "ja",
     option: "日本語",
-    metroH1: "台北MRTグルメガイド：路線・出口別に探す人気店（2026）",
+    metroPath: "/ja/metro",
+    nativeMetroH1: "駅近グルメ",
+    legacyMetroH1: "台北MRTグルメガイド：路線・出口別に探す人気店（2026）",
     shanghaiH1: "上海地下鉄グルメガイド（2026）",
     exploreH1: "PR抜きの本音",
     aboutH1: "Savvy について",
@@ -41,7 +49,9 @@ const LANGUAGES = [
   {
     code: "ko",
     option: "한국어",
-    metroH1: "타이베이 MRT 맛집 가이드: 노선·출구별 로컬 맛집 (2026)",
+    metroPath: "/ko/metro",
+    nativeMetroH1: "역 주변 맛집",
+    legacyMetroH1: "타이베이 MRT 맛집 가이드: 노선·출구별 로컬 맛집 (2026)",
     shanghaiH1: "상하이 지하철 맛집 가이드 (2026)",
     exploreH1: "광고 없는 진짜 후기",
     aboutH1: "Savvy 소개",
@@ -62,12 +72,9 @@ test("5-language selector switches language, updates html[lang], and persists ac
     await expect(listbox).toBeVisible();
     await listbox.getByRole("option", { name: item.option, exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", item.code);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(item.metroH1);
-    if (item.code === "zh-Hant") {
-      expect(new URL(page.url()).searchParams.get("lang")).toBeNull();
-    } else {
-      expect(new URL(page.url()).searchParams.get("lang")).toBe(item.code);
-    }
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(item.nativeMetroH1);
+    expect(new URL(page.url()).pathname).toBe(item.metroPath);
+    expect(new URL(page.url()).searchParams.get("lang")).toBeNull();
     await noHorizontalOverflow(page);
   }
 
@@ -75,15 +82,17 @@ test("5-language selector switches language, updates html[lang], and persists ac
   await trigger.click();
   await page.getByRole("option", { name: "日本語", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
-  await page.locator('a.metro-city-switch-link[href="/shanghai?lang=ja"]').click();
-  await expect(page).toHaveURL(/\/shanghai\?lang=ja$/);
+  await page.locator('a.metro-city-switch-link[href="#shanghai"]').click();
+  await expect(page).toHaveURL(/\/ja\/metro#shanghai$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(LANGUAGES[3].shanghaiH1);
+  await expect(page.locator("#shanghai h2").first()).toHaveText("上海地下鉄グルメガイド");
 
-  await page.locator('nav.top .editorial-tabs a[href="/explore?lang=ja"]').click();
+  await page.locator('nav.top .editorial-tabs a[href="/ja?view=food"]').click();
+  await expect(page.locator(".fh-intro h1")).toContainText("何食べる？");
+  await page.locator('.fh-heading a[href="/explore?lang=ja"]').click();
   await expect(page).toHaveURL(/\/explore\?lang=ja$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(LANGUAGES[3].exploreH1);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("お店を探す");
 
   await page.locator('footer.site a[href="/about?lang=ja"]').click();
   await expect(page).toHaveURL(/\/about\?lang=ja$/);
@@ -130,7 +139,7 @@ test("mobile 320px header fits 5-language selector across all languages", async 
   for (const item of LANGUAGES) {
     await page.goto(item.code === "zh-Hant" ? "/metro" : `/metro?lang=${item.code}`);
     await expect(page.locator("html")).toHaveAttribute("lang", item.code);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(item.metroH1);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(item.legacyMetroH1);
     await noHorizontalOverflow(page);
   }
 });

@@ -10,6 +10,8 @@ import {
 } from "react";
 import {
   APP_STORE_URL,
+  contentHref,
+  discoveryHref,
   TESTFLIGHT_URL,
   hrefWithLang,
   pickLang,
@@ -969,6 +971,10 @@ export function LandingClient() {
                 <ArrowRightIcon />
               </span>
             </a>
+            <a className="savvy-browse" href={discoveryHref(lang)}>
+              <BilingualText zh="先逛美食地圖" zhHans="探索美食地图" en="Explore the map" ja="地図を見る" ko="지도 둘러보기" />
+              <ArrowRightIcon />
+            </a>
           </div>
         </div>
 
@@ -1383,13 +1389,7 @@ export function LandingClient() {
 
           <div className="sl-filmstrip-grid">
             {EDITORIAL_DESTINATIONS.map((dest) => {
-              const targetHref = dest.enHref
-                ? lang === "en"
-                  ? dest.enHref
-                  : lang === "ja" || lang === "ko"
-                    ? hrefWithLang(dest.enHref, lang)
-                    : hrefWithLang(dest.href, lang)
-                : hrefWithLang(dest.href, lang);
+              const targetHref = contentHref(dest.href, lang);
 
               return (
                 <a className="sg-directory-card" href={targetHref} key={dest.id}>

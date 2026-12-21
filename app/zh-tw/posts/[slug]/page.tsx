@@ -1,3 +1,4 @@
+import { localizedUI, postLabels, type LocaleQuery } from "../../../components/local-ui";
 import { notFound } from "next/navigation";
 import {
   POSTS_ROOT,
@@ -17,11 +18,13 @@ import { SITE_ORIGIN } from "../../../../lib/site-content";
 import { guideHeading, safeJsonLd } from "../../../../lib/metro-guide.mjs";
 import BookingCta from "../../../components/BookingCta";
 import EmailCaptureBar from "../../../components/EmailCaptureBar";
+import DetailCover from "../../../components/DetailCover";
+import { getPostCover } from "../../../../lib/editorial-covers";
 import PostGallery from "../../../components/PostGallery";
 import "../../guides/guides.css";
 import "../post-gallery.css";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { searchParams: LocaleQuery; params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -111,6 +114,8 @@ export async function generateMetadata(props: Props) {
 }
 
 export default async function PostPage(props: Props) {
+  const {lang,link,local,text,international} = localizedUI(await props.searchParams);
+  const labels = postLabels(lang);
   const post = await getPost(props);
   const seo = POST_SEO_OVERRIDES[post.slug];
   const canonical = SITE_ORIGIN + postPath(post);
@@ -274,39 +279,42 @@ export default async function PostPage(props: Props) {
   const showMidArticleCta = !hasCustomCta && bodyAfterCta.length > 0;
   const renderParagraph = (paragraph: string, key: string) => {
     if (paragraph.startsWith("## ")) {
-      return <h2 key={key}>{paragraph.slice(3)}</h2>;
+      return <h2 key={key}>{local(paragraph.slice(3))}</h2>;
     }
-    return <p key={key} style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{paragraph}</p>;
+    return <p key={key} style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{local(paragraph)}</p>;
   };
   return (
-    <main className="guide-shell guide-article" lang="zh-Hant">
+    <main className="guide-shell guide-article" lang={lang}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
-      <a className="guide-back" href={POSTS_ROOT}>← 城市貼文</a>
+      <a className="guide-back" href={link(POSTS_ROOT)}>← {labels.title}</a>
       <article>
         <header className="guide-header">
-          <p className="guide-eyebrow">{post.region} · {post.city}</p>
-          <h1 className="guide-title">{seo?.title ?? (titleInBody ? firstLine : post.title)}</h1>
+          <div className="detail-intro">
+          <p className="guide-eyebrow">{labels.area(post.region)} · {labels.area(post.city)}{international && " · "+text("繁體中文","Traditional Chinese","繁体字中国語","중국어 번체")}</p>
+          <h1 lang={lang==="zh-Hans"?lang:"zh-Hant"} className="guide-title">{local(seo?.title ?? (titleInBody ? firstLine : post.title))}</h1>
           <p className="guide-small">
-            實測整理與核對：<a href="/about">Jhin（Savvy 編輯部）</a> · @savvysave_ ·{" "}
-            <time dateTime={post.date}>{postDate(post.date)}</time>
+            <a href={link("/about")}>Jhin · Savvy</a> · @savvysave_ ·{" "}
+            <time dateTime={post.date}>{international?post.date:postDate(post.date)}</time>
           </p>
           {post.publishedExcerpt && <p className="guide-small">節錄，兩筆評論價格請見 Threads 原文。</p>}
+          </div>
+          <DetailCover locale={lang} cover={getPostCover(post)} />
         </header>
         <section className="guide-section" aria-labelledby="post-tldr-heading">
-          <h2 id="post-tldr-heading">TL;DR 快速重點</h2>
-          <p className="guide-lead">{tldr}</p>
+          <h2 id="post-tldr-heading">{text("快速看重點", "Key takeaways", "ポイント", "핵심 요약")}</h2>
+          <p className="guide-lead" lang={lang==="zh-Hans"?lang:"zh-Hant"}>{local(tldr)}</p>
         </section>
         {entries.length >= 3 && (
           <section className="guide-section" aria-labelledby="post-summary-table-heading">
-            <h2 id="post-summary-table-heading">完整名單速查表（共 {entries.length} 處）</h2>
+            <h2 id="post-summary-table-heading">{text("完整名單速查表","At a glance","一覧","한눈에 보기")} ({entries.length})</h2>
             <div className="guide-table-scroll" tabIndex={0}>
               <table className="guide-table--multi">
-                <caption>{post.title} 速查表</caption>
+                <caption>{post.title}</caption>
                 <thead>
                   <tr>
-                    <th scope="col">編號</th>
-                    <th scope="col">店家／景點</th>
-                    <th scope="col">地址與重點</th>
+                    <th scope="col">{text("編號", "No.", "番号", "번호")}</th>
+                    <th scope="col">{text("店家／景點", "Place", "スポット", "장소")}</th>
+                    <th scope="col">{text("地址與重點", "Address and notes", "住所とメモ", "주소와 메모")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -326,25 +334,25 @@ export default async function PostPage(props: Props) {
           <PostGallery
             images={post.images}
             headingId="post-gallery-heading"
-            heading="貼文圖集"
-            subtitle={`共 ${post.images.length} 張 · 左右滑看，點圖放大`}
-            regionLabel="貼文圖片，可左右捲動"
-            locale="zh-Hant"
+            heading={text("貼文圖集","Gallery","ギャラリー","사진 모음")}
+            subtitle={post.images.length+text(" 張 · 左右滑看，點圖放大"," images · Swipe or tap to enlarge"," 枚 · タップで拡大","장 · 눌러서 확대")}
+            regionLabel={text("貼文圖片，可左右捲動","Post images, scroll horizontally","投稿画像、横にスクロール","게시물 이미지, 가로로 스크롤")}
+            locale={lang}
           />
         ) : null}
         {hasCustomCta && (
-          <BookingCta surface="post" slug={post.slug} variant="pill" title={customCtaTitle} />
+          <BookingCta locale={lang} surface="post" slug={post.slug} variant="pill" title={customCtaTitle} />
         )}
         <div className="guide-section">
           {bodyBeforeCta.map((paragraph, index) => renderParagraph(paragraph, `before-${index}`))}
           {showMidArticleCta && (
-            <BookingCta surface="post" slug={post.slug} variant="pill" title={inlineCtaTitle} />
+            <BookingCta locale={lang} surface="post" slug={post.slug} variant="pill" title={inlineCtaTitle} />
           )}
           {bodyAfterCta.map((paragraph, index) => renderParagraph(paragraph, `after-${index}`))}
         </div>
         {faqs.length > 0 && (
           <section className="guide-section" id="faq" aria-labelledby="post-faq-heading">
-            <h2 id="post-faq-heading">常見問題</h2>
+            <h2 id="post-faq-heading">{text("常見問題", "FAQ", "よくある質問", "자주 묻는 질문")}</h2>
             {faqs.map((item) => (
               <div key={item.question}>
                 <h3>{item.question}</h3>
@@ -355,26 +363,26 @@ export default async function PostPage(props: Props) {
         )}
       </article>
       <nav className="guide-related" aria-label="捷運攻略與原始貼文">
-        {metroLinks.map((link) => (
-          <a key={link.href} href={link.href}>{link.label} →</a>
+        {metroLinks.map((item) => (
+          <a key={item.href} href={link(item.href)}>{local(item.label)} →</a>
         ))}
-        {related && <a href={related.href}>看{related.title}（含地圖與出口走法） →</a>}
-        {cityMetroFallback && <a href={cityMetroFallback.href}>逛{cityMetroFallback.title} →</a>}
-        <a href={post.url}>在 Threads 查看原文與圖片 ↗</a>
+        {related && <a href={link(related.href)}>{text("查看捷運攻略","Metro guide","駅ガイド","지하철 가이드")} · {local(related.title)} →</a>}
+        {cityMetroFallback && <a href={link(cityMetroFallback.href)}>{text("捷運美食","Metro food guide","駅近グルメ","역 주변 맛집")} →</a>}
+        <a href={post.url}>{labels.source} ↗</a>
       </nav>
       {!hasCustomCta && (
-        <BookingCta surface="post" slug={post.slug} variant="footer" />
+        <BookingCta locale={lang} surface="post" slug={post.slug} variant="footer" />
       )}
-      <EmailCaptureBar source="post-footer" guideSlug={post.slug} city={post.city} pagePath={postPath(post)} lang="zh-Hant" />
+      <EmailCaptureBar source="post-footer" guideSlug={post.slug} city={post.city} pagePath={postPath(post)} lang={lang} />
       {relatedPosts.length > 0 && (
         <nav className="guide-related" aria-label="相關貼文">
-          <h2>更多{post.city === "跨城市" ? post.region : post.city}貼文</h2>
+          <h2>{labels.title} · {labels.area(post.city === "跨城市" ? post.region : post.city)}</h2>
           {relatedPosts.map((item) => (
-            <a key={item.slug} href={postPath(item)}>
+            <a key={item.slug} href={link(postPath(item))}>
               {item.city}｜{item.title}
             </a>
           ))}
-          <a href={POSTS_ROOT}>所有城市貼文 →</a>
+          <a href={link(POSTS_ROOT)}>{labels.title} →</a>
         </nav>
       )}
     </main>

@@ -13,8 +13,8 @@ for (const width of [320, 390, 1280]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: true });
     try {
       for (const { city, hubPath, slug, name, backLabel } of [
-        { city: "taipei", hubPath: "/metro", slug: "xiaojudan", name: "小巨蛋", backLabel: "← 全部台北捷運美食攻略" },
-        { city: "shanghai", hubPath: "/shanghai", slug: "shanghai-yuyuan", name: "豫園", backLabel: "← 回到上海地鐵美食攻略" },
+        { city: "taipei", hubPath: "/metro", slug: "xiaojudan", name: "小巨蛋", backLabel: "台北捷運美食攻略" },
+        { city: "shanghai", hubPath: "/shanghai", slug: "shanghai-yuyuan", name: "豫園", backLabel: "上海地鐵美食攻略" },
       ]) {
         const page = await context.newPage();
         await page.goto(hubPath);
@@ -31,7 +31,7 @@ for (const width of [320, 390, 1280]) {
         await expect(page.locator("h1")).toHaveText(`${city === "shanghai" ? "上海" : "台北"}${name}站美食攻略`);
         await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", `https://savvy.jeezlabs.io/metro/${slug}`);
         await noHorizontalOverflow(page);
-        await page.getByRole("link", { name: backLabel }).tap();
+        await page.locator(".food-breadcrumbs").getByRole("link", { name: backLabel, exact: true }).tap();
         await expect(page).toHaveURL(new RegExp(`${hubPath}$`));
         await page.close();
       }
