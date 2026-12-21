@@ -1,4 +1,14 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+// In WebKit a backdrop filter creates a compositing layer for every tag,
+// including those on offscreen cards with plain backgrounds.
+async function expectFlatCardTags(page: Page) {
+  const filters = await page.locator(".guide-card-tag").evaluateAll(tags =>
+    tags.map(tag => getComputedStyle(tag).backdropFilter),
+  );
+  expect(filters.length).toBeGreaterThan(0);
+  expect([...new Set(filters)]).toEqual(["none"]);
+}
 
 test("all six homepage resources use the Sakura reading layout, including article pages", async ({ browser }, testInfo) => {
   const context = await browser.newContext({
@@ -46,8 +56,10 @@ test("all six homepage resources use the Sakura reading layout, including articl
 test("Sakura dark mode carries between travel guides and /explore?tab=planner", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/zh-tw/travel");
+  await expectFlatCardTags(page);
   await page.getByRole("switch", { name: "深色模式" }).click();
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 10)");
+  await expectFlatCardTags(page);
   await page.goto("/explore?tab=planner");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator(".theme-switch")).toHaveAttribute("aria-checked", "true");
@@ -123,6 +135,7 @@ test("all 5 languages keep editorial tabs the same dimensions without clipping",
     }) };
   });
   await page.goto("/zh-tw/posts");
+  await expectFlatCardTags(page);
   const langTrigger = page.locator("button[data-lang-trigger]");
   for (const width of [801, 1024, 1280]) {
     await page.setViewportSize({ width, height: 800 });

@@ -141,7 +141,7 @@ main.guide-shell.preview-index .guide-header-count {background:none;font:500 15p
 main.guide-shell.preview-index .guide-grid {margin-top:26px;gap:var(--tab-gap)}
 main.guide-shell.preview-index .guide-card {border-radius:17px;box-shadow:none;background:var(--paper);border:1px solid var(--line)}
 main.preview-index .guide-card .guide-card-media {aspect-ratio:1.78}
-main.preview-index .guide-card .guide-card-tag {font:500 13px var(--savvy-type);color:#fff;box-shadow:none;background:#161616a3;backdrop-filter:blur(10px);border:0}
+main.preview-index .guide-card .guide-card-tag {font:500 13px var(--savvy-type);color:#fff;box-shadow:none;background:#161616a3;border:0}
 main.preview-index .guide-card.guide-card--visual .guide-card-body {padding:18px 20px;justify-content:flex-start;gap:12px}
 main.preview-index .guide-card.guide-card--visual .guide-card-body :is(h2,h3),main.preview-metro .metro-line-section-header h2,main.preview-index .guide-section-head h2 {
   font:600 20px/1.45 var(--savvy-type);letter-spacing:-.02em;text-wrap:pretty;

@@ -33,7 +33,7 @@ test('published galleries expose every local image in HTML, metadata and Markdow
 });
 
 for (const width of [390, 1280]) {
-  test(`gallery images are uncropped and keyboard reachable at ${width}px`, async ({ page }, testInfo) => {
+  test(`gallery images are uncropped and keyboard reachable at ${width}px`, async ({ page, browserName }, testInfo) => {
     test.skip(!illustrated.length, 'No gallery content in this infrastructure-only slice.');
     const post = illustrated[0];
     await page.setViewportSize({ width, height: 900 });
@@ -47,9 +47,11 @@ for (const width of [390, 1280]) {
     expect(Math.abs(geometry.width / geometry.height - geometry.ratio)).toBeLessThan(.01);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await track.focus();
-    await page.keyboard.press('Tab');
+    // macOS WebKit uses Option-Tab to include links in keyboard navigation.
+    const nextLink = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+    await page.keyboard.press(nextLink);
     await expect(track.locator('a').first()).toBeFocused();
-    for (let i = 1; i < post.images.length; i++) await page.keyboard.press('Tab');
+    for (let i = 1; i < post.images.length; i++) await page.keyboard.press(nextLink);
     await expect(track.locator('a').last()).toBeFocused();
     if (await track.evaluate(el => el.scrollWidth > el.clientWidth)) {
       await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
