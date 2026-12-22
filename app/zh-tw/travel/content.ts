@@ -1,6 +1,7 @@
 import editorial from "../../../lib/editorial.public.json";
 import type { Metadata } from "next";
 import { SITE_ORIGIN } from "../../../lib/site-content";
+import { DUPLICATE_TRAVEL_CANONICAL_REDIRECTS } from "../../../lib/canonical-redirects.mjs";
 import { toZhHansTravelTranslation } from "../../../lib/zh-convert.mjs";
 
 export type TravelLocale = "zh-Hant" | "zh-Hans" | "en" | "ja" | "ko";
@@ -57,6 +58,14 @@ export type TravelPlace = {
   ticketHref?: string;
   ticketLabel?: string;
   ticketLabelEn?: string;
+  lat?: number;
+  lng?: number;
+  placeId?: string;
+  photoSrc?: string;
+  rating?: number;
+  reviewCount?: number;
+  hours?: string[];
+  formattedAddress?: string;
 };
 
 export type TravelGuideSection = {
@@ -95,6 +104,8 @@ export type TravelGuide = {
   tldr?: string[];
   faqs?: { q: string; a: string }[];
   places?: TravelPlace[];
+  stationSlug?: string;
+  threadsUrl?: string;
   sections: TravelGuideSection[];
   enOnly?: boolean;
   en?: TravelGuideTranslation;
@@ -128,6 +139,24 @@ export const jaTravelGuides = allTravelGuides.filter(
 export const koTravelGuides = allTravelGuides.filter(
   (guide): guide is TravelGuide & { ko: TravelGuideTranslation } => Boolean(guide.ko),
 );
+
+export function getFeaturedTravelGuideForStation(
+  stationSlug: string,
+  guides: readonly TravelGuide[] = allTravelGuides,
+): TravelGuide | null {
+  const normalized = typeof stationSlug === "string" ? stationSlug.trim() : "";
+  if (!normalized) return null;
+  const matching = guides
+    .filter(
+      (guide) =>
+        guide.stationSlug === normalized &&
+        !Object.hasOwn(DUPLICATE_TRAVEL_CANONICAL_REDIRECTS, guide.slug),
+    )
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+  if (matching.length === 0) return null;
+  return matching.find((guide) => !guide.enOnly) ?? matching[0];
+}
 
 export const TRAVEL_INDEX_LANGUAGES: Record<TravelLocale | "x-default", string> = {
   "zh-Hant": `${SITE_ORIGIN}${TRAVEL_ROOT}`,

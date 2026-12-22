@@ -1,5 +1,6 @@
 {
   "slug": "taipei-xinyi-anhe-food",
+  "stationSlug": "xinyi-anhe",
   "title": "信義安和站｜在地回訪這 6 家",
   "region": "台灣",
   "city": "台北",
@@ -60,6 +61,98 @@
     "本篇完整收錄 6 個精選重點：吉可頌丹麥專門店、老李牛雜、王李氏炸醬麵、Pang Taco 胖塔可、The Slice Shop、MYRA 達克瓦茲。",
     "去信義安和吃這 6 家前必看的 3 個不踩雷提醒：",
     "週日週一公休差很大：老李牛雜與 MYRA 都是「週日、週一固定雙休」，王李氏炸醬麵休週日，The Slice Shop 休週一！週日想順吃僅剩吉可頌、Pang Taco、The Slice Shop；週一則是吉可頌、王李氏、Pang Taco 有開。"
+  ],
+  "places": [
+    {
+      "name": "吉可頌丹麥專門店",
+      "nameEn": "吉可頌丹麥專門店",
+      "localName": "吉可頌丹麥專門店",
+      "localAddress": "安和路二段35巷5號1樓 · 09:00–20:00（無固定公休）",
+      "metro": "3號出口 · 法籍主廚可頌",
+      "metroEn": "3號出口 · 法籍主廚可頌",
+      "category": "3號出口 · 法籍主廚可頌",
+      "categoryEn": "3號出口 · 法籍主廚可頌",
+      "curation": "招牌吉可頌 · 就是可頌。法籍主廚坐鎮安和巷弄，法棍麵團結合可頌 外層微甜糖殼脆口，搭伊斯尼奶油香氣濃厚。",
+      "curationEn": "招牌吉可頌 · 就是可頌。法籍主廚坐鎮安和巷弄，法棍麵團結合可頌 外層微甜糖殼脆口，搭伊斯尼奶油香氣濃厚。",
+      "mapHref": "https://maps.apple.com/?q=%E5%90%89%E5%8F%AF%E9%A0%8C%E4%B8%B9%E9%BA%A5%E5%B0%88%E9%96%80%E5%BA%97%20%E5%8F%B0%E5%8C%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "老李牛雜",
+      "nameEn": "老李牛雜",
+      "localName": "老李牛雜",
+      "localAddress": "安和路二段59巷8號 · 11:00–22:00（週日、週一休）",
+      "metro": "3號出口 · 40年全牛老店",
+      "metroEn": "3號出口 · 40年全牛老店",
+      "category": "3號出口 · 40年全牛老店",
+      "categoryEn": "3號出口 · 40年全牛老店",
+      "curation": "牛雜湯免費續湯 · 炒牛肉。通化商圈外圍四十年老字號，牛雜湯清甜無腥味 還能免費無限續湯，配鑊氣十足的青菜炒牛肉。",
+      "curationEn": "牛雜湯免費續湯 · 炒牛肉。通化商圈外圍四十年老字號，牛雜湯清甜無腥味 還能免費無限續湯，配鑊氣十足的青菜炒牛肉。",
+      "mapHref": "https://maps.apple.com/?q=%E8%80%81%E6%9D%8E%E7%89%9B%E9%9B%9C%20%E5%8F%B0%E5%8C%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "王李氏炸醬麵",
+      "nameEn": "王李氏炸醬麵",
+      "localName": "王李氏炸醬麵",
+      "localAddress": "通安街81號 · 12:00–14:30、17:30–21:00（週日休）",
+      "metro": "4號出口 · 復古質感麵館",
+      "metroEn": "4號出口 · 復古質感麵館",
+      "category": "4號出口 · 復古質感麵館",
+      "categoryEn": "4號出口 · 復古質感麵館",
+      "curation": "老滷炸醬麵 · 粉蒸肉。藏在通安街的復古老上海麵館，黑豬五花炸醬 慢火熬煮拌上Q彈手擀麵，金華雞白湯也順口。",
+      "curationEn": "老滷炸醬麵 · 粉蒸肉。藏在通安街的復古老上海麵館，黑豬五花炸醬 慢火熬煮拌上Q彈手擀麵，金華雞白湯也順口。",
+      "mapHref": "https://maps.apple.com/?q=%E7%8E%8B%E6%9D%8E%E6%B0%8F%E7%82%B8%E9%86%AC%E9%BA%B5%20%E5%8F%B0%E5%8C%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Pang Taco 胖塔可",
+      "nameEn": "Pang Taco 胖塔可",
+      "localName": "Pang Taco 胖塔可",
+      "localAddress": "文昌街181號1樓 · 11:30–21:00、五六至21:30",
+      "metro": "3號出口 · 米其林必比登",
+      "metroEn": "3號出口 · 米其林必比登",
+      "category": "3號出口 · 米其林必比登",
+      "categoryEn": "3號出口 · 米其林必比登",
+      "curation": "台式豬大腸塔可 · 牛頰餡餅。文昌街創始店，主廚自製在地玉米軟餅皮 包進滷豬大腸、三星蔥與莎莎醬，酸辣有層次。",
+      "curationEn": "台式豬大腸塔可 · 牛頰餡餅。文昌街創始店，主廚自製在地玉米軟餅皮 包進滷豬大腸、三星蔥與莎莎醬，酸辣有層次。",
+      "mapHref": "https://maps.apple.com/?q=Pang%20Taco%20%E8%83%96%E5%A1%94%E5%8F%AF%20%E5%8F%B0%E5%8C%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "The Slice Shop",
+      "nameEn": "The Slice Shop",
+      "localName": "The Slice Shop",
+      "localAddress": "安和路二段69巷18號1樓 · 11:30–21:00（週一休）",
+      "metro": "安和巷弄 · 美式酸種切片",
+      "metroEn": "安和巷弄 · 美式酸種切片",
+      "category": "安和巷弄 · 美式酸種切片",
+      "categoryEn": "安和巷弄 · 美式酸種切片",
+      "curation": "辣楓糖培根 · 美式臘腸。雙段烘烤酸種老麵餅皮外脆內彈、麥香明顯 單片現烤出爐最酥香，記得現場立食趁熱吃。",
+      "curationEn": "辣楓糖培根 · 美式臘腸。雙段烘烤酸種老麵餅皮外脆內彈、麥香明顯 單片現烤出爐最酥香，記得現場立食趁熱吃。",
+      "mapHref": "https://maps.apple.com/?q=The%20Slice%20Shop%20%E5%8F%B0%E5%8C%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "MYRA 達克瓦茲",
+      "nameEn": "MYRA 達克瓦茲",
+      "localName": "MYRA 達克瓦茲",
+      "localAddress": "安和路一段127巷6號 · 13:00–19:00（週日、週一休）",
+      "metro": "1/5號出口 · 巷弄達克瓦茲",
+      "metroEn": "1/5號出口 · 巷弄達克瓦茲",
+      "category": "1/5號出口 · 巷弄達克瓦茲",
+      "categoryEn": "1/5號出口 · 巷弄達克瓦茲",
+      "curation": "鹽花奶油紅豆 · 焦糖榛果。永康街遷至安和巷弄的搶手達克瓦茲專賣店 外殼微脆配厚實造型夾餡，帶回家冰涼吃最對味。",
+      "curationEn": "鹽花奶油紅豆 · 焦糖榛果。永康街遷至安和巷弄的搶手達克瓦茲專賣店 外殼微脆配厚實造型夾餡，帶回家冰涼吃最對味。",
+      "mapHref": "https://maps.apple.com/?q=MYRA%20%E9%81%94%E5%85%8B%E7%93%A6%E8%8C%B2%20%E5%8F%B0%E5%8C%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    }
   ],
   "sections": [
     {
@@ -178,18 +271,18 @@
         "rows": [
           [
             "Klook",
-            "高鐵國旅聯票與台灣景點電子票一站式比價，QR 憑證即買即用",
-            "台北熱門體驗、美食餐券與高鐵聯票",
+            "高鐵國旅聯票、主題樂園、泡湯與一日遊電子票一站式比價，QR 憑證即買即用",
+            "台北熱門一日遊、主題樂園、溫泉湯屋與高鐵聯票",
             "想省交通與門票預算、偏好行動憑證的旅人"
           ],
           [
             "KKday",
             "繁體中文客服與在地一日遊、包車、伴手禮選項豐富",
-            "台北周邊一日遊、接駁交通與特色餐券",
+            "台北周邊一日遊、接駁交通與特色體驗",
             "想把美食清單串聯周邊景點與接送者"
           ],
           [
-            "Trip.com eSIM",
+            "Airalo",
             "台灣 5G 高速旅遊 eSIM，落地掃碼即連免換實體卡",
             "跨區查地圖導航、排隊叫號與即時公休資訊",
             "海外旅客或需要穩定行動上網的自由行旅人"

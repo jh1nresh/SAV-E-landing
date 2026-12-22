@@ -470,13 +470,14 @@ export function toTraditionalZh(text) {
   return mapped;
 }
 
-function sanitizePublicText(text) {
+export function sanitizePublicText(text) {
   return String(text ?? '')
     .replace(/\r\n/g, '\n')
     .replace(/#example\b/gi, '')
     .replace(/本機互動原型/g, '')
     .replace(/INTERNAL_NOTE_MUST_NOT_SHIP/g, '')
     .replace(/https?:\/\/(?:maps\.)?googleapis?\.com[^\s)]*/gi, '')
+    .replace(/\bgoogle\s*(?:maps?\b|地圖|地图)/gi, '線上地圖')
     .replace(/\bgoogle\b/gi, '地圖')
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
@@ -780,7 +781,7 @@ export function parseCopyMarkdown(mdText) {
 }
 
 const LOCATION_RULES = [
-  { pattern: /新北|new[-_\s]?taipei|南勢角|中和|板橋|淡水|九份/i, city: '新北', region: '台灣', cityEn: 'New Taipei', regionEn: 'Taiwan' },
+  { pattern: /新北|new[-_\s]?taipei|永和|中和|頂溪|景安|南勢角|板橋|新莊|三重|蘆洲|淡水|新店|汐止|林口|九份/i, city: '新北', region: '台灣', cityEn: 'New Taipei', regionEn: 'Taiwan' },
   { pattern: /台北|臺北|taipei|通化|雙連|古亭|南機場|華西街|永康街|忠孝復興|瑞安街|華山|松菸|信義區/i, city: '台北', region: '台灣', cityEn: 'Taipei', regionEn: 'Taiwan' },
   { pattern: /台中|臺中|taichung|逢甲|第二市場|第五市場|模範街|英才路|一中商圈/i, city: '台中', region: '台灣', cityEn: 'Taichung', regionEn: 'Taiwan' },
   { pattern: /嘉義|嘉义|chiayi|文化路|林聰明|和平路|光彩街/i, city: '嘉義', region: '台灣', cityEn: 'Chiayi', regionEn: 'Taiwan' },
@@ -1227,6 +1228,107 @@ function buildMerchantComparisonSection(city, region, title, isEn = false) {
   };
 }
 
+export const STATION_SLUG_MAP = Object.freeze({
+  'taipei-bridge-food': 'taipei-bridge',
+  'taipei-dingxi-food': 'dingxi',
+  'taipei-jingmei-food': 'jingmei',
+  'taipei-mrt-xingtian-temple': 'xingtian-temple',
+  'taipei-mrt-zhongxiao-xinsheng': 'zhongxiao-xinsheng',
+  'taipei-nanjing-sanmin-food': 'nanjing-sanmin',
+  'taipei-shandao-temple-food': 'shandao-temple',
+  'taipei-shipai-food': 'shipai',
+  'taipei-songjiang-nanjing-food': 'songjiang-nanjing',
+  'taipei-taipower-building-food': 'taipower-building',
+  'taipei-technology-building-food': 'technology-building',
+  'taipei-xingtiangong-food': 'xingtian-temple',
+  'taipei-xingtiangong-locals-en': 'xingtian-temple',
+  'taipei-xinyi-anhe-food': 'xinyi-anhe',
+  'taipei-yongchun-food': 'yongchun',
+  'taipei-yuanshan-food': 'yuanshan',
+  'taipei-zhongshan-elementary-food': 'zhongshan-elementary-school',
+  'taipei-zhongxiao-dunhua-food': 'zhongxiao-dunhua',
+  'taipei-zhongxiao-xinsheng-food': 'zhongxiao-xinsheng',
+});
+
+export function resolveStationSlug(slug) {
+  if (typeof slug !== 'string' || !slug.trim()) return null;
+  const normalized = slug.trim().toLowerCase();
+  return Object.hasOwn(STATION_SLUG_MAP, normalized) ? STATION_SLUG_MAP[normalized] : null;
+}
+
+function normalizeAuditShopKey(name, convertSc = false) {
+  const base = normalizeInlineText(name, convertSc).toLowerCase();
+  return base.replace(/[\s\u3000\-－—–・·（）()【】「」『』.,、/\\|:：]/g, '');
+}
+
+function isValidLatLng(lat, lng) {
+  return (
+    typeof lat === 'number' &&
+    typeof lng === 'number' &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    Math.abs(lat) <= 90 &&
+    Math.abs(lng) <= 180 &&
+    !(lat === 0 && lng === 0)
+  );
+}
+
+function loadAuditPlacesIndex(packDir, convertSc = false) {
+  const byKey = new Map();
+  if (!packDir) return byKey;
+  const auditPath = join(packDir, 'places-open-audit.json');
+  if (!existsSync(auditPath)) return byKey;
+  let parsed;
+  try {
+    parsed = JSON.parse(readFileSync(auditPath, 'utf8'));
+  } catch {
+    return byKey;
+  }
+  const items = Array.isArray(parsed?.items) ? parsed.items : [];
+  for (const item of items) {
+    if (!item || typeof item !== 'object' || item.ok === false) continue;
+    const rawPlaceId = typeof item.place_id === 'string' ? item.place_id.trim() : '';
+    const placeId = rawPlaceId && !/google/i.test(rawPlaceId) ? rawPlaceId : undefined;
+    const rating =
+      typeof item.rating === 'number' && Number.isFinite(item.rating) && item.rating >= 0 && item.rating <= 5
+        ? item.rating
+        : undefined;
+    const reviewCount =
+      typeof item.user_rating_count === 'number' &&
+      Number.isInteger(item.user_rating_count) &&
+      item.user_rating_count >= 0
+        ? item.user_rating_count
+        : undefined;
+    const hours = Array.isArray(item.weekday_hours)
+      ? item.weekday_hours
+          .map(line => normalizeInlineText(line, convertSc))
+          .filter(Boolean)
+      : [];
+    const formattedAddress =
+      typeof item.formatted_address === 'string'
+        ? normalizeInlineText(item.formatted_address, convertSc)
+        : '';
+    const hasCoords = isValidLatLng(item.lat, item.lng);
+    const record = {
+      ...(placeId ? { placeId } : {}),
+      ...(rating !== undefined ? { rating } : {}),
+      ...(reviewCount !== undefined ? { reviewCount } : {}),
+      ...(hours.length > 0 ? { hours } : {}),
+      ...(formattedAddress ? { formattedAddress } : {}),
+      ...(hasCoords ? { lat: item.lat, lng: item.lng } : {}),
+    };
+    if (Object.keys(record).length === 0) continue;
+    for (const rawKey of [item.title, item.display_name]) {
+      if (typeof rawKey !== 'string' || !rawKey.trim()) continue;
+      for (const flag of [false, true]) {
+        const key = normalizeAuditShopKey(rawKey, flag);
+        if (key && !byKey.has(key)) byKey.set(key, record);
+      }
+    }
+  }
+  return byKey;
+}
+
 /**
  * Build a schema-valid `content/travel/<slug>.json` record from an output pack.
  */
@@ -1240,6 +1342,23 @@ export function buildTravelGuideFromPack(pack, options = {}) {
   const parsedCopy = parseCopyMarkdown(rawCopy);
   const isEn = isEnglishOnlyPack(pack, slides);
   const convertSc = !isEn && isSimplifiedPack(pack, slides);
+  const auditByName = loadAuditPlacesIndex(pack.dir, convertSc);
+
+  let canonicalThreadsUrl = null;
+  if (typeof options.threadsUrl === 'string' && options.threadsUrl.trim()) {
+    const trimmedThreadsUrl = options.threadsUrl.trim();
+    const match = trimmedThreadsUrl.match(THREADS_URL_PATTERN);
+    if (!match) {
+      throw new Error(
+        'Invalid --threads-url: expected https://www.threads.com/@savvysave_/post/<CODE>',
+      );
+    }
+    canonicalThreadsUrl = `https://www.threads.com/@savvysave_/post/${match[1]}`;
+  }
+  const stationSlug =
+    typeof options.stationSlug === 'string' && options.stationSlug.trim()
+      ? options.stationSlug.trim()
+      : resolveStationSlug(slug);
 
   const rawTitle =
     slides?.title ||
@@ -1435,10 +1554,14 @@ export function buildTravelGuideFromPack(pack, options = {}) {
         }
       }
 
-      if (primaryAffiliateLink && name) {
-        const addrText = tagValue || zone || `${city} ${name}`;
-        const curationText = [hook, desc].filter(Boolean).join('。') || name;
-        const merchant = primaryAffiliateLink.merchant;
+      if (name) {
+        const audit =
+          auditByName.get(normalizeAuditShopKey(name, false)) ??
+          auditByName.get(normalizeAuditShopKey(item.title, convertSc)) ??
+          null;
+        const addrText = audit?.formattedAddress || tagValue || zone || `${city} ${name}`;
+        const curationText = [hook, desc].filter(Boolean).join(isEn ? '. ' : '。') || name;
+        const merchant = primaryAffiliateLink?.merchant ?? null;
         const ticketLabels =
           merchant === 'tripcom'
             ? { zh: 'Trip.com 查即時房價', en: 'Check Live Rates on Trip.com' }
@@ -1453,16 +1576,35 @@ export function buildTravelGuideFromPack(pack, options = {}) {
           localName: name,
           localAddress: addrText,
           ...(zone ? { metro: zone, metroEn: zone } : {}),
-          category: zone || (merchant === 'tripcom' ? '精選住宿' : '精選票券'),
-          categoryEn: zone || (merchant === 'tripcom' ? 'Curated Stay' : 'Curated Ticket'),
+          category:
+            zone ||
+            (merchant === 'tripcom'
+              ? '精選住宿'
+              : merchant
+                ? '精選票券'
+                : isEn
+                  ? 'Curated Pick'
+                  : '精選推薦'),
+          categoryEn:
+            zone ||
+            (merchant === 'tripcom'
+              ? 'Curated Stay'
+              : merchant
+                ? 'Curated Ticket'
+                : 'Curated Pick'),
           curation: curationText,
           curationEn: curationText,
           mapHref: `https://maps.apple.com/?q=${encodeURIComponent(`${name} ${city}`)}`,
           mapLabel: 'Apple 地圖查看位置',
           mapLabelEn: 'Open in Apple Maps',
-          ticketHref: primaryAffiliateLink.href,
-          ticketLabel: ticketLabels.zh,
-          ticketLabelEn: ticketLabels.en,
+          ...(primaryAffiliateLink
+            ? {
+                ticketHref: primaryAffiliateLink.href,
+                ticketLabel: ticketLabels.zh,
+                ticketLabelEn: ticketLabels.en,
+              }
+            : {}),
+          ...(audit ?? {}),
         });
       }
 
@@ -1574,6 +1716,8 @@ export function buildTravelGuideFromPack(pack, options = {}) {
   const guide = {
     slug,
     ...(isEn ? { enOnly: true } : {}),
+    ...(stationSlug ? { stationSlug } : {}),
+    ...(canonicalThreadsUrl ? { threadsUrl: canonicalThreadsUrl } : {}),
     title,
     region,
     city,
@@ -1919,7 +2063,7 @@ export function syncOutputToWeb(rawOptions = {}) {
       record = buildThreadPostFromPack(pack, { slug, threadsUrl: opts.threadsUrl });
       jsonRelPath = `content/threads/${record.code}.json`;
     } else {
-      record = buildTravelGuideFromPack(pack, { slug });
+      record = buildTravelGuideFromPack(pack, { slug, threadsUrl: opts.threadsUrl });
       jsonRelPath = `content/travel/${record.slug}.json`;
     }
 

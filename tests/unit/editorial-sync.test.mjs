@@ -2,8 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   EDITORIAL_BUNDLE,
   EDITORIAL_IMAGE,
@@ -15,6 +17,7 @@ import {
   parseNameStatus,
 } from '../../scripts/editorial-content-gate.mjs';
 import {
+  STATION_SLUG_MAP,
   buildParagraphFromText,
   buildThreadPostFromPack,
   buildTravelGuideFromPack,
@@ -27,7 +30,9 @@ import {
   parseCopyMarkdown,
   readWebpDimensions,
   resolveStagePaths,
+  resolveStationSlug,
   resolveSyncBranchName,
+  sanitizePublicText,
   slugFromFolder,
   syncOutputToWeb,
   toTraditionalZh,
@@ -35,6 +40,37 @@ import {
 import { validatePostImages } from '../../lib/post-images.mjs';
 import { getAffiliatesForPage, getTravelMerchantLink } from '../../lib/affiliates-core.mjs';
 import { findBuildScriptViolations } from '../../scripts/guard-build-scripts.mjs';
+
+const repoRootDir = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    let base = null;
+    if (
+      (specifier.startsWith('./') || specifier.startsWith('../')) &&
+      context.parentURL?.startsWith('file:')
+    ) {
+      base = resolve(dirname(fileURLToPath(context.parentURL)), specifier);
+    }
+    if (base && !existsSync(base)) {
+      for (const ext of ['.ts', '.tsx', '.mjs', '.js']) {
+        if (existsSync(base + ext)) {
+          return { url: pathToFileURL(base + ext).href, shortCircuit: true };
+        }
+      }
+    }
+    return nextResolve(specifier, context);
+  },
+  load(url, context, nextLoad) {
+    if (url.startsWith('file:') && url.endsWith('.json')) {
+      return {
+        format: 'json',
+        source: readFileSync(fileURLToPath(url), 'utf8'),
+        shortCircuit: true,
+      };
+    }
+    return nextLoad(url, context);
+  },
+});
 
 function makeVp8Webp(width, height) {
   const buf = Buffer.alloc(30);
@@ -1277,4 +1313,312 @@ test('sync-output-to-web.mjs and affiliates-url.mjs have zero dependency on giti
   assert.doesNotMatch(syncSrc, /affiliates-core\.mjs/, 'sync-output-to-web.mjs must import affiliates-url.mjs instead of affiliates-core.mjs');
   assert.doesNotMatch(syncSrc, /^import\b.*(?:editorial|metro)\.public\.json/m);
   assert.doesNotMatch(urlSrc, /(?:editorial|metro)\.public\.json/);
+});
+
+test('sanitizePublicText replaces Google Maps/地圖 with 線上地圖 without producing 地圖 地圖', () => {
+  assert.equal(sanitizePublicText('宋朝在 Google 地圖顯示每日營業'), '宋朝在 線上地圖顯示每日營業');
+  assert.equal(sanitizePublicText('參考 Google Maps 與 Google Map 評論'), '參考 線上地圖 與 線上地圖 評論');
+  assert.equal(sanitizePublicText('在 Google 地图查看营业时间'), '在 線上地圖查看营业时间');
+  assert.equal(sanitizePublicText('在 Google（10:30–00:00）略有出入'), '在 地圖（10:30–00:00）略有出入');
+  assert.equal(sanitizePublicText('Google 地圖').includes('地圖 地圖'), false);
+  assert.equal(/google/i.test(sanitizePublicText('Google 地圖 Google Maps Google')), false);
+});
+
+test('non-affiliate MRT food pack emits structured places[], maps 永和/頂溪 to 新北, joins audit, and resolves stationSlug', () => {
+  const work = mkdtempSync(join(tmpdir(), 'savvy-dingxi-sync-'));
+  try {
+    const packDir = join(work, '2026-12-18-taipei-dingxi-food');
+    mkdirSync(packDir, { recursive: true });
+    writeFileSync(join(packDir, '01.webp'), makeVp8Webp(1080, 1350));
+    writeFileSync(join(packDir, '02.webp'), makeVp8Webp(1080, 1350));
+    writeFileSync(join(packDir, '03.webp'), makeVp8Webp(1080, 1350));
+    writeFileSync(
+      join(packDir, 'slides.json'),
+      JSON.stringify({
+        title: '頂溪站｜永和巷弄在地吃這 2 家',
+        cover: { stamp: '台北', subtitle: '銷魂雞飯 · 老宅滷肉飯' },
+        items: [
+          {
+            index: '01',
+            title: '竹林雞肉-永和總店',
+            zone: '竹林路39巷 · 帶皮嫩雞',
+            hook: '銷魂雞飯 $80–$130',
+            desc: '去骨帶皮嫩雞配半熟蛋。',
+            tag_label: '資訊',
+            tag_value: '竹林路39巷13號 · 11:00–19:30',
+          },
+          {
+            index: '02',
+            title: '宋朝',
+            zone: '復興街市場 · 深夜滷肉飯',
+            hook: '滷肉飯 $35 起',
+            desc: '手切松阪肉滷肉飯。',
+            tag_label: '資訊',
+            tag_value: '復興街72號1樓 · 17:00–00:00',
+          },
+        ],
+      }),
+    );
+    writeFileSync(
+      join(packDir, 'threads-copy.md'),
+      [
+        '# 頂溪站｜永和巷弄在地吃這 2 家｜Threads 貼文文案',
+        '',
+        '```text',
+        '頂溪站巷弄美食清單。',
+        '```',
+        '```text',
+        '・宋朝在 Google 地圖顯示每日營業，出發前請看官方公告。',
+        '```',
+      ].join('\n'),
+    );
+    writeFileSync(
+      join(packDir, 'places-open-audit.json'),
+      JSON.stringify({
+        items: [
+          {
+            title: '竹林雞肉-永和總店',
+            ok: true,
+            place_id: 'ChIJ9b45QOupQjQRRokt23BLGwE',
+            formatted_address: '234台灣新北市永和區竹林路39巷13號',
+            weekday_hours: ['星期一: 11:00 – 19:30'],
+            rating: 4.1,
+            user_rating_count: 4582,
+            lat: 25.0146663,
+            lng: 121.5184932,
+          },
+          {
+            title: '宋朝',
+            ok: true,
+            place_id: 'google_bad_id',
+            formatted_address: '234台灣新北市永和區復興街72號1樓',
+            rating: 4.1,
+            user_rating_count: 1424,
+            lat: 0,
+            lng: 0,
+          },
+        ],
+      }),
+    );
+
+    const [pack] = discoverOutputPacks(work, { folder: '2026-12-18-taipei-dingxi-food' });
+    const guide = buildTravelGuideFromPack(pack, {
+      threadsUrl: 'https://www.threads.com/@savvysave_/post/DTestDingxi1/',
+    });
+
+    assert.equal(guide.city, '新北');
+    assert.equal(guide.region, '台灣');
+    assert.equal(guide.stationSlug, 'dingxi');
+    assert.equal(guide.threadsUrl, 'https://www.threads.com/@savvysave_/post/DTestDingxi1');
+    assert.equal(guide.places?.length, 2);
+
+    const p0 = guide.places[0];
+    assert.equal(p0.name, '竹林雞肉-永和總店');
+    assert.equal(p0.ticketHref, undefined);
+    assert.equal(p0.placeId, 'ChIJ9b45QOupQjQRRokt23BLGwE');
+    assert.equal(p0.rating, 4.1);
+    assert.equal(p0.reviewCount, 4582);
+    assert.deepEqual(p0.hours, ['星期一: 11:00 – 19:30']);
+    assert.equal(p0.formattedAddress, '234台灣新北市永和區竹林路39巷13號');
+    assert.equal(p0.lat, 25.0146663);
+    assert.equal(p0.lng, 121.5184932);
+
+    // Invalid (0,0) coords and place_id containing "google" must be dropped
+    const p1 = guide.places[1];
+    assert.equal(p1.name, '宋朝');
+    assert.equal(p1.placeId, undefined);
+    assert.equal(p1.lat, undefined);
+    assert.equal(p1.lng, undefined);
+    assert.equal(p1.formattedAddress, '234台灣新北市永和區復興街72號1樓');
+
+    const serialized = JSON.stringify(guide);
+    assert.equal(serialized.includes('地圖 地圖'), false);
+    assert.equal(serialized.includes('線上地圖'), true);
+    assert.equal(/google/i.test(serialized), false);
+
+    // STATION_SLUG_MAP & resolveStationSlug coverage
+    assert.equal(resolveStationSlug('taipei-dingxi-food'), 'dingxi');
+    assert.equal(resolveStationSlug('taipei-zhongshan-elementary-food'), 'zhongshan-elementary-school');
+    assert.equal(resolveStationSlug('taipei-bridge-food'), 'taipei-bridge');
+    assert.equal(resolveStationSlug('unknown-guide'), null);
+    assert.ok(Object.keys(STATION_SLUG_MAP).length >= 16);
+
+    // Real committed taipei-dingxi-food.json invariants
+    const committedDingxi = JSON.parse(
+      readFileSync(join(repoRootDir, 'content', 'travel', 'taipei-dingxi-food.json'), 'utf8'),
+    );
+    assert.equal(committedDingxi.city, '新北');
+    assert.equal(committedDingxi.stationSlug, 'dingxi');
+    assert.equal(committedDingxi.places?.length, 6);
+    assert.equal(JSON.stringify(committedDingxi).includes('地圖 地圖'), false);
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test('build-editorial.mjs validates stationSlug, lat/lng, placeId, and photoSrc on places[]', () => {
+  const work = mkdtempSync(join(tmpdir(), 'savvy-editorial-validate-'));
+  const builderScript = join(repoRootDir, 'scripts', 'build-editorial.mjs');
+  const writeGuide = (slug, patch) => {
+    mkdirSync(join(work, 'content', 'travel'), { recursive: true });
+    mkdirSync(join(work, 'public', 'posts', slug), { recursive: true });
+    writeFileSync(join(work, 'public', 'posts', slug, '01.webp'), makeVp8Webp(1080, 1350));
+    const base = {
+      slug,
+      title: '測試美食攻略',
+      region: '台灣',
+      city: '新北',
+      date: '2026-12-18',
+      description: '測試結構化地點驗證',
+      images: [{ src: `/posts/${slug}/01.webp`, alt: '封面', width: 1080, height: 1350 }],
+      places: [
+        {
+          name: '竹林雞肉-永和總店',
+          nameEn: '竹林雞肉-永和總店',
+          localName: '竹林雞肉-永和總店',
+          localAddress: '新北市永和區竹林路39巷13號',
+          category: '永和美食',
+          categoryEn: 'Yonghe Food',
+          curation: '招牌銷魂雞飯',
+          curationEn: 'Signature chicken rice',
+          mapHref: 'https://maps.apple.com/?q=test',
+          mapLabel: 'Apple 地圖查看位置',
+          mapLabelEn: 'Open in Apple Maps',
+        },
+      ],
+      sections: [{ heading: '介紹', paragraphs: [{ text: '測試段落。' }] }],
+    };
+    writeFileSync(join(work, 'content', 'travel', `${slug}.json`), JSON.stringify({ ...base, ...patch }));
+  };
+  const runBuilder = () =>
+    execFileSync(process.execPath, [builderScript], {
+      cwd: work,
+      env: { ...process.env, SAVVY_EDITORIAL_FORCE: '1' },
+      stdio: 'pipe',
+    });
+
+  try {
+    // Valid case passes
+    writeGuide('valid-guide', {
+      stationSlug: 'dingxi',
+      places: [
+        {
+          name: '竹林雞肉',
+          nameEn: 'Zhulin Chicken',
+          localName: '竹林雞肉',
+          localAddress: '新北市永和區竹林路39巷13號',
+          category: '永和美食',
+          categoryEn: 'Food',
+          curation: '銷魂雞飯',
+          curationEn: 'Chicken rice',
+          mapHref: 'https://maps.apple.com/?q=test',
+          mapLabel: 'Apple 地圖查看位置',
+          mapLabelEn: 'Open in Apple Maps',
+          placeId: 'ChIJ9b45QOupQjQRRokt23BLGwE',
+          photoSrc: '/posts/valid-guide/01.webp',
+          lat: 25.0146,
+          lng: 121.5184,
+        },
+      ],
+    });
+    assert.doesNotThrow(runBuilder);
+
+    // Invalid stationSlug fails
+    writeGuide('valid-guide', { stationSlug: 'not-a-real-station' });
+    assert.throws(runBuilder, /Invalid stationSlug/);
+
+    // Invalid (0, 0) lat/lng fails
+    writeGuide('valid-guide', {
+      stationSlug: 'dingxi',
+      places: [
+        {
+          name: '竹林雞肉',
+          nameEn: 'Zhulin Chicken',
+          localName: '竹林雞肉',
+          localAddress: '新北市永和區竹林路39巷13號',
+          category: '永和美食',
+          categoryEn: 'Food',
+          curation: '銷魂雞飯',
+          curationEn: 'Chicken rice',
+          mapHref: 'https://maps.apple.com/?q=test',
+          mapLabel: 'Apple 地圖查看位置',
+          mapLabelEn: 'Open in Apple Maps',
+          lat: 0,
+          lng: 0,
+        },
+      ],
+    });
+    assert.throws(runBuilder, /Invalid place lat\/lng/);
+
+    // placeId containing "google" fails
+    writeGuide('valid-guide', {
+      stationSlug: 'dingxi',
+      places: [
+        {
+          name: '竹林雞肉',
+          nameEn: 'Zhulin Chicken',
+          localName: '竹林雞肉',
+          localAddress: '新北市永和區竹林路39巷13號',
+          category: '永和美食',
+          categoryEn: 'Food',
+          curation: '銷魂雞飯',
+          curationEn: 'Chicken rice',
+          mapHref: 'https://maps.apple.com/?q=test',
+          mapLabel: 'Apple 地圖查看位置',
+          mapLabelEn: 'Open in Apple Maps',
+          placeId: 'google_12345',
+        },
+      ],
+    });
+    assert.throws(runBuilder, /Invalid placeId/);
+
+    // Missing photoSrc file fails
+    writeGuide('valid-guide', {
+      stationSlug: 'dingxi',
+      places: [
+        {
+          name: '竹林雞肉',
+          nameEn: 'Zhulin Chicken',
+          localName: '竹林雞肉',
+          localAddress: '新北市永和區竹林路39巷13號',
+          category: '永和美食',
+          categoryEn: 'Food',
+          curation: '銷魂雞飯',
+          curationEn: 'Chicken rice',
+          mapHref: 'https://maps.apple.com/?q=test',
+          mapLabel: 'Apple 地圖查看位置',
+          mapLabelEn: 'Open in Apple Maps',
+          photoSrc: '/posts/valid-guide/missing.webp',
+        },
+      ],
+    });
+    assert.throws(runBuilder, /Invalid or missing place photoSrc/);
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test('getFeaturedTravelGuideForStation excludes duplicate redirects and picks newest canonical guide', async () => {
+  const { getFeaturedTravelGuideForStation } = await import('../../app/zh-tw/travel/content.ts');
+
+  // Real editorial bundle: dingxi maps to taipei-dingxi-food
+  const dingxi = getFeaturedTravelGuideForStation('dingxi');
+  assert.equal(dingxi?.slug, 'taipei-dingxi-food');
+  assert.equal(dingxi?.places?.length, 6);
+
+  // Real editorial bundle: xingtian-temple picks newest non-enOnly guide (2026-12-17)
+  const xingtian = getFeaturedTravelGuideForStation('xingtian-temple');
+  assert.equal(xingtian?.slug, 'taipei-mrt-xingtian-temple');
+
+  // Real editorial bundle: zhongxiao-xinsheng excludes redirected taipei-mrt-zhongxiao-xinsheng
+  const zx = getFeaturedTravelGuideForStation('zhongxiao-xinsheng');
+  assert.equal(zx?.slug, 'taipei-zhongxiao-xinsheng-food');
+
+  // Synthetic test: redirected slug with newer date must still be excluded
+  const synthetic = [
+    { slug: 'taipei-mrt-zhongxiao-xinsheng', stationSlug: 'zhongxiao-xinsheng', date: '2026-12-30', title: 'dup', region: '台灣', city: '台北', description: 'd', sections: [] },
+    { slug: 'taipei-zhongxiao-xinsheng-food', stationSlug: 'zhongxiao-xinsheng', date: '2026-12-12', title: 'canon', region: '台灣', city: '台北', description: 'd', sections: [] },
+  ];
+  assert.equal(getFeaturedTravelGuideForStation('zhongxiao-xinsheng', synthetic)?.slug, 'taipei-zhongxiao-xinsheng-food');
+  assert.equal(getFeaturedTravelGuideForStation('nonexistent-station'), null);
 });

@@ -117,6 +117,58 @@ function validateSections(sections, name, slug = "") {
   }
 }
 
+const THREADS_POST_URL_RE = /^https:\/\/www\.threads\.com\/@savvysave_\/post\/[A-Za-z0-9_-]+$/;
+
+function loadValidStationSlugs() {
+  const localMetroDir = join(cwd, "content", "metro");
+  const metroDir = existsSync(localMetroDir)
+    ? localMetroDir
+    : join(scriptRoot, "content", "metro");
+  const slugs = new Set();
+  if (!existsSync(metroDir)) return slugs;
+
+  const basePath = join(metroDir, "stations.json");
+  if (existsSync(basePath)) {
+    const base = JSON.parse(readFileSync(basePath, "utf8"));
+    if (Array.isArray(base)) {
+      for (const st of base) {
+        if (typeof st?.slug === "string" && st.slug.trim()) slugs.add(st.slug.trim());
+      }
+    }
+  }
+
+  const stationsRoot = join(metroDir, "stations");
+  for (const city of ["taipei", "shanghai"]) {
+    const cityDir = join(stationsRoot, city);
+    if (!existsSync(cityDir)) continue;
+    for (const file of readdirSync(cityDir)) {
+      if (!file.endsWith(".json")) continue;
+      const st = JSON.parse(readFileSync(join(cityDir, file), "utf8"));
+      if (typeof st?.slug === "string" && st.slug.trim()) slugs.add(st.slug.trim());
+    }
+  }
+
+  const dailyRoot = join(metroDir, "daily");
+  if (existsSync(dailyRoot)) {
+    const walkDaily = dir => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walkDaily(full);
+        } else if (entry.name === "web.json") {
+          const st = JSON.parse(readFileSync(full, "utf8"));
+          if (typeof st?.slug === "string" && st.slug.trim()) slugs.add(st.slug.trim());
+        }
+      }
+    };
+    walkDaily(dailyRoot);
+  }
+
+  return slugs;
+}
+
+const validStationSlugs = loadValidStationSlugs();
+
 function validatePlaces(places, name) {
   if (!places) return;
   if (!Array.isArray(places) || places.length === 0) throw new Error("Invalid places array: " + name);
@@ -151,6 +203,58 @@ function validatePlaces(places, name) {
         throw new Error("Invalid place ticket link in " + name);
       }
     }
+    if (place.lat !== undefined || place.lng !== undefined) {
+      if (
+        typeof place.lat !== "number" ||
+        typeof place.lng !== "number" ||
+        !Number.isFinite(place.lat) ||
+        !Number.isFinite(place.lng) ||
+        Math.abs(place.lat) > 90 ||
+        Math.abs(place.lng) > 180 ||
+        (place.lat === 0 && place.lng === 0)
+      ) {
+        throw new Error("Invalid place lat/lng in " + name);
+      }
+    }
+    if (place.placeId !== undefined) {
+      if (
+        typeof place.placeId !== "string" ||
+        !place.placeId.trim() ||
+        /google/i.test(place.placeId)
+      ) {
+        throw new Error("Invalid placeId in " + name);
+      }
+    }
+    if (place.photoSrc !== undefined) {
+      if (
+        typeof place.photoSrc !== "string" ||
+        !place.photoSrc.startsWith("/posts/") ||
+        place.photoSrc.includes("..") ||
+        !existsSync(join(cwd, "public", place.photoSrc))
+      ) {
+        throw new Error("Invalid or missing place photoSrc in " + name);
+      }
+    }
+    if (place.rating !== undefined) {
+      if (typeof place.rating !== "number" || !Number.isFinite(place.rating) || place.rating < 0 || place.rating > 5) {
+        throw new Error("Invalid place rating in " + name);
+      }
+    }
+    if (place.reviewCount !== undefined) {
+      if (typeof place.reviewCount !== "number" || !Number.isInteger(place.reviewCount) || place.reviewCount < 0) {
+        throw new Error("Invalid place reviewCount in " + name);
+      }
+    }
+    if (place.hours !== undefined) {
+      if (!Array.isArray(place.hours) || place.hours.some(h => typeof h !== "string" || !h.trim())) {
+        throw new Error("Invalid place hours in " + name);
+      }
+    }
+    if (place.formattedAddress !== undefined) {
+      if (typeof place.formattedAddress !== "string" || !place.formattedAddress.trim()) {
+        throw new Error("Invalid place formattedAddress in " + name);
+      }
+    }
   }
 }
 
@@ -179,6 +283,16 @@ function records(folder, key, pattern) {
       validatePostImages(entry);
     } else {
       if (!entry.city || !entry.description) throw new Error("Incomplete guide: " + name);
+      if (entry.stationSlug !== undefined) {
+        if (typeof entry.stationSlug !== "string" || !validStationSlugs.has(entry.stationSlug)) {
+          throw new Error("Invalid stationSlug in " + name + ": " + String(entry.stationSlug));
+        }
+      }
+      if (entry.threadsUrl !== undefined) {
+        if (typeof entry.threadsUrl !== "string" || !THREADS_POST_URL_RE.test(entry.threadsUrl)) {
+          throw new Error("Invalid threadsUrl in " + name);
+        }
+      }
       validateSections(entry.sections, name, entry.slug);
       validatePlaces(entry.places, name);
       validatePostImages(entry);
