@@ -23,6 +23,7 @@ import { getFeaturedTravelGuideForStation, travelPath, type TravelPlace } from '
 import { LangHref } from '../../LangHref';
 import { DocumentTitleSync, LocalizedText } from '../../SiteChrome';
 import TestList from '../../TestList';
+import { getAppCtaCopy } from '../../../lib/release-state.mjs';
 import { APP_STORE_URL } from '../../site';
 import { SITE_ORIGIN } from '../../../lib/site-content';
 import {
@@ -893,15 +894,24 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
           rel="noopener noreferrer"
         >
           <LocalizedText
-            zh="App Store 免費預購 ↗"
-            zhHans="App Store 免费预订 ↗"
-            en="Pre-Order on the App Store ↗"
-            ja="App Store で無料予約 ↗"
-            ko="App Store 무료 사전 예약 ↗"
+            zh={`${getAppCtaCopy("zh-Hant").storePrimaryLabel} ↗`}
+            zhHans={`${getAppCtaCopy("zh-Hans").storePrimaryLabel} ↗`}
+            en={`${getAppCtaCopy("en").storePrimaryLabel} ↗`}
+            ja={`${getAppCtaCopy("ja").storePrimaryLabel} ↗`}
+            ko={`${getAppCtaCopy("ko").storePrimaryLabel} ↗`}
           />
         </a>
         <TestList city={station.city} guideSlug={station.slug} />
       </div>
+      <p className="guide-small">
+        <LocalizedText
+          zh={getAppCtaCopy("zh-Hant").storeSubnote}
+          zhHans={getAppCtaCopy("zh-Hans").storeSubnote}
+          en={getAppCtaCopy("en").storeSubnote}
+          ja={getAppCtaCopy("ja").storeSubnote}
+          ko={getAppCtaCopy("ko").storeSubnote}
+        />
+      </p>
       <div className="food-map-actions food-secondary-links">
         <LangHref className="food-search-link" href="/app">
           <LocalizedText

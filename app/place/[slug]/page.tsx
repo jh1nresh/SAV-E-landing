@@ -32,6 +32,7 @@ import {
   getVerifiedSocialPlaceBySlug,
   type PlaceSocialLinkPublic,
 } from "../../../lib/social-places";
+import { TESTFLIGHT_STATE, getAppCtaCopy } from "../../../lib/release-state.mjs";
 import { APP_STORE_URL, TESTFLIGHT_URL } from "../../site";
 import BookingCta from "../../components/BookingCta";
 import ChinaSurvivalKit from "../../components/ChinaSurvivalKit";
@@ -163,6 +164,7 @@ export default async function VerifiedPlacePage({
   const faqs = buildPlaceFaq({ place, city, meta, highlights, caveats });
   const related = getRelatedVerifiedPlacesInCity(place, 6);
   const {lang,link,text,local,international}=localizedUI(await searchParams);
+  const appCta = getAppCtaCopy(lang);
   const cityName=cityLabel(city,lang);
   const schema = buildPlaceSchema({
     origin: SITE_ORIGIN,
@@ -601,20 +603,27 @@ export default async function VerifiedPlacePage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              {text("App Store 預購", "Pre-order on the App Store", "App Store で予約", "App Store 사전 예약")} ↗
+              {appCta.storePrimaryLabel} ↗
             </a>
-            <a
-              className="explore-funnel__secondary"
-              href={TESTFLIGHT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {text("TestFlight 試用", "Try TestFlight", "TestFlight で試す", "TestFlight 체험")} ↗
-            </a>
+            {appCta.testflightDirectEnabled ? (
+              <a
+                className="explore-funnel__secondary"
+                href={TESTFLIGHT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {appCta.testflightLabel} ↗
+              </a>
+            ) : TESTFLIGHT_STATE === "full" ? (
+              <a className="explore-funnel__secondary" href={link("/earlyaccess")}>
+                {appCta.testflightLabel} →
+              </a>
+            ) : null}
             <a className="explore-funnel__secondary" href={link(`/explore/${city.id}`)}>
               {text("探索","Explore","探索","탐색")} · {cityName} →
             </a>
           </div>
+          <p className="guide-small">{appCta.storeSubnote}</p>
         </section>
 
         <nav className="guide-related" aria-label="More Savvy guides">

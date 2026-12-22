@@ -31,6 +31,7 @@ import {
 } from "../../../../../lib/metro-editorial";
 import { SITE_ORIGIN } from "../../../../../lib/site-content";
 import BookingCta from "../../../../components/BookingCta";
+import { getAppCtaCopy } from "../../../../../lib/release-state.mjs";
 import { APP_STORE_URL } from "../../../../site";
 import { enTravelGuides, enTravelPath } from "../../../../zh-tw/travel/content";
 import "../../../../zh-tw/guides/guides.css";
@@ -493,7 +494,7 @@ export default async function TaipeiMetroLineHubPage({
             target="_blank"
             rel="noopener noreferrer"
           >
-            Pre-Order on the App Store ↗
+            {getAppCtaCopy("en").storePrimaryLabel} ↗
           </a>
           <a className="food-search-link" href="/en/metro">
             All MRT Station Guides →
@@ -502,6 +503,7 @@ export default async function TaipeiMetroLineHubPage({
             Browse Ad-Free Creator Map →
           </a>
         </div>
+        <p className="guide-small">{getAppCtaCopy("en").storeSubnote}</p>
       </section>
     </main>
   );

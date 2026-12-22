@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { safeJsonLd } from "../../lib/metro-guide.mjs";
 import { PRODUCT_TERMS, SITE_ORIGIN } from "../../lib/site-content";
-import { APP_STORE_URL, parseSiteLang, type SiteLang } from "../site";
+import { APP_STORE_URL, getAppCtaCopy, parseSiteLang, type SiteLang } from "../site";
 import { EarlyAccessPageClient } from "../landing/LandingClient";
 
 type EarlyAccessSearchParams = Promise<{ lang?: string | string[] }>;
@@ -16,31 +16,31 @@ const EARLY_ACCESS_META: Record<SiteLang, EarlyAccessLocaleMeta> = {
   "zh-Hant": {
     title: "加入 Savvy TestFlight 搶先測試 · App Store 免費預購",
     description:
-      "留下 Email 立即取得 Savvy iOS TestFlight 搶先試用邀請，同時前往 Apple App Store 免費預購。免費版收藏 15 個地點，Pro 提供 7 天免費試用。",
+      "今天即可透過 iOS TestFlight 立即安裝試用 Savvy，並前往 Apple App Store 免費預購（上架自動下載），也可選填 Email 接收上架通知與每週無業配新店。",
     ogLocale: "zh_TW",
   },
   "zh-Hans": {
     title: "加入 Savvy TestFlight 抢先测试 · App Store 免费预订",
     description:
-      "留下 Email 立即获取 Savvy iOS TestFlight 抢先试用邀请，同时前往 Apple App Store 免费预订。免费版收藏 15 个地点，Pro 提供 7 天免费试用。",
+      "今天即可通过 iOS TestFlight 立即安装试用 Savvy，并前往 Apple App Store 免费预订（上架自动下载），也可选填 Email 接收上线通知与每周无广新店。",
     ogLocale: "zh_CN",
   },
   en: {
     title: "Savvy Early Access: Try on TestFlight & Pre-Order on App Store",
     description:
-      "Leave your email for an instant Savvy iOS TestFlight invite and pre-order free on the Apple App Store. 15 free saved places + 7-day Pro trial.",
+      "Install Savvy today via public iOS TestFlight or pre-order free on the Apple App Store (auto-installs on launch), plus optional launch & weekly ad-free food alerts.",
     ogLocale: "en_US",
   },
   ja: {
     title: "Savvy 先行テスト参加 · TestFlight & App Store 予約",
     description:
-      "メールアドレスを登録して Savvy iOS TestFlight の招待をすぐ受け取り、Apple App Store でも無料予約できます。15か所無料・Pro 7日間無料体験。",
+      "公開 iOS TestFlight で今すぐ試用、または Apple App Store で無料予約できます。任意でリリース通知メールも受け取れます。",
     ogLocale: "ja_JP",
   },
   ko: {
     title: "Savvy 얼리 액세스 · TestFlight 체험 및 App Store 사전 예약",
     description:
-      "이메일을 남기고 Savvy iOS TestFlight 초대를 바로 받아보세요. Apple App Store 무료 사전 예약도 가능합니다. 15곳 무료 저장 · Pro 7일 무료 체험.",
+      "공개 iOS TestFlight로 오늘 바로 체험하거나 Apple App Store에서 무료 사전 예약하세요. 출시 알림 이메일도 선택 등록할 수 있습니다.",
     ogLocale: "ko_KR",
   },
 };
@@ -100,6 +100,7 @@ export async function generateMetadata({
 
 function earlyAccessStructuredData(lang: SiteLang) {
   const copy = EARLY_ACCESS_META[lang];
+  const cta = getAppCtaCopy(lang);
   const url = `${SITE_ORIGIN}/earlyaccess`;
   const orgId = `${SITE_ORIGIN}/#organization`;
   return {
@@ -125,6 +126,12 @@ function earlyAccessStructuredData(lang: SiteLang) {
         operatingSystem: "iOS",
         applicationCategory: "TravelApplication",
         publisher: { "@id": orgId },
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+          availability: cta.schemaAvailability,
+        },
       },
     ],
   };

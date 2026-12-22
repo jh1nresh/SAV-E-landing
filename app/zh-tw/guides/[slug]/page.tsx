@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import TestList from "../../../TestList";
+import { getAppCtaCopy } from "../../../../lib/release-state.mjs";
 import { APP_STORE_URL } from "../../../site";
 import { GUIDE_EN_SLUGS, GUIDE_ROOT, SITE_ORIGIN, guideMetadata, guidePath, guides } from "../content";
 import { enGuidePath } from "../../../en/guides/content";
@@ -122,7 +123,7 @@ export default async function GuidePage({ params }: Props) {
         ))}
         <aside className="guide-next" aria-label="下一步">
           <h2>從一個小步驟開始</h2>
-          <p>Savvy 免費版含 15 個收藏地點與每日 10 次 Savvy AI 擷取（Pro 享 7 天免費試用與無上限，全程零廣告）。現在即可前往 App Store 免費預購，或加入 TestFlight 搶先試用，也可以先在<a href="/">免登入瀏覽器工作區</a>試排行程。</p>
+          <p>Savvy 免費版含 15 個收藏地點與每日 10 次 Savvy AI 擷取（Pro 享 7 天免費試用與無上限，全程零廣告）。也可以先在<a href="/">免登入瀏覽器工作區</a>試排行程。</p>
           <div className="food-map-actions">
             <a
               className="guide-button"
@@ -131,11 +132,11 @@ export default async function GuidePage({ params }: Props) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              App Store 免費預購 ↗
+              {getAppCtaCopy("zh-Hant").storePrimaryLabel} ↗
             </a>
             <TestList guideSlug={slug} lang="zh-Hant" />
           </div>
-          <p className="guide-small">不需在網站上傳私人收藏；留下 Email 即可取得 TestFlight 試用連結與正式上架通知。</p>
+          <p className="guide-small">{getAppCtaCopy("zh-Hant").storeSubnote} 不需在網站上傳私人收藏。</p>
         </aside>
       </article>
       <BookingCta surface="guide" slug={slug} variant="card" />

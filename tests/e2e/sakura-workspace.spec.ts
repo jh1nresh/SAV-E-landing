@@ -82,7 +82,9 @@ test("App home and food discovery and /app Kree8 showcase cover search, seasonal
     "href",
     "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
   );
+  await expect(page.locator("header.site-chrome a.header-cta")).toHaveAttribute("data-cta-surface", "header_nav");
   await expect(page.locator("header.site-chrome a.header-cta")).toHaveAttribute("target", "_blank");
+  await expect(page.locator("header.site-chrome a.header-cta")).toHaveText("免費預購");
   await expect(page.locator("#sk-hero-heading")).toBeVisible();
   await expect(page.locator('.editorial-tabs a[href="/app"]')).toHaveCount(0);
   await page.locator('.editorial-tabs a[href="/?view=food"]').click();
@@ -102,19 +104,18 @@ test("App home and food discovery and /app Kree8 showcase cover search, seasonal
     "href",
     "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
   );
+  await expect(page.locator("header.site-chrome a.header-cta")).toHaveAttribute("data-cta-surface", "header_nav");
   await expect(page.locator("header.site-chrome a.header-cta")).toHaveAttribute("target", "_blank");
+  await expect(page.locator("header.site-chrome a.header-cta")).toHaveText("免費預購");
   await expect(page.locator(".sl-hero-actions a.sk-btn-accent")).toHaveAttribute(
     "href",
     "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
   );
   await expect(page.locator(".sl-hero-actions a.sk-btn-earlyaccess")).toHaveAttribute(
     "href",
-    "/earlyaccess",
+    "https://testflight.apple.com/join/aSVm9hRJ",
   );
-  await expect(page.locator("#early-access a.sl-btn-launch-ghost")).toHaveAttribute(
-    "href",
-    "/earlyaccess",
-  );
+  await expect(page.locator("#early-access a.sl-btn-launch-ghost")).toHaveCount(0);
 
   // Interactive Clue tabs, Saved Spot Card toggle & Arrived stamp
   const demoTabs = page.locator('[id^="demo-tab-"]');
@@ -150,14 +151,12 @@ test("App home and food discovery and /app Kree8 showcase cover search, seasonal
     "href",
     "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
   );
+  await expect(page.locator("header.site-chrome a.header-cta")).toHaveText("Pre-Order");
   await expect(page.locator(".sl-hero-actions a.sk-btn-earlyaccess")).toHaveAttribute(
     "href",
-    "/earlyaccess?lang=en",
+    "https://testflight.apple.com/join/aSVm9hRJ",
   );
-  await expect(page.locator("#early-access a.sl-btn-launch-ghost")).toHaveAttribute(
-    "href",
-    "/earlyaccess?lang=en",
-  );
+  await expect(page.locator("#early-access a.sl-btn-launch-ghost")).toHaveCount(0);
 
   // Legacy /#app redirects cleanly to /app
   await page.goto("/#app");
@@ -269,11 +268,12 @@ test("/earlyaccess renders the dedicated TestFlight & Pre-Order conversion page 
   const zhEmailBox = await zhEmailInput.boundingBox();
   expect(zhEmailBox, "Email input must be immediately visible above the fold on mobile").not.toBeNull();
   expect((zhEmailBox?.y ?? 9999) + (zhEmailBox?.height ?? 0)).toBeLessThanOrEqual(844);
-  await expect(zhCard.locator('a[href*="testflight.apple.com"]')).toHaveCount(0);
-  await zhEmailInput.fill("early@example.com");
-  await zhCard.getByRole("button", { name: "寄出 TestFlight 邀請" }).click();
-  await expect(zhCard.getByRole("status")).toContainText("已寄出 iOS TestFlight 試用邀請");
   await expect(zhCard.locator('a[href*="testflight.apple.com"]')).toHaveCount(1);
+  await expect(zhCard.locator('a[href*="apps.apple.com"]')).toHaveCount(1);
+  await zhEmailInput.fill("early@example.com");
+  await zhCard.getByRole("button", { name: "接收上架通知與連結" }).click();
+  await expect(zhCard.getByRole("status")).toContainText("已登記通知並寄出確認信");
+  await expect(zhCard.locator('a[href*="testflight.apple.com"]').first()).toBeVisible();
   expect(payloads).toEqual([{ email: "early@example.com", guideSlug: "earlyaccess" }]);
   await page.locator(".sl-ea-back").click();
   await expect(page).toHaveURL(/\/app$/);
@@ -282,11 +282,12 @@ test("/earlyaccess renders the dedicated TestFlight & Pre-Order conversion page 
   await expect(page.locator("#sl-ea-title")).toContainText("Try Savvy early");
   const enCard = page.locator("#early-access");
   await expect(enCard).toBeVisible();
-  await expect(enCard.locator('a[href*="testflight.apple.com"]')).toHaveCount(0);
-  await enCard.getByRole("textbox", { name: "Email" }).fill("early-en@example.com");
-  await enCard.getByRole("button", { name: "Send TestFlight invite" }).click();
-  await expect(enCard.getByRole("status")).toContainText("Your iOS TestFlight invite email is on the way.");
   await expect(enCard.locator('a[href*="testflight.apple.com"]')).toHaveCount(1);
+  await expect(enCard.locator('a[href*="apps.apple.com"]')).toHaveCount(1);
+  await enCard.getByRole("textbox", { name: "Email" }).fill("early-en@example.com");
+  await enCard.getByRole("button", { name: "Send launch alerts & link" }).click();
+  await expect(enCard.getByRole("status")).toContainText("You’re signed up and your confirmation email is on the way.");
+  await expect(enCard.locator('a[href*="testflight.apple.com"]').first()).toBeVisible();
   expect(payloads[1]).toEqual({ email: "early-en@example.com", guideSlug: "earlyaccess", lang: "en" });
 });
 

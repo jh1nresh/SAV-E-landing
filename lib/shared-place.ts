@@ -1,10 +1,17 @@
+import {
+  APP_STORE_ID,
+  APP_STORE_URL,
+  DEFAULT_APP_STORE_URL,
+  TESTFLIGHT_URL,
+  getAppCtaCopy,
+} from "./release-state.mjs";
+
+export { APP_STORE_ID, DEFAULT_APP_STORE_URL };
 export const SITE_ORIGIN = "https://savvy.jeezlabs.io";
 export const DEFAULT_SAVVY_API_BASE_URL = "https://save-backend-production.up.railway.app";
 export const DEFAULT_SHARE_OG_IMAGE_URL = `${SITE_ORIGIN}/assets/savvy-share-monochrome.png`;
-export const APP_STORE_ID = "6769216556";
 export const APP_CLIP_BUNDLE_ID = "com.wanderly.app.Clip";
 export const SMART_APP_BANNER_CONTENT = `app-id=${APP_STORE_ID}, app-clip-bundle-id=${APP_CLIP_BUNDLE_ID}, app-clip-display=card`;
-export const DEFAULT_APP_STORE_URL = `https://apps.apple.com/app/savvy-turn-links-into-pins/id${APP_STORE_ID}`;
 
 const SHORT_CODE_RE = /^[A-Za-z0-9_-]{6,32}$/;
 const MAX_EMBEDDED_TOKEN_CHARS = 16 * 1024;
@@ -263,7 +270,7 @@ export function resolveApiBaseUrl(override?: string): string {
 }
 
 export function resolveAppStoreUrl(override?: string): string {
-  const candidates = [override, process.env.NEXT_PUBLIC_APP_STORE_URL];
+  const candidates = [override, process.env.NEXT_PUBLIC_APP_STORE_URL, APP_STORE_URL];
   for (const candidate of candidates) {
     const parsed = parseSafeHttpUrl(candidate);
     if (parsed && parsed.protocol === "https:") return parsed.toString();
@@ -720,6 +727,7 @@ function statusCardContent(
     };
   }
   if (kind === "error") {
+    const cta = getAppCtaCopy(en ? "en" : "zh-Hant");
     return {
       status: 503,
       title: en ? "Temporarily unavailable | Savvy" : "暫時無法載入地點｜Savvy",
@@ -727,7 +735,7 @@ function statusCardContent(
       body: en
         ? "Please refresh in a moment or open the link in Safari."
         : "請稍後重新整理，或改用 Safari 開啟此連結。",
-      ctaLabel: en ? "Get Savvy for iOS" : "前往 Savvy",
+      ctaLabel: cta.storePrimaryLabel,
       ctaHref: appStoreUrl,
     };
   }
@@ -895,6 +903,11 @@ export function renderSharedPlaceHtml(options: RenderSharedPlaceOptions): {
     : "";
 
   const inAppNotice = renderInAppBrowserNotice(browser, receipt.url, en);
+  const cta = getAppCtaCopy(en ? "en" : "zh-Hant");
+  const testflightHref = cta.testflightDirectEnabled ? TESTFLIGHT_URL : `${SITE_ORIGIN}/earlyaccess`;
+  const testflightTarget = cta.testflightDirectEnabled
+    ? ' target="_blank" rel="noopener noreferrer"'
+    : "";
 
   const mainHtml = `<article class="card">
       <h1>${escapeHtml(payload.name)}</h1>
@@ -916,15 +929,14 @@ export function renderSharedPlaceHtml(options: RenderSharedPlaceOptions): {
           en ? "Open in Maps" : "在地圖中打開"
         }</a>
       </div>
+      <p class="verified">${escapeHtml(cta.iosOnlyBadge)}</p>
     </article>
 
     ${inAppNotice}
 
     <nav class="footer-links" aria-label="Savvy links">
-      <a href="${escapeHtml(appStoreUrl)}" target="_blank" rel="noopener noreferrer">${
-        en ? "Get Savvy on iOS" : "下載 Savvy iOS App"
-      }</a>
-      <a href="${SITE_ORIGIN}/earlyaccess">${en ? "Join iOS Beta" : "加入 TestFlight 測試"}</a>
+      <a href="${escapeHtml(appStoreUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cta.storePrimaryLabel)}</a>
+      <a href="${escapeHtml(testflightHref)}"${testflightTarget}>${escapeHtml(cta.testflightLabel)}</a>
     </nav>`;
 
   return {

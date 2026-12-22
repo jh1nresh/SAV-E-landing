@@ -28,6 +28,7 @@ import {
   getSocialPlaceSummary,
   getVerifiedSocialPlaces,
 } from "../../../lib/social-places";
+import { TESTFLIGHT_STATE, getAppCtaCopy } from "../../../lib/release-state.mjs";
 import { APP_STORE_URL, TESTFLIGHT_URL } from "../../site";
 import "../../components/booking-cta.css";
 import "../../components/unbiased-consensus.css";
@@ -131,6 +132,7 @@ export default async function ExploreCityHubPage({
   const { city, allCities, generatedAt, topPlaces, stats, meta, faqs } = ctx;
   const artwork = getCityAtlasArtwork(city.id);
   const {lang,link,text,local,international}=localizedUI(await searchParams);
+  const appCta = getAppCtaCopy(lang);
   const cityName=cityLabel(city,lang);
   const schema = buildCityHubSchema({
     origin: SITE_ORIGIN,
@@ -521,7 +523,7 @@ export default async function ExploreCityHubPage({
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {text("App Store 預購", "Pre-order on the App Store", "App Store で予約", "App Store 사전 예약")} ↗
+                      {appCta.saveIntentLabel} ↗
                     </a>
                   </div>
                 </article>
@@ -548,17 +550,24 @@ export default async function ExploreCityHubPage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              {text("App Store 預購", "Pre-order on the App Store", "App Store で予約", "App Store 사전 예약")} ↗
+              {appCta.storePrimaryLabel} ↗
             </a>
-            <a
-              className="explore-funnel__secondary"
-              href={TESTFLIGHT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {text("TestFlight 試用", "Try TestFlight", "TestFlight で試す", "TestFlight 체험")} ↗
-            </a>
+            {appCta.testflightDirectEnabled ? (
+              <a
+                className="explore-funnel__secondary"
+                href={TESTFLIGHT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {appCta.testflightLabel} ↗
+              </a>
+            ) : TESTFLIGHT_STATE === "full" ? (
+              <a className="explore-funnel__secondary" href={link("/earlyaccess")}>
+                {appCta.testflightLabel} →
+              </a>
+            ) : null}
           </div>
+          <p className="guide-small">{appCta.storeSubnote}</p>
         </section>
 
         <section className="explore-faq" aria-labelledby="city-faq-heading">

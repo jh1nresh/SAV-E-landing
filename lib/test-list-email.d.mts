@@ -1,3 +1,5 @@
+import type { AppReleaseState, TestFlightState } from "./release-state.mjs";
+
 export const APP_STORE_ID: string;
 export const DEFAULT_APP_STORE_URL: string;
 export const APP_STORE_URL: string;
@@ -18,6 +20,10 @@ export function confirmationTextFor(
   testflightUrl?: string,
   appStoreUrl?: string,
   pagePath?: string | null,
+  options?: {
+    releaseState?: AppReleaseState;
+    testflightState?: TestFlightState;
+  },
 ): string;
 export function confirmationHtml(
   iconUrl?: string,
@@ -27,5 +33,7 @@ export function confirmationHtml(
     appStoreUrl?: string;
     testflightUrl?: string;
     pagePath?: string | null;
+    releaseState?: AppReleaseState;
+    testflightState?: TestFlightState;
   },
 ): string;

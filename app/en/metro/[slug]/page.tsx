@@ -40,6 +40,7 @@ import {
 } from "../../../../lib/metro-guide.mjs";
 import { findSocialPlaceForMetroShop } from "../../../../lib/social-places";
 import { SITE_ORIGIN } from "../../../../lib/site-content";
+import { getAppCtaCopy } from "../../../../lib/release-state.mjs";
 import { APP_STORE_URL } from "../../../site";
 import TestList from "../../../TestList";
 import BookingCta from "../../../components/BookingCta";
@@ -789,10 +790,11 @@ export default async function EnglishStationPage({
             target="_blank"
             rel="noopener noreferrer"
           >
-            Pre-Order on the App Store ↗
+            {getAppCtaCopy("en").storePrimaryLabel} ↗
           </a>
           <TestList city={station.city} guideSlug={station.slug} lang="en" />
         </div>
+        <p className="guide-small">{getAppCtaCopy("en").storeSubnote}</p>
         <div className="food-map-actions food-secondary-links">
           <a className="food-search-link" href="/en/app">
             Explore Savvy App features →

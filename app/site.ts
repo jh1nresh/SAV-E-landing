@@ -1,4 +1,34 @@
 import { SITE_LANG_ALIASES, localePathPrefix, hrefWithLang, type SiteLang } from "../lib/site-lang.mjs";
+import {
+  APP_STORE_ID,
+  DEFAULT_APP_STORE_URL,
+  DEFAULT_TESTFLIGHT_URL,
+  APP_STORE_URL,
+  TESTFLIGHT_URL,
+  APP_RELEASE_STATE,
+  TESTFLIGHT_STATE,
+  resolveReleaseState,
+  resolveTestFlightState,
+  getAppCtaCopy,
+  type AppReleaseState,
+  type TestFlightState,
+  type AppCtaCopy,
+} from "../lib/release-state.mjs";
+export {
+  APP_STORE_ID,
+  DEFAULT_APP_STORE_URL,
+  DEFAULT_TESTFLIGHT_URL,
+  APP_STORE_URL,
+  TESTFLIGHT_URL,
+  APP_RELEASE_STATE,
+  TESTFLIGHT_STATE,
+  resolveReleaseState,
+  resolveTestFlightState,
+  getAppCtaCopy,
+  type AppReleaseState,
+  type TestFlightState,
+  type AppCtaCopy,
+};
 export {
   SITE_LANGS,
   SITE_LANG_OPTIONS,
@@ -30,11 +60,6 @@ export function contentHref(path:string, lang:SiteLang) {
   if (path === "/zh-tw/travel") return localePathPrefix(lang)+"/travel";
   return hrefWithLang(path,lang);
 }
-
-export const APP_STORE_ID = "6769216556";
-export const DEFAULT_APP_STORE_URL =
-  `https://apps.apple.com/app/savvy-turn-links-into-pins/id${APP_STORE_ID}`;
-export const DEFAULT_TESTFLIGHT_URL = "https://testflight.apple.com/join/aSVm9hRJ";
 
 const APPLE_PROVIDER_TOKEN_RE = /^\d{4,16}$/;
 const EXISTING_STATIC_ATTR_META_RE =
@@ -77,16 +102,6 @@ export function sanitizeFunnelBeaconUrl(raw: string | undefined): string | undef
     return undefined;
   }
 }
-
-export const APP_STORE_URL = resolveHttpsUrl(
-  process.env.NEXT_PUBLIC_APP_STORE_URL,
-  DEFAULT_APP_STORE_URL,
-);
-
-export const TESTFLIGHT_URL = resolveHttpsUrl(
-  process.env.NEXT_PUBLIC_TESTFLIGHT_URL,
-  DEFAULT_TESTFLIGHT_URL,
-);
 
 function escapeHtmlAttr(value: string): string {
   return value

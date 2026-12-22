@@ -32,6 +32,7 @@ import {
   type SocialPlaceWithLinks,
   type SocialPlatform,
 } from "../../lib/social-places-utils";
+import { TESTFLIGHT_STATE, TESTFLIGHT_URL, getAppCtaCopy } from "../../lib/release-state.mjs";
 import { APP_STORE_URL, hrefWithLang, contentHref, metroHref, pickLang, type SiteLang } from "../site";
 import { DocumentTitleSync, useSiteLang } from "../SiteChrome";
 import AffiliateClickTracker from "../components/AffiliateClickTracker";
@@ -450,13 +451,6 @@ const EXPLORE_COPY = {
     ja: "✓ 追加済み",
     ko: "✓ 추가됨",
   },
-  tryTestFlight: {
-    "zh-Hant": "TestFlight 搶先試用 →",
-    "zh-Hans": "TestFlight 抢先试用 →",
-    en: "Try TestFlight Beta →",
-    ja: "TestFlight ベータを試す →",
-    ko: "TestFlight 베타 체험 →",
-  },
   title: {
     "zh-Hant":"搜尋結果","zh-Hans":"搜索结果",en:"Search results",ja:"検索結果",ko:"검색 결과",
   },
@@ -770,13 +764,6 @@ const EXPLORE_COPY = {
     ja: "詳細ガイド →",
     ko: "상세 후기 →",
   },
-  openInSavvy: {
-    "zh-Hant": "存進 Savvy 地圖 ↗",
-    "zh-Hans": "存进 Savvy 地图 ↗",
-    en: "Save to Savvy Map ↗",
-    ja: "Savvy マップに保存 ↗",
-    ko: "Savvy 지도에 저장 ↗",
-  },
   appCtaTitle: {
     "zh-Hant": "把 Threads、IG、小紅書看到的好店，全存進 Savvy 自己的地圖",
     "zh-Hans": "把 Threads、IG、小红书看到的好店，全存进 Savvy 自己的地图",
@@ -792,13 +779,6 @@ const EXPLORE_COPY = {
     en: "Share any link to Savvy on iPhone to see unbiased highlights, honest caveats, and a full-screen Simplified Chinese taxi card offline.",
     ja: "iPhone からリンクを Savvy に共有するだけで、広告なしの口コミ要約や中国語タクシーカードをすぐ確認できます。",
     ko: "iPhone에서 링크를 Savvy에 공유하면 광고 없는 후기 요약과 오프라인 택시 카드를 바로 확인할 수 있습니다.",
-  },
-  openAppStore: {
-    "zh-Hant": "App Store 免費預購 ↗",
-    "zh-Hans": "App Store 免费预订 ↗",
-    en: "Pre-Order on the App Store ↗",
-    ja: "App Store で無料予約 ↗",
-    ko: "App Store 무료 사전 예약 ↗",
   },
 } as const;
 
@@ -1034,6 +1014,7 @@ export default function ExploreClient({
 }: ExploreClientProps) {
   const site = useSiteLang();
   const lang = !site.hydrated && initialLang ? initialLang : site.lang;
+  const appCta = getAppCtaCopy(lang);
   const preferEn = lang === "en" || lang === "ja" || lang === "ko";
 
   const [activeTab, setActiveTab] = useState<"discover" | "planner">(initialPlanner ? "planner" : "discover");
@@ -3233,7 +3214,7 @@ export default function ExploreClient({
                                   target="_blank"
                                   rel="noopener noreferrer"
                                 >
-                                  {pickLang(EXPLORE_COPY.openInSavvy, lang)}
+                                  {appCta.saveIntentLabel} ↗
                                 </a>
                               </div>
                             </div>
@@ -3644,7 +3625,7 @@ export default function ExploreClient({
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        {pickLang(EXPLORE_COPY.openInSavvy, lang)}
+                        {appCta.saveIntentLabel} ↗
                       </a>
                     </div>
                   </div>
@@ -3809,12 +3790,24 @@ export default function ExploreClient({
               target="_blank"
               rel="noopener noreferrer"
             >
-              {pickLang(EXPLORE_COPY.openAppStore, lang)}
+              {appCta.storePrimaryLabel} ↗
             </a>
-            <a className="explore-funnel__link" href={hrefWithLang("/earlyaccess", lang)}>
-              {pickLang(EXPLORE_COPY.tryTestFlight, lang)}
-            </a>
+            {appCta.testflightDirectEnabled ? (
+              <a
+                className="explore-funnel__link"
+                href={TESTFLIGHT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {appCta.testflightLabel} ↗
+              </a>
+            ) : TESTFLIGHT_STATE === "full" ? (
+              <a className="explore-funnel__link" href={hrefWithLang("/earlyaccess", lang)}>
+                {appCta.testflightLabel} →
+              </a>
+            ) : null}
           </div>
+          <p className="guide-small">{appCta.storeSubnote}</p>
         </section>
       )}
 

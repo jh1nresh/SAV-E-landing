@@ -475,26 +475,37 @@ test("/earlyaccess App Router page wires TestFlight signup, canonical metadata, 
   assert.ok(readFileSync(join(process.cwd(), "app", "sitemap.ts"), "utf8").includes('"earlyaccess"'));
 });
 
-test("navbar download CTA links directly to App Store globally and /app TestFlight CTAs route to /earlyaccess (Resend)", () => {
+test("navbar CTA uses release-state copy and /app + /earlyaccess implement Gate 2A dual-track gated by testflightDirectEnabled", () => {
   const chromeSource = readFileSync(join(process.cwd(), "app", "SiteChrome.tsx"), "utf8");
   assert.match(
     chromeSource,
-    /className="header-cta app-download"[\s\S]*?href=\{APP_STORE_URL\}[\s\S]*?data-swap="appstore-url"[\s\S]*?target="_blank"/,
+    /className="header-cta app-download"[\s\S]*?href=\{APP_STORE_URL\}[\s\S]*?data-swap="appstore-url"[\s\S]*?data-cta-surface="header_nav"[\s\S]*?target="_blank"/,
   );
+  assert.ok(chromeSource.includes("getAppCtaCopy(lang).navbarLabel"));
 
   const clientSource = readFileSync(join(process.cwd(), "app", "landing", "LandingClient.tsx"), "utf8");
-  assert.match(clientSource, /className="sk-btn-earlyaccess"[\s\S]*?href=\{hrefWithLang\("\/earlyaccess", lang\)\}/);
-  assert.match(clientSource, /className="sl-btn-launch-ghost"[\s\S]*?href=\{hrefWithLang\("\/earlyaccess", lang\)\}/);
-  // Direct TESTFLIGHT_URL on /earlyaccess is only exposed post-submit inside showDirectDownload.
-  const eaBlock = clientSource.slice(clientSource.indexOf("export function EarlyAccessPageClient()"));
-  assert.ok(eaBlock.includes("showDirectDownload"));
+  assert.match(
+    clientSource,
+    /cta\.testflightDirectEnabled\s*\?[\s\S]*?className="sk-btn-earlyaccess"[\s\S]*?href=\{TESTFLIGHT_URL\}/,
+  );
   assert.equal(
-    eaBlock.slice(0, eaBlock.indexOf("showDirectDownload")).includes("TESTFLIGHT_URL"),
+    clientSource.includes('className="sl-btn-launch-ghost"'),
     false,
-    "/earlyaccess must not expose direct TESTFLIGHT_URL before email submission",
+    "Launch Finale must not render redundant sl-btn-launch-ghost button above the email form",
   );
-  assert.ok(
-    eaBlock.slice(eaBlock.indexOf("showDirectDownload")).includes("href={TESTFLIGHT_URL}"),
-    "/earlyaccess must reveal TESTFLIGHT_URL after email submission",
-  );
+  // Gate 2A: /earlyaccess exposes direct TESTFLIGHT_URL only when cta.testflightDirectEnabled is true,
+  // and keeps the optional /api/test-list email signup form + App Store pre-order track.
+  const eaBlock = clientSource.slice(clientSource.indexOf("export function EarlyAccessPageClient()"));
+  assert.ok(eaBlock.includes("cta.testflightDirectEnabled"));
+  assert.ok(eaBlock.includes("href={TESTFLIGHT_URL}"));
+  assert.ok(eaBlock.includes("href={APP_STORE_URL}"));
+  assert.ok(eaBlock.includes('action="/api/test-list"'));
+  // Every TESTFLIGHT_URL occurrence in EarlyAccessPageClient must sit behind a testflightDirectEnabled check.
+  const firstDirectGuard = eaBlock.indexOf("cta.testflightDirectEnabled ?");
+  const firstTfLink = eaBlock.indexOf("href={TESTFLIGHT_URL}");
+  assert.ok(firstDirectGuard !== -1 && firstTfLink > firstDirectGuard);
+  const confirmedSection = eaBlock.slice(eaBlock.indexOf("showDirectDownload"));
+  const confirmedGuard = confirmedSection.indexOf("cta.testflightDirectEnabled");
+  const confirmedTfLink = confirmedSection.indexOf("href={TESTFLIGHT_URL}");
+  assert.ok(confirmedGuard !== -1 && confirmedTfLink > confirmedGuard);
 });

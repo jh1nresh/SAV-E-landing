@@ -4,7 +4,7 @@ type FoodLabels = {
   heading: [string,string]; intro: (n:number)=>string; placeholder:string; search:string; tryLabel:string;
   examples: [string,string,string]; popular:string; allCities:(n:number)=>string;
   metro:string; stations:string; spots:(n:number)=>string; travel:string; more:string;
-  save:string; share:string; about:string; preorder:string; test:string; map:string;
+  save:string; share:string; about:string; map:string;
   carousel:string; previous:string; next:string; illustration:string; dishes:string[];
 };
 export const foodCopy:Record<SiteLang,FoodLabels> = {
@@ -13,7 +13,7 @@ export const foodCopy:Record<SiteLang,FoodLabels> = {
     placeholder:"城市、餐廳、捷運站或料理",search:"搜尋",tryLabel:"試試看",examples:["永康牛肉麵","小籠包","東門站"],
     popular:"熱門美食城市",allCities:n=>`全部 ${n} 座城市`,metro:"跟著捷運吃",stations:"全部捷運站",spots:n=>`${n} 家好店`,
     travel:"旅行靈感",more:"更多旅行攻略",save:"把想吃的店，存進地圖。",share:"分享 IG、Threads 或小紅書連結，出門就能順路吃。",
-    about:"認識 Savvy",preorder:"App Store 預購",test:"TestFlight 試用",map:"Savvy 地圖上的收藏店家",
+    about:"認識 Savvy",map:"Savvy 地圖上的收藏店家",
     carousel:"捷運站附近吃什麼",previous:"上一道",next:"下一道",illustration:"料理示意",dishes:["紅燒牛肉麵","花生粉刈包","古早味燒麻糬"],
   },
   "zh-Hans": {
@@ -21,7 +21,7 @@ export const foodCopy:Record<SiteLang,FoodLabels> = {
     placeholder:"城市、餐厅、地铁站或菜品",search:"搜索",tryLabel:"试试看",examples:["永康牛肉面","小笼包","东门站"],
     popular:"热门美食城市",allCities:n=>`全部 ${n} 座城市`,metro:"跟着地铁吃",stations:"全部地铁站",spots:n=>`${n} 家好店`,
     travel:"旅行灵感",more:"更多旅行攻略",save:"把想吃的店，存进地图。",share:"分享 IG、Threads 或小红书链接，出门就能顺路吃。",
-    about:"了解 Savvy",preorder:"App Store 预订",test:"TestFlight 试用",map:"Savvy 地图上的收藏店铺",
+    about:"了解 Savvy",map:"Savvy 地图上的收藏店铺",
     carousel:"地铁站附近吃什么",previous:"上一道",next:"下一道",illustration:"菜品示意",dishes:["红烧牛肉面","花生粉刈包","古早味烧麻糬"],
   },
   en: {
@@ -29,7 +29,7 @@ export const foodCopy:Record<SiteLang,FoodLabels> = {
     placeholder:"City, place or dish",search:"Search",tryLabel:"Try",examples:["Beef noodles","Xiaolongbao","Dongmen"],
     popular:"Popular cities",allCities:n=>`All ${n} cities`,metro:"Eat by metro",stations:"All stations",spots:n=>`${n} spots`,
     travel:"Travel ideas",more:"All guides",save:"Save your next stop on the map.",share:"Share a link from Instagram, Threads or RedNote to find it again when you’re nearby.",
-    about:"Meet Savvy",preorder:"Pre-order on the App Store",test:"Try TestFlight",map:"Saved places on the Savvy map",
+    about:"Meet Savvy",map:"Saved places on the Savvy map",
     carousel:"Food near metro stations",previous:"Previous dish",next:"Next dish",illustration:"Illustration",dishes:["Braised beef noodles","Peanut pork belly bun","Warm mochi"],
   },
   ja: {
@@ -37,7 +37,7 @@ export const foodCopy:Record<SiteLang,FoodLabels> = {
     placeholder:"都市・店名・駅・料理",search:"検索",tryLabel:"例えば",examples:["牛肉麺","小籠包","東門駅"],
     popular:"人気のグルメ都市",allCities:n=>`全${n}都市`,metro:"駅から探す",stations:"駅一覧",spots:n=>`${n}軒`,
     travel:"旅のヒント",more:"ガイド一覧",save:"気になるお店を地図に保存。",share:"Instagram、Threads、小紅書のリンクを共有して、近くを通ったときに立ち寄ろう。",
-    about:"Savvy について",preorder:"App Store で予約",test:"TestFlight で試す",map:"Savvy の地図に保存したお店",
+    about:"Savvy について",map:"Savvy の地図に保存したお店",
     carousel:"駅近グルメ",previous:"前の料理",next:"次の料理",illustration:"イメージ",dishes:["紅焼牛肉麺","ピーナッツ入り割包","台湾風あったか餅"],
   },
   ko: {
@@ -45,7 +45,7 @@ export const foodCopy:Record<SiteLang,FoodLabels> = {
     placeholder:"도시, 식당, 지하철역, 음식",search:"검색",tryLabel:"추천 검색",examples:["우육면","샤오룽바오","둥먼역"],
     popular:"인기 미식 도시",allCities:n=>`전체 ${n}개 도시`,metro:"역 주변 맛집",stations:"모든 역",spots:n=>`맛집 ${n}곳`,
     travel:"여행 아이디어",more:"모든 가이드",save:"가고 싶은 맛집을 지도에 저장하세요.",share:"인스타그램, 스레드, 샤오홍슈 링크를 공유하고 근처에 갔을 때 찾아보세요.",
-    about:"Savvy 소개",preorder:"App Store 사전 예약",test:"TestFlight 체험",map:"Savvy 지도에 저장한 맛집",
+    about:"Savvy 소개",map:"Savvy 지도에 저장한 맛집",
     carousel:"지하철역 주변 맛집",previous:"이전 음식",next:"다음 음식",illustration:"예시 이미지",dishes:["홍샤오 우육면","땅콩 가루 과바오","따뜻한 모찌"],
   }
 };

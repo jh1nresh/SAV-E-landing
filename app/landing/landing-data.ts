@@ -12,11 +12,11 @@ export const FEEDBACK: Record<string, LangMap> = {
     ko: "초대 링크를 보내는 중…",
   },
   confirmed: {
-    "zh-Hant": "已寄出 iOS TestFlight 試用邀請與 App Store 預購信，你也可以直接點下方連結。",
-    "zh-Hans": "已发送 iOS TestFlight 试用邀请与 App Store 预订邮件，你也可以直接点击下方链接。",
-    en: "Your iOS TestFlight invite email is on the way. You can also open TestFlight or pre-order below.",
-    ja: "iOS TestFlight の招待メールを送信しました。下のリンクからも今すぐ試用・予約できます。",
-    ko: "iOS TestFlight 초대 이메일을 보냈습니다. 아래 링크에서도 바로 체험하거나 사전 예약할 수 있습니다.",
+    "zh-Hant": "已登記通知並寄出確認信，你也可以直接點上方按鈕試用或預購。",
+    "zh-Hans": "已登记通知并发送确认邮件，你也可以直接点击上方按钮试用或预订。",
+    en: "You’re signed up and your confirmation email is on the way. You can also open TestFlight or pre-order above.",
+    ja: "ご登録ありがとうございます。確認メールを送信しました。上のリンクからも今すぐ試用・予約できます。",
+    ko: "등록이 완료되었으며 확인 이메일을 보냈습니다. 위 링크에서도 바로 체험하거나 사전 예약할 수 있습니다.",
   },
   confirmation_pending: {
     "zh-Hant": "已收到報名。暫時無法確認寄信結果，你可以稍後重試。",
