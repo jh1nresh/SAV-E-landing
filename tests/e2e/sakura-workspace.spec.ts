@@ -107,13 +107,15 @@ test("App home and food discovery and /app Kree8 showcase cover search, seasonal
   await expect(page.locator("header.site-chrome a.header-cta")).toHaveAttribute("data-cta-surface", "header_nav");
   await expect(page.locator("header.site-chrome a.header-cta")).toHaveAttribute("target", "_blank");
   await expect(page.locator("header.site-chrome a.header-cta")).toHaveText("免費預購");
+  const expectedTestFlightUrl =
+    process.env.NEXT_PUBLIC_TESTFLIGHT_URL?.trim() || "https://testflight.apple.com/join/aSVm9hRJ";
   await expect(page.locator(".sl-hero-actions a.sk-btn-accent")).toHaveAttribute(
     "href",
     "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
   );
   await expect(page.locator(".sl-hero-actions a.sk-btn-earlyaccess")).toHaveAttribute(
     "href",
-    "https://testflight.apple.com/join/aSVm9hRJ",
+    expectedTestFlightUrl,
   );
   await expect(page.locator("#early-access a.sl-btn-launch-ghost")).toHaveCount(0);
 
@@ -154,7 +156,7 @@ test("App home and food discovery and /app Kree8 showcase cover search, seasonal
   await expect(page.locator("header.site-chrome a.header-cta")).toHaveText("Pre-Order");
   await expect(page.locator(".sl-hero-actions a.sk-btn-earlyaccess")).toHaveAttribute(
     "href",
-    "https://testflight.apple.com/join/aSVm9hRJ",
+    expectedTestFlightUrl,
   );
   await expect(page.locator("#early-access a.sl-btn-launch-ghost")).toHaveCount(0);
 
