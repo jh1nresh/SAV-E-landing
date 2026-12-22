@@ -470,4 +470,67 @@ test("PR1 review invariants: transit line names never override Taipei city, enOn
     pepperBunRes.results.some((r) => r.name.includes("饒河") || (r.district ?? "").includes("饒河")),
     "Raohe branch of 福州世祖胡椒餅 must remain searchable separately from Chongqing South Rd branch",
   );
+
+  // 8. Legacy tables whose 3rd column is opening hours (營業與公休提醒) must retain areaNote as address/district
+  const aChengRes = await engine.searchCleanReviews({
+    q: "阿城號",
+    lang: "zh-Hant",
+    limit: 10,
+    allowUpstreamFallback: false,
+  });
+  const aChengEditorial = aChengRes.results.find((r) => r.name.includes("阿城號"));
+  assert.ok(aChengEditorial, "expected 阿城號 match");
+  assert.equal(aChengEditorial.city, "hsinchu");
+  assert.match(aChengEditorial.district ?? "", /中山路75號/);
+  assert.doesNotMatch(aChengEditorial.district ?? "", /07:00/);
+
+  // 9. Nationwide lists with a single guide.city (e.g. taiwan-bawan-wangui city=台北) must resolve
+  // per-place explicit cities from location annotations without false-matching shop or street names
+  const aSanTaipei = await engine.searchCleanReviews({
+    q: "阿三肉圓",
+    city: "taipei",
+    lang: "zh-Hant",
+    limit: 10,
+    allowUpstreamFallback: false,
+  });
+  assert.equal(
+    aSanTaipei.results.some((r) => r.name.includes("阿三肉圓")),
+    false,
+    "阿三肉圓 (彰化 · 三民路242號) must not be assigned to taipei",
+  );
+  const aSanChanghua = await engine.searchCleanReviews({
+    q: "阿三肉圓",
+    city: "changhua",
+    lang: "zh-Hant",
+    limit: 10,
+    allowUpstreamFallback: false,
+  });
+  assert.ok(
+    aSanChanghua.results.some((r) => r.name.includes("阿三肉圓") && r.city === "changhua"),
+    "阿三肉圓 must resolve to changhua",
+  );
+
+  // Counterexamples: shop name containing another city (阿財彰化肉圓 in 中山) & street names (杭州南路) stay in taipei
+  const aCaiTaipei = await engine.searchCleanReviews({
+    q: "阿財彰化肉圓",
+    city: "taipei",
+    lang: "zh-Hant",
+    limit: 10,
+    allowUpstreamFallback: false,
+  });
+  assert.ok(
+    aCaiTaipei.results.some((r) => r.name.includes("阿財彰化肉圓") && r.city === "taipei"),
+    "阿財彰化肉圓 (中山 · 龍江路21巷13號) must stay in taipei, not changhua",
+  );
+  const nongXiangTaichung = await engine.searchCleanReviews({
+    q: "濃鄉臭豆腐",
+    city: "taichung",
+    lang: "zh-Hant",
+    limit: 10,
+    allowUpstreamFallback: false,
+  });
+  assert.ok(
+    nongXiangTaichung.results.some((r) => r.name.includes("濃鄉臭豆腐") && r.city === "taichung"),
+    "濃鄉臭豆腐 (台中東區 · 大智路89-1號) must resolve to taichung",
+  );
 });
