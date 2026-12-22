@@ -405,4 +405,31 @@ test("PR1 review invariants: transit line names never override Taipei city, enOn
   const expressHit = taoyuanExpress.results.find((r) => r.name.includes("桃園機場捷運直達車"));
   assert.ok(expressHit, "expected 桃園機場捷運直達車 match");
   assert.notEqual(expressHit.category, "restaurant");
+
+  // 4. Directory dedup must preserve distinct branches sharing the same brand name
+  const izakayaRes = await engine.searchCleanReviews({
+    q: "蔦燒日式居酒屋",
+    city: "new_taipei",
+    lang: "zh-Hant",
+    limit: 10,
+    allowUpstreamFallback: false,
+  });
+  assert.ok(
+    izakayaRes.results.some((r) => r.slug === "svp_new_taipei_cat_c5ca77d8ea"),
+    "distinct 新市一路 branch svp_new_taipei_cat_c5ca77d8ea must not be suppressed by verified 竹圍店",
+  );
+
+  // 5. Explicit city name in query (大阪) must take precedence over Taipei station/district substring (南港)
+  const osakaNankoRes = await engine.searchCleanReviews({
+    q: "大阪南港咖啡",
+    lang: "zh-Hant",
+    limit: 6,
+    allowUpstreamFallback: false,
+  });
+  assert.equal(osakaNankoRes.status, "unverified_query");
+  assert.equal(osakaNankoRes.fallback_scope, "city");
+  assert.ok(
+    osakaNankoRes.suggestions.every((s) => s.city === "osaka"),
+    `expected Osaka suggestions for 大阪南港咖啡, got: ${osakaNankoRes.suggestions.map((s) => s.city).join(",")}`,
+  );
 });

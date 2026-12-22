@@ -425,6 +425,66 @@ function compareScoredDirectory(
   );
 }
 
+export interface VerifiedDedupCandidate {
+  nameCompact: string;
+  baseNameCompact: string;
+  branchCompact: string;
+  addressCompact: string;
+}
+
+const BRANCH_SUFFIX_RE = /(?:分店|总店|本店|门市|店|馆)$/;
+const ROAD_TOKEN_RE = /[\u4e00-\u9fff]{2,6}(?:路|街|大道|巷)/g;
+
+function extractRoadTokens(compactAddr: string): string[] {
+  if (!compactAddr) return [];
+  const matches = compactAddr.match(ROAD_TOKEN_RE);
+  return matches ? Array.from(new Set(matches)) : [];
+}
+
+function isSamePhysicalPlace(
+  entry: DirectoryEntry,
+  entryBaseCompact: string,
+  entryBranchCompact: string,
+  entryAddrCompact: string,
+  candidate: VerifiedDedupCandidate,
+): boolean {
+  // Exact full-name match with identical (or both empty) branch
+  if (entry.nameCompact === candidate.nameCompact) {
+    if (entryBranchCompact || !entryAddrCompact || !candidate.addressCompact) {
+      return true;
+    }
+    const entryRoads = extractRoadTokens(entryAddrCompact);
+    const candRoads = extractRoadTokens(candidate.addressCompact);
+    if (entryRoads.length === 0 || candRoads.length === 0) return true;
+    return entryRoads.some((r) => candRoads.includes(r));
+  }
+
+  if (!entryBaseCompact || entryBaseCompact !== candidate.baseNameCompact) {
+    return false;
+  }
+
+  // Both specify a branch: only same place if branch matches
+  if (entryBranchCompact && candidate.branchCompact) {
+    return entryBranchCompact === candidate.branchCompact;
+  }
+
+  // Only one side specifies a branch: require branch-stem or road-level location evidence
+  const specificBranch = entryBranchCompact || candidate.branchCompact;
+  const otherAddr = entryBranchCompact ? candidate.addressCompact : entryAddrCompact;
+  const branchStem = specificBranch.replace(BRANCH_SUFFIX_RE, "");
+  if (branchStem.length >= 2 && otherAddr && otherAddr.includes(branchStem)) {
+    return true;
+  }
+  if (entryAddrCompact && candidate.addressCompact) {
+    const entryRoads = extractRoadTokens(entryAddrCompact);
+    const candRoads = extractRoadTokens(candidate.addressCompact);
+    if (entryRoads.length > 0 && candRoads.length > 0) {
+      return entryRoads.some((r) => candRoads.includes(r));
+    }
+  }
+  return false;
+}
+
 export interface DirectoryRowSearchOptions {
   qNorm: string;
   qCompact: string;
@@ -435,6 +495,7 @@ export interface DirectoryRowSearchOptions {
   limit: number;
   excludeSlugs?: ReadonlySet<string>;
   excludeBaseNameKeys?: ReadonlySet<string>;
+  excludeVerifiedByBase?: ReadonlyMap<string, ReadonlyArray<VerifiedDedupCandidate>>;
 }
 
 export interface DirectoryRowSearchResult {
@@ -455,6 +516,7 @@ export function searchDirectoryRows(options: DirectoryRowSearchOptions): Directo
   const metroCompact = options.metroCompact ?? "";
   const excludeSlugs = options.excludeSlugs;
   const excludeBaseNameKeys = options.excludeBaseNameKeys;
+  const excludeVerifiedByBase = options.excludeVerifiedByBase;
 
   const idx = ensureDirectoryIndex();
   const pool = getNormalizedPool(city, chinaOnly);
@@ -516,7 +578,26 @@ export function searchDirectoryRows(options: DirectoryRowSearchOptions): Directo
     }
 
     if (score <= 0) continue;
-    if (excludeBaseNameKeys) {
+    if (excludeVerifiedByBase && excludeVerifiedByBase.size > 0) {
+      const { base, branch } = splitShopNameAndBranch(entry.name);
+      const entryBaseCompact = base !== entry.name ? compactDirectoryText(base) : entry.nameCompact;
+      const entryBranchCompact = branch ? compactDirectoryText(branch) : "";
+      const candidates =
+        excludeVerifiedByBase.get(`${entry.city}\0${entryBaseCompact}`) ??
+        (entryBaseCompact !== entry.nameCompact
+          ? excludeVerifiedByBase.get(`${entry.city}\0${entry.nameCompact}`)
+          : undefined);
+      if (candidates && candidates.length > 0) {
+        const entryAddrCompact = compactDirectoryText(`${entry.district ?? ""} ${entry.address ?? ""}`);
+        if (
+          candidates.some((cand) =>
+            isSamePhysicalPlace(entry, entryBaseCompact, entryBranchCompact, entryAddrCompact, cand),
+          )
+        ) {
+          continue;
+        }
+      }
+    } else if (excludeBaseNameKeys) {
       if (excludeBaseNameKeys.has(`${entry.city}\0${entry.nameCompact}`)) continue;
       const { base } = splitShopNameAndBranch(entry.name);
       const baseCompact = base !== entry.name ? compactDirectoryText(base) : entry.nameCompact;
