@@ -679,9 +679,6 @@ const NEW_TAIPEI_KEYWORDS_RE =
 const TAIPEI_TRANSIT_LINE_RE =
   /(?:捷運|捷运)?(?:淡水信義線|淡水信义线|中和新蘆線|中和新芦线|松山新店線|松山新店线|板南線|板南线)/g;
 
-const EXPLICIT_TAIPEI_CITY_RE = /台北市|臺北市/;
-const EXPLICIT_NEW_TAIPEI_CITY_RE = /新北市/;
-
 const TAIPEI_DISTRICT_KEYWORDS_RE =
   /大安區|大安区|信義區|信义区|中山區|中山区|萬華|万华|士林|北投|內湖|内湖|南港|松山區|松山区|文山區|文山区|大同區|大同区|中正區|中正区|西門町|西门町|公館|公馆|永康街/;
 
@@ -798,6 +795,7 @@ export function extractLegacyTablePlaces(guide: unknown): LegacyEditorialPlace[]
 
       const highlightCell =
         typeof rawRow[nameColIdx + 1] === "string" ? rawRow[nameColIdx + 1].trim() : "";
+      const infoColHeader = cols[nameColIdx + 2] ?? "";
       const infoCell =
         typeof rawRow[nameColIdx + 2] === "string" ? rawRow[nameColIdx + 2].trim() : "";
 
@@ -814,9 +812,18 @@ export function extractLegacyTablePlaces(guide: unknown): LegacyEditorialPlace[]
       const watchOuts: string[] = [];
       if (infoCell) watchOuts.push(infoCell);
 
-      const addressPart = infoCell
-        ? infoCell.split(/[·•]/)[0]?.trim() || areaNote || null
-        : areaNote || null;
+      const infoColIsHoursOrTips =
+        /(?:營業|营业|公休|時間|时间|提醒|備註|备注|hours|tips|notes?)/i.test(infoColHeader) &&
+        !/(?:地址|位置|地點|地点|address|location)/i.test(infoColHeader);
+      const infoFirstSegment = infoCell ? infoCell.split(/[·•‧]/)[0]?.trim() ?? "" : "";
+      const infoSegmentLooksLikeHours =
+        /^(?:(?:平日|假日|平\/|週[一二三四五六日]|周[一二三四五六日]|每天|每日)|\d{1,2}\/\d{1,2}|\d{1,2}:\d{2})/.test(
+          infoFirstSegment,
+        );
+      const addressPart =
+        !infoColIsHoursOrTips && infoFirstSegment && !infoSegmentLooksLikeHours
+          ? infoFirstSegment
+          : areaNote || null;
 
       out.push({
         name,
@@ -932,11 +939,82 @@ function inferEditorialPlaceCategory(
   return "restaurant";
 }
 
+const EDITORIAL_LOCATION_CITY_PATTERNS: ReadonlyArray<{ labelFolded: string; city: string }> = (() => {
+  const seen = new Map<string, string>();
+  for (const reg of EXPLORE_CITY_REGISTRY) {
+    const folded = foldCjkForSearch(reg.labelZh).trim();
+    if (folded.length >= 2 && !seen.has(folded)) {
+      seen.set(folded, reg.id);
+    }
+  }
+  const extraPairs: ReadonlyArray<[string, string]> = [
+    ["連江", "lienchiang"],
+    ["巴黎", "paris"],
+    ["倫敦", "london"],
+    ["羅馬", "rome"],
+    ["巴塞隆納", "barcelona"],
+    ["清邁", "chiang_mai"],
+    ["富國島", "phu_quoc"],
+    ["那霸", "okinawa"],
+    ["箱根", "tokyo"],
+    ["河口湖", "tokyo"],
+  ];
+  for (const [label, city] of extraPairs) {
+    const folded = foldCjkForSearch(label).trim();
+    if (folded.length >= 2 && !seen.has(folded)) {
+      seen.set(folded, city);
+    }
+  }
+  return Array.from(seen.entries())
+    .map(([labelFolded, city]) => ({ labelFolded, city }))
+    .sort((a, b) => b.labelFolded.length - a.labelFolded.length);
+})();
+
+function resolveExplicitCityFromLocation(
+  rawLocation: string,
+  allowLeadingPrefix: boolean,
+): string | null {
+  const clean = rawLocation.replace(TAIPEI_TRANSIT_LINE_RE, " ").trim();
+  if (!clean) return null;
+  const folded = foldCjkForSearch(clean);
+
+  // 1. Explicit administrative city/county suffix (e.g. 彰化縣, 台中市, 台北市, 新北市, 宜蘭縣)
+  let bestIdx = Number.POSITIVE_INFINITY;
+  let bestLen = 0;
+  let bestCity: string | null = null;
+  for (const { labelFolded, city } of EDITORIAL_LOCATION_CITY_PATTERNS) {
+    for (const suffix of ["市", "县"]) {
+      const token = `${labelFolded}${suffix}`;
+      const idx = folded.indexOf(token);
+      if (idx !== -1 && (idx < bestIdx || (idx === bestIdx && labelFolded.length > bestLen))) {
+        bestIdx = idx;
+        bestLen = labelFolded.length;
+        bestCity = city;
+      }
+    }
+  }
+  if (bestCity) return bestCity;
+
+  if (!allowLeadingPrefix) return null;
+
+  // 2. Leading city prefix in location annotation (e.g. "彰化 · 三民路242號", "台中東區 · ...", "首爾・明洞...")
+  // Reject street names like "基隆路" / "南京東路" / "杭州南路" via road/street suffix check.
+  const lead = folded.replace(/^(?:\d{3,6}\s*)?(?:台湾|日本|韩国|中国)?\s*/, "");
+  for (const { labelFolded, city } of EDITORIAL_LOCATION_CITY_PATTERNS) {
+    if (!lead.startsWith(labelFolded)) continue;
+    const rest = lead.slice(labelFolded.length);
+    if (/^(?:[东南西北]?[路街]|段|巷|弄|大道)/.test(rest)) continue;
+    return city;
+  }
+  return null;
+}
+
 function resolveEditorialPlaceCities(
   guide: RawEditorialGuide,
   placeText: string,
   station: IndexedMetroStation | null,
   placeAddress = "",
+  placeMetro = "",
 ): { city: string; extraCities: string[] } {
   const isBorderStation = Boolean(station && GREATER_TAIPEI_BORDER_STATIONS.has(station.ref.slug));
   if (isBorderStation) {
@@ -945,15 +1023,28 @@ function resolveEditorialPlaceCities(
 
   // Prefer explicit administrative city in the place's address over loose keywords or transit lines
   const addressClean = placeAddress.replace(TAIPEI_TRANSIT_LINE_RE, " ");
-  if (EXPLICIT_NEW_TAIPEI_CITY_RE.test(addressClean)) {
-    return { city: "new_taipei", extraCities: ["taipei"] };
-  }
-  if (EXPLICIT_TAIPEI_CITY_RE.test(addressClean)) {
-    return { city: "taipei", extraCities: [] };
+  const explicitAdminAddressCity = resolveExplicitCityFromLocation(addressClean, false);
+  if (explicitAdminAddressCity) {
+    return {
+      city: explicitAdminAddressCity,
+      extraCities: explicitAdminAddressCity === "new_taipei" ? ["taipei"] : [],
+    };
   }
 
   if (station) {
     return { city: station.ref.city, extraCities: [] };
+  }
+
+  // Resolve explicit city from the place's location annotation (address or metro/area note)
+  // before falling back to guide-level metadata, even when guide.city has only one token.
+  const explicitLocationCity =
+    resolveExplicitCityFromLocation(addressClean, true) ??
+    resolveExplicitCityFromLocation(placeMetro, true);
+  if (explicitLocationCity) {
+    return {
+      city: explicitLocationCity,
+      extraCities: explicitLocationCity === "new_taipei" ? ["taipei"] : [],
+    };
   }
 
   const cityTokens = (guide.city ?? "")
@@ -1371,6 +1462,7 @@ function ensureIndex(): EngineIndex {
         `${placeName} ${place.localAddress ?? ""} ${place.metro ?? ""}`,
         station,
         place.localAddress ?? "",
+        place.metro ?? "",
       );
       const { nameCompact, baseNameCompact, branchCompact } = computeBaseAndBranchCompact(placeName);
       const lookupCities = [city, ...extraCities];
