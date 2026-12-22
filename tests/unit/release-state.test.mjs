@@ -105,6 +105,18 @@ test("2 releaseStates x 3 tfStates x 5 locales = 30-combo matrix maintains zero 
           `${releaseState}/${tfState}/${lang}.testflightDirectEnabled`,
         );
 
+        const expectBetaSaveRoute = releaseState !== "live" && tfState === "open";
+        assert.equal(
+          copy.saveIntentHref,
+          expectBetaSaveRoute ? TESTFLIGHT_URL : APP_STORE_URL,
+          `${releaseState}/${tfState}/${lang}.saveIntentHref`,
+        );
+        assert.equal(
+          copy.saveIntentSwap,
+          expectBetaSaveRoute ? "testflight-url" : "appstore-url",
+          `${releaseState}/${tfState}/${lang}.saveIntentSwap`,
+        );
+
         assert.equal(
           copy.schemaAvailability,
           releaseState === "live" ? "https://schema.org/InStock" : "https://schema.org/PreOrder",

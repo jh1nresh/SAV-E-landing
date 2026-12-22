@@ -518,8 +518,8 @@ export default async function ExploreCityHubPage({
                     </a>
                     <a
                       className="explore-card__save-btn"
-                      href={APP_STORE_URL}
-                      data-swap="appstore-url"
+                      href={appCta.saveIntentHref}
+                      data-swap={appCta.saveIntentSwap}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

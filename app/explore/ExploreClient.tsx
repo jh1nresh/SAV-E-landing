@@ -3209,8 +3209,8 @@ export default function ExploreClient({
                                 </div>
                                 <a
                                   className="explore-card__save-btn"
-                                  href={APP_STORE_URL}
-                                  data-swap="appstore-url"
+                                  href={appCta.saveIntentHref}
+                                  data-swap={appCta.saveIntentSwap}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                 >
@@ -3620,8 +3620,8 @@ export default function ExploreClient({
                       </div>
                       <a
                         className="explore-card__save-btn"
-                        href={APP_STORE_URL}
-                        data-swap="appstore-url"
+                        href={appCta.saveIntentHref}
+                        data-swap={appCta.saveIntentSwap}
                         target="_blank"
                         rel="noopener noreferrer"
                       >

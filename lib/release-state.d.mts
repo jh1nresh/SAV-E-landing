@@ -19,6 +19,8 @@ export type AppCtaCopy = {
   testflightLabel: string;
   testflightDirectEnabled: boolean;
   saveIntentLabel: string;
+  saveIntentHref: string;
+  saveIntentSwap: "testflight-url" | "appstore-url";
   schemaAvailability: "https://schema.org/PreOrder" | "https://schema.org/InStock";
   iosOnlyBadge: string;
 };

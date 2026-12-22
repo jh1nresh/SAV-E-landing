@@ -449,6 +449,9 @@ interface EditorialPlacePayload {
   guideSlug: string;
   guideTitle: string;
   guideDate: string;
+  guideEnOnly: boolean;
+  guideHasEn: boolean;
+  category: string;
   name: string;
   nameEn: string | null;
   address: string | null;
@@ -671,6 +674,12 @@ const GREATER_TAIPEI_BORDER_STATIONS = new Set([
 const NEW_TAIPEI_KEYWORDS_RE =
   /永和|中和|頂溪|顶溪|永安市場|永安市场|景安|南勢角|南势角|板橋|板桥|新埔|江子翠|府中|三重|菜寮|台北橋|台北桥|蘆洲|芦洲|淡水|新店|大坪林|七張|七张|新莊|新庄|土城|汐止|林口|新北/;
 
+const TAIPEI_TRANSIT_LINE_RE =
+  /(?:捷運|捷运)?(?:淡水信義線|淡水信义线|中和新蘆線|中和新芦线|松山新店線|松山新店线|板南線|板南线)/g;
+
+const EXPLICIT_TAIPEI_CITY_RE = /台北市|臺北市/;
+const EXPLICIT_NEW_TAIPEI_CITY_RE = /新北市/;
+
 const TAIPEI_DISTRICT_KEYWORDS_RE =
   /大安區|大安区|信義區|信义区|中山區|中山区|萬華|万华|士林|北投|內湖|内湖|南港|松山區|松山区|文山區|文山区|大同區|大同区|中正區|中正区|西門町|西门町|公館|公馆|永康街/;
 
@@ -685,6 +694,7 @@ const LOCATION_ANNOTATION_HINT_RE = /[·｜|]|路|街|段|巷|號|号|口|站|�
 export interface LegacyEditorialPlace {
   name: string;
   nameEn?: string | null;
+  category?: string | null;
   localAddress?: string | null;
   metro?: string | null;
   curation?: string | null;
@@ -704,6 +714,8 @@ interface RawEditorialGuide {
   city?: string;
   date?: string;
   description?: string;
+  enOnly?: boolean;
+  en?: Record<string, unknown>;
   stationSlug?: string;
   threadsUrl?: string;
   images?: Array<{ src?: string; alt?: string }>;
@@ -860,19 +872,93 @@ function resolveEditorialStation(
   return null;
 }
 
+function inferEditorialPlaceCategory(
+  guide: RawEditorialGuide,
+  place: LegacyEditorialPlace,
+): string {
+  const placeText = `${place.name} ${place.nameEn ?? ""} ${place.category ?? ""} ${place.curation ?? ""}`;
+  const guideText = `${guide.slug} ${guide.title ?? ""}`;
+
+  // Place-level signals take precedence for mixed guides (e.g., hotels + day tours)
+  if (/飯店|酒店|旅館|旅宿|民宿|住宿|青旅|溫泉會館|溫泉飯店|hotel|hostel|resort|inn\b|ryokan|stay\b/i.test(placeText)) {
+    return "hotel";
+  }
+  if (/機場捷運|直達車|快線|鐵路|高鐵|新幹線|地鐵站|接送|接機|行李寄放|寄包|套票|通票|車票|交通卡|eSIM|airport|transfer|express|luggage|storage|pass\b|shuttle|train\b/i.test(placeText)) {
+    return "other";
+  }
+  if (/一日遊|遊樂園|主題樂園|樂園|觀景台|展望台|美術館|博物館|動物園|水族館|纜車|遊船|門票|入場|倫敦眼|溫泉湯屋|湯屋|泡湯|景點|地標|古蹟|寺廟|教堂|城堡|day\s*tour|theme\s*park|museum|observatory|ticket|attraction|london\s*eye|disney|universal|castle|temple|tower/i.test(placeText)) {
+    return "attraction";
+  }
+  if (/夜市|night\s*market/i.test(placeText)) {
+    return "night_market";
+  }
+  if (/咖啡|烘豆|茶館|茶室|手搖|caf[eé]|coffee|roaster/i.test(placeText)) {
+    return "cafe";
+  }
+  if (/甜點|蛋糕|冰品|刨冰|豆花|湯圓|烘焙|麵包|糕餅|伴手禮|鳳梨酥|dessert|bakery|pastry|gelato|ice\s*cream/i.test(placeText)) {
+    return "dessert";
+  }
+  if (/酒吧|餐酒館|居酒屋|bar\b|pub\b|izakaya|cocktail/i.test(placeText)) {
+    return "bar";
+  }
+  if (/市場|市集|商場|百貨|逛街|購物|market|shopping|mall|boutique/i.test(placeText)) {
+    return "shopping";
+  }
+  if (/老街|步道|散步|半日遊|street\s*walk/i.test(placeText)) {
+    return "street_walk";
+  }
+
+  // Guide-level fallback for non-food travel guides
+  if (/where-to-stay|hotel|hotels|accommodation|住宿|飯店/i.test(guideText)) {
+    return "hotel";
+  }
+  if (/airport|luggage|transfer|esim|sim|pass|交通|寄放|接送|通票|直達車/i.test(guideText)) {
+    return "other";
+  }
+  if (/theme-park|day-tour|day-tours|snow-festival|hot-spring|sights|樂園|一日遊|溫泉|景點|冰雪/i.test(guideText)) {
+    return "attraction";
+  }
+  if (/nightmarket|night-market|夜市/i.test(guideText)) {
+    return "night_market";
+  }
+  if (/coffee|cafe|咖啡/i.test(guideText)) {
+    return "cafe";
+  }
+  if (/tangyuan|souvenir|pastry|dessert|湯圓|伴手禮|糕餅|甜點/i.test(guideText)) {
+    return "dessert";
+  }
+  return "restaurant";
+}
+
 function resolveEditorialPlaceCities(
   guide: RawEditorialGuide,
   placeText: string,
   station: IndexedMetroStation | null,
+  placeAddress = "",
 ): { city: string; extraCities: string[] } {
-  const combinedText = `${guide.city ?? ""} ${guide.title ?? ""} ${placeText}`;
   const isBorderStation = Boolean(station && GREATER_TAIPEI_BORDER_STATIONS.has(station.ref.slug));
-  if (isBorderStation || NEW_TAIPEI_KEYWORDS_RE.test(combinedText)) {
+  if (isBorderStation) {
     return { city: "new_taipei", extraCities: ["taipei"] };
+  }
+
+  // Prefer explicit administrative city in the place's address over loose keywords or transit lines
+  const addressClean = placeAddress.replace(TAIPEI_TRANSIT_LINE_RE, " ");
+  if (EXPLICIT_NEW_TAIPEI_CITY_RE.test(addressClean)) {
+    return { city: "new_taipei", extraCities: ["taipei"] };
+  }
+  if (EXPLICIT_TAIPEI_CITY_RE.test(addressClean)) {
+    return { city: "taipei", extraCities: [] };
   }
 
   if (station) {
     return { city: station.ref.city, extraCities: [] };
+  }
+
+  const placeClean = placeText.replace(TAIPEI_TRANSIT_LINE_RE, " ");
+  const hasExplicitTaipeiDistrict = TAIPEI_DISTRICT_KEYWORDS_RE.test(addressClean || placeClean);
+
+  if (!hasExplicitTaipeiDistrict && NEW_TAIPEI_KEYWORDS_RE.test(placeClean)) {
+    return { city: "new_taipei", extraCities: ["taipei"] };
   }
 
   // Check if place text itself unambiguously names a city (useful for multi-city guides like "台北・台中")
@@ -882,22 +968,37 @@ function resolveEditorialPlaceCities(
     .filter(Boolean);
   if (cityTokens.length > 1) {
     for (const token of cityTokens) {
-      if (placeText.includes(token)) {
+      if (placeClean.includes(token)) {
         const mapped = EDITORIAL_CITY_ALIASES[token] ?? resolveCityFilter(token);
-        if (mapped) return { city: mapped, extraCities: [] };
+        if (mapped) {
+          return {
+            city: mapped,
+            extraCities: mapped === "new_taipei" ? ["taipei"] : [],
+          };
+        }
       }
     }
+  }
+
+  if (hasExplicitTaipeiDistrict) {
+    return { city: "taipei", extraCities: [] };
+  }
+
+  const guideMetaClean = `${guide.city ?? ""} ${guide.title ?? ""}`.replace(TAIPEI_TRANSIT_LINE_RE, " ");
+  if (cityTokens.length <= 1 && NEW_TAIPEI_KEYWORDS_RE.test(guideMetaClean)) {
+    return { city: "new_taipei", extraCities: ["taipei"] };
   }
 
   if (guide.slug?.startsWith("hsinchu-")) return { city: "hsinchu", extraCities: [] };
 
   for (const token of cityTokens) {
     if (Object.hasOwn(EDITORIAL_CITY_ALIASES, token)) {
-      return { city: EDITORIAL_CITY_ALIASES[token], extraCities: [] };
+      const mapped = EDITORIAL_CITY_ALIASES[token];
+      return { city: mapped, extraCities: mapped === "new_taipei" ? ["taipei"] : [] };
     }
     const resolved = resolveCityFilter(token);
     if (resolved && getCityRegistryEntry(resolved)) {
-      return { city: resolved, extraCities: [] };
+      return { city: resolved, extraCities: resolved === "new_taipei" ? ["taipei"] : [] };
     }
   }
 
@@ -989,6 +1090,9 @@ function buildEditorialEntry(
       guideSlug: guide.slug,
       guideTitle: guide.title ?? guide.slug,
       guideDate: guide.date ?? "2026-01-01",
+      guideEnOnly: Boolean(guide.enOnly),
+      guideHasEn: Boolean(guide.en),
+      category: inferEditorialPlaceCategory(guide, place),
       name,
       nameEn: place.nameEn ?? null,
       address: place.localAddress ?? null,
@@ -1227,6 +1331,7 @@ function ensureIndex(): EngineIndex {
             .map((p) => ({
               name: p.name!.trim(),
               nameEn: p.nameEn ?? null,
+              category: p.category ?? null,
               localAddress: p.formattedAddress ?? p.localAddress ?? null,
               metro: p.metro ?? null,
               curation: p.curation ?? null,
@@ -1251,6 +1356,7 @@ function ensureIndex(): EngineIndex {
         guide,
         `${placeName} ${place.localAddress ?? ""} ${place.metro ?? ""}`,
         station,
+        place.localAddress ?? "",
       );
       const { nameCompact, baseNameCompact, branchCompact } = computeBaseAndBranchCompact(placeName);
       const lookupCities = [city, ...extraCities];
@@ -1505,7 +1611,8 @@ function toVerdict(
 
   if (entry.editorialPlace) {
     const ed = entry.editorialPlace;
-    const guideUrl = `${SITE_ORIGIN}/zh-tw/travel/${ed.guideSlug}`;
+    const useEnGuideRoute = ed.guideEnOnly || (lang === "en" && ed.guideHasEn);
+    const guideUrl = `${SITE_ORIGIN}/${useEnGuideRoute ? "en" : "zh-tw"}/travel/${ed.guideSlug}`;
     const verdictText =
       lang === "en"
         ? ed.curationEn ||
@@ -1541,7 +1648,7 @@ function toVerdict(
       city: entry.city,
       city_label: cityLabel,
       district: ed.address,
-      category: "restaurant",
+      category: ed.category,
       transit_exit: ed.metro,
       metro_station: entry.metroStation,
       coordinates:
