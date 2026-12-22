@@ -341,3 +341,68 @@ test("places-directory fast header stats and ExploreClient guard invariants", ()
   assert.ok(exploreSrc.includes("fallback_scope"), "ExploreClient.tsx must read fallback_scope");
   assert.ok(exploreSrc.includes("hasMeaningfulSearchChars"), "ExploreClient.tsx must short-circuit empty/emoji/punct queries");
 });
+
+test("PR1 review invariants: transit line names never override Taipei city, enOnly guides link to /en/travel, and non-food categories are preserved", async () => {
+  // 1. Grand Hyatt (台北市信義區松壽路2號, near 淡水信義線) must stay in taipei, not leak into city=new_taipei
+  const grandHyattNewTaipei = await engine.searchCleanReviews({
+    q: "台北君悅",
+    city: "new_taipei",
+    lang: "zh-Hant",
+    limit: 10,
+    allowUpstreamFallback: false,
+  });
+  assert.equal(
+    grandHyattNewTaipei.results.some((r) => r.name.includes("君悅")),
+    false,
+    "Taipei address mentioning 淡水信義線 must not be misassigned to new_taipei",
+  );
+
+  // 2. enOnly guide (where-to-stay-in-taipei-by-mrt) must emit /en/travel/ URL and hotel category
+  const ximenHotels = await engine.searchCleanReviews({
+    q: "台北西門町捷運周邊精選飯店",
+    city: "taipei",
+    lang: "zh-Hant",
+    limit: 10,
+    allowUpstreamFallback: false,
+  });
+  const ximenHit = ximenHotels.results.find((r) => r.name.includes("台北西門町捷運周邊精選飯店"));
+  assert.ok(ximenHit, "expected 台北西門町捷運周邊精選飯店 match in taipei");
+  assert.equal(ximenHit.savvy_url, "https://savvy.jeezlabs.io/en/travel/where-to-stay-in-taipei-by-mrt");
+  assert.equal(ximenHit.receipts[0]?.url, "https://savvy.jeezlabs.io/en/travel/where-to-stay-in-taipei-by-mrt");
+  assert.equal(ximenHit.category, "hotel");
+
+  const zhongshanNewTaipei = await engine.searchCleanReviews({
+    q: "台北中山站赤峰街設計旅宿圈",
+    city: "new_taipei",
+    lang: "zh-Hant",
+    limit: 10,
+    allowUpstreamFallback: false,
+  });
+  assert.equal(
+    zhongshanNewTaipei.results.some((r) => r.name.includes("赤峰街")),
+    false,
+    "Taipei Zhongshan entry mentioning 淡水信義線 must not leak into new_taipei",
+  );
+
+  // 3. Non-food editorial guides must not be mislabeled as restaurant
+  const londonEye = await engine.searchCleanReviews({
+    q: "倫敦眼",
+    city: "london",
+    lang: "zh-Hant",
+    limit: 10,
+    allowUpstreamFallback: false,
+  });
+  const eyeHit = londonEye.results.find((r) => r.name.includes("倫敦眼"));
+  assert.ok(eyeHit, "expected 倫敦眼 match in london");
+  assert.notEqual(eyeHit.category, "restaurant");
+
+  const taoyuanExpress = await engine.searchCleanReviews({
+    q: "桃園機場捷運直達車",
+    lang: "zh-Hant",
+    limit: 10,
+    allowUpstreamFallback: false,
+  });
+  const expressHit = taoyuanExpress.results.find((r) => r.name.includes("桃園機場捷運直達車"));
+  assert.ok(expressHit, "expected 桃園機場捷運直達車 match");
+  assert.notEqual(expressHit.category, "restaurant");
+});
