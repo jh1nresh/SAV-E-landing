@@ -139,17 +139,20 @@ test.describe("Threads 1-Link Hub -> Interactive Photo Map -> /list handoff funn
       .evaluate((el) => getComputedStyle(el).touchAction);
     expect(touchAction).toContain("pan-y");
 
+    await mapWrap.scrollIntoViewIfNeeded();
     const mapBox = await mapWrap.boundingBox();
     expect(mapBox).not.toBeNull();
     expect(mapBox!.height).toBeLessThanOrEqual(380);
 
-    // Vertical scroll over the map viewport must scroll the page (not trapped by Leaflet)
+    // Vertical scroll over the visible map viewport must scroll the page (not trapped by Leaflet)
     const beforeScrollY = await page.evaluate(() => window.scrollY);
-    await page.mouse.move(mapBox!.x + mapBox!.width / 2, mapBox!.y + mapBox!.height / 2);
+    const wheelX = Math.max(8, Math.min(382, mapBox!.x + mapBox!.width / 2));
+    const wheelY = Math.max(8, Math.min(836, mapBox!.y + mapBox!.height / 2));
+    await page.mouse.move(wheelX, wheelY);
     await page.mouse.wheel(0, 260);
-    await page.waitForTimeout(150);
-    const afterScrollY = await page.evaluate(() => window.scrollY);
-    expect(afterScrollY).toBeGreaterThan(beforeScrollY);
+    await expect
+      .poll(async () => page.evaluate(() => window.scrollY), { timeout: 2000 })
+      .toBeGreaterThan(beforeScrollY);
 
     // Toggle pill unlocks and re-locks cleanly
     const interactToggle = mapSection.getByTestId("photo-map-interact-toggle");
