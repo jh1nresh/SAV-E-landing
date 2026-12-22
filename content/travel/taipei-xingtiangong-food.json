@@ -1,5 +1,6 @@
 {
   "slug": "taipei-xingtiangong-food",
+  "stationSlug": "xingtian-temple",
   "title": "行天宮站必吃 6 家 從早吃到宵夜先存",
   "region": "台灣",
   "city": "台北",
@@ -366,5 +367,97 @@
         "a": "Songjiang Self-Serve Stone Hotpot operates walk-in seating priced by plate color. Visiting during the weekday off-peak window between 14:00 and 16:30 dramatically cuts wait times compared to dinner rush."
       }
     ]
-  }
+  },
+  "places": [
+    {
+      "name": "軟食力 行天宮店",
+      "nameEn": "軟食力 行天宮店",
+      "localName": "軟食力 行天宮店",
+      "localAddress": "民權東路二段135巷30弄21號 · 07:00–14:00（週一休）",
+      "metro": "4號出口 · 必比登早午餐",
+      "metroEn": "4號出口 · 必比登早午餐",
+      "category": "4號出口 · 必比登早午餐",
+      "categoryEn": "4號出口 · 必比登早午餐",
+      "curation": "古早味粉漿蛋餅 · 炸湯圓。米其林必比登推薦的文青台式早午餐， 外酥內軟的厚實粉漿蛋餅配地瓜球超人氣。",
+      "curationEn": "古早味粉漿蛋餅 · 炸湯圓。米其林必比登推薦的文青台式早午餐， 外酥內軟的厚實粉漿蛋餅配地瓜球超人氣。",
+      "mapHref": "https://maps.apple.com/?q=%E8%BB%9F%E9%A3%9F%E5%8A%9B%20%E8%A1%8C%E5%A4%A9%E5%AE%AE%E5%BA%97%20%E5%8F%B0%E5%8C%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "良粟商號",
+      "nameEn": "良粟商號",
+      "localName": "良粟商號",
+      "localAddress": "松江路330巷8號 · 07:00–13:00、週日08:00–12:00（隔週休）、週六休",
+      "metro": "4號出口 · 排隊碳烤吐司",
+      "metroEn": "4號出口 · 排隊碳烤吐司",
+      "category": "4號出口 · 排隊碳烤吐司",
+      "categoryEn": "4號出口 · 排隊碳烤吐司",
+      "curation": "炭燒肉蛋吐司 · 爆漿半熟蛋。上班族最愛的直火炭烤吐司名店， 軟嫩里肌肉夾進會流心的金黃半熟蛋最經典。",
+      "curationEn": "炭燒肉蛋吐司 · 爆漿半熟蛋。上班族最愛的直火炭烤吐司名店， 軟嫩里肌肉夾進會流心的金黃半熟蛋最經典。",
+      "mapHref": "https://maps.apple.com/?q=%E8%89%AF%E7%B2%9F%E5%95%86%E8%99%9F%20%E5%8F%B0%E5%8C%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "不老客家傳統麻糬",
+      "nameEn": "不老客家傳統麻糬",
+      "localName": "不老客家傳統麻糬",
+      "localAddress": "松江路297巷巷口 · 10:30–18:00（週日休）",
+      "metro": "3號出口 · 巷口現包麻糬",
+      "metroEn": "3號出口 · 巷口現包麻糬",
+      "category": "3號出口 · 巷口現包麻糬",
+      "categoryEn": "3號出口 · 巷口現包麻糬",
+      "curation": "大顆手工麻糬 · 花生芝麻芋頭。拜完行天宮必排的銅板人氣點心， 每顆都現點現包、外皮軟Ｑ內餡飽滿不甜膩。",
+      "curationEn": "大顆手工麻糬 · 花生芝麻芋頭。拜完行天宮必排的銅板人氣點心， 每顆都現點現包、外皮軟Ｑ內餡飽滿不甜膩。",
+      "mapHref": "https://maps.apple.com/?q=%E4%B8%8D%E8%80%81%E5%AE%A2%E5%AE%B6%E5%82%B3%E7%B5%B1%E9%BA%BB%E7%B3%AC%20%E5%8F%B0%E5%8C%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "阿城鵝肉 吉林二店",
+      "nameEn": "阿城鵝肉 吉林二店",
+      "localName": "阿城鵝肉 吉林二店",
+      "localAddress": "吉林路162號（內用二店）· 11:30–21:00",
+      "metro": "1號出口 · 必比登名店",
+      "metroEn": "1號出口 · 必比登名店",
+      "category": "1號出口 · 必比登名店",
+      "categoryEn": "1號出口 · 必比登名店",
+      "curation": "煙燻鵝肉 · 鵝油拌飯。連年必比登推薦的人氣名店，煙燻鵝肉嫩口多汁， 搭香噴噴鵝油拌飯與杏鮑菇香腸最過癮。",
+      "curationEn": "煙燻鵝肉 · 鵝油拌飯。連年必比登推薦的人氣名店，煙燻鵝肉嫩口多汁， 搭香噴噴鵝油拌飯與杏鮑菇香腸最過癮。",
+      "mapHref": "https://maps.apple.com/?q=%E9%98%BF%E5%9F%8E%E9%B5%9D%E8%82%89%20%E5%90%89%E6%9E%97%E4%BA%8C%E5%BA%97%20%E5%8F%B0%E5%8C%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "東輝韓食館",
+      "nameEn": "東輝韓食館",
+      "localName": "東輝韓食館",
+      "localAddress": "松江路259巷29號 · 11:30–14:00、17:30–21:00（週日及每月第二、四週六休）",
+      "metro": "3號出口 · 暖胃韓式料理",
+      "metroEn": "3號出口 · 暖胃韓式料理",
+      "category": "3號出口 · 暖胃韓式料理",
+      "categoryEn": "3號出口 · 暖胃韓式料理",
+      "curation": "馬鈴薯豬骨湯 · 海鮮煎餅。行天宮超難訂位的高CP值韓式小館， 天冷來一鍋燉到軟綿入味的馬鈴薯豬骨湯超暖胃。",
+      "curationEn": "馬鈴薯豬骨湯 · 海鮮煎餅。行天宮超難訂位的高CP值韓式小館， 天冷來一鍋燉到軟綿入味的馬鈴薯豬骨湯超暖胃。",
+      "mapHref": "https://maps.apple.com/?q=%E6%9D%B1%E8%BC%9D%E9%9F%93%E9%A3%9F%E9%A4%A8%20%E5%8F%B0%E5%8C%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "松江自助石頭火鍋城",
+      "nameEn": "松江自助石頭火鍋城",
+      "localName": "松江自助石頭火鍋城",
+      "localAddress": "松江路315號1樓 · 11:00–23:30",
+      "metro": "3號出口 · 40年宵夜老店",
+      "metroEn": "3號出口 · 40年宵夜老店",
+      "category": "3號出口 · 40年宵夜老店",
+      "categoryEn": "3號出口 · 40年宵夜老店",
+      "curation": "現炒爆香石頭鍋 · 自助拿盤。在地飄香四十年的經典台式石頭火鍋， 麻油洋蔥乾魷魚現場爆炒出鍋氣，開到23:30。",
+      "curationEn": "現炒爆香石頭鍋 · 自助拿盤。在地飄香四十年的經典台式石頭火鍋， 麻油洋蔥乾魷魚現場爆炒出鍋氣，開到23:30。",
+      "mapHref": "https://maps.apple.com/?q=%E6%9D%BE%E6%B1%9F%E8%87%AA%E5%8A%A9%E7%9F%B3%E9%A0%AD%E7%81%AB%E9%8D%8B%E5%9F%8E%20%E5%8F%B0%E5%8C%97",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    }
+  ]
 }

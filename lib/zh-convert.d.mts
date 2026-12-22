@@ -1,4 +1,6 @@
 export function toZhHans(text: string): string;
+export function foldCjkForSearch(text: string): string;
+export function splitShopNameAndBranch(name: string): { base: string; branch: string };
 export function toZhHansTravelTranslation<T extends Record<string, unknown>>(
   guide: T | null | undefined,
 ): {

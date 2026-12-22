@@ -3,7 +3,7 @@
   "info": {
     "title": "Savvy Clean Reviews & Public Content API",
     "version": "1.2.0",
-    "description": "Read-only access to Savvy's 98,021-place 3-tier catalog — combining the ad-free Clean Review Engine (7,355+ verified places across 81 cities and 117 Taipei/Shanghai metro stations: 7,166 creator-consensus places plus 189 metro-exit editorial spots) with 92,550+ unreviewed Tier-3 map directory listings — plus the Streamable HTTP Remote MCP Server (/api/mcp, discovered via /.well-known/mcp.json), travel guides, and public Threads posts. Authentication is not required. Versioning & deprecation policy: REST endpoints use URL path versioning (/api/v1/) and emit API-Version (2026-12) and RFC RateLimit / RateLimit-Policy headers; breaking changes are announced at least 90 days in advance via standard Deprecation and Sunset response headers. The API does not access personal trips, saved places or accounts.",
+    "description": "Read-only access to Savvy's 98,021-place 3-tier catalog — combining the ad-free Clean Review Engine (7,352+ verified places across 81 cities and 117 Taipei/Shanghai metro stations: 7,166 creator-consensus places plus 186 metro-exit editorial spots and curated travel food guides) with 92,550+ unreviewed Tier-3 map directory listings — plus the Streamable HTTP Remote MCP Server (/api/mcp, discovered via /.well-known/mcp.json), travel guides, and public Threads posts. Authentication is not required. Versioning & deprecation policy: REST endpoints use URL path versioning (/api/v1/) and emit API-Version (2026-12) and RFC RateLimit / RateLimit-Policy headers; breaking changes are announced at least 90 days in advance via standard Deprecation and Sunset response headers. The API does not access personal trips, saved places or accounts.",
     "contact": {
       "name": "Savvy API & MCP documentation",
       "url": "https://savvy.jeezlabs.io/docs"
@@ -102,7 +102,7 @@
       "get": {
         "operationId": "searchCleanReviews",
         "summary": "Search ad-free verified places and metro station restaurants",
-        "description": "Full-catalog free-text search across Savvy's 7,355+ verified places across 81 cities, 117 Taipei/Shanghai metro station food guides, and 92,550+ Tier-3 directory listings in the 98,021-place 3-tier catalog. Verified reviews always rank ahead of unreviewed directory listings, with sponsored PR posts and 5-star review incentives stripped and helpful nearby suggestions when a query is not yet listed.",
+        "description": "Full-catalog free-text search across Savvy's 7,352+ verified places across 81 cities, 117 Taipei/Shanghai metro station food guides, curated travel editorial guides, and 92,550+ Tier-3 directory listings in the 98,021-place 3-tier catalog. Verified reviews always rank ahead of unreviewed directory listings, with sponsored PR posts and 5-star review incentives stripped and helpful region-scoped suggestions when a query is not yet listed.",
         "security": [],
         "parameters": [
           {
@@ -661,6 +661,7 @@
             "enum": [
               "social_consensus",
               "metro_guide",
+              "editorial_guide",
               "hybrid",
               "live_upstream",
               "catalog_directory"
@@ -703,6 +704,11 @@
           "can_verify_in_app": { "type": "boolean" },
           "verify_hint": { "type": ["string", "null"] },
           "verify_app_url": { "type": "string", "format": "uri" },
+          "fallback_scope": {
+            "type": "string",
+            "enum": ["city", "region_tw", "global"],
+            "description": "Scope of fallback suggestions when no verified results matched: city (explicit or query-inferred city), region_tw (Taiwan verified picks for zh-Hant), or global."
+          },
           "latency_ms": { "type": "integer", "minimum": 0 }
         }
       },

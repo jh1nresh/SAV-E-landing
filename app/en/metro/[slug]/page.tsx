@@ -44,7 +44,13 @@ import { APP_STORE_URL } from "../../../site";
 import TestList from "../../../TestList";
 import BookingCta from "../../../components/BookingCta";
 import UnbiasedConsensus from "../../../components/UnbiasedConsensus";
-import { enTravelGuides, enTravelPath } from "../../../zh-tw/travel/content";
+import {
+  enTravelGuides,
+  enTravelPath,
+  getFeaturedTravelGuideForStation,
+  travelPath,
+  type TravelPlace,
+} from "../../../zh-tw/travel/content";
 import "../../../zh-tw/guides/guides.css";
 import "../../../metro/food.css";
 
@@ -145,6 +151,54 @@ export async function generateMetadata({
   };
 }
 
+function normalizeEnShopMatchKey(name: string): string {
+  return name
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\s\u3000\-－—–・·（）()【】「」『』.,、/\\|:：]/g, "");
+}
+
+function extractEnShopBaseKey(name: string): string {
+  const stripped = name
+    .normalize("NFKC")
+    .trim()
+    .replace(/[（(][^）)]*[）)]\s*$/, "")
+    .replace(/\s*[-－—–]\s*[^\s]+(?:總店|本店|創始店|旗艦店|分店|門市|店)\s*$/, "")
+    .replace(/\s+[^\s]+(?:總店|本店|創始店|旗艦店|分店|門市|店)\s*$/, "");
+  return normalizeEnShopMatchKey(stripped || name);
+}
+
+function buildEnFeaturedShopKeySet(places: readonly TravelPlace[]): Set<string> {
+  const keys = new Set<string>();
+  for (const place of places) {
+    for (const candidate of [place.name, place.localName, place.nameEn]) {
+      if (!candidate) continue;
+      const full = normalizeEnShopMatchKey(candidate);
+      const base = extractEnShopBaseKey(candidate);
+      if (full) keys.add(full);
+      if (base.length >= 2) keys.add(base);
+    }
+  }
+  return keys;
+}
+
+function isEnClassicShopInFeatured(
+  shopName: string | null | undefined,
+  featuredKeys: Set<string>,
+): boolean {
+  if (!shopName || featuredKeys.size === 0) return false;
+  const full = normalizeEnShopMatchKey(shopName);
+  if (full && featuredKeys.has(full)) return true;
+  const base = extractEnShopBaseKey(shopName);
+  return base.length >= 2 && featuredKeys.has(base);
+}
+
+function formatEnFeaturedAddressSnippet(place: TravelPlace): string {
+  const raw = (place.formattedAddress ?? place.localAddress ?? "").trim();
+  if (!raw) return "";
+  return raw.replace(/^\d{3,6}\s*(?:台灣|臺灣)\s*/, "").trim();
+}
+
 export default async function EnglishStationPage({
   params,
 }: {
@@ -153,6 +207,16 @@ export default async function EnglishStationPage({
   const { slug } = await params;
   const station = stationBySlug.get(slug);
   if (!station) notFound();
+
+  const featuredGuide = getFeaturedTravelGuideForStation(station.slug);
+  const featuredPlaces = featuredGuide?.places ?? [];
+  const featuredGuideHref = featuredGuide
+    ? featuredGuide.en
+      ? enTravelPath(featuredGuide.slug)
+      : travelPath(featuredGuide.slug)
+    : null;
+  const featuredGuideTitle = featuredGuide?.en?.title ?? featuredGuide?.title ?? "";
+  const featuredShopKeys = buildEnFeaturedShopKeySet(featuredPlaces);
 
   const shanghai = station.city === "shanghai";
   const enCityName = shanghai ? "Shanghai" : "Taipei";
@@ -214,6 +278,7 @@ export default async function EnglishStationPage({
       mapLabel: enShopMapLabel(station),
       matchedSocial,
       safeSources,
+      isInFeaturedThreads: isEnClassicShopInFeatured(shop.name, featuredShopKeys),
     };
   });
 
@@ -260,6 +325,9 @@ export default async function EnglishStationPage({
       )}
 
       <h2>{view.displayName}</h2>
+      {view.isInFeaturedThreads && (
+        <p className="metro-threads-overlap-badge">Also in latest Threads photo picks</p>
+      )}
 
       {!view.photo && view.dishPrimary && (
         <p className="food-dish-highlight">Signature: {view.dishPrimary}</p>
@@ -460,6 +528,74 @@ export default async function EnglishStationPage({
           </div>
         )}
       </header>
+
+      {featuredGuide && featuredGuideHref && featuredPlaces.length > 0 && (
+        <section
+          className="metro-threads-featured"
+          aria-labelledby="en-metro-threads-featured-heading"
+        >
+          <div className="metro-threads-featured-header">
+            <div className="metro-threads-featured-copy">
+              <span className="metro-threads-featured-eyebrow">
+                Latest Threads Real-Photo Picks · {featuredGuide.date}
+              </span>
+              <h2 id="en-metro-threads-featured-heading">{featuredGuideTitle}</h2>
+              <p className="guide-small metro-threads-featured-sub">
+                {featuredPlaces.length} fresh real-photo picks from Threads, shown alongside the
+                classic station directory below.
+              </p>
+            </div>
+            <a
+              className="metro-threads-featured-cta"
+              href={featuredGuideHref}
+              hrefLang={featuredGuide.en ? "en" : "zh-Hant"}
+            >
+              {featuredGuide.en ? "View full photo guide →" : "View full photo guide (ZH) →"}
+            </a>
+          </div>
+          <div className="metro-threads-featured-grid">
+            {featuredPlaces.map((place, idx) => {
+              const thumb =
+                place.photoSrc ??
+                featuredGuide.images?.[idx + 1]?.src ??
+                featuredGuide.images?.[0]?.src;
+              const addrSnippet = formatEnFeaturedAddressSnippet(place);
+              return (
+                <a
+                  key={`${place.name}-${idx}`}
+                  className="metro-threads-featured-card"
+                  href={`${featuredGuideHref}#places`}
+                  hrefLang={featuredGuide.en ? "en" : "zh-Hant"}
+                >
+                  {thumb && (
+                    <div className="metro-threads-featured-thumb">
+                      <img
+                        src={thumb}
+                        alt={place.nameEn || place.name}
+                        width={108}
+                        height={135}
+                        loading={idx < 6 ? "eager" : "lazy"}
+                        decoding="async"
+                      />
+                    </div>
+                  )}
+                  <div className="metro-threads-featured-body">
+                    <span className="metro-threads-featured-num">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <strong className="metro-threads-featured-name">
+                      {place.nameEn || place.name}
+                    </strong>
+                    {addrSnippet && (
+                      <span className="metro-threads-featured-addr">{addrSnippet}</span>
+                    )}
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {shopViews.length > 0 && (
         <section

@@ -19,6 +19,7 @@ import {
 } from '../../../lib/metro-editorial';
 import { guideMetadata } from '../../zh-tw/guides/content';
 import { STATION_POST_REDIRECTS, postPath, threadPosts, type ThreadPost } from '../../zh-tw/posts/content';
+import { getFeaturedTravelGuideForStation, travelPath, type TravelPlace } from '../../zh-tw/travel/content';
 import { LangHref } from '../../LangHref';
 import { DocumentTitleSync, LocalizedText } from '../../SiteChrome';
 import TestList from '../../TestList';
@@ -164,10 +165,59 @@ const COMPARISON_HEADERS_5: Record<string, Label5> = {
   營業速覽: { zhHans: '营业速览', en: 'Hours', ja: '営業時間', ko: '영업시간' },
 };
 
+function normalizeShopMatchKey(name: string): string {
+  return name
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\s\u3000\-－—–・·（）()【】「」『』.,、/\\|:：]/g, '');
+}
+
+function extractShopBaseKey(name: string): string {
+  const stripped = name
+    .normalize('NFKC')
+    .trim()
+    .replace(/[（(][^）)]*[）)]\s*$/, '')
+    .replace(/\s*[-－—–]\s*[^\s]+(?:總店|本店|創始店|旗艦店|分店|門市|店)\s*$/, '')
+    .replace(/\s+[^\s]+(?:總店|本店|創始店|旗艦店|分店|門市|店)\s*$/, '');
+  return normalizeShopMatchKey(stripped || name);
+}
+
+function buildFeaturedShopKeySet(places: readonly TravelPlace[]): Set<string> {
+  const keys = new Set<string>();
+  for (const place of places) {
+    for (const candidate of [place.name, place.localName]) {
+      if (!candidate) continue;
+      const full = normalizeShopMatchKey(candidate);
+      const base = extractShopBaseKey(candidate);
+      if (full) keys.add(full);
+      if (base.length >= 2) keys.add(base);
+    }
+  }
+  return keys;
+}
+
+function isClassicShopInFeatured(shopName: string | null | undefined, featuredKeys: Set<string>): boolean {
+  if (!shopName || featuredKeys.size === 0) return false;
+  const full = normalizeShopMatchKey(shopName);
+  if (full && featuredKeys.has(full)) return true;
+  const base = extractShopBaseKey(shopName);
+  return base.length >= 2 && featuredKeys.has(base);
+}
+
+function formatFeaturedAddressSnippet(place: TravelPlace): string {
+  const raw = (place.formattedAddress ?? place.localAddress ?? '').trim();
+  if (!raw) return '';
+  return raw.replace(/^\d{3,6}\s*(?:台灣|臺灣)\s*/, '').trim();
+}
+
 export default async function StationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const station = stationBySlug.get(slug);
   if (!station) notFound();
+
+  const featuredGuide = getFeaturedTravelGuideForStation(station.slug);
+  const featuredPlaces = featuredGuide?.places ?? [];
+  const featuredShopKeys = buildFeaturedShopKeySet(featuredPlaces);
 
   const shanghai = station.city === 'shanghai';
   const shuanglian = station.slug === 'shuanglian';
@@ -225,6 +275,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
       name: shop.name,
       address: shop.address,
     });
+    const inFeaturedThreads = isClassicShopInFeatured(shop.name, featuredShopKeys);
 
     return (
       <article
@@ -264,6 +315,17 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
               }
             />
           </h2>
+        )}
+        {inFeaturedThreads && (
+          <p className="metro-threads-overlap-badge">
+            <LocalizedText
+              zh="同步收錄於最新 Threads 實拍"
+              zhHans="同步收录于最新 Threads 实拍"
+              en="Also in latest Threads photo picks"
+              ja="最新 Threads 実写ピックアップ掲載"
+              ko="최신 Threads 실사 픽에도 수록"
+            />
+          </p>
         )}
         {!photo && cleanDish && (
           <p className="food-dish-highlight">
@@ -581,6 +643,76 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         <figcaption>{featured?.name} · <LocalizedText zh="料理示意圖" zhHans="料理示意图" en="Illustration" ja="イメージ" ko="예시 이미지" /></figcaption>
       </figure>}
     </header>
+    {featuredGuide && featuredPlaces.length > 0 && (
+      <section className="metro-threads-featured" aria-labelledby="metro-threads-featured-heading">
+        <div className="metro-threads-featured-header">
+          <div className="metro-threads-featured-copy">
+            <span className="metro-threads-featured-eyebrow">
+              <LocalizedText
+                zh={`最新 Threads 實拍精選 · ${featuredGuide.date}`}
+                zhHans={`最新 Threads 实拍精选 · ${featuredGuide.date}`}
+                en={`Latest Threads Real-Photo Picks · ${featuredGuide.date}`}
+                ja={`最新 Threads 実写ピックアップ · ${featuredGuide.date}`}
+                ko={`최신 Threads 실사 픽 · ${featuredGuide.date}`}
+              />
+            </span>
+            <h2 id="metro-threads-featured-heading">{featuredGuide.title}</h2>
+            <p className="guide-small metro-threads-featured-sub">
+              <LocalizedText
+                zh={`最新實拍名單共 ${featuredPlaces.length} 家，與下方本站經典總覽分開整理，點進完整攻略看全部實拍圖卡與避坑提醒。`}
+                zhHans={`最新实拍名单共 ${featuredPlaces.length} 家，与下方本站经典总览分开整理，点进完整攻略看全部实拍图卡与避坑提醒。`}
+                en={`${featuredPlaces.length} fresh real-photo picks curated on Threads, separate from the classic station directory below.`}
+                ja={`Threads で紹介した最新の実写 ${featuredPlaces.length} 軒です。下の定番駅ガイドとは別にまとめています。`}
+                ko={`Threads 최신 실사 추천 ${featuredPlaces.length}곳입니다. 아래 기본 역 가이드와 구분해 정리했습니다.`}
+              />
+            </p>
+          </div>
+          <a className="metro-threads-featured-cta" href={travelPath(featuredGuide.slug)}>
+            <LocalizedText
+              zh="看完整實拍攻略 →"
+              zhHans="看完整实拍攻略 →"
+              en="View full photo guide →"
+              ja="実写ガイド全文を見る →"
+              ko="실사 가이드 전체 보기 →"
+            />
+          </a>
+        </div>
+        <div className="metro-threads-featured-grid">
+          {featuredPlaces.map((place, idx) => {
+            const thumb =
+              place.photoSrc ??
+              featuredGuide.images?.[idx + 1]?.src ??
+              featuredGuide.images?.[0]?.src;
+            const addrSnippet = formatFeaturedAddressSnippet(place);
+            return (
+              <a
+                key={`${place.name}-${idx}`}
+                className="metro-threads-featured-card"
+                href={`${travelPath(featuredGuide.slug)}#places`}
+              >
+                {thumb && (
+                  <div className="metro-threads-featured-thumb">
+                    <img
+                      src={thumb}
+                      alt={place.name}
+                      width={108}
+                      height={135}
+                      loading={idx < 6 ? 'eager' : 'lazy'}
+                      decoding="async"
+                    />
+                  </div>
+                )}
+                <div className="metro-threads-featured-body">
+                  <span className="metro-threads-featured-num">{String(idx + 1).padStart(2, '0')}</span>
+                  <strong className="metro-threads-featured-name">{place.name}</strong>
+                  {addrSnippet && <span className="metro-threads-featured-addr">{addrSnippet}</span>}
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    )}
     {comparisonRows.length > 0 && (
       <section className="food-comparison guide-section food-quick-index" aria-labelledby="food-comparison-heading">
         <h2 id="food-comparison-heading">

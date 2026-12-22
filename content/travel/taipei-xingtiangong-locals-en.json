@@ -1,6 +1,7 @@
 {
   "slug": "taipei-xingtiangong-locals-en",
   "enOnly": true,
+  "stationSlug": "xingtian-temple",
   "title": "Xingtian Temple Station Taipei: 6 Local Eats",
   "region": "Taiwan",
   "city": "Taipei",
@@ -59,6 +60,98 @@
   "tldr": [
     "Highlights: Skip the tourist traps · Verified Taipei MRT picks.",
     "Includes 6 curated picks: Dong Hui Korean, Bulao Hakka Mochi, Hu Lu Xiao Guo, Liao Jia Beef Noodle, Jinzhou Food, Look Luke."
+  ],
+  "places": [
+    {
+      "name": "Dong Hui Korean",
+      "nameEn": "Dong Hui Korean",
+      "localName": "Dong Hui Korean",
+      "localAddress": "29 Ln. 259, Songjiang Rd · 11:30–14:00, 17:30–21:00 (Off Sun, 2nd/4th Sat)",
+      "metro": "Exit 3 · Cozy Korean Spot",
+      "metroEn": "Exit 3 · Cozy Korean Spot",
+      "category": "Exit 3 · Cozy Korean Spot",
+      "categoryEn": "Exit 3 · Cozy Korean Spot",
+      "curation": "Pork Bone Potato Soup · Pancake. An office-worker favorite tucked in a Songjiang alley. Order the tender pork bone soup and seafood pancake.",
+      "curationEn": "Pork Bone Potato Soup · Pancake. An office-worker favorite tucked in a Songjiang alley. Order the tender pork bone soup and seafood pancake.",
+      "mapHref": "https://maps.apple.com/?q=Dong%20Hui%20Korean%20Taipei",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Bulao Hakka Mochi",
+      "nameEn": "Bulao Hakka Mochi",
+      "localName": "Bulao Hakka Mochi",
+      "localAddress": "Ln. 297 Entrance, Songjiang Rd · 10:30–18:00 (Closed Sun)",
+      "metro": "Exit 3 · Street Stall Legend",
+      "metroEn": "Exit 3 · Street Stall Legend",
+      "category": "Exit 3 · Street Stall Legend",
+      "categoryEn": "Exit 3 · Street Stall Legend",
+      "curation": "Handmade Mochi · Peanut & Sesame. Plump mochi stuffed fresh to order at the alley entrance. Silky chewy skin dusted in roasted peanut—zero miss.",
+      "curationEn": "Handmade Mochi · Peanut & Sesame. Plump mochi stuffed fresh to order at the alley entrance. Silky chewy skin dusted in roasted peanut—zero miss.",
+      "mapHref": "https://maps.apple.com/?q=Bulao%20Hakka%20Mochi%20Taipei",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Hu Lu Xiao Guo",
+      "nameEn": "Hu Lu Xiao Guo",
+      "localName": "Hu Lu Xiao Guo",
+      "localAddress": "No. 166, Jinzhou St · 11:30–14:00, 17:30–20:00 (Closed Mon)",
+      "metro": "Exit 4 · Taiwanese Teppanyaki",
+      "metroEn": "Exit 4 · Taiwanese Teppanyaki",
+      "category": "Exit 4 · Taiwanese Teppanyaki",
+      "categoryEn": "Exit 4 · Taiwanese Teppanyaki",
+      "curation": "Garlic Surf & Turf · Oyster Egg. Spotless counter-only local teppanyaki worth the wait. Don't skip the garlic-basil seafood and plump oyster omelet.",
+      "curationEn": "Garlic Surf & Turf · Oyster Egg. Spotless counter-only local teppanyaki worth the wait. Don't skip the garlic-basil seafood and plump oyster omelet.",
+      "mapHref": "https://maps.apple.com/?q=Hu%20Lu%20Xiao%20Guo%20Taipei",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Liao Jia Beef Noodle",
+      "nameEn": "Liao Jia Beef Noodle",
+      "localName": "Liao Jia Beef Noodle",
+      "localAddress": "No. 39, Zhongyuan St · 11:30–14:30, 17:00–21:00 (Call ahead)",
+      "metro": "Exit 4 · Clear-Braised Classic",
+      "metroEn": "Exit 4 · Clear-Braised Classic",
+      "category": "Exit 4 · Clear-Braised Classic",
+      "categoryEn": "Exit 4 · Clear-Braised Classic",
+      "curation": "Clear Beef Broth · Thin Tofu. Rich beef-bone broth with water spinach & raw garlic. Pro tip: enjoy it pure—the boss forbids adding pickles.",
+      "curationEn": "Clear Beef Broth · Thin Tofu. Rich beef-bone broth with water spinach & raw garlic. Pro tip: enjoy it pure—the boss forbids adding pickles.",
+      "mapHref": "https://maps.apple.com/?q=Liao%20Jia%20Beef%20Noodle%20Taipei",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Jinzhou Food",
+      "nameEn": "Jinzhou Food",
+      "localName": "Jinzhou Food",
+      "localAddress": "No. 243, Jinzhou St · 11:30–21:00 (Break ~14–16h, Closed Sun)",
+      "metro": "Exit 4 · Winter Comfort Bowl",
+      "metroEn": "Exit 4 · Winter Comfort Bowl",
+      "category": "Exit 4 · Winter Comfort Bowl",
+      "categoryEn": "Exit 4 · Winter Comfort Bowl",
+      "curation": "Sesame Oil Chicken · Rice Cake. A beloved Jinzhou St. go-to when Taipei turns chilly. Ginger sesame chicken soup + rice cake w/ house chili.",
+      "curationEn": "Sesame Oil Chicken · Rice Cake. A beloved Jinzhou St. go-to when Taipei turns chilly. Ginger sesame chicken soup + rice cake w/ house chili.",
+      "mapHref": "https://maps.apple.com/?q=Jinzhou%20Food%20Taipei",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "Look Luke",
+      "nameEn": "Look Luke",
+      "localName": "Look Luke",
+      "localAddress": "No. 8-1, Ln. 199, Jilin Rd · Fri–Mon 13:00–20:00 (Closed Tue–Thu)",
+      "metro": "Exit 4 · Hidden Indie Cafe",
+      "metroEn": "Exit 4 · Hidden Indie Cafe",
+      "category": "Exit 4 · Hidden Indie Cafe",
+      "categoryEn": "Exit 4 · Hidden Indie Cafe",
+      "curation": "Mt. Fuji Matcha Cake · Parfait. Tiny 4.7-star alley cafe open only Friday to Monday. Famous for Mt. Fuji matcha cakes and seasonal parfaits.",
+      "curationEn": "Mt. Fuji Matcha Cake · Parfait. Tiny 4.7-star alley cafe open only Friday to Monday. Famous for Mt. Fuji matcha cakes and seasonal parfaits.",
+      "mapHref": "https://maps.apple.com/?q=Look%20Luke%20Taipei",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    }
   ],
   "sections": [
     {
@@ -157,8 +250,8 @@
         "rows": [
           [
             "Klook",
-            "Taiwan HSR combos and attraction e-tickets with instant QR redemption",
-            "Taipei food vouchers, HSR passes, and top attractions",
+            "Taiwan HSR combos, theme parks, hot springs, and guided day tours with instant QR redemption",
+            "Taipei day tours, theme parks, hot springs, and HSR passes",
             "Travelers who want mobile QR vouchers and bundle discounts"
           ],
           [
@@ -168,7 +261,7 @@
             "Visitors pairing city food walks with nearby day excursions"
           ],
           [
-            "Trip.com eSIM",
+            "Airalo",
             "Taiwan 5G travel eSIM with instant QR activation and no SIM swap",
             "Live maps, queue tracking, and checking local opening hours",
             "International visitors needing reliable data from landing"
@@ -295,8 +388,8 @@
           "rows": [
             [
               "Klook",
-              "Taiwan HSR combos and attraction e-tickets with instant QR redemption",
-              "Taipei food vouchers, HSR passes, and top attractions",
+              "Taiwan HSR combos, theme parks, hot springs, and guided day tours with instant QR redemption",
+              "Taipei day tours, theme parks, hot springs, and HSR passes",
               "Travelers who want mobile QR vouchers and bundle discounts"
             ],
             [
@@ -306,7 +399,7 @@
               "Visitors pairing city food walks with nearby day excursions"
             ],
             [
-              "Trip.com eSIM",
+              "Airalo",
               "Taiwan 5G travel eSIM with instant QR activation and no SIM swap",
               "Live maps, queue tracking, and checking local opening hours",
               "International visitors needing reliable data from landing"

@@ -1,12 +1,19 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { gunzipSync } from "node:zlib";
 import {
+  EXPLORE_CITY_REGISTRY,
   getCityRegistryEntry,
   getExploreCityLabel,
   normalizeExploreCitySlug,
 } from "./explore-cities.mjs";
+import { DUPLICATE_TRAVEL_CANONICAL_REDIRECTS } from "./canonical-redirects.mjs";
+import editorial from "./editorial.public.json";
 import { getFoodStations, getShanghaiFoodStations, type FoodShop, type FoodStation } from "./metro";
+import {
+  getDirectoryEntryById,
+  getDirectoryStats,
+  searchDirectoryRows,
+  type DirectoryEntry,
+  type TrustTierLevel,
+} from "./places-directory";
 import { sanitizeSocialPlacePack } from "./social-places-filter.mjs";
 import {
   getSocialPlaceSummary,
@@ -14,13 +21,13 @@ import {
   joinPlacesWithLinks,
   type SocialPlaceWithLinks,
 } from "./social-places";
+import { foldCjkForSearch, splitShopNameAndBranch } from "./zh-convert.mjs";
 import { APP_STORE_URL, parseSiteLang, type SiteLang } from "../app/site";
 import { SITE_ORIGIN } from "./site-content";
 
-export type TrustTierLevel =
-  | "multi_creator_consensus"
-  | "single_external_verified"
-  | "catalog_directory";
+export type { TrustTierLevel };
+
+export type FallbackScope = "city" | "region_tw" | "global";
 
 export interface TrustSignals {
   creator_count: number;
@@ -78,6 +85,7 @@ export interface CleanReviewVerdict {
   source_catalog:
     | "social_consensus"
     | "metro_guide"
+    | "editorial_guide"
     | "hybrid"
     | "live_upstream"
     | "catalog_directory";
@@ -120,6 +128,7 @@ export interface CleanReviewSearchResponse {
   can_verify_in_app: boolean;
   verify_hint: string | null;
   verify_app_url: string;
+  fallback_scope?: FallbackScope;
   latency_ms: number;
 }
 
@@ -133,65 +142,28 @@ export interface MetroFoodStationResult {
   latency_ms: number;
 }
 
-// Compact Traditional -> Simplified fold map for bilingual CJK search matching.
-const TRAD_TO_SIMP_PAIRS: ReadonlyArray<readonly [string, string]> = [
-  ["麵", "面"], ["臺", "台"], ["靜", "静"], ["雙", "双"], ["連", "连"],
-  ["館", "馆"], ["東", "东"], ["門", "门"], ["區", "区"], ["鐵", "铁"],
-  ["運", "运"], ["滷", "卤"], ["籠", "笼"], ["漿", "浆"], ["燒", "烧"],
-  ["餅", "饼"], ["寧", "宁"], ["廣", "广"], ["廈", "厦"], ["蘇", "苏"],
-  ["慶", "庆"], ["灣", "湾"], ["國", "国"], ["湯", "汤"], ["鍋", "锅"],
-  ["飯", "饭"], ["豬", "猪"], ["雞", "鸡"], ["鴨", "鸭"], ["魚", "鱼"],
-  ["蝦", "虾"], ["蔥", "葱"], ["薑", "姜"], ["醬", "酱"], ["鹽", "盐"],
-  ["點", "点"], ["攤", "摊"], ["樓", "楼"], ["橋", "桥"], ["園", "园"],
-  ["廟", "庙"], ["場", "场"], ["號", "号"], ["萬", "万"], ["華", "华"],
-  ["鳳", "凤"], ["龍", "龙"], ["興", "兴"], ["義", "义"], ["陽", "阳"],
-  ["陰", "阴"], ["雲", "云"], ["蘭", "兰"], ["蓮", "莲"], ["圓", "圆"],
-  ["環", "环"], ["銀", "银"], ["銅", "铜"], ["頭", "头"], ["漢", "汉"],
-  ["紅", "红"], ["綠", "绿"], ["藍", "蓝"], ["黃", "黄"], ["鮮", "鲜"],
-  ["鹹", "咸"], ["燉", "炖"], ["醃", "腌"], ["乾", "干"], ["濕", "湿"],
-  ["軟", "软"], ["濃", "浓"], ["純", "纯"], ["飽", "饱"], ["餓", "饿"],
-  ["隊", "队"], ["預", "预"], ["訂", "订"], ["約", "约"], ["現", "现"],
-  ["賣", "卖"], ["買", "买"], ["價", "价"], ["錢", "钱"], ["塊", "块"],
-  ["實", "实"], ["誠", "诚"], ["話", "话"], ["業", "业"], ["評", "评"],
-  ["論", "论"], ["薦", "荐"], ["選", "选"], ["優", "优"], ["質", "质"],
-  ["歡", "欢"], ["開", "开"], ["關", "关"], ["閉", "闭"], ["營", "营"],
-  ["時", "时"], ["間", "间"], ["週", "周"], ["節", "节"], ["鎮", "镇"],
-  ["鄉", "乡"], ["鄰", "邻"], ["線", "线"], ["車", "车"], ["機", "机"],
-  ["飛", "飞"], ["島", "岛"], ["樹", "树"], ["葉", "叶"], ["條", "条"],
-  ["絲", "丝"], ["顆", "颗"], ["個", "个"], ["隻", "只"], ["盤", "盘"],
-  ["壺", "壶"], ["餃", "饺"], ["餛", "馄"], ["飩", "饨"], ["饅", "馒"],
-  ["潤", "润"], ["捲", "卷"], ["腸", "肠"], ["愛", "爱"], ["烏", "乌"],
-  ["觀", "观"], ["沖", "冲"], ["鬆", "松"], ["頌", "颂"], ["貝", "贝"],
-  ["薩", "萨"], ["壽", "寿"], ["蕎", "荞"], ["麥", "麦"], ["婦", "妇"],
-  ["羅", "罗"], ["臘", "腊"], ["韓", "韩"], ["樂", "乐"], ["豐", "丰"],
-  ["饒", "饶"], ["臨", "临"], ["劍", "剑"], ["導", "导"], ["復", "复"],
-  ["紀", "纪"], ["師", "师"], ["町", "町"], ["內", "内"], ["權", "权"],
-  ["後", "后"], ["勢", "势"], ["輔", "辅"], ["迴", "回"], ["嗇", "啬"],
-  ["莊", "庄"], ["蘆", "芦"], ["圍", "围"], ["崗", "岗"], ["醫", "医"],
-  ["電", "电"], ["廳", "厅"], ["廚", "厨"], ["層", "层"], ["鐘", "钟"],
-  ["藥", "药"], ["鵝", "鹅"], ["爐", "炉"], ["產", "产"], ["魷", "鱿"],
-  ["魯", "鲁"], ["擔", "担"], ["輪", "轮"], ["蘆", "芦"], ["檸", "柠"],
-  ["禮", "礼"], ["陸", "陆"], ["灘", "滩"], ["匯", "汇"], ["長", "长"],
-  ["楊", "杨"], ["寶", "宝"], ["閔", "闵"], ["飲", "饮"], ["館", "馆"],
-  ["鳳", "凤"], ["鹹", "咸"], ["鴨", "鸭"], ["龜", "龟"], ["雞", "鸡"],
-  ["麵", "面"], ["館", "馆"], ["匯", "汇"], ["匯", "汇"], ["滬", "沪"],
-];
-
-const TRAD_TO_SIMP = new Map<string, string>(TRAD_TO_SIMP_PAIRS);
-
 export function normalizeSearchText(raw: string | null | undefined): string {
   if (!raw) return "";
-  const lowered = raw.normalize("NFKC").toLowerCase();
-  let folded = "";
-  for (let i = 0; i < lowered.length; i += 1) {
-    const ch = lowered[i];
-    folded += TRAD_TO_SIMP.get(ch) ?? ch;
-  }
-  return folded.replace(/[\u2018\u2019'`".,!?;:()\[\]{}（）【】「」『』、，。！？：；·•\-_/\\]+/g, " ").replace(/\s+/g, " ").trim();
+  return foldCjkForSearch(raw)
+    .replace(/[\u2018\u2019'`".,!?;:()\[\]{}（）【】「」『』、，。！？：；·•\-_/\\]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function compactSearchText(raw: string | null | undefined): string {
   return normalizeSearchText(raw).replace(/\s+/g, "");
+}
+
+function computeBaseAndBranchCompact(rawName: string): {
+  nameCompact: string;
+  baseNameCompact: string;
+  branchCompact: string;
+} {
+  const nameCompact = compactSearchText(rawName);
+  const { base, branch } = splitShopNameAndBranch(rawName);
+  const baseNameCompact = compactSearchText(base) || nameCompact;
+  const branchCompact = compactSearchText(branch);
+  return { nameCompact, baseNameCompact, branchCompact };
 }
 
 function tokenizeQuery(raw: string): string[] {
@@ -472,9 +444,29 @@ function buildChinaSurvival(place: SocialPlaceWithLinks, lang: SiteLang): ChinaS
   };
 }
 
+interface EditorialPlacePayload {
+  guideSlug: string;
+  guideTitle: string;
+  guideDate: string;
+  name: string;
+  nameEn: string | null;
+  address: string | null;
+  metro: string | null;
+  curation: string | null;
+  curationEn: string | null;
+  mustOrder: string[];
+  highlights: string[];
+  watchOuts: string[];
+  coverImage: string | null;
+  lat: number | null;
+  lng: number | null;
+  threadsUrl: string | null;
+}
+
 interface IndexedPlaceEntry {
   slug: string;
   city: string;
+  extraCities: string[];
   chinaReady: boolean;
   creatorCount: number;
   sourceCount: number;
@@ -482,6 +474,8 @@ interface IndexedPlaceEntry {
   // Pre-normalized search fields
   nameNorm: string;
   nameCompact: string;
+  baseNameCompact: string;
+  branchCompact: string;
   aliasesNorm: string[];
   aliasesCompact: string[];
   dishesNorm: string;
@@ -499,6 +493,9 @@ interface IndexedPlaceEntry {
   metroPhoto: string | null;
   metroTagline: string | null;
   metroPostUrls: Array<{ platform: string; url: string }>;
+  editorialGuideSlug: string | null;
+  editorialPhoto: string | null;
+  editorialPlace: EditorialPlacePayload | null;
 }
 
 interface IndexedMetroStation {
@@ -604,15 +601,22 @@ function buildSocialEntry(place: SocialPlaceWithLinks): IndexedPlaceEntry {
     .filter(Boolean)
     .join(" ");
 
+  const { nameCompact, baseNameCompact, branchCompact } = computeBaseAndBranchCompact(
+    place.canonical_name,
+  );
+
   return {
     slug: place.savvy_place_id,
     city: place.city,
+    extraCities: [],
     chinaReady: place.region_jurisdiction === "CN_MAINLAND" || Boolean(place.inbound_china_kit),
     creatorCount: place.unbiased_consensus.creator_count,
     sourceCount: place.unbiased_consensus.source_count,
     sponsoredFiltered: place.unbiased_consensus.anti_ad_badge.quarantined_count,
     nameNorm: normalizeSearchText(place.canonical_name),
-    nameCompact: compactSearchText(place.canonical_name),
+    nameCompact,
+    baseNameCompact,
+    branchCompact,
     aliasesNorm: aliases.map((a) => normalizeSearchText(a)).filter(Boolean),
     aliasesCompact: aliases.map((a) => compactSearchText(a)).filter(Boolean),
     dishesNorm: normalizeSearchText(dishesParts.join(" ")),
@@ -629,6 +633,375 @@ function buildSocialEntry(place: SocialPlaceWithLinks): IndexedPlaceEntry {
     metroPhoto: null,
     metroTagline: null,
     metroPostUrls: [],
+    editorialGuideSlug: null,
+    editorialPhoto: null,
+    editorialPlace: null,
+  };
+}
+
+const GREATER_TAIPEI_BORDER_STATIONS = new Set([
+  "dingxi",
+  "yongan-market",
+  "jingan",
+  "nanshijiao",
+  "banqiao",
+  "xinpu",
+  "jiangzicui",
+  "fuzhong",
+  "sanchong",
+  "cailiao",
+  "taipei-bridge",
+  "luzhou",
+  "danshui",
+  "tamsui",
+  "xindian",
+  "dapinglin",
+  "qizhang",
+  "xinzhuang",
+  "touqianzhuang",
+  "fujen-university",
+  "danfeng",
+  "huilong",
+  "tucheng",
+  "yonghe",
+  "zhonghe",
+]);
+
+const NEW_TAIPEI_KEYWORDS_RE =
+  /永和|中和|頂溪|顶溪|永安市場|永安市场|景安|南勢角|南势角|板橋|板桥|新埔|江子翠|府中|三重|菜寮|台北橋|台北桥|蘆洲|芦洲|淡水|新店|大坪林|七張|七张|新莊|新庄|土城|汐止|林口|新北/;
+
+const TAIPEI_DISTRICT_KEYWORDS_RE =
+  /大安區|大安区|信義區|信义区|中山區|中山区|萬華|万华|士林|北投|內湖|内湖|南港|松山區|松山区|文山區|文山区|大同區|大同区|中正區|中正区|西門町|西门町|公館|公馆|永康街/;
+
+const NON_PLACE_TABLE_HEADER_RE =
+  /平台|預訂管道|预订管道|購票管道|购票管道|platform|最高樓層|最高楼层|票種|票种|比較|比较/i;
+
+const SKIP_PLATFORM_ROW_RE = /^(?:klook|kkday|airalo|trip\.com|agoda|booking\.com|getyourguide)$/i;
+
+const TRAILING_LOCATION_PAREN_RE = /^(.*?)\s*[（(]([^（）()]+)[）)]\s*$/;
+const LOCATION_ANNOTATION_HINT_RE = /[·｜|]|路|街|段|巷|號|号|口|站|線|线|區|区|免費|免费|¥|\$|NT/i;
+
+export interface LegacyEditorialPlace {
+  name: string;
+  nameEn?: string | null;
+  localAddress?: string | null;
+  metro?: string | null;
+  curation?: string | null;
+  curationEn?: string | null;
+  mustOrder?: string[];
+  highlights?: string[];
+  watchOuts?: string[];
+  photoSrc?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+}
+
+interface RawEditorialGuide {
+  slug: string;
+  title?: string;
+  region?: string;
+  city?: string;
+  date?: string;
+  description?: string;
+  stationSlug?: string;
+  threadsUrl?: string;
+  images?: Array<{ src?: string; alt?: string }>;
+  places?: Array<{
+    name?: string;
+    nameEn?: string;
+    localName?: string;
+    localAddress?: string;
+    formattedAddress?: string;
+    metro?: string;
+    metroEn?: string;
+    category?: string;
+    curation?: string;
+    curationEn?: string;
+    photoSrc?: string;
+    lat?: number;
+    lng?: number;
+    hours?: string[];
+  }>;
+  sections?: Array<{
+    heading?: string;
+    table?: {
+      caption?: string;
+      columns?: string[];
+      rows?: string[][];
+    };
+  }>;
+}
+
+/**
+ * Deterministically extract structured place rows from older editorial guides that
+ * predate `guide.places[]`, skipping affiliate/booking comparison tables safely.
+ */
+export function extractLegacyTablePlaces(guide: unknown): LegacyEditorialPlace[] {
+  if (!guide || typeof guide !== "object") return [];
+  const sections = Array.isArray((guide as RawEditorialGuide).sections)
+    ? (guide as RawEditorialGuide).sections!
+    : [];
+  for (const section of sections) {
+    const table = section?.table;
+    if (!table || !Array.isArray(table.columns) || !Array.isArray(table.rows)) continue;
+    const cols = table.columns.map((c) => (typeof c === "string" ? c.trim() : ""));
+    if (cols.length < 2 || table.rows.length === 0) continue;
+    const headerJoined = cols.join(" ");
+    if (NON_PLACE_TABLE_HEADER_RE.test(headerJoined)) continue;
+
+    const firstCol = cols[0] ?? "";
+    const hasLeadingIndex = /^(?:編號|编号|no\.?|#)$/i.test(firstCol);
+    const nameColIdx = hasLeadingIndex ? 1 : 0;
+    const nameColHeader = cols[nameColIdx] ?? "";
+    if (!/(?:店名|攤名|摊名|名稱|名称|spot|place|name)/i.test(nameColHeader)) continue;
+
+    const out: LegacyEditorialPlace[] = [];
+    for (const rawRow of table.rows) {
+      if (!Array.isArray(rawRow) || rawRow.length <= nameColIdx) continue;
+      const rawNameCell = typeof rawRow[nameColIdx] === "string" ? rawRow[nameColIdx].trim() : "";
+      if (!rawNameCell) continue;
+
+      let name = rawNameCell;
+      let areaNote = "";
+      if (rawNameCell.includes("｜") || rawNameCell.includes("|")) {
+        const parts = rawNameCell.split(/[｜|]/);
+        name = (parts[0] ?? "").trim();
+        areaNote = parts.slice(1).join(" · ").trim();
+      } else {
+        const parenMatch = rawNameCell.match(TRAILING_LOCATION_PAREN_RE);
+        if (
+          parenMatch &&
+          parenMatch[1].trim().length >= 2 &&
+          LOCATION_ANNOTATION_HINT_RE.test(parenMatch[2])
+        ) {
+          name = parenMatch[1].trim();
+          areaNote = parenMatch[2].trim();
+        }
+      }
+
+      if (!name || name.length < 2 || SKIP_PLATFORM_ROW_RE.test(name)) continue;
+
+      const highlightCell =
+        typeof rawRow[nameColIdx + 1] === "string" ? rawRow[nameColIdx + 1].trim() : "";
+      const infoCell =
+        typeof rawRow[nameColIdx + 2] === "string" ? rawRow[nameColIdx + 2].trim() : "";
+
+      const mustOrder = highlightCell
+        ? highlightCell
+            .split(/[·•・、,，+/／]/)
+            .map((s) => s.replace(/\$[\d–\-]+(?:\s*起)?/g, "").replace(/[（(][^）)]*[）)]/g, "").trim())
+            .filter((s) => s.length >= 2 && s.length <= 36)
+            .slice(0, 4)
+        : [];
+      const highlights: string[] = [];
+      if (highlightCell) highlights.push(highlightCell);
+      if (areaNote) highlights.push(areaNote);
+      const watchOuts: string[] = [];
+      if (infoCell) watchOuts.push(infoCell);
+
+      const addressPart = infoCell
+        ? infoCell.split(/[·•]/)[0]?.trim() || areaNote || null
+        : areaNote || null;
+
+      out.push({
+        name,
+        localAddress: addressPart,
+        metro: areaNote || null,
+        curation: [areaNote, highlightCell].filter(Boolean).join(" — ") || null,
+        mustOrder,
+        highlights,
+        watchOuts,
+      });
+    }
+    if (out.length > 0) return out;
+  }
+  return [];
+}
+
+const EDITORIAL_CITY_ALIASES: Readonly<Record<string, string>> = {
+  信義: "taipei",
+  北台灣: "taipei",
+  台灣: "taipei",
+  台北: "taipei",
+  新北: "new_taipei",
+  巴黎: "paris",
+  倫敦: "london",
+  羅馬: "rome",
+  巴塞隆納: "barcelona",
+  清邁: "chiang_mai",
+  富國島: "phu_quoc",
+  北海道: "sapporo",
+  沖繩: "okinawa",
+  那霸: "okinawa",
+  箱根: "tokyo",
+  河口湖: "tokyo",
+};
+
+function resolveEditorialStation(
+  guide: RawEditorialGuide,
+  stationBySlug: Map<string, IndexedMetroStation>,
+): IndexedMetroStation | null {
+  if (typeof guide.stationSlug === "string" && guide.stationSlug.trim()) {
+    const direct = stationBySlug.get(guide.stationSlug.trim());
+    if (direct) return direct;
+  }
+  const slug = (guide.slug ?? "").toLowerCase();
+  const taipeiMatch = slug.match(/^(?:taipei|new-taipei)-(?:mrt-)?([a-z0-9-]+?)(?:-food)?$/);
+  if (taipeiMatch) {
+    const found = stationBySlug.get(taipeiMatch[1]);
+    if (found) return found;
+  }
+  const shanghaiMatch = slug.match(/^shanghai-(?:metro-)?([a-z0-9-]+?)(?:-food)?$/);
+  if (shanghaiMatch) {
+    const found = stationBySlug.get(`shanghai-${shanghaiMatch[1]}`) ?? stationBySlug.get(shanghaiMatch[1]);
+    if (found) return found;
+  }
+  return null;
+}
+
+function resolveEditorialPlaceCities(
+  guide: RawEditorialGuide,
+  placeText: string,
+  station: IndexedMetroStation | null,
+): { city: string; extraCities: string[] } {
+  const combinedText = `${guide.city ?? ""} ${guide.title ?? ""} ${placeText}`;
+  const isBorderStation = Boolean(station && GREATER_TAIPEI_BORDER_STATIONS.has(station.ref.slug));
+  if (isBorderStation || NEW_TAIPEI_KEYWORDS_RE.test(combinedText)) {
+    return { city: "new_taipei", extraCities: ["taipei"] };
+  }
+
+  if (station) {
+    return { city: station.ref.city, extraCities: [] };
+  }
+
+  // Check if place text itself unambiguously names a city (useful for multi-city guides like "台北・台中")
+  const cityTokens = (guide.city ?? "")
+    .split(/[・、,，/／]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (cityTokens.length > 1) {
+    for (const token of cityTokens) {
+      if (placeText.includes(token)) {
+        const mapped = EDITORIAL_CITY_ALIASES[token] ?? resolveCityFilter(token);
+        if (mapped) return { city: mapped, extraCities: [] };
+      }
+    }
+  }
+
+  if (guide.slug?.startsWith("hsinchu-")) return { city: "hsinchu", extraCities: [] };
+
+  for (const token of cityTokens) {
+    if (Object.hasOwn(EDITORIAL_CITY_ALIASES, token)) {
+      return { city: EDITORIAL_CITY_ALIASES[token], extraCities: [] };
+    }
+    const resolved = resolveCityFilter(token);
+    if (resolved && getCityRegistryEntry(resolved)) {
+      return { city: resolved, extraCities: [] };
+    }
+  }
+
+  const fallback = resolveCityFilter(guide.city);
+  return { city: fallback || "taipei", extraCities: [] };
+}
+
+function buildEditorialEntry(
+  guide: RawEditorialGuide,
+  place: LegacyEditorialPlace,
+  idx: number,
+  city: string,
+  extraCities: string[],
+  station: IndexedMetroStation | null,
+): IndexedPlaceEntry {
+  const name = place.name.trim();
+  const slugBase = makeSafeSlug(`ed_${guide.slug}_${idx + 1}`);
+  const { nameCompact, baseNameCompact, branchCompact } = computeBaseAndBranchCompact(name);
+  const aliases = [place.nameEn ?? ""].filter(Boolean);
+
+  const stationParts = [
+    station ? `${station.ref.name} ${station.ref.name}站 ${station.ref.name_en ?? ""} ${station.ref.slug}` : "",
+    place.metro ?? "",
+    guide.title ?? "",
+  ].filter(Boolean);
+  const stationNorm = normalizeSearchText(stationParts.join(" "));
+  const stationCompact = compactSearchText(stationParts.join(" "));
+
+  const mustOrder = (place.mustOrder ?? []).slice(0, 5);
+  const highlights = (place.highlights ?? []).slice(0, 4);
+  const watchOuts = (place.watchOuts ?? []).slice(0, 3);
+  const coverImage =
+    place.photoSrc ??
+    guide.images?.[idx + 1]?.src ??
+    guide.images?.[idx]?.src ??
+    guide.images?.[0]?.src ??
+    null;
+
+  const bodyParts = [
+    guide.title ?? "",
+    guide.description ?? "",
+    place.localAddress ?? "",
+    place.metro ?? "",
+    place.curation ?? "",
+    place.curationEn ?? "",
+    ...highlights,
+    ...watchOuts,
+  ];
+  const regEntry = getCityRegistryEntry(city);
+  const chinaReady = regEntry?.jurisdiction === "CN_MAINLAND";
+  const allCityLabels = [city, ...extraCities]
+    .map((c) => {
+      const lbl = getExploreCityLabel(c);
+      return `${c} ${lbl.zh} ${lbl.en}`;
+    })
+    .join(" ");
+
+  return {
+    slug: slugBase,
+    city,
+    extraCities,
+    chinaReady,
+    creatorCount: 1,
+    sourceCount: 1,
+    sponsoredFiltered: 0,
+    nameNorm: normalizeSearchText(name),
+    nameCompact,
+    baseNameCompact,
+    branchCompact,
+    aliasesNorm: aliases.map((a) => normalizeSearchText(a)).filter(Boolean),
+    aliasesCompact: aliases.map((a) => compactSearchText(a)).filter(Boolean),
+    dishesNorm: normalizeSearchText(mustOrder.join(" ")),
+    stationNorm,
+    stationCompact,
+    stationSlug: station?.ref.slug ?? null,
+    districtNorm: normalizeSearchText(`${place.localAddress ?? ""} ${place.metro ?? ""}`),
+    cityNorm: normalizeSearchText(allCityLabels),
+    bodyNorm: normalizeSearchText(bodyParts.join(" ")),
+    creatorsNorm: "savvysave_ savvy",
+    socialPlace: null,
+    metroStation: station?.ref ?? null,
+    metroShop: null,
+    metroPhoto: null,
+    metroTagline: null,
+    metroPostUrls: [],
+    editorialGuideSlug: guide.slug,
+    editorialPhoto: coverImage,
+    editorialPlace: {
+      guideSlug: guide.slug,
+      guideTitle: guide.title ?? guide.slug,
+      guideDate: guide.date ?? "2026-01-01",
+      name,
+      nameEn: place.nameEn ?? null,
+      address: place.localAddress ?? null,
+      metro: place.metro ?? (station ? `${station.ref.name}站` : null),
+      curation: place.curation ?? null,
+      curationEn: place.curationEn ?? null,
+      mustOrder,
+      highlights,
+      watchOuts,
+      coverImage,
+      lat: typeof place.lat === "number" && Number.isFinite(place.lat) ? place.lat : null,
+      lng: typeof place.lng === "number" && Number.isFinite(place.lng) ? place.lng : null,
+      threadsUrl: typeof guide.threadsUrl === "string" ? guide.threadsUrl : null,
+    },
   };
 }
 
@@ -646,16 +1019,24 @@ function buildMetroOnlyEntry(
   const dishes = shop.dish ?? "";
   const body = [shop.dish ?? "", shop.price ?? "", shop.address ?? "", shop.hours ?? "", station.tagline ?? ""].join(" ");
   const sourceUrls = (shop.sources ?? []).filter((u) => typeof u === "string" && u.startsWith("http"));
+  const { nameCompact, baseNameCompact, branchCompact } = computeBaseAndBranchCompact(name);
+  const extraCities =
+    station.city === "taipei" && GREATER_TAIPEI_BORDER_STATIONS.has(station.slug)
+      ? ["new_taipei"]
+      : [];
 
   return {
     slug: slugBase,
     city: station.city,
+    extraCities,
     chinaReady: station.city === "shanghai",
     creatorCount: 1,
     sourceCount: Math.max(1, sourceUrls.length + metroPostUrls.length),
     sponsoredFiltered: 0,
     nameNorm: normalizeSearchText(name),
-    nameCompact: compactSearchText(name),
+    nameCompact,
+    baseNameCompact,
+    branchCompact,
     aliasesNorm: [],
     aliasesCompact: [],
     dishesNorm: normalizeSearchText(dishes),
@@ -672,6 +1053,9 @@ function buildMetroOnlyEntry(
     metroPhoto: findShopPhoto(station, shop),
     metroTagline: station.tagline ?? null,
     metroPostUrls,
+    editorialGuideSlug: null,
+    editorialPhoto: null,
+    editorialPlace: null,
   };
 }
 
@@ -684,14 +1068,43 @@ function ensureIndex(): EngineIndex {
   const bySlug = new Map<string, IndexedPlaceEntry>();
   const byCity = new Map<string, IndexedPlaceEntry[]>();
   const socialByCityAndCompactName = new Map<string, IndexedPlaceEntry>();
+  const verifiedByCityAndName = new Map<string, IndexedPlaceEntry>();
+  const verifiedByCityAndBase = new Map<string, IndexedPlaceEntry>();
 
-  const pushToCity = (entry: IndexedPlaceEntry) => {
-    let bucket = byCity.get(entry.city);
+  const pushToCityBucket = (cityId: string, entry: IndexedPlaceEntry) => {
+    let bucket = byCity.get(cityId);
     if (!bucket) {
       bucket = [];
-      byCity.set(entry.city, bucket);
+      byCity.set(cityId, bucket);
     }
-    bucket.push(entry);
+    if (!bucket.includes(entry)) {
+      bucket.push(entry);
+    }
+  };
+
+  const pushToCity = (entry: IndexedPlaceEntry) => {
+    pushToCityBucket(entry.city, entry);
+    for (const extra of entry.extraCities) {
+      pushToCityBucket(extra, entry);
+    }
+  };
+
+  const registerDedupKeys = (entry: IndexedPlaceEntry) => {
+    const citiesForDedup = new Set<string>([entry.city, ...entry.extraCities]);
+    if (entry.city === "taipei" || entry.city === "new_taipei") {
+      citiesForDedup.add("taipei");
+      citiesForDedup.add("new_taipei");
+    }
+    for (const c of citiesForDedup) {
+      if (entry.nameCompact) {
+        const fullKey = `${c}\0${entry.nameCompact}`;
+        if (!verifiedByCityAndName.has(fullKey)) verifiedByCityAndName.set(fullKey, entry);
+      }
+      if (entry.baseNameCompact && entry.baseNameCompact.length >= 2) {
+        const baseKey = `${c}\0${entry.baseNameCompact}`;
+        if (!verifiedByCityAndBase.has(baseKey)) verifiedByCityAndBase.set(baseKey, entry);
+      }
+    }
   };
 
   for (const place of socialPlaces) {
@@ -699,6 +1112,7 @@ function ensureIndex(): EngineIndex {
     entries.push(entry);
     bySlug.set(entry.slug, entry);
     pushToCity(entry);
+    registerDedupKeys(entry);
     if (entry.nameCompact) {
       const key = `${entry.city}\0${entry.nameCompact}`;
       if (!socialByCityAndCompactName.has(key)) {
@@ -749,6 +1163,12 @@ function ensureIndex(): EngineIndex {
           if (shop.dish) {
             existing.dishesNorm = normalizeSearchText(`${existing.dishesNorm} ${shop.dish}`);
           }
+          if (station.city === "taipei" && GREATER_TAIPEI_BORDER_STATIONS.has(station.slug)) {
+            if (!existing.extraCities.includes("new_taipei")) {
+              existing.extraCities.push("new_taipei");
+              pushToCityBucket("new_taipei", existing);
+            }
+          }
         }
         stationEntries.push(existing);
       } else {
@@ -764,6 +1184,7 @@ function ensureIndex(): EngineIndex {
         entries.push(metroEntry);
         bySlug.set(metroEntry.slug, metroEntry);
         pushToCity(metroEntry);
+        registerDedupKeys(metroEntry);
         stationEntries.push(metroEntry);
         extraMetroSources += metroEntry.sourceCount;
       }
@@ -780,16 +1201,146 @@ function ensureIndex(): EngineIndex {
     stationBySlug.set(station.slug, indexedStation);
   }
 
+  // Snapshot the stable social + metro verified count before indexing daily editorial travel guides
+  // so daily editorial auto-sync PRs do not drift static OpenAPI catalog counts.
+  const baselineVerifiedCount = entries.length;
+
+  // Index editorial travel guides (newest first, excluding duplicate canonical redirects)
+  const rawTravelGuides = Array.isArray((editorial as { travel?: RawEditorialGuide[] }).travel)
+    ? ((editorial as { travel: RawEditorialGuide[] }).travel)
+        .filter(
+          (g) =>
+            Boolean(g?.slug) &&
+            !Object.hasOwn(DUPLICATE_TRAVEL_CANONICAL_REDIRECTS, g.slug),
+        )
+        .slice()
+        .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "") || a.slug.localeCompare(b.slug))
+    : [];
+
+  for (const guide of rawTravelGuides) {
+    const station = resolveEditorialStation(guide, stationBySlug);
+    const structuredPlaces: LegacyEditorialPlace[] =
+      Array.isArray(guide.places) && guide.places.length > 0
+        ? guide.places
+            .filter((p): p is NonNullable<RawEditorialGuide["places"]>[number] => Boolean(p?.name?.trim()))
+            .map((p) => ({
+              name: p.name!.trim(),
+              nameEn: p.nameEn ?? null,
+              localAddress: p.formattedAddress ?? p.localAddress ?? null,
+              metro: p.metro ?? null,
+              curation: p.curation ?? null,
+              curationEn: p.curationEn ?? null,
+              mustOrder: [],
+              highlights: p.curation ? [p.curation] : [],
+              watchOuts: Array.isArray(p.hours) && p.hours.length > 0 ? [p.hours[0]] : [],
+              photoSrc: p.photoSrc ?? null,
+              lat: typeof p.lat === "number" ? p.lat : null,
+              lng: typeof p.lng === "number" ? p.lng : null,
+            }))
+        : extractLegacyTablePlaces(guide);
+
+    if (structuredPlaces.length === 0) continue;
+
+    for (let idx = 0; idx < structuredPlaces.length; idx += 1) {
+      const place = structuredPlaces[idx];
+      const placeName = place.name.trim();
+      if (!placeName) continue;
+
+      const { city, extraCities } = resolveEditorialPlaceCities(
+        guide,
+        `${placeName} ${place.localAddress ?? ""} ${place.metro ?? ""}`,
+        station,
+      );
+      const { nameCompact, baseNameCompact, branchCompact } = computeBaseAndBranchCompact(placeName);
+      const lookupCities = [city, ...extraCities];
+
+      let existing: IndexedPlaceEntry | undefined;
+      for (const c of lookupCities) {
+        if (nameCompact) {
+          existing = verifiedByCityAndName.get(`${c}\0${nameCompact}`);
+          if (existing) break;
+        }
+      }
+      if (!existing && baseNameCompact.length >= 2) {
+        for (const c of lookupCities) {
+          const cand = verifiedByCityAndBase.get(`${c}\0${baseNameCompact}`);
+          if (
+            cand &&
+            !(cand.branchCompact && branchCompact && cand.branchCompact !== branchCompact)
+          ) {
+            existing = cand;
+            break;
+          }
+        }
+      }
+
+      const coverPhoto =
+        place.photoSrc ??
+        guide.images?.[idx + 1]?.src ??
+        guide.images?.[idx]?.src ??
+        guide.images?.[0]?.src ??
+        null;
+
+      if (existing) {
+        if (!existing.editorialGuideSlug) existing.editorialGuideSlug = guide.slug;
+        if (!existing.editorialPhoto && coverPhoto) existing.editorialPhoto = coverPhoto;
+        if (station) {
+          existing.stationNorm = normalizeSearchText(
+            `${existing.stationNorm} ${station.ref.name} ${station.ref.name}站 ${station.ref.name_en ?? ""} ${station.ref.slug} ${place.metro ?? ""}`,
+          );
+          existing.stationCompact = compactSearchText(existing.stationNorm);
+          if (!existing.stationSlug) existing.stationSlug = station.ref.slug;
+        } else if (place.metro) {
+          existing.stationNorm = normalizeSearchText(`${existing.stationNorm} ${place.metro}`);
+          existing.stationCompact = compactSearchText(existing.stationNorm);
+        }
+        if (place.mustOrder?.length) {
+          existing.dishesNorm = normalizeSearchText(
+            `${existing.dishesNorm} ${place.mustOrder.join(" ")}`,
+          );
+        }
+        if (place.curation) {
+          existing.bodyNorm = normalizeSearchText(`${existing.bodyNorm} ${place.curation}`);
+        }
+        for (const c of lookupCities) {
+          if (c !== existing.city && !existing.extraCities.includes(c)) {
+            existing.extraCities.push(c);
+          }
+          pushToCityBucket(c, existing);
+        }
+        if (station && !station.entries.includes(existing)) {
+          station.entries.push(existing);
+        }
+      } else {
+        const editorialEntry = buildEditorialEntry(guide, place, idx, city, extraCities, station);
+        let uniqueSlug = editorialEntry.slug;
+        let suffix = 2;
+        while (bySlug.has(uniqueSlug)) {
+          uniqueSlug = `${editorialEntry.slug}_${suffix}`;
+          suffix += 1;
+        }
+        editorialEntry.slug = uniqueSlug;
+        entries.push(editorialEntry);
+        bySlug.set(editorialEntry.slug, editorialEntry);
+        pushToCity(editorialEntry);
+        registerDedupKeys(editorialEntry);
+        if (station && !station.entries.includes(editorialEntry)) {
+          station.entries.push(editorialEntry);
+        }
+      }
+    }
+  }
+
   let totalQuarantinedFromPlaces = 0;
   for (const place of socialPlaces) {
     totalQuarantinedFromPlaces += place.unbiased_consensus.anti_ad_badge.quarantined_count;
   }
 
-  const dirSummary = readDirectoryCountsFast();
+  const dirSummary = getDirectoryStats();
   const stats: CatalogStats = {
-    verified_places: entries.length,
-    directory_places: dirSummary.directoryOnlyCount,
-    total_catalog_places: Math.max(entries.length, dirSummary.totalCatalogPlaces),
+    verified_places: baselineVerifiedCount,
+    directory_places: dirSummary.directory_only_count,
+    total_catalog_places: Math.max(baselineVerifiedCount, dirSummary.total_catalog_places),
     metro_stations: allMetroStations.length,
     verified_sources: socialSummary.summary.total_verified_links + extraMetroSources,
     sponsored_filtered_total: Math.max(
@@ -808,153 +1359,6 @@ function ensureIndex(): EngineIndex {
     stats,
   };
   return cachedIndex;
-}
-
-type RawDirectoryTuple = [
-  string, // id
-  string, // name
-  string | null, // en
-  string, // city
-  string | null, // district
-  string, // cat
-  string, // jur
-  number, // lat
-  number, // lng
-  number | null, // gLat
-  number | null, // gLng
-  string | null, // addr
-  string | null, // transit
-];
-
-interface DirectoryEntry {
-  id: string;
-  name: string;
-  nameEn: string | null;
-  city: string;
-  district: string | null;
-  category: string;
-  jurisdiction: string;
-  lat: number;
-  lng: number;
-  gcjLat: number | null;
-  gcjLng: number | null;
-  address: string | null;
-  transit: string | null;
-  nameCompact: string;
-  enCompact: string;
-  districtNorm: string;
-  addressNorm: string;
-  transitCompact: string;
-}
-
-interface DirectoryIndex {
-  totalCatalogPlaces: number;
-  directoryOnlyCount: number;
-  rawRows: RawDirectoryTuple[];
-  rawByCity: Map<string, RawDirectoryTuple[]>;
-  rawBySlug: Map<string, RawDirectoryTuple>;
-  normalizedByCity: Map<string, DirectoryEntry[]>;
-  allNormalized: DirectoryEntry[] | null;
-}
-
-const DIRECTORY_GZ_PATH = join(process.cwd(), "lib", "places-directory.public.json.gz");
-let cachedDirectory: DirectoryIndex | null = null;
-
-function hydrateDirectoryTuple(t: RawDirectoryTuple): DirectoryEntry {
-  return {
-    id: t[0],
-    name: t[1],
-    nameEn: t[2],
-    city: t[3],
-    district: t[4],
-    category: t[5],
-    jurisdiction: t[6],
-    lat: t[7],
-    lng: t[8],
-    gcjLat: t[6] === "CN_MAINLAND" ? t[9] : null,
-    gcjLng: t[6] === "CN_MAINLAND" ? t[10] : null,
-    address: t[11],
-    transit: t[12],
-    nameCompact: compactSearchText(t[1]),
-    enCompact: t[2] ? compactSearchText(t[2]) : "",
-    districtNorm: t[4] ? normalizeSearchText(t[4]) : "",
-    addressNorm: t[11] ? normalizeSearchText(t[11]) : "",
-    transitCompact: t[12] ? compactSearchText(t[12]) : "",
-  };
-}
-
-function ensureDirectoryIndex(): DirectoryIndex {
-  if (cachedDirectory) return cachedDirectory;
-  if (!existsSync(DIRECTORY_GZ_PATH)) {
-    cachedDirectory = {
-      totalCatalogPlaces: 0,
-      directoryOnlyCount: 0,
-      rawRows: [],
-      rawByCity: new Map(),
-      rawBySlug: new Map(),
-      normalizedByCity: new Map(),
-      allNormalized: [],
-    };
-    return cachedDirectory;
-  }
-
-  const raw = JSON.parse(gunzipSync(readFileSync(DIRECTORY_GZ_PATH)).toString("utf8")) as {
-    total_catalog_places?: number;
-    directory_only_count?: number;
-    rows?: RawDirectoryTuple[];
-  };
-  const rawRows = Array.isArray(raw.rows) ? raw.rows : [];
-  const rawByCity = new Map<string, RawDirectoryTuple[]>();
-  const rawBySlug = new Map<string, RawDirectoryTuple>();
-
-  for (let i = 0; i < rawRows.length; i += 1) {
-    const t = rawRows[i];
-    rawBySlug.set(t[0], t);
-    let bucket = rawByCity.get(t[3]);
-    if (!bucket) {
-      bucket = [];
-      rawByCity.set(t[3], bucket);
-    }
-    bucket.push(t);
-  }
-
-  cachedDirectory = {
-    totalCatalogPlaces:
-      typeof raw.total_catalog_places === "number" ? raw.total_catalog_places : rawRows.length,
-    directoryOnlyCount:
-      typeof raw.directory_only_count === "number" ? raw.directory_only_count : rawRows.length,
-    rawRows,
-    rawByCity,
-    rawBySlug,
-    normalizedByCity: new Map(),
-    allNormalized: null,
-  };
-  return cachedDirectory;
-}
-
-function getNormalizedDirectoryPool(city: string | null): DirectoryEntry[] {
-  const dir = ensureDirectoryIndex();
-  if (city) {
-    let entries = dir.normalizedByCity.get(city);
-    if (!entries) {
-      const tuples = dir.rawByCity.get(city) ?? [];
-      entries = tuples.map(hydrateDirectoryTuple);
-      dir.normalizedByCity.set(city, entries);
-    }
-    return entries;
-  }
-  if (!dir.allNormalized) {
-    dir.allNormalized = dir.rawRows.map(hydrateDirectoryTuple);
-  }
-  return dir.allNormalized;
-}
-
-function readDirectoryCountsFast(): { totalCatalogPlaces: number; directoryOnlyCount: number } {
-  const dir = ensureDirectoryIndex();
-  return {
-    totalCatalogPlaces: dir.totalCatalogPlaces,
-    directoryOnlyCount: dir.directoryOnlyCount,
-  };
 }
 
 function resolveTrustTierLevel(creatorCount: number, sourceCount: number): TrustTierLevel {
@@ -1025,95 +1429,6 @@ function directoryEntryToVerdict(entry: DirectoryEntry, lang: SiteLang): CleanRe
   };
 }
 
-function scoreDirectoryEntry(
-  entry: DirectoryEntry,
-  qNorm: string,
-  qCompact: string,
-  tokens: string[],
-  metroCompact: string,
-): number {
-  if (metroCompact && !entry.transitCompact.includes(metroCompact)) return 0;
-  if (!qCompact) return 0;
-
-  let score = 0;
-  if (entry.nameCompact === qCompact || (entry.enCompact && entry.enCompact === qCompact)) {
-    score = 135;
-  } else if (
-    entry.nameCompact.startsWith(qCompact) ||
-    (entry.enCompact && entry.enCompact.startsWith(qCompact))
-  ) {
-    score = 100;
-  } else if (
-    entry.nameCompact.includes(qCompact) ||
-    (entry.enCompact && entry.enCompact.includes(qCompact))
-  ) {
-    score = 76;
-  } else if (entry.districtNorm && entry.districtNorm.includes(qNorm)) {
-    score = 30;
-  } else if (entry.addressNorm && entry.addressNorm.includes(qNorm)) {
-    score = 26;
-  } else if (entry.transitCompact && entry.transitCompact.includes(qCompact)) {
-    score = 24;
-  } else if (tokens.length > 1) {
-    let matched = 0;
-    let tokScore = 0;
-    for (const tok of tokens) {
-      const tc = tok.replace(/\s+/g, "");
-      if (entry.nameCompact.includes(tc) || (entry.enCompact && entry.enCompact.includes(tc))) {
-        matched += 1;
-        tokScore += 30;
-      } else if (entry.districtNorm.includes(tok) || entry.addressNorm.includes(tok)) {
-        matched += 1;
-        tokScore += 14;
-      }
-    }
-    if (matched === tokens.length) {
-      score = tokScore + 12;
-    }
-  }
-  return score;
-}
-
-function searchDirectoryEntries(
-  qNorm: string,
-  qCompact: string,
-  tokens: string[],
-  city: string | null,
-  metroCompact: string,
-  chinaReady: boolean,
-  maxResults: number,
-  excludeSlugs: Set<string>,
-): { totalMatches: number; top: DirectoryEntry[] } {
-  if (!qCompact || maxResults < 0) return { totalMatches: 0, top: [] };
-  const pool = getNormalizedDirectoryPool(city);
-  if (pool.length === 0) return { totalMatches: 0, top: [] };
-
-  let totalMatches = 0;
-  const top: Array<{ entry: DirectoryEntry; score: number }> = [];
-  let minTopScore = -1;
-
-  for (let i = 0; i < pool.length; i += 1) {
-    const entry = pool[i];
-    if (chinaReady && entry.jurisdiction !== "CN_MAINLAND") continue;
-    if (excludeSlugs.has(entry.id)) continue;
-    const score = scoreDirectoryEntry(entry, qNorm, qCompact, tokens, metroCompact);
-    if (score <= 0) continue;
-    totalMatches += 1;
-    if (maxResults > 0 && (top.length < maxResults || score > minTopScore)) {
-      top.push({ entry, score });
-      if (top.length > maxResults * 2) {
-        top.sort((a, b) => b.score - a.score || a.entry.name.localeCompare(b.entry.name));
-        top.length = maxResults;
-        minTopScore = top[top.length - 1].score;
-      }
-    }
-  }
-
-  if (maxResults === 0) return { totalMatches, top: [] };
-  top.sort((a, b) => b.score - a.score || a.entry.name.localeCompare(b.entry.name));
-  return { totalMatches, top: top.slice(0, maxResults).map((x) => x.entry) };
-}
-
 function toVerdict(
   entry: IndexedPlaceEntry,
   lang: SiteLang,
@@ -1147,7 +1462,7 @@ function toVerdict(
       excerpt: link.evidence_quote,
     }));
 
-    const coverImage = p.cover_image?.url ?? entry.metroPhoto ?? null;
+    const coverImage = p.cover_image?.url ?? entry.editorialPhoto ?? entry.metroPhoto ?? null;
     const sourceCatalog =
       overrideSourceCatalog ?? (entry.metroStation ? "hybrid" : "social_consensus");
 
@@ -1184,6 +1499,76 @@ function toVerdict(
       receipts,
       savvy_url: `${SITE_ORIGIN}/explore?city=${encodeURIComponent(p.city)}&place=${encodeURIComponent(p.savvy_place_id)}`,
       source_catalog: sourceCatalog,
+    };
+  }
+
+  if (entry.editorialPlace) {
+    const ed = entry.editorialPlace;
+    const guideUrl = `${SITE_ORIGIN}/zh-tw/travel/${ed.guideSlug}`;
+    const verdictText =
+      lang === "en"
+        ? ed.curationEn ||
+          `Curated ad-free Savvy editorial pick (${cityLabel.en}) featured in "${ed.guideTitle}".`
+        : ed.curation ||
+          `Savvy 零業配實拍收錄（${cityLabel.zh}），完整店家實拍與資訊見「${ed.guideTitle}」。`;
+    const receipts: CreatorReceipt[] = [
+      {
+        platform: ed.threadsUrl ? "threads" : "blog",
+        creator: "@savvysave_",
+        url: ed.threadsUrl || guideUrl,
+        excerpt: ed.curation || ed.guideTitle,
+      },
+    ];
+    const chinaSurvival: ChinaSurvivalInfo | null = entry.chinaReady
+      ? {
+          driver_card: `师傅，请带我去：${ed.name}${ed.address ? `（${ed.address}）` : ""}`,
+          address: ed.address,
+          nearest_metro_exit: ed.metro,
+          amap_url: null,
+          tips: [
+            lang === "en"
+              ? `Featured in Savvy guide: ${ed.guideTitle}.`
+              : `收錄於 Savvy 指南：${ed.guideTitle}。`,
+          ],
+        }
+      : null;
+
+    return {
+      slug: entry.slug,
+      name: ed.name,
+      name_en: ed.nameEn,
+      city: entry.city,
+      city_label: cityLabel,
+      district: ed.address,
+      category: "restaurant",
+      transit_exit: ed.metro,
+      metro_station: entry.metroStation,
+      coordinates:
+        ed.lat !== null && ed.lng !== null ? { lat: ed.lat, lng: ed.lng } : null,
+      cover_image: ed.coverImage,
+      verdict: verdictText,
+      trust_signals: {
+        creator_count: entry.creatorCount,
+        source_count: entry.sourceCount,
+        sponsored_filtered: 0,
+        ad_free_verified: true,
+        trust_tier_level: resolveTrustTierLevel(entry.creatorCount, entry.sourceCount),
+        noise_policy: "stripped_pr_and_five_star_incentives",
+      },
+      must_order: ed.mustOrder,
+      highlights: ed.highlights,
+      watch_outs:
+        ed.watchOuts.length > 0
+          ? ed.watchOuts
+          : [
+              lang === "en"
+                ? "Hours and availability are compiled from recent field visits; confirm before going."
+                : "營業時間與公休採近期實訪整理，出發前建議確認當日公告。",
+            ],
+      china_survival: chinaSurvival,
+      receipts,
+      savvy_url: guideUrl,
+      source_catalog: overrideSourceCatalog ?? "editorial_guide",
     };
   }
 
@@ -1271,7 +1656,7 @@ function toVerdict(
       typeof shop.lat === "number" && typeof shop.lng === "number"
         ? { lat: shop.lat, lng: shop.lng }
         : null,
-    cover_image: entry.metroPhoto,
+    cover_image: entry.editorialPhoto ?? entry.metroPhoto,
     verdict,
     trust_signals: {
       creator_count: entry.creatorCount,
@@ -1295,6 +1680,8 @@ function scoreEntry(
   entry: IndexedPlaceEntry,
   qNorm: string,
   qCompact: string,
+  qBaseCompact: string,
+  qBranchCompact: string,
   tokens: string[],
   metroCompact: string,
 ): number {
@@ -1312,24 +1699,52 @@ function scoreEntry(
       Math.min(entry.creatorCount, 50) * 3 +
       Math.min(entry.sourceCount, 60) * 1.2 +
       Math.min(entry.sponsoredFiltered, 30) * 0.8 +
-      (entry.socialPlace?.cover_image ? 4 : 0) +
+      (entry.socialPlace?.cover_image || entry.editorialPhoto ? 4 : 0) +
       (entry.metroStation ? 2 : 0)
     );
   }
 
   let score = 0;
+  const branchConflict =
+    Boolean(qBranchCompact && entry.branchCompact && qBranchCompact !== entry.branchCompact);
 
-  // 1. Exact & prefix name / alias matches (strongest)
+  // 1. Exact, base-name, bidirectional, & prefix name / alias matches (strongest)
   if (entry.nameCompact === qCompact) {
     score += 140;
+  } else if (entry.baseNameCompact && entry.baseNameCompact === qCompact) {
+    score += 135;
+  } else if (
+    qBaseCompact.length >= 2 &&
+    entry.baseNameCompact &&
+    entry.baseNameCompact === qBaseCompact
+  ) {
+    score += branchConflict ? 95 : 132;
   } else if (entry.aliasesCompact.some((a) => a === qCompact)) {
     score += 130;
-  } else if (entry.nameCompact.startsWith(qCompact)) {
+  } else if (
+    entry.nameCompact.startsWith(qCompact) ||
+    (entry.baseNameCompact && entry.baseNameCompact.startsWith(qCompact))
+  ) {
     score += 105;
   } else if (entry.aliasesCompact.some((a) => a.startsWith(qCompact))) {
     score += 95;
-  } else if (entry.nameCompact.includes(qCompact)) {
+  } else if (
+    entry.baseNameCompact &&
+    entry.baseNameCompact.length >= 2 &&
+    qCompact.startsWith(entry.baseNameCompact)
+  ) {
+    score += 92;
+  } else if (
+    entry.nameCompact.includes(qCompact) ||
+    (entry.baseNameCompact && entry.baseNameCompact.includes(qCompact))
+  ) {
     score += 80;
+  } else if (
+    entry.baseNameCompact &&
+    entry.baseNameCompact.length >= 3 &&
+    qCompact.includes(entry.baseNameCompact)
+  ) {
+    score += 74;
   } else if (entry.aliasesCompact.some((a) => a.includes(qCompact))) {
     score += 72;
   }
@@ -1338,7 +1753,12 @@ function scoreEntry(
   if (entry.dishesNorm && entry.dishesNorm.includes(qNorm)) {
     score += 58;
   }
-  if (entry.stationCompact && entry.stationCompact.includes(qCompact)) {
+  const qStationCompact = qCompact.replace(/站$/, "");
+  if (
+    qStationCompact.length >= 2 &&
+    entry.stationCompact &&
+    (entry.stationCompact.includes(qCompact) || entry.stationCompact.includes(qStationCompact))
+  ) {
     score += 52;
   }
   if (entry.districtNorm && entry.districtNorm.includes(qNorm)) {
@@ -1357,7 +1777,11 @@ function scoreEntry(
     let tokenScore = 0;
     for (const tok of tokens) {
       const tokCompact = tok.replace(/\s+/g, "");
-      if (entry.nameCompact.includes(tokCompact) || entry.aliasesCompact.some((a) => a.includes(tokCompact))) {
+      if (
+        entry.nameCompact.includes(tokCompact) ||
+        entry.baseNameCompact.includes(tokCompact) ||
+        entry.aliasesCompact.some((a) => a.includes(tokCompact))
+      ) {
         matchedTokens += 1;
         tokenScore += 32;
       } else if (entry.dishesNorm.includes(tok)) {
@@ -1387,7 +1811,8 @@ function scoreEntry(
   const trustBoost =
     Math.log2(1 + entry.creatorCount) * 4.5 +
     Math.log2(1 + entry.sourceCount) * 2.2 +
-    Math.log2(1 + entry.sponsoredFiltered) * 1.4;
+    Math.log2(1 + entry.sponsoredFiltered) * 1.4 +
+    (entry.editorialPlace && entry.editorialPhoto ? 1.5 : 0);
 
   return score + trustBoost;
 }
@@ -1498,25 +1923,192 @@ async function queryOptionalUpstreamBackend(
   }
 }
 
-function buildVerifyHint(query: string, city: string | null, lang: SiteLang): string {
-  const cityLabel = city ? getExploreCityLabel(city) : null;
+export interface InferredQueryRegion {
+  city: string | null;
+  fallbackScope: FallbackScope;
+  fallbackCities: string[] | null;
+}
+
+export function inferQueryCityOrRegion(
+  q: string,
+  lang: SiteLang,
+  chinaReady: boolean,
+  explicitCity: string | null = null,
+): InferredQueryRegion {
+  if (explicitCity) {
+    return {
+      city: explicitCity,
+      fallbackScope: "city",
+      fallbackCities: [explicitCity],
+    };
+  }
+
+  const trimmed = (q ?? "").trim();
+  const qCompact = compactSearchText(trimmed);
+
+  if (qCompact.length >= 2) {
+    if (!chinaReady) {
+      if (NEW_TAIPEI_KEYWORDS_RE.test(trimmed) || NEW_TAIPEI_KEYWORDS_RE.test(qCompact)) {
+        return {
+          city: "new_taipei",
+          fallbackScope: "city",
+          fallbackCities: ["new_taipei", "taipei"],
+        };
+      }
+      if (TAIPEI_DISTRICT_KEYWORDS_RE.test(trimmed)) {
+        return {
+          city: "taipei",
+          fallbackScope: "city",
+          fallbackCities: ["taipei"],
+        };
+      }
+    }
+
+    const index = ensureIndex();
+    for (const st of index.stations) {
+      if (chinaReady && st.ref.city !== "shanghai") continue;
+      const stCompact = compactSearchText(st.ref.name);
+      if (stCompact.length >= 2 && qCompact.includes(stCompact)) {
+        const isBorder = GREATER_TAIPEI_BORDER_STATIONS.has(st.ref.slug);
+        return {
+          city: isBorder ? "new_taipei" : st.ref.city,
+          fallbackScope: "city",
+          fallbackCities: isBorder ? ["new_taipei", "taipei"] : [st.ref.city],
+        };
+      }
+    }
+
+    const qLower = trimmed.toLowerCase();
+    for (const reg of EXPLORE_CITY_REGISTRY) {
+      if (chinaReady && !reg.isMainland) continue;
+      const zhCompact = compactSearchText(reg.labelZh);
+      if (zhCompact.length >= 2 && qCompact.includes(zhCompact)) {
+        return {
+          city: reg.id,
+          fallbackScope: "city",
+          fallbackCities: [reg.id],
+        };
+      }
+      const enLower = reg.labelEn.toLowerCase();
+      if (enLower.length >= 4 && qLower.includes(enLower)) {
+        return {
+          city: reg.id,
+          fallbackScope: "city",
+          fallbackCities: [reg.id],
+        };
+      }
+    }
+  }
+
+  if (lang === "zh-Hant" && !chinaReady) {
+    return {
+      city: null,
+      fallbackScope: "region_tw",
+      fallbackCities: null,
+    };
+  }
+
+  return {
+    city: null,
+    fallbackScope: "global",
+    fallbackCities: null,
+  };
+}
+
+function selectFallbackSuggestions(
+  index: EngineIndex,
+  inferred: InferredQueryRegion,
+  chinaReady: boolean,
+  lang: SiteLang,
+  maxCount: number,
+): { suggestions: CleanReviewVerdict[]; resolvedScope: FallbackScope; resolvedCity: string | null } {
+  let pool: IndexedPlaceEntry[] = [];
+  let resolvedScope: FallbackScope = inferred.fallbackScope;
+  let resolvedCity: string | null = inferred.city;
+
+  if (inferred.fallbackScope === "city" && inferred.fallbackCities?.length) {
+    const seen = new Set<string>();
+    for (const c of inferred.fallbackCities) {
+      for (const e of index.byCity.get(c) ?? []) {
+        if (chinaReady && !e.chinaReady) continue;
+        if (seen.has(e.slug)) continue;
+        seen.add(e.slug);
+        pool.push(e);
+      }
+    }
+    if (pool.length === 0) {
+      resolvedCity = null;
+      resolvedScope = lang === "zh-Hant" && !chinaReady ? "region_tw" : "global";
+    }
+  }
+
+  if (pool.length === 0 && resolvedScope === "region_tw") {
+    pool = index.entries.filter(
+      (e) => (!chinaReady || e.chinaReady) && getCityRegistryEntry(e.city)?.regionId === "tw",
+    );
+  }
+
+  if (pool.length === 0) {
+    pool = index.entries.filter((e) => !chinaReady || e.chinaReady);
+  }
+
+  const suggestions = pool
+    .slice()
+    .sort((a, b) => {
+      if (b.creatorCount !== a.creatorCount) return b.creatorCount - a.creatorCount;
+      return b.sourceCount - a.sourceCount;
+    })
+    .slice(0, maxCount)
+    .map((e) => toVerdict(e, lang));
+
+  return { suggestions, resolvedScope, resolvedCity };
+}
+
+function buildVerifyHint(
+  query: string,
+  resolvedCity: string | null,
+  fallbackScope: FallbackScope,
+  lang: SiteLang,
+): string {
+  const cityLabel =
+    fallbackScope === "city" && resolvedCity ? getExploreCityLabel(resolvedCity) : null;
   if (lang === "en") {
-    const area = cityLabel ? ` in ${cityLabel.en}` : "";
-    return `No verified consensus yet for "${query}"${area}. Browse ad-free verified spots nearby below, or paste any Threads, Instagram, or Xiaohongshu link into the Savvy iOS app to strip sponsored noise on demand.`;
+    const area = cityLabel
+      ? `in ${cityLabel.en}`
+      : fallbackScope === "region_tw"
+        ? "across Taiwan"
+        : "below";
+    return `No verified consensus yet for "${query}"${cityLabel ? ` in ${cityLabel.en}` : ""}. Browse popular ad-free verified spots ${area}, or paste any Threads, Instagram, or Xiaohongshu link into the Savvy iOS app to strip sponsored noise on demand.`;
   }
   if (lang === "zh-Hans") {
-    const area = cityLabel ? `${cityLabel.zh}` : "同区";
+    const area = cityLabel
+      ? `${cityLabel.zh}`
+      : fallbackScope === "region_tw"
+        ? "台湾热门"
+        : "热门";
     return `公开核实库尚未收录「${query}」。先参考${area}无广核实好店，或在 Savvy iOS App 贴上小红书／IG／Threads 链接即时滤除业配。`;
   }
   if (lang === "ja") {
-    const area = cityLabel ? `${cityLabel.en}` : "周辺";
-    return `「${query}」はまだ公開検証リストに未収録です。${area}の広告なし検証済みスポットを参考に、Savvy iOS アプリでSNSリンクを貼って即時チェックできます。`;
+    const area = cityLabel
+      ? `${cityLabel.en}の`
+      : fallbackScope === "region_tw"
+        ? "台湾で人気の"
+        : "人気の";
+    return `「${query}」はまだ公開検証リストに未収録です。${area}広告なし検証済みスポットを参考に、Savvy iOS アプリでSNSリンクを貼って即時チェックできます。`;
   }
   if (lang === "ko") {
-    const area = cityLabel ? `${cityLabel.en}` : "인근";
-    return `"${query}"는 아직 공개 검증 목록에 없습니다. 아래 ${area} 무광고 검증 맛집을 확인하거나 Savvy iOS 앱에 SNS 링크를 붙여 즉시 분석해 보세요.`;
+    const area = cityLabel
+      ? `${cityLabel.en} `
+      : fallbackScope === "region_tw"
+        ? "대만 인기 "
+        : "인기 ";
+    return `"${query}"는 아직 공개 검증 목록에 없습니다. 아래 ${area}무광고 검증 맛집을 확인하거나 Savvy iOS 앱에 SNS 링크를 붙여 즉시 분석해 보세요.`;
   }
-  const area = cityLabel ? `${cityLabel.zh}` : "同區";
+  const area = cityLabel
+    ? `${cityLabel.zh}`
+    : fallbackScope === "region_tw"
+      ? "台灣熱門"
+      : "熱門";
   return `尚未在公開核實庫收錄「${query}」。先參考${area}無業配核實好店，或在 Savvy iOS App 貼上 IG／Threads／小紅書連結即時過濾業配。`;
 }
 
@@ -1534,8 +2126,8 @@ export function getCleanReviewBySlug(
   const lang = parseSiteLang(rawLang);
   const entry = index.bySlug.get(trimmed);
   if (entry) return toVerdict(entry, lang);
-  const rawTuple = ensureDirectoryIndex().rawBySlug.get(trimmed);
-  if (rawTuple) return directoryEntryToVerdict(hydrateDirectoryTuple(rawTuple), lang);
+  const dirEntry = getDirectoryEntryById(trimmed);
+  if (dirEntry) return directoryEntryToVerdict(dirEntry, lang);
   return null;
 }
 
@@ -1556,18 +2148,35 @@ export async function searchCleanReviews(
 
   const qNorm = normalizeSearchText(query);
   const qCompact = compactSearchText(query);
+  const { baseNameCompact: qBaseCompact, branchCompact: qBranchCompact } =
+    computeBaseAndBranchCompact(query);
   const tokens = tokenizeQuery(query);
   const metroCompact = metro ? compactSearchText(metro.replace(/站$/, "")) : "";
+
+const MEANINGFUL_QUERY_RE = /[\p{L}\p{N}]/u;
+
+  const isNonMeaningfulQuery = query.length > 0 && (!qCompact || !MEANINGFUL_QUERY_RE.test(query));
+  const isUnfilteredEmptyQuery = !query && !city && !metro && !chinaReady;
 
   const pool = city ? (index.byCity.get(city) ?? []) : index.entries;
   const scored: Array<{ entry: IndexedPlaceEntry; score: number }> = [];
 
-  for (let i = 0; i < pool.length; i += 1) {
-    const entry = pool[i];
-    if (chinaReady && !entry.chinaReady) continue;
-    const score = scoreEntry(entry, qNorm, qCompact, tokens, metroCompact);
-    if (score > 0) {
-      scored.push({ entry, score });
+  if (!isNonMeaningfulQuery && !isUnfilteredEmptyQuery) {
+    for (let i = 0; i < pool.length; i += 1) {
+      const entry = pool[i];
+      if (chinaReady && !entry.chinaReady) continue;
+      const score = scoreEntry(
+        entry,
+        qNorm,
+        qCompact,
+        qBaseCompact,
+        qBranchCompact,
+        tokens,
+        metroCompact,
+      );
+      if (score > 0) {
+        scored.push({ entry, score });
+      }
     }
   }
 
@@ -1584,23 +2193,41 @@ export async function searchCleanReviews(
     let results = verifiedTop;
     let totalMatches = scored.length;
     if (qCompact) {
-      const seenSlugs = new Set(scored.map((s) => s.entry.slug));
+      const seenSlugs = new Set<string>();
+      const seenBaseNameKeys = new Set<string>();
+      for (const s of scored) {
+        seenSlugs.add(s.entry.slug);
+        const citiesForDedup = new Set<string>([s.entry.city, ...s.entry.extraCities]);
+        if (s.entry.city === "taipei" || s.entry.city === "new_taipei") {
+          citiesForDedup.add("taipei");
+          citiesForDedup.add("new_taipei");
+        }
+        for (const c of citiesForDedup) {
+          if (s.entry.baseNameCompact.length >= 2) {
+            seenBaseNameKeys.add(`${c}\0${s.entry.baseNameCompact}`);
+          }
+          if (s.entry.nameCompact.length >= 2) {
+            seenBaseNameKeys.add(`${c}\0${s.entry.nameCompact}`);
+          }
+        }
+      }
       const remainingSlots = Math.max(0, limit - verifiedTop.length);
-      const dirRes = searchDirectoryEntries(
+      const dirRes = searchDirectoryRows({
         qNorm,
         qCompact,
         tokens,
         city,
         metroCompact,
-        chinaReady,
-        remainingSlots,
-        seenSlugs,
-      );
+        chinaOnly: chinaReady,
+        limit: remainingSlots,
+        excludeSlugs: seenSlugs,
+        excludeBaseNameKeys: seenBaseNameKeys,
+      });
       totalMatches += dirRes.totalMatches;
-      if (dirRes.top.length > 0) {
+      if (dirRes.entries.length > 0) {
         results = [
           ...verifiedTop,
-          ...dirRes.top.map((d) => directoryEntryToVerdict(d, lang)),
+          ...dirRes.entries.map((d) => directoryEntryToVerdict(d, lang)),
         ];
       }
     }
@@ -1619,45 +2246,46 @@ export async function searchCleanReviews(
     };
   }
 
+  const inferredRegion = inferQueryCityOrRegion(query, lang, chinaReady, city);
+
   // Tier-3 98k map directory fallback (strictly labeled catalog_directory — never inflated as verified)
-  if (qCompact) {
-    const dirRes = searchDirectoryEntries(
+  if (qCompact && !isNonMeaningfulQuery) {
+    const dirRes = searchDirectoryRows({
       qNorm,
       qCompact,
       tokens,
       city,
       metroCompact,
-      chinaReady,
+      chinaOnly: chinaReady,
       limit,
-      new Set(),
-    );
-    if (dirRes.top.length > 0) {
-      const fallbackPool = (city ? (index.byCity.get(city) ?? index.entries) : index.entries).filter(
-        (e) => (!chinaReady || e.chinaReady),
+    });
+    if (dirRes.entries.length > 0) {
+      const { suggestions, resolvedScope, resolvedCity } = selectFallbackSuggestions(
+        index,
+        inferredRegion,
+        chinaReady,
+        lang,
+        Math.min(limit, 4),
       );
-      const suggestions = fallbackPool
-        .slice()
-        .sort((a, b) => b.creatorCount - a.creatorCount || b.sourceCount - a.sourceCount)
-        .slice(0, Math.min(limit, 4))
-        .map((e) => toVerdict(e, lang));
       return {
         status: "directory_only",
         query,
         filters: { city, metro, china_ready: chinaReady, limit, lang },
         catalog_stats: index.stats,
         total_matches: dirRes.totalMatches,
-        results: dirRes.top.map((d) => directoryEntryToVerdict(d, lang)),
+        results: dirRes.entries.map((d) => directoryEntryToVerdict(d, lang)),
         suggestions,
         can_verify_in_app: true,
-        verify_hint: buildVerifyHint(query, city, lang),
+        verify_hint: buildVerifyHint(query, resolvedCity, resolvedScope, lang),
         verify_app_url: APP_STORE_URL,
+        fallback_scope: resolvedScope,
         latency_ms: Math.max(1, Math.round(performance.now() - t0)),
       };
     }
   }
 
   // Optional live upstream fallback when configured and local search has zero matches
-  if (query && options.allowUpstreamFallback !== false) {
+  if (qCompact && !isNonMeaningfulQuery && options.allowUpstreamFallback !== false) {
     const upstream = await queryOptionalUpstreamBackend(
       query,
       city,
@@ -1683,19 +2311,14 @@ export async function searchCleanReviews(
     }
   }
 
-  // Build helpful fallback suggestions (never a dead end!)
-  const fallbackPool = (city ? (index.byCity.get(city) ?? index.entries) : index.entries).filter(
-    (e) => (!chinaReady || e.chinaReady),
+  // Build helpful, region-honest fallback suggestions (never a dead end, never mislabeled as "同區")
+  const { suggestions, resolvedScope, resolvedCity } = selectFallbackSuggestions(
+    index,
+    inferredRegion,
+    chinaReady,
+    lang,
+    Math.min(limit, 6),
   );
-  const suggestionCount = Math.min(limit, 6);
-  const suggestions = fallbackPool
-    .slice()
-    .sort((a, b) => {
-      if (b.creatorCount !== a.creatorCount) return b.creatorCount - a.creatorCount;
-      return b.sourceCount - a.sourceCount;
-    })
-    .slice(0, suggestionCount)
-    .map((e) => toVerdict(e, lang));
 
   return {
     status: "unverified_query",
@@ -1706,8 +2329,14 @@ export async function searchCleanReviews(
     results: [],
     suggestions,
     can_verify_in_app: true,
-    verify_hint: buildVerifyHint(query || metro || city || "this place", city, lang),
+    verify_hint: buildVerifyHint(
+      query || metro || city || "this place",
+      resolvedCity,
+      resolvedScope,
+      lang,
+    ),
     verify_app_url: APP_STORE_URL,
+    fallback_scope: resolvedScope,
     latency_ms: Math.max(1, Math.round(performance.now() - t0)),
   };
 }

@@ -165,6 +165,14 @@ const EXAMPLE_SEARCH_PRESETS: readonly ExampleSearchPreset[] = [
   },
 ];
 
+type FallbackScope = "city" | "region_tw" | "global";
+
+const MEANINGFUL_QUERY_RE = /[\p{L}\p{N}]/u;
+
+function hasMeaningfulSearchChars(raw: string): boolean {
+  return MEANINGFUL_QUERY_RE.test(raw);
+}
+
 interface LiveSearchApiResponse {
   status: "verified" | "directory_only" | "unverified_query";
   query: string;
@@ -174,6 +182,7 @@ interface LiveSearchApiResponse {
   can_verify_in_app: boolean;
   verify_hint: string | null;
   verify_app_url: string;
+  fallback_scope?: FallbackScope;
   latency_ms: number;
 }
 
@@ -290,9 +299,15 @@ function verdictToSocialPlace(v: CleanReviewVerdictPublic): SocialPlaceWithLinks
     cover_image: v.cover_image
       ? { url: v.cover_image, source: "savvy_owned", license: null, attribution: null }
       : null,
-    place_info: v.metro_station?.guide_url
-      ? { opening_hours: null, phone: null, website: v.metro_station.guide_url, official_socials: [] }
-      : null,
+    place_info: (() => {
+      const websiteUrl =
+        ((v.source_catalog as string) === "editorial_guide" ? v.savvy_url : null) ??
+        v.metro_station?.guide_url ??
+        null;
+      return websiteUrl
+        ? { opening_hours: null, phone: null, website: websiteUrl, official_socials: [] }
+        : null;
+    })(),
     unbiased_consensus: {
       summary: v.verdict,
       summary_en: v.verdict,
@@ -644,17 +659,24 @@ const EXPLORE_COPY = {
     ko: "Savvy App으로 링크 분석 ↗",
   },
   unverifiedSuggestions: {
-    "zh-Hant": "先看看同區已核實的無業配好店",
-    "zh-Hans": "先看看同区已核实的无广好店",
-    en: "Meanwhile, check these verified ad-free picks nearby",
+    "zh-Hant": "先看看熱門已核實的無業配好店",
+    "zh-Hans": "先看看热门已核实的无广好店",
+    en: "Meanwhile, check these popular verified ad-free picks",
     ja: "代わりに認証済みの人気スポットを見る",
-    ko: "대신 검증된 주변 광고 없는 맛집 보기",
+    ko: "대신 검증된 인기 광고 없는 맛집 보기",
+  },
+  unverifiedSuggestionsTw: {
+    "zh-Hant": "先看看台灣熱門已核實的無業配好店",
+    "zh-Hans": "先看看台湾热门已核实的无广好店",
+    en: "Meanwhile, check popular verified ad-free picks across Taiwan",
+    ja: "代わりに台湾で人気の認証済みスポットを見る",
+    ko: "대신 대만 인기 검증 맛집 보기",
   },
   unverifiedPopoverHint: {
-    "zh-Hant": "尚未收錄，按 Enter 看同區核實好店或用 App 即時解析",
-    "zh-Hans": "尚未收录，按 Enter 看同区核实好店或用 App 解析",
-    en: "Not indexed yet. Press Enter for nearby verified picks.",
-    ja: "未収録です。Enterで近くの認証スポットを表示",
+    "zh-Hant": "尚未收錄，按 Enter 看已核實好店或用 App 即時解析",
+    "zh-Hans": "尚未收录，按 Enter 看已核实好店或用 App 解析",
+    en: "Not indexed yet. Press Enter for verified picks.",
+    ja: "未収録です。Enterで認証スポットを表示",
     ko: "미등록 장소입니다. Enter를 눌러 추천 맛집을 확인하세요",
   },
   featuredCitiesHeading: {
@@ -1775,7 +1797,7 @@ export default function ExploreClient({
     const wantsChina = draftLens === "china_kit";
     setOnlyChinaKit(wantsChina);
 
-    if (trimmed.length > 0) {
+    if (trimmed.length > 0 && hasMeaningfulSearchChars(trimmed)) {
       const targetCity = draftCity;
       setSelectedCity(targetCity);
       setQuery(trimmed);
@@ -1828,7 +1850,7 @@ export default function ExploreClient({
   // Debounced live typeahead search via GET /api/v1/places/search as user types in Blank 2
   useEffect(() => {
     const trimmed = directoryQuery(draftQuery);
-    if (!trimmed) {
+    if (!trimmed || !hasMeaningfulSearchChars(trimmed)) {
       setTypeaheadResponse(null);
       setIsLoadingTypeahead(false);
       setLiveLensVerdict(null);
@@ -1880,7 +1902,7 @@ export default function ExploreClient({
     // Always invalidate previous live search results when filters change so stale results never linger
     setLiveSearchResponse(null);
     setLiveSearchFilterKey("");
-    if (!trimmed || selectedCreator !== "all") {
+    if (!trimmed || !hasMeaningfulSearchChars(trimmed) || selectedCreator !== "all") {
       return;
     }
 
@@ -2150,7 +2172,7 @@ export default function ExploreClient({
 
   // Compare to the requested filters during render, including the time before
   // effects and debounce timers run. An old response cannot settle a new query.
-  const wantsSearch = Boolean(query.trim()) && selectedCreator === "all";
+  const wantsSearch = hasMeaningfulSearchChars(query.trim()) && selectedCreator === "all";
   const wantsShard = selectedCity !== "all" || selectedCreator !== "all";
   const wantsCatalog = apiBase && (wantsShard || query.trim().length >= 2);
 
@@ -3053,7 +3075,7 @@ export default function ExploreClient({
                   {pickLang({"zh-Hant":"重新搜尋","zh-Hans":"重新搜索",en:"Try again",ja:"再試行",ko:"다시 시도"},lang)}
                 </button>
               </div>
-            ) : query.trim().length > 0 ? (
+            ) : hasMeaningfulSearchChars(query.trim()) ? (
               <section className="explore-unverified" aria-live="polite">
                 <div className="explore-unverified__card">
                   <h2 className="explore-unverified__title">
@@ -3085,7 +3107,39 @@ export default function ExploreClient({
                 {unverifiedSuggestionPlaces.length > 0 && (
                   <div className="explore-unverified__suggestions">
                     <p className="explore-unverified__sub">
-                      {pickLang(EXPLORE_COPY.unverifiedSuggestions, lang)}
+                      {(() => {
+                        const scope =
+                          liveSearchResponse?.fallback_scope ??
+                          (selectedCity !== "all"
+                            ? "city"
+                            : lang === "zh-Hant" && !onlyChinaKit
+                              ? "region_tw"
+                              : "global");
+                        if (scope === "city") {
+                          const resolvedCityId =
+                            selectedCity !== "all"
+                              ? selectedCity
+                              : liveSearchResponse?.suggestions[0]?.city ?? null;
+                          if (resolvedCityId) {
+                            const lbl = getCityDisplayLabel(resolvedCityId);
+                            const name = preferEn ? lbl.en : lbl.zh;
+                            return pickLang(
+                              {
+                                "zh-Hant": `先看看 ${name} 已核實的無業配好店`,
+                                "zh-Hans": `先看看 ${name} 已核实的无广好店`,
+                                en: `Meanwhile, check these verified ad-free picks in ${name}`,
+                                ja: `代わりに ${name} の認証済み人気スポットを見る`,
+                                ko: `대신 ${name} 검증된 광고 없는 맛집 보기`,
+                              },
+                              lang,
+                            );
+                          }
+                        }
+                        if (scope === "region_tw") {
+                          return pickLang(EXPLORE_COPY.unverifiedSuggestionsTw, lang);
+                        }
+                        return pickLang(EXPLORE_COPY.unverifiedSuggestions, lang);
+                      })()}
                     </p>
                     <div className="explore-grid">
                       {unverifiedSuggestionPlaces.slice(0, 4).map((place) => {

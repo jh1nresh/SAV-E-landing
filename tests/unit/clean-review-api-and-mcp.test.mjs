@@ -453,3 +453,70 @@ test("98k 3-Tier Directory Search: indexes all 98,021 places, ranks verified rev
   const lim25 = await engine.searchCleanReviews({ q: "永康", city: "taipei", limit: 25, allowUpstreamFallback: false });
   assert.equal(lim1.total_matches, lim25.total_matches, "total_matches must not depend on limit");
 });
+
+test("PR1 Editorial Travel Indexing & Honest Fallback: Dingxi 6 shops (Trad/Simp/Branch), Songchao ranking, and zero Xiamen/'同區' leak", async () => {
+  // Warm up global Tier-3 directory pool once before asserting steady-state latency under concurrent CPU load
+  await engine.searchCleanReviews({ q: "頂溪", limit: 1, lang: "zh-Hant", allowUpstreamFallback: false });
+
+  // 1. Both Traditional 頂溪 and Simplified 顶溪 hit the 6 Dingxi editorial shops
+  for (const q of ["頂溪", "顶溪"]) {
+    const res = await engine.searchCleanReviews({ q, limit: 24, lang: "zh-Hant", allowUpstreamFallback: false });
+    assert.equal(res.status, "verified", `expected verified for ${q}`);
+    assert.ok(res.latency_ms < 250, `expected fast search for ${q}, got ${res.latency_ms}ms`);
+    const names = res.results.map((r) => r.name);
+    for (const expectedSub of ["竹林雞肉", "麒麟閣", "宋朝", "雲南婆婆", "鐘點棧", "窩活"]) {
+      assert.ok(
+        names.some((n) => n.includes(expectedSub)),
+        `expected ${q} search results to include ${expectedSub}, got: ${names.join(", ")}`,
+      );
+    }
+    const edHit = res.results.find((r) => r.source_catalog === "editorial_guide");
+    assert.ok(edHit, `expected editorial_guide verdict for ${q}`);
+    assert.equal(edHit.slug.startsWith("svp_"), false, "editorial_guide slug must not start with svp_");
+    assert.ok(edHit.slug.startsWith("ed_"), `expected ed_ prefix, got ${edHit.slug}`);
+    assert.match(edHit.savvy_url, /^https:\/\/savvy\.jeezlabs\.io\/zh-tw\/travel\//);
+    assert.ok(edHit.cover_image, "editorial_guide entry should preserve cover_image");
+    assertVerdictShape(edHit, `editorial-${q}`);
+    assertNoPrivateFieldLeak(res, `editorial-${q}`);
+  }
+
+  // 2. Branch punctuation variants all hit verified editorial shops without duplicates
+  for (const [q, expectedNameSub] of [
+    ["竹林雞肉", "竹林雞肉"],
+    ["竹林雞肉-永和總店", "竹林雞肉"],
+    ["鐘點棧當歸鴨 永和樂華店", "鐘點棧"],
+  ]) {
+    const res = await engine.searchCleanReviews({ q, limit: 10, lang: "zh-Hant", allowUpstreamFallback: false });
+    assert.equal(res.status, "verified", `expected verified for ${q}`);
+    assert.ok(res.results.length >= 1);
+    assert.ok(res.results[0].name.includes(expectedNameSub), `expected top hit for ${q} to include ${expectedNameSub}, got ${res.results[0].name}`);
+    const uniqueSlugs = new Set(res.results.map((r) => r.slug));
+    assert.equal(uniqueSlugs.size, res.results.length, `duplicate slugs for ${q}`);
+  }
+
+  // 3. Exact verified 宋朝 ranks strictly above Tier-3 catalog_directory 宋朝餡餅粥
+  const songRes = await engine.searchCleanReviews({ q: "宋朝", limit: 10, lang: "zh-Hant", allowUpstreamFallback: false });
+  assert.equal(songRes.status, "verified");
+  assert.equal(songRes.results[0].name, "宋朝");
+  assert.equal(songRes.results[0].source_catalog, "editorial_guide");
+  assert.equal(songRes.results[0].trust_signals.ad_free_verified, true);
+
+  // 4. Zero-match zh-Hant query with city=null NEVER returns Xiamen or bare '同區'
+  const zeroRes = await engine.searchCleanReviews({
+    q: "不存在隨機神秘麵店XYZ9876",
+    lang: "zh-Hant",
+    china_ready: false,
+    limit: 6,
+    allowUpstreamFallback: false,
+  });
+  assert.equal(zeroRes.status, "unverified_query");
+  assert.equal(zeroRes.results.length, 0);
+  assert.notEqual(zeroRes.fallback_scope, "city");
+  assert.equal(zeroRes.fallback_scope, "region_tw");
+  assert.ok(zeroRes.suggestions.length >= 1);
+  for (const s of zeroRes.suggestions) {
+    assert.notEqual(s.city, "xiamen", "zh-Hant unverified fallback must never recommend Xiamen");
+    assert.equal(s.china_survival, null, `zh-Hant region_tw fallback must exclude CN_MAINLAND (${s.city})`);
+  }
+  assert.ok(zeroRes.verify_hint && !zeroRes.verify_hint.includes("同區"), `verify_hint must never emit bare 同區: ${zeroRes.verify_hint}`);
+});
