@@ -13,6 +13,7 @@ import {
   searchDirectoryRows,
   type DirectoryEntry,
   type TrustTierLevel,
+  type VerifiedDedupCandidate,
 } from "./places-directory";
 import { sanitizeSocialPlacePack } from "./social-places-filter.mjs";
 import {
@@ -2054,8 +2055,47 @@ export function inferQueryCityOrRegion(
   const qCompact = compactSearchText(trimmed);
 
   if (qCompact.length >= 2) {
+    // Resolve explicit query cities first so station/district substrings (e.g. 南港 in 大阪南港咖啡)
+    // never override an explicitly named city.
+    const qLower = trimmed.toLowerCase();
+    for (const reg of EXPLORE_CITY_REGISTRY) {
+      if (chinaReady && !reg.isMainland) continue;
+      const zhCompact = compactSearchText(reg.labelZh);
+      const enLower = reg.labelEn.toLowerCase();
+      const matchedExplicit =
+        (zhCompact.length >= 2 && qCompact.includes(zhCompact)) ||
+        (enLower.length >= 4 && qLower.includes(enLower));
+      if (!matchedExplicit) continue;
+
+      if (reg.id === "new_taipei") {
+        return {
+          city: "new_taipei",
+          fallbackScope: "city",
+          fallbackCities: ["new_taipei", "taipei"],
+        };
+      }
+      if (
+        reg.id === "taipei" &&
+        !chinaReady &&
+        (NEW_TAIPEI_KEYWORDS_RE.test(trimmed.replace(TAIPEI_TRANSIT_LINE_RE, " ")) ||
+          NEW_TAIPEI_KEYWORDS_RE.test(qCompact))
+      ) {
+        return {
+          city: "new_taipei",
+          fallbackScope: "city",
+          fallbackCities: ["new_taipei", "taipei"],
+        };
+      }
+      return {
+        city: reg.id,
+        fallbackScope: "city",
+        fallbackCities: [reg.id],
+      };
+    }
+
     if (!chinaReady) {
-      if (NEW_TAIPEI_KEYWORDS_RE.test(trimmed) || NEW_TAIPEI_KEYWORDS_RE.test(qCompact)) {
+      const trimmedNoLines = trimmed.replace(TAIPEI_TRANSIT_LINE_RE, " ");
+      if (NEW_TAIPEI_KEYWORDS_RE.test(trimmedNoLines) || NEW_TAIPEI_KEYWORDS_RE.test(qCompact)) {
         return {
           city: "new_taipei",
           fallbackScope: "city",
@@ -2081,27 +2121,6 @@ export function inferQueryCityOrRegion(
           city: isBorder ? "new_taipei" : st.ref.city,
           fallbackScope: "city",
           fallbackCities: isBorder ? ["new_taipei", "taipei"] : [st.ref.city],
-        };
-      }
-    }
-
-    const qLower = trimmed.toLowerCase();
-    for (const reg of EXPLORE_CITY_REGISTRY) {
-      if (chinaReady && !reg.isMainland) continue;
-      const zhCompact = compactSearchText(reg.labelZh);
-      if (zhCompact.length >= 2 && qCompact.includes(zhCompact)) {
-        return {
-          city: reg.id,
-          fallbackScope: "city",
-          fallbackCities: [reg.id],
-        };
-      }
-      const enLower = reg.labelEn.toLowerCase();
-      if (enLower.length >= 4 && qLower.includes(enLower)) {
-        return {
-          city: reg.id,
-          fallbackScope: "city",
-          fallbackCities: [reg.id],
         };
       }
     }
@@ -2301,20 +2320,40 @@ const MEANINGFUL_QUERY_RE = /[\p{L}\p{N}]/u;
     let totalMatches = scored.length;
     if (qCompact) {
       const seenSlugs = new Set<string>();
-      const seenBaseNameKeys = new Set<string>();
+      const excludeVerifiedByBase = new Map<string, VerifiedDedupCandidate[]>();
+      const pushDedupCandidate = (key: string, cand: VerifiedDedupCandidate) => {
+        let bucket = excludeVerifiedByBase.get(key);
+        if (!bucket) {
+          bucket = [];
+          excludeVerifiedByBase.set(key, bucket);
+        }
+        bucket.push(cand);
+      };
       for (const s of scored) {
         seenSlugs.add(s.entry.slug);
+        const rawAddr =
+          s.entry.socialPlace?.address ??
+          s.entry.socialPlace?.district ??
+          s.entry.editorialPlace?.address ??
+          s.entry.metroShop?.address ??
+          "";
+        const candidate: VerifiedDedupCandidate = {
+          nameCompact: s.entry.nameCompact,
+          baseNameCompact: s.entry.baseNameCompact,
+          branchCompact: s.entry.branchCompact,
+          addressCompact: compactSearchText(rawAddr),
+        };
         const citiesForDedup = new Set<string>([s.entry.city, ...s.entry.extraCities]);
         if (s.entry.city === "taipei" || s.entry.city === "new_taipei") {
           citiesForDedup.add("taipei");
           citiesForDedup.add("new_taipei");
         }
         for (const c of citiesForDedup) {
-          if (s.entry.baseNameCompact.length >= 2) {
-            seenBaseNameKeys.add(`${c}\0${s.entry.baseNameCompact}`);
+          if (candidate.baseNameCompact.length >= 2) {
+            pushDedupCandidate(`${c}\0${candidate.baseNameCompact}`, candidate);
           }
-          if (s.entry.nameCompact.length >= 2) {
-            seenBaseNameKeys.add(`${c}\0${s.entry.nameCompact}`);
+          if (candidate.nameCompact.length >= 2 && candidate.nameCompact !== candidate.baseNameCompact) {
+            pushDedupCandidate(`${c}\0${candidate.nameCompact}`, candidate);
           }
         }
       }
@@ -2328,7 +2367,7 @@ const MEANINGFUL_QUERY_RE = /[\p{L}\p{N}]/u;
         chinaOnly: chinaReady,
         limit: remainingSlots,
         excludeSlugs: seenSlugs,
-        excludeBaseNameKeys: seenBaseNameKeys,
+        excludeVerifiedByBase,
       });
       totalMatches += dirRes.totalMatches;
       if (dirRes.entries.length > 0) {
