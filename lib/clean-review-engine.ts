@@ -8,6 +8,7 @@ import { DUPLICATE_TRAVEL_CANONICAL_REDIRECTS } from "./canonical-redirects.mjs"
 import editorial from "./editorial.public.json";
 import { getFoodStations, getShanghaiFoodStations, type FoodShop, type FoodStation } from "./metro";
 import {
+  areSamePhysicalPlace,
   getDirectoryEntryById,
   getDirectoryStats,
   searchDirectoryRows,
@@ -954,18 +955,30 @@ function resolveEditorialPlaceCities(
     return { city: station.ref.city, extraCities: [] };
   }
 
-  const placeClean = placeText.replace(TAIPEI_TRANSIT_LINE_RE, " ");
-  const hasExplicitTaipeiDistrict = TAIPEI_DISTRICT_KEYWORDS_RE.test(addressClean || placeClean);
-
-  if (!hasExplicitTaipeiDistrict && NEW_TAIPEI_KEYWORDS_RE.test(placeClean)) {
-    return { city: "new_taipei", extraCities: ["taipei"] };
-  }
-
-  // Check if place text itself unambiguously names a city (useful for multi-city guides like "台北・台中")
   const cityTokens = (guide.city ?? "")
     .split(/[・、,，/／]/)
     .map((s) => s.trim())
     .filter(Boolean);
+  const resolvedGuideCities = cityTokens
+    .map((token) =>
+      Object.hasOwn(EDITORIAL_CITY_ALIASES, token)
+        ? EDITORIAL_CITY_ALIASES[token]
+        : resolveCityFilter(token),
+    )
+    .filter((c): c is string => Boolean(c));
+  const canBeGreaterTaipei =
+    resolvedGuideCities.length === 0 ||
+    resolvedGuideCities.some((c) => c === "taipei" || c === "new_taipei");
+
+  const placeClean = placeText.replace(TAIPEI_TRANSIT_LINE_RE, " ");
+  const hasExplicitTaipeiDistrict =
+    canBeGreaterTaipei && TAIPEI_DISTRICT_KEYWORDS_RE.test(addressClean || placeClean);
+
+  if (canBeGreaterTaipei && !hasExplicitTaipeiDistrict && NEW_TAIPEI_KEYWORDS_RE.test(placeClean)) {
+    return { city: "new_taipei", extraCities: ["taipei"] };
+  }
+
+  // Check if place text itself unambiguously names a city (useful for multi-city guides like "台北・台中")
   if (cityTokens.length > 1) {
     for (const token of cityTokens) {
       if (placeClean.includes(token)) {
@@ -985,7 +998,7 @@ function resolveEditorialPlaceCities(
   }
 
   const guideMetaClean = `${guide.city ?? ""} ${guide.title ?? ""}`.replace(TAIPEI_TRANSIT_LINE_RE, " ");
-  if (cityTokens.length <= 1 && NEW_TAIPEI_KEYWORDS_RE.test(guideMetaClean)) {
+  if (canBeGreaterTaipei && cityTokens.length <= 1 && NEW_TAIPEI_KEYWORDS_RE.test(guideMetaClean)) {
     return { city: "new_taipei", extraCities: ["taipei"] };
   }
 
@@ -1369,12 +1382,28 @@ function ensureIndex(): EngineIndex {
         }
       }
       if (!existing && baseNameCompact.length >= 2) {
+        const editorialCandidate: VerifiedDedupCandidate = {
+          nameCompact,
+          baseNameCompact,
+          branchCompact,
+          addressCompact: compactSearchText(`${place.localAddress ?? ""} ${place.metro ?? ""}`),
+        };
         for (const c of lookupCities) {
           const cand = verifiedByCityAndBase.get(`${c}\0${baseNameCompact}`);
-          if (
-            cand &&
-            !(cand.branchCompact && branchCompact && cand.branchCompact !== branchCompact)
-          ) {
+          if (!cand) continue;
+          const candRawAddr =
+            cand.socialPlace?.address ??
+            cand.socialPlace?.district ??
+            cand.editorialPlace?.address ??
+            cand.metroShop?.address ??
+            "";
+          const existingCandidate: VerifiedDedupCandidate = {
+            nameCompact: cand.nameCompact,
+            baseNameCompact: cand.baseNameCompact,
+            branchCompact: cand.branchCompact,
+            addressCompact: compactSearchText(candRawAddr),
+          };
+          if (areSamePhysicalPlace(editorialCandidate, existingCandidate)) {
             existing = cand;
             break;
           }
