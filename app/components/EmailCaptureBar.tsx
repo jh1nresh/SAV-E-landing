@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { getAppCtaCopy } from "../../lib/release-state.mjs";
 import { APP_STORE_URL, TESTFLIGHT_URL, pickLang, type SiteLang } from "../site";
 import { useSiteLang } from "../SiteChrome";
 import "./email-capture-bar.css";
@@ -37,20 +38,6 @@ const BAR_COPY = {
     en: "Email address",
     ja: "メールアドレス",
     ko: "이메일 주소",
-  },
-  testflightCta: {
-    "zh-Hant": "立即試用 TestFlight →",
-    "zh-Hans": "立即试用 TestFlight →",
-    en: "Try on TestFlight →",
-    ja: "TestFlight で試す →",
-    ko: "TestFlight 체험 →",
-  },
-  appStoreCta: {
-    "zh-Hant": "App Store 免費預購 ↗",
-    "zh-Hans": "App Store 免费预订 ↗",
-    en: "App Store Pre-Order ↗",
-    ja: "App Store で予約 ↗",
-    ko: "App Store 사전 예약 ↗",
   },
 } as const;
 
@@ -130,6 +117,7 @@ export default function EmailCaptureBar({
 }: EmailCaptureBarProps) {
   const { lang: siteLang } = useSiteLang();
   const activeLang: SiteLang = lang ?? siteLang;
+  const appCta = getAppCtaCopy(activeLang);
   const id = useId();
   const inputId = `${id}-ecb-email`;
   const leadId = `${id}-ecb-lead`;
@@ -251,14 +239,16 @@ export default function EmailCaptureBar({
           <p className="ecb-status-text">{pickLang(feedbackMessage, activeLang)}</p>
           {done && (
             <div className="ecb-status-links">
-              <a
-                className="ecb-link"
-                href={TESTFLIGHT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {pickLang(BAR_COPY.testflightCta, activeLang)}
-              </a>
+              {appCta.testflightDirectEnabled && (
+                <a
+                  className="ecb-link"
+                  href={TESTFLIGHT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {appCta.testflightLabel} →
+                </a>
+              )}
               <a
                 className="ecb-link"
                 href={APP_STORE_URL}
@@ -266,7 +256,7 @@ export default function EmailCaptureBar({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {pickLang(BAR_COPY.appStoreCta, activeLang)}
+                {appCta.storePrimaryLabel} ↗
               </a>
             </div>
           )}

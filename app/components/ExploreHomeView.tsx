@@ -3,6 +3,10 @@ import { getCuratedHomeData, type CuratedHomeData } from "../../lib/home-curated
 import { safeJsonLd } from "../../lib/metro-guide.mjs";
 import { buildOrganizationNode, ORG_SAME_AS, PRODUCT_TERMS, SITE_ORIGIN } from "../../lib/site-content";
 import {
+  TESTFLIGHT_STATE,
+  getAppCtaCopy,
+} from "../../lib/release-state.mjs";
+import {
   APP_STORE_URL,
   TESTFLIGHT_URL,
   getFeaturedBofuGuideLinks,
@@ -857,6 +861,15 @@ export function ExploreHomeView({ locale = "zh-Hant" }: { locale?: SiteLang }) {
                 ko: "SNS 링크에서 정확한 지점을 확인하고 실사 사진 핀 지도와 1~3일 도보 동선을 만든 뒤 도착 시 스탬프로 남기세요.",
               })}
             </p>
+            <p className="eh-app-desc">
+              {renderLabel(locale, dynamic, {
+                zh: getAppCtaCopy("zh-Hant").storeSubnote,
+                zhHans: getAppCtaCopy("zh-Hans").storeSubnote,
+                en: getAppCtaCopy("en").storeSubnote,
+                ja: getAppCtaCopy("ja").storeSubnote,
+                ko: getAppCtaCopy("ko").storeSubnote,
+              })}
+            </p>
           </div>
 
           <div className="eh-app-actions">
@@ -877,29 +890,41 @@ export function ExploreHomeView({ locale = "zh-Hant" }: { locale?: SiteLang }) {
               rel="noopener noreferrer"
             >
               {renderLabel(locale, dynamic, {
-                zh: "App Store 免費預購",
-                zhHans: "App Store 免费预订",
-                en: "Pre-Order on App Store",
-                ja: "App Store で無料予約",
-                ko: "App Store 무료 사전 예약",
+                zh: getAppCtaCopy("zh-Hant").storePrimaryLabel,
+                zhHans: getAppCtaCopy("zh-Hans").storePrimaryLabel,
+                en: getAppCtaCopy("en").storePrimaryLabel,
+                ja: getAppCtaCopy("ja").storePrimaryLabel,
+                ko: getAppCtaCopy("ko").storePrimaryLabel,
               })}
             </a>
             <div className="eh-app-sublinks">
-              <a
-                className="eh-app-sublink"
-                href={TESTFLIGHT_URL}
-                data-swap="testflight-url"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {renderLabel(locale, dynamic, {
-                  zh: "TestFlight 搶先試用 ↗",
-                  zhHans: "TestFlight 抢先试用 ↗",
-                  en: "Join TestFlight beta ↗",
-                  ja: "TestFlight で今すぐ試す ↗",
-                  ko: "TestFlight 베타 참여 ↗",
-                })}
-              </a>
+              {getAppCtaCopy("zh-Hant").testflightDirectEnabled ? (
+                <a
+                  className="eh-app-sublink"
+                  href={TESTFLIGHT_URL}
+                  data-swap="testflight-url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {renderLabel(locale, dynamic, {
+                    zh: `${getAppCtaCopy("zh-Hant").testflightLabel} ↗`,
+                    zhHans: `${getAppCtaCopy("zh-Hans").testflightLabel} ↗`,
+                    en: `${getAppCtaCopy("en").testflightLabel} ↗`,
+                    ja: `${getAppCtaCopy("ja").testflightLabel} ↗`,
+                    ko: `${getAppCtaCopy("ko").testflightLabel} ↗`,
+                  })}
+                </a>
+              ) : TESTFLIGHT_STATE === "full" ? (
+                <a className="eh-app-sublink" href={hrefWithLang("/earlyaccess", locale)}>
+                  {renderLabel(locale, dynamic, {
+                    zh: getAppCtaCopy("zh-Hant").testflightLabel,
+                    zhHans: getAppCtaCopy("zh-Hans").testflightLabel,
+                    en: getAppCtaCopy("en").testflightLabel,
+                    ja: getAppCtaCopy("ja").testflightLabel,
+                    ko: getAppCtaCopy("ko").testflightLabel,
+                  })}
+                </a>
+              ) : null}
               <a className="eh-app-sublink" href={plannerHref}>
                 {renderLabel(locale, dynamic, {
                   zh: "免登入網頁行程工作台",

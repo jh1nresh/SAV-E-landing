@@ -2,7 +2,7 @@ import { LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT, HOME_HREFLANG, homePathForLocale
 import type { Metadata } from "next";
 import { safeJsonLd } from "../../lib/metro-guide.mjs";
 import { buildOrganizationNode, PRODUCT_TERMS, SITE_ORIGIN } from "../../lib/site-content";
-import { APP_STORE_URL, TESTFLIGHT_URL, localePathPrefix, type SiteLang } from "../site";
+import { APP_STORE_URL, TESTFLIGHT_URL, getAppCtaCopy, localePathPrefix, type SiteLang } from "../site";
 import { LandingClient } from "../landing/LandingClient";
 
 interface AppLocaleMeta {
@@ -233,10 +233,21 @@ export function getAppShowcaseMetadata(locale: SiteLang = "zh-Hant", home = fals
 
 export function buildAppShowcaseSchema(locale: SiteLang = "zh-Hant", home = false) {
   const copy = APP_META_BY_LOCALE[locale];
+  const cta = getAppCtaCopy(locale);
   const path = home ? homePathForLocale(locale) : appCanonicalPath(locale);
   const pageUrl = `${SITE_ORIGIN}${path}`;
   const orgId = `${SITE_ORIGIN}/#organization`;
-  const faqItems = APP_FAQ_BY_LOCALE[locale];
+  const faqItems = APP_FAQ_BY_LOCALE[locale].map((item, index) => {
+    if (index !== 3 || cta.testflightDirectEnabled) return item;
+    const fallbackAnswers: Record<SiteLang, string> = {
+      "zh-Hant": `你可以前往 Apple App Store（${APP_STORE_URL}）${cta.storePrimaryLabel}（${cta.storeSubnote}），或前往 /earlyaccess 留下 Email 加入候補與接收上架通知。`,
+      "zh-Hans": `你可以前往 Apple App Store（${APP_STORE_URL}）${cta.storePrimaryLabel}（${cta.storeSubnote}），或前往 /earlyaccess 留下 Email 加入候补与接收上线通知。`,
+      en: `${cta.storePrimaryLabel} (${APP_STORE_URL}) — ${cta.storeSubnote}. Visit /earlyaccess to join the waitlist or launch notification list.`,
+      ja: `Apple App Store（${APP_STORE_URL}）から${cta.storePrimaryLabel}をご利用いただけます（${cta.storeSubnote}）。最新案内は /earlyaccess で受け取れます。`,
+      ko: `Apple App Store(${APP_STORE_URL})에서 ${cta.storePrimaryLabel} 이용 가능(${cta.storeSubnote}). /earlyaccess에서 대기 알림을 신청하세요.`,
+    };
+    return { ...item, answer: fallbackAnswers[locale] };
+  });
 
   return {
     "@context": "https://schema.org",
@@ -270,7 +281,7 @@ export function buildAppShowcaseSchema(locale: SiteLang = "zh-Hant", home = fals
             name: "Savvy Free",
             price: "0",
             priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
+            availability: cta.schemaAvailability,
             description:
               "Free tier includes 15 saved places, 10 daily Savvy AI requests, and zero ads.",
           },
@@ -279,7 +290,7 @@ export function buildAppShowcaseSchema(locale: SiteLang = "zh-Hant", home = fals
             name: "Savvy Pro (Monthly)",
             price: "6.99",
             priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
+            availability: cta.schemaAvailability,
             description: "Unlimited saved places and Savvy AI requests.",
           },
           {
@@ -287,7 +298,7 @@ export function buildAppShowcaseSchema(locale: SiteLang = "zh-Hant", home = fals
             name: "Savvy Pro (Yearly)",
             price: "39.99",
             priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
+            availability: cta.schemaAvailability,
             description:
               "Unlimited saved places and Savvy AI requests with a 7-day free trial.",
           },

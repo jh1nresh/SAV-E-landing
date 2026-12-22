@@ -28,6 +28,7 @@ import {
   topDishesEn,
 } from "../../../lib/metro-editorial";
 import { SITE_ORIGIN } from "../../../lib/site-content";
+import { getAppCtaCopy } from "../../../lib/release-state.mjs";
 import { APP_STORE_URL } from "../../site";
 import { enTravelGuides, enTravelPath } from "../../zh-tw/travel/content";
 import "../../zh-tw/guides/guides.css";
@@ -351,7 +352,7 @@ export default function EnglishMetroDirectoryPage() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Pre-Order on the App Store ↗
+            {getAppCtaCopy("en").storePrimaryLabel} ↗
           </a>
           <a className="food-search-link" href="/explore">
             Browse Ad-Free Creator Map →
@@ -360,6 +361,7 @@ export default function EnglishMetroDirectoryPage() {
             Read Traditional Chinese Edition →
           </a>
         </div>
+        <p className="guide-small">{getAppCtaCopy("en").storeSubnote}</p>
       </section>
     </main>
   );

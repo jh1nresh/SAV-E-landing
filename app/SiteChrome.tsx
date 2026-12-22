@@ -15,6 +15,7 @@ import {
 import {
   APP_STORE_URL,
   SITE_LANG_OPTIONS,
+  getAppCtaCopy,
   getFeaturedBofuGuideLinks,
   contentHref,
   discoveryHref,
@@ -404,13 +405,7 @@ function SiteNav() {
             </svg>
           </button>
           <a className="header-cta app-download" href={APP_STORE_URL} data-swap="appstore-url" data-cta-surface="header_nav" target="_blank" rel="noopener noreferrer">
-            <BilingualText
-              zh="預購 App"
-              zhHans="预订 App"
-              en="Pre-order"
-              ja="予約する"
-              ko="사전 예약"
-            />
+            {getAppCtaCopy(lang).navbarLabel}
           </a>
         </div>
         <details

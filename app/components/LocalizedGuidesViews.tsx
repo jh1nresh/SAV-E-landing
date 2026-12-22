@@ -16,6 +16,7 @@ import {
   zhCnGuidePath,
   zhCnGuides,
 } from "../zh-cn/guides/content";
+import { getAppCtaCopy } from "../../lib/release-state.mjs";
 import { APP_STORE_URL } from "../site";
 import BookingCta from "./BookingCta";
 import TestList from "../TestList";
@@ -347,14 +348,11 @@ export function LocalizedGuidesIndexView({ locale }: { locale: LocalizedGuidesLo
             target="_blank"
             rel="noopener noreferrer"
           >
-            {locale === "zh-Hans"
-              ? "App Store 免费预订 ↗"
-              : locale === "ja"
-                ? "App Store で無料予約 ↗"
-                : "App Store 무료 사전 예약 ↗"}
+            {getAppCtaCopy(locale).storePrimaryLabel} ↗
           </a>
           <TestList guideSlug={`guides-${locale}`} lang={locale} />
         </div>
+        <p className="guide-small">{getAppCtaCopy(locale).storeSubnote}</p>
       </aside>
     </main>
   );
@@ -539,7 +537,7 @@ export function ZhCnGuidePageView({ slug }: { slug: string }) {
         <aside className="guide-next" aria-label="下一步">
           <h2>从一个小步骤开始</h2>
           <p>
-            Savvy 免费版含 15 个收藏地点与每日 10 次 Savvy AI 识别（Pro 享 7 天免费试用与无限次，全程零广告）。现在即可前往 App Store 免费预订，或加入 TestFlight 抢先试用。
+            Savvy 免费版含 15 个收藏地点与每日 10 次 Savvy AI 识别（Pro 享 7 天免费试用与无限次，全程零广告）。
           </p>
           <div className="food-map-actions">
             <a
@@ -549,10 +547,11 @@ export function ZhCnGuidePageView({ slug }: { slug: string }) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              App Store 免费预订 ↗
+              {getAppCtaCopy("zh-Hans").storePrimaryLabel} ↗
             </a>
             <TestList guideSlug={slug} lang="zh-Hans" />
           </div>
+          <p className="guide-small">{getAppCtaCopy("zh-Hans").storeSubnote}</p>
         </aside>
       </article>
       <BookingCta surface="guide" slug={slug} locale="zh-Hans" variant="card" />

@@ -24,7 +24,8 @@ import {
   type SocialPlaceWithLinks,
 } from "./social-places";
 import { foldCjkForSearch, splitShopNameAndBranch } from "./zh-convert.mjs";
-import { APP_STORE_URL, parseSiteLang, type SiteLang } from "../app/site";
+import { APP_STORE_URL } from "./release-state.mjs";
+import { parseSiteLang, type SiteLang } from "./site-lang.mjs";
 import { SITE_ORIGIN } from "./site-content";
 
 export type { TrustTierLevel };

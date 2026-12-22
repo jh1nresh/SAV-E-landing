@@ -1,9 +1,10 @@
+import { APP_STORE_URL } from "./release-state.mjs";
 import { SUPPORT_EMAIL, type SiteLang } from "./site-lang.mjs";
 
 export const SITE_ORIGIN = "https://savvy.jeezlabs.io";
 export const ORG_SUPPORT_EMAIL = SUPPORT_EMAIL;
 export const ORG_SAME_AS = [
-  "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
+  APP_STORE_URL,
   "https://jeezlabs.io",
   "https://sav-e.app",
   "https://www.threads.com/@savvysave_",

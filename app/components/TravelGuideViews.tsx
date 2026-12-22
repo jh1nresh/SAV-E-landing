@@ -40,6 +40,7 @@ import BookingCta from "./BookingCta";
 import MobileStickyTicketBar from "./MobileStickyTicketBar";
 import PostGallery from "./PostGallery";
 import TestList from "../TestList";
+import { getAppCtaCopy } from "../../lib/release-state.mjs";
 import { APP_STORE_URL } from "../site";
 
 export type { TravelLocale };
@@ -209,7 +210,6 @@ const ARTICLE_UI: Record<
     nextAria: string;
     nextHeading: string;
     nextBody: string;
-    appStoreCta: string;
     pillCtaTitle: (city: string) => string;
     cardCtaTitle: (city: string) => string;
     relatedAria: string;
@@ -239,8 +239,7 @@ const ARTICLE_UI: Record<
     nextAria: "下一步",
     nextHeading: "把想去的地點存進自己的地圖",
     nextBody:
-      "現在就到 App Store 免費預購 Savvy，或加入 TestFlight 搶先試用，把社群與攻略裡的地點整理成你的私人地圖。",
-    appStoreCta: "App Store 免費預購 ↗",
+      "把社群與攻略裡的地點整理成你的私人地圖，核對正確分店、出門順路打卡。",
     pillCtaTitle: (city) => `${city}快速訂票與上網`,
     cardCtaTitle: (city) => `${city}熱門票券與行程預訂`,
     relatedAria: "更多旅行攻略",
@@ -269,8 +268,7 @@ const ARTICLE_UI: Record<
     nextAria: "下一步",
     nextHeading: "把想去的地点存进自己的地图",
     nextBody:
-      "现在就到 App Store 免费预订 Savvy，或加入 TestFlight 抢先试用，把社媒与攻略里的地点整理成你的私人地图。",
-    appStoreCta: "App Store 免费预订 ↗",
+      "把社媒与攻略里的地点整理成你的私人地图，核对准确分店、出门顺路打卡。",
     pillCtaTitle: (city) => `${city}快速订票与上网`,
     cardCtaTitle: (city) => `${city}热门票券与行程预订`,
     relatedAria: "更多旅行攻略",
@@ -299,8 +297,7 @@ const ARTICLE_UI: Record<
     nextAria: "Next step",
     nextHeading: "Save Every Spot to Your Own Map",
     nextBody:
-      "Pre-order Savvy on the App Store for launch day, or join TestFlight today to turn food guides and social saves into one clean personal map.",
-    appStoreCta: "Pre-Order on the App Store ↗",
+      "Turn food guides and social saves into one clean personal map, with verified branches ready before you head out.",
     pillCtaTitle: (city) => `Quick ${city} Tickets, Hotels & eSIM`,
     cardCtaTitle: (city) => `Book ${city} Hotels, Tickets & eSIM`,
     relatedAria: "More travel guides",
@@ -329,8 +326,7 @@ const ARTICLE_UI: Record<
     nextAria: "次のステップ",
     nextHeading: "行きたいお店を自分のマップに保存しよう",
     nextBody:
-      "App Store で Savvy を無料予約するか、TestFlight で今すぐ試用して、SNS投稿やガイドのスポットを自分だけの地図に整理しましょう。",
-    appStoreCta: "App Store で無料予約 ↗",
+      "SNS投稿やガイドのスポットを自分だけの地図に整理して、正しい支店を確認してから出かけましょう。",
     pillCtaTitle: (city) => `${city}のチケット・ホテル・eSIM`,
     cardCtaTitle: (city) => `${city}の人気チケット・ホテル・eSIM予約`,
     relatedAria: "関連旅行ガイド",
@@ -359,8 +355,7 @@ const ARTICLE_UI: Record<
     nextAria: "다음 단계",
     nextHeading: "가고 싶은 장소를 내 지도에 저장하세요",
     nextBody:
-      "App Store에서 Savvy를 무료 사전 예약하거나 TestFlight로 지금 체험하고, SNS와 가이드 속 맛집을 나만의 지도에 깔끔하게 정리하세요.",
-    appStoreCta: "App Store 무료 사전 예약 ↗",
+      "SNS와 가이드 속 맛집을 나만의 지도에 깔끔하게 정리하고, 정확한 지점을 확인한 뒤 바로 찾아가세요.",
     pillCtaTitle: (city) => `${city} 티켓 · 호텔 · eSIM 빠른 예약`,
     cardCtaTitle: (city) => `${city} 인기 티켓 · 호텔 · eSIM 예약`,
     relatedAria: "관련 여행 가이드",
@@ -1285,10 +1280,11 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
               target="_blank"
               rel="noopener noreferrer"
             >
-              {ui.appStoreCta}
+              {getAppCtaCopy(locale).storePrimaryLabel} ↗
             </a>
             <TestList city={content.city} guideSlug={guide.slug} lang={locale} />
           </div>
+          <p className="guide-small">{getAppCtaCopy(locale).storeSubnote}</p>
         </aside>
         </div>
         </div>

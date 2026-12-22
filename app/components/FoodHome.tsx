@@ -3,6 +3,7 @@ import { buildExploreHomeSchema } from "./ExploreHomeView";
 import { getCuratedHomeData } from "../../lib/home-curated";
 import { exploreTopics } from "../../lib/explore-topics.mjs";
 import { cityLabel, foodCopy, stationLabel } from "./food-copy";
+import { TESTFLIGHT_STATE, TESTFLIGHT_URL, getAppCtaCopy } from "../../lib/release-state.mjs";
 import { APP_STORE_URL, hrefWithLang, metroHref, localePathPrefix, type SiteLang } from "../site";
 import TopicRail from "./TopicRail";
 import DishGallery from "./DishGallery";
@@ -33,6 +34,7 @@ export default function FoodHome({locale="zh-Hant"}:{locale?:SiteLang}) {
   const curated = getCuratedHomeData(locale);
   const { stats, flagshipCities, metroPicks, moreCities, seasonalGuides } = curated;
   const copy = foodCopy[locale];
+  const appCta = getAppCtaCopy(locale);
   const picks = exploreTopics(locale);
   const prefix = localePathPrefix(locale);
   const cities = new Map(flagshipCities.map(city => [city.id,cityLabel(city,locale)]));
@@ -90,8 +92,8 @@ export default function FoodHome({locale="zh-Hant"}:{locale?:SiteLang}) {
     </section>
     <section className="fh-app">
       <div><h2>{copy.save}</h2>
-      <p>{copy.share}</p>
-      <div><a href={locale==="zh-Hant"?"/":prefix}>{copy.about} <Arrow/></a><a href={APP_STORE_URL}>{copy.preorder}</a><a href={hrefWithLang("/earlyaccess", locale)}>{copy.test}</a></div></div>
+      <p>{copy.share} {appCta.storeSubnote}</p>
+      <div><a href={locale==="zh-Hant"?"/":prefix}>{copy.about} <Arrow/></a><a href={APP_STORE_URL} data-swap="appstore-url" target="_blank" rel="noopener noreferrer">{appCta.storePrimaryLabel}</a>{appCta.testflightDirectEnabled ? <a href={TESTFLIGHT_URL} target="_blank" rel="noopener noreferrer">{appCta.testflightLabel}</a> : TESTFLIGHT_STATE === "full" ? <a href={hrefWithLang("/earlyaccess", locale)}>{appCta.testflightLabel}</a> : null}</div></div>
       <img loading="lazy" src={`/landing/assets/app/map-pins-${locale.startsWith("zh")?"zh":"en"}.webp`} alt={copy.map} width="280" height="570"/>
     </section>
   </main>;

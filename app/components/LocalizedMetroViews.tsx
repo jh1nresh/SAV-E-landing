@@ -49,6 +49,7 @@ import {
 import { findSocialPlaceForMetroShop } from "../../lib/social-places";
 import { SITE_ORIGIN } from "../../lib/site-content";
 import { toZhHans } from "../../lib/zh-convert.mjs";
+import { getAppCtaCopy } from "../../lib/release-state.mjs";
 import { APP_STORE_URL } from "../site";
 import TestList from "../TestList";
 import BookingCta from "./BookingCta";
@@ -285,7 +286,6 @@ const HUB_COPY: Record<
     cardCta: string;
     saveHeading: string;
     saveBody: string;
-    appStoreCta: string;
   }
 > = {
   "zh-Hans": {
@@ -308,7 +308,6 @@ const HUB_COPY: Record<
     cardCta: "查看站点攻略 →",
     saveHeading: "把每一站想吃的好店存进自己的 Savvy 地图",
     saveBody: "在 iPhone 上把餐厅链接或社媒贴文分享给 Savvy，确认分店后即可收入私人地图，出站就能直接开吃。",
-    appStoreCta: "App Store 免费预订 ↗",
   },
   ja: {
     title: "台北MRT・上海地下鉄グルメガイド（2026）路線・出口別ローカル名店｜Savvy",
@@ -330,7 +329,6 @@ const HUB_COPY: Record<
     cardCta: "駅ガイドを見る →",
     saveHeading: "気になる駅グルメを自分の Savvy マップに保存",
     saveBody: "SNS投稿やお店のリンクを iPhone から Savvy に送るだけ。支店を確認してから自分専用の地図にピン留めできます。",
-    appStoreCta: "App Store で無料予約 ↗",
   },
   ko: {
     title: "타이베이 MRT·상하이 지하철 맛집 가이드 (2026) — 노선·출구별 로컬 맛집 | Savvy",
@@ -352,7 +350,6 @@ const HUB_COPY: Record<
     cardCta: "역 가이드 보기 →",
     saveHeading: "가고 싶은 역 맛집을 나만의 Savvy 지도에 저장하세요",
     saveBody: "인스타그램·유튜브·SNS 맛집 링크를 iPhone에서 Savvy로 공유하면 정확한 지점을 확인한 뒤 나만의 지도에 깔끔하게 정리할 수 있습니다.",
-    appStoreCta: "App Store 무료 사전 예약 ↗",
   },
 };
 
@@ -647,12 +644,13 @@ export function LocalizedMetroIndexView({ locale }: { locale: LocalizedMetroLoca
             target="_blank"
             rel="noopener noreferrer"
           >
-            {copy.appStoreCta}
+            {getAppCtaCopy(locale).storePrimaryLabel} ↗
           </a>
           <a className="food-search-link" href={copy.exploreHref}>
             {copy.exploreLabel}
           </a>
         </div>
+        <p className="guide-small">{getAppCtaCopy(locale).storeSubnote}</p>
       </section>
     </main>
   );
@@ -847,7 +845,6 @@ const STATION_UI: Record<
     faqHeading: (name: string) => string;
     saveHeading: (n: number) => string;
     saveBody: (name: string) => string;
-    appStoreCta: string;
     moreHeading: string;
     allStationsLabel: (n: number) => string;
   }
@@ -880,7 +877,6 @@ const STATION_UI: Record<
     faqHeading: (name) => `${name}美食常见问题`,
     saveHeading: (n) => `把这 ${n} 家店存进你的 Savvy 地图`,
     saveBody: (name) => `在 iPhone 分享餐厅链接给 Savvy，确认分店后即可收藏到私人地图，走出 ${name} 就能直接按图打卡。`,
-    appStoreCta: "App Store 免费预订 ↗",
     moreHeading: "更多同线车站攻略",
     allStationsLabel: (n) => `浏览全部 ${n} 个地铁美食站 →`,
   },
@@ -912,7 +908,6 @@ const STATION_UI: Record<
     faqHeading: (name) => `${name}グルメ よくある質問`,
     saveHeading: (n) => `全 ${n} 軒を自分の Savvy マップに保存`,
     saveBody: (name) => `SNS投稿やお店リンクを iPhone から Savvy へ送るだけで、支店を確認して自分の地図に保存。${name}を出たらすぐ向かえます。`,
-    appStoreCta: "App Store で無料予約 ↗",
     moreHeading: "周辺・乗換路線の駅ガイド",
     allStationsLabel: (n) => `全 ${n} 駅のグルメガイドを見る →`,
   },
@@ -944,7 +939,6 @@ const STATION_UI: Record<
     faqHeading: (name) => `${name} 맛집 자주 묻는 질문`,
     saveHeading: (n) => `${n}곳을 모두 나만의 Savvy 지도에 저장`,
     saveBody: (name) => `인스타그램·SNS 링크를 iPhone에서 Savvy로 공유하면 지점을 확인해 내 지도에 저장할 수 있어 ${name}에서 내리자마자 바로 찾아갈 수 있습니다.`,
-    appStoreCta: "App Store 무료 사전 예약 ↗",
     moreHeading: "연결 노선 추천 역 가이드",
     allStationsLabel: (n) => `전체 ${n}개 역 맛집 가이드 보기 →`,
   },
@@ -1450,10 +1444,11 @@ export function LocalizedMetroStationView({
             target="_blank"
             rel="noopener noreferrer"
           >
-            {ui.appStoreCta}
+            {getAppCtaCopy(locale).storePrimaryLabel} ↗
           </a>
           <TestList city={station.city} guideSlug={station.slug} lang={locale} />
         </div>
+        <p className="guide-small">{getAppCtaCopy(locale).storeSubnote}</p>
       </section>
 
       {moreStations.length > 0 && (

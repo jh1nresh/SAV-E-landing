@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { APP_RELEASE_STATE } from "../lib/release-state.mjs";
 
 const BINARY_EXTENSIONS = new Set([
   ".png",
@@ -80,6 +81,34 @@ const REQUIRED_ROBOTS_PRIVATE_DISALLOWS = [
 const BEGIN_NEXTJS = "<!-- BEGIN:nextjs-agent-rules -->";
 const END_NEXTJS = "<!-- END:nextjs-agent-rules -->";
 const MAX_AGENTS_CUSTOM_PROSE_BYTES = 1024;
+const HARDCODED_STORE_URL_PATTERNS = [
+  {
+    label: "hardcoded App Store URL (import APP_STORE_URL from lib/release-state.mjs)",
+    re: /apps\.apple\.com\/[^\s"'<>)\]]*id6769216556/gi,
+  },
+  {
+    label: "hardcoded TestFlight URL (import TESTFLIGHT_URL from lib/release-state.mjs)",
+    re: /testflight\.apple\.com\/join\/aSVm9hRJ/gi,
+  },
+];
+
+const PRELAUNCH_GUARDED_CTA_FILES = [
+  "app/SiteChrome.tsx",
+  "app/landing/LandingClient.tsx",
+  "lib/shared-place.ts",
+  "lib/shared-list.ts",
+  "app/components/FoodHome.tsx",
+  "app/components/ExploreHomeView.tsx",
+];
+
+const PRELAUNCH_FORBIDDEN_CTA_PATTERNS = [
+  { label: "contradictory prelaunch copy '下載 App'", re: /下載 App/g },
+  { label: "contradictory prelaunch copy 'Download App'", re: /Download App/g },
+  { label: "contradictory prelaunch copy '下載 Savvy iOS App'", re: /下載 Savvy iOS App/g },
+  { label: "contradictory prelaunch copy '免費預購下載'", re: /免費預購下載/g },
+  { label: "contradictory prelaunch copy '免费预订下载'", re: /免费预订下载/g },
+];
+
 const AGENTS_FORBIDDEN_PATTERNS = [
   /\bSwift\/Xcode\b/i,
   /\bxcodebuild\b/i,
@@ -623,6 +652,129 @@ export function checkScopedE2eAnchorLocators(rootDir) {
   return errors;
 }
 
+/**
+ * 8. Release-state CTA & URL single-source guard:
+ *    - Ban hardcoded App Store (`id6769216556`) or TestFlight (`aSVm9hRJ`) URLs in app/ & lib/
+ *      outside `lib/release-state.mjs`.
+ *    - When in default `prelaunch` state, ban contradictory download copy across guarded CTA surfaces.
+ */
+export function findHardcodedStoreUrlsInSource(source, relPath) {
+  if (relPath === "lib/release-state.mjs") return [];
+  const errors = [];
+  for (const { label, re } of HARDCODED_STORE_URL_PATTERNS) {
+    re.lastIndex = 0;
+    let match;
+    while ((match = re.exec(source)) !== null) {
+      const line = lineNumberAt(source, match.index);
+      errors.push(`${relPath}:${line}: ${label} ("${match[0]}")`);
+    }
+  }
+  return errors;
+}
+
+function stripCommentsPreserveLines(code) {
+  let out = "";
+  let mode = "code";
+  let esc = false;
+  for (let i = 0; i < code.length; i += 1) {
+    const ch = code[i];
+    const next = code[i + 1];
+    if (mode === "line") {
+      if (ch === "\n") {
+        mode = "code";
+        out += "\n";
+      } else {
+        out += " ";
+      }
+      continue;
+    }
+    if (mode === "block") {
+      if (ch === "*" && next === "/") {
+        mode = "code";
+        out += "  ";
+        i += 1;
+      } else {
+        out += ch === "\n" ? "\n" : " ";
+      }
+      continue;
+    }
+    if (mode === "sq" || mode === "dq" || mode === "tpl") {
+      out += ch;
+      if (esc) {
+        esc = false;
+        continue;
+      }
+      if (ch === "\\") {
+        esc = true;
+        continue;
+      }
+      if (
+        (mode === "sq" && ch === "'") ||
+        (mode === "dq" && ch === '"') ||
+        (mode === "tpl" && ch === "`")
+      ) {
+        mode = "code";
+      }
+      continue;
+    }
+    if (ch === "/" && next === "/") {
+      mode = "line";
+      out += "  ";
+      i += 1;
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      mode = "block";
+      out += "  ";
+      i += 1;
+      continue;
+    }
+    if (ch === "'") mode = "sq";
+    else if (ch === '"') mode = "dq";
+    else if (ch === "`") mode = "tpl";
+    out += ch;
+  }
+  return out;
+}
+
+export function findPrelaunchForbiddenCtaInSource(source, relPath) {
+  const cleaned = stripCommentsPreserveLines(source);
+  const errors = [];
+  for (const { label, re } of PRELAUNCH_FORBIDDEN_CTA_PATTERNS) {
+    re.lastIndex = 0;
+    let match;
+    while ((match = re.exec(cleaned)) !== null) {
+      const line = lineNumberAt(cleaned, match.index);
+      errors.push(`${relPath}:${line}: ${label} ("${match[0]}")`);
+    }
+  }
+  return errors;
+}
+
+export function checkReleaseStateCtaGuards(rootDir, { releaseState = APP_RELEASE_STATE } = {}) {
+  const root = resolve(rootDir);
+  const errors = [];
+  const files = [
+    ...walkTextFiles(join(root, "app")),
+    ...walkTextFiles(join(root, "lib")),
+  ];
+  for (const file of files) {
+    const rel = relative(root, file).replace(/\\/g, "/");
+    if (rel === "lib/release-state.mjs") continue;
+    const text = readFileSync(file, "utf8");
+    errors.push(...findHardcodedStoreUrlsInSource(text, rel));
+  }
+  if (releaseState === "prelaunch") {
+    for (const rel of PRELAUNCH_GUARDED_CTA_FILES) {
+      const full = join(root, rel);
+      if (!existsSync(full)) continue;
+      const text = readFileSync(full, "utf8");
+      errors.push(...findPrelaunchForbiddenCtaInSource(text, rel));
+    }
+  }
+  return errors;
+}
+
 export function runSeoAffiliateGuards(rootDir) {
   const root = resolve(rootDir);
   const stalePricing = checkStalePricingDrift(root);
@@ -632,6 +784,7 @@ export function runSeoAffiliateGuards(rootDir) {
   const robotsDisallows = checkRobotsQueryDisallows(root);
   const agentsContract = checkAgentsMdContract(root);
   const scopedE2eAnchors = checkScopedE2eAnchorLocators(root);
+  const releaseStateCta = checkReleaseStateCtaGuards(root);
 
   const errors = [
     ...stalePricing,
@@ -641,6 +794,7 @@ export function runSeoAffiliateGuards(rootDir) {
     ...robotsDisallows,
     ...agentsContract,
     ...scopedE2eAnchors,
+    ...releaseStateCta,
   ];
 
   return {
@@ -654,6 +808,7 @@ export function runSeoAffiliateGuards(rootDir) {
       robotsDisallows,
       agentsContract,
       scopedE2eAnchors,
+      releaseStateCta,
     },
   };
 }

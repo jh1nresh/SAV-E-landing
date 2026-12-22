@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TESTFLIGHT_STATE, getAppCtaCopy } from "../../lib/release-state.mjs";
 import { APP_STORE_URL, SUPPORT_EMAIL, TESTFLIGHT_URL } from "../site";
 import { SITE_ORIGIN } from "../../lib/site-content";
 import { LangHref } from "../LangHref";
@@ -12,6 +13,12 @@ export const metadata: Metadata = {
 };
 
 export default function SupportPage() {
+  const ctaZh = getAppCtaCopy("zh-Hant");
+  const ctaZhHans = getAppCtaCopy("zh-Hans");
+  const ctaEn = getAppCtaCopy("en");
+  const ctaJa = getAppCtaCopy("ja");
+  const ctaKo = getAppCtaCopy("ko");
+
   return (
     <main className="legal">
       <LangHref className="guide-back" href="/">
@@ -45,11 +52,11 @@ export default function SupportPage() {
       </p>
       <p>
         <BilingualText
-          zh="App Store 預購："
-          zhHans="App Store 预订："
-          en="Pre-Order on the App Store: "
-          ja="App Store 予約注文："
-          ko="App Store 사전 예약: "
+          zh={`${ctaZh.storePrimaryLabel}：`}
+          zhHans={`${ctaZhHans.storePrimaryLabel}：`}
+          en={`${ctaEn.storePrimaryLabel}: `}
+          ja={`${ctaJa.storePrimaryLabel}：`}
+          ko={`${ctaKo.storePrimaryLabel}: `}
         />
         <a
           href={APP_STORE_URL}
@@ -62,20 +69,43 @@ export default function SupportPage() {
       </p>
       <p>
         <BilingualText
-          zh="公開 TestFlight（立即試用）："
-          zhHans="公开 TestFlight（立即试用）："
-          en="Public TestFlight (Try Now): "
-          ja="公開 TestFlight（今すぐお試し）："
-          ko="공개 TestFlight (먼저 체험하기): "
+          zh={ctaZh.storeSubnote}
+          zhHans={ctaZhHans.storeSubnote}
+          en={ctaEn.storeSubnote}
+          ja={ctaJa.storeSubnote}
+          ko={ctaKo.storeSubnote}
         />
-        <a
-          href={TESTFLIGHT_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {TESTFLIGHT_URL}
-        </a>
       </p>
+      {ctaZh.testflightDirectEnabled ? (
+        <p>
+          <BilingualText
+            zh={`${ctaZh.testflightLabel}：`}
+            zhHans={`${ctaZhHans.testflightLabel}：`}
+            en={`${ctaEn.testflightLabel}: `}
+            ja={`${ctaJa.testflightLabel}：`}
+            ko={`${ctaKo.testflightLabel}: `}
+          />
+          <a
+            href={TESTFLIGHT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {TESTFLIGHT_URL}
+          </a>
+        </p>
+      ) : TESTFLIGHT_STATE === "full" ? (
+        <p>
+          <LangHref href="/earlyaccess">
+            <BilingualText
+              zh={ctaZh.testflightLabel}
+              zhHans={ctaZhHans.testflightLabel}
+              en={ctaEn.testflightLabel}
+              ja={ctaJa.testflightLabel}
+              ko={ctaKo.testflightLabel}
+            />
+          </LangHref>
+        </p>
+      ) : null}
     </main>
   );
 }

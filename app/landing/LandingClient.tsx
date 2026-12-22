@@ -9,10 +9,13 @@ import {
   type KeyboardEvent,
 } from "react";
 import {
+  APP_RELEASE_STATE,
   APP_STORE_URL,
+  TESTFLIGHT_STATE,
+  TESTFLIGHT_URL,
   contentHref,
   discoveryHref,
-  TESTFLIGHT_URL,
+  getAppCtaCopy,
   hrefWithLang,
   pickLang,
   type SiteLang,
@@ -400,6 +403,8 @@ function EarlyAccessFormCard({
   const emailId = `${uid}-ea-email`;
   const { state, busy, message, showDirectDownload, handleSubmit, clearFeedbackOnInput } =
     useTestListSignup(lang, guideSlug);
+  const cta = getAppCtaCopy(lang);
+  const isLive = APP_RELEASE_STATE === "live";
 
   return (
     <div id={sectionId} className="sl-early-surface sl-early-surface--launch">
@@ -428,13 +433,31 @@ function EarlyAccessFormCard({
         </h2>
 
         <p id={descId} className="sl-early-lead">
-          <BilingualText
-            zh="免費預購正式版，或留下 Email 立即收到 TestFlight 公開測試邀請。閱讀 "
-            zhHans="免费预订正式版，或留下 Email 立即收到 TestFlight 公开测试邀请。阅读 "
-            en="Pre-order free on the App Store, or leave your email for an instant iOS TestFlight invite. Read our "
-            ja="App Store で無料予約するか、メール登録で今すぐ TestFlight 招待を受け取れます。"
-            ko="App Store에서 무료 사전 예약하거나 이메일을 남겨 오늘 바로 TestFlight 초대를 받으세요. "
-          />
+          {isLive ? (
+            <BilingualText
+              zh="在 App Store 免費取得 Savvy，或留下 Email 接收每週無業配新店與產品更新。閱讀 "
+              zhHans="在 App Store 免费获取 Savvy，或留下 Email 接收每周无广新店与产品更新。阅读 "
+              en="Get Savvy free on the App Store, or leave your email for weekly ad-free food spots & updates. Read our "
+              ja="App Store で Savvy を無料入手するか、メール登録で毎週のグルメと最新情報を受け取れます。"
+              ko="App Store에서 Savvy를 무료로 받거나 이메일 등록으로 주간 맛집과 업데이트를 받아보세요. "
+            />
+          ) : cta.testflightDirectEnabled ? (
+            <BilingualText
+              zh="App Store 免費預購（上架自動下載），或留下 Email 接收正式上架通知與每週無業配新店。閱讀 "
+              zhHans="App Store 免费预订（上架自动下载），或留下 Email 接收正式上线通知与每周无广新店。阅读 "
+              en="Pre-order free on the App Store (auto-installs on launch), or leave your email for launch alerts & weekly ad-free spots. Read our "
+              ja="App Store で無料予約するか、メール登録でリリース通知と最新グルメを受け取れます。"
+              ko="App Store 무료 사전 예약 또는 이메일 등록으로 출시 알림과 주간 맛집 소식을 받아보세요. "
+            />
+          ) : (
+            <BilingualText
+              zh="留 Email 接收正式上架通知、候補名額與每週無業配新店清單。閱讀 "
+              zhHans="留 Email 接收正式上线通知、候补名额与每周无广新店清单。閱讀 "
+              en="Leave your email for launch alerts, waitlist updates, and weekly ad-free food spots. Read our "
+              ja="メール登録でリリース通知・順番待ち案内・最新グルメを受け取れます。"
+              ko="이메일을 남기시면 출시 알림과 대기자 안내, 주간 맛집 리스트를 보내드립니다. "
+            />
+          )}
           <a href={hrefWithLang("/privacy", lang)}>
             <BilingualText
               zh="隱私權政策"
@@ -451,29 +474,11 @@ function EarlyAccessFormCard({
             className="sl-btn-launch"
             href={APP_STORE_URL}
             data-swap="appstore-url"
+            data-cta-surface="app_finale"
             target="_blank"
             rel="noopener noreferrer"
           >
-            <BilingualText
-              zh="App Store 免費預購"
-              zhHans="App Store 免费预订"
-              en="Pre-order on App Store"
-              ja="App Store で無料予約"
-              ko="App Store 무료 사전 예약"
-            />
-          </a>
-          <a
-            className="sl-btn-launch-ghost"
-            href={hrefWithLang("/earlyaccess", lang)}
-            data-cta-surface="app_finale_testflight"
-          >
-            <BilingualText
-              zh="TestFlight 搶先試用"
-              zhHans="TestFlight 抢先试用"
-              en="Try on TestFlight"
-              ja="TestFlight で試す"
-              ko="TestFlight 먼저 써보기"
-            />
+            {cta.storePrimaryLabel}
           </a>
         </div>
 
@@ -511,19 +516,37 @@ function EarlyAccessFormCard({
             className="sl-btn-launch-submit"
             disabled={busy || state === "confirmed" || state === "confirmation_unknown"}
           >
-            <BilingualText
-              zh="寄出 TestFlight 邀請"
-              zhHans="发送 TestFlight 邀请"
-              en="Send TestFlight invite"
-              ja="TestFlight 招待を受け取る"
-              ko="TestFlight 초대 받기"
-            />
+            {isLive ? (
+              <BilingualText
+                zh="接收每週新店與更新"
+                zhHans="接收每周新店与更新"
+                en="Email me weekly spots"
+                ja="毎週のグルメを受け取る"
+                ko="주간 맛집·업데이트 받기"
+              />
+            ) : cta.testflightDirectEnabled ? (
+              <BilingualText
+                zh="寄給我通知與連結"
+                zhHans="发给我通知与链接"
+                en="Email me launch alerts"
+                ja="通知とリンクを受け取る"
+                ko="출시 알림·링크 받기"
+              />
+            ) : (
+              <BilingualText
+                zh="加入候補與上架通知"
+                zhHans="加入候补与上线通知"
+                en="Join waitlist & alerts"
+                ja="順番待ち・通知に登録"
+                ko="대기자·출시 알림 신청"
+              />
+            )}
           </button>
         </form>
 
         <div className="sl-early-feedback" role="status" aria-live="polite">
           {message && <p className="sl-early-status">{pickLang(message, lang)}</p>}
-          {showDirectDownload && (
+          {showDirectDownload && cta.testflightDirectEnabled && (
             <a
               className="sl-inline-link"
               href={TESTFLIGHT_URL}
@@ -531,13 +554,7 @@ function EarlyAccessFormCard({
               target="_blank"
               rel="noopener noreferrer"
             >
-              <BilingualText
-                zh="立即開啟 TestFlight 試用 ↗"
-                zhHans="立即打开 TestFlight 试用 ↗"
-                en="Open TestFlight download ↗"
-                ja="TestFlight を開いて試す ↗"
-                ko="TestFlight에서 바로 체험 ↗"
-              />
+              {cta.testflightLabel} ↗
             </a>
           )}
           {state === "preview" && (
@@ -582,13 +599,23 @@ function EarlyAccessFormCard({
           />
         </p>
         <p className="sl-qr-sub">
-          <BilingualText
-            zh="用相機掃描直達 App Store 預購頁"
-            zhHans="用相机扫描直达 App Store 预订页"
-            en="Point your iPhone camera to open Savvy"
-            ja="カメラで読み取って App Store へ"
-            ko="카메라로 스캔해 App Store로 이동"
-          />
+          {isLive ? (
+            <BilingualText
+              zh="用相機掃描直達 App Store 商店頁"
+              zhHans="用相机扫描直达 App Store 商店页"
+              en="Point your iPhone camera to open Savvy"
+              ja="カメラで読み取って App Store へ"
+              ko="카메라로 스캔해 App Store로 이동"
+            />
+          ) : (
+            <BilingualText
+              zh="用相機掃描直達 App Store 預購頁"
+              zhHans="用相机扫描直达 App Store 预订页"
+              en="Point your iPhone camera to open Savvy"
+              ja="カメラで読み取って App Store へ"
+              ko="카메라로 스캔해 App Store로 이동"
+            />
+          )}
         </p>
       </aside>
     </div>
@@ -833,6 +860,7 @@ export function LandingClient() {
   const activeAct = LAUNCH_ACTS[activeActIdx] ?? LAUNCH_ACTS[0];
   const activeClue = DEMO_CLUES[activeClueIdx];
   const isStamped = Boolean(stampedMap[activeClue.id]);
+  const cta = getAppCtaCopy(lang);
 
   useEffect(() => {
     const redirectIfLegacyWorkspaceHash = () => {
@@ -940,42 +968,45 @@ export function LandingClient() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span>
-                <BilingualText
-                  zh="免費預購下載"
-                  zhHans="免费预订下载"
-                  en="Pre-order Free"
-                  ja="無料で予約"
-                  ko="무료 사전 예약"
-                />
-              </span>
+              <span>{cta.storePrimaryLabel}</span>
               <span className="sk-btn-arrow" aria-hidden="true">
                 <ArrowRightIcon />
               </span>
             </a>
-            <a
-              className="sk-btn-earlyaccess"
-              href={hrefWithLang("/earlyaccess", lang)}
-              data-cta-surface="app_hero_testflight"
-            >
-              <span>
-                <BilingualText
-                  zh="TestFlight 搶先試用"
-                  zhHans="TestFlight 抢先试用"
-                  en="Try on TestFlight"
-                  ja="TestFlight で試す"
-                  ko="TestFlight 먼저 써보기"
-                />
-              </span>
-              <span className="sk-btn-earlyaccess-arrow" aria-hidden="true">
-                <ArrowRightIcon />
-              </span>
-            </a>
+            {cta.testflightDirectEnabled ? (
+              <a
+                className="sk-btn-earlyaccess"
+                href={TESTFLIGHT_URL}
+                data-swap="testflight-url"
+                data-cta-surface="app_hero_testflight"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>{cta.testflightLabel}</span>
+                <span className="sk-btn-earlyaccess-arrow" aria-hidden="true">
+                  <ArrowRightIcon />
+                </span>
+              </a>
+            ) : TESTFLIGHT_STATE === "full" ? (
+              <a
+                className="sk-btn-earlyaccess"
+                href={hrefWithLang("/earlyaccess", lang)}
+                data-cta-surface="app_hero_testflight"
+              >
+                <span>{cta.testflightLabel}</span>
+                <span className="sk-btn-earlyaccess-arrow" aria-hidden="true">
+                  <ArrowRightIcon />
+                </span>
+              </a>
+            ) : null}
             <a className="savvy-browse" href={discoveryHref(lang)}>
               <BilingualText zh="先逛美食地圖" zhHans="探索美食地图" en="Explore the map" ja="地図を見る" ko="지도 둘러보기" />
               <ArrowRightIcon />
             </a>
           </div>
+          <p className="sg-mono sl-spec-sub" style={{ marginTop: "0.75rem" }}>
+            {cta.storeSubnote}
+          </p>
         </div>
 
         {/* Full-bleed Hourglass Links -> Map Pins Transformation Conveyor */}
@@ -1549,57 +1580,53 @@ export function LandingClient() {
               <details className="sl-faq-item">
                 <summary className="sl-faq-summary">
                   <span>
-                    <BilingualText
-                      zh="如何預購或用 TestFlight 搶先試用 Savvy？"
-                      zhHans="如何预订或用 TestFlight 抢先试用 Savvy？"
-                      en="How do I pre-order or try Savvy on TestFlight?"
-                      ja="App Store 予約や TestFlight 先行テストの参加方法は？"
-                      ko="App Store 사전 예약 및 TestFlight 체험은 어떻게 하나요?"
-                    />
+                    {APP_RELEASE_STATE === "live" ? (
+                      <BilingualText
+                        zh="如何取得 Savvy 或加入 TestFlight 測試？"
+                        zhHans="如何获取 Savvy 或加入 TestFlight 测试？"
+                        en="How do I get Savvy or try TestFlight?"
+                        ja="Savvy の入手方法や TestFlight 参加方法は？"
+                        ko="Savvy 이용 및 TestFlight 체험 방법은?"
+                      />
+                    ) : (
+                      <BilingualText
+                        zh="如何預購或用 TestFlight 搶先試用 Savvy？"
+                        zhHans="如何预订或用 TestFlight 抢先试用 Savvy？"
+                        en="How do I pre-order or try Savvy on TestFlight?"
+                        ja="App Store 予約や TestFlight 先行テストの参加方法は？"
+                        ko="App Store 사전 예약 및 TestFlight 체험은 어떻게 하나요?"
+                      />
+                    )}
                   </span>
                   <PlusIcon />
                 </summary>
                 <div className="sl-faq-answer">
                   <p>
-                    <BilingualText zh="你可以前往 " zhHans="你可以前往 " en="Pre-order for free on the " ja="" ko="" />
                     <a
                       href={APP_STORE_URL}
                       data-swap="appstore-url"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      <BilingualText
-                        zh="Apple App Store 免費預購 Savvy"
-                        zhHans="Apple App Store 免费预订 Savvy"
-                        en="Apple App Store"
-                        ja="Apple App Store で無料予約"
-                        ko="Apple App Store 무료 사전 예약"
-                      />
+                      {cta.storePrimaryLabel}
                     </a>
-                    <BilingualText
-                      zh="（正式上架日自動下載）；如果想今天先安裝體驗，可直接加入 "
-                      zhHans="（正式上线日自动下载）；如果想今天先安装体验，可直接加入 "
-                      en=" (downloads automatically on launch day), or install today via "
-                      ja="（公開日に自動ダウンロード）できるほか、今すぐ試したい方は "
-                      ko=" (출시일 자동 다운로드) 또는 지금 바로 "
-                    />
-                    <a
-                      href={TESTFLIGHT_URL}
-                      data-swap="testflight-url"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <BilingualText
-                        zh="iOS TestFlight 公開測試"
-                        zhHans="iOS TestFlight 公开测试"
-                        en="iOS TestFlight"
-                        ja="iOS TestFlight"
-                        ko="iOS TestFlight"
-                      />
-                    </a>
-                    <BilingualText zh=" 或前往 " zhHans=" 或前往 " en=" or " ja="、または " ko=" 및 " />
+                    {" · "}
+                    {cta.storeSubnote}
+                    {cta.testflightDirectEnabled ? (
+                      <>
+                        {" · "}
+                        <a
+                          href={TESTFLIGHT_URL}
+                          data-swap="testflight-url"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {cta.testflightLabel}
+                        </a>
+                      </>
+                    ) : null}
+                    {" · "}
                     <a href={hrefWithLang("/earlyaccess", lang)}>/earlyaccess</a>
-                    <BilingualText zh=" 領取邀請連結。" zhHans=" 获取邀请链接。" en=" for your invite link." ja=" からご参加いただけます。" ko="에서 초대 링크를 받으세요." />
                   </p>
                 </div>
               </details>
@@ -1622,16 +1649,35 @@ export function EarlyAccessPageClient() {
   const emailId = `${uid}-ea-email`;
   const { state, busy, message, showDirectDownload, handleSubmit, clearFeedbackOnInput } =
     useTestListSignup(lang, "earlyaccess");
+  const cta = getAppCtaCopy(lang);
+  const isLive = APP_RELEASE_STATE === "live";
+  const badgeText = isLive
+    ? cta.testflightDirectEnabled
+      ? "iOS App · TestFlight"
+      : "iOS App"
+    : cta.testflightDirectEnabled
+      ? "TestFlight · Pre-Order"
+      : "Pre-Order · Waitlist";
 
   return (
     <main className="sl-ea-page" id="main-content">
-      <DocumentTitleSync
-        zh="加入 Savvy TestFlight 搶先測試 · App Store 免費預購"
-        zhHans="加入 Savvy TestFlight 抢先测试 · App Store 免费预订"
-        en="Savvy Early Access: Try on TestFlight & Pre-Order on App Store"
-        ja="Savvy 先行テスト参加 · TestFlight & App Store 予約"
-        ko="Savvy 얼리 액세스 · TestFlight 체험 및 App Store 사전 예약"
-      />
+      {isLive ? (
+        <DocumentTitleSync
+          zh="Savvy for iOS · App Store 免費取得與最新測試版"
+          zhHans="Savvy for iOS · App Store 免费获取与最新测试版"
+          en="Savvy for iOS: Get on the App Store & Optional TestFlight Beta"
+          ja="Savvy for iOS · App Store 入手と最新ベータ"
+          ko="Savvy for iOS · App Store 및 TestFlight 베타"
+        />
+      ) : (
+        <DocumentTitleSync
+          zh="加入 Savvy TestFlight 搶先測試 · App Store 免費預購"
+          zhHans="加入 Savvy TestFlight 抢先测试 · App Store 免费预订"
+          en="Savvy Early Access: Try on TestFlight & Pre-Order on App Store"
+          ja="Savvy 先行テスト参加 · TestFlight & App Store 予約"
+          ko="Savvy 얼리 액세스 · TestFlight 체험 및 App Store 사전 예약"
+        />
+      )}
 
       <div className="sl-ea-shell">
         <a className="sl-ea-back" href={hrefWithLang("/app", lang)}>
@@ -1658,27 +1704,129 @@ export function EarlyAccessPageClient() {
               className="sl-ea-icon"
             />
             <span className="sl-ea-brand-name">Savvy</span>
-            <span className="sg-mono sl-ea-badge">TestFlight</span>
+            <span className="sg-mono sl-ea-badge">{badgeText}</span>
           </div>
 
           <h1 id="sl-ea-title" className="sl-ea-title">
-            <BilingualText
-              zh="搶先試用 Savvy"
-              zhHans="抢先试用 Savvy"
-              en="Try Savvy early"
-              ja="Savvy を先行体験"
-              ko="Savvy 먼저 체험하기"
-            />
+            {isLive ? (
+              <BilingualText
+                zh="取得 Savvy for iOS"
+                zhHans="获取 Savvy for iOS"
+                en="Get Savvy for iOS"
+                ja="Savvy for iOS を入手"
+                ko="Savvy for iOS 받기"
+              />
+            ) : (
+              <BilingualText
+                zh="搶先試用 Savvy"
+                zhHans="抢先试用 Savvy"
+                en="Try Savvy early"
+                ja="Savvy を先行体験"
+                ko="Savvy 먼저 체험하기"
+              />
+            )}
           </h1>
 
-          <p id={descId} className="sl-ea-lead">
-            <BilingualText
-              zh="輸入 Email，送出後我們立刻透過信件寄出 iOS TestFlight 下載邀請連結。閱讀 "
-              zhHans="输入 Email，提交后我们立刻通过邮件发送 iOS TestFlight 下载邀请链接。阅读 "
-              en="Enter your email and we’ll send your iOS TestFlight invite link right away. Read our "
-              ja="メールアドレスを入力すると、iOS TestFlight 招待リンクをすぐメールでお届けします。"
-              ko="이메일을 입력하면 iOS TestFlight 초대 링크를 바로 메일로 보내드립니다. "
-            />
+          <p className="sl-ea-lead">
+            {isLive ? (
+              cta.testflightDirectEnabled ? (
+                <BilingualText
+                  zh="Savvy 已在 App Store 正式上架，免費取得立即使用；也可選擇加入 TestFlight 搶先體驗新版功能。"
+                  zhHans="Savvy 已在 App Store 正式上线，免费获取立即使用；也可选择加入 TestFlight 抢先体验新版功能。"
+                  en="Savvy is live on the App Store — get it free on iOS today, or optionally try upcoming builds on TestFlight."
+                  ja="Savvy は App Store で配信中です。今すぐ無料で入手でき、希望者は TestFlight で最新ベータも試せます。"
+                  ko="Savvy가 App Store에 정식 출시되었습니다. 지금 iOS에서 무료로 받고, 원하시면 TestFlight로 최신 베타도 체험해 보세요."
+                />
+              ) : (
+                <BilingualText
+                  zh="Savvy 已在 App Store 正式上架，現在即可免費取得並開始建立你的城市美食地圖。"
+                  zhHans="Savvy 已在 App Store 正式上线，现在即可免费获取并开始建立你的城市美食地图。"
+                  en="Savvy is live on the App Store — get it free on iOS today and start building your city food map."
+                  ja="Savvy は App Store で配信中です。今すぐ無料で入手して、あなただけのグルメマップを作りましょう。"
+                  ko="Savvy가 App Store에 정식 출시되었습니다. 지금 iOS에서 무료로 받고 나만의 맛집 지도를 만들어 보세요."
+                />
+              )
+            ) : cta.testflightDirectEnabled ? (
+              <BilingualText
+                zh="今日即可用 iOS TestFlight 立即安裝試用，並同步在 App Store 免費預購（上架自動下載）。"
+                zhHans="今天即可用 iOS TestFlight 立即安装试用，并同步在 App Store 免费预订（上架自动下载）。"
+                en="Install today via public iOS TestFlight and pre-order free on the App Store (auto-installs on launch)."
+                ja="公開 iOS TestFlight で今すぐ試用し、App Store で無料予約（配信日に自動インストール）できます。"
+                ko="오늘 바로 iOS TestFlight로 체험하고 App Store에서 무료 사전 예약(출시일 자동 설치)하세요."
+              />
+            ) : (
+              cta.testflightLabel
+            )}
+          </p>
+
+          <div className="sl-ea-download-links" style={{ marginTop: "16px" }}>
+            {cta.testflightDirectEnabled ? (
+              <>
+                <a
+                  className={isLive ? "sl-btn-ghost sl-ea-download-btn" : "sl-btn-primary sl-ea-download-btn"}
+                  href={TESTFLIGHT_URL}
+                  data-swap="testflight-url"
+                  data-cta-surface="earlyaccess_direct_testflight"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {cta.testflightLabel} ↗
+                </a>
+                <a
+                  className={isLive ? "sl-btn-primary sl-ea-download-btn" : "sl-btn-ghost sl-ea-download-btn"}
+                  href={APP_STORE_URL}
+                  data-swap="appstore-url"
+                  data-cta-surface="earlyaccess_appstore"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {cta.storePrimaryLabel} ↗
+                </a>
+              </>
+            ) : (
+              <a
+                className="sl-btn-primary sl-ea-download-btn"
+                href={APP_STORE_URL}
+                data-swap="appstore-url"
+                data-cta-surface="earlyaccess_appstore"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {cta.storePrimaryLabel} ↗
+              </a>
+            )}
+          </div>
+
+          <p className="sg-mono sl-spec-sub" style={{ marginTop: "10px" }}>
+            {cta.storeSubnote} · {cta.iosOnlyBadge}
+          </p>
+
+          <p id={descId} className="sl-ea-lead" style={{ marginTop: "16px" }}>
+            {isLive ? (
+              <BilingualText
+                zh="選填 Email：接收每週無業配新店清單與功能更新通知。閱讀 "
+                zhHans="选填 Email：接收每周无广新店清单与功能更新通知。阅读 "
+                en="Optional email: get weekly ad-free food picks and product updates. Read our "
+                ja="任意メール登録：毎週のPRなしグルメとアップデート情報をお届けします。"
+                ko="선택 이메일: 주간 광고 없는 맛집 리스트와 업데이트 소식을 받아보세요. "
+              />
+            ) : cta.testflightDirectEnabled ? (
+              <BilingualText
+                zh="選填 Email：接收正式上架提醒與每週無業配新店清單。閱讀 "
+                zhHans="选填 Email：接收正式上线提醒与每周无广新店清单。阅读 "
+                en="Optional email: get launch-day reminders and weekly ad-free food picks. Read our "
+                ja="任意メール登録：リリース通知と毎週のPRなしグルメをお届けします。"
+                ko="선택 이메일: 출시 알림과 주간 광고 없는 맛집 리스트를 받아보세요. "
+              />
+            ) : (
+              <BilingualText
+                zh="留 Email 加入候補名單，有新名額或正式上架時第一時間通知你。閱讀 "
+                zhHans="留 Email 加入候补名单，有新名额或正式上线时第一时间通知你。阅读 "
+                en="Leave your email for the waitlist — we’ll notify you as soon as seats open or on launch day. Read our "
+                ja="メールアドレスを登録すると、空き枠やリリース時にすぐお知らせします。"
+                ko="이메일을 남기시면 추가 자리 오픈 및 출시 시 가장 먼저 알려드립니다. "
+              />
+            )}
             <a href={hrefWithLang("/privacy", lang)}>
               <BilingualText
                 zh="隱私權政策"
@@ -1695,6 +1843,7 @@ export function EarlyAccessPageClient() {
             action="/api/test-list"
             onSubmit={handleSubmit}
             className="sl-ea-form"
+            style={{ marginTop: "14px" }}
             aria-labelledby="sl-ea-title"
           >
             <label htmlFor={emailId} className="sl-ea-label">
@@ -1710,7 +1859,6 @@ export function EarlyAccessPageClient() {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              autoFocus
               placeholder={pickLang(ARIA_TEXT.emailPlaceholder, lang)}
               maxLength={254}
               required
@@ -1725,13 +1873,31 @@ export function EarlyAccessPageClient() {
               className="sl-btn-primary sl-ea-submit"
               disabled={busy || state === "confirmed" || state === "confirmation_unknown"}
             >
-              <BilingualText
-                zh="寄出 TestFlight 邀請"
-                zhHans="发送 TestFlight 邀请"
-                en="Send TestFlight invite"
-                ja="TestFlight 招待を受け取る"
-                ko="TestFlight 초대 받기"
-              />
+              {isLive ? (
+                <BilingualText
+                  zh="訂閱每週新店與更新"
+                  zhHans="订阅每周新店与更新"
+                  en="Send weekly picks & updates"
+                  ja="毎週のグルメを受け取る"
+                  ko="주간 맛집·업데이트 받기"
+                />
+              ) : cta.testflightDirectEnabled ? (
+                <BilingualText
+                  zh="接收上架通知與連結"
+                  zhHans="接收上线通知与链接"
+                  en="Send launch alerts & link"
+                  ja="リリース通知とリンクを受け取る"
+                  ko="출시 알림 및 링크 받기"
+                />
+              ) : (
+                <BilingualText
+                  zh="加入候補名單"
+                  zhHans="加入候补名单"
+                  en="Join waitlist"
+                  ja="順番待ちに登録"
+                  ko="대기자 명단 등록"
+                />
+              )}
             </button>
           </form>
 
@@ -1739,22 +1905,18 @@ export function EarlyAccessPageClient() {
             {message && <p className="sl-ea-status">{pickLang(message, lang)}</p>}
             {showDirectDownload && (
               <div className="sl-ea-download-links">
-                <a
-                  className="sl-btn-primary sl-ea-download-btn"
-                  href={TESTFLIGHT_URL}
-                  data-swap="testflight-url"
-                  data-cta-surface="earlyaccess_confirmed"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <BilingualText
-                    zh="立即開啟 TestFlight 試用 ↗"
-                    zhHans="立即打开 TestFlight 试用 ↗"
-                    en="Open TestFlight download ↗"
-                    ja="TestFlight を開いて試す ↗"
-                    ko="TestFlight에서 바로 체험 ↗"
-                  />
-                </a>
+                {cta.testflightDirectEnabled && (
+                  <a
+                    className="sl-inline-link"
+                    href={TESTFLIGHT_URL}
+                    data-swap="testflight-url"
+                    data-cta-surface="earlyaccess_confirmed"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {cta.testflightLabel} ↗
+                  </a>
+                )}
                 <a
                   className="sl-inline-link"
                   href={APP_STORE_URL}
@@ -1763,13 +1925,7 @@ export function EarlyAccessPageClient() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <BilingualText
-                    zh="同時前往 App Store 免費預購 ↗"
-                    zhHans="同时前往 App Store 免费预订 ↗"
-                    en="Pre-order on the App Store ↗"
-                    ja="App Store で無料予約 ↗"
-                    ko="App Store 무료 사전 예약 ↗"
-                  />
+                  {cta.storePrimaryLabel} ↗
                 </a>
               </div>
             )}

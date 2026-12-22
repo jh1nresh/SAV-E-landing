@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import TestList from "../../../TestList";
+import { getAppCtaCopy } from "../../../../lib/release-state.mjs";
 import { APP_STORE_URL } from "../../../site";
 import {
   EN_GUIDE_ROOT,
@@ -181,13 +182,12 @@ export default async function EnglishGuidePage({ params }: Props) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Pre-Order on the App Store ↗
+              {getAppCtaCopy("en").storePrimaryLabel} ↗
             </a>
             <TestList guideSlug={slug} lang="en" />
           </div>
           <p className="guide-small">
-            No private collections are uploaded on this website. Enter your email to get the iOS
-            TestFlight invite and launch updates.
+            {getAppCtaCopy("en").storeSubnote} No private collections are uploaded on this website.
           </p>
         </aside>
       </article>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
+import { APP_RELEASE_STATE, getAppCtaCopy } from "../lib/release-state.mjs";
 import { APP_STORE_URL, TESTFLIGHT_URL, hrefWithLang, pickLang, type SiteLang } from "./site";
 import { useSiteLang } from "./SiteChrome";
 import "./test-list.css";
@@ -21,6 +22,13 @@ const feedback: Record<string, LangMap> = {
     en: "Your iOS TestFlight invite email is on the way. You can also open TestFlight or pre-order below.",
     ja: "iOS TestFlight の招待メールを送信しました。下のリンクからも今すぐ試用・予約できます。",
     ko: "iOS TestFlight 초대 이메일을 보냈습니다. 아래 링크에서도 바로 체험하거나 사전 예약할 수 있습니다.",
+  },
+  confirmedWaitlist: {
+    "zh-Hant": "已收到登記！我們會在開放名額或正式上架時第一時間通知你。",
+    "zh-Hans": "已收到登记！我们会在开放名额或正式上架时第一时间通知你。",
+    en: "You're on the list! We'll email you as soon as spots open or launch updates arrive.",
+    ja: "登録を受け付けました。空き枠や公開案内が届き次第メールでお知らせします。",
+    ko: "대기 등록이 완료되었습니다. 자리가 열리거나 출시 소식이 있으면 바로 안내해 드릴게요.",
   },
   confirmation_pending: {
     "zh-Hant": "已收到報名。暫時無法確認寄信結果，你可以稍後重試。",
@@ -81,6 +89,13 @@ const UI_COPY = {
     ja: "メールアドレスを入力すると、iOS TestFlight 招待リンクと App Store 予約・公開案内をお届けします。",
     ko: "이메일을 입력하면 iOS TestFlight 초대 링크와 App Store 사전 예약·출시 소식을 바로 보내드립니다.",
   },
+  subcopyWaitlist: {
+    "zh-Hant": "留下 Email，第一時間收到名額開放與上架通知（免費版可收藏 15 個地點，Pro 年訂享 7 天免費試用）。",
+    "zh-Hans": "留下 Email，第一时间收到名额开放与上架通知（免费版可收藏 15 个地点，Pro 年订享 7 天免费试用）。",
+    en: "Enter your email to join the waitlist and get iOS launch updates (Free includes 15 saved places; Pro includes a 7-day trial).",
+    ja: "メールアドレスを登録すると、空き枠や iOS 公開案内をお届けします（無料版15スポット、Proは7日間無料体験）。",
+    ko: "이메일을 남기시면 자리 오픈 및 iOS 출시 소식을 안내해 드립니다 (무료 15곳, Pro 7일 무료 체험).",
+  },
   privacy: {
     "zh-Hant": "隱私權政策",
     "zh-Hans": "隐私政策",
@@ -134,6 +149,8 @@ export type TestListProps = {
 export default function TestList({ city, guideSlug, lang }: TestListProps = {}) {
   const { lang: siteLang } = useSiteLang();
   const activeLang: SiteLang = lang ?? siteLang;
+  const appCta = getAppCtaCopy(activeLang);
+  const tfOpen = appCta.testflightDirectEnabled;
   const id = useId();
   const titleId = `${id}-test-list-title`;
   const aboutId = `${id}-test-list-about`;
@@ -141,8 +158,20 @@ export default function TestList({ city, guideSlug, lang }: TestListProps = {}) 
   const dialog = useRef<HTMLDialogElement>(null);
   const [state, setState] = useState("");
   const busy = state === "submitting";
-  const message = feedback[state];
+  const message =
+    state === "confirmed" && !tfOpen ? feedback.confirmedWaitlist : feedback[state];
   const showDirectDownload = state === "confirmed" || state === "preview";
+  const launchLabel = tfOpen ? pickLang(UI_COPY.launch, activeLang) : appCta.testflightLabel;
+  const storeLinkLabel =
+    APP_RELEASE_STATE === "prelaunch"
+      ? pickLang(UI_COPY.preOrder, activeLang)
+      : `${appCta.storePrimaryLabel} ↗`;
+  const badgeLabel =
+    APP_RELEASE_STATE === "live"
+      ? "Savvy · iOS"
+      : tfOpen
+        ? "TestFlight · Pre-Order"
+        : "iOS · Pre-Order";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -182,17 +211,18 @@ export default function TestList({ city, guideSlug, lang }: TestListProps = {}) 
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
       >
-        {pickLang(UI_COPY.launch, activeLang)}
+        {launchLabel}
       </button>
       <dialog ref={dialog} className="test-list-dialog" aria-labelledby={titleId}>
         <div className="test-list-brand">
           <img src="/assets/icon.png" width={36} height={36} alt="" className="test-list-icon" />
           <span className="test-list-brand-name">Savvy</span>
-          <span className="test-list-badge">TestFlight · Pre-Order</span>
+          <span className="test-list-badge">{badgeLabel}</span>
         </div>
-        <h2 id={titleId}>{pickLang(UI_COPY.launch, activeLang)}</h2>
+        <h2 id={titleId}>{launchLabel}</h2>
         <p id={aboutId} className="test-list-subcopy">
-          {pickLang(UI_COPY.subcopy, activeLang)}{" "}
+          {pickLang(tfOpen ? UI_COPY.subcopy : UI_COPY.subcopyWaitlist, activeLang)}{" "}
+          {appCta.storeSubnote}{" "}
           <a href={hrefWithLang("/privacy", activeLang)}>{pickLang(UI_COPY.privacy, activeLang)}</a>
         </p>
         <form method="post" action="/api/test-list" onSubmit={submit} aria-labelledby={titleId}>
@@ -226,7 +256,7 @@ export default function TestList({ city, guideSlug, lang }: TestListProps = {}) 
               type="submit"
               disabled={busy || ["confirmed", "confirmation_unknown"].includes(state)}
             >
-              {pickLang(UI_COPY.launch, activeLang)}
+              {launchLabel}
             </button>
           </div>
         </form>
@@ -236,14 +266,16 @@ export default function TestList({ city, guideSlug, lang }: TestListProps = {}) 
           )}
           {showDirectDownload && (
             <>
-              <a
-                className="test-list-download"
-                href={TESTFLIGHT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {pickLang(UI_COPY.download, activeLang)}
-              </a>
+              {tfOpen && (
+                <a
+                  className="test-list-download"
+                  href={TESTFLIGHT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {pickLang(UI_COPY.download, activeLang)}
+                </a>
+              )}
               <a
                 className="test-list-aux-link"
                 href={APP_STORE_URL}
@@ -251,7 +283,7 @@ export default function TestList({ city, guideSlug, lang }: TestListProps = {}) 
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {pickLang(UI_COPY.preOrder, activeLang)}
+                {storeLinkLabel}
               </a>
             </>
           )}

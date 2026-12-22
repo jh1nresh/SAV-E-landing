@@ -1,4 +1,5 @@
 import { appendAppleCampaignParams } from "./app-store-attribution.mjs";
+import { TESTFLIGHT_URL, getAppCtaCopy } from "./release-state.mjs";
 import {
   DEFAULT_SHARE_OG_IMAGE_URL,
   SHARED_PLACE_CSS,
@@ -741,6 +742,7 @@ function fallbackCardContent(
   kind: "empty" | "not_found" | "expired" | "invalid" | "error",
   en: boolean,
 ) {
+  const cta = getAppCtaCopy(en ? "en" : "zh-Hant");
   if (kind === "empty") {
     return {
       status: 200,
@@ -767,8 +769,8 @@ function fallbackCardContent(
       title: en ? "Temporarily unavailable | Savvy" : "暫時無法載入清單｜Savvy",
       heading: en ? "Could not load this shared list right now" : "暫時無法載入這份清單",
       body: en
-        ? "Please refresh in a moment, open the link in Safari, or get Savvy for iOS."
-        : "請稍後重新整理、改用 Safari 開啟此連結，或直接下載 Savvy iOS App。",
+        ? `Please refresh in a moment, open the link in Safari, or ${cta.storePrimaryLabel}.`
+        : `請稍後重新整理、改用 Safari 開啟此連結，或前往 ${cta.storePrimaryLabel}。`,
     };
   }
   return {
@@ -776,8 +778,8 @@ function fallbackCardContent(
     title: en ? "Shared list unavailable | Savvy" : "找不到這個分享清單｜Savvy",
     heading: en ? "This shared list link is unavailable" : "找不到這個分享清單連結",
     body: en
-      ? "This list link may be too long, incomplete, or malformed. Ask your friend to re-share a short link from Savvy, or get Savvy for iOS below."
-      : "清單連結可能過長、不完整或格式有誤。請朋友從 Savvy 重新分享短連結，或直接下載 Savvy iOS App 瀏覽無業配美食地圖。",
+      ? `This list link may be too long, incomplete, or malformed. Ask your friend to re-share a short link from Savvy, or ${cta.storePrimaryLabel} below.`
+      : `清單連結可能過長、不完整或格式有誤。請朋友從 Savvy 重新分享短連結，或前往 ${cta.storePrimaryLabel} 瀏覽無業配美食地圖。`,
   };
 }
 
@@ -809,6 +811,11 @@ export function renderSharedListHtml(options: RenderSharedListOptions): {
     lineBodyZh: "切換到 Safari 即可用 Savvy App Clip 預覽或一鍵收藏整份清單。",
   });
   const emailCaptureHtml = renderEmailCaptureSection(en, resolvedCode);
+  const cta = getAppCtaCopy(en ? "en" : "zh-Hant");
+  const testflightHref = cta.testflightDirectEnabled ? TESTFLIGHT_URL : `${SITE_ORIGIN}/earlyaccess`;
+  const testflightTarget = cta.testflightDirectEnabled
+    ? ' target="_blank" rel="noopener noreferrer"'
+    : "";
 
   if (options.resolution.kind !== "ok") {
     const info = fallbackCardContent(options.resolution.kind, en);
@@ -816,13 +823,16 @@ export function renderSharedListHtml(options: RenderSharedListOptions): {
       <h1>${escapeHtml(info.heading)}</h1>
       <p class="addr">${escapeHtml(info.body)}</p>
       <div class="actions">
-        <a class="btn btn-primary" href="${escapeHtml(attributedAppStoreUrl)}" target="_blank" rel="noopener noreferrer">${
-          en ? "Get Savvy on iOS" : "前往 App Store 免費預購"
-        }</a>
-        <a class="btn btn-secondary" href="${SITE_ORIGIN}/explore">${
-          en ? "Explore Ad-Free Food Map" : "逛無業配創作者美食地圖"
-        }</a>
+        <a class="btn btn-primary" href="${escapeHtml(attributedAppStoreUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cta.storePrimaryLabel)}</a>
+        ${
+          cta.testflightDirectEnabled
+            ? `<a class="btn btn-secondary" href="${escapeHtml(TESTFLIGHT_URL)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cta.testflightLabel)}</a>`
+            : `<a class="btn btn-secondary" href="${SITE_ORIGIN}/explore">${
+                en ? "Explore Ad-Free Food Map" : "逛無業配創作者美食地圖"
+              }</a>`
+        }
       </div>
+      <p class="verified">${escapeHtml(cta.storeSubnote)} · ${escapeHtml(cta.iosOnlyBadge)}</p>
     </article>
 
     ${inAppNotice}
@@ -830,7 +840,8 @@ export function renderSharedListHtml(options: RenderSharedListOptions): {
     ${emailCaptureHtml}
 
     <nav class="footer-links" aria-label="Savvy links">
-      <a href="${SITE_ORIGIN}/earlyaccess">${en ? "Join iOS TestFlight" : "加入 TestFlight 搶先試用"}</a>
+      <a href="${escapeHtml(testflightHref)}"${testflightTarget}>${escapeHtml(cta.testflightLabel)}</a>
+      <a href="${SITE_ORIGIN}/explore">${en ? "Explore Food Map" : "無業配創作者美食地圖"}</a>
       <a href="${SITE_ORIGIN}/">${en ? "Savvy Home" : "回到 Savvy 首頁"}</a>
     </nav>`;
 
@@ -922,10 +933,14 @@ export function renderSharedListHtml(options: RenderSharedListOptions): {
         <a class="btn btn-primary" href="${escapeHtml(deepLinkUrl)}">${
           en ? "Open List in Savvy" : "在 Savvy 中開啟清單"
         }</a>
-        <a class="btn btn-secondary" href="${escapeHtml(attributedAppStoreUrl)}" target="_blank" rel="noopener noreferrer">${
-          en ? "Get Savvy on iOS" : "下載 Savvy iOS App"
-        }</a>
+        ${
+          cta.testflightDirectEnabled
+            ? `<a class="btn btn-secondary" href="${escapeHtml(TESTFLIGHT_URL)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cta.testflightLabel)}</a>`
+            : ""
+        }
+        <a class="btn btn-secondary" href="${escapeHtml(attributedAppStoreUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cta.storePrimaryLabel)}</a>
       </div>
+      <p class="verified">${escapeHtml(cta.storeSubnote)} · ${escapeHtml(cta.iosOnlyBadge)}</p>
     </article>
 
     ${inAppNotice}
@@ -933,10 +948,8 @@ export function renderSharedListHtml(options: RenderSharedListOptions): {
     ${emailCaptureHtml}
 
     <nav class="footer-links" aria-label="Savvy links">
-      <a href="${escapeHtml(attributedAppStoreUrl)}" target="_blank" rel="noopener noreferrer">${
-        en ? "App Store Pre-Order" : "App Store 免費預購"
-      }</a>
-      <a href="${SITE_ORIGIN}/earlyaccess">${en ? "Join iOS Beta" : "加入 TestFlight 測試"}</a>
+      <a href="${escapeHtml(attributedAppStoreUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cta.storePrimaryLabel)}</a>
+      <a href="${escapeHtml(testflightHref)}"${testflightTarget}>${escapeHtml(cta.testflightLabel)}</a>
     </nav>`;
 
   return {
