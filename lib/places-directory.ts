@@ -441,45 +441,42 @@ function extractRoadTokens(compactAddr: string): string[] {
   return matches ? Array.from(new Set(matches)) : [];
 }
 
-function isSamePhysicalPlace(
-  entry: DirectoryEntry,
-  entryBaseCompact: string,
-  entryBranchCompact: string,
-  entryAddrCompact: string,
-  candidate: VerifiedDedupCandidate,
+export function areSamePhysicalPlace(
+  a: VerifiedDedupCandidate,
+  b: VerifiedDedupCandidate,
 ): boolean {
   // Exact full-name match with identical (or both empty) branch
-  if (entry.nameCompact === candidate.nameCompact) {
-    if (entryBranchCompact || !entryAddrCompact || !candidate.addressCompact) {
+  if (a.nameCompact === b.nameCompact) {
+    if (a.branchCompact || b.branchCompact || !a.addressCompact || !b.addressCompact) {
       return true;
     }
-    const entryRoads = extractRoadTokens(entryAddrCompact);
-    const candRoads = extractRoadTokens(candidate.addressCompact);
-    if (entryRoads.length === 0 || candRoads.length === 0) return true;
-    return entryRoads.some((r) => candRoads.includes(r));
+    const aRoads = extractRoadTokens(a.addressCompact);
+    const bRoads = extractRoadTokens(b.addressCompact);
+    if (aRoads.length === 0 || bRoads.length === 0) return true;
+    return aRoads.some((r) => bRoads.includes(r));
   }
 
-  if (!entryBaseCompact || entryBaseCompact !== candidate.baseNameCompact) {
+  if (!a.baseNameCompact || a.baseNameCompact !== b.baseNameCompact) {
     return false;
   }
 
   // Both specify a branch: only same place if branch matches
-  if (entryBranchCompact && candidate.branchCompact) {
-    return entryBranchCompact === candidate.branchCompact;
+  if (a.branchCompact && b.branchCompact) {
+    return a.branchCompact === b.branchCompact;
   }
 
   // Only one side specifies a branch: require branch-stem or road-level location evidence
-  const specificBranch = entryBranchCompact || candidate.branchCompact;
-  const otherAddr = entryBranchCompact ? candidate.addressCompact : entryAddrCompact;
+  const specificBranch = a.branchCompact || b.branchCompact;
+  const otherAddr = a.branchCompact ? b.addressCompact : a.addressCompact;
   const branchStem = specificBranch.replace(BRANCH_SUFFIX_RE, "");
   if (branchStem.length >= 2 && otherAddr && otherAddr.includes(branchStem)) {
     return true;
   }
-  if (entryAddrCompact && candidate.addressCompact) {
-    const entryRoads = extractRoadTokens(entryAddrCompact);
-    const candRoads = extractRoadTokens(candidate.addressCompact);
-    if (entryRoads.length > 0 && candRoads.length > 0) {
-      return entryRoads.some((r) => candRoads.includes(r));
+  if (a.addressCompact && b.addressCompact) {
+    const aRoads = extractRoadTokens(a.addressCompact);
+    const bRoads = extractRoadTokens(b.addressCompact);
+    if (aRoads.length > 0 && bRoads.length > 0) {
+      return aRoads.some((r) => bRoads.includes(r));
     }
   }
   return false;
@@ -589,11 +586,13 @@ export function searchDirectoryRows(options: DirectoryRowSearchOptions): Directo
           : undefined);
       if (candidates && candidates.length > 0) {
         const entryAddrCompact = compactDirectoryText(`${entry.district ?? ""} ${entry.address ?? ""}`);
-        if (
-          candidates.some((cand) =>
-            isSamePhysicalPlace(entry, entryBaseCompact, entryBranchCompact, entryAddrCompact, cand),
-          )
-        ) {
+        const entryCandidate: VerifiedDedupCandidate = {
+          nameCompact: entry.nameCompact,
+          baseNameCompact: entryBaseCompact,
+          branchCompact: entryBranchCompact,
+          addressCompact: entryAddrCompact,
+        };
+        if (candidates.some((cand) => areSamePhysicalPlace(entryCandidate, cand))) {
           continue;
         }
       }

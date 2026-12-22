@@ -432,4 +432,42 @@ test("PR1 review invariants: transit line names never override Taipei city, enOn
     osakaNankoRes.suggestions.every((s) => s.city === "osaka"),
     `expected Osaka suggestions for 大阪南港咖啡, got: ${osakaNankoRes.suggestions.map((s) => s.city).join(",")}`,
   );
+
+  // 6. Non-Taiwan guide (Okinawa whale watching mentioning 那霸三重城港) must stay in okinawa, never new_taipei
+  const okinawaNewTaipei = await engine.searchCleanReviews({
+    q: "沖繩冬季賞鯨",
+    city: "new_taipei",
+    lang: "zh-Hant",
+    limit: 10,
+    allowUpstreamFallback: false,
+  });
+  assert.equal(
+    okinawaNewTaipei.results.some((r) => r.name.includes("賞鯨")),
+    false,
+    "Okinawa tours mentioning 三重城港 must not be classified as new_taipei",
+  );
+  const okinawaSelf = await engine.searchCleanReviews({
+    q: "沖繩冬季賞鯨",
+    city: "okinawa",
+    lang: "zh-Hant",
+    limit: 10,
+    allowUpstreamFallback: false,
+  });
+  assert.ok(
+    okinawaSelf.results.some((r) => r.city === "okinawa"),
+    "Okinawa whale-watching tours must be searchable under city=okinawa",
+  );
+
+  // 7. Distinct editorial branch (福州世祖胡椒餅（饒河夜市）at 饒河街249號) must not be absorbed into 重慶南路 branch
+  const pepperBunRes = await engine.searchCleanReviews({
+    q: "福州世祖胡椒餅 饒河",
+    city: "taipei",
+    lang: "zh-Hant",
+    limit: 10,
+    allowUpstreamFallback: false,
+  });
+  assert.ok(
+    pepperBunRes.results.some((r) => r.name.includes("饒河") || (r.district ?? "").includes("饒河")),
+    "Raohe branch of 福州世祖胡椒餅 must remain searchable separately from Chongqing South Rd branch",
+  );
 });

@@ -175,6 +175,32 @@ test("test-list confirmation email adapts cleanly to TESTFLIGHT_STATE=full waitl
   assert.ok(waitlistHtml.includes("WAITLIST · PRE-ORDER"));
   assert.match(waitlistText, /候補名單/);
 
+  const prelaunchClosedText = confirmationTextFor(TESTFLIGHT_URL, APP_STORE_URL, null, {
+    releaseState: "prelaunch",
+    testflightState: "closed",
+  });
+  const prelaunchClosedHtml = confirmationHtml(undefined, {
+    releaseState: "prelaunch",
+    testflightState: "closed",
+  });
+  assert.equal(prelaunchClosedText.includes(TESTFLIGHT_URL), false);
+  assert.match(prelaunchClosedText, /免費預購/);
+  assert.doesNotMatch(prelaunchClosedText, /立即下載|Get Savvy on the Apple App Store/);
+  assert.ok(prelaunchClosedHtml.includes("APP STORE · PRE-ORDER"));
+  assert.match(prelaunchClosedHtml, /Pre-order free on the Apple App Store/);
+
+  const liveOpenText = confirmationTextFor(TESTFLIGHT_URL, APP_STORE_URL, null, {
+    releaseState: "live",
+    testflightState: "open",
+  });
+  const liveOpenHtml = confirmationHtml(undefined, {
+    releaseState: "live",
+    testflightState: "open",
+  });
+  assert.doesNotMatch(liveOpenText, /免費預購|Pre-order free/);
+  assert.doesNotMatch(liveOpenHtml, /免費預購|Pre-order free/);
+  assert.ok(liveOpenHtml.includes("SAVVY iOS · TESTFLIGHT"));
+
   const liveHtml = confirmationHtml(undefined, {
     releaseState: "live",
     testflightState: "closed",
