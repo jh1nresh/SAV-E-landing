@@ -508,4 +508,28 @@ test("navbar CTA uses release-state copy and /app + /earlyaccess implement Gate 
   const confirmedGuard = confirmedSection.indexOf("cta.testflightDirectEnabled");
   const confirmedTfLink = confirmedSection.indexOf("href={TESTFLIGHT_URL}");
   assert.ok(confirmedGuard !== -1 && confirmedTfLink > confirmedGuard);
+
+  // Both EarlyAccessFormCard and EarlyAccessPageClient must gate pre-order explanatory copy on APP_RELEASE_STATE === "live".
+  const formCardBlock = clientSource.slice(
+    clientSource.indexOf("function EarlyAccessFormCard("),
+    clientSource.indexOf("export function LandingClient("),
+  );
+  assert.ok(
+    formCardBlock.includes('const isLive = APP_RELEASE_STATE === "live"'),
+    "EarlyAccessFormCard must branch explanatory copy on APP_RELEASE_STATE",
+  );
+  assert.match(
+    formCardBlock,
+    /\{isLive\s*\?[\s\S]*?Pre-order free on the App Store/,
+    "EarlyAccessFormCard pre-order lead copy must be gated behind !isLive",
+  );
+  assert.ok(
+    eaBlock.includes('const isLive = APP_RELEASE_STATE === "live"'),
+    "EarlyAccessPageClient must branch explanatory copy on APP_RELEASE_STATE",
+  );
+  assert.match(
+    eaBlock,
+    /\{isLive\s*\?[\s\S]*?pre-order free on the App Store/,
+    "EarlyAccessPageClient pre-order lead copy must be gated behind !isLive",
+  );
 });
