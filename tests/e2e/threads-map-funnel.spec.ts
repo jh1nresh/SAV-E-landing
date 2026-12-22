@@ -79,10 +79,10 @@ test.describe("Threads 1-Link Hub -> Interactive Photo Map -> /list handoff funn
     // 2. Navigate to Dingxi travel guide with interactive real-photo map
     await dingxiCard.click();
     await expect(page).toHaveURL(/\/zh-tw\/travel\/taipei-dingxi-food$/);
-    await noHorizontalOverflow(page);
 
     const mapSection = page.getByTestId("interactive-photo-map");
     await expect(mapSection).toBeVisible();
+    await noHorizontalOverflow(page);
 
     const pins = mapSection.locator('[data-testid^="photo-map-pin-"]');
     await expect(pins).toHaveCount(6);

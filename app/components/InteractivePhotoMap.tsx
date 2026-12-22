@@ -274,7 +274,9 @@ export default function InteractivePhotoMap({
     const reducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const targetLeft = Math.max(0, card.offsetLeft - 14);
+    const trackRect = track.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    const targetLeft = Math.max(0, track.scrollLeft + (cardRect.left - trackRect.left) - 14);
     track.scrollTo({
       left: targetLeft,
       behavior: reducedMotion ? "auto" : "smooth",

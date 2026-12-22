@@ -261,6 +261,7 @@
 }
 
 .ipm-cards-track {
+  position: relative;
   display: flex;
   gap: 12px;
   overflow-x: auto;
