@@ -21,8 +21,11 @@ for (const width of [320, 1280]) {
     await expect(page.locator('nav.top .editorial-tabs a[href="/metro"]')).toHaveAttribute("aria-current", "page");
     await expect(page.locator('a.metro-city-switch-link[href="/shanghai"]')).toBeVisible();
     const langTrigger = page.locator("button[data-lang-trigger]");
+    await expect(langTrigger).toHaveAttribute("data-lang-hydrated", "true");
     await langTrigger.press("Enter");
     await page.getByRole("option", { name: "English", exact: true }).click();
+    await expect(page).toHaveURL(/\/en\/metro$/);
+    await expect(langTrigger).toHaveAttribute("data-lang-hydrated", "true");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator('nav.top .editorial-tabs a[href="/en?view=food"]')).toHaveText("Explore");
     await expect(page.locator('nav.top .editorial-tabs a[href="/en/metro"]')).toHaveText("Metro");

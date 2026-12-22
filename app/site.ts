@@ -41,6 +41,7 @@ export {
   parseSiteLang,
   parseSiteLangStrict,
   pickLang,
+  resolveDistinctNavigationUrl,
   resolveLocaleNavigationPath,
   type SiteLang,
   type SiteLangOption,

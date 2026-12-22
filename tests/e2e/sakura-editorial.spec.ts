@@ -137,25 +137,38 @@ test("all 5 languages keep editorial tabs the same dimensions without clipping",
   await page.goto("/zh-tw/posts");
   await expectFlatCardTags(page);
   const langTrigger = page.locator("button[data-lang-trigger]");
+  const selectLanguage = async (optName: string, expectedUrl: RegExp, metroLabel: string) => {
+    await expect(langTrigger).toHaveAttribute("data-lang-hydrated", "true");
+    await langTrigger.click();
+    await page.getByRole("option", { name: optName, exact: true }).click();
+    await expect(page).toHaveURL(expectedUrl);
+    await expect(langTrigger).toHaveAttribute("data-lang-hydrated", "true");
+    await expect(tabs.getByRole("link", { name: metroLabel, exact: true })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+  };
+
+  // Regression guard: selecting the active language on /zh-tw/posts must not reload the page.
+  await page.evaluate(() => {
+    (window as unknown as { __savvySameLangStay?: number }).__savvySameLangStay = 1;
+  });
   for (const width of [801, 1024, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    await langTrigger.click();
-    await page.getByRole("option", { name: "繁體中文", exact: true }).click();
-    await expect(tabs.getByRole("link", { name: "捷運美食", exact: true })).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
+    await selectLanguage("繁體中文", /\/zh-tw\/posts$/, "捷運美食");
+    if (width === 801) {
+      expect(
+        await page.evaluate(() => (window as unknown as { __savvySameLangStay?: number }).__savvySameLangStay),
+      ).toBe(1);
+    }
     const chinese = await dimensions();
     expect(chinese.cells).toHaveLength(4);
     expect(chinese.cells.every(cell => cell.fits)).toBe(true);
-    for (const [optName, metroLabel] of [
-      ["简体中文", "地铁美食"],
-      ["English", "Metro"],
-      ["日本語", "駅グルメ"],
-      ["한국어", "역 맛집"],
+    for (const [optName, expectedUrl, metroLabel] of [
+      ["简体中文", /\/zh-tw\/posts\?lang=zh-Hans$/, "地铁美食"],
+      ["English", /\/zh-tw\/posts\?lang=en$/, "Metro"],
+      ["日本語", /\/zh-tw\/posts\?lang=ja$/, "駅グルメ"],
+      ["한국어", /\/zh-tw\/posts\?lang=ko$/, "역 맛집"],
     ] as const) {
-      await langTrigger.click();
-      await page.getByRole("option", { name: optName, exact: true }).click();
-      await expect(tabs.getByRole("link", { name: metroLabel, exact: true })).toBeVisible();
-      await page.evaluate(() => document.fonts.ready);
+      await selectLanguage(optName, expectedUrl, metroLabel);
       expect(await dimensions(), `${optName} at ${width}px`).toEqual(chinese);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }

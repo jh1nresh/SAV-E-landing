@@ -27,3 +27,4 @@ export function resolveLocaleNavigationPath(
   targetLang: SiteLang,
   alternatePathByLang?: Partial<Record<SiteLang, string>>,
 ): string | null;
+export function resolveDistinctNavigationUrl(currentHref: string, targetUrl: string): string | null;

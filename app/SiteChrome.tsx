@@ -26,6 +26,7 @@ import {
   parseSiteLang,
   parseSiteLangStrict,
   pickLang,
+  resolveDistinctNavigationUrl,
   resolveLocaleNavigationPath,
   type SiteLang,
 } from "./site";
@@ -153,21 +154,30 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem("savvy.workspace.locale", next);
     } catch {}
+    const navigateTo = (targetUrl: string) => {
+      const distinct = resolveDistinctNavigationUrl(window.location.href, targetUrl);
+      if (distinct) {
+        window.location.assign(distinct);
+        return;
+      }
+      setLangState(next);
+      persistLang(next);
+    };
     const params = new URLSearchParams(window.location.search);
     if (params.get("view") === "food" && (currentPath === "/" || currentPath === localePathPrefix(lang))) {
-      window.location.assign(discoveryHref(next));
+      navigateTo(discoveryHref(next));
       return;
     }
     if (currentPath === "/shanghai" && next !== "zh-Hant") {
-      window.location.assign(contentHref(currentPath,next));
+      navigateTo(contentHref(currentPath, next));
       return;
     }
     if (currentPath === "/metro" || currentPath.startsWith("/metro/")) {
-      window.location.assign(metroHref(next) + currentPath.slice(6) + window.location.hash);
+      navigateTo(metroHref(next) + currentPath.slice(6) + window.location.hash);
       return;
     }
     if (/^\/(?:zh-tw\/posts|place|explore\/[^/]+)(?:\/|$)/.test(currentPath)) {
-      window.location.assign(hrefWithLang(currentPath + window.location.search + window.location.hash, next));
+      navigateTo(hrefWithLang(currentPath + window.location.search + window.location.hash, next));
       return;
     }
     const alternates: Partial<Record<SiteLang, string>> = {};
@@ -185,10 +195,8 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       });
     const navPath = resolveLocaleNavigationPath(currentPath, next, alternates);
     if (navPath) {
-      if (navPath !== currentPath || window.location.search) {
-        window.location.assign(`${navPath}${window.location.hash}`);
-        return;
-      }
+      navigateTo(`${navPath}${window.location.hash}`);
+      return;
     }
     setLangState(next);
     persistLang(next);
@@ -452,7 +460,7 @@ function SiteNav() {
 }
 
 function LanguageSelector() {
-  const { lang, setLang } = useSiteLang();
+  const { lang, hydrated, setLang } = useSiteLang();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -532,6 +540,7 @@ function LanguageSelector() {
         aria-controls="site-lang-menu"
         aria-label={`${langAriaLabel}: ${currentOption.label}`}
         data-lang-trigger=""
+        data-lang-hydrated={hydrated ? "true" : "false"}
         onClick={() => setOpen((prev) => !prev)}
         onKeyDown={handleTriggerKeyDown}
       >
