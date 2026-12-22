@@ -35,6 +35,7 @@ export function isPublicCacheableHtmlPath(path: string): boolean {
     path.startsWith("/metro/") ||
     path === "/shanghai" ||
     path.startsWith("/shanghai/") ||
+    path === "/threads" ||
     path === "/explore" ||
     path.startsWith("/explore/") ||
     path.startsWith("/place/") ||

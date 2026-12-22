@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url';
 export const TRAVEL_JSON = /^content\/travel\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
 /** Threads post JSON: content/threads/<CODE>.json */
 export const THREADS_JSON = /^content\/threads\/[A-Za-z0-9_-]+\.json$/;
-/** Post or travel gallery image: public/(posts|travel)/<slug>/<NN|NNN>.(webp|png|jpg|jpeg) */
+/** Post or travel gallery image: public/(posts|travel)/<slug>/[pin-]<NN|NNN>.(webp|png|jpg|jpeg) */
 export const EDITORIAL_IMAGE =
-  /^public\/(?:posts|travel)\/[a-z0-9]+(?:-[a-z0-9]+)*\/\d{2,3}\.(?:webp|png|jpg|jpeg)$/;
+  /^public\/(?:posts|travel)\/[a-z0-9]+(?:-[a-z0-9]+)*\/(?:pin-)?\d{2,3}\.(?:webp|png|jpg|jpeg)$/;
 /** Generated public editorial bundle rebuilt by scripts/build-editorial.mjs */
 export const EDITORIAL_BUNDLE = /^lib\/editorial\.public\.json$/;
 

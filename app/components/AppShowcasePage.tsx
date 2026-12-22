@@ -4,6 +4,7 @@ import { safeJsonLd } from "../../lib/metro-guide.mjs";
 import { buildOrganizationNode, PRODUCT_TERMS, SITE_ORIGIN } from "../../lib/site-content";
 import { APP_STORE_URL, TESTFLIGHT_URL, getAppCtaCopy, localePathPrefix, type SiteLang } from "../site";
 import { LandingClient } from "../landing/LandingClient";
+import RecentFoodMapsStrip from "./RecentFoodMapsStrip";
 
 interface AppLocaleMeta {
   title: string;
@@ -331,6 +332,7 @@ export function AppShowcaseView({ locale = "zh-Hant", home = false }: { locale?:
       />
       {home && <script dangerouslySetInnerHTML={{ __html: LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT }} />}
       <LandingClient />
+      {home ? <RecentFoodMapsStrip locale={locale} variant="home" /> : null}
     </>
   );
 }

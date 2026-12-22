@@ -1,5 +1,6 @@
 import { appendAppleCampaignParams } from "./app-store-attribution.mjs";
 import { TESTFLIGHT_URL, getAppCtaCopy } from "./release-state.mjs";
+import { normalizeSameOriginPagePath } from "./test-list-email.mjs";
 import {
   DEFAULT_SHARE_OG_IMAGE_URL,
   SHARED_PLACE_CSS,
@@ -641,27 +642,66 @@ function collectListOgImage(list: SharedListData, supabaseHost?: string | null):
   return safePublicOgImageUrl(photos, supabaseHost);
 }
 
-function renderEmailCaptureSection(en: boolean, resolvedCode: string | null): string {
+const SAME_ORIGIN_TRAVEL_PATH_RE = /^\/(?:zh-tw|zh-cn|en|ja|ko)\/travel\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function extractSameOriginTravelPath(list: SharedListData | null): string | null {
+  if (!list || !Array.isArray(list.items)) return null;
+  for (const item of list.items) {
+    if (!item.sourceURL) continue;
+    try {
+      const parsed = new URL(item.sourceURL);
+      if (parsed.origin !== SITE_ORIGIN || parsed.search || parsed.hash) continue;
+      if (!SAME_ORIGIN_TRAVEL_PATH_RE.test(parsed.pathname)) continue;
+      const normalized = normalizeSameOriginPagePath(parsed.pathname);
+      if (normalized) return normalized;
+    } catch {
+      // Ignore malformed item sourceURL
+    }
+  }
+  return null;
+}
+
+function renderEmailCaptureSection(
+  en: boolean,
+  resolvedCode: string | null,
+  list: SharedListData | null = null,
+): string {
   const hasShortCode = Boolean(resolvedCode && SHORT_CODE_RE.test(resolvedCode));
+  const travelGuidePath = !hasShortCode ? extractSameOriginTravelPath(list) : null;
+  const itemCount = list?.items.length ?? 0;
   const slug = hasShortCode
     ? `list-${resolvedCode!.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`.slice(0, 64)
-    : "shared-list";
-  const pagePath = hasShortCode ? `/list?c=${resolvedCode}` : "/explore";
+    : travelGuidePath
+      ? travelGuidePath.split("/").pop()!.slice(0, 64)
+      : "shared-list";
+  const pagePath = hasShortCode ? `/list?c=${resolvedCode}` : (travelGuidePath ?? "/explore");
   const copy = hasShortCode
     ? en
       ? "Not on iOS or installing later? Email yourself this list link + Friday’s ad-free Taipei spots radar."
       : "非 iOS 或晚點再裝？留 Email 把這份清單連結寄給自己＋每週五《台北無業配新店雷達》"
-    : en
-      ? "Not on iOS or installing later? Email yourself Savvy’s ad-free photo map link + Friday’s Taipei spots radar."
-      : "非 iOS 或晚點再裝？留 Email 領 Savvy 實拍美食地圖連結＋每週五《台北無業配新店雷達》";
+    : travelGuidePath
+      ? en
+        ? itemCount > 0
+          ? `Not on iOS or installing later? Email yourself this ${itemCount}-spot photo map guide link (1-tap import once installed) + Friday’s Taipei spots radar.`
+          : "Not on iOS or installing later? Email yourself this photo map guide link (1-tap import once installed) + Friday’s Taipei spots radar."
+        : itemCount > 0
+          ? `非 iOS 或晚點再裝？把這份 ${itemCount} 家實拍地圖指南連結寄到信箱，裝好 App 後按 1 鍵匯入＋每週五《台北無業配新店雷達》`
+          : "非 iOS 或晚點再裝？把這份實拍地圖指南連結寄到信箱，裝好 App 後按 1 鍵匯入＋每週五《台北無業配新店雷達》"
+      : en
+        ? "Not on iOS or installing later? Email yourself Savvy’s ad-free photo map link + Friday’s Taipei spots radar."
+        : "非 iOS 或晚點再裝？留 Email 領 Savvy 實拍美食地圖連結＋每週五《台北無業配新店雷達》";
   const placeholder = en ? "you@example.com" : "輸入你的 Email";
   const submitLabel = hasShortCode
     ? en
       ? "Email list link"
       : "寄給我"
-    : en
-      ? "Send map link"
-      : "免費領取";
+    : travelGuidePath
+      ? en
+        ? "Email map guide"
+        : "寄給我地圖指南"
+      : en
+        ? "Send map link"
+        : "免費領取";
 
   return `<section class="list-crm" aria-label="${en ? "Email updates" : "留 Email 領地圖"}">
       <p class="list-crm-copy">${escapeHtml(copy)}</p>
@@ -806,12 +846,28 @@ export function renderSharedListHtml(options: RenderSharedListOptions): {
     resolvedCode,
     options.providerToken,
   );
+  const resolvedList = options.resolution.kind === "ok" ? options.resolution.list : null;
+  const resolvedCount = resolvedList?.items.length ?? 0;
   const inAppNotice = renderInAppBrowserNotice(browser, canonicalUrl, en, {
     lineBodyEn: "Open in Safari to preview this list in Savvy App Clip or save every spot in the app.",
     lineBodyZh: "切換到 Safari 即可用 Savvy App Clip 預覽或一鍵收藏整份清單。",
+    ...(resolvedCount > 0
+      ? {
+          threadsBodyEn: `Tap the Safari icon or ⋯ in the corner → Open in Safari to save all ${resolvedCount} places into Savvy in one tap.`,
+          threadsBodyZh: `點右下角 Safari 圖示或右上角 ⋯ →「在 Safari 開啟」，即可一鍵將這 ${resolvedCount} 家店存進 Savvy。`,
+        }
+      : {}),
   });
-  const emailCaptureHtml = renderEmailCaptureSection(en, resolvedCode);
+  const emailCaptureHtml = renderEmailCaptureSection(en, resolvedCode, resolvedList);
   const cta = getAppCtaCopy(en ? "en" : "zh-Hant");
+  const androidSuffix = cta.iosOnlyBadge.replace(
+    /^(?:iOS\s*(?:專屬|专属|only|専用|전용)\s*[·・]\s*)/i,
+    "",
+  );
+  const verifiedCaption =
+    androidSuffix && !cta.storeSubnote.includes(androidSuffix)
+      ? `${cta.storeSubnote}${en ? " · " : "・"}${androidSuffix}`
+      : cta.storeSubnote;
   const testflightHref = cta.testflightDirectEnabled ? TESTFLIGHT_URL : `${SITE_ORIGIN}/earlyaccess`;
   const testflightTarget = cta.testflightDirectEnabled
     ? ' target="_blank" rel="noopener noreferrer"'
@@ -832,7 +888,7 @@ export function renderSharedListHtml(options: RenderSharedListOptions): {
               }</a>`
         }
       </div>
-      <p class="verified">${escapeHtml(cta.storeSubnote)} · ${escapeHtml(cta.iosOnlyBadge)}</p>
+      <p class="verified">${escapeHtml(verifiedCaption)}</p>
     </article>
 
     ${inAppNotice}
@@ -940,7 +996,7 @@ export function renderSharedListHtml(options: RenderSharedListOptions): {
         }
         <a class="btn btn-secondary" href="${escapeHtml(attributedAppStoreUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cta.storePrimaryLabel)}</a>
       </div>
-      <p class="verified">${escapeHtml(cta.storeSubnote)} · ${escapeHtml(cta.iosOnlyBadge)}</p>
+      <p class="verified">${escapeHtml(verifiedCaption)}</p>
     </article>
 
     ${inAppNotice}

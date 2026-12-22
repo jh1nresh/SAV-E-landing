@@ -7,6 +7,7 @@ import { TESTFLIGHT_STATE, TESTFLIGHT_URL, getAppCtaCopy } from "../../lib/relea
 import { APP_STORE_URL, hrefWithLang, metroHref, localePathPrefix, type SiteLang } from "../site";
 import TopicRail from "./TopicRail";
 import DishGallery from "./DishGallery";
+import RecentFoodMapsStrip from "./RecentFoodMapsStrip";
 import "./food-home.css";
 
 function Arrow() {
@@ -66,6 +67,7 @@ export default function FoodHome({locale="zh-Hant"}:{locale?:SiteLang}) {
       </section>
       <DishGallery locale={locale} taipei={cities.get("taipei")!} winter={picks.winter}/>
     </div>
+    <RecentFoodMapsStrip locale={locale} variant="food-home" />
     <section className="fh-section">
       <SectionTitle title={copy.popular} href={hrefWithLang("/explore",locale)} more={copy.allCities(stats.totalCities)}/>
       <div className="fh-cities">

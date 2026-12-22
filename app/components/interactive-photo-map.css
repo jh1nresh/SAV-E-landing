@@ -1,0 +1,586 @@
+/* Interactive Real-Photo Leaflet Map + Horizontal Shop Card Rail */
+.ipm-shell {
+  margin: 0 0 28px;
+  border: 1px solid var(--sakura-line, #e4e4e7);
+  border-radius: 20px;
+  background: var(--sakura-paper, #ffffff);
+  overflow: hidden;
+  scroll-margin-top: 88px;
+}
+
+.ipm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--sakura-line, #e4e4e7);
+}
+
+.ipm-head-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.ipm-title {
+  margin: 0;
+  font: 700 1.05rem/1.3 var(--sakura-type);
+  letter-spacing: -0.02em;
+  color: var(--sakura-ink, #111111);
+}
+
+.ipm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: var(--sakura-wash, #f4f4f5);
+  color: var(--sakura-muted, #6e6e73);
+  font: 600 0.75rem/1.3 var(--sakura-type);
+  white-space: nowrap;
+}
+
+.ipm-badge--partial {
+  color: var(--ink-accent, #c93b1e);
+}
+
+.ipm-map-wrap {
+  position: relative;
+  width: 100%;
+  height: min(44vh, 340px);
+  min-height: 260px;
+  background: var(--sakura-wash, #f4f4f5);
+  isolation: isolate;
+}
+
+@media (min-width: 768px) {
+  .ipm-map-wrap {
+    height: 360px;
+  }
+}
+
+.ipm-map-wrap--degraded {
+  background-color: var(--sakura-wash, #f4f4f5);
+  background-image: radial-gradient(var(--sakura-edge, rgba(17, 17, 17, 0.16)) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.ipm-map-canvas {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* Cooperative scroll-trap guard: vertical touch swipe scrolls the page when locked */
+.ipm-map-wrap--locked,
+.ipm-map-wrap--locked .leaflet-container,
+.ipm-map-wrap--locked .leaflet-pane,
+.ipm-map-wrap--locked .leaflet-grab {
+  touch-action: pan-y !important;
+  cursor: default;
+}
+
+.ipm-map-wrap .leaflet-container {
+  background: transparent;
+  font-family: var(--sakura-type);
+}
+
+.ipm-map-wrap .leaflet-tile-pane {
+  filter: saturate(0.78) contrast(0.98) brightness(1.02);
+}
+
+:root[data-theme="dark"] .ipm-map-wrap .leaflet-tile-pane {
+  filter: brightness(0.78) contrast(1.08) saturate(0.7);
+}
+
+.ipm-map-wrap .leaflet-control-attribution {
+  font-size: 10px;
+  line-height: 1.3;
+  background: rgba(255, 255, 255, 0.86);
+  color: #52525b;
+  padding: 2px 6px;
+}
+
+:root[data-theme="dark"] .ipm-map-wrap .leaflet-control-attribution {
+  background: rgba(10, 10, 10, 0.82);
+  color: #a1a1aa;
+}
+
+.ipm-map-wrap .leaflet-control-attribution a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.ipm-map-wrap .leaflet-control-zoom {
+  border: 1px solid var(--sakura-edge, rgba(17, 17, 17, 0.16));
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px var(--sakura-shadow, rgba(17, 17, 17, 0.08));
+}
+
+.ipm-map-wrap .leaflet-control-zoom a {
+  background: var(--sakura-paper, #ffffff);
+  color: var(--sakura-ink, #111111);
+  border-color: var(--sakura-line, #e4e4e7);
+  width: 34px;
+  height: 34px;
+  line-height: 34px;
+  font-weight: 700;
+}
+
+.ipm-interact-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--sakura-edge, rgba(17, 17, 17, 0.16));
+  border-radius: 9999px;
+  background: var(--sakura-paper, #ffffff);
+  color: var(--sakura-ink, #111111);
+  box-shadow: 0 3px 12px var(--sakura-shadow, rgba(17, 17, 17, 0.12));
+  font: 600 0.78rem/1 var(--sakura-type);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.ipm-interact-toggle[aria-pressed="true"] {
+  background: var(--sakura-primary, #111111);
+  border-color: var(--sakura-primary, #111111);
+  color: var(--sakura-action-ink, #ffffff);
+}
+
+.ipm-interact-toggle:focus-visible {
+  outline: 2.5px solid var(--sakura-focus, #c93b1e);
+  outline-offset: 2px;
+}
+
+/* Build 253 Circular Real-Photo Map Pin (9999px circle + 3px crisp rim + numbered badge) */
+.ipm-pin-icon {
+  background: transparent;
+  border: 0;
+}
+
+.ipm-pin-btn {
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 3px solid var(--sakura-canvas, #ffffff);
+  border-radius: 9999px;
+  background: var(--sakura-primary, #111111);
+  color: var(--sakura-action-ink, #ffffff);
+  box-shadow: 0 4px 14px rgba(17, 17, 17, 0.24);
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), border-color 150ms ease, box-shadow 150ms ease;
+}
+
+:root[data-theme="dark"] .ipm-pin-btn {
+  border-color: var(--sakura-surface, #141414);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+
+.ipm-pin-btn.is-active {
+  transform: scale(1.16);
+  border-color: var(--ink-accent, #c93b1e);
+  box-shadow: 0 6px 20px rgba(201, 59, 30, 0.38);
+}
+
+.ipm-pin-btn:focus-visible {
+  outline: 2.5px solid var(--sakura-focus, #c93b1e);
+  outline-offset: 2px;
+}
+
+.ipm-pin-photo,
+.ipm-map-wrap .leaflet-container .leaflet-marker-pane .ipm-pin-photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 9999px;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.ipm-pin-monogram {
+  display: none;
+  font: 700 0.85rem/1 var(--sakura-type);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.ipm-pin-btn.is-fallback .ipm-pin-monogram {
+  display: block;
+}
+
+.ipm-pin-num {
+  position: absolute;
+  z-index: 2;
+  top: -5px;
+  right: -6px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 4px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 9999px;
+  border: 2px solid var(--sakura-canvas, #ffffff);
+  background: var(--sakura-primary, #111111);
+  color: var(--sakura-action-ink, #ffffff);
+  font: 700 0.68rem/1 var(--sakura-type);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.ipm-pin-btn.is-active .ipm-pin-num {
+  background: var(--ink-accent, #c93b1e);
+  color: #ffffff;
+}
+
+/* Horizontal Snap Real-Photo Shop Card Rail */
+.ipm-cards-wrap {
+  padding: 14px 14px 12px;
+  border-top: 1px solid var(--sakura-line, #e4e4e7);
+  background: var(--sakura-paper, #ffffff);
+}
+
+.ipm-cards-track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 14px;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ipm-card {
+  flex: 0 0 min(276px, calc(100% - 28px));
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1.5px solid var(--sakura-line, #e4e4e7);
+  border-radius: 16px;
+  background: var(--sakura-paper, #ffffff);
+  text-align: left;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.ipm-card.is-active {
+  border-color: var(--ink-accent, #c93b1e);
+  box-shadow: 0 4px 16px var(--sakura-shadow, rgba(17, 17, 17, 0.08));
+}
+
+.ipm-card-trigger {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 11px;
+  align-items: start;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ipm-card-trigger:focus-visible {
+  outline: 2.5px solid var(--sakura-focus, #c93b1e);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+.ipm-card-thumb {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--sakura-wash, #f4f4f5);
+  flex: none;
+}
+
+.ipm-card-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ipm-card-thumb-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--sakura-primary, #111111);
+  color: var(--sakura-action-ink, #ffffff);
+  font: 700 1rem/1 var(--sakura-type);
+  font-variant-numeric: tabular-nums;
+}
+
+.ipm-card-num {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 2px 5px;
+  border-radius: 6px;
+  background: rgba(17, 17, 17, 0.82);
+  color: #ffffff;
+  font: 700 0.68rem/1.1 var(--sakura-type);
+  font-variant-numeric: tabular-nums;
+}
+
+.ipm-card-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ipm-card-name {
+  margin: 0;
+  font: 700 0.94rem/1.3 var(--sakura-type);
+  color: var(--sakura-ink, #111111);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ipm-card-meta {
+  margin: 0;
+  font: 500 0.76rem/1.35 var(--sakura-type);
+  color: var(--sakura-muted, #6e6e73);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ipm-card-curation {
+  margin: 2px 0 0;
+  font: 400 0.78rem/1.45 var(--sakura-type);
+  color: var(--sakura-ink, #111111);
+  opacity: 0.88;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ipm-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sakura-line, #e4e4e7);
+}
+
+.ipm-card-plan-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--sakura-line, #e4e4e7);
+  border-radius: 9999px;
+  background: var(--sakura-wash, #f4f4f5);
+  color: var(--sakura-ink, #111111);
+  font: 600 0.75rem/1 var(--sakura-type);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.ipm-card-plan-btn[data-saved="true"] {
+  background: var(--sakura-primary, #111111);
+  border-color: var(--sakura-primary, #111111);
+  color: var(--sakura-action-ink, #ffffff);
+}
+
+.guide-shell a.ipm-card-map-link,
+.ipm-shell a.ipm-card-map-link,
+.ipm-card-map-link {
+  font: 600 0.75rem/1.2 var(--sakura-type);
+  color: var(--sakura-muted, #6e6e73);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.guide-shell a.ipm-card-map-link:hover,
+.ipm-shell a.ipm-card-map-link:hover,
+.ipm-card-map-link:hover {
+  color: var(--ink-accent, #c93b1e);
+  text-decoration: underline;
+}
+
+/* Action Bar: Save to Savvy Map + Copy Link + Web Planner */
+.ipm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--sakura-line, #e4e4e7);
+  background: var(--sakura-wash, #f4f4f5);
+}
+
+.guide-shell a.ipm-cta-primary,
+.ipm-shell a.ipm-cta-primary,
+.ipm-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  background: #c93b1e;
+  color: #ffffff;
+  font: 700 0.92rem/1.2 var(--sakura-type);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 150ms ease, opacity 150ms ease;
+}
+
+.guide-shell a.ipm-cta-primary:hover,
+.ipm-shell a.ipm-cta-primary:hover,
+.ipm-cta-primary:hover {
+  background: #ae3219;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.ipm-cta-secondary,
+.ipm-cta-planner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--sakura-edge, rgba(17, 17, 17, 0.16));
+  border-radius: 9999px;
+  background: var(--sakura-paper, #ffffff);
+  color: var(--sakura-ink, #111111);
+  font: 600 0.85rem/1.2 var(--sakura-type);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.ipm-cta-secondary:hover,
+.ipm-cta-planner:hover {
+  background: var(--sakura-petal, #ebebee);
+}
+
+.ipm-cta-primary:focus-visible,
+.ipm-cta-secondary:focus-visible,
+.ipm-cta-planner:focus-visible,
+.ipm-card-plan-btn:focus-visible {
+  outline: 2.5px solid var(--sakura-focus, #c93b1e);
+  outline-offset: 2px;
+}
+
+.ipm-action-note {
+  margin: 0;
+  flex-basis: 100%;
+  font: 500 0.78rem/1.45 var(--sakura-type);
+  color: var(--sakura-muted, #6e6e73);
+}
+
+.guide-shell .ipm-action-note a,
+.ipm-shell .ipm-action-note a,
+.ipm-action-note a {
+  color: var(--ink-accent, #c93b1e);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* CLS-Safe SSR Skeleton */
+.ipm-skeleton-map {
+  width: 100%;
+  height: min(44vh, 340px);
+  min-height: 280px;
+  display: grid;
+  place-items: center;
+  background: var(--sakura-wash, #f4f4f5);
+  color: var(--sakura-muted, #6e6e73);
+  font: 600 0.875rem/1.4 var(--sakura-type);
+}
+
+@media (min-width: 768px) {
+  .ipm-skeleton-map {
+    height: 360px;
+  }
+}
+
+.ipm-skeleton-cards {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  overflow: hidden;
+  border-top: 1px solid var(--sakura-line, #e4e4e7);
+}
+
+.ipm-skeleton-card {
+  flex: 0 0 240px;
+  height: 112px;
+  border-radius: 16px;
+  background: var(--sakura-wash, #f4f4f5);
+}
+
+@media (max-width: 600px) {
+  .ipm-head {
+    padding: 12px 14px;
+  }
+
+  .ipm-actions {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .ipm-cta-primary {
+    width: 100%;
+  }
+
+  .ipm-cta-secondary,
+  .ipm-cta-planner {
+    flex: 1 1 calc(50% - 4px);
+    padding: 0 12px;
+    font-size: 0.8125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ipm-interact-toggle,
+  .ipm-pin-btn,
+  .ipm-card,
+  .ipm-card-plan-btn,
+  .ipm-cta-primary,
+  .ipm-cta-secondary,
+  .ipm-cta-planner {
+    transition: none;
+  }
+}

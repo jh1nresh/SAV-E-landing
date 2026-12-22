@@ -405,10 +405,11 @@ const HOME_ENTRYPOINT_FILES = [
   "app/en/page.tsx",
   "app/ja/page.tsx",
   "app/ko/page.tsx",
+  "app/threads/page.tsx",
 ];
 
 const HOME_BANNED_IMPORT_RE =
-  /(?:^|\/)(?:ExploreClient|ExplorePlannerPanel|TrustLensStage|social-places\.public\.json)(?:\.(?:ts|tsx|js|jsx|mjs|cjs))?$/;
+  /(?:^|\/)(?:ExploreClient|ExplorePlannerPanel|TrustLensStage|InteractivePhotoMap|interactive-photo-map\.css|leaflet(?:\/.*)?|social-places\.public\.json)(?:\.(?:ts|tsx|js|jsx|mjs|cjs))?$/;
 
 function resolveLocalAppImport(fromFile, specifier) {
   if (!specifier.startsWith("./") && !specifier.startsWith("../")) return null;

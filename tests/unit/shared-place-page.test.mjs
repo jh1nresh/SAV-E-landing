@@ -99,9 +99,17 @@ test("renders instant-paint zero-JS SSR HTML with full Savvy OG/Twitter/SmartBan
   assert.doesNotMatch(html, /maps\.google|googleapis|gstatic/i);
 });
 
-test("parameterized UA matrix detects Instagram, LINE, WeChat, and standard browsers", () => {
+test("parameterized UA matrix detects Threads, Instagram, Facebook, XHS, LINE, WeChat, and standard browsers", () => {
   const cases = [
+    [
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22C152 Barcelona 361.0.0.29.108",
+      "threads",
+      /data-browser-hint="threads"/,
+    ],
     ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Mobile/22A3354 Instagram 350.0.0.29.93", "instagram", /data-browser-hint="instagram"/],
+    ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Mobile/22A3354 [FBAN/FBIOS;FBAV/480.0.0.45.107]", "facebook", /data-browser-hint="facebook"/],
+    ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Mobile/22A3354 discover/8.42.0 Resolution/1179x2556", "xhs", /data-browser-hint="xhs"/],
+    ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Mobile/22A3354 xhslink/1.0", "xhs", /data-browser-hint="xhs"/],
     ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Mobile/22A3354 Safari Line/14.20.0", "line", /openExternalBrowser=1/],
     ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Mobile/22A3354 MicroMessenger/8.0.50", "wechat", /data-browser-hint="wechat"/],
     ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Version/18.0 Mobile/15E148 Safari/604.1", "none", null],

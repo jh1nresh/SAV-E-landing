@@ -9,7 +9,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { basename, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validatePostImages } from '../lib/post-images.mjs';
 import {
@@ -1273,6 +1273,95 @@ function isValidLatLng(lat, lng) {
   );
 }
 
+const PIN_THUMBNAIL_WIDTH = 320;
+const PIN_THUMBNAIL_QUALITY = 78;
+const PIL_PIN_THUMB_SCRIPT = [
+  'import sys',
+  'from PIL import Image, ImageOps',
+  'src, dst, width, quality = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])',
+  'with Image.open(src) as im:',
+  '    im = ImageOps.exif_transpose(im).convert("RGB")',
+  '    w, h = im.size',
+  '    if w > width:',
+  '        nh = max(1, round(h * width / w))',
+  '        im = im.resize((width, nh), Image.Resampling.LANCZOS)',
+  '    im.save(dst, format="WEBP", quality=quality, method=6)',
+].join('\n');
+
+function resolvePackBgSource(packDir, bgRelPath) {
+  if (!packDir || typeof bgRelPath !== 'string') return null;
+  const trimmed = bgRelPath.trim();
+  if (
+    !trimmed ||
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('\\') ||
+    trimmed.includes('\0') ||
+    trimmed.includes('..')
+  ) {
+    return null;
+  }
+  const root = resolve(packDir);
+  const candidate = resolve(root, trimmed);
+  if (!candidate.startsWith(root + sep)) return null;
+  try {
+    return existsSync(candidate) && statSync(candidate).isFile() ? candidate : null;
+  } catch {
+    return null;
+  }
+}
+
+export function generatePinThumbnail(srcPath, dstPath) {
+  const attempts = [
+    [
+      'python3',
+      ['-c', PIL_PIN_THUMB_SCRIPT, srcPath, dstPath, String(PIN_THUMBNAIL_WIDTH), String(PIN_THUMBNAIL_QUALITY)],
+    ],
+    [
+      'cwebp',
+      ['-quiet', '-resize', String(PIN_THUMBNAIL_WIDTH), '0', '-q', String(PIN_THUMBNAIL_QUALITY), srcPath, '-o', dstPath],
+    ],
+    [
+      'ffmpeg',
+      ['-y', '-v', 'error', '-i', srcPath, '-vf', `scale=${PIN_THUMBNAIL_WIDTH}:-2`, '-c:v', 'libwebp', '-q:v', String(PIN_THUMBNAIL_QUALITY), dstPath],
+    ],
+  ];
+  for (const [cmd, args] of attempts) {
+    try {
+      execFileSync(cmd, args, { stdio: 'ignore' });
+      if (existsSync(dstPath) && statSync(dstPath).size > 0) return true;
+    } catch {
+      // Try next local image tool
+    }
+  }
+  return false;
+}
+
+function collectPlannedPinSources(pack) {
+  if (!pack?.slidesPath || !existsSync(pack.slidesPath)) return [];
+  let slides;
+  try {
+    slides = JSON.parse(readFileSync(pack.slidesPath, 'utf8'));
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(slides?.items)) return [];
+  const entries = [];
+  for (let idx = 0; idx < slides.items.length; idx += 1) {
+    const item = slides.items[idx];
+    const srcPath = resolvePackBgSource(pack.dir, item?.bg);
+    if (!srcPath) continue;
+    const pinFile = `pin-${String(idx + 1).padStart(2, '0')}.webp`;
+    const fallbackCardFile = `${String(idx + 2).padStart(2, '0')}.webp`;
+    entries.push({
+      idx,
+      pinFile,
+      srcPath,
+      fallbackCardFile: pack.webpFiles.includes(fallbackCardFile) ? fallbackCardFile : null,
+    });
+  }
+  return entries;
+}
+
 function loadAuditPlacesIndex(packDir, convertSc = false) {
   const byKey = new Map();
   if (!packDir) return byKey;
@@ -1286,7 +1375,8 @@ function loadAuditPlacesIndex(packDir, convertSc = false) {
   }
   const items = Array.isArray(parsed?.items) ? parsed.items : [];
   for (const item of items) {
-    if (!item || typeof item !== 'object' || item.ok === false) continue;
+    if (!item || typeof item !== 'object') continue;
+    if (item.ok === false && item.business_status !== 'OPERATIONAL') continue;
     const rawPlaceId = typeof item.place_id === 'string' ? item.place_id.trim() : '';
     const placeId = rawPlaceId && !/google/i.test(rawPlaceId) ? rawPlaceId : undefined;
     const rating =
@@ -1559,6 +1649,14 @@ export function buildTravelGuideFromPack(pack, options = {}) {
           auditByName.get(normalizeAuditShopKey(name, false)) ??
           auditByName.get(normalizeAuditShopKey(item.title, convertSc)) ??
           null;
+        const realBgSource = resolvePackBgSource(pack.dir, item.bg);
+        const pinFile = `pin-${String(idx + 1).padStart(2, '0')}.webp`;
+        const fallbackCardFile = `${String(idx + 2).padStart(2, '0')}.webp`;
+        const photoSrc = realBgSource
+          ? `/posts/${slug}/${pinFile}`
+          : pack.webpFiles.includes(fallbackCardFile)
+            ? `/posts/${slug}/${fallbackCardFile}`
+            : undefined;
         const addrText = audit?.formattedAddress || tagValue || zone || `${city} ${name}`;
         const curationText = [hook, desc].filter(Boolean).join(isEn ? '. ' : '。') || name;
         const merchant = primaryAffiliateLink?.merchant ?? null;
@@ -1604,6 +1702,7 @@ export function buildTravelGuideFromPack(pack, options = {}) {
                 ticketLabelEn: ticketLabels.en,
               }
             : {}),
+          ...(photoSrc ? { photoSrc } : {}),
           ...(audit ?? {}),
         });
       }
@@ -2041,9 +2140,11 @@ export function syncOutputToWeb(rawOptions = {}) {
   const results = [];
   for (const pack of packs) {
     const slug = opts.slug ?? pack.defaultSlug;
-    const imageRelPaths = pack.webpFiles
-      .slice(0, 20)
-      .map(file => `public/posts/${slug}/${file}`);
+    const plannedPins = opts.kind === 'travel' ? collectPlannedPinSources(pack) : [];
+    const imageRelPaths = [
+      ...pack.webpFiles.slice(0, 20).map(file => `public/posts/${slug}/${file}`),
+      ...plannedPins.map(pin => `public/posts/${slug}/${pin.pinFile}`),
+    ];
     if (pack.isSimplifiedVariant) {
       results.push({
         folder: pack.folder,
@@ -2084,11 +2185,31 @@ export function syncOutputToWeb(rawOptions = {}) {
     }
 
     const action = alreadyExists ? 'overwrite' : 'create';
+    const generatedPinRelPaths = [];
     if (!opts.dryRun) {
       const publicDir = join(repoRoot, 'public', 'posts', slug);
       mkdirSync(publicDir, { recursive: true });
       for (const file of pack.webpFiles.slice(0, 20)) {
         copyFileSync(join(pack.dir, file), join(publicDir, file));
+      }
+      if (opts.kind === 'travel' && plannedPins.length > 0) {
+        for (const pin of plannedPins) {
+          const dstPath = join(publicDir, pin.pinFile);
+          const pinSrc = `/posts/${slug}/${pin.pinFile}`;
+          if (generatePinThumbnail(pin.srcPath, dstPath)) {
+            generatedPinRelPaths.push(`public/posts/${slug}/${pin.pinFile}`);
+          } else if (Array.isArray(record.places)) {
+            for (const place of record.places) {
+              if (place.photoSrc === pinSrc) {
+                if (pin.fallbackCardFile) {
+                  place.photoSrc = `/posts/${slug}/${pin.fallbackCardFile}`;
+                } else {
+                  delete place.photoSrc;
+                }
+              }
+            }
+          }
+        }
       }
       validatePostImages(record, repoRoot);
       mkdirSync(join(repoRoot, opts.kind === 'threads' ? 'content/threads' : 'content/travel'), {
@@ -2097,13 +2218,20 @@ export function syncOutputToWeb(rawOptions = {}) {
       writeFileSync(jsonAbsPath, JSON.stringify(record, null, 2) + '\n', 'utf8');
     }
 
+    const finalImageRelPaths = opts.dryRun
+      ? imageRelPaths
+      : [
+          ...pack.webpFiles.slice(0, 20).map(file => `public/posts/${slug}/${file}`),
+          ...generatedPinRelPaths,
+        ];
+
     results.push({
       folder: pack.folder,
       slug,
       kind: opts.kind,
       action: opts.dryRun ? `dry-run:${action}` : action,
       jsonRelPath,
-      imageRelPaths,
+      imageRelPaths: finalImageRelPaths,
       record,
     });
   }

@@ -28,7 +28,7 @@ const HTML_ENTITIES: Record<string, string> = {
   "'": "&#39;",
 };
 
-export type InAppBrowserKind = "instagram" | "line" | "wechat" | "none";
+export type InAppBrowserKind = "instagram" | "threads" | "facebook" | "xhs" | "line" | "wechat" | "none";
 
 export type SharedPlacePayload = {
   id: string;
@@ -347,7 +347,10 @@ export async function resolveSharedPlace(
 
 export function detectInAppBrowser(userAgent: string): InAppBrowserKind {
   if (!userAgent) return "none";
+  if (/\bBarcelona\b/i.test(userAgent)) return "threads";
   if (/\bInstagram\b/i.test(userAgent)) return "instagram";
+  if (/FBAN|FBAV/i.test(userAgent)) return "facebook";
+  if (/discover\/|xhslink/i.test(userAgent)) return "xhs";
   if (/\bLine\//i.test(userAgent)) return "line";
   if (/\bMicroMessenger\b/i.test(userAgent)) return "wechat";
   return "none";
@@ -408,6 +411,8 @@ export function renderInAppBrowserNotice(
   copy?: {
     lineBodyEn?: string;
     lineBodyZh?: string;
+    threadsBodyEn?: string;
+    threadsBodyZh?: string;
   },
 ): string {
   if (browser === "line") {
@@ -422,17 +427,34 @@ export function renderInAppBrowserNotice(
           }</a>
         </aside>`;
   }
-  if (browser === "instagram" || browser === "wechat") {
+  if (browser === "threads") {
+    const threadsBody = en
+      ? (copy?.threadsBodyEn ?? "Tap the Safari icon or ⋯ in the corner → Open in Safari to save directly into Savvy.")
+      : (copy?.threadsBodyZh ?? "點右下角 Safari 圖示或右上角 ⋯ →「在 Safari 開啟」，即可一鍵存進 Savvy。");
+    return `<aside class="notice" data-browser-hint="threads">
+            <strong>${en ? "Opened inside Threads" : "正在 Threads 內建瀏覽器檢視"}</strong>
+            <span>${escapeHtml(threadsBody)}</span>
+          </aside>`;
+  }
+  if (browser === "instagram" || browser === "wechat" || browser === "facebook" || browser === "xhs") {
+    const heading =
+      browser === "instagram"
+        ? en
+          ? "Opened inside Instagram"
+          : "正在 Instagram 內建瀏覽器檢視"
+        : browser === "facebook"
+          ? en
+            ? "Opened inside Facebook"
+            : "正在 Facebook 內建瀏覽器檢視"
+          : browser === "xhs"
+            ? en
+              ? "Opened inside Xiaohongshu"
+              : "正在小紅書內建瀏覽器檢視"
+            : en
+              ? "Opened inside WeChat"
+              : "正在微信內建瀏覽器檢視";
     return `<aside class="notice" data-browser-hint="${browser}">
-            <strong>${
-              browser === "instagram"
-                ? en
-                  ? "Opened inside Instagram"
-                  : "正在 Instagram 內建瀏覽器檢視"
-                : en
-                  ? "Opened inside WeChat"
-                  : "正在微信內建瀏覽器檢視"
-            }</strong>
+            <strong>${heading}</strong>
             <span>${
               en
                 ? "If “Open in Savvy” does not jump directly, tap ⋯ in the top corner → Open in external browser (Safari)."
