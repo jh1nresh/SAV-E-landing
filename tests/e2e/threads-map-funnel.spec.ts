@@ -53,6 +53,7 @@ test.describe("Threads 1-Link Hub -> Interactive Photo Map -> /list handoff funn
     const consoleErrors: string[] = [];
     const pageErrors: string[] = [];
     const failedSameOrigin: string[] = [];
+    let isNavigating = false;
 
     page.on("console", (msg) => {
       if (msg.type() === "error") {
@@ -65,7 +66,27 @@ test.describe("Threads 1-Link Hub -> Interactive Photo Map -> /list handoff funn
     page.on("pageerror", (err) => pageErrors.push(String(err)));
     page.on("requestfailed", (req) => {
       if (req.url().startsWith("http://127.0.0.1") || req.url().startsWith("http://localhost")) {
-        failedSameOrigin.push(`${req.method()} ${req.url()} (${req.failure()?.errorText ?? "failed"})`);
+        const errorText = req.failure()?.errorText ?? "failed";
+        // Ignore WebKit "Load request cancelled" and Chromium "net::ERR_ABORTED" ONLY for
+        // requests aborted by route navigation (in-flight during navigation or belonging to the previous route).
+        if (errorText === "Load request cancelled" || errorText === "net::ERR_ABORTED") {
+          let refererPath: string | null = null;
+          let currentPath: string | null = null;
+          try {
+            const ref = req.headers()["referer"];
+            if (ref) refererPath = new URL(ref).pathname;
+            currentPath = new URL(page.url()).pathname;
+          } catch {
+            // ignore URL parse errors
+          }
+          if (
+            isNavigating ||
+            (refererPath !== null && currentPath !== null && refererPath !== currentPath)
+          ) {
+            return;
+          }
+        }
+        failedSameOrigin.push(`${req.method()} ${req.url()} (${errorText})`);
       }
     });
 
@@ -82,8 +103,10 @@ test.describe("Threads 1-Link Hub -> Interactive Photo Map -> /list handoff funn
     await expect(dingxiCard).toContainText("含互動實拍地圖");
 
     // 2. Navigate to Dingxi travel guide with interactive real-photo map
+    isNavigating = true;
     await dingxiCard.click();
     await expect(page).toHaveURL(/\/zh-tw\/travel\/taipei-dingxi-food$/);
+    isNavigating = false;
 
     const mapSection = page.getByTestId("interactive-photo-map");
     await expect(mapSection).toBeVisible();
@@ -179,8 +202,10 @@ test.describe("Threads 1-Link Hub -> Interactive Photo Map -> /list handoff funn
     const saveHref = await saveCta.getAttribute("href");
     expect(saveHref).toMatch(/^\/list\?d=[A-Za-z0-9%]+&r=viewer$/);
 
+    isNavigating = true;
     await saveCta.click();
     await expect(page).toHaveURL(/\/list\?d=.*&r=viewer/);
+    isNavigating = false;
     for (const shopName of DINGXI_SHOPS) {
       await expect(page.locator("body")).toContainText(shopName);
     }
