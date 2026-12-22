@@ -55,7 +55,12 @@ test.describe("Threads 1-Link Hub -> Interactive Photo Map -> /list handoff funn
     const failedSameOrigin: string[] = [];
 
     page.on("console", (msg) => {
-      if (msg.type() === "error") consoleErrors.push(msg.text());
+      if (msg.type() === "error") {
+        const text = msg.text();
+        // WebKit emits an informational console error for standard Chromium interactive-widget viewport key
+        if (/Viewport argument key "interactive-widget" not recognized/i.test(text)) return;
+        consoleErrors.push(text);
+      }
     });
     page.on("pageerror", (err) => pageErrors.push(String(err)));
     page.on("requestfailed", (req) => {
