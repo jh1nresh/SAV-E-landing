@@ -42,6 +42,13 @@ import PostGallery from "./PostGallery";
 import TestList from "../TestList";
 import { getAppCtaCopy } from "../../lib/release-state.mjs";
 import { APP_STORE_URL } from "../site";
+import {
+  encodeGuideToSwiftListUrl,
+  isValidCoord,
+} from "../../lib/editorial-list-payload";
+import InteractivePhotoMapMount, {
+  type InteractivePhotoMapPlace,
+} from "./InteractivePhotoMapMount";
 
 export type { TravelLocale };
 
@@ -945,6 +952,58 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
   const placesHeading = exhibitions
     ? (isIntl ? "Exhibition tickets & directions" : isZhHans ? "展览门票与交通" : "展覽門票與交通")
     : isChineseRegion ? ui.placesHeadingCn : ui.placesHeadingOther;
+  const mapTocLabel =
+    locale === "en"
+      ? "Interactive Photo Map"
+      : locale === "ja"
+        ? "実写フォトマップ"
+        : locale === "ko"
+          ? "실사 사진 지도"
+          : isZhHans
+            ? "互动实拍美食地图"
+            : "互動實拍美食地圖";
+  const totalPlacesCount = guide.places?.length ?? 0;
+  const mappablePlaces: InteractivePhotoMapPlace[] = [];
+  if (guide.places?.length) {
+    guide.places.forEach((place, originalIndex) => {
+      if (!isValidCoord(place.lat, place.lng)) return;
+      const placeName = isIntl ? place.nameEn : isZhHans ? toZhHans(place.name) : place.name;
+      const placeCuration = isIntl
+        ? place.curationEn
+        : isZhHans
+          ? toZhHans(place.curation)
+          : place.curation;
+      const metroText = isIntl
+        ? place.metroEn
+        : isZhHans && place.metro
+          ? toZhHans(place.metro)
+          : place.metro;
+      const mapLabel = isIntl
+        ? place.mapLabelEn
+        : isZhHans
+          ? toZhHans(place.mapLabel)
+          : place.mapLabel;
+      const fallbackSlideImg = guide.images?.[originalIndex + 1]?.src;
+      mappablePlaces.push({
+        id: `${originalIndex + 1}`,
+        indexLabel: String(originalIndex + 1).padStart(2, "0"),
+        name: placeName,
+        nameEn: place.nameEn,
+        localAddress: place.localAddress || place.formattedAddress || "",
+        metro: metroText,
+        curation: placeCuration,
+        mapHref: place.mapHref,
+        mapLabel,
+        lat: place.lat as number,
+        lng: place.lng as number,
+        photoSrc: place.photoSrc ?? fallbackSlideImg,
+        rating: place.rating,
+        reviewCount: place.reviewCount,
+      });
+    });
+  }
+  const encodedSwiftList =
+    mappablePlaces.length >= 1 ? encodeGuideToSwiftListUrl(guide, SITE_ORIGIN) : null;
   const merchantOpts = { locale } as const;
   let paragraphAffiliateCounter = 0;
 
@@ -980,6 +1039,9 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
         <div className="reading-layout">
         <nav className="guide-toc" aria-label={ui.tocAria}>
           <ol>
+            {mappablePlaces.length >= 1 ? (
+              <li><a href="#interactive-map">{mapTocLabel}</a></li>
+            ) : null}
             {guide.places?.length ? (
               <li><a href="#places">{placesHeading}</a></li>
             ) : null}
@@ -989,6 +1051,20 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
           </ol>
         </nav>
         <div className="reading-copy">
+        {mappablePlaces.length >= 1 ? (
+          <InteractivePhotoMapMount
+            slug={guide.slug}
+            title={content.title}
+            city={content.city}
+            guideHref={travelPathForLocale(guide.slug, locale)}
+            locale={locale}
+            places={mappablePlaces}
+            totalPlacesCount={totalPlacesCount}
+            saveListHref={encodedSwiftList?.href ?? null}
+            saveListCount={encodedSwiftList?.itemCount ?? mappablePlaces.length}
+            saveListTruncated={encodedSwiftList?.truncated ?? false}
+          />
+        ) : null}
         {guide.images?.length ? (
           <PostGallery
             images={

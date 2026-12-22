@@ -650,6 +650,11 @@ test("POST /api/test-list validates emails, enforces Content-Type/Origin, suppor
   );
   for (const validPath of [
     "/zh-tw/posts/taipei-zhongshan-coffee",
+    "/zh-tw/travel/taipei-dingxi-food",
+    "/zh-cn/travel/taipei-dingxi-food",
+    "/en/travel/taipei-dingxi-food",
+    "/ja/travel/taipei-dingxi-food",
+    "/ko/travel/taipei-dingxi-food",
     "/metro/shuanglian",
     "/list",
     "/list?c=ListCode99",
@@ -670,6 +675,8 @@ test("POST /api/test-list validates emails, enforces Content-Type/Origin, suppor
     "/metro/shuanglian/../../etc/passwd",
     "/metro/shuanglian?next=https://evil.com",
     "/list?d=eyJ0aXRsZSI6IkEifQ==",
+    "/zh-tw/travel/taipei-dingxi-food?d=evil",
+    "/zh-tw/travel/taipei-dingxi-food/extra",
     "/zh-tw/posts/foo\r\nBcc:victim@example.com",
     "/zh-tw/posts/foo%0d%0aX:1",
     "/metro/foo\"><script>alert(1)</script>",
@@ -712,4 +719,58 @@ test("EmailCaptureBar is mounted on /zh-tw/posts/[slug] and /metro/[slug] with p
   // Mounted in both target pages with explicit pagePath without touching Home or SiteChrome
   assert.match(postPage, /<EmailCaptureBar\s+source="post-footer"[^>]*pagePath=\{postPath\(post\)\}/);
   assert.match(metroPage, /<EmailCaptureBar\s+source="metro-footer"[^>]*pagePath=\{`\/metro\/\$\{station\.slug\}`\}/);
+});
+
+test("PR3: ?d= editorial list extracts validated same-origin /travel/<slug> pagePath, shows Threads Safari copy, and renders travel guide link in email", async () => {
+  const emailMod = await import("../../lib/test-list-email.mjs");
+  const payload = {
+    role: "viewer",
+    list: {
+      id: "list-dingxi",
+      title: "頂溪站｜永和巷弄在地吃這 6 家",
+      ownerDisplayName: "Savvy",
+      viewerRole: "viewer",
+      items: [
+        {
+          id: "item-1",
+          title: "竹林雞肉-永和總店",
+          subtitle: "新北市永和區竹林路39巷13號",
+          latitude: 25.0146663,
+          longitude: 121.5184932,
+          sourceURL: "https://savvy.jeezlabs.io/zh-tw/travel/taipei-dingxi-food",
+          photoURLs: ["https://savvy.jeezlabs.io/posts/taipei-dingxi-food/pin-01.webp"],
+        },
+      ],
+    },
+  };
+  const token = Buffer.from(JSON.stringify(payload), "utf8").toString("base64");
+  const query = parseSharedListQuery(`d=${encodeURIComponent(token)}&r=viewer`);
+  const resolution = await resolveSharedList(query);
+  assert.equal(resolution.kind, "ok");
+
+  const { status, html } = renderSharedListHtml({
+    query,
+    resolution,
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22C152 Barcelona 361.0.0.29.108",
+  });
+  assert.equal(status, 200);
+  assert.match(html, /data-browser-hint="threads"/);
+  assert.match(html, /在 Safari 開啟/);
+  assert.match(html, /data-page-path="\/zh-tw\/travel\/taipei-dingxi-food"/);
+  assert.doesNotMatch(html, /iOS 專屬[^<]*iOS 專屬/, "verified caption must not duplicate iOS 專屬");
+
+  // Confirmation email renders crisp guide link when pagePath is /zh-tw/travel/<slug>
+  const emailText = emailMod.confirmationTextFor(
+    undefined,
+    undefined,
+    "/zh-tw/travel/taipei-dingxi-food",
+  );
+  const emailHtml = emailMod.confirmationHtml(undefined, {
+    pagePath: "/zh-tw/travel/taipei-dingxi-food",
+  });
+  assert.match(emailText, /重開這份實拍地圖指南/);
+  assert.match(emailText, /https:\/\/savvy\.jeezlabs\.io\/zh-tw\/travel\/taipei-dingxi-food/);
+  assert.match(emailHtml, /重開這份實拍地圖指南/);
+  assert.match(emailHtml, /https:\/\/savvy\.jeezlabs\.io\/zh-tw\/travel\/taipei-dingxi-food/);
 });

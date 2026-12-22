@@ -186,6 +186,7 @@ export function getCoreSitemapEntries(): MetadataRoute.Sitemap {
     { url: `${SITE_ORIGIN}/explore`, lastModified: exploreLastMod },
     ...exploreCities.map((city) => ({ url: `${SITE_ORIGIN}/explore/${city.id}`, lastModified: exploreLastMod })),
     // 6. Thematic Food Lists & Info Pages
+    { url: `${SITE_ORIGIN}/threads`, lastModified: travelLastMod },
     { url: `${SITE_ORIGIN}/zh-tw/posts`, lastModified: postsLastMod },
     ...indexableThreadPosts.map((p) => ({ url: SITE_ORIGIN + postPath(p), lastModified: p.date })),
     ...["about", "contact", "privacy", "terms", "support", "docs", "earlyaccess"].map((path) => ({

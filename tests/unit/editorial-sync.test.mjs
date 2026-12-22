@@ -161,6 +161,16 @@ test('editorial-content-gate allowlist permits only safe editorial content and r
   assert.ok(TRAVEL_JSON.test(allowed[0]));
   assert.ok(THREADS_JSON.test(allowed[2]));
   assert.ok(EDITORIAL_IMAGE.test(allowed[4]));
+  assert.ok(EDITORIAL_IMAGE.test('public/posts/taipei-dingxi-food/pin-01.webp'));
+  assert.ok(EDITORIAL_IMAGE.test('public/posts/taipei-dingxi-food/pin-06.webp'));
+  assert.equal(EDITORIAL_IMAGE.test('public/posts/taipei-dingxi-food/pin-evil.webp'), false);
+  assert.equal(
+    editorialContentOnly([
+      'content/travel/taipei-dingxi-food.json',
+      'public/posts/taipei-dingxi-food/pin-01.webp',
+    ]),
+    true,
+  );
   assert.ok(EDITORIAL_BUNDLE.test(allowed[9]));
 
   const rejected = [
@@ -1443,7 +1453,7 @@ test('non-affiliate MRT food pack emits structured places[], maps 永和/頂溪 
     assert.equal(resolveStationSlug('unknown-guide'), null);
     assert.ok(Object.keys(STATION_SLUG_MAP).length >= 16);
 
-    // Real committed taipei-dingxi-food.json invariants
+    // Real committed taipei-dingxi-food.json invariants (including PR3 live coords + pin-XX.webp)
     const committedDingxi = JSON.parse(
       readFileSync(join(repoRootDir, 'content', 'travel', 'taipei-dingxi-food.json'), 'utf8'),
     );
@@ -1451,6 +1461,19 @@ test('non-affiliate MRT food pack emits structured places[], maps 永和/頂溪 
     assert.equal(committedDingxi.stationSlug, 'dingxi');
     assert.equal(committedDingxi.places?.length, 6);
     assert.equal(JSON.stringify(committedDingxi).includes('地圖 地圖'), false);
+    for (const [idx, place] of committedDingxi.places.entries()) {
+      assert.equal(typeof place.lat, 'number', `place ${idx} missing lat`);
+      assert.equal(typeof place.lng, 'number', `place ${idx} missing lng`);
+      assert.equal(
+        place.photoSrc,
+        `/posts/taipei-dingxi-food/pin-${String(idx + 1).padStart(2, '0')}.webp`,
+      );
+      assert.equal(
+        existsSync(join(repoRootDir, 'public', place.photoSrc)),
+        true,
+        `missing pin thumbnail ${place.photoSrc}`,
+      );
+    }
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

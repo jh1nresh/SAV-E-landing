@@ -150,6 +150,7 @@ const nextConfig: NextConfig = {
       { source: "/metro/:path*", headers: publicHtmlHeaders },
       { source: "/shanghai", headers: publicHtmlHeaders },
       { source: "/shanghai/:path*", headers: publicHtmlHeaders },
+      { source: "/threads", headers: publicHtmlHeaders },
       { source: "/zh-tw/:path*", headers: publicHtmlHeaders },
       { source: "/zh-cn/:path*", headers: publicHtmlHeaders },
       { source: "/en/:path*", headers: publicHtmlHeaders },

@@ -31,6 +31,7 @@ import {
   type TravelPlace,
 } from "../app/zh-tw/travel/content";
 import { toZhHans } from "./zh-convert.mjs";
+import { DUPLICATE_TRAVEL_CANONICAL_REDIRECTS } from "./canonical-redirects.mjs";
 import { canonicalPostPath, postPath, sourceOnlyPosts, threadPosts } from "../app/zh-tw/posts/content";
 import { getFoodStations, getShanghaiFoodStations } from "./metro";
 import {
@@ -676,6 +677,50 @@ export function markdownFor(path: string): string | null {
   if (path === "/ja/app") return appShowcaseMarkdown("ja");
   if (path === "/ko/app") return appShowcaseMarkdown("ko");
   if (path === "/planner") return markdownFor("/explore");
+  if (path === "/threads") {
+    const zhCta = getAppCtaCopy("zh-Hant");
+    const duplicateSlugs = new Set(Object.keys(DUPLICATE_TRAVEL_CANONICAL_REDIRECTS));
+    const latestGuides = travelGuides.filter((g) => !duplicateSlugs.has(g.slug)).slice(0, 30);
+    const tfLine = zhCta.testflightDirectEnabled
+      ? `- ${zhCta.testflightLabel}：[${TESTFLIGHT_URL}](${TESTFLIGHT_URL})`
+      : `- ${zhCta.testflightLabel}：${link("https://savvy.jeezlabs.io/earlyaccess", "/earlyaccess")}`;
+    const listLines = latestGuides.map((g) => {
+      const placeCount = g.places?.length ?? 0;
+      const mappableCount = (g.places ?? []).filter(
+        (p) =>
+          typeof p.lat === "number" &&
+          typeof p.lng === "number" &&
+          Number.isFinite(p.lat) &&
+          Number.isFinite(p.lng) &&
+          !(p.lat === 0 && p.lng === 0),
+      ).length;
+      const badges = [
+        g.city,
+        g.date,
+        placeCount > 0 ? `${placeCount} 家店` : null,
+        mappableCount > 0 ? "含互動實拍地圖" : null,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      return `- ${link(g.title, travelPath(g.slug))}（${badges}）`;
+    });
+    return `# Savvy Threads 實拍美食地圖總覽
+
+從 @savvysave_ Threads 貼文一鍵直達最新實拍美食地圖與名單（依發布日期由新到舊排列）。
+
+## 最新實拍美食地圖
+
+${listLines.join("\n")}
+
+## 取得 Savvy iOS App
+
+${zhCta.storeSubnote}。
+${tfLine}
+- ${zhCta.storePrimaryLabel}：[${APP_STORE_URL}](${APP_STORE_URL})
+
+${resources}
+`;
+  }
   if (path === "/earlyaccess") {
     const zhCta = getAppCtaCopy("zh-Hant");
     const tfLine = zhCta.testflightDirectEnabled

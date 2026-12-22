@@ -3,7 +3,7 @@
   "ignoreCommand": "node scripts/ignore-build.mjs",
   "headers": [
     {
-      "source": "/(app|explore|metro|place|shanghai|zh-tw|en|zh-cn|ja|ko|about|docs|contact|privacy|terms|support|earlyaccess)(/.*)?",
+      "source": "/(app|explore|metro|place|shanghai|threads|zh-tw|en|zh-cn|ja|ko|about|docs|contact|privacy|terms|support|earlyaccess)(/.*)?",
       "headers": [
         {
           "key": "Vary",
