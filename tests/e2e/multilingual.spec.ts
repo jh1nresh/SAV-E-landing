@@ -67,10 +67,13 @@ test("5-language selector switches language, updates html[lang], and persists ac
   const trigger = page.locator("button[data-lang-trigger]");
 
   for (const item of LANGUAGES) {
+    await expect(trigger).toHaveAttribute("data-lang-hydrated", "true");
     await trigger.click();
     const listbox = page.locator("#site-lang-menu");
     await expect(listbox).toBeVisible();
     await listbox.getByRole("option", { name: item.option, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${item.metroPath.replace(/\//g, "\\/")}$`));
+    await expect(trigger).toHaveAttribute("data-lang-hydrated", "true");
     await expect(page.locator("html")).toHaveAttribute("lang", item.code);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(item.nativeMetroH1);
     expect(new URL(page.url()).pathname).toBe(item.metroPath);
@@ -79,8 +82,11 @@ test("5-language selector switches language, updates html[lang], and persists ac
   }
 
   // Persist Japanese across /metro -> /shanghai -> /explore -> /about
+  await expect(trigger).toHaveAttribute("data-lang-hydrated", "true");
   await trigger.click();
   await page.getByRole("option", { name: "日本語", exact: true }).click();
+  await expect(page).toHaveURL(/\/ja\/metro$/);
+  await expect(trigger).toHaveAttribute("data-lang-hydrated", "true");
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await page.locator('a.metro-city-switch-link[href="#shanghai"]').click();
   await expect(page).toHaveURL(/\/ja\/metro#shanghai$/);
@@ -119,6 +125,7 @@ test("/explore?tab=planner renders all 5 languages via header popover, locale al
   const menu = page.locator("#site-lang-menu");
 
   for (const item of LANGUAGES) {
+    await expect(trigger).toHaveAttribute("data-lang-hydrated", "true");
     await trigger.click();
     await expect(menu).toBeVisible();
     await menu.getByRole("option", { name: item.option, exact: true }).click();

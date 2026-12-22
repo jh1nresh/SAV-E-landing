@@ -8,6 +8,7 @@ import {
   parseSiteLang,
   parseSiteLangStrict,
   pickLang,
+  resolveDistinctNavigationUrl,
 } from "../../lib/site-lang.mjs";
 import { LANG_BOOT_SCRIPT, METRO_MAP_COPY } from "../../app/site.ts";
 import {
@@ -100,6 +101,49 @@ test("hrefWithLang supports all 5 languages, strips lang on zh-Hant, and preserv
       assert.equal(hrefWithLang(unsafe, lang), unsafe);
     }
   }
+});
+
+test("resolveDistinctNavigationUrl skips same-URL reloads and enforces same-origin safety", () => {
+  const origin = "https://savvy.jeezlabs.io";
+  // Selecting the active language on any route must not trigger a reload.
+  for (const path of [
+    "/zh-tw/posts",
+    "/zh-tw/posts?lang=en",
+    "/metro",
+    "/metro#shanghai",
+    "/?view=food",
+    "/en/metro",
+    "/en/travel",
+  ]) {
+    assert.equal(resolveDistinctNavigationUrl(`${origin}${path}`, path), null, `same URL: ${path}`);
+  }
+
+  // Switching to a different locale URL returns the resolved same-origin href.
+  for (const [fromPath, toPath] of [
+    ["/zh-tw/posts", "/zh-tw/posts?lang=zh-Hans"],
+    ["/zh-tw/posts?lang=ko", "/zh-tw/posts"],
+    ["/metro", "/en/metro"],
+    ["/metro?lang=en", "/metro"],
+    ["/?view=food", "/ja?view=food"],
+    ["/en/travel?lang=en", "/en/travel"],
+  ]) {
+    assert.equal(
+      resolveDistinctNavigationUrl(`${origin}${fromPath}`, toPath),
+      `${origin}${toPath}`,
+      `${fromPath} -> ${toPath}`,
+    );
+  }
+
+  // Cross-origin, protocol-relative, empty, and malformed inputs fail closed.
+  for (const unsafe of [
+    "",
+    "https://evil.example/zh-tw/posts",
+    "//evil.example/zh-tw/posts",
+    "javascript:alert(1)",
+  ]) {
+    assert.equal(resolveDistinctNavigationUrl(`${origin}/zh-tw/posts`, unsafe), null, `unsafe: ${unsafe}`);
+  }
+  assert.equal(resolveDistinctNavigationUrl("not-a-url", "/metro"), null);
 });
 
 test("METRO_MAP_COPY, LANG_BOOT_SCRIPT, site-content, and metro-logic cover all 5 languages", () => {
