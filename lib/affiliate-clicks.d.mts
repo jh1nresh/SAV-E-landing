@@ -38,6 +38,12 @@ export type AffiliateClickSupabaseConfig = {
 };
 
 export function isBotUserAgent(userAgent?: string | null): boolean;
+export function isSuspiciousClickHeaders(headers?: {
+  userAgent?: string | null;
+  purpose?: string | null;
+  secPurpose?: string | null;
+  secFetchSite?: string | null;
+}): "cross_site" | "prefetch" | "bot_ua" | null;
 export function classifyDeviceType(
   userAgent?: string | null,
 ): "mobile" | "tablet" | "desktop" | "unknown";

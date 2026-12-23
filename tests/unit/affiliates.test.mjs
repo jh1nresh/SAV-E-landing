@@ -40,13 +40,9 @@ function assertValidHttpsUrl(href) {
 
 function assertValidOfferHref(
   item,
-  { allowDirectKlookShort = false, tripcomActive = false } = {},
+  { tripcomActive = false } = {},
 ) {
   const url = assertValidHttpsUrl(item.href);
-
-  if (allowDirectKlookShort && url.hostname === "klook.tpx.lu") {
-    return;
-  }
 
   const isTripcomDirect = item.merchant === "tripcom" && !tripcomActive;
   if (isTripcomDirect) {
@@ -395,9 +391,7 @@ test("high-intent sightseeing posts have custom POST_SEEDS", () => {
     const items = getAffiliatesForPage("post", slug);
     assertOfferQualityInvariants(items, `post/${slug}`);
     for (const item of items) {
-      assertValidOfferHref(item, {
-        allowDirectKlookShort: slug === "taipei-coffee-festival-top-10",
-      });
+      assertValidOfferHref(item);
     }
   }
 });
@@ -554,14 +548,14 @@ test("all published posts, all metro stations, all guides, and all explore citie
   );
   const bannedPrograms = new Set(["3778", "3965", "2854"]);
 
-  function assertSurfaceOffers(surface, slug, { allowDirectKlookShort = false, checkPlatformFirst = true } = {}) {
+  function assertSurfaceOffers(surface, slug, { checkPlatformFirst = true } = {}) {
     for (const locale of ["zh-Hant", "en"]) {
       const items = getAffiliatesForPage(surface, slug, { locale });
       assertOfferQualityInvariants(items, `${surface}/${slug}/${locale}`, {
         checkPlatformFirst,
       });
       for (const item of items) {
-        assertValidOfferHref(item, { allowDirectKlookShort });
+        assertValidOfferHref(item);
         const url = new URL(item.href);
         if (url.hostname === "tp.media") {
           assert.equal(bannedPrograms.has(url.searchParams.get("p")), false);
@@ -582,9 +576,7 @@ test("all published posts, all metro stations, all guides, and all explore citie
   }
 
   for (const post of editorial.threads) {
-    assertSurfaceOffers("post", post.slug, {
-      allowDirectKlookShort: post.slug === "taipei-coffee-festival-top-10",
-    });
+    assertSurfaceOffers("post", post.slug);
   }
 
   const allMetroSlugs = [

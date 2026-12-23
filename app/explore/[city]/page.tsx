@@ -253,7 +253,7 @@ export default async function ExploreCityHubPage({
                   }
                   href={item.href}
                   target="_blank"
-                  rel="sponsored noopener noreferrer"
+                  rel="nofollow sponsored noopener noreferrer"
                   data-affiliate-subid={item.subId}
                   data-affiliate-merchant={item.merchant}
                   data-affiliate-surface="explore"
@@ -610,7 +610,7 @@ export default async function ExploreCityHubPage({
                   }
                   href={item.href}
                   target="_blank"
-                  rel="sponsored noopener noreferrer"
+                  rel="nofollow sponsored noopener noreferrer"
                   data-affiliate-subid={item.subId}
                   data-affiliate-merchant={item.merchant}
                   data-affiliate-surface="explore"

@@ -15,6 +15,7 @@ export type BookingCtaProps = {
   title?: string;
   locale?: AffiliateLocale;
   variant?: "card" | "pill" | "footer";
+  subIdPrefix?: string;
 };
 
 type ExtendedAffiliateItem = AffiliateItem & {
@@ -140,8 +141,12 @@ export default function BookingCta({
   title,
   locale = "zh-Hant",
   variant = "card",
+  subIdPrefix,
 }: BookingCtaProps) {
-  const items = getAffiliatesForPage(surface, slug, { locale }) as ExtendedAffiliateItem[];
+  const items = getAffiliatesForPage(surface, slug, {
+    locale,
+    ...(subIdPrefix ? { subIdPrefix } : {}),
+  }) as ExtendedAffiliateItem[];
   if (items.length === 0) return null;
 
   const heading = title ?? DEFAULT_TITLES[locale][surface];
@@ -193,7 +198,7 @@ export default function BookingCta({
                 }
                 href={item.href}
                 target="_blank"
-                rel="sponsored noopener noreferrer"
+                rel="nofollow sponsored noopener noreferrer"
                 data-affiliate-subid={item.subId}
                 data-affiliate-merchant={item.merchant}
                 data-affiliate-surface={surface}
@@ -234,7 +239,7 @@ export default function BookingCta({
                 }
                 href={item.href}
                 target="_blank"
-                rel="sponsored noopener noreferrer"
+                rel="nofollow sponsored noopener noreferrer"
                 data-affiliate-subid={item.subId}
                 data-affiliate-merchant={item.merchant}
                 data-affiliate-surface={surface}

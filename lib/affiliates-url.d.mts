@@ -2,6 +2,9 @@ export const TRAVELPAYOUTS_MARKER: string;
 export const TRAVELPAYOUTS_TRS: string;
 export const TRIPCOM_ALLIANCE_ID: string;
 export const TRIPCOM_SID: string;
+export const KNOWN_TPX_SHORTLINK_TARGETS: Readonly<Record<string, string>>;
+
+export function resolveKnownTpxShortlinkTarget(rawHref: string): string | null;
 
 export interface TravelpayoutsProgramConfig {
   id: string;
@@ -47,6 +50,7 @@ export function decorateTripcomDirectUrl(
 export interface ResolveAffiliateLinkOptions {
   slug?: string;
   index?: number;
+  slot?: string;
   locale?: string;
   tripcomAllianceId?: string;
   tripcomSid?: string;

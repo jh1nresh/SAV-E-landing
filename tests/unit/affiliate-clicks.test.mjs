@@ -8,6 +8,7 @@ import {
   createClickRateLimiter,
   insertAffiliateClick,
   isBotUserAgent,
+  isSuspiciousClickHeaders,
   normalizeAffiliateClick,
   normalizeCountryCode,
 } from "../../lib/affiliate-clicks.mjs";
@@ -131,24 +132,66 @@ test("normalizeAffiliateClick strips page query PII, clamps skewed clocks, and s
 test("bot detection and device classification separate crawlers from real mobile/desktop browsers", () => {
   const realBrowsers = [
     ["mobile", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 355.0"],
+    ["mobile", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Barcelona 360.0"],
     ["mobile", "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36"],
     ["tablet", "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1"],
     ["desktop", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"],
+    ["desktop", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0"],
   ];
   for (const [expectedDevice, ua] of realBrowsers) {
     assert.equal(isBotUserAgent(ua), false, `real UA flagged as bot: ${ua}`);
+    assert.equal(isSuspiciousClickHeaders({ userAgent: ua, secFetchSite: "same-origin" }), null);
     assert.equal(classifyDeviceType(ua), expectedDevice);
   }
 
   const bots = [
     "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "Googlebot/2.1",
+    "Mozilla/5.0 (compatible; Bingbot/2.0)",
+    "GPTBot/1.0",
+    "ClaudeBot/1.0",
+    "PerplexityBot",
+    "Bytespider",
+    "AhrefsBot/7.0",
+    "SemrushBot/7~bl",
+    "PetalBot",
+    "facebookexternalhit/1.1",
+    "BingPreview/1.0b",
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 HeadlessChrome/130.0.0.0 Safari/537.36",
+    "Playwright/1.56.1",
     "curl/8.7.1",
     "python-requests/2.32.3",
+    "Go-http-client/2.0",
+    "axios/1.7.0",
+    "undici",
   ];
   for (const ua of bots) {
     assert.equal(isBotUserAgent(ua), true, `bot UA missed: ${ua}`);
+    assert.equal(isSuspiciousClickHeaders({ userAgent: ua }), "bot_ua");
   }
+
+  assert.equal(isSuspiciousClickHeaders({ userAgent: "" }), "bot_ua");
+  assert.equal(
+    isSuspiciousClickHeaders({
+      userAgent: realBrowsers[4][1],
+      purpose: "prefetch",
+    }),
+    "prefetch",
+  );
+  assert.equal(
+    isSuspiciousClickHeaders({
+      userAgent: realBrowsers[4][1],
+      secPurpose: "prefetch;anonymous-client-ip",
+    }),
+    "prefetch",
+  );
+  assert.equal(
+    isSuspiciousClickHeaders({
+      userAgent: realBrowsers[4][1],
+      secFetchSite: "cross-site",
+    }),
+    "cross_site",
+  );
 
   assert.equal(normalizeCountryCode("jp"), "JP");
   assert.equal(normalizeCountryCode("TAIWAN"), null);

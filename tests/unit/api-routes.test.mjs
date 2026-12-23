@@ -125,14 +125,33 @@ test("/api/affiliate-click: GET returns 405; POST enforces Origin CSRF, Content-
       assert.equal(okRes.status, 204, `expected 204 for Content-Type: ${ct}`);
     }
 
-    // Bot User-Agent short-circuits with 204 without consuming error budget
-    const botRes = await affiliateClickRoute.POST(
-      makePostRequest("https://savvy.jeezlabs.io/api/affiliate-click", "{bad json", {
-        "User-Agent": "Googlebot/2.1 (+http://www.google.com/bot.html)",
+    // Bot User-Agent, missing UA, and prefetch headers short-circuit with 204 without consuming error budget
+    for (const extraHeaders of [
+      { "User-Agent": "Googlebot/2.1 (+http://www.google.com/bot.html)" },
+      { "User-Agent": "GPTBot/1.0" },
+      { "User-Agent": "Bytespider" },
+      { "User-Agent": "Go-http-client/2.0" },
+      { "User-Agent": "" },
+      { Purpose: "prefetch" },
+      { "Sec-Purpose": "prefetch" },
+    ]) {
+      const droppedRes = await affiliateClickRoute.POST(
+        makePostRequest("https://savvy.jeezlabs.io/api/affiliate-click", "{bad json", {
+          "x-forwarded-for": "198.51.100.3",
+          ...extraHeaders,
+        }),
+      );
+      assert.equal(droppedRes.status, 204, `expected 204 for ${JSON.stringify(extraHeaders)}`);
+    }
+
+    // Explicit cross-site Sec-Fetch-Site rejected with 403
+    const crossSiteRes = await affiliateClickRoute.POST(
+      makePostRequest("https://savvy.jeezlabs.io/api/affiliate-click", VALID_CLICK_BODY, {
+        "Sec-Fetch-Site": "cross-site",
         "x-forwarded-for": "198.51.100.3",
       }),
     );
-    assert.equal(botRes.status, 204);
+    assert.equal(crossSiteRes.status, 403);
 
     // Malformed JSON -> 400
     const badJsonRes = await affiliateClickRoute.POST(
