@@ -138,13 +138,28 @@ test("SEO invariant (a): Store-Review Substance /place/* gate indexes rich store
   }
 });
 
-test("SEO invariant (a2): sitemap.xml orders core real-travel & food hubs before /place/*, splits cleanly into /sitemap-core.xml + /sitemap-places.xml, escapes XML, and homepage links /zh-tw/travel & /en/metro", () => {
+test("SEO invariant (a2): sitemap.xml orders core/travel/metro/posts hubs before /place/*, splits cleanly into 5 disjoint sitemaps in /sitemap-index.xml, escapes XML, and homepage links /zh-tw/travel & /en/metro", () => {
   const coreEntries = sitemapMod.getCoreSitemapEntries();
+  const travelEntries = sitemapMod.getTravelSitemapEntries();
+  const metroEntries = sitemapMod.getMetroSitemapEntries();
+  const postsEntries = sitemapMod.getPostsSitemapEntries();
   const placeEntries = sitemapMod.getPlaceSitemapEntries();
   const allEntries = sitemapMod.default();
 
-  // Exact disjoint partition: core + places === full sitemap
-  assert.equal(allEntries.length, coreEntries.length + placeEntries.length);
+  // Exact 5-way disjoint partition: core + travel + metro + posts + places === full sitemap (0 duplicates)
+  const splitBuckets = [coreEntries, travelEntries, metroEntries, postsEntries, placeEntries];
+  const combinedCount = splitBuckets.reduce((sum, list) => sum + list.length, 0);
+  assert.equal(allEntries.length, combinedCount);
+  const seenUrls = new Set();
+  for (const list of splitBuckets) {
+    assert.ok(list.length > 0, "every split sitemap must be non-empty");
+    for (const entry of list) {
+      assert.equal(seenUrls.has(entry.url), false, `duplicate URL across split sitemaps: ${entry.url}`);
+      seenUrls.add(entry.url);
+    }
+  }
+  assert.equal(seenUrls.size, allEntries.length);
+
   assert.equal(
     coreEntries.some((e) => e.url.startsWith(`${ORIGIN}/place/`)),
     false,
@@ -156,12 +171,14 @@ test("SEO invariant (a2): sitemap.xml orders core real-travel & food hubs before
     "sitemap-places.xml must contain only /place/* URLs",
   );
 
-  // Ordering invariant: EVERY core URL appears strictly before the first /place/* URL
+  // Ordering invariant: EVERY non-place URL appears strictly before the first /place/* URL
+  const nonPlaceCount =
+    coreEntries.length + travelEntries.length + metroEntries.length + postsEntries.length;
   const firstPlaceIdx = allEntries.findIndex((e) => e.url.startsWith(`${ORIGIN}/place/`));
   assert.equal(
     firstPlaceIdx,
-    coreEntries.length,
-    `expected first /place/* at index ${coreEntries.length}, got ${firstPlaceIdx}`,
+    nonPlaceCount,
+    `expected first /place/* at index ${nonPlaceCount}, got ${firstPlaceIdx}`,
   );
   for (const coreUrl of [
     `${ORIGIN}/`,
@@ -170,6 +187,7 @@ test("SEO invariant (a2): sitemap.xml orders core real-travel & food hubs before
     `${ORIGIN}/metro`,
     `${ORIGIN}/en/metro`,
     `${ORIGIN}/explore`,
+    `${ORIGIN}/zh-tw/posts`,
   ]) {
     const idx = allEntries.findIndex((e) => e.url === coreUrl);
     assert.ok(idx >= 0 && idx < firstPlaceIdx, `${coreUrl} must appear before /place/* (idx=${idx}, firstPlace=${firstPlaceIdx})`);
@@ -201,15 +219,23 @@ test("SEO invariant (a2): sitemap.xml orders core real-travel & food hubs before
   assert.equal(indexRes.headers.get("content-type"), "application/xml; charset=utf-8");
   const indexXml = sitemapMod.renderSitemapIndexXml(sitemapMod.getSitemapIndexEntries());
   assert.match(indexXml, /<sitemapindex xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
-  assert.ok(indexXml.includes(`<loc>${ORIGIN}/sitemap-core.xml</loc>`));
-  assert.ok(indexXml.includes(`<loc>${ORIGIN}/sitemap-places.xml</loc>`));
-  for (const path of ["/sitemap-index.xml", "/sitemap-core.xml", "/sitemap-places.xml"]) {
+  const expectedChildSitemaps = [
+    "/sitemap-core.xml",
+    "/sitemap-travel.xml",
+    "/sitemap-metro.xml",
+    "/sitemap-posts.xml",
+    "/sitemap-places.xml",
+  ];
+  for (const childPath of expectedChildSitemaps) {
+    assert.ok(indexXml.includes(`<loc>${ORIGIN}${childPath}</loc>`), `sitemap-index.xml missing ${childPath}`);
+  }
+  for (const path of ["/sitemap-index.xml", ...expectedChildSitemaps]) {
     const proxyRes = proxyMod.proxy(makeReq(path, { accept: "application/xml" }));
     assert.equal(proxyRes.status, 200, `proxy must pass through ${path} cleanly`);
   }
 
   // BoFu comparison & GEO data report guides are promoted near the top of sitemap-core.xml (top 50)
-  const firstMetroIdx = coreEntries.findIndex((e) => e.url === `${ORIGIN}/metro`);
+  const firstMetroIdx = allEntries.findIndex((e) => e.url === `${ORIGIN}/metro`);
   for (const bofuUrl of [
     `${ORIGIN}/zh-tw/guides/food-map-apps-comparison-2026`,
     `${ORIGIN}/en/guides/mapstr-alternatives`,
@@ -217,9 +243,10 @@ test("SEO invariant (a2): sitemap.xml orders core real-travel & food hubs before
     `${ORIGIN}/en/guides/food-creator-consensus-data-report-2026`,
   ]) {
     const idx = coreEntries.findIndex((e) => e.url === bofuUrl);
+    const allIdx = allEntries.findIndex((e) => e.url === bofuUrl);
     assert.ok(
-      idx >= 0 && idx < 50 && idx < firstMetroIdx,
-      `${bofuUrl} must be prioritized in top 50 before /metro (idx=${idx}, firstMetro=${firstMetroIdx})`,
+      idx >= 0 && idx < 50 && allIdx < firstMetroIdx,
+      `${bofuUrl} must be prioritized in top 50 before /metro (coreIdx=${idx}, allIdx=${allIdx}, firstMetro=${firstMetroIdx})`,
     );
   }
 

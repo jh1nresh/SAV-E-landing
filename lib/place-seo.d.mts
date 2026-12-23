@@ -1,9 +1,11 @@
 import type {
   CityFacet,
+  MustOrderDish,
   PlaceSocialLinkPublic,
   SocialPlaceWithLinks,
 } from "./social-places";
 import type { ExploreFaqItem } from "./explore-seo.mjs";
+import type { PlaceTransitResolution } from "./place-transit.mjs";
 
 export const PLACE_STATIC_LIMIT: number;
 export const PLACE_SLUG_RE: RegExp;
@@ -58,6 +60,46 @@ export function rankPlacesForStaticGen(
   places: readonly SocialPlaceWithLinks[],
   limit?: number,
 ): SocialPlaceWithLinks[];
+
+export interface PlaceStructuredFacts {
+  openingHours: string | null;
+  priceNote: string | null;
+  transitInfo: PlaceTransitResolution;
+  mustOrder: MustOrderDish[];
+  specificRecommendation: string | null;
+  phone: string | null;
+  updatedDate: string | null;
+  hasGenericZhSummary: boolean;
+}
+
+export interface LocalizedPlaceSeo {
+  title: string;
+  description: string;
+  zhLead: string | null;
+}
+
+export function resolveVerifiedPlaceTransit(
+  place: SocialPlaceWithLinks | null | undefined,
+): PlaceTransitResolution;
+
+export function formatPlaceDistanceLabel(
+  placeA: Pick<SocialPlaceWithLinks, "canonical_wgs84"> | null | undefined,
+  placeB: Pick<SocialPlaceWithLinks, "canonical_wgs84"> | null | undefined,
+  lang?: string,
+): string | null;
+
+export function extractPlaceStructuredFacts(
+  place: SocialPlaceWithLinks,
+  generatedAt?: string,
+): PlaceStructuredFacts;
+
+export function buildLocalizedPlaceSeo(input: {
+  place: SocialPlaceWithLinks;
+  city: CityFacet;
+  meta: PlacePageMeta;
+  lang?: string;
+  facts?: PlaceStructuredFacts;
+}): LocalizedPlaceSeo;
 
 export function cleanPlaceHighlights(
   place: SocialPlaceWithLinks,

@@ -24,6 +24,7 @@ const stampPath = join(root, ".cache", "build-social-pack.stamp.json");
 const SCRIPT_INPUTS = [
   join(root, "scripts", "build-social-pack.mjs"),
   join(root, "lib", "social-places-filter.mjs"),
+  join(root, "lib", "place-transit.mjs"),
   join(root, "lib", "explore-cities.mjs"),
 ];
 
