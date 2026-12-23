@@ -21,6 +21,8 @@ import EmailCaptureBar from "../../../components/EmailCaptureBar";
 import DetailCover from "../../../components/DetailCover";
 import { getPostCover } from "../../../../lib/editorial-covers";
 import PostGallery from "../../../components/PostGallery";
+import ShanghaiPlanningHub from "../../../components/ShanghaiPlanningHub";
+import { isShanghaiPost } from "../../../../lib/shanghai-funnel.mjs";
 import "../../guides/guides.css";
 import "../post-gallery.css";
 
@@ -362,6 +364,13 @@ export default async function PostPage(props: Props) {
           </section>
         )}
       </article>
+      {isShanghaiPost(post) && (
+        <ShanghaiPlanningHub
+          currentPath={postPath(post)}
+          currentSlug={post.slug}
+          locale={lang}
+        />
+      )}
       <nav className="guide-related" aria-label="捷運攻略與原始貼文">
         {metroLinks.map((item) => (
           <a key={item.href} href={link(item.href)}>{local(item.label)} →</a>

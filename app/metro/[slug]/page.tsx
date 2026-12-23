@@ -11,6 +11,7 @@ import {
   stationComparison,
   stationComparisonHeaders,
   stationEditorial,
+  stationExitGuide,
   stationFaq,
   stationIntroEn,
   stationLineBadges,
@@ -26,12 +27,14 @@ import TestList from '../../TestList';
 import { getAppCtaCopy } from '../../../lib/release-state.mjs';
 import { APP_STORE_URL } from '../../site';
 import { SITE_ORIGIN } from '../../../lib/site-content';
+import type { ExitGroup } from '../../../lib/metro-guide';
 import {
   compactExitWalk,
   extractPriceRange,
   extractStationExits,
   formatExitsEn,
   formatPriceEn,
+  groupShopsByExit,
   guideCityName,
   guideDescription,
   guideHeading,
@@ -52,6 +55,7 @@ import {
 import { findSocialPlaceForMetroShop } from '../../../lib/social-places';
 import BookingCta from '../../components/BookingCta';
 import EmailCaptureBar from '../../components/EmailCaptureBar';
+import ShanghaiPlanningHub from '../../components/ShanghaiPlanningHub';
 import UnbiasedConsensus from '../../components/UnbiasedConsensus';
 import '../../zh-tw/guides/guides.css';
 import '../food.css';
@@ -224,6 +228,8 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
   const shuanglian = station.slug === 'shuanglian';
   const lineBadges = stationLineBadges(station);
   const editorial = stationEditorial(station);
+  const exitGuide = stationExitGuide(station);
+  const exitGroups: ExitGroup[] = groupShopsByExit(station);
   const moreStations = relatedStations(station, stations, 6);
   const lineNeighbors = stationPrevNextByLine(station, stations);
   const nearbyHubs = (station.nearby_hubs ?? [])
@@ -811,30 +817,83 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
       </section>
     )}
 
-    {exitSummary && (
-      <section className="food-plan" aria-labelledby="food-exit-walk-heading">
+    {(exitSummary || exitGroups.length > 0) && (
+      <section className="food-plan food-exit-guide" aria-labelledby="food-exit-walk-heading">
         <h2 id="food-exit-walk-heading">
           <LocalizedText
-            zh={`${zhStationName}出口步行速覽（${exitSummary}）`}
-            zhHans={`${zhStationName}出口步行速览（${exitSummary}）`}
-            en={`${enStationName} Exit-Walk Quick Guide (${exitSummaryEn})`}
-            ja={`${zhStationName.replace(/站$/, '')}駅 出口・徒歩ガイド（${exitSummaryEn}）`}
-            ko={`${enStationName}역 출구별 도보 안내 (${exitSummaryEn})`}
+            zh={exitGuide?.headingZh ?? `${zhStationName}出口步行速覽（${exitSummary || '站周邊'}）`}
+            zhHans={exitGuide?.headingZh ?? `${zhStationName}出口步行速览（${exitSummary || '站周边'}）`}
+            en={exitGuide?.headingEn ?? `${enStationName} Exit-Walk Quick Guide${exitSummaryEn ? ` (${exitSummaryEn})` : ''}`}
+            ja={`${zhStationName.replace(/站$/, '')}駅 出口・徒歩ガイド${exitSummaryEn ? `（${exitSummaryEn}）` : ''}`}
+            ko={`${enStationName}역 출구별 도보 안내${exitSummaryEn ? ` (${exitSummaryEn})` : ''}`}
           />
         </h2>
-        <ul>
-          {station.shops.map((shop, idx) => {
-            const exitNote = compactExitWalk(shop.exit_walk);
-            if (!shop.name || !exitNote) return null;
+        {exitGuide?.leadZh && <p className="food-exit-lead">{exitGuide.leadZh}</p>}
+        <div className="food-exit-groups">
+          {exitGroups.map(group => {
+            const exitNote = exitGuide?.exitNotes?.[group.id];
             return (
-              <li key={shop.key ?? idx}>
-                <a href={`#${shopAnchor(shop, idx)}`}><strong>{shop.name}</strong></a>
-                {' — '}{exitNote}
-                {shop.price ? `（${shop.price}）` : ''}
-              </li>
+              <div className="food-exit-group" id={group.id} key={group.id}>
+                <div className="food-exit-group-head">
+                  <h3 className="food-exit-group-title">
+                    <LocalizedText
+                      zh={group.label}
+                      zhHans={group.label}
+                      en={group.labelEn}
+                      ja={group.labelEn}
+                      ko={group.labelEn}
+                    />
+                  </h3>
+                  <div className="food-exit-group-meta">
+                    {group.walkSummary && <span className="food-exit-badge">{group.walkSummary}</span>}
+                    <span className="food-exit-badge">
+                      <LocalizedText
+                        zh={`${group.shops.length} 家`}
+                        zhHans={`${group.shops.length} 家`}
+                        en={`${group.shops.length} ${group.shops.length === 1 ? 'spot' : 'spots'}`}
+                        ja={`${group.shops.length}軒`}
+                        ko={`${group.shops.length}곳`}
+                      />
+                    </span>
+                  </div>
+                </div>
+                {exitNote && <p className="food-exit-group-note">{exitNote}</p>}
+                <ul className="food-exit-shop-list">
+                  {group.shops.map(item => {
+                    const matchedSocial = findSocialPlaceForMetroShop(station.city, {
+                      name: item.shop.name,
+                      address: item.shop.address,
+                    });
+                    return (
+                      <li key={item.anchor}>
+                        <div className="food-exit-shop-main">
+                          <a href={`#${item.anchor}`}><strong>{item.name}</strong></a>
+                          {item.exitWalk && <span className="food-exit-shop-walk">{item.exitWalk}</span>}
+                          {item.dish && <span className="food-exit-shop-dish">必點：{item.dish}</span>}
+                          {item.price && <span className="food-exit-shop-price">{item.price}</span>}
+                        </div>
+                        {matchedSocial?.savvy_place_id && (
+                          <a
+                            className="food-exit-place-link"
+                            href={`/place/${matchedSocial.savvy_place_id}`}
+                          >
+                            <LocalizedText
+                              zh="口碑詳情 →"
+                              zhHans="口碑详情 →"
+                              en="Reviews →"
+                              ja="口コミ →"
+                              ko="후기 →"
+                            />
+                          </a>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             );
           })}
-        </ul>
+        </div>
       </section>
     )}
 
@@ -865,6 +924,14 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
           </div>
         ))}
       </section>
+    )}
+
+    {shanghai && (
+      <ShanghaiPlanningHub
+        currentPath={`/metro/${station.slug}`}
+        currentSlug={station.slug}
+        locale="zh-Hant"
+      />
     )}
     <section className="food-plan" aria-labelledby="food-save-heading">
       <h2 id="food-save-heading">

@@ -44,6 +44,7 @@ import { getAppCtaCopy } from "../../../../lib/release-state.mjs";
 import { APP_STORE_URL } from "../../../site";
 import TestList from "../../../TestList";
 import BookingCta from "../../../components/BookingCta";
+import ShanghaiPlanningHub from "../../../components/ShanghaiPlanningHub";
 import UnbiasedConsensus from "../../../components/UnbiasedConsensus";
 import {
   enTravelGuides,
@@ -700,6 +701,14 @@ export default async function EnglishStationPage({
         <div className="guide-grid food-shops">
           {shopViews.slice(2).map((view) => renderEnShopCard(view))}
         </div>
+      )}
+
+      {shanghai && (
+        <ShanghaiPlanningHub
+          currentPath={`/en/metro/${station.slug}`}
+          currentSlug={station.slug}
+          locale="en"
+        />
       )}
 
       {lineNeighbors.length > 0 && (

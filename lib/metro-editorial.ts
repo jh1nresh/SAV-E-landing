@@ -143,14 +143,14 @@ export function relatedStations(
 const choices: Record<string, { intro: string; meals?: string[]; scenes?: string[] }> = {
   xiaojudan: { intro: "冷天出站想喝熱湯，可以先看藥燉排骨。想吃得飽一點，選牛肉麵。人多、想分著吃，再看羊肉鍋。", scenes: ["聚餐"] },
   "raohe-songshan": { intro: "從松山站 5 號出口進饒河夜市。想吃鹹的先挑蛋餅或腸粉，最後再用冰火菠蘿收尾。", meals: ["晚餐"], scenes: ["小吃"] },
-  shuanglian: { intro: "從雙連站出來，早上先找 1 號出口旁的蚵仔麵線，平日午餐可以去赤峰街吃陽春麵。這篇整理 5 家小吃與甜點，週日下午最容易排的是燒麻糬和麵茶刨冰。", meals: ["早餐", "午餐", "下午茶"], scenes: ["一人餐", "銅板小吃", "甜點"] },
+  shuanglian: { intro: "雙連站必吃分清 1 號與 2 號出口就能一路順走不回頭：1 號出口右手邊早上先吃雙連蚵仔麵線，步行 3 分鐘到阿田麵與雙連圓仔湯；2 號出口走 1 分鐘買滋奶谷菓子燒，下午再沿赤峰街去貨室甜品吃麵茶刨冰。", meals: ["早餐", "午餐", "下午茶"], scenes: ["一人餐", "銅板小吃", "甜點"] },
   dongmen: { intro: "在永康街先決定要坐下吃一餐，還是拿著走。牛肉麵適合當正餐，天津蔥抓餅只做外帶，想吃冰再留時間給思慕昔。", meals: ["午餐", "下午茶", "晚餐"], scenes: ["小吃", "甜點"] },
   houshanpi: { intro: "早上先看永吉涼麵，午餐想吃熱的可挑珍好鍋貼。鍋貼店下午有空檔，趕時間時先對一下營業時段。", meals: ["早餐", "午餐"], scenes: ["一人餐", "銅板小吃"] },
-  shilin: { intro: "從士林捷運站 2 號出口步行約 1 分鐘就能先買手工蛋餅，傍晚沿 2 號出口周邊串起藥燉排骨、上海生煎包或小碗涼麵，1 號出口還有紅豆餅。海友十全排骨營業到午夜，想吃宵夜熱湯優先排它。", meals: ["早餐", "晚餐", "宵夜"], scenes: ["一人餐", "銅板小吃"] },
+  shilin: { intro: "從士林捷運站 2 號出口走 1 分鐘就能先吃双胞胎手工蛋餅，傍晚沿 2 號出口往小東街、大南路續吃鍾家原上海生煎包與好朋友涼麵；1 號出口則串起美德街晴光紅豆餅與營業到午夜的海友十全排骨。", meals: ["早餐", "晚餐", "宵夜"], scenes: ["一人餐", "銅板小吃"] },
   gongguan: { intro: "手上只想拿一份小吃，選割包或豬血糕。要吃一頓飯就看滑蛋牛肉燴飯；想去 17 食堂，記得排在平日。", meals: ["午餐", "晚餐"], scenes: ["小吃"] },
   "nanjing-fuxing": { intro: "上班日午餐先看海南雞飯，週末則要避開。過了正餐時間想吃麵，可看筆記標為 24 小時的福德涼麵，也別忘了週二休。", meals: ["午餐", "晚餐", "宵夜"], scenes: ["小吃"] },
   "zhongxiao-fuxing": { intro: "韭菜盒和涼麵適合想簡單吃一份的時候。想點熱食就看木須炒麵或鍋貼，木須麵配合午晚兩段營業時間再出發。", meals: ["午餐", "晚餐"], scenes: ["小吃"] },
-  ximen: { intro: "從西門捷運站 6 號出口步行 2–5 分鐘就能走完 5 家在地老店：先挑阿宗大腸麵線、天天利滷肉飯加蛋或鴨肉扁吃鹹食，順路買老天祿滷味，最後用成都楊桃冰解膩收尾。", meals: ["午餐", "下午茶", "晚餐"], scenes: ["小吃", "甜點"] },
+  ximen: { intro: "西門站 6 號出口出來步行 2–5 分鐘內就能吃遍 5 家老店：先從 2–3 分鐘距離的阿宗麵線與成都楊桃冰開始，再走到 3–5 分鐘內的天天利滷肉飯加蛋、鴨肉扁鵝肉米粉與老天祿滷味，價格 NT$50 起一次整理。", meals: ["午餐", "下午茶", "晚餐"], scenes: ["小吃", "甜點"] },
   daan: { intro: "早上用燒餅油條或酥皮蛋餅開場，午餐再挑豬腳麵或切仔麵配黑白切。想分著吃，清單還有脆皮雞半隻。", meals: ["早餐", "午餐"], scenes: ["小吃", "聚餐"] },
   guting: { intro: "從紫米飯糰、炸醬麵到臭豆腐，適合各自挑一份。想和朋友坐下吃一頓，把酸菜白肉鍋留給那餐。", meals: ["早餐"], scenes: ["小吃", "聚餐"] },
   zhongshan: { intro: "身邊有人想吃酸辣粉或螺螄粉，就從這兩碗比較。想吃湯或一份米飯，清單裡還有魷魚羹和排骨飯。" },
@@ -159,7 +159,7 @@ const choices: Record<string, { intro: string; meals?: string[]; scenes?: string
   "taipei-city-hall": { intro: "想喝湯可以挑蛤蠣米粉湯，想吃麵有濃味烏龍和皮蛋乾麵。若吃飯比吃麵方便，清單還有魯肉飯。", meals: ["午餐"], scenes: ["小吃"] },
   nangang: { intro: "等車前想吃麵，可先比較牛腩麵和涼麵。要換口味，這站也有煙燻牛胸漢堡和巨無霸水餃。" },
   "taipei-101-world-trade-center": { intro: "不想只吃百貨美食街或排鼎泰豐，從台北 101／世貿站 2 號出口步行 5–7 分鐘往吳興街與南村一帶走，就能找到在地人常吃的雞肉飯、米糕、煲仔飯、炒麵與紅油皮蛋麵。", meals: ["午餐"] },
-  "taipei-main-station": { intro: "趕搭車時，先看飯糰或小碗魯肉飯。若能留一餐坐下吃，再挑紅燒牛肉麵、椒麻拌麵或豬排飯。", scenes: ["小吃"] },
+  "taipei-main-station": { intro: "台北車站地下街出口多，出發前先對照出口就不用繞路：Z6 出口走開封街不到 5 分鐘吃劉山東紅燒牛肉麵，M8 出口出來直接買飯糰霸，地下街出口步行 2 分鐘是伊藤屋厚切豬排飯，站前懷寧街與公園路步行 5 分鐘內還有老台客食麵與北北車魯肉飯。", meals: ["早餐", "午餐", "晚餐"], scenes: ["一人餐", "小吃"] },
   "longshan-temple": { intro: "到艋舺想吃傳統小吃，可挑滷肉飯、刈包配四神湯，或炸紅燒肉配肉粥。最後再看包起司的燒麻糬。", scenes: ["小吃", "甜點"] },
   "sun-yat-sen-memorial-hall": { intro: "想幾個人分食可以先看比薩或串燒。各吃一份的話，清燉牛肉麵、宜賓燃麵和鰻重是三種方向。", scenes: ["聚餐"] },
   xiangshan: { intro: "走完象山想吃大碗一點，看雞豚白湯拉麵或鬆餅炸雞。只想墊肚子，也可以看看小份涼麵和韭菜盒。", scenes: ["小吃"] },
@@ -176,6 +176,60 @@ const choices: Record<string, { intro: string; meals?: string[]; scenes?: string
 
 export function stationEditorial(station: FoodStation) {
   return choices[station.slug] ?? { intro: guideDescription(station) };
+}
+
+export type StationExitGuideMeta = {
+  headingZh: string;
+  headingEn: string;
+  leadZh: string;
+  exitNotes?: Readonly<Record<string, string>>;
+};
+
+export const STATION_EXIT_GUIDE_META: Readonly<Record<string, StationExitGuideMeta>> = {
+  ximen: {
+    headingZh: "西門站 6 號出口步行 5 分鐘內必吃地圖",
+    headingEn: "Ximen Exit 6 — 5-Minute Walk Food Route",
+    leadZh: "全部 5 家老店都在 6 號出口步行 2–5 分鐘內，依距離由近到遠排好，不用在西門町徒步區來回繞。",
+    exitNotes: {
+      "exit-6": "出 6 號出口 2–3 分鐘先到阿宗麵線、成都楊桃冰；往漢中街、武昌街與中華路走 3–5 分鐘接天天利、鴨肉扁與老天祿。",
+    },
+  },
+  shilin: {
+    headingZh: "士林捷運站 2 號、1 號出口分區步行路線",
+    headingEn: "Shilin MRT Exit 2 & Exit 1 Walking Routes",
+    leadZh: "早起先走 2 號出口吃手工蛋餅，下午點心與宵夜再視路線切換 1 號出口美德街與大東路。",
+    exitNotes: {
+      "exit-2": "早餐線＋傍晚夜市線：出站 1 分鐘先吃双胞胎手工蛋餅（06:30–13:00），下午 15:00 後往小東街、大南路步行約 7 分鐘吃生煎包與涼麵。",
+      "exit-1": "點心＋宵夜線：步行 3 分鐘到美德街買晴光紅豆餅，傍晚到午夜 00:00 前步行 5–7 分鐘到大東路喝海友十全排骨。",
+    },
+  },
+  shuanglian: {
+    headingZh: "雙連站 1 號、2 號出口必吃清單與散步動線",
+    headingEn: "Shuanglian MRT Exit 1 & Exit 2 Food Map",
+    leadZh: "1 號出口集中早餐麵線、赤峰街平日老麵與燒麻糬，2 號出口 1 分鐘就是紅豆餅，先看公休日再出門最省時。",
+    exitNotes: {
+      "exit-1": "出站右手邊即達雙連蚵仔麵線（07:30 起），往民生西路與赤峰街步行約 3 分鐘串起阿田麵（平日限定）與雙連圓仔湯。",
+      "exit-2": "步行約 1 分鐘到萬全街買滋奶谷菓子燒（週日休），適合當散步點心。",
+      "exit-nearby": "從雙連站步行約 4 分鐘進赤峰街巷弄吃貨室甜品麵茶刨冰，適合排在午餐後。",
+    },
+  },
+  "taipei-main-station": {
+    headingZh: "台北車站依出口分類美食地圖（不用在地下街繞路）",
+    headingEn: "Taipei Main Station Food Map by Exit",
+    leadZh: "把開封街（Z6）、許昌街（M8）、懷寧街與公園路依出口分組，搭高鐵、台鐵或轉乘捷運都能直接對準最近出口出站。",
+    exitNotes: {
+      "exit-z6": "站前地下街 Z6 出口往開封街一段走不到 5 分鐘，08:00 起就能吃劉山東紅燒牛肉麵（週日休）。",
+      "exit-m8": "M8 出口出站就是許昌街飯糰霸，06:00 開賣，趕早班車拿著走最順路。",
+      "exit-underground": "地下街出口步行約 2 分鐘到懷寧街伊藤屋吃厚切豬排飯（平日午晚兩段營業，週末休）。",
+      "exit-nearby": "站前南側懷寧街與公園路步行約 5 分鐘，老台客食麵與北北車魯肉飯全天好接正餐。",
+    },
+  },
+};
+
+export function stationExitGuide(station: FoodStation): StationExitGuideMeta | null {
+  return Object.hasOwn(STATION_EXIT_GUIDE_META, station.slug)
+    ? STATION_EXIT_GUIDE_META[station.slug]
+    : null;
 }
 
 const FALLBACK_EN_DISHES: Record<string, string> = {

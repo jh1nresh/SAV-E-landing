@@ -26,6 +26,7 @@ import MetroGuideDirectory, {
   type MetroLineMeta,
   type MetroSearchItem,
 } from "../metro/MetroGuideDirectory";
+import ShanghaiPlanningHub from "../components/ShanghaiPlanningHub";
 import "../zh-tw/guides/guides.css";
 import "../metro/food.css";
 
@@ -188,6 +189,12 @@ export default function ShanghaiPage() {
         placeholderJa="上海地下鉄の駅名や料理で検索（例：陸家嘴、静安寺、小籠包、蟹みそ）"
         placeholderKo="상하이 지하철 역 이름 또는 메뉴 검색 (예: 루자쭈이, 징안쓰, 샤오롱바오)"
         totalLiveCount={shanghaiStations.length}
+      />
+
+      <ShanghaiPlanningHub
+        currentPath="/shanghai"
+        currentSlug="shanghai-metro-hub"
+        locale="zh-Hant"
       />
 
       <p className="guide-small metro-hub-disclaimer">

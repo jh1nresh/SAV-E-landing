@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { mergeFoodStations, loadDesignStations, loadDailyStations } from '../../scripts/metro-content.mjs';
-import { splitAuditField } from '../../lib/metro-guide.mjs';
+import { guideHeading, splitAuditField } from '../../lib/metro-guide.mjs';
 
 type Shop = {
   key?: string | null;
@@ -162,8 +162,7 @@ test('food pages fit a narrow viewport', async ({ context }) => {
 
 async function expectStationContent(page: Page, station: Station) {
   await page.goto(`/metro/${station.slug}`);
-  const city = station.city === 'shanghai' ? '上海' : '台北';
-  await expect(page.locator('h1')).toHaveText(station.slug === 'shuanglian' ? '台北雙連站美食攻略：早餐、赤峰街午餐與甜點' : `${station.station.startsWith(city) ? '' : city}${station.station}${station.station.endsWith('站') ? '' : '站'}美食攻略`);
+  await expect(page.locator('h1')).toHaveText(guideHeading(station as never));
   await expect(page).toHaveTitle(new RegExp(`${station.station}.*美食攻略`));
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://savvy.jeezlabs.io/metro/${station.slug}`);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', new RegExp(`${station.shops.length}家店`));

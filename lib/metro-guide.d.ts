@@ -40,3 +40,26 @@ export function stationNameEn(slug: string, explicitEn?: string | null): string;
 export function formatExitsEn(zhExitLabel?: string | null): string;
 export function formatPriceEn(zhPriceLabel?: string | null): string;
 export function guideHeadingEn(station: FoodStation): string;
+export function parseWalkMinutes(raw?: string | null): { min: number | null; max: number | null };
+export type ExitGroupShop = {
+  shop: FoodShop;
+  index: number;
+  anchor: string;
+  name: string;
+  dish: string;
+  price: string;
+  exitWalk: string;
+  walkMinutes: number | null;
+  walkMaxMinutes: number | null;
+  hours: string;
+  address: string;
+};
+export type ExitGroup = {
+  id: string;
+  exitCode: string | null;
+  label: string;
+  labelEn: string;
+  walkSummary: string;
+  shops: ExitGroupShop[];
+};
+export function groupShopsByExit(station: FoodStation): ExitGroup[];

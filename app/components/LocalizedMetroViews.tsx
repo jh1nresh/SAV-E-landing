@@ -53,6 +53,7 @@ import { getAppCtaCopy } from "../../lib/release-state.mjs";
 import { APP_STORE_URL } from "../site";
 import TestList from "../TestList";
 import BookingCta from "./BookingCta";
+import ShanghaiPlanningHub from "./ShanghaiPlanningHub";
 import UnbiasedConsensus from "./UnbiasedConsensus";
 
 export type LocalizedMetroLocale = "zh-Hans" | "ja" | "ko";
@@ -1385,6 +1386,14 @@ export function LocalizedMetroStationView({
             </article>
           ))}
         </div>
+      )}
+
+      {shanghai && (
+        <ShanghaiPlanningHub
+          currentPath={`${metroRootForLocale(locale)}/${station.slug}`}
+          currentSlug={station.slug}
+          locale={locale}
+        />
       )}
 
       {lineNeighbors.length > 0 && (
