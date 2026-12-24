@@ -188,7 +188,7 @@ function assertValidInternalRoute(href, contextLabel) {
     return;
   }
 
-  const exploreMatch = href.match(/^\/explore\/([a-z0-9-]+)$/);
+  const exploreMatch = href.match(/^\/explore\/([a-z0-9-]+)(?:\?lang=(zh-Hans|en|ja|ko))?$/);
   if (exploreMatch) {
     assert.ok(
       getCityRegistryEntry(exploreMatch[1]),
@@ -233,6 +233,8 @@ test("Shanghai internal-linking funnel routes discovery pages into Disney hotels
     { path: "/en/travel/shanghai-wukang-walk", slug: "shanghai-wukang-walk", locale: "en" },
     { path: "/en/metro/shanghai-xujiahui", slug: "shanghai-xujiahui", locale: "en" },
     { path: "/zh-cn/travel/shanghai-wukang-walk", slug: "shanghai-wukang-walk", locale: "zh-Hans" },
+    { path: "/ja/metro/shanghai-xujiahui", slug: "shanghai-xujiahui", locale: "ja" },
+    { path: "/ko/metro/shanghai-xujiahui", slug: "shanghai-xujiahui", locale: "ko" },
   ];
 
   for (const page of discoveryPages) {
@@ -250,7 +252,7 @@ test("Shanghai internal-linking funnel routes discovery pages into Disney hotels
 
     // Every discovery page funnels into Disney hotels, Disney tickets/transfer, and China eSIM/survival kit
     const expectedHotelHref =
-      page.locale === "en"
+      page.locale === "en" || page.locale === "ja" || page.locale === "ko"
         ? "/en/travel/shanghai-disney-hotels"
         : page.locale === "zh-Hans"
           ? "/zh-cn/travel/shanghai-disney-hotels"
@@ -263,9 +265,11 @@ test("Shanghai internal-linking funnel routes discovery pages into Disney hotels
       primaryCards.some((c) => c.pillar === "disney-transfer"),
       `${page.path} must include Disney ticket / transfer pillar`,
     );
+    const expectedExploreHref =
+      page.locale === "zh-Hant" ? "/explore/shanghai" : `/explore/shanghai?lang=${page.locale}`;
     assert.ok(
-      primaryCards.some((c) => c.href === "/explore/shanghai"),
-      `${page.path} must link to /explore/shanghai (eSIM + China survival kit)`,
+      primaryCards.some((c) => c.href === expectedExploreHref),
+      `${page.path} must link to ${expectedExploreHref} (eSIM + China survival kit preserving locale)`,
     );
 
     // Every emitted link resolves to a real live route
