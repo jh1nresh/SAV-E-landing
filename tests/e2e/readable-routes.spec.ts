@@ -4,6 +4,32 @@ import { STATION_POST_CANONICAL_REDIRECTS } from '../../lib/canonical-redirects.
 const posts = readdirSync('content/threads').map(name => JSON.parse(readFileSync(`content/threads/${name}`, 'utf8')));
 const origin = 'https://savvy.jeezlabs.io';
 
+test('legacy Taipei station links go straight to the published guide', async ({ request }) => {
+  const { foodStations } = JSON.parse(readFileSync('app/metro/metro.public.json', 'utf8'));
+  for (const { slug } of foodStations) {
+    const path = `/metro/taipei/${slug}`;
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(301);
+    expect(new URL(response.headers().location, origin).pathname).toBe(`/metro/${slug}`);
+  }
+  for (const slug of ['dazhi', 'ntu-hospital']) {
+    for (const suffix of ['', '/', '.md', '.md/']) {
+      const path = `/metro/taipei/${slug.toUpperCase()}${suffix}?from=shared`;
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), path).toBe(301);
+      const target = new URL(response.headers().location, origin);
+      expect(target.pathname).toBe(`/metro/${slug}${suffix.startsWith('.md') ? '.md' : ''}`);
+      expect(target.search).toBe('?from=shared');
+      const guide = await request.get(target.pathname + target.search, { maxRedirects: 0 });
+      expect(guide.status()).toBe(200);
+      expect(guide.headers()['content-type']).toContain(suffix.startsWith('.md') ? 'text/markdown' : 'text/html');
+    }
+  }
+  for (const slug of ['not-a-station', 'shanghai-yuyuan', 'dazhi/extra']) {
+    expect((await request.get(`/metro/taipei/${slug}`, { maxRedirects: 0 })).status()).toBe(404);
+  }
+});
+
 test('all post aliases redirect directly and canonical documents remain discoverable', async ({ request }) => {
   test.setTimeout(180_000);
   const sitemap = await (await request.get('/sitemap.xml')).text();

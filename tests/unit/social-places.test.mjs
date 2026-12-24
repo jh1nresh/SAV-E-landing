@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
@@ -321,6 +322,20 @@ test("social pack sanitizer strictly excludes quarantine and shill-flagged links
   const serialized = JSON.stringify(clean);
   assert.equal(hasUnapprovedVendorMention(serialized), false);
   assert.equal(serialized.includes('"not' + 'es"'), false);
+});
+
+test("bundled metro sources point directly to published stations with matching link IDs", () => {
+  const { pack } = loadCachedPublicSocialPack();
+  const metro = JSON.parse(readFileSync(join(repoRoot, "app/metro/metro.public.json"), "utf8"));
+  const prefix = "https://savvy.jeezlabs.io/metro/";
+  const stations = new Set([...metro.foodStations, ...metro.shanghaiFoodStations].map(s => prefix + s.slug));
+  const sources = pack.social_links.filter(link => link.canonical_url.startsWith(prefix));
+  assert.ok(sources.length > 0);
+  for (const { savvy_place_id, canonical_url, link_id } of sources) {
+    assert.ok(stations.has(canonical_url), canonical_url);
+    const digest = createHash("sha256").update(`${savvy_place_id}|${canonical_url}`).digest("hex");
+    assert.equal(link_id, `psl_${digest.slice(0, 16)}`, canonical_url);
+  }
 });
 
 test("bundled social-places.public.json passes quarantine, jurisdiction, and vendor guards", () => {
