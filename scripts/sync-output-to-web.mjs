@@ -1314,6 +1314,17 @@ function resolvePackBgSource(packDir, bgRelPath) {
 }
 
 export function generatePinThumbnail(srcPath, dstPath) {
+  if (/\.webp$/i.test(srcPath) && existsSync(srcPath)) {
+    try {
+      const dims = readWebpDimensions(readFileSync(srcPath));
+      if (dims.width <= PIN_THUMBNAIL_WIDTH + 80) {
+        copyFileSync(srcPath, dstPath);
+        if (existsSync(dstPath) && statSync(dstPath).size > 0) return true;
+      }
+    } catch {
+      // Fall through to re-encode attempts
+    }
+  }
   const attempts = [
     [
       'python3',
@@ -1351,9 +1362,12 @@ function collectPlannedPinSources(pack) {
   const entries = [];
   for (let idx = 0; idx < slides.items.length; idx += 1) {
     const item = slides.items[idx];
-    const srcPath = resolvePackBgSource(pack.dir, item?.bg);
-    if (!srcPath) continue;
     const pinFile = `pin-${String(idx + 1).padStart(2, '0')}.webp`;
+    const prebuiltPin = join(pack.dir, pinFile);
+    const srcPath =
+      resolvePackBgSource(pack.dir, item?.bg) ??
+      (existsSync(prebuiltPin) && statSync(prebuiltPin).isFile() ? prebuiltPin : null);
+    if (!srcPath) continue;
     const fallbackCardFile = `${String(idx + 2).padStart(2, '0')}.webp`;
     entries.push({
       idx,
