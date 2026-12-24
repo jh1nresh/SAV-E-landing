@@ -200,12 +200,26 @@ test.describe("Ask Savvy Homepage V1 — Core Interactive Flow & State Sync", ()
     await expect(page.getByTestId("ask-selected-stop-1")).toContainText("鵝媽媽鵝肉切仔麵");
     await expect(page.getByTestId("ask-selected-stop-2")).toContainText("P. COFFEE ROASTER");
 
-    // Rapid consecutive scenario clicks adopt the last valid choice
-    await page.getByTestId("ask-entry-chips").getByTestId("ask-chip-jingmei_all").click();
-    const curryBtn = page.getByTestId("ask-chip-jingmei_curry");
-    const gooseBtn = page.getByTestId("ask-chip-jingmei_swap_goose");
-    const pancakeBtn = page.getByTestId("ask-chip-jingmei_swap_pancake");
-    await Promise.all([curryBtn.click(), gooseBtn.click(), pancakeBtn.click()]);
+    // Rapid consecutive scenario clicks adopt the last valid choice:
+    // 1) Same-tick rapid clicks across always-mounted entry chips
+    await page.evaluate(() => {
+      const entry = document.querySelector('[data-testid="ask-entry-chips"]');
+      if (!entry) throw new Error("ask-entry-chips missing");
+      const ids = [
+        "ask-chip-jingmei_morning_entry",
+        "ask-chip-jingmei_coffee_entry",
+        "ask-chip-jingmei_all",
+      ];
+      for (const id of ids) {
+        entry.querySelector<HTMLButtonElement>(`[data-testid="${id}"]`)?.click();
+      }
+    });
+    await expect(page.getByTestId("ask-active-question")).toHaveText("景美有什麼好吃的？");
+
+    // 2) Rapid sequential follow-up clicks (each step mounts the next chip cleanly on Chromium & WebKit)
+    await page.getByTestId("ask-chip-jingmei_curry").click();
+    await page.getByTestId("ask-chip-jingmei_swap_goose").click();
+    await page.getByTestId("ask-chip-jingmei_swap_pancake").click();
     await expect(page.getByTestId("ask-active-card-name")).toHaveText("小旺仔宜蘭蛋餅");
     await expect(page.getByTestId("ask-map-pin-4")).toHaveAttribute("data-focused", "true");
     await expect(page.getByTestId("ask-selected-stop-1")).toContainText("小旺仔宜蘭蛋餅");
