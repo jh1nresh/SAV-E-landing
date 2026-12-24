@@ -11,6 +11,7 @@ import {
 } from 'node:fs';
 import { basename, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getNetworkStation } from '../lib/metro-lines-network.mjs';
 import { validatePostImages } from '../lib/post-images.mjs';
 import {
   normalizeAffiliateUrlForWeb,
@@ -1253,7 +1254,9 @@ export const STATION_SLUG_MAP = Object.freeze({
 export function resolveStationSlug(slug) {
   if (typeof slug !== 'string' || !slug.trim()) return null;
   const normalized = slug.trim().toLowerCase();
-  return Object.hasOwn(STATION_SLUG_MAP, normalized) ? STATION_SLUG_MAP[normalized] : null;
+  if (Object.hasOwn(STATION_SLUG_MAP, normalized)) return STATION_SLUG_MAP[normalized];
+  const candidate = normalized.match(/^taipei-(?:mrt-)?([a-z0-9-]+)-food$/)?.[1];
+  return candidate ? getNetworkStation(candidate)?.slug ?? null : null;
 }
 
 function normalizeAuditShopKey(name, convertSc = false) {
@@ -1810,6 +1813,24 @@ export function buildTravelGuideFromPack(pack, options = {}) {
         ? `This guide covers ${itemNames.join(', ')}, with exact addresses, opening hours, and visual guide cards above.`
         : `本篇收錄 ${itemNames.join('、')}，完整地址、招牌重點與圖卡皆已整理於上方表格與分項說明中。`,
     });
+  }
+
+  if (slides?.entry_experiment === 'direct_map_comment2' && (stationSlug || rawCopy.includes('/metro/'))) {
+    const targets = [...rawCopy.matchAll(/https:\/\/savvy\.jeezlabs\.io\/metro\/([a-z0-9-]+)(?=[?\s]|$)/g)];
+    if (!stationSlug || targets.length !== 1 || targets[0][1] !== stationSlug) {
+      throw new Error(`${slug}: expected a single matching metro station URL in comment 2`);
+    }
+    const rows = [...parsedCopy.mainPost.matchAll(/^(\d{2})[ \t]+([^｜\n]+)｜/gm)];
+    if (rows.length !== 6 || rows.some((row, i) =>
+      Number(row[1]) !== i + 1 || row[2].trim() !== structuredPlaces[i]?.name)) {
+      throw new Error(`${slug}: numbered post names must match all 6 map places in order`);
+    }
+    if (structuredPlaces.length !== 6 ||
+        new Set(structuredPlaces.map(p => p.placeId)).size !== 6 ||
+        new Set(structuredPlaces.map(p => p.name)).size !== 6 ||
+        structuredPlaces.some(p => !p.placeId || !isValidLatLng(p.lat, p.lng))) {
+      throw new Error(`${slug}: expected 6 distinct audited map places with IDs and coordinates`);
+    }
   }
 
   const guide = {
