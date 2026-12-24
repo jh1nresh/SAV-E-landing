@@ -314,6 +314,26 @@ export function inspectPlannerTarget(
   };
 }
 
+function verifyPersistedPlace(
+  storage: StorageLike,
+  tripId: string,
+  saveKey: string,
+): boolean {
+  const verifyTripsRead = safeReadStorageItem(storage, PLANNER_STORAGE_KEY);
+  const verifyCustomRead = safeReadStorageItem(storage, PLANNER_CUSTOM_PLACES_KEY);
+  if (!verifyTripsRead.ok || !verifyCustomRead.ok) {
+    return false;
+  }
+  const verifiedTrips = parseStoredTrips(verifyTripsRead.value);
+  const verifiedCustom = parseStoredCustomPlaces(verifyCustomRead.value);
+  const verifiedTarget = verifiedTrips.find((t) => t.id === tripId);
+  const confirmedInTrip = Boolean(
+    verifiedTarget && verifiedTarget.days.some((day) => day.includes(saveKey)),
+  );
+  const confirmedInCustom = Object.hasOwn(verifiedCustom, saveKey);
+  return confirmedInTrip && confirmedInCustom;
+}
+
 function classifySaveStatus(
   addedCount: number,
   alreadyExistsCount: number,
@@ -482,10 +502,26 @@ export function savePlacesToPlanner(
     const alreadyInTrip = targetTrip.days.some((day) => day.includes(saveKey));
 
     if (alreadyInTrip) {
-      // Ensure custom place card metadata exists without mutating trip days/notes.
+      // Ensure custom place card metadata exists without mutating trip days/notes,
+      // and verify BOTH trip stop key and custom-place metadata via read-back.
       if (!Object.hasOwn(customPlaces, saveKey)) {
-        customPlaces[saveKey] = toPlannerPlace(place);
-        safeWriteStorageItem(storage, PLANNER_CUSTOM_PLACES_KEY, JSON.stringify(customPlaces));
+        const repairedCustomPlaces: Record<string, PlannerPlace> = {
+          ...customPlaces,
+          [saveKey]: toPlannerPlace(place),
+        };
+        const repairWritten = safeWriteStorageItem(
+          storage,
+          PLANNER_CUSTOM_PLACES_KEY,
+          JSON.stringify(repairedCustomPlaces),
+        );
+        if (!repairWritten) {
+          failed.push({ place, reason: "write-failed" });
+          continue;
+        }
+        if (!verifyPersistedPlace(storage, targetTrip.id, saveKey)) {
+          failed.push({ place, reason: "readback-missing" });
+          continue;
+        }
       }
       alreadyExists.push(place);
       continue;
@@ -537,22 +573,7 @@ export function savePlacesToPlanner(
     }
 
     // Strict per-item read-back verification from storage.
-    const verifyTripsRead = safeReadStorageItem(storage, PLANNER_STORAGE_KEY);
-    const verifyCustomRead = safeReadStorageItem(storage, PLANNER_CUSTOM_PLACES_KEY);
-    if (!verifyTripsRead.ok || !verifyCustomRead.ok) {
-      failed.push({ place, reason: "readback-missing" });
-      continue;
-    }
-
-    const verifiedTrips = parseStoredTrips(verifyTripsRead.value);
-    const verifiedCustom = parseStoredCustomPlaces(verifyCustomRead.value);
-    const verifiedTarget = verifiedTrips.find((t) => t.id === targetTrip.id);
-    const confirmedInTrip = Boolean(
-      verifiedTarget && verifiedTarget.days.some((day) => day.includes(saveKey)),
-    );
-    const confirmedInCustom = Object.hasOwn(verifiedCustom, saveKey);
-
-    if (confirmedInTrip && confirmedInCustom) {
+    if (verifyPersistedPlace(storage, targetTrip.id, saveKey)) {
       added.push(place);
     } else {
       failed.push({ place, reason: "readback-missing" });

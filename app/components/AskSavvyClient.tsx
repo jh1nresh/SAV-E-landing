@@ -891,6 +891,35 @@ export default function AskSavvyClient({ dataset, locale }: AskSavvyClientProps)
                       </a>
                     </div>
 
+                    {selectedPlaces.length === 0 && targetInspection ? (
+                      <div
+                        className={`ask-notice-box${targetInspection.kind === "other-city-only" || targetInspection.kind === "storage-blocked" ? " ask-notice-box--warn" : ""}`}
+                        data-testid="ask-card-target-notice"
+                        data-target-kind={targetInspection.kind}
+                      >
+                        <p>{formatTargetTripNotice(locale, targetInspection)}</p>
+                        {targetInspection.kind === "other-city-only" ? (
+                          <div className="ask-action-row">
+                            <a
+                              className="ask-btn-secondary"
+                              href={targetInspection.plannerCreateHref}
+                              data-testid="ask-card-cross-city-create-link"
+                              onClick={handleOpenPlannerClick}
+                            >
+                              {copy.openPlannerCreateTripLabel} →
+                            </a>
+                          </div>
+                        ) : null}
+                        {targetInspection.kind === "storage-blocked" && activeGuide ? (
+                          <div className="ask-action-row">
+                            <a className="ask-inline-link" href={activeGuide.guideHref}>
+                              {copy.sourceGuideLabel} →
+                            </a>
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
+
                     <div className="ask-active-actions">
                       <button
                         type="button"

@@ -66,6 +66,7 @@ const {
 } = await import("../../app/lib/ask-savvy-i18n.ts");
 
 const {
+  ASK_SAVVY_EFFECTIVE_SAVE_SESSION_KEY,
   ASK_SAVVY_EVENT_NAMES,
   buildAskSavvyTelemetryEvent,
   emitAskSavvyTelemetry,
@@ -801,6 +802,75 @@ test("silent storage drop triggers readback-missing failure and RESET never muta
   assert.deepEqual(storage.dump(), snapshotBeforeReset);
 });
 
+test("planner retry still reports failure if trip persists but custom-place metadata write fails or is silently dropped", () => {
+  const ds = loadAskSavvyDataset({ locale: "zh-Hant" });
+  const curry = ds.placesById[ID_TOKYO_CURRY];
+  const backing = makeMemoryStorage();
+
+  let customWriteMode = "drop"; // "drop" | "throw" | "ok"
+  const partialDropStorage = {
+    getItem(key) {
+      return backing.getItem(key);
+    },
+    setItem(key, value) {
+      if (key === PLANNER_CUSTOM_PLACES_KEY) {
+        if (customWriteMode === "drop") return;
+        if (customWriteMode === "throw") throw new Error("QuotaExceededError on custom places");
+      }
+      backing.setItem(key, value);
+    },
+  };
+
+  // 1. Initial save: trips write succeeds, custom places write silently dropped -> readback-missing
+  const first = savePlacesToPlanner([curry], {
+    locale: "zh-Hant",
+    storage: partialDropStorage,
+  });
+  assert.equal(first.status, "failed");
+  assert.equal(first.added.length, 0);
+  assert.equal(first.alreadyExists.length, 0);
+  assert.equal(first.failed.length, 1);
+  assert.equal(first.failed[0].reason, "readback-missing");
+
+  // Confirm trip key actually persisted while custom place metadata is missing
+  const persistedTrips = parseStoredTrips(backing.getItem(PLANNER_STORAGE_KEY));
+  assert.ok(persistedTrips.find((t) => t.id === "taipei-food").days.flat().includes(curry.saveKey));
+  assert.equal(Object.hasOwn(parseStoredCustomPlaces(backing.getItem(PLANNER_CUSTOM_PLACES_KEY)), curry.saveKey), false);
+
+  // 2. Retry while custom-place writes are still silently dropped -> MUST NOT report already-exists
+  const retryStillDropped = retryFailedPlannerSave(first, {
+    locale: "zh-Hant",
+    storage: partialDropStorage,
+  });
+  assert.equal(retryStillDropped.status, "failed");
+  assert.equal(retryStillDropped.alreadyExists.length, 0);
+  assert.equal(retryStillDropped.failed.length, 1);
+  assert.equal(retryStillDropped.failed[0].reason, "readback-missing");
+
+  // 3. Retry while custom-place write throws -> reports write-failed
+  customWriteMode = "throw";
+  const retryThrows = retryFailedPlannerSave(retryStillDropped, {
+    locale: "zh-Hant",
+    storage: partialDropStorage,
+  });
+  assert.equal(retryThrows.status, "failed");
+  assert.equal(retryThrows.alreadyExists.length, 0);
+  assert.equal(retryThrows.failed.length, 1);
+  assert.equal(retryThrows.failed[0].reason, "write-failed");
+
+  // 4. Once custom-place writes work -> retry repairs metadata, verifies read-back, and succeeds
+  customWriteMode = "ok";
+  const retryRepaired = retryFailedPlannerSave(retryThrows, {
+    locale: "zh-Hant",
+    storage: partialDropStorage,
+  });
+  assert.equal(retryRepaired.status, "already-exists");
+  assert.equal(retryRepaired.alreadyExists.length, 1);
+  assert.equal(retryRepaired.failed.length, 0);
+  const repairedCustom = parseStoredCustomPlaces(backing.getItem(PLANNER_CUSTOM_PLACES_KEY));
+  assert.equal(repairedCustom[curry.saveKey]?.name, "東京廚房");
+});
+
 test("getPlannerWorkspaceHref never emits retired /planner links", () => {
   for (const locale of ASK_SAVVY_LOCALES) {
     const base = getPlannerWorkspaceHref(locale);
@@ -923,6 +993,81 @@ test("telemetry emits only allowlisted fields, enforces 1 effective_save per ses
     ts: 1700000000002,
   });
   assert.equal(ssrEmitted.event, "ask_view");
+});
+
+test("telemetry effective_save deduplication survives simulated reload via sessionStorage and degrades safely when blocked", () => {
+  const hadWindow = Object.prototype.hasOwnProperty.call(globalThis, "window");
+  const prevWindow = globalThis.window;
+
+  try {
+    // 1. Persists across simulated reload / language switch (module state reset, sessionStorage retained)
+    const mockSessionStorage = makeMemoryStorage();
+    globalThis.window = { sessionStorage: mockSessionStorage };
+    resetAskSavvySessionTelemetry();
+
+    const firstSave = buildAskSavvyTelemetryEvent({
+      event: "ask_save_result",
+      locale: "zh-Hant",
+      addedCount: 2,
+      resultCategory: "saved",
+    });
+    assert.equal(firstSave.effective_save, true);
+    assert.equal(mockSessionStorage.getItem(ASK_SAVVY_EFFECTIVE_SAVE_SESSION_KEY), "1");
+
+    // Simulate page reload / language switch: reset in-memory flag while preserving sessionStorage
+    resetAskSavvySessionTelemetry({ clearSessionStorage: false });
+
+    const afterReloadSave = buildAskSavvyTelemetryEvent({
+      event: "ask_save_result",
+      locale: "en",
+      addedCount: 1,
+      resultCategory: "saved",
+    });
+    assert.equal(afterReloadSave.effective_save, false);
+
+    // Full reset clears sessionStorage marker too
+    resetAskSavvySessionTelemetry();
+    assert.equal(mockSessionStorage.getItem(ASK_SAVVY_EFFECTIVE_SAVE_SESSION_KEY), null);
+
+    // 2. Blocked sessionStorage throws SecurityError -> degrades safely to in-memory dedupe
+    globalThis.window = {
+      sessionStorage: {
+        getItem() {
+          throw new Error("SecurityError: sessionStorage blocked");
+        },
+        setItem() {
+          throw new Error("SecurityError: sessionStorage blocked");
+        },
+        removeItem() {
+          throw new Error("SecurityError: sessionStorage blocked");
+        },
+      },
+    };
+    resetAskSavvySessionTelemetry();
+
+    const blockedFirst = buildAskSavvyTelemetryEvent({
+      event: "ask_save_result",
+      locale: "ja",
+      addedCount: 1,
+      resultCategory: "saved",
+    });
+    assert.equal(blockedFirst.effective_save, true);
+
+    const blockedSecond = buildAskSavvyTelemetryEvent({
+      event: "ask_save_result",
+      locale: "ja",
+      addedCount: 1,
+      resultCategory: "saved",
+    });
+    assert.equal(blockedSecond.effective_save, false);
+  } finally {
+    if (hadWindow) {
+      globalThis.window = prevWindow;
+    } else {
+      delete globalThis.window;
+    }
+    resetAskSavvySessionTelemetry();
+  }
 });
 
 // ═══════════════════════════════════════════════════════════════════════════

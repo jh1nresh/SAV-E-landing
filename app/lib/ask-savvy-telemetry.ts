@@ -73,10 +73,46 @@ const ALLOWED_CATEGORIES = new Set<AskSavvyResultCategory>([
 ]);
 const SCENARIO_CODE_RE = /^[a-z0-9_-]{1,48}$/;
 
+export const ASK_SAVVY_EFFECTIVE_SAVE_SESSION_KEY = "savvy.ask.effective-save.v1";
+
 let sessionEffectiveSaveRecorded = false;
 
-export function resetAskSavvySessionTelemetry(): void {
+function hasSessionEffectiveSaveRecorded(): boolean {
+  if (sessionEffectiveSaveRecorded) return true;
+  if (typeof window === "undefined") return false;
+  try {
+    if (window.sessionStorage?.getItem(ASK_SAVVY_EFFECTIVE_SAVE_SESSION_KEY) === "1") {
+      sessionEffectiveSaveRecorded = true;
+      return true;
+    }
+  } catch {
+    // sessionStorage unavailable or blocked; fall back to in-memory flag.
+  }
+  return false;
+}
+
+function markSessionEffectiveSaveRecorded(): void {
+  sessionEffectiveSaveRecorded = true;
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage?.setItem(ASK_SAVVY_EFFECTIVE_SAVE_SESSION_KEY, "1");
+  } catch {
+    // sessionStorage unavailable or blocked; in-memory flag still guards current page.
+  }
+}
+
+export function resetAskSavvySessionTelemetry(
+  options: { clearSessionStorage?: boolean } = {},
+): void {
   sessionEffectiveSaveRecorded = false;
+  if (options.clearSessionStorage === false || typeof window === "undefined") {
+    return;
+  }
+  try {
+    window.sessionStorage?.removeItem(ASK_SAVVY_EFFECTIVE_SAVE_SESSION_KEY);
+  } catch {
+    // Ignore blocked sessionStorage.
+  }
 }
 
 function sanitizeCount(raw: unknown): number | undefined {
@@ -136,8 +172,8 @@ export function buildAskSavvyTelemetryEvent(
 
   let effectiveSave: boolean | undefined;
   if (input.event === "ask_save_result") {
-    if ((addedCount ?? 0) >= 1 && !sessionEffectiveSaveRecorded) {
-      sessionEffectiveSaveRecorded = true;
+    if ((addedCount ?? 0) >= 1 && !hasSessionEffectiveSaveRecorded()) {
+      markSessionEffectiveSaveRecorded();
       effectiveSave = true;
     } else {
       effectiveSave = false;
