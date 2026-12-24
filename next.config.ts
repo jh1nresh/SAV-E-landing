@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import metro from "./app/metro/metro.public.json";
 import editorial from "./lib/editorial.public.json";
 import {
   DUPLICATE_TRAVEL_CANONICAL_REDIRECTS,
@@ -26,6 +27,15 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Match legacy Taipei links with an optional final slash. Next matches case
+      // insensitively, so use each published slug's exact casing in the destination.
+      ...metro.foodStations.flatMap(({ slug }) =>
+        ["", ".md"].map(format => ({
+          source: `/metro/taipei/${slug}${format}{/}?`,
+          destination: `/metro/${slug}${format}`,
+          statusCode: 301,
+        })),
+      ),
       // Preserve image URLs shared before the coffee gallery switched to WebP.
       ...Array.from({ length: 12 }, (_, index) => {
         const card = String(index + 1).padStart(2, "0");
