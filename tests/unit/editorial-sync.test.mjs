@@ -1652,3 +1652,58 @@ test('getFeaturedTravelGuideForStation excludes duplicate redirects and picks ne
   assert.equal(getFeaturedTravelGuideForStation('zhongxiao-xinsheng', synthetic)?.slug, 'taipei-zhongxiao-xinsheng-food');
   assert.equal(getFeaturedTravelGuideForStation('nonexistent-station'), null);
 });
+
+test('daily MRT guide slugs resolve only to known stations, including new stations and aliases', () => {
+  assert.equal(resolveStationSlug('taipei-gongguan-food'), 'gongguan');
+  assert.equal(resolveStationSlug('taipei-mrt-jiangzicui-food'), 'jiangzicui');
+  assert.equal(resolveStationSlug('taipei-bridge-food'), 'taipei-bridge');
+  assert.equal(resolveStationSlug('taipei-not-a-station-food'), null);
+  assert.equal(resolveStationSlug('taipei-late-night-supper'), null);
+});
+
+test('station picks match the six published food pack entries and have distinct, usable map pins', async () => {
+  const { getFeaturedTravelGuideForStation } = await import('../../app/zh-tw/travel/content.ts');
+  for (const station of ['dazhi', 'liuzhangli', 'jiangzicui', 'jingmei']) {
+    const slug = 'taipei-' + station + '-food';
+    const guide = JSON.parse(readFileSync('content/travel/' + slug + '.json', 'utf8'));
+    assert.equal(guide.stationSlug, station);
+    const featured = getFeaturedTravelGuideForStation(station);
+    assert.equal(featured?.slug, slug);
+    assert.equal(featured.places.length, 6);
+    assert.equal(new Set(featured.places.map(p => p.placeId)).size, 6);
+    assert.equal(new Set(featured.places.map(p => p.name)).size, 6);
+    for (const p of featured.places) {
+      assert.ok(p.placeId && p.lat > 24 && p.lat < 26 && p.lng > 120 && p.lng < 122);
+      assert.ok(guide.description.includes(p.name), p.name);
+    }
+  }
+});
+
+test('daily metro sync rejects the wrong station, swapped copy, missing coordinates and duplicate branches', () => {
+  const root = mkdtempSync(join(tmpdir(), 'savvy-metro-sync-'));
+  try {
+    const folder = '2026-12-24-taipei-gongguan-food';
+    const dir = join(root, folder);
+    mkdirSync(dir);
+    writeFileSync(join(dir, '01.webp'), makeVp8Webp(1080, 1350));
+    const items = Array.from({ length: 6 }, (_, i) => ({
+      title: '店家' + i, place_id: 'branch-' + i, ok: true, lat: 25 + i / 100, lng: 121,
+    }));
+    const copy = items.map((item, i) => '0' + (i + 1) + ' ' + item.title + '｜地址').join('\n');
+    const write = (file, body) => writeFileSync(join(dir, file), body);
+    write('slides.json', JSON.stringify({ title: '公館站', items, entry_experiment: 'direct_map_comment2' }));
+    const build = (station, rows, audit) => {
+      write('threads-copy.md', rows + '\nhttps://savvy.jeezlabs.io/metro/' + station + '?utm_source=threads');
+      write('places-open-audit.json', JSON.stringify({ items: audit }));
+      return buildTravelGuideFromPack(discoverOutputPacks(root)[0]);
+    };
+    assert.equal(build('gongguan', copy, items).places.length, 6);
+    assert.throws(() => build('dazhi', copy, items), /station URL/);
+    assert.throws(() => build('gongguan', copy.replace('店家0', '店家1'), items), /post names/);
+    for (const change of [{ lat: null }, { place_id: items[1].place_id }, { place_id: '' }]) {
+      assert.throws(() => build('gongguan', copy, [{ ...items[0], ...change }, ...items.slice(1)]), /audited/);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
