@@ -200,6 +200,72 @@ export function buildAskSavvyTelemetryEvent(
 }
 
 /**
+ * Resolves the sanitized funnel beacon URL in strict priority order:
+ * 1. Explicit `options.beaconUrl`
+ * 2. `<meta name="savvy-funnel-beacon">` content
+ * 3. `process.env.NEXT_PUBLIC_SAVVY_FUNNEL_BEACON_URL` (or legacy alias `NEXT_PUBLIC_FUNNEL_BEACON_URL`)
+ * Returns `null` when all sources are unset, blank, or invalid (no-op).
+ */
+export function resolveAskSavvyBeaconUrl(
+  options: { beaconUrl?: string } = {},
+): string | null {
+  const fromOption = sanitizeBeaconUrl(options.beaconUrl);
+  if (fromOption) return fromOption;
+
+  const metaContent =
+    typeof document !== "undefined"
+      ? document.querySelector<HTMLMetaElement>('meta[name="savvy-funnel-beacon"]')?.content
+      : undefined;
+  const fromMeta = sanitizeBeaconUrl(metaContent);
+  if (fromMeta) return fromMeta;
+
+  const envPrimary =
+    typeof process !== "undefined"
+      ? process.env.NEXT_PUBLIC_SAVVY_FUNNEL_BEACON_URL
+      : undefined;
+  const fromEnvPrimary = sanitizeBeaconUrl(envPrimary);
+  if (fromEnvPrimary) return fromEnvPrimary;
+
+  const envAlias =
+    typeof process !== "undefined"
+      ? process.env.NEXT_PUBLIC_FUNNEL_BEACON_URL
+      : undefined;
+  return sanitizeBeaconUrl(envAlias);
+}
+
+function sendNonBlockingAskBeacon(url: string, serialized: string): void {
+  const sameOrigin = url.startsWith("/");
+  let sent = false;
+  if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+    try {
+      const blob = new Blob([serialized], {
+        type: sameOrigin ? "application/json" : "text/plain",
+      });
+      sent = navigator.sendBeacon(url, blob);
+    } catch {
+      sent = false;
+    }
+  }
+  if (!sent && typeof fetch === "function") {
+    try {
+      void fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": sameOrigin ? "application/json" : "text/plain",
+        },
+        body: serialized,
+        keepalive: true,
+        credentials: sameOrigin ? "same-origin" : "omit",
+      }).catch(() => {
+        // Non-blocking best-effort beacon; never surface unhandled rejections.
+      });
+    } catch {
+      // Non-blocking best-effort beacon.
+    }
+  }
+}
+
+/**
  * Emits a privacy-safe Ask Savvy telemetry event via CustomEvent (`savvy:ask_event`),
  * optional `window.dataLayer`, and optional configured funnel beacon (non-blocking).
  */
@@ -235,17 +301,9 @@ export function emitAskSavvyTelemetry(
   }
 
   try {
-    const metaContent =
-      typeof document !== "undefined"
-        ? document.querySelector<HTMLMetaElement>('meta[name="savvy-funnel-beacon"]')?.content
-        : undefined;
-    const beaconUrl = sanitizeBeaconUrl(options.beaconUrl ?? metaContent);
-    if (beaconUrl && typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
-      const sameOrigin = beaconUrl.startsWith("/");
-      const blob = new Blob([JSON.stringify(payload)], {
-        type: sameOrigin ? "application/json" : "text/plain",
-      });
-      navigator.sendBeacon(beaconUrl, blob);
+    const beaconUrl = resolveAskSavvyBeaconUrl(options);
+    if (beaconUrl) {
+      sendNonBlockingAskBeacon(beaconUrl, JSON.stringify(payload));
     }
   } catch {
     // Non-blocking best-effort beacon.

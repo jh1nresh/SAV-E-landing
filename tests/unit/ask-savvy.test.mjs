@@ -71,6 +71,7 @@ const {
   buildAskSavvyTelemetryEvent,
   emitAskSavvyTelemetry,
   resetAskSavvySessionTelemetry,
+  resolveAskSavvyBeaconUrl,
 } = await import("../../app/lib/ask-savvy-telemetry.ts");
 
 const {
@@ -1066,6 +1067,147 @@ test("telemetry effective_save deduplication survives simulated reload via sessi
     } else {
       delete globalThis.window;
     }
+    resetAskSavvySessionTelemetry();
+  }
+});
+
+test("telemetry beacon resolves options > meta > NEXT_PUBLIC_SAVVY_FUNNEL_BEACON_URL, no-ops when empty, and supports fetch keepalive fallback", () => {
+  const prevPrimaryEnv = process.env.NEXT_PUBLIC_SAVVY_FUNNEL_BEACON_URL;
+  const prevAliasEnv = process.env.NEXT_PUBLIC_FUNNEL_BEACON_URL;
+  const hadWindow = Object.prototype.hasOwnProperty.call(globalThis, "window");
+  const prevWindow = globalThis.window;
+  const hadDocument = Object.prototype.hasOwnProperty.call(globalThis, "document");
+  const prevDocument = globalThis.document;
+  const hadNavigator = Object.prototype.hasOwnProperty.call(globalThis, "navigator");
+  const prevNavigatorDesc = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  const hadFetch = Object.prototype.hasOwnProperty.call(globalThis, "fetch");
+  const prevFetch = globalThis.fetch;
+
+  let metaContent = "";
+  const setMeta = (val) => {
+    metaContent = val;
+  };
+
+  try {
+    delete process.env.NEXT_PUBLIC_SAVVY_FUNNEL_BEACON_URL;
+    delete process.env.NEXT_PUBLIC_FUNNEL_BEACON_URL;
+
+    globalThis.document = {
+      querySelector(sel) {
+        if (sel === 'meta[name="savvy-funnel-beacon"]' && metaContent !== null) {
+          return { content: metaContent };
+        }
+        return null;
+      },
+    };
+
+    const beaconCalls = [];
+    const fetchCalls = [];
+    let beaconReturnValue = true;
+
+    globalThis.window = {
+      dispatchEvent() {},
+      dataLayer: [],
+    };
+    Object.defineProperty(globalThis, "navigator", {
+      configurable: true,
+      writable: true,
+      value: {
+        sendBeacon(url, blob) {
+          beaconCalls.push({ url, blob });
+          return beaconReturnValue;
+        },
+      },
+    });
+    globalThis.fetch = async (url, init) => {
+      fetchCalls.push({ url, init });
+      return { ok: true };
+    };
+
+    // 1. All empty / unset -> null & complete no-op
+    setMeta("   ");
+    assert.equal(resolveAskSavvyBeaconUrl(), null);
+    assert.equal(resolveAskSavvyBeaconUrl({ beaconUrl: "   " }), null);
+    emitAskSavvyTelemetry({ event: "ask_view", locale: "zh-Hant", ts: 1700000001000 });
+    assert.equal(beaconCalls.length, 0);
+    assert.equal(fetchCalls.length, 0);
+
+    // 2. Falls back to NEXT_PUBLIC_SAVVY_FUNNEL_BEACON_URL (with whitespace trimming)
+    process.env.NEXT_PUBLIC_SAVVY_FUNNEL_BEACON_URL = "  https://analytics.savvy.example/v0/events  ";
+    assert.equal(
+      resolveAskSavvyBeaconUrl(),
+      "https://analytics.savvy.example/v0/events",
+    );
+    emitAskSavvyTelemetry({
+      event: "ask_start",
+      locale: "zh-Hant",
+      scenarioCode: "jingmei_all",
+      ts: 1700000001001,
+    });
+    assert.equal(beaconCalls.length, 1);
+    assert.equal(beaconCalls[0].url, "https://analytics.savvy.example/v0/events");
+    assert.equal(fetchCalls.length, 0);
+
+    // 3. Meta tag overrides env var
+    setMeta(" /api/funnel ");
+    assert.equal(resolveAskSavvyBeaconUrl(), "/api/funnel");
+
+    // 4. Explicit options.beaconUrl overrides meta tag and env var
+    assert.equal(
+      resolveAskSavvyBeaconUrl({ beaconUrl: "https://override.savvy.example/beacon" }),
+      "https://override.savvy.example/beacon",
+    );
+
+    // 5. Rejects insecure http:// and falls through to valid env var
+    setMeta("http://insecure.example/events");
+    assert.equal(
+      resolveAskSavvyBeaconUrl({ beaconUrl: "javascript:alert(1)" }),
+      "https://analytics.savvy.example/v0/events",
+    );
+
+    // 6. Falls back to fetch(keepalive: true) when sendBeacon returns false
+    beaconReturnValue = false;
+    setMeta("");
+    emitAskSavvyTelemetry({
+      event: "ask_open_planner",
+      locale: "en",
+      selectedCount: 2,
+      ts: 1700000001002,
+    });
+    assert.equal(fetchCalls.length, 1);
+    assert.equal(fetchCalls[0].url, "https://analytics.savvy.example/v0/events");
+    assert.equal(fetchCalls[0].init.keepalive, true);
+    assert.equal(fetchCalls[0].init.credentials, "omit");
+    const parsedBody = JSON.parse(fetchCalls[0].init.body);
+    assert.deepEqual(Object.keys(parsedBody).sort(), [
+      "entry",
+      "event",
+      "locale",
+      "selected_count",
+      "ts",
+    ]);
+  } finally {
+    if (prevPrimaryEnv === undefined) {
+      delete process.env.NEXT_PUBLIC_SAVVY_FUNNEL_BEACON_URL;
+    } else {
+      process.env.NEXT_PUBLIC_SAVVY_FUNNEL_BEACON_URL = prevPrimaryEnv;
+    }
+    if (prevAliasEnv === undefined) {
+      delete process.env.NEXT_PUBLIC_FUNNEL_BEACON_URL;
+    } else {
+      process.env.NEXT_PUBLIC_FUNNEL_BEACON_URL = prevAliasEnv;
+    }
+    if (hadWindow) globalThis.window = prevWindow;
+    else delete globalThis.window;
+    if (hadDocument) globalThis.document = prevDocument;
+    else delete globalThis.document;
+    if (hadNavigator && prevNavigatorDesc) {
+      Object.defineProperty(globalThis, "navigator", prevNavigatorDesc);
+    } else {
+      delete globalThis.navigator;
+    }
+    if (hadFetch) globalThis.fetch = prevFetch;
+    else delete globalThis.fetch;
     resetAskSavvySessionTelemetry();
   }
 });
