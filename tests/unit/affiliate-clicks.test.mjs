@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
+import { buildTravelpayoutsLink, TRAVELPAYOUTS_PROGRAMS } from "../../lib/affiliates-url.mjs";
 import {
   affiliateClickSupabaseConfig,
   classifyDeviceType,
@@ -71,6 +72,55 @@ test("normalizeAffiliateClick accepts valid payloads across all merchants and su
       assert.equal(row.referrer_host, "www.threads.net");
       assert.equal(row.session_id, "a1b2c3d4e5f6g7h8");
     }
+  }
+});
+
+test("Drive rewrites preserve the same placement as the original Travelpayouts link", () => {
+  for (const [merchant, program] of Object.entries(TRAVELPAYOUTS_PROGRAMS)) {
+    if (!program.active) continue;
+    for (const slot of ["top", "place", "body", "table", "bottom"]) {
+      const subId = `${slot}_travel_kaohsiung-mundo-pixar_${merchant}`;
+      const original = buildTravelpayoutsLink({
+        programId: program.id,
+        targetUrl: `https://www.${merchant}.com/`,
+        subId,
+      });
+      const drive = original.replace("https://tp.media/r?", "https://tp-em.com/re?");
+      assert.notEqual(drive, original);
+      const payload = validPayload({
+        merchant, sub_id: subId, slug: "kaohsiung-mundo-pixar",
+        page: "/zh-tw/travel/kaohsiung-mundo-pixar", variant: slot,
+      });
+      const before = normalizeAffiliateClick({ ...payload, href: original }, {}, now);
+      const after = normalizeAffiliateClick({ ...payload, href: drive }, {}, now);
+      assert.ok(before);
+      assert.deepEqual(after, { ...before, href: drive });
+    }
+  }
+});
+
+test("only the Drive redirect with matching attribution is accepted", () => {
+  const payload = validPayload({ merchant: "klook", sub_id: "web_pixar_ticket" });
+  const drive = buildTravelpayoutsLink({
+    programId: TRAVELPAYOUTS_PROGRAMS.klook.id,
+    targetUrl: "https://www.klook.com/zh-TW/activity/228488-mundo-pixar-experience/",
+    subId: payload.sub_id,
+  }).replace("https://tp.media/r?", "https://tp-em.com/re?");
+  for (const href of [
+    drive.replace("https:", "http:"),
+    drive.replace("tp-em.com", "tp-em.com.example.org"),
+    drive.replace("tp-em.com", "test.tp-em.com"),
+    drive.replace("tp-em.com", "user@tp-em.com"),
+    drive.replace("tp-em.com", "tp-em.com:8080"),
+    drive.replace("/re?", "/other?"),
+    drive.replace("sub_id=", "missing="),
+    drive.replace("web_pixar_ticket", "other_slot"),
+    drive + "&sub_id=other_slot",
+    drive.replace("marker=", "marker=0"),
+    drive.replace("trs=", "trs=0"),
+    drive.replace("p=4110", "p=9074"),
+  ]) {
+    assert.equal(normalizeAffiliateClick({ ...payload, href }, {}, now), null, href);
   }
 });
 
