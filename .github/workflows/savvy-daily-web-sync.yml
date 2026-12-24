@@ -1,0 +1,102 @@
+name: Savvy daily web content sync
+
+on:
+  schedule:
+    # 09:30 and 16:30 Asia/Taipei (UTC+8) — right after 08:30 Threads and 15:00 XHS cloud runs
+    - cron: '30 1,8 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Validate pending packs without opening a PR'
+        type: boolean
+        default: false
+
+concurrency:
+  group: savvy-daily-web-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Mint short-lived GitHub App token (preferred — reuses repo APP_ID / APP_PRIVATE_KEY)
+        id: app-token
+        if: ${{ vars.APP_ID != '' }}
+        uses: actions/create-github-app-token@67018539274d69449ef7c02e8e71183d1719ab42 # v2.1.4
+        continue-on-error: true
+        with:
+          app-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: |
+            ${{ github.event.repository.name }}
+            savvy-content-ops
+
+      - name: Resolve automation token (GitHub App token or SAVVY_AUTOMATION_PAT fallback)
+        id: auth
+        env:
+          APP_TOKEN: ${{ steps.app-token.outputs.token }}
+          PAT_TOKEN: ${{ secrets.SAVVY_AUTOMATION_PAT }}
+        run: |
+          if [ -n "$APP_TOKEN" ]; then
+            echo "::add-mask::$APP_TOKEN"
+            echo "token=$APP_TOKEN" >> "$GITHUB_OUTPUT"
+            echo "Using short-lived GitHub App token (APP_ID=${{ vars.APP_ID }})."
+          elif [ -n "$PAT_TOKEN" ]; then
+            echo "::add-mask::$PAT_TOKEN"
+            echo "token=$PAT_TOKEN" >> "$GITHUB_OUTPUT"
+            echo "Using SAVVY_AUTOMATION_PAT fallback."
+          else
+            echo "::error::No usable automation token. Grant GitHub App (${{ vars.APP_ID }}) access to jh1nresh/savvy-content-ops (preferred), or set repository secret SAVVY_AUTOMATION_PAT."
+            exit 1
+          fi
+
+      - name: Checkout SAV-E-landing
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.auth.outputs.token }}
+          fetch-depth: 0
+
+      - name: Checkout private savvy-content-ops
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: jh1nresh/savvy-content-ops
+          token: ${{ steps.auth.outputs.token }}
+          path: .savvy-ops
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install Python Pillow and CJK fonts for validate_pack.py --web-sync
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            fonts-noto-cjk fonts-dejavu-core webp >/dev/null
+          python3 -m pip install --user --quiet pillow
+
+      - name: Configure Git bot identity
+        run: |
+          git config user.name "Savvy Content Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Validate and sync new packs to content-only PR
+        env:
+          GH_TOKEN: ${{ steps.auth.outputs.token }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          ARGS=(--output-dir .savvy-ops)
+          if [ "$DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          node scripts/run-cloud-web-sync.mjs "${ARGS[@]}"

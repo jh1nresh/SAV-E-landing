@@ -1314,6 +1314,17 @@ function resolvePackBgSource(packDir, bgRelPath) {
 }
 
 export function generatePinThumbnail(srcPath, dstPath) {
+  if (/\.webp$/i.test(srcPath) && existsSync(srcPath)) {
+    try {
+      const dims = readWebpDimensions(readFileSync(srcPath));
+      if (dims.width <= PIN_THUMBNAIL_WIDTH + 80) {
+        copyFileSync(srcPath, dstPath);
+        if (existsSync(dstPath) && statSync(dstPath).size > 0) return true;
+      }
+    } catch {
+      // Fall through to re-encode attempts
+    }
+  }
   const attempts = [
     [
       'python3',
@@ -1339,6 +1350,14 @@ export function generatePinThumbnail(srcPath, dstPath) {
   return false;
 }
 
+function resolvePackPinSource(packDir, bgRelPath, pinFile) {
+  const realBg = resolvePackBgSource(packDir, bgRelPath);
+  if (realBg) return realBg;
+  if (!packDir || !pinFile) return null;
+  const prebuiltPin = join(packDir, pinFile);
+  return existsSync(prebuiltPin) && statSync(prebuiltPin).isFile() ? prebuiltPin : null;
+}
+
 function collectPlannedPinSources(pack) {
   if (!pack?.slidesPath || !existsSync(pack.slidesPath)) return [];
   let slides;
@@ -1351,9 +1370,9 @@ function collectPlannedPinSources(pack) {
   const entries = [];
   for (let idx = 0; idx < slides.items.length; idx += 1) {
     const item = slides.items[idx];
-    const srcPath = resolvePackBgSource(pack.dir, item?.bg);
-    if (!srcPath) continue;
     const pinFile = `pin-${String(idx + 1).padStart(2, '0')}.webp`;
+    const srcPath = resolvePackPinSource(pack.dir, item?.bg, pinFile);
+    if (!srcPath) continue;
     const fallbackCardFile = `${String(idx + 2).padStart(2, '0')}.webp`;
     entries.push({
       idx,
@@ -1652,10 +1671,10 @@ export function buildTravelGuideFromPack(pack, options = {}) {
           auditByName.get(normalizeAuditShopKey(name, false)) ??
           auditByName.get(normalizeAuditShopKey(item.title, convertSc)) ??
           null;
-        const realBgSource = resolvePackBgSource(pack.dir, item.bg);
         const pinFile = `pin-${String(idx + 1).padStart(2, '0')}.webp`;
+        const pinSource = resolvePackPinSource(pack.dir, item.bg, pinFile);
         const fallbackCardFile = `${String(idx + 2).padStart(2, '0')}.webp`;
-        const photoSrc = realBgSource
+        const photoSrc = pinSource
           ? `/posts/${slug}/${pinFile}`
           : pack.webpFiles.includes(fallbackCardFile)
             ? `/posts/${slug}/${fallbackCardFile}`
