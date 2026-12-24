@@ -70,20 +70,38 @@
   ],
   "places": [
     {
-      "name": "高雄三多商圈／輕軌 C8 展館周邊高評價飯店",
-      "nameEn": "Kaohsiung Hotels Near Exhibition Center (LRT C8) & Sanduo",
-      "localName": "高雄三多商圈・亞灣區飯店",
+      "name": "高雄皮克斯世界巡迴展（Mundo Pixar 展場）",
+      "nameEn": "Mundo Pixar Exhibition Kaohsiung",
+      "localName": "高雄展覽館旁特展館",
+      "localAddress": "高雄市前鎮區成功二路與海邊路交匯處（輕軌 C8 高雄展覽館站）",
+      "metro": "2026/12/18–2027/4/18（每週二及除夕 2/5 休館）",
+      "metroEn": "Dec 18, 2026 – Apr 18, 2027 (Closed Tuesdays & Lunar New Year's Eve)",
+      "category": "官方門票・預約時段",
+      "categoryEn": "Official Tickets · Timed Entry",
+      "curation": "13 大 1:1 沉浸展間（2026/12/18–2027/4/18 開展中）。Klook 線上平日全票 NT$890／假日 NT$930／優待票 850 起（比現場省 NT$60），採預約時段單次入場，請提早 15 分鐘報到。",
+      "curationEn": "13 life-size immersive Pixar rooms (open Dec 18, 2026 – Apr 18, 2027). Klook tickets NT$890 weekday / NT$930 weekend / child NT$850+ (NT$60 below walk-up); arrive 15 min before your timed entry slot.",
+      "mapHref": "https://maps.apple.com/?q=%E9%AB%98%E9%9B%84%E5%B1%95%E8%A6%BD%E9%A4%A8+%E9%AB%98%E9%9B%84%E5%B8%82%E5%89%8D%E9%8E%AE%E5%8D%80%E6%88%90%E5%8A%9F%E4%BA%8C%E8%B7%AF39%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_kaohsiung_mundo_pixar_ticket_place&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F228488-mundo-pixar-experience%2F",
+      "ticketLabel": "Klook 查皮克斯展門票與場次",
+      "ticketLabelEn": "Book Mundo Pixar Tickets on Klook"
+    },
+    {
+      "name": "高雄展覽館／輕軌 C8・三多商圈周邊高評價飯店",
+      "nameEn": "Kaohsiung Exhibition Center (LRT C8) & Sanduo Nearby Hotels",
+      "localName": "高雄展覽館・三多商圈・亞灣區飯店",
       "localAddress": "高雄市前鎮區／苓雅區三多商圈與亞洲新灣區",
       "metro": "捷運紅線 R8 三多商圈站轉輕軌 C8 高雄展覽館站直達",
       "metroEn": "MRT Red Line R8 Sanduo Shopping District → LRT C8 Kaohsiung Exhibition Center",
-      "category": "高雄住宿・看展順住",
+      "category": "展館周邊住宿・看展順住",
       "categoryEn": "Kaohsiung · Walkable Hotels",
       "curation": "外縣市南下看皮克斯展與玩高雄週末兩天一夜，優先住三多商圈或亞洲新灣區，搭輕軌直達展館與駁二特區免塞車。",
       "curationEn": "Stay near Sanduo or Asia New Bay Area for effortless LRT C8 access to Mundo Pixar, Pier-2 Art Center, and Kaohsiung night markets.",
       "mapHref": "https://maps.apple.com/?q=%E9%AB%98%E9%9B%84%E5%B1%95%E8%A6%BD%E9%A4%A8+%E9%AB%98%E9%9B%84%E5%B8%82%E5%89%8D%E9%8E%AE%E5%8D%80%E6%88%90%E5%8A%9F%E4%BA%8C%E8%B7%AF39%E8%99%9F",
       "mapLabel": "Apple 地圖查看位置",
       "mapLabelEn": "Open in Apple Maps",
-      "ticketHref": "https://tw.trip.com/hotels/list?city=619&Allianceid=11467744&SID=336761006&trip_sub1=web_kaohsiung-mundo-pixar_hotels&locale=zh-TW",
+      "ticketHref": "https://tw.trip.com/hotels/list?city=619&Allianceid=11467744&SID=336761006&trip_sub1=web_kaohsiung_mundo_pixar_hotel_tripcom_place&locale=zh-TW",
       "ticketLabel": "Trip.com 查高雄展館周邊房價",
       "ticketLabelEn": "Check Kaohsiung Hotels on Trip.com"
     },
@@ -101,7 +119,7 @@
       "mapHref": "https://maps.apple.com/?q=%E9%88%B4%E9%B9%BF%E8%B3%BD%E9%81%93%E6%A8%82%E5%9C%92+%E9%AB%98%E9%9B%84%E5%B8%82%E5%89%8D%E9%8E%AE%E5%8D%80%E4%B8%AD%E5%AE%89%E8%B7%AF1-1%E8%99%9F",
       "mapLabel": "Apple 地圖查看位置",
       "mapLabelEn": "Open in Apple Maps",
-      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_kaohsiung-mundo-pixar_suzuka&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F8302-suzuka-circuit-park-ticket-kaohsiung%2F",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_kaohsiung_mundo_pixar_suzuka_place&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F8302-suzuka-circuit-park-ticket-kaohsiung%2F",
       "ticketLabel": "Klook 查鈴鹿賽道暢遊券",
       "ticketLabelEn": "Check Suzuka Circuit Park on Klook"
     },
@@ -119,27 +137,9 @@
       "mapHref": "https://maps.apple.com/?q=%E7%BE%A9%E5%A4%A7%E9%81%8A%E6%A8%82%E4%B8%96%E7%95%8C+%E9%AB%98%E9%9B%84%E5%B8%82%E5%A4%A7%E6%A8%B9%E5%8D%80%E5%AD%B8%E5%9F%8E%E8%B7%AF%E4%B8%80%E6%AE%B510%E8%99%9F",
       "mapLabel": "Apple 地圖查看位置",
       "mapLabelEn": "Open in Apple Maps",
-      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_kaohsiung-mundo-pixar_eda&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F3911-e-da-theme-park-ticket-kaohsiung%2F",
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_kaohsiung_mundo_pixar_eda_place&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F3911-e-da-theme-park-ticket-kaohsiung%2F",
       "ticketLabel": "Klook 查義大優惠門票",
       "ticketLabelEn": "Check E-DA Theme Park on Klook"
-    },
-    {
-      "name": "高雄皮克斯世界巡迴展（Mundo Pixar 展場）",
-      "nameEn": "Mundo Pixar Exhibition Kaohsiung",
-      "localName": "高雄展覽館旁特展館",
-      "localAddress": "高雄市前鎮區成功二路與海邊路交匯處（輕軌 C8 高雄展覽館站）",
-      "metro": "2026/12/18–2027/4/18（每週二及除夕 2/5 休館）",
-      "metroEn": "Dec 18, 2026 – Apr 18, 2027 (Closed Tuesdays & Lunar New Year's Eve)",
-      "category": "特展資訊・預約時段",
-      "categoryEn": "Exhibition · Timed Entry",
-      "curation": "13 大 1:1 沉浸展間（2026/12/18–2027/4/18 開展中）。Klook 線上全票平日 NT$890／假日 NT$930（比現場省 NT$60），採預約時段單次入場，請提早 15 分鐘報到。",
-      "curationEn": "13 life-size immersive Pixar rooms (open Dec 18, 2026 – Apr 18, 2027). Klook tickets NT$890 weekday / NT$930 weekend (NT$60 below walk-up); arrive 15 min before your timed entry slot.",
-      "mapHref": "https://maps.apple.com/?q=%E9%AB%98%E9%9B%84%E5%B1%95%E8%A6%BD%E9%A4%A8+%E9%AB%98%E9%9B%84%E5%B8%82%E5%89%8D%E9%8E%AE%E5%8D%80%E6%88%90%E5%8A%9F%E4%BA%8C%E8%B7%AF39%E8%99%9F",
-      "mapLabel": "Apple 地圖查看位置",
-      "mapLabelEn": "Open in Apple Maps",
-      "ticketHref": "https://klook.tpx.lu/BVY7IaRt",
-      "ticketLabel": "查看皮克斯展場次資訊",
-      "ticketLabelEn": "Check Exhibition Slots on Klook"
     }
   ],
   "sections": [
@@ -226,7 +226,7 @@
           "links": [
             {
               "label": "前往 Klook 預訂",
-              "href": "https://klook.tpx.lu/BVY7IaRt"
+              "href": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_kaohsiung_mundo_pixar_ticket_body&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F228488-mundo-pixar-experience%2F"
             }
           ]
         },
@@ -252,16 +252,16 @@
         ],
         "rows": [
           [
+            "Klook",
+            "高雄皮克斯展官方門票即時預約，順遊鈴鹿賽道樂園與義大電子憑證",
+            "皮克斯展平日／假日／兒童票、鈴鹿單日暢遊券與義大門票",
+            "想先鎖定皮克斯展場次並省 NT$60 或順玩高雄主題樂園的旅人"
+          ],
+          [
             "Trip.com",
             "三多商圈、亞灣區與輕軌 C8 展館周邊飯店即時比價",
             "看展順住高雄高評價飯店與免費取消房型",
             "外縣市安排高雄兩天一夜的親子與情侶旅人"
-          ],
-          [
-            "Klook",
-            "高雄鈴鹿賽道樂園、義大遊樂世界與高鐵聯票電子憑證",
-            "鈴鹿單日暢遊券、義大門票與高雄順遊一日體驗",
-            "看完展順玩高雄主題樂園、想省門票預算的旅人"
           ],
           [
             "KKday",

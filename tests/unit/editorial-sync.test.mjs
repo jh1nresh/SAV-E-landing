@@ -875,9 +875,16 @@ test('buildParagraphFromText and buildTravelGuideFromPack convert HTTPS URLs int
     assert.ok(tipsSection, 'expected tips section');
 
     const bookingPara = tipsSection.paragraphs.find(p =>
-      p.links?.some(l => l.href === 'https://klook.tpx.lu/BVY7IaRt'),
+      p.links?.some(l => l.href.startsWith('https://tp.media/r?') && l.href.includes('228488-mundo-pixar-experience')),
     );
-    assert.ok(bookingPara, 'expected booking URL extracted into paragraph.links');
+    assert.ok(bookingPara, 'expected known klook.tpx.lu shortlink canonicalized into tp.media/r with sub_id');
+    const bookingUrl = new URL(bookingPara.links[0].href);
+    assert.equal(bookingUrl.searchParams.get('p'), '4110');
+    assert.equal(bookingUrl.searchParams.get('sub_id'), 'web_kaohsiung-mundo-pixar_p1');
+    assert.equal(
+      bookingUrl.searchParams.get('u'),
+      'https://www.klook.com/zh-TW/activity/228488-mundo-pixar-experience/',
+    );
     assert.match(bookingPara.text, /Mundo Pixar/);
     assert.equal(bookingPara.text.includes('https://'), false);
     assert.equal(bookingPara.links[0].label, '前往 Klook 預訂');

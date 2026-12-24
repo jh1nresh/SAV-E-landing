@@ -128,6 +128,9 @@ test("(c) 0 Klook 0%-commission exclusions (展覽/餐券/18104/16902/貓空/101
       assert.ok(primary, `missing primary offer for ${surface}/${slug} (${locale})`);
       if (primary.merchant === "klook") {
         const target = unwrapTargetUrl(primary.href).href;
+        if (/\/activity\/228488-mundo-pixar-experience\/?/i.test(target)) {
+          continue;
+        }
         const combined = `${primary.label} ${primary.sublabel ?? ""} ${decodeURIComponent(target)}`;
         if (KLOOK_ZERO_COMMISSION_EXCLUSION_RE.test(combined)) {
           violations.push(`${surface}/${slug} (${locale}): "${primary.label}" -> ${target}`);
@@ -180,11 +183,12 @@ test("(d) 0 generic homepage fallbacks across all 68 travel guides and all 15 ex
   );
 });
 
-test("(e) TravelGuideViews.tsx wraps paragraph affiliates with rel=\"sponsored noopener noreferrer\", target=\"_blank\", data-affiliate-subid, and emits ItemList JSON-LD", () => {
+test("(e) TravelGuideViews.tsx wraps paragraph affiliates with rel=\"nofollow sponsored noopener noreferrer\", target=\"_blank\", data-affiliate-subid, and emits ItemList JSON-LD", () => {
   const src = readFileSync(join(REPO_ROOT, "app", "components", "TravelGuideViews.tsx"), "utf8");
   assert.match(src, /resolveAffiliateParagraphLink/);
   assert.match(src, /data-affiliate-variant="paragraph"/);
-  assert.match(src, /rel="sponsored noopener noreferrer"/);
+  assert.match(src, /rel="nofollow sponsored noopener noreferrer"/);
+  assert.equal(src.includes('rel="sponsored noopener noreferrer"'), false);
   assert.match(src, /data-affiliate-subid=\{resolved\.subId\}/);
   assert.match(src, /"@type":\s*"ItemList"/);
   assert.match(src, /"@id":\s*`\$\{canonical\}#places-list`/);
@@ -244,7 +248,7 @@ test("(e) TravelGuideViews.tsx wraps paragraph affiliates with rel=\"sponsored n
   );
 });
 
-test("(f) Flagship commercial guides populate places[].ticketHref & kaohsiung-mundo-pixar pivots primary to Trip.com + Klook 12% parks", () => {
+test("(f) Flagship commercial guides populate places[].ticketHref & kaohsiung-mundo-pixar prioritizes Mundo Pixar Ticket -> Trip.com hotels -> Klook parks", () => {
   for (const slug of [
     "taiwan-theme-parks",
     "taipei-nye-101-hotels",
@@ -263,9 +267,16 @@ test("(f) Flagship commercial guides populate places[].ticketHref & kaohsiung-mu
   }
 
   const pixarOffers = getAffiliatesForPage("travel", "kaohsiung-mundo-pixar", { locale: "zh-Hant" });
-  assert.equal(pixarOffers[0].merchant, "tripcom");
+  assert.equal(pixarOffers[0].merchant, "klook");
   assert.equal(pixarOffers[0].primary, true);
-  assert.equal(new URL(pixarOffers[0].href).searchParams.get("city"), "619");
+  assert.equal(pixarOffers[0].subId, "travel_kaohsiung-mundo-pixar_klook_ticket_top");
+  assert.match(
+    new URL(pixarOffers[0].href).searchParams.get("u") ?? "",
+    /\/activity\/228488-mundo-pixar-experience\/$/,
+  );
+  assert.equal(pixarOffers[1].merchant, "tripcom");
+  assert.equal(pixarOffers[1].subId, "travel_kaohsiung-mundo-pixar_tripcom_hotel_tripcom");
+  assert.equal(new URL(pixarOffers[1].href).searchParams.get("city"), "619");
   const klookUrls = pixarOffers
     .filter((o) => o.merchant === "klook")
     .map((o) => new URL(o.href).searchParams.get("u") ?? "");

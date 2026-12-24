@@ -422,6 +422,7 @@ function dispatchAppleCtaClick(anchor: HTMLAnchorElement) {
 }
 
 function handleAffiliateClick(event: MouseEvent) {
+  if (event.isTrusted === false) return;
   const target = event.target;
   if (!(target instanceof Element)) return;
   const affiliateAnchor = target.closest("a[data-affiliate-subid]");

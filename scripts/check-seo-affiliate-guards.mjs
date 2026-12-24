@@ -54,8 +54,14 @@ const STALE_PRICING_PATTERNS = [
 
 const UNWRAPPED_AFFILIATE_HOST_RE =
   /(?:^|\.)(?:klook|kkday|airalo|tiqets|gocity|radicalstorage|welcomepickups)\.com$/i;
+const TPX_SHORTLINK_HOST_RE = /(?:^|\.)tpx\.lu$/i;
+const TP_MEDIA_HOST_RE = /(?:^|\.)tp\.media$/i;
+const TRIPCOM_HOST_RE = /(?:^|\.)trip\.com$/i;
 const URL_TOKEN_RE = /https?:\/\/[^\s"'<>)\]]+/gi;
 const SUB_ID_FIELD_KEY_RE = /^(?:sub_?id|trip_sub1)$/i;
+
+// Narrow allowlist for verified Klook exclusive flagship tickets explicitly promoted as primary.
+const KLOOK_PRIMARY_ALLOWLIST_RE = /\/activity\/228488-mundo-pixar-experience\/?/i;
 
 // Klook 0%-commission exclusion signals (Events/Exhibitions, Dining Vouchers, Taipei 101 18104, Maokong 16902).
 const KLOOK_EXCLUSION_PATTERNS = [
@@ -64,6 +70,8 @@ const KLOOK_EXCLUSION_PATTERNS = [
   { label: "Klook 0%-commission Taipei 101 activity 18104", re: /(?:\/activity\/|\b)18104(?:-|\b)/i },
   { label: "Klook 0%-commission Maokong Gondola activity 16902", re: /(?:\/activity\/|\b)16902(?:-|\b)/i },
 ];
+
+const REQUIRED_AFFILIATE_REL_TOKENS = ["nofollow", "sponsored", "noopener", "noreferrer"];
 
 const REQUIRED_ROBOTS_QUERY_DISALLOWS = [
   "/*?*place=",
@@ -221,6 +229,41 @@ export function auditTravelContentJson(data, relPath = "travel.json") {
         errors.push(
           `${relPath} (${jsonPath}): raw unwrapped affiliate URL (${parsed.hostname}): ${rawUrl}`,
         );
+      }
+
+      if (TPX_SHORTLINK_HOST_RE.test(parsed.hostname)) {
+        errors.push(
+          `${relPath} (${jsonPath}): disallowed unattributed *.tpx.lu shortlink (${parsed.hostname}): ${rawUrl}`,
+        );
+      }
+
+      if (TP_MEDIA_HOST_RE.test(parsed.hostname)) {
+        const subIds = [...parsed.searchParams.entries()]
+          .filter(([key]) => key.toLowerCase() === "sub_id")
+          .map(([, val]) => val.trim())
+          .filter(Boolean);
+        if (subIds.length === 0) {
+          errors.push(
+            `${relPath} (${jsonPath}): tp.media affiliate link missing required sub_id: ${rawUrl}`,
+          );
+        }
+      }
+
+      if (TRIPCOM_HOST_RE.test(parsed.hostname)) {
+        const lowerParams = new Map();
+        for (const [key, val] of parsed.searchParams.entries()) {
+          if (val.trim()) lowerParams.set(key.toLowerCase(), val.trim());
+        }
+        if (!lowerParams.has("trip_sub1")) {
+          errors.push(
+            `${relPath} (${jsonPath}): Trip.com affiliate link missing required trip_sub1: ${rawUrl}`,
+          );
+        }
+        if (!lowerParams.has("allianceid") || !lowerParams.has("sid")) {
+          errors.push(
+            `${relPath} (${jsonPath}): Trip.com affiliate link missing Allianceid/SID: ${rawUrl}`,
+          );
+        }
       }
 
       for (const [key, paramVal] of parsed.searchParams.entries()) {
@@ -450,6 +493,7 @@ export function findKlookPrimaryExclusionsInSource(source) {
       if (!/^["']klook["']/.test(slice.slice(valStart))) continue;
 
       const decoded = safeDecodePercent(slice);
+      if (KLOOK_PRIMARY_ALLOWLIST_RE.test(decoded)) continue;
       const line = lineNumberAt(source, start);
       const labelMatch = slice.match(/\blabel\s*:\s*["']([^"']+)["']/);
       const labelSummary = labelMatch ? ` ("${labelMatch[1]}")` : "";
@@ -470,7 +514,58 @@ export function checkKlookPrimaryExclusions(rootDir) {
   if (!existsSync(file)) {
     return ["lib/affiliates-core.mjs: missing file"];
   }
-  return findKlookPrimaryExclusionsInSource(readFileSync(file, "utf8"));
+  const source = readFileSync(file, "utf8");
+  const errors = findKlookPrimaryExclusionsInSource(source);
+  const tpxRe = /https?:\/\/[^\s"'<>)\]]*\.tpx\.lu\/[^\s"'<>)\]]*/gi;
+  let match;
+  while ((match = tpxRe.exec(source)) !== null) {
+    errors.push(
+      `lib/affiliates-core.mjs:${lineNumberAt(source, match.index)}: disallowed unattributed *.tpx.lu shortlink ("${match[0]}")`,
+    );
+  }
+  return errors;
+}
+
+/**
+ * 9. Outbound affiliate anchor rel attribute guard:
+ *    Every `<a ... data-affiliate-subid=...>` across `app/` must carry
+ *    `rel="nofollow sponsored noopener noreferrer"` so bots/crawlers do not follow
+ *    affiliate redirects and inflate click metrics.
+ */
+export function findMissingAffiliateRelInSource(source, relPath = "component.tsx") {
+  const errors = [];
+  const anchorRe = /<a\b[^>]*\bdata-affiliate-subid\b[^>]*>/gs;
+  let match;
+  while ((match = anchorRe.exec(source)) !== null) {
+    const tag = match[0];
+    const line = lineNumberAt(source, match.index);
+    const relMatch = tag.match(/\brel\s*=\s*["']([^"']+)["']/);
+    if (!relMatch) {
+      errors.push(`${relPath}:${line}: outbound affiliate <a> missing rel attribute`);
+      continue;
+    }
+    const tokens = new Set(relMatch[1].trim().toLowerCase().split(/\s+/));
+    const missing = REQUIRED_AFFILIATE_REL_TOKENS.filter((tok) => !tokens.has(tok));
+    if (missing.length > 0) {
+      errors.push(
+        `${relPath}:${line}: outbound affiliate <a> rel="${relMatch[1]}" missing required token(s): ${missing.join(", ")}`,
+      );
+    }
+  }
+  return errors;
+}
+
+export function checkAffiliateLinkRelAttributes(rootDir) {
+  const root = resolve(rootDir);
+  const files = walkTextFiles(join(root, "app")).filter(
+    (file) => file.endsWith(".tsx") || file.endsWith(".jsx"),
+  );
+  const errors = [];
+  for (const file of files) {
+    const rel = relative(root, file).replace(/\\/g, "/");
+    errors.push(...findMissingAffiliateRelInSource(readFileSync(file, "utf8"), rel));
+  }
+  return errors;
 }
 
 /**
@@ -785,6 +880,7 @@ export function runSeoAffiliateGuards(rootDir) {
   const agentsContract = checkAgentsMdContract(root);
   const scopedE2eAnchors = checkScopedE2eAnchorLocators(root);
   const releaseStateCta = checkReleaseStateCtaGuards(root);
+  const affiliateRelAttributes = checkAffiliateLinkRelAttributes(root);
 
   const errors = [
     ...stalePricing,
@@ -795,6 +891,7 @@ export function runSeoAffiliateGuards(rootDir) {
     ...agentsContract,
     ...scopedE2eAnchors,
     ...releaseStateCta,
+    ...affiliateRelAttributes,
   ];
 
   return {
@@ -809,6 +906,7 @@ export function runSeoAffiliateGuards(rootDir) {
       agentsContract,
       scopedE2eAnchors,
       releaseStateCta,
+      affiliateRelAttributes,
     },
   };
 }

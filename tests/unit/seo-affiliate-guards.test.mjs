@@ -10,6 +10,7 @@ import {
   auditTravelContentJson,
   checkAgentsMdContract,
   findKlookPrimaryExclusionsInSource,
+  findMissingAffiliateRelInSource,
   findStaleLaunchDateDriftInText,
   findStalePricingDriftInText,
   findUnscopedE2eAnchorLocators,
@@ -163,6 +164,19 @@ test("Rule 2: travel JSON audit catches threads_ sub-IDs and raw unwrapped klook
   assert.ok(errors.some((e) => e.includes("sub_id=threads_tp_01")));
   assert.ok(errors.some((e) => e.includes("trip_sub1=threads_sh_nye_atour")));
   assert.ok(errors.some((e) => e.includes('disallowed threads_ sub-ID field "threads_top_level"')));
+
+  const missingAttribution = {
+    slug: "missing-subids",
+    places: [
+      { ticketHref: "https://klook.tpx.lu/BVY7IaRt" },
+      { ticketHref: "https://tp.media/r?marker=810133&trs=605221&p=4110&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F3328%2F" },
+      { ticketHref: "https://tw.trip.com/hotels/list?city=619&Allianceid=11467744&SID=336761006" },
+    ],
+  };
+  const attrErrors = auditTravelContentJson(missingAttribution, "content/travel/missing-subids.json");
+  assert.ok(attrErrors.some((e) => e.includes("disallowed unattributed *.tpx.lu shortlink")));
+  assert.ok(attrErrors.some((e) => e.includes("tp.media affiliate link missing required sub_id")));
+  assert.ok(attrErrors.some((e) => e.includes("Trip.com affiliate link missing required trip_sub1")));
 });
 
 test("Rule 3: Klook 0%-commission primary exclusion guard catches events/dining/18104/16902 and allows clean primary seeds", () => {
@@ -305,4 +319,26 @@ test("Rule 6 & 7: guards catch stale 12/21 launch date claims and unscoped E2E p
   const hits = findUnscopedE2eAnchorLocators(badSpec, "tests/e2e/sample.spec.ts");
   assert.equal(hits.length, 1);
   assert.match(hits[0], /tests\/e2e\/sample\.spec\.ts:3:.*unscoped page\.locator/);
+});
+
+test("Rule 9: outbound affiliate rel guard enforces nofollow sponsored noopener noreferrer", () => {
+  const cleanTsx = `
+    <a href={item.href} target="_blank" rel="nofollow sponsored noopener noreferrer" data-affiliate-subid={item.subId}>
+      Book
+    </a>
+  `;
+  assert.deepEqual(findMissingAffiliateRelInSource(cleanTsx, "app/components/Sample.tsx"), []);
+
+  const badTsx = `
+    <a href={item.href} target="_blank" rel="sponsored noopener noreferrer" data-affiliate-subid={item.subId}>
+      Missing nofollow
+    </a>
+    <a href={item.href} target="_blank" data-affiliate-subid={item.subId}>
+      Missing rel completely
+    </a>
+  `;
+  const errs = findMissingAffiliateRelInSource(badTsx, "app/components/Bad.tsx");
+  assert.equal(errs.length, 2);
+  assert.match(errs[0], /missing required token\(s\): nofollow/);
+  assert.match(errs[1], /missing rel attribute/);
 });

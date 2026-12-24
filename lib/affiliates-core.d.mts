@@ -68,6 +68,7 @@ export function resolveAffiliateParagraphLink(
   options?: {
     slug?: string;
     index?: number;
+    slot?: string;
     locale?: AffiliateLocale;
     tripcomAllianceId?: string;
     tripcomSid?: string;
@@ -79,6 +80,7 @@ export function normalizeAffiliateUrlForWeb(
   options?: {
     slug?: string;
     index?: number;
+    slot?: string;
     locale?: AffiliateLocale;
     tripcomAllianceId?: string;
     tripcomSid?: string;

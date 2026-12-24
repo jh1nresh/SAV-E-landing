@@ -633,25 +633,30 @@ export function getTravelGuideMetadata(slug: string, locale: TravelLocale) {
 
 function getStickyCopy(slug: string, ticketCount: number, isHotel: boolean, locale: TravelLocale) {
   const isExhibition = slug === "taipei-dec-2026-exhibitions";
+  const isPixar = slug === "kaohsiung-mundo-pixar";
   if (locale === "en") {
     const hookText = isExhibition
       ? "6 exhibitions from NT$280"
-      : slug === "shanghai-disney-hotels"
-        ? "6 Disney hotels from ¥300/night"
-        : slug === "taiwan-theme-parks"
-          ? "5 Taiwan theme parks + 4 resort stays"
-          : slug === "north-taiwan-hot-springs"
-            ? "6 North Taiwan hot springs + 3 resorts"
-            : isHotel
-              ? `${ticketCount} curated hotels`
-              : `${ticketCount} curated booking picks`;
+      : isPixar
+        ? "Mundo Pixar tickets from NT$890"
+        : slug === "shanghai-disney-hotels"
+          ? "6 Disney hotels from ¥300/night"
+          : slug === "taiwan-theme-parks"
+            ? "5 Taiwan theme parks + 4 resort stays"
+            : slug === "north-taiwan-hot-springs"
+              ? "6 North Taiwan hot springs + 3 resorts"
+              : isHotel
+                ? `${ticketCount} curated hotels`
+                : `${ticketCount} curated booking picks`;
     return {
       hookText,
       ctaLabel: isHotel
         ? "Compare hotels ↓"
         : isExhibition
           ? "Pick exhibition ↓"
-          : "Compare tickets ↓",
+          : isPixar
+            ? "Check tickets ↓"
+            : "Compare tickets ↓",
     };
   }
   if (locale === "ja") {
@@ -672,26 +677,30 @@ function getStickyCopy(slug: string, ticketCount: number, isHotel: boolean, loca
   }
   const hookTextZh = isExhibition
     ? "6 檔特展早鳥票 $280 起"
-    : slug === "shanghai-disney-hotels"
-      ? "6 間住宿 NT$1,350 起即時查價"
-      : slug === "taiwan-theme-parks"
-        ? "5 大樂園優惠票＋4 間園區飯店"
-        : slug === "north-taiwan-hot-springs"
-          ? "6 間泡湯湯屋＋3 間溫泉飯店"
-          : slug === "taipei-nye-101-hotels"
-            ? "5 間 101 跨年煙火飯店即時查價"
-            : slug === "shanghai-nye-hotels"
-              ? "6 間外灘／靜安跨年飯店查價"
-              : slug === "harbin-ice-snow-world"
-                ? "冰雪大世界門票＋5 間中央大街飯店"
-                : isHotel
-                  ? `${ticketCount} 間精選住宿即時查價`
-                  : `${ticketCount} 處精選票券線上預訂`;
+    : isPixar
+      ? "皮克斯展平日 $890・線上省 $60"
+      : slug === "shanghai-disney-hotels"
+        ? "6 間住宿 NT$1,350 起即時查價"
+        : slug === "taiwan-theme-parks"
+          ? "5 大樂園優惠票＋4 間園區飯店"
+          : slug === "north-taiwan-hot-springs"
+            ? "6 間泡湯湯屋＋3 間溫泉飯店"
+            : slug === "taipei-nye-101-hotels"
+              ? "5 間 101 跨年煙火飯店即時查價"
+              : slug === "shanghai-nye-hotels"
+                ? "6 間外灘／靜安跨年飯店查價"
+                : slug === "harbin-ice-snow-world"
+                  ? "冰雪大世界門票＋5 間中央大街飯店"
+                  : isHotel
+                    ? `${ticketCount} 間精選住宿即時查價`
+                    : `${ticketCount} 處精選票券線上預訂`;
   const ctaLabelZh = isHotel
     ? "挑飯店快速查價 ↓"
     : isExhibition
       ? "選展快速購票 ↓"
-      : "看精選票券 ↓";
+      : isPixar
+        ? "查門票與場次 ↓"
+        : "看精選票券 ↓";
   if (locale === "zh-Hans") {
     return {
       hookText: toZhHans(hookTextZh),
@@ -1095,6 +1104,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
           locale={locale}
           title={ui.pillCtaTitle(content.city)}
           variant="pill"
+          subIdPrefix="top"
         />
 
         {guide.places?.length ? (
@@ -1172,7 +1182,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                           className="guide-place-ticket"
                           href={ticketHref}
                           target="_blank"
-                          rel="sponsored noopener noreferrer"
+                          rel="nofollow sponsored noopener noreferrer"
                           data-affiliate-subid={ticketSubId}
                           data-affiliate-merchant={placeMerchant}
                           data-affiliate-surface="travel"
@@ -1224,7 +1234,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                           <a
                             href={resolved.href}
                             target="_blank"
-                            rel="sponsored noopener noreferrer"
+                            rel="nofollow sponsored noopener noreferrer"
                             data-affiliate-subid={resolved.subId}
                             data-affiliate-merchant={resolved.merchant}
                             data-affiliate-surface="travel"
@@ -1279,7 +1289,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                                   <a
                                     href={merchantLink.href}
                                     target="_blank"
-                                    rel="sponsored noopener noreferrer"
+                                    rel="nofollow sponsored noopener noreferrer"
                                     data-affiliate-subid={merchantLink.subId}
                                     data-affiliate-merchant={merchantLink.merchant}
                                     data-affiliate-surface="travel"
@@ -1304,7 +1314,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                                       className="guide-table-cta"
                                       href={merchantLink.href}
                                       target="_blank"
-                                      rel="sponsored noopener noreferrer"
+                                      rel="nofollow sponsored noopener noreferrer"
                                       data-affiliate-subid={merchantLink.subId}
                                       data-affiliate-merchant={merchantLink.merchant}
                                       data-affiliate-surface="travel"
@@ -1371,6 +1381,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
         locale={locale}
         title={ui.cardCtaTitle(content.city)}
         variant="card"
+        subIdPrefix="bottom"
       />
       <nav className="guide-related" aria-label={ui.relatedAria}>
         <h2>{ui.relatedHeading}</h2>

@@ -2,7 +2,7 @@ import {
   affiliateClickSupabaseConfig,
   createClickRateLimiter,
   insertAffiliateClick,
-  isBotUserAgent,
+  isSuspiciousClickHeaders,
   normalizeAffiliateClick,
 } from "../../../lib/affiliate-clicks.mjs";
 
@@ -60,7 +60,19 @@ export async function POST(request: Request) {
   }
 
   const userAgent = request.headers.get("User-Agent");
-  if (isBotUserAgent(userAgent)) {
+  const suspicion = isSuspiciousClickHeaders({
+    userAgent,
+    purpose: request.headers.get("Purpose") ?? request.headers.get("X-Purpose"),
+    secPurpose: request.headers.get("Sec-Purpose"),
+    secFetchSite: request.headers.get("Sec-Fetch-Site"),
+  });
+  if (suspicion === "cross_site") {
+    return Response.json(
+      { ok: false, error: "forbidden" },
+      { status: 403, headers: noStore },
+    );
+  }
+  if (suspicion === "bot_ua" || suspicion === "prefetch") {
     return new Response(null, { status: 204, headers: noStore });
   }
 
