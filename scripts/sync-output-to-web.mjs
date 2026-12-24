@@ -1350,6 +1350,14 @@ export function generatePinThumbnail(srcPath, dstPath) {
   return false;
 }
 
+function resolvePackPinSource(packDir, bgRelPath, pinFile) {
+  const realBg = resolvePackBgSource(packDir, bgRelPath);
+  if (realBg) return realBg;
+  if (!packDir || !pinFile) return null;
+  const prebuiltPin = join(packDir, pinFile);
+  return existsSync(prebuiltPin) && statSync(prebuiltPin).isFile() ? prebuiltPin : null;
+}
+
 function collectPlannedPinSources(pack) {
   if (!pack?.slidesPath || !existsSync(pack.slidesPath)) return [];
   let slides;
@@ -1363,10 +1371,7 @@ function collectPlannedPinSources(pack) {
   for (let idx = 0; idx < slides.items.length; idx += 1) {
     const item = slides.items[idx];
     const pinFile = `pin-${String(idx + 1).padStart(2, '0')}.webp`;
-    const prebuiltPin = join(pack.dir, pinFile);
-    const srcPath =
-      resolvePackBgSource(pack.dir, item?.bg) ??
-      (existsSync(prebuiltPin) && statSync(prebuiltPin).isFile() ? prebuiltPin : null);
+    const srcPath = resolvePackPinSource(pack.dir, item?.bg, pinFile);
     if (!srcPath) continue;
     const fallbackCardFile = `${String(idx + 2).padStart(2, '0')}.webp`;
     entries.push({
@@ -1666,10 +1671,10 @@ export function buildTravelGuideFromPack(pack, options = {}) {
           auditByName.get(normalizeAuditShopKey(name, false)) ??
           auditByName.get(normalizeAuditShopKey(item.title, convertSc)) ??
           null;
-        const realBgSource = resolvePackBgSource(pack.dir, item.bg);
         const pinFile = `pin-${String(idx + 1).padStart(2, '0')}.webp`;
+        const pinSource = resolvePackPinSource(pack.dir, item.bg, pinFile);
         const fallbackCardFile = `${String(idx + 2).padStart(2, '0')}.webp`;
-        const photoSrc = realBgSource
+        const photoSrc = pinSource
           ? `/posts/${slug}/${pinFile}`
           : pack.webpFiles.includes(fallbackCardFile)
             ? `/posts/${slug}/${fallbackCardFile}`

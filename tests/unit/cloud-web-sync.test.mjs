@@ -160,6 +160,7 @@ test('syncOutputToWeb copies prebuilt pin-01.webp when raw real_bgs is absent (c
     const res = syncOutputToWeb({ outputDir, repoRoot, skipBuild: true });
     assert.equal(res.writtenCount, 1);
     assert.equal(existsSync(join(repoRoot, 'public', 'posts', 'cloud-pin-test', 'pin-01.webp')), true);
+    assert.equal(res.results[0].record.places[0].photoSrc, '/posts/cloud-pin-test/pin-01.webp');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
