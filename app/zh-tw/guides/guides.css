@@ -73,3 +73,17 @@
 .guide-table-scroll { max-inline-size: 100%; margin: 16px 0 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .guide-table-scroll table { min-inline-size: 30rem; }
 .guide-table-scroll--wide table { min-inline-size: 52rem; }
+
+.guide-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-block: 16px;
+}
+
+.guide-action small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}

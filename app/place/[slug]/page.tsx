@@ -37,6 +37,7 @@ import {
 } from "../../../lib/social-places";
 import { TESTFLIGHT_STATE, getAppCtaCopy } from "../../../lib/release-state.mjs";
 import { APP_STORE_URL, TESTFLIGHT_URL } from "../../site";
+import SaveMapCta from "../../components/SaveMapCta";
 import BookingCta from "../../components/BookingCta";
 import ChinaSurvivalKit from "../../components/ChinaSurvivalKit";
 import "../../components/unbiased-consensus.css";
@@ -214,7 +215,18 @@ export default async function VerifiedPlacePage({
   const safeOfficialSocials = (place.place_info?.official_socials ?? [])
     .filter(isSafeExternalUrl)
     .slice(0, 4);
-  const hasCityAffiliates = getExploreAffiliatesForCity(city.id, { locale: lang }).length > 0;
+  const offers = getExploreAffiliatesForCity(city.id, { locale: lang, placeId: place.savvy_place_id });
+  const booking = (
+    <BookingCta
+      surface="explore"
+      slug={city.id}
+      offers={offers}
+      showReassurance={!localizedSeo.reference}
+      locale={lang}
+      variant="pill"
+      title={localizedSeo.reference ? `${cityName}行程與票券` : `${cityName}行前預訂`}
+    />
+  );
 
   return (
     <>
@@ -271,10 +283,11 @@ export default async function VerifiedPlacePage({
               <p>{consensus.summary_en}</p>
             </details>
           )}
+          {localizedSeo.reference && <SaveMapCta hint={`用 Savvy 收藏「${meta.displayName}」，下次到附近就能在地圖上找到。`} />}
           {safeCoverUrl && verifiedTransit && <p className="detail-access"><SectionMark kind="train" />{verifiedTransit}</p>}
           <div className="explore-hub-cta-row">
             <a
-              className="guide-button"
+              className={localizedSeo.reference ? "explore-funnel__secondary" : "guide-button"}
               href={appleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -469,6 +482,8 @@ export default async function VerifiedPlacePage({
           </section>
         )}
 
+        {localizedSeo.reference && booking}
+
         <section className="place-section-card" aria-labelledby="place-consensus-heading">
           <div className="place-section-card__head">
             <h2 id="place-consensus-heading" className="place-section-card__title">
@@ -568,15 +583,7 @@ export default async function VerifiedPlacePage({
           </section>
         )}
 
-        {hasCityAffiliates && (
-          <BookingCta
-            surface="explore"
-            slug={city.id}
-            locale={lang}
-            variant="pill"
-            title={`${cityName}行前預訂`}
-          />
-        )}
+        {!localizedSeo.reference && booking}
 
         <section className="explore-faq" aria-labelledby="place-faq-heading">
           <h2 id="place-faq-heading">

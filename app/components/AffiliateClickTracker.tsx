@@ -14,6 +14,7 @@ import {
   appendAppleCampaignParams,
   buildAppStoreClickEventPayload,
   classifyAppleCtaHref,
+  organicLandingCampaign,
   type AppStoreClickDetail,
 } from "../../lib/app-store-attribution.mjs";
 
@@ -66,6 +67,8 @@ const DEFAULT_FUNNEL_BEACON_URL = "https://save-backend-production.up.railway.ap
 const ATTR_STORAGE_KEY = "savvy_aff_attr_v1";
 const SESSION_STORAGE_KEY = "savvy_aff_sid_v1";
 
+const ORGANIC_LANDING_KEY = "savvy_organic_landing_v1";
+let organicCampaign: string | undefined;
 let activeTrackers = 0;
 
 function readSessionStorage(key: string): string | null {
@@ -117,9 +120,9 @@ function parseExternalReferrerHost(): string | undefined {
   }
 }
 
-function captureSessionAttribution(): AffiliateAttribution {
+function captureSessionAttribution(freshLanding = false): AffiliateAttribution {
   let stored: AffiliateAttribution = {};
-  const raw = readSessionStorage(ATTR_STORAGE_KEY);
+  const raw = freshLanding ? null : readSessionStorage(ATTR_STORAGE_KEY);
   if (raw) {
     try {
       const parsed = JSON.parse(raw);
@@ -368,7 +371,7 @@ function dispatchAppleCtaClick(anchor: HTMLAnchorElement) {
       process.env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN ||
       "");
 
-  const attributed = appendAppleCampaignParams(anchor.href, attribution, providerToken);
+  const attributed = appendAppleCampaignParams(anchor.href, attribution, providerToken, organicCampaign);
   if (attributed.modified) {
     try {
       anchor.href = attributed.href;
@@ -443,9 +446,16 @@ function handleAffiliateAuxClick(event: MouseEvent) {
 
 export default function AffiliateClickTracker() {
   useEffect(() => {
-    const attribution = captureSessionAttribution();
+    const internal = document.referrer.startsWith(window.location.origin + "/");
+    // A fresh search arrival in the same tab must not inherit an old UTM or AI source.
+    const landing = activeTrackers === 0 && !internal
+      ? organicLandingCampaign(parseExternalReferrerHost(), window.location.pathname, window.location.search)
+      : undefined;
+    const attribution = captureSessionAttribution(Boolean(landing));
     dispatchAiReferralLanding(attribution);
     if (activeTrackers === 0) {
+      organicCampaign = internal ? readSessionStorage(ORGANIC_LANDING_KEY) || undefined : landing;
+      writeSessionStorage(ORGANIC_LANDING_KEY, organicCampaign ?? "");
       document.addEventListener("click", handleAffiliateClick, {
         capture: true,
         passive: true,

@@ -1,0 +1,82 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { appendAppleCampaignParams, organicLandingCampaign } from "../../lib/app-store-attribution.mjs";
+import { getExploreAffiliatesForCity } from "../../lib/affiliates-core.mjs";
+import { normalizeAffiliateClick } from "../../lib/affiliate-clicks.mjs";
+
+const places = JSON.parse(readFileSync("lib/social-places.public.json", "utf8")).places;
+const store = "https://apps.apple.com/app/id6769216556";
+
+test("Google campaigns identify public landings without sending queries, ad clicks or private IDs", () => {
+  for (const host of ["www.google.com", "google.com.tw", "www.google.co.jp"]) {
+    assert.equal(organicLandingCampaign(host, "/metro/ximen", "?q=private"), "gseo_metro_ximen");
+    assert.equal(organicLandingCampaign(host, "/zh-tw/travel/kaohsiung-mundo-pixar", ""), "gseo_travel_kaohsiung-mundo-pixar");
+    assert.equal(organicLandingCampaign(host, "/zh-tw/posts/taipei-lamb-hot-pot-top-6", ""), "gseo_posts_taipei-lamb-hot-pot-top-6");
+    for (const flag of ["gclid", "wbraid", "gbraid", "gad_source", "utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
+      assert.equal(organicLandingCampaign(host, "/metro/ximen", "?" + flag + "=ad"), undefined);
+    }
+  }
+  for (const host of ["google.com.evil.com", "foo.google.com", "notgoogle.com", "google.zz", undefined]) {
+    assert.equal(organicLandingCampaign(host, "/metro/ximen", ""), undefined);
+  }
+  for (const path of ["/list/private", "/account", "/metro/ximen/token", "/place/not-an-id"]) {
+    assert.equal(organicLandingCampaign("google.com", path, ""), undefined);
+  }
+  const long = "/zh-tw/travel/" + "same-prefix-".repeat(5);
+  const a = organicLandingCampaign("google.com", long + "a", "");
+  assert.ok(a && a.length <= 40);
+  assert.notEqual(a, organicLandingCampaign("google.com", long + "b", ""));
+});
+
+test("organic fallback respects manual links, UTM, AI, direct and TestFlight precedence", () => {
+  const token = "gseo_metro_ximen";
+  const link = (attr, url = store) => appendAppleCampaignParams(url, attr, "123456", token);
+  assert.equal(link({}).href, store + "?pt=123456&ct=gseo_metro_ximen&mt=8");
+  assert.equal(link({ utm_source: "threads" }).ct, "threads");
+  assert.equal(link({ ai_assistant: "chatgpt" }).ct, "ai_chatgpt");
+  assert.equal(link({}, store + "?ct=custom").ct, "custom");
+  assert.equal(link({}, "https://testflight.apple.com/join/test").modified, false);
+  assert.equal(appendAppleCampaignParams(store, {}, "123456").href, store);
+});
+
+test("place campaign keys are unique across the catalog and SubIDs round-trip on both outbound channels", () => {
+  const seen = new Set();
+  for (const { savvy_place_id: id, city } of places) {
+    const token = organicLandingCampaign("google.com", "/place/" + id, "");
+    assert.match(token, /^gseo_place_[a-f0-9]{8,20}$/);
+    assert.ok(!seen.has(token), id);
+    seen.add(token);
+    const offers = getExploreAffiliatesForCity(city, { placeId: id });
+    for (const offer of offers) {
+      assert.ok(offer.subId.startsWith(id + "_explore_"), id);
+      assert.match(offer.subId, /^[A-Za-z0-9_]{1,120}$/);
+      const url = new URL(offer.href);
+      const key = url.hostname === "tp.media" ? "sub_id" : "trip_sub1";
+      assert.equal(url.searchParams.get(key), offer.subId);
+      assert.ok(normalizeAffiliateClick({
+        surface: "explore", slug: city, page: "/place/" + id, merchant: offer.merchant,
+        sub_id: offer.subId, href: offer.href, ts: Date.now(),
+      }), offer.subId);
+    }
+  }
+});
+
+test("local food pages promote the selected regional activity without changing the city hub", () => {
+  for (const [city, placeId, activity] of [
+    ["taitung", "svp_taitung_poi_01cb2116", "43657"],
+    ["taitung", "svp_taitung_poi_a3278b8f", "43657"],
+    ["taipei", "svp_taipei_55_brunch_e74c1507", "99416"],
+    ["taipei", "svp_taipei_poi_7aad8729", "99416"],
+    ["yilan", "svp_yilan_poi_70fc20bb", "76408"],
+    ["pingtung", "svp_pingtung_poi_fdab8a87", "4738"],
+  ]) {
+    const hub = getExploreAffiliatesForCity(city);
+    const [first, ...rest] = getExploreAffiliatesForCity(city, { placeId, locale: "zh-Hant" });
+    assert.equal(first.primary, true);
+    assert.match(new URL(first.href).searchParams.get("u"), new RegExp("/activity/" + activity + "-"));
+    assert.ok(first.subId.startsWith(placeId + "_"));
+    assert.deepEqual(rest.map(x => x.merchant), hub.slice(1).map(x => x.merchant));
+    assert.deepEqual(getExploreAffiliatesForCity(city), hub);
+  }
+});

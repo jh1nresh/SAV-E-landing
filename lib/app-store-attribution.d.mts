@@ -48,10 +48,12 @@ export type FunnelAnalyticsBody = {
 
 export function classifyAppleCtaHref(rawHref: string): AppleCtaDestination | null;
 export function buildAppleCampaignToken(attribution?: SessionUtmAttribution): string | undefined;
+export function organicLandingCampaign(host: string | undefined, pathname: string, search: string): string | undefined;
 export function appendAppleCampaignParams(
   rawHref: string,
   attribution?: SessionUtmAttribution,
   providerToken?: string,
+  organicCampaign?: string,
 ): AppendAppleCampaignResult;
 export function inferCtaSurface(pathname: string): string;
 export function buildAppStoreClickEventPayload(params: {

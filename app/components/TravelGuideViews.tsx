@@ -1015,6 +1015,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
   }
   const encodedSwiftList =
     mappablePlaces.length >= 1 ? encodeGuideToSwiftListUrl(guide, SITE_ORIGIN) : null;
+  const showTicketFirst = guide.slug === "kaohsiung-mundo-pixar" && locale === "zh-Hant";
   const merchantOpts = { locale } as const;
   let paragraphAffiliateCounter = 0;
 
@@ -1028,6 +1029,10 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
           <p className="guide-eyebrow">{content.region} · {content.city}</p>
           <h1 className="guide-title">{content.title}</h1>
           <p className="guide-lead">{content.description}</p>
+          {showTicketFirst && (
+            <BookingCta surface="travel" slug={guide.slug} locale={locale} featuredMerchant="klook"
+              title="查皮克斯展票價與可選時段" subIdPrefix="hero" />
+          )}
           <p className="guide-small">
             {ui.bylinePrefix}
             <time dateTime={guide.date}>{guide.date}</time>
@@ -1104,7 +1109,8 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
           surface="travel"
           slug={guide.slug}
           locale={locale}
-          title={ui.pillCtaTitle(content.city)}
+          showReassurance={!showTicketFirst}
+          title={showTicketFirst ? "高雄展覽館周邊住宿與順遊票券" : ui.pillCtaTitle(content.city)}
           variant="pill"
           subIdPrefix="top"
         />
@@ -1358,7 +1364,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
           </section>
         ) : null}
         <aside className="guide-next" aria-label={ui.nextAria}>
-          <h2>{ui.nextHeading}</h2>
+          <h2>{showTicketFirst ? "把展場和想吃的店存進同一張地圖" : ui.nextHeading}</h2>
           <p>{ui.nextBody}</p>
           <div className="food-map-actions">
             <a
@@ -1390,6 +1396,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
         locale={locale}
         title={ui.cardCtaTitle(content.city)}
         variant="card"
+        showReassurance={!showTicketFirst}
         subIdPrefix="bottom"
       />
       <nav className="guide-related" aria-label={ui.relatedAria}>
