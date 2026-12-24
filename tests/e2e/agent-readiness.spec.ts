@@ -64,19 +64,40 @@ test("every public sitemap page has raw HTML, canonical identity and matching Ma
   expect(placeUrls.length).toBeLessThanOrEqual(3200);
   // Core travel & metro hubs appear strictly before /place/* in /sitemap.xml.
   expect(urls.findIndex(url => url.startsWith(`${origin}/place/`))).toBe(nonPlaceUrls.length);
-  // Split sitemaps partition /sitemap.xml cleanly into core hubs and /place/* store reviews.
-  const [coreSitemap, placesSitemap] = await Promise.all([
+  // Split sitemaps partition /sitemap.xml cleanly into 5 disjoint child sitemaps listed in /sitemap-index.xml.
+  const [indexSitemap, coreSitemap, travelSitemap, metroSitemap, postsSitemap, placesSitemap] = await Promise.all([
+    request.get("/sitemap-index.xml"),
     request.get("/sitemap-core.xml"),
+    request.get("/sitemap-travel.xml"),
+    request.get("/sitemap-metro.xml"),
+    request.get("/sitemap-posts.xml"),
     request.get("/sitemap-places.xml"),
   ]);
-  expect(coreSitemap.status()).toBe(200);
-  expect(coreSitemap.headers()["content-type"]).toMatch(/xml/);
-  expect(placesSitemap.status()).toBe(200);
-  expect(placesSitemap.headers()["content-type"]).toMatch(/xml/);
-  const coreUrls = [...(await coreSitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
-  const splitPlaceUrls = [...(await placesSitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
-  expect(coreUrls).toEqual(nonPlaceUrls);
+  for (const res of [indexSitemap, coreSitemap, travelSitemap, metroSitemap, postsSitemap, placesSitemap]) {
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toMatch(/xml/);
+  }
+  const indexLocs = [...(await indexSitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+  expect(indexLocs).toEqual([
+    `${origin}/sitemap-core.xml`,
+    `${origin}/sitemap-travel.xml`,
+    `${origin}/sitemap-metro.xml`,
+    `${origin}/sitemap-posts.xml`,
+    `${origin}/sitemap-places.xml`,
+  ]);
+  const extractLocs = async (res: Awaited<ReturnType<typeof request.get>>) =>
+    [...(await res.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+  const [coreUrls, travelUrls, metroUrls, postsUrls, splitPlaceUrls] = await Promise.all([
+    extractLocs(coreSitemap),
+    extractLocs(travelSitemap),
+    extractLocs(metroSitemap),
+    extractLocs(postsSitemap),
+    extractLocs(placesSitemap),
+  ]);
+  const splitNonPlaceUrls = [...coreUrls, ...travelUrls, ...metroUrls, ...postsUrls];
+  expect(splitNonPlaceUrls).toEqual(nonPlaceUrls);
   expect(splitPlaceUrls).toEqual(placeUrls);
+  expect(new Set([...splitNonPlaceUrls, ...splitPlaceUrls]).size).toBe(urls.length);
   // Check every non-place URL plus a representative sample of verified /place/ URLs within test timeout.
   const urlsToFetch = [...nonPlaceUrls, ...placeUrls.slice(0, 10)];
   for (const url of urls) {
