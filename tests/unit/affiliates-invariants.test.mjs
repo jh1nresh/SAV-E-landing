@@ -128,9 +128,6 @@ test("(c) 0 Klook 0%-commission exclusions (展覽/餐券/18104/16902/貓空/101
       assert.ok(primary, `missing primary offer for ${surface}/${slug} (${locale})`);
       if (primary.merchant === "klook") {
         const target = unwrapTargetUrl(primary.href).href;
-        if (/\/activity\/228488-mundo-pixar-experience\/?/i.test(target)) {
-          continue;
-        }
         const combined = `${primary.label} ${primary.sublabel ?? ""} ${decodeURIComponent(target)}`;
         if (KLOOK_ZERO_COMMISSION_EXCLUSION_RE.test(combined)) {
           violations.push(`${surface}/${slug} (${locale}): "${primary.label}" -> ${target}`);
@@ -248,7 +245,7 @@ test("(e) TravelGuideViews.tsx wraps paragraph affiliates with rel=\"nofollow sp
   );
 });
 
-test("(f) Flagship commercial guides populate places[].ticketHref & kaohsiung-mundo-pixar prioritizes Mundo Pixar Ticket -> Trip.com hotels -> Klook parks", () => {
+test("(f) Flagship commercial guides populate places[].ticketHref & kaohsiung-mundo-pixar prioritizes Suzuka -> Trip.com hotels -> E-DA", () => {
   for (const slug of [
     "taiwan-theme-parks",
     "taipei-nye-101-hotels",
@@ -269,10 +266,10 @@ test("(f) Flagship commercial guides populate places[].ticketHref & kaohsiung-mu
   const pixarOffers = getAffiliatesForPage("travel", "kaohsiung-mundo-pixar", { locale: "zh-Hant" });
   assert.equal(pixarOffers[0].merchant, "klook");
   assert.equal(pixarOffers[0].primary, true);
-  assert.equal(pixarOffers[0].subId, "travel_kaohsiung-mundo-pixar_klook_ticket_top");
+  assert.equal(pixarOffers[0].subId, "travel_kaohsiung-mundo-pixar_klook_suzuka");
   assert.match(
     new URL(pixarOffers[0].href).searchParams.get("u") ?? "",
-    /\/activity\/228488-mundo-pixar-experience\/$/,
+    /\/activity\/8302-suzuka-circuit-park-ticket-kaohsiung\/$/,
   );
   assert.equal(pixarOffers[1].merchant, "tripcom");
   assert.equal(pixarOffers[1].subId, "travel_kaohsiung-mundo-pixar_tripcom_hotel_tripcom");
@@ -280,8 +277,8 @@ test("(f) Flagship commercial guides populate places[].ticketHref & kaohsiung-mu
   const klookUrls = pixarOffers
     .filter((o) => o.merchant === "klook")
     .map((o) => new URL(o.href).searchParams.get("u") ?? "");
-  assert.ok(klookUrls.some((u) => u.includes("/activity/8302-")), "expected Klook 12% Suzuka 8302");
-  assert.ok(klookUrls.some((u) => u.includes("/activity/3911-")), "expected Klook 12% E-DA 3911");
+  assert.ok(klookUrls.some((u) => u.includes("/activity/8302-")), "expected Klook Suzuka 8302");
+  assert.ok(klookUrls.some((u) => u.includes("/activity/3911-")), "expected Klook E-DA 3911");
 
   // Table eSIM cell routes cleanly to Airalo (p=8310)
   for (const cell of ["Airalo", "Trip.com eSIM", "eSIM"]) {

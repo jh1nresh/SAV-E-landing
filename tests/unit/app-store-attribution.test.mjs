@@ -72,14 +72,20 @@ test("appendAppleCampaignParams appends pt/ct/mt=8 on App Store links when utm_s
   assert.equal(tfResult.href, tfUrl);
 });
 
-test("buildAppleCampaignToken truncates cleanly to 40 chars", () => {
+test("buildAppleCampaignToken bounds generated campaign tokens at 30 characters", () => {
   const token = buildAppleCampaignToken({
     utm_source: "threads",
     utm_campaign: "very-long-taipei-food-carousel-campaign-2026-12",
     utm_content: "bio-cta-slide-08",
   });
   assert.ok(token);
-  assert.ok(token.length <= 40);
+  assert.equal(token.length, 30);
+  const prefix = "x".repeat(30);
+  assert.equal(buildAppleCampaignToken({ utm_source: prefix }), prefix);
+  const first = buildAppleCampaignToken({ utm_source: prefix + "a" });
+  assert.equal(first.length, 30);
+  assert.notEqual(first, buildAppleCampaignToken({ utm_source: prefix + "b" }));
+  assert.equal(buildAppleCampaignToken({ ai_assistant: prefix }).length, 30);
   assert.match(token, /^[a-z0-9_-]+$/);
 });
 

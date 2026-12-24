@@ -171,7 +171,7 @@ export default function BookingCta({
     );
   }
   const heading = title ?? DEFAULT_TITLES[locale][surface];
-  const headingId = `booking-cta-${surface}-${slug}-${locale}-${variant}`.replace(/[^a-zA-Z0-9_-]/g, "-");
+  const headingId = `booking-cta-${surface}-${slug}-${locale}-${variant}${subIdPrefix ? `-${subIdPrefix}` : ""}`.replace(/[^a-zA-Z0-9_-]/g, "-");
   const hasExplicitPrimary = items.some((item) => item.primary === true);
 
   const primaryIndex = hasExplicitPrimary

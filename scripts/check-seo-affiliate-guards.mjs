@@ -60,12 +60,9 @@ const TRIPCOM_HOST_RE = /(?:^|\.)trip\.com$/i;
 const URL_TOKEN_RE = /https?:\/\/[^\s"'<>)\]]+/gi;
 const SUB_ID_FIELD_KEY_RE = /^(?:sub_?id|trip_sub1)$/i;
 
-// Narrow allowlist for verified Klook exclusive flagship tickets explicitly promoted as primary.
-const KLOOK_PRIMARY_ALLOWLIST_RE = /\/activity\/228488-mundo-pixar-experience\/?/i;
-
 // Klook 0%-commission exclusion signals (Events/Exhibitions, Dining Vouchers, Taipei 101 18104, Maokong 16902).
 const KLOOK_EXCLUSION_PATTERNS = [
-  { label: "Klook 0%-commission Events/Exhibitions ('展覽'/'特展'/'exhibition')", re: /展覽|特展|\bexhibition/i },
+  { label: "Klook 0%-commission Events/Exhibitions ('展覽'/'特展'/'exhibition')", re: /展覽|特展|\bexhibition|\/activity\/228488\b|PIXAR_TICKET_URL/i },
   { label: "Klook 0%-commission Dining Vouchers ('餐券'/'dining voucher')", re: /餐券|\bdining\s+voucher/i },
   { label: "Klook 0%-commission Taipei 101 activity 18104", re: /(?:\/activity\/|\b)18104(?:-|\b)/i },
   { label: "Klook 0%-commission Maokong Gondola activity 16902", re: /(?:\/activity\/|\b)16902(?:-|\b)/i },
@@ -493,7 +490,6 @@ export function findKlookPrimaryExclusionsInSource(source) {
       if (!/^["']klook["']/.test(slice.slice(valStart))) continue;
 
       const decoded = safeDecodePercent(slice);
-      if (KLOOK_PRIMARY_ALLOWLIST_RE.test(decoded)) continue;
       const line = lineNumberAt(source, start);
       const labelMatch = slice.match(/\blabel\s*:\s*["']([^"']+)["']/);
       const labelSummary = labelMatch ? ` ("${labelMatch[1]}")` : "";

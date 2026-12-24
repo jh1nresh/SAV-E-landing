@@ -11,8 +11,8 @@ const store = "https://apps.apple.com/app/id6769216556";
 test("Google campaigns identify public landings without sending queries, ad clicks or private IDs", () => {
   for (const host of ["www.google.com", "google.com.tw", "www.google.co.jp"]) {
     assert.equal(organicLandingCampaign(host, "/metro/ximen", "?q=private"), "gseo_metro_ximen");
-    assert.equal(organicLandingCampaign(host, "/zh-tw/travel/kaohsiung-mundo-pixar", ""), "gseo_travel_kaohsiung-mundo-pixar");
-    assert.equal(organicLandingCampaign(host, "/zh-tw/posts/taipei-lamb-hot-pot-top-6", ""), "gseo_posts_taipei-lamb-hot-pot-top-6");
+    assert.match(organicLandingCampaign(host, "/zh-tw/travel/kaohsiung-mundo-pixar", ""), /^gseo_travel_kaohsiung_[a-f0-9]{8}$/);
+    assert.match(organicLandingCampaign(host, "/zh-tw/posts/taipei-lamb-hot-pot-top-6", ""), /^gseo_posts_taipei-lam_[a-f0-9]{8}$/);
     for (const flag of ["gclid", "wbraid", "gbraid", "gad_source", "utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
       assert.equal(organicLandingCampaign(host, "/metro/ximen", "?" + flag + "=ad"), undefined);
     }
@@ -25,8 +25,17 @@ test("Google campaigns identify public landings without sending queries, ad clic
   }
   const long = "/zh-tw/travel/" + "same-prefix-".repeat(5);
   const a = organicLandingCampaign("google.com", long + "a", "");
-  assert.ok(a && a.length <= 40);
+  assert.ok(a && a.length === 30);
   assert.notEqual(a, organicLandingCampaign("google.com", long + "b", ""));
+});
+
+test("long place IDs and legacy organic session tokens stay within the Apple limit", () => {
+  const place = organicLandingCampaign("google.com", "/place/svp_city_0123456789abcdef0123", "");
+  assert.equal(place.length, 30);
+  const previous = "gseo_travel_kaohsiung-mundo-pixar";
+  const link = appendAppleCampaignParams(store, {}, "123456", previous);
+  assert.equal(link.ct, organicLandingCampaign("google.com", "/travel/kaohsiung-mundo-pixar", ""));
+  assert.equal(new URL(link.href).searchParams.get("ct"), link.ct);
 });
 
 test("organic fallback respects manual links, UTM, AI, direct and TestFlight precedence", () => {
@@ -44,7 +53,8 @@ test("place campaign keys are unique across the catalog and SubIDs round-trip on
   const seen = new Set();
   for (const { savvy_place_id: id, city } of places) {
     const token = organicLandingCampaign("google.com", "/place/" + id, "");
-    assert.match(token, /^gseo_place_[a-f0-9]{8,20}$/);
+    assert.ok(token.length <= 30);
+    assert.match(token, /^gseo_place_(?:[a-f0-9]{8,19}|[a-f0-9]{10}_[a-f0-9]{8})$/);
     assert.ok(!seen.has(token), id);
     seen.add(token);
     const offers = getExploreAffiliatesForCity(city, { placeId: id });
