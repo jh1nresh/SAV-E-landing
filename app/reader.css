@@ -1,0 +1,382 @@
+/* Reader surfaces opt in. App showcases share SiteChrome but keep their own navigation. */
+body:has(main:is(.guide-shell,.ask-home,.legal,.sl-ea-page)) .site-chrome .top .header-cta {
+  background:transparent;
+  color:var(--ink);
+  border:0;
+  border-radius:6px;
+  box-shadow:none;
+  padding-inline:8px;
+  min-height:44px;
+}
+body:has(main:is(.guide-shell,.ask-home,.legal,.sl-ea-page)) .site-chrome .top .header-cta:hover {
+  background:var(--sakura-wash);
+}
+
+main:is(.guide-shell,.ask-home,.legal,.sl-ea-page) {
+  --action-radius:10px;
+  --reader-gutter:clamp(18px,5.5vw,32px);
+}
+main:is(.guide-shell,.ask-home,.legal,.sl-ea-page) :is(
+  .guide-button,.guide-place-ticket,.guide-table-cta,.test-list-launch,.ecb-submit,
+  .explore-sentence-cta,.explore-planner__primary-btn,.explore-card__save-btn,
+  .ask-btn-primary,.ask-btn-secondary,.ask-scenario-chip,.ask-tool-btn,
+  .th-cta-primary,.th-cta-secondary,.docs-copy-btn,.sl-btn-primary,.sl-btn-ghost,
+  .booking-cta__action,.booking-strip__cta,.mobile-sticky-ticket-bar__cta,.metro-threads-featured-cta
+) {
+  border-radius:var(--action-radius);
+  box-shadow:none;
+  min-height:44px;
+  text-align:center;
+  text-wrap:balance;
+}
+main.guide-shell :is(a.guide-button,.explore-sentence-cta,.explore-planner__primary-btn) {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  gap:9px;
+  background:var(--ink);
+  color:var(--paper);
+  padding:12px 20px;
+  min-height:50px;
+  font:600 16px/1.45 var(--savvy-type);
+  text-decoration:none;
+}
+main.guide-shell :is(a.guide-button,.explore-sentence-cta,.explore-planner__primary-btn):hover {
+  background:color-mix(in srgb,var(--ink) 88%,var(--paper));
+  color:var(--paper);
+}
+main.guide-shell .guide-button svg {flex:none}
+main.guide-shell :is(.food-map-actions,.explore-hub-cta-row,.guide-place-actions) {gap:6px 20px}
+main.guide-shell :is(a.food-search-link,a.food-map-link,a.guide-place-link,
+  .food-related-links a,.guide-related--inline a,.sh-funnel__chip) {
+  display:inline-flex;
+  align-items:center;
+  padding:6px 0;
+  min-height:44px;
+  color:var(--ink);
+  background:transparent;
+  box-shadow:none;
+  border:0;
+  border-radius:0;
+  text-decoration:underline;
+  text-decoration-color:var(--sakura-edge);
+  text-underline-offset:5px;
+}
+main.guide-shell :is(a.food-search-link,a.food-map-link,a.guide-place-link,
+  .food-related-links a,.guide-related--inline a,.sh-funnel__chip):hover {text-decoration-color:currentColor}
+
+/* Filters stay visually distinct from calls to action. */
+main.guide-shell :is(.travel-controls label,.metro-search-input-wrap input[type=search],
+  .preview-lookup>div:first-of-type,.explore-search-bar,.th-search-input,.ecb-input) {
+  border-radius:var(--action-radius);
+  box-shadow:none;
+}
+main.guide-shell :is(.travel-controls button,button.metro-line-chip,.guide-toc--pills a,.th-pill) {
+  border-radius:6px;
+  padding-inline:13px;
+  min-height:44px;
+  box-shadow:none;
+}
+main.guide-shell :is(.travel-controls button,button.metro-line-chip)[aria-pressed=false]:not(:hover) {
+  color:var(--muted);
+  background:transparent;
+}
+main.guide-shell :is(.travel-controls>div,.metro-line-chips,.guide-toc--pills ul) {gap:5px}
+main.guide-shell:is(.preview-index,.preview-metro,.preview-explore) {--tab-title:clamp(30px,3.4vw,46px)}
+main.guide-shell.preview-index .guide-grid {row-gap:32px}
+main.guide-shell.preview-index .guide-grid .guide-card,
+main.guide-shell .metro-card-grid .metro-station-card,main.th-shell .th-card {
+  background:transparent;
+  box-shadow:none;
+  border:0;
+  border-radius:0;
+}
+main.guide-shell.preview-index .guide-grid .guide-card:not(.guide-card--visual),
+main.guide-shell .metro-card-grid .metro-station-card {
+  border-top:1px solid var(--line);
+  padding-block:18px;
+  padding-left:0;
+}
+main.guide-shell.preview-index .guide-card.guide-card--visual .guide-card-body,
+main.th-shell .th-card-body {padding:14px 0 0;gap:8px}
+main.guide-shell :is(.guide-card-media,.guide-card-plate,.th-card-media,.th-card-plate,.explore-atlas-card) {
+  border-radius:var(--action-radius);
+  overflow:hidden;
+}
+main.guide-shell .metro-card-grid {row-gap:0;column-gap:28px}
+main.guide-shell .metro-station-card .station-photo {right:0;border-radius:8px}
+main.guide-shell :is(.metro-price-tag,.metro-exit-tag,.post-card-source,.food-meta-chip,.food-exit-badge) {
+  padding:0;
+  background:none;
+  border:0;
+  color:var(--muted);
+  font-weight:500;
+}
+main.guide-shell :is(.food-meta-chips,.food-exit-group-meta) {gap:6px 18px}
+
+/* The question is the homepage headline. Keep context and the live result close to it. */
+main.ask-home .ask-hero {gap:10px;padding-bottom:24px}
+main.ask-home .ask-hero-title {line-height:1.24}
+main.ask-home .ask-hero-top {margin-top:5px}
+main.ask-home .ask-kicker {font-family:var(--savvy-type)}
+main.ask-home .ask-chip-row {margin-top:8px}
+main.ask-home :is(.ask-region-question,.ask-preview-stage,.ask-panel-card,.ask-entry-card) {
+  padding-inline:0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:none;
+  border-top:1px solid var(--line);
+}
+main.ask-home .ask-q-badge {padding:0;background:none;color:var(--muted)}
+main.ask-home .ask-preview-tile {border-radius:8px;box-shadow:none}
+main.legal {line-height:1.8}
+main.legal h1.h,
+main.guide-shell:is(.docs-hub,.metro-hub) .guide-header .guide-title {
+  font:700 clamp(28px,3.4vw,46px)/1.27 var(--savvy-type);
+  letter-spacing:-.025em;
+}
+main.legal h1.h {
+  padding:0 0 20px;
+  box-shadow:none;
+  border:0;
+  border-bottom:1px solid var(--line);
+  border-radius:0;
+}
+main.guide-shell.docs-hub .guide-header--index {display:block}
+main.guide-shell.docs-hub .guide-header .guide-header-top {display:flex;gap:6px 16px;flex-wrap:wrap}
+main.guide-shell.docs-hub .guide-header .guide-header-count {background:none;padding:0}
+main.guide-shell .explore-hub-cta-row a.guide-button {border-radius:var(--action-radius)}
+main.guide-shell .explore-hub-cta-row a.explore-funnel__secondary {
+  padding-inline:0;
+  border-radius:0;
+  text-decoration:underline;
+  text-decoration-color:var(--sakura-edge);
+  text-underline-offset:5px;
+}
+main.guide-shell .explore-hub-cta-row a.explore-funnel__secondary:hover {
+  background:transparent;
+  color:var(--ink);
+  text-decoration-color:currentColor;
+}
+main.guide-shell.preview-posts .guide-toc.guide-toc--pills a {border-radius:6px;min-height:44px}
+main.guide-shell .th-search-wrap {border-radius:var(--action-radius);box-shadow:none}
+main.guide-shell .reading-layout .guide-toc li a {border-radius:6px}
+main.guide-shell .metro-detail-topbar {margin-bottom:12px}
+main.legal :is(h1.h,h2),main.guide-shell :is(.th-title,.guide-title),main.sl-ea-page .sl-ea-title {
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+main.guide-shell :is(.guide-lead,.food-tagline,.guide-action small),main.legal p {text-wrap:pretty}
+main.guide-shell .guide-header .detail-intro :is(.guide-lead,.food-tagline),
+main.guide-shell .station-notes .guide-lead {
+  margin:12px 0 0;
+  font:400 clamp(16px,1.25vw,18px)/1.72 var(--savvy-type);
+  color:color-mix(in srgb,var(--ink) 70%,var(--paper));
+}
+main.guide-shell .detail-intro .guide-eyebrow {font-size:14px}
+main.guide-shell.guide-article :is(.guide-tldr,section[aria-labelledby="post-tldr-heading"]),
+main.guide-shell :is(.food-plan,.place-section-card,.detail-location) {
+  padding:22px 0 0;
+  background:none;
+  border:0;
+  border-top:1px solid var(--line);
+  border-radius:0;
+  box-shadow:none;
+}
+main.guide-shell.guide-article :is(.guide-tldr h2,#post-tldr-heading) {color:var(--ink);font-size:20px}
+main.guide-shell :is(.guide-place-card,.food-shops .guide-card,.explore-card,.guide-toc,
+  .place-dish-card,.place-related-card,.booking-strip__card,.docs-tool-card,.docs-stat-card) {
+  border-radius:var(--action-radius);
+  box-shadow:none;
+}
+
+/* One list of offers, with a single prominent action. */
+main.guide-shell .booking-cta {
+  padding:20px 0 0;
+  border:0;
+  border-top:1px solid var(--line);
+  background:transparent;
+  border-radius:0;
+  box-shadow:none;
+}
+main.guide-shell .booking-cta__head {margin-bottom:0}
+main.guide-shell .booking-cta__pills {gap:0}
+main.guide-shell .booking-cta :is(a.booking-cta__pill,a.booking-cta__item) {
+  padding:14px 0;
+  box-shadow:none;
+  background:none;
+  border:0;
+  border-bottom:1px solid var(--line);
+  border-radius:0;
+  transform:none;
+}
+main.guide-shell .booking-cta a.booking-cta__pill {display:flex}
+main.guide-shell .booking-cta .booking-cta__pill-label {flex:1 1 135px}
+main.guide-shell .booking-cta .booking-cta__pill-action {
+  border:0;
+  border-radius:8px;
+  min-height:44px;
+  background:none;
+  padding:6px 0;
+  color:var(--ink);
+}
+main.guide-shell .booking-cta .booking-cta__pill--primary .booking-cta__pill-action {
+  padding-inline:14px;
+  background:var(--ink);
+  color:var(--paper);
+}
+main.guide-shell .booking-cta a:hover :is(.booking-cta__pill-label,.booking-cta__label) {
+  text-decoration:underline;
+  text-underline-offset:4px;
+}
+main.guide-shell .booking-cta__pill-badge {display:none}
+main.guide-shell .booking-cta__disclosure {font-size:13px}
+
+/* Exhibition scene, the two existing offer positions and the guide's own table prices. */
+main.guide-shell .guide-header:has(.exhibit-scene) {max-width:980px;margin-inline:auto}
+.exhibit-scene {margin:18px 0 0}
+.exhibit-scene img {display:block;width:100%;aspect-ratio:2.34;height:auto;object-fit:cover;object-position:50% 44%}
+main.guide-shell .detail-intro:has(.exhibit-scene) .booking-cta {margin:12px 0 0;border:0;padding:0}
+main.guide-shell .detail-intro:has(.exhibit-scene) .booking-cta__head {padding:0;border:0}
+main.guide-shell .detail-intro:has(.exhibit-scene) .booking-cta__title {font-size:20px}
+main.guide-shell .booking-cta:has(.booking-cta__ticket) a.booking-cta__pill {padding:4px 0;font-size:15px}
+main.guide-shell .booking-cta:has(.booking-cta__ticket) .booking-cta__pill-action {background:none;color:var(--ink);padding:0}
+main.guide-shell .booking-cta a.booking-cta__pill:has(.booking-cta__ticket) {border:0}
+main.guide-shell .booking-cta__ticket {
+  width:100%;
+  padding:14px;
+  background:var(--ink);
+  color:var(--paper);
+  border-radius:var(--action-radius);
+  text-align:center;
+  font:600 16px/1.4 var(--savvy-type);
+}
+main.guide-shell a:hover .booking-cta__ticket {opacity:.88}
+.exhibit-prices,.exhibit-prices dl {display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.exhibit-prices {justify-content:space-between;padding:14px 0}
+.exhibit-prices :is(dl,dd) {margin:0}
+.exhibit-prices dl div+div {padding-left:16px;border-left:1px solid var(--line)}
+.exhibit-prices :is(dt,dd,a) {font-size:13px}
+.exhibit-prices dt {color:var(--muted)}
+.exhibit-prices strong {font-size:26px;line-height:1.2}
+main.guide-shell .station-scene.detail-cover {aspect-ratio:auto;border-radius:0;background:none}
+main.guide-shell .station-scene img {aspect-ratio:1.92;height:auto;object-position:50% 11%}
+main.guide-shell :is(.station-scene.detail-cover,.exhibit-scene) figcaption {
+  position:static;
+  display:flex;
+  justify-content:space-between;
+  background:none;
+  color:var(--muted);
+  padding:7px 0 0;
+  max-width:none;
+  font:400 13px/1.45 var(--savvy-type);
+}
+main.guide-shell .station-notes {margin:24px 0;max-width:72ch}
+main.guide-shell .station-notes .guide-small {margin:10px 0;font-size:14px}
+main.guide-shell .station-directory th img {display:none}
+main.guide-shell .reader-qualifier {
+  display:inline-block;
+  width:100%;
+  vertical-align:top;
+  font-size:.86em;
+  margin-top:.14em;
+  line-height:1.36;
+  letter-spacing:-.015em;
+}
+.reader-qualifier>span {font-size:0}
+main.ask-home .ask-stage[data-status=idle] .ask-region-map {background:none;border:0;border-radius:0}
+main.ask-home .ask-stage[data-status=idle] .ask-preview-stage {border:0;padding:0}
+main.guide-shell.detail-station .guide-header .guide-title {font-size:clamp(32px,3.6vw,50px)}
+main.guide-shell .detail-intro .food-eyebrow-row {margin-bottom:0}
+main.guide-shell .detail-intro .food-tagline {margin-bottom:0}
+main.guide-shell .station-notes .food-meta-chips {margin:14px 0}
+main.guide-shell .station-notes .food-meta-chip {font-size:14px}
+main.guide-shell .station-notes .food-posts {margin-top:10px}
+@media (min-width:901px) {
+  main.guide-shell .detail-intro:has(>.exhibit-scene) {
+    display:grid;
+    grid-template-columns:1.1fr 1fr;
+    column-gap:42px;
+    align-items:start;
+  }
+  .detail-intro:has(>.exhibit-scene)>* {grid-column:1}
+  .detail-intro .exhibit-scene {grid-column:2;grid-row:1 / span 3;margin:0}
+  main.guide-shell.guide-article .guide-header .detail-intro:has(.exhibit-scene) .guide-title {font-size:clamp(30px,3.2vw,38px)}
+  .detail-intro .exhibit-scene img {border-radius:10px}
+  .detail-intro:has(>.exhibit-scene)>.booking-cta {grid-column:2;grid-row:4 / span 3}
+}
+@media (max-width:900px) {
+  main.guide-shell:is(.detail-station,.guide-article,.place-shell,.detail-city,.preview-metro,.preview-index,.preview-explore),
+  main.ask-home {width:calc(100% - 2 * var(--reader-gutter))}
+  main.guide-shell.detail-station .guide-header:has(.detail-cover) {gap:0}
+  main.detail-station .guide-header:has(.detail-cover) .detail-intro:has(.guide-action) {display:contents}
+  main.detail-station .detail-intro .guide-action {order:1;margin:16px 0 0}
+  main.guide-shell .detail-cover {margin-top:18px;border-radius:10px}
+  main.guide-shell :is(.detail-cover.station-scene,.exhibit-scene) {margin-inline:calc(-1 * var(--reader-gutter))}
+  main.guide-shell :is(.station-scene,.exhibit-scene) figcaption {margin-inline:var(--reader-gutter)}
+  main.guide-shell.detail-station:has(.station-scene) {overflow:visible}
+  main.guide-shell .guide-header .detail-cover.station-scene {min-width:0}
+}
+@media (max-width:600px) {
+  main.guide-shell:is(.detail-station,.guide-article,.place-shell,.detail-city) :is(.food-breadcrumbs,.guide-back,.place-breadcrumb) {
+    font-size:13px;margin-bottom:12px;gap:6px;color:var(--muted);
+  }
+  main.guide-shell:is(.detail-station,.guide-article,.place-shell,.detail-city) .guide-header h1.guide-title {
+    font-size:clamp(24px,7.25vw,30px);
+    line-height:1.32;
+    letter-spacing:-.028em;
+    margin-top:9px;
+  }
+  main.guide-shell.guide-article .guide-header .detail-intro:has(.exhibit-scene) h1.guide-title {font-size:clamp(22px,6.7vw,30px)}
+  main.guide-shell .guide-header .detail-intro :is(.guide-lead,.food-tagline) {margin-top:10px;line-height:1.65}
+  main.guide-shell .detail-intro .guide-eyebrow {font-size:13px}
+  main.guide-shell :is(.guide-action,.explore-hub-cta-row)>.guide-button {width:100%}
+  main.guide-shell .guide-action .guide-button {padding-inline:12px}
+  main.guide-shell .food-eyebrow-row .metro-line-badge {border-radius:4px;padding:2px 7px}
+  main.guide-shell .station-directory {border:0;margin-top:0;padding-top:0}
+  main.guide-shell.detail-station .station-directory h2 {font-size:20px;margin:0 0 10px}
+  main.guide-shell .station-directory :is(.food-table-hint,colgroup) {display:none}
+  main.guide-shell .station-directory :is(caption,thead) {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+  }
+  main.guide-shell .station-directory :is(.guide-table-scroll,table.food-comparison-table,tbody) {
+    display:block;width:100%;min-inline-size:0;border:0;border-radius:0;margin:0;
+  }
+  main.guide-shell .station-directory tbody tr {
+    position:relative;
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    gap:3px 6px;
+    padding:12px 0;
+    border-top:1px solid var(--line);
+    background:none;
+  }
+  main.guide-shell .station-directory tbody tr:has(img) {padding-left:66px}
+  main.guide-shell .station-directory tbody :is(th:first-child,td) {
+    position:static;
+    padding:0;
+    min-inline-size:0;
+    border:0;
+    box-shadow:none;
+    background:none;
+    color:var(--muted);
+    font:400 13px/1.55 var(--savvy-type);
+    text-align:left;
+    overflow-wrap:anywhere;
+  }
+  main.guide-shell .station-directory tbody th {grid-column:1 / 3}
+  main.guide-shell .station-directory th a {
+    min-block-size:0;
+    padding:0;
+    font:600 17px/1.35 var(--savvy-type);
+    color:var(--ink);
+    text-decoration:none;
+  }
+  main.guide-shell .station-directory th a::after {content:"";position:absolute;inset:0}
+  main.guide-shell .station-directory th a:focus-visible::after {outline:2px solid var(--ink-accent);outline-offset:-2px}
+  main.guide-shell .station-directory th img {display:block;position:absolute;left:0;top:14px;width:54px;height:54px;object-fit:cover;border-radius:7px}
+  main.guide-shell .station-directory td:nth-child(3) {grid-column:2 / 4}
+  main.guide-shell .station-directory td:nth-child(4) {grid-column:3;grid-row:1;max-width:34vw;text-align:right}
+  main.guide-shell .station-directory td:last-child {grid-column:1 / -1}
+}

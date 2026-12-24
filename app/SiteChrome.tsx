@@ -1,5 +1,6 @@
 "use client";
 
+import ReaderTitle from "./components/ReaderTitle";
 import { SITE_ORIGIN } from "../lib/site-content";
 import { usePathname } from "next/navigation";
 import {
@@ -83,9 +84,10 @@ function syncThemeColor(theme: "dark" | "light") {
   });
 }
 
-export function BilingualText(props: MultiLangProps) {
+export function BilingualText(props: MultiLangProps & { headline?: boolean }) {
   const { lang } = useSiteLang();
-  return <>{resolveMultiLang(props, lang)}</>;
+  const text = resolveMultiLang(props, lang);
+  return props.headline ? <ReaderTitle title={text} /> : <>{text}</>;
 }
 
 export const LocalizedText = BilingualText;

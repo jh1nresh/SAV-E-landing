@@ -541,23 +541,6 @@ export default function AskSavvyClient({ dataset, locale }: AskSavvyClientProps)
 
       {/* 1. Above-the-fold: Headline + Single Prompt + Explicit Neighborhood Preset Chips */}
       <header className="ask-hero">
-        <div className="ask-hero-top">
-          <p className="ask-kicker">
-            <span className="ask-kicker-dot" aria-hidden="true" />
-            <span>{copy.eyebrow}</span>
-            <span aria-hidden="true">·</span>
-            <span>{copy.neighborhoodScopeNote}</span>
-          </p>
-          <div className="ask-hero-links">
-            <a className="ask-inline-link" href={exploreHref} data-testid="ask-hero-explore-link">
-              {copy.exploreFullMapLabel} →
-            </a>
-            <a className="ask-inline-link" href={appHref} data-testid="ask-hero-app-link">
-              {copy.appEntryLabel} →
-            </a>
-          </div>
-        </div>
-
         <h1 id="ask-hero-heading" className="ask-hero-title">
           {copy.headline}
         </h1>
@@ -588,6 +571,23 @@ export default function AskSavvyClient({ dataset, locale }: AskSavvyClientProps)
             );
           })}
         </div>
+
+        <div className="ask-hero-top">
+          <p className="ask-kicker">
+            <span className="ask-kicker-dot" aria-hidden="true" />
+            <span>{copy.eyebrow}</span>
+            <span aria-hidden="true">·</span>
+            <span>{copy.neighborhoodScopeNote}</span>
+          </p>
+          <div className="ask-hero-links">
+            <a className="ask-inline-link" href={exploreHref} data-testid="ask-hero-explore-link">
+              {copy.exploreFullMapLabel} →
+            </a>
+            <a className="ask-inline-link" href={appHref} data-testid="ask-hero-app-link">
+              {copy.appEntryLabel} →
+            </a>
+          </div>
+        </div>
       </header>
 
       {/* 2. Interactive Split Stage (Desktop: Left Controls / Right Map / Bottom Cards; Mobile: Q -> Map -> Card -> Next) */}
@@ -598,11 +598,11 @@ export default function AskSavvyClient({ dataset, locale }: AskSavvyClientProps)
           aria-label={copy.controlsRegionAria}
           data-testid="ask-question-panel"
         >
-          <div className="ask-q-head">
-            <span className="ask-q-badge">
-              {activeGuide ? `${activeGuide.city} · ${activeGuide.title}` : copy.neighborhoodScopeNote}
-            </span>
-            {!isIdle ? (
+          {!isIdle && (
+            <div className="ask-q-head">
+              <span className="ask-q-badge">
+                {activeGuide ? `${activeGuide.city} · ${activeGuide.title}` : copy.neighborhoodScopeNote}
+              </span>
               <div className="ask-q-controls">
                 <button
                   type="button"
@@ -623,8 +623,8 @@ export default function AskSavvyClient({ dataset, locale }: AskSavvyClientProps)
                   {copy.resetLabel}
                 </button>
               </div>
-            ) : null}
-          </div>
+            </div>
+          )}
 
           {activeScenario ? (
             <>
@@ -692,15 +692,6 @@ export default function AskSavvyClient({ dataset, locale }: AskSavvyClientProps)
             )
           ) : defaultGuide ? (
             <div className="ask-preview-stage" data-testid="ask-idle-preview">
-              <div className="ask-preview-head">
-                <p className="ask-preview-title">{defaultGuide.title}</p>
-                <p className="ask-preview-meta">
-                  {copy.guidePlaceCountSummary(
-                    defaultGuide.totalPlacesCount,
-                    defaultGuide.mappedPlacesCount,
-                  )}
-                </p>
-              </div>
               <div className="ask-preview-grid">
                 {defaultGuide.places.slice(0, 6).map((place) => {
                   const hasPhoto = Boolean(place.photoSrc) && !brokenPhotos[place.placeId];

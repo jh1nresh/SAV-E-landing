@@ -1,3 +1,4 @@
+import ReaderTitle from "./ReaderTitle";
 import SectionMark from "./SectionMark";
 import TravelShelf from "./TravelShelf";
 import { notFound } from "next/navigation";
@@ -1017,6 +1018,17 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
   const encodedSwiftList =
     mappablePlaces.length >= 1 ? encodeGuideToSwiftListUrl(guide, SITE_ORIGIN) : null;
   const showPixarOffers = guide.slug === "kaohsiung-mundo-pixar" && locale === "zh-Hant";
+  const heroOffers = showPixarOffers
+    ? getAffiliatesForPage("travel", guide.slug, { locale, subIdPrefix: "hero" })
+        .filter(item => item.primary || item.subId.endsWith("_klook_ticket_top"))
+    : [];
+  const ticket = heroOffers.find(item => item.subId.endsWith("_klook_ticket_top"));
+  const scene = showPixarOffers && guide.images?.find(image => image.src.endsWith("/05.webp"));
+  const prices = showPixarOffers && guide.sections[0]?.table?.rows.flatMap(([label, price]) => {
+    const day = label.match(/^展期(平日|假日)全票/)?.[1];
+    const amount = price?.match(/^Klook NT\$([\d,]+)｜/)?.[1];
+    return day && amount ? [{ day, amount }] : [];
+  });
   const merchantOpts = { locale } as const;
   let paragraphAffiliateCounter = 0;
 
@@ -1028,8 +1040,14 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
         <header className="guide-header">
           <div className="detail-intro">
           <p className="guide-eyebrow">{content.region} · {content.city}</p>
-          <h1 className="guide-title">{content.title}</h1>
+          <h1 className="guide-title"><ReaderTitle title={content.title} /></h1>
           <p className="guide-lead">{content.description}</p>
+          {scene && (
+            <figure className="exhibit-scene">
+              <img src={scene.src} width={scene.width} height={scene.height} alt="皮克斯世界巡迴展的腦筋急轉彎展區" />
+              <figcaption>Mundo Pixar · 高雄站</figcaption>
+            </figure>
+          )}
           {showPixarOffers && (
             <BookingCta
               surface="travel"
@@ -1039,8 +1057,21 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
               subIdPrefix="hero"
               variant="pill"
               showReassurance={false}
-              offers={getAffiliatesForPage("travel", guide.slug, { locale, subIdPrefix: "hero" })
-                .filter(item => item.primary || item.subId.endsWith("_klook_ticket_top"))}
+              offers={heroOffers}
+              ticketPill={ticket ? {
+                subId: ticket.subId,
+                label: "選皮克斯展日期與入場時段",
+                intro: prices && prices.length === 2 && (
+                  <div className="exhibit-prices">
+                    <dl>
+                      {prices.map(({ day, amount }) => (
+                        <div key={day}><dt>{day}全票</dt><dd>NT$ <strong>{amount}</strong></dd></div>
+                      ))}
+                    </dl>
+                    <a href="#section-1">優待票與免票</a>
+                  </div>
+                ),
+              } : undefined}
             />
           )}
           <p className="guide-small">
@@ -1060,7 +1091,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
             </p>
           ) : null}
           </div>
-          <DetailCover cover={getTravelCover(guide.slug, guide.region, guide.city)} locale={locale} />
+          {!scene && <DetailCover cover={getTravelCover(guide.slug, guide.region, guide.city)} locale={locale} />}
         </header>
         <div className="reading-layout">
         <nav className="guide-toc" aria-label={ui.tocAria}>
