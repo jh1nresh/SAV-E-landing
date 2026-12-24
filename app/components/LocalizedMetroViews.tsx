@@ -1393,6 +1393,7 @@ export function LocalizedMetroStationView({
           currentPath={`${metroRootForLocale(locale)}/${station.slug}`}
           currentSlug={station.slug}
           locale={locale}
+          compact
         />
       )}
 

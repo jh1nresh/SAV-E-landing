@@ -708,6 +708,7 @@ export default async function EnglishStationPage({
           currentPath={`/en/metro/${station.slug}`}
           currentSlug={station.slug}
           locale="en"
+          compact
         />
       )}
 

@@ -8,6 +8,7 @@ export type ShanghaiFunnelCard = {
   tag: string;
   title: string;
   summary: string;
+  shortLabel: string;
 };
 
 export type ShanghaiFunnelQuickLink = {

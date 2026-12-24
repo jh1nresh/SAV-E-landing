@@ -273,13 +273,16 @@ test("Shanghai internal-linking funnel routes discovery pages into Disney hotels
       assertValidInternalRoute(href, page.path);
     }
 
+    // Shanghai funnel copy must never leak Taiwan currency ("NT$") onto Shanghai station/hub pages
+    const allCopy = [
+      ...primaryCards.flatMap((c) => [c.tag, c.title, c.summary]),
+      ...quickLinks.map((q) => q.label),
+    ].join(" ");
+    assert.doesNotMatch(allCopy, /NT\$/i, `Shanghai funnel leaked NT$ on ${page.path}: ${allCopy}`);
+
     // English locale emits zero CJK characters in card/quick-link copy
     if (page.locale === "en") {
-      const joined = [
-        ...primaryCards.flatMap((c) => [c.tag, c.title, c.summary]),
-        ...quickLinks.map((q) => q.label),
-      ].join(" ");
-      assert.doesNotMatch(joined, /[\u4e00-\u9fff]/u, `EN funnel leaked CJK on ${page.path}: ${joined}`);
+      assert.doesNotMatch(allCopy, /[\u4e00-\u9fff]/u, `EN funnel leaked CJK on ${page.path}: ${allCopy}`);
     }
   }
 });

@@ -8,6 +8,7 @@ export type ShanghaiPlanningHubProps = {
   currentPath: string;
   currentSlug?: string;
   locale?: ShanghaiFunnelLocale;
+  compact?: boolean;
 };
 
 const HUB_COPY: Record<
@@ -67,6 +68,7 @@ export default function ShanghaiPlanningHub({
   currentPath,
   currentSlug,
   locale = "zh-Hant",
+  compact = false,
 }: ShanghaiPlanningHubProps) {
   const copy = HUB_COPY[locale] ?? HUB_COPY["zh-Hant"];
   const { primaryCards, quickLinks } = getShanghaiFunnelLinks({
@@ -80,7 +82,11 @@ export default function ShanghaiPlanningHub({
   const headingId = `shanghai-planning-hub-${(currentSlug || currentPath).replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 
   return (
-    <section className="sh-funnel" aria-labelledby={headingId} aria-label={copy.aria}>
+    <section
+      className={compact ? "sh-funnel sh-funnel--compact" : "sh-funnel"}
+      aria-labelledby={headingId}
+      aria-label={copy.aria}
+    >
       <div className="sh-funnel__head">
         <span className="sh-funnel__eyebrow">{copy.eyebrow}</span>
         <h2 className="sh-funnel__heading" id={headingId}>
@@ -100,7 +106,7 @@ export default function ShanghaiPlanningHub({
         ))}
       </div>
 
-      {quickLinks.length > 0 && (
+      {!compact && quickLinks.length > 0 && (
         <div className="sh-funnel__more">
           <span className="sh-funnel__more-label">{copy.moreLabel}</span>
           <div className="sh-funnel__links">

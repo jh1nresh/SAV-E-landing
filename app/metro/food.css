@@ -2019,3 +2019,76 @@
 :root[data-theme="dark"] .food-exit-badge {
   background: var(--sakura-canvas, #0a0a0a);
 }
+
+@media (max-width: 680px) {
+  .food-exit-guide {
+    margin-block: 20px;
+    padding: 14px;
+  }
+
+  .food-exit-lead {
+    margin-bottom: 10px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+
+  .food-exit-groups {
+    gap: 8px;
+  }
+
+  .food-exit-group {
+    padding: 10px 12px;
+  }
+
+  .food-exit-group-head {
+    padding-bottom: 5px;
+    margin-bottom: 6px;
+  }
+
+  .food-exit-group-title {
+    font-size: 0.94rem;
+  }
+
+  .food-exit-group-note {
+    margin-bottom: 6px;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  .food-exit-shop-list {
+    gap: 5px;
+  }
+
+  .food-exit-shop-list li {
+    padding-bottom: 5px;
+    gap: 2px 8px;
+  }
+
+  .food-exit-shop-main {
+    font-size: 0.85rem;
+    line-height: 1.4;
+    gap: 2px 7px;
+  }
+
+  .food-exit-shop-dish {
+    font-size: 0.82rem;
+  }
+
+  .food-exit-shop-walk {
+    font-size: 0.8rem;
+  }
+
+  .food-exit-place-link {
+    min-height: 24px;
+    font-size: 0.78rem;
+  }
+
+  .food-exit-groups--compact .food-exit-group {
+    padding: 8px 10px;
+  }
+
+  .food-exit-groups--compact .food-exit-group-head {
+    padding-bottom: 4px;
+    margin-bottom: 4px;
+  }
+}

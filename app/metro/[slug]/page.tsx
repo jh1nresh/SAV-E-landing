@@ -829,7 +829,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
           />
         </h2>
         {exitGuide?.leadZh && <p className="food-exit-lead">{exitGuide.leadZh}</p>}
-        <div className="food-exit-groups">
+        <div className={exitGuide ? 'food-exit-groups' : 'food-exit-groups food-exit-groups--compact'}>
           {exitGroups.map(group => {
             const exitNote = exitGuide?.exitNotes?.[group.id];
             return (
@@ -869,23 +869,23 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
                         <div className="food-exit-shop-main">
                           <a href={`#${item.anchor}`}><strong>{item.name}</strong></a>
                           {item.exitWalk && <span className="food-exit-shop-walk">{item.exitWalk}</span>}
-                          {item.dish && <span className="food-exit-shop-dish">必點：{item.dish}</span>}
+                          {exitGuide && item.dish && <span className="food-exit-shop-dish">必點：{item.dish}</span>}
                           {item.price && <span className="food-exit-shop-price">{item.price}</span>}
+                          {matchedSocial?.savvy_place_id && (
+                            <a
+                              className="food-exit-place-link"
+                              href={`/place/${matchedSocial.savvy_place_id}`}
+                            >
+                              <LocalizedText
+                                zh="口碑詳情 →"
+                                zhHans="口碑详情 →"
+                                en="Reviews →"
+                                ja="口コミ →"
+                                ko="후기 →"
+                              />
+                            </a>
+                          )}
                         </div>
-                        {matchedSocial?.savvy_place_id && (
-                          <a
-                            className="food-exit-place-link"
-                            href={`/place/${matchedSocial.savvy_place_id}`}
-                          >
-                            <LocalizedText
-                              zh="口碑詳情 →"
-                              zhHans="口碑详情 →"
-                              en="Reviews →"
-                              ja="口コミ →"
-                              ko="후기 →"
-                            />
-                          </a>
-                        )}
                       </li>
                     );
                   })}
@@ -931,6 +931,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         currentPath={`/metro/${station.slug}`}
         currentSlug={station.slug}
         locale="zh-Hant"
+        compact
       />
     )}
     <section className="food-plan" aria-labelledby="food-save-heading">
