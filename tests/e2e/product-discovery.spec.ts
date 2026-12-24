@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 const homeTitle = "Savvy · 無業配創作者美食地圖、捷運出口美食與 81 城旅行攻略";
 const homeEnglishTitle = "Savvy · Ad-Free Creator Food Maps, Metro Exit Eats & 81-City Travel Guides";
+const askHomeTitle = "Savvy · 今天想去哪裡？互動實拍美食地圖與網頁行程";
+const askHomeEnglishTitle = "Savvy · Where to Eat Today? Interactive Real-Photo Food Map";
 const appTitle = "Savvy · 存了就忘的好店，直接釘上地圖";
 const appEnglishTitle = "Savvy · Turn Forgotten Saves Into Your Food Map";
 
@@ -30,7 +32,7 @@ test("homepage / and /app HTML and Markdown identify curated explore home, iOS a
   expect(homeRes.headers()["cache-control"]).toContain("public");
   expect(homeRes.headers()["cache-control"]).toContain("s-maxage=3600");
   const appHome = await homeRes.text();
-  expect(appHome).toContain(`<title>${appTitle}</title>`);
+  expect(appHome).toContain(`<title>${askHomeTitle}</title>`);
   expect(appHome).toContain('href="/?view=food"');
   const discovery = await request.get("/?view=food");
   expect(discovery.ok()).toBe(true);
@@ -77,7 +79,7 @@ test("homepage / and /app HTML and Markdown identify curated explore home, iOS a
   expect(enHomeRes.ok()).toBe(true);
   expect(enHomeRes.headers()["cache-control"]).toContain("public");
   const enHomeHtml = await enHomeRes.text();
-  expect(enHomeHtml).toContain(`<title>${appEnglishTitle}</title>`);
+  expect(enHomeHtml).toContain(`<title>${askHomeEnglishTitle}</title>`);
   expect(await (await request.get("/en?view=food")).text()).toContain(`<title>${homeEnglishTitle.replaceAll("&", "&amp;")}</title>`);
   expect(enHomeHtml).toContain('rel="canonical" href="https://savvy.jeezlabs.io/en"');
 
@@ -123,15 +125,15 @@ test("Explore Home (/), App Showcase (/app), and /planner redirects keep product
   await page.emulateMedia({ reducedMotion: "reduce" });
 
   await page.goto("/");
-  await expect(page.locator("#sk-hero-heading")).toContainText("存了就忘的好店");
-  await expect(page).toHaveTitle(appTitle);
+  await expect(page.locator("#ask-hero-heading")).toContainText("今天想去哪裡");
+  await expect(page).toHaveTitle(askHomeTitle);
   await page.locator('.editorial-tabs a[href="/?view=food"]').click();
   await expect(page.locator(".fh-intro h1")).toContainText("想吃點什麼？");
   await expect(page.locator('form[role="search"][action="/explore"] input[name="q"]')).toBeVisible();
   await expect(page).toHaveTitle(homeTitle);
 
   await page.goto("/?lang=en");
-  await expect(page).toHaveTitle(appEnglishTitle);
+  await expect(page).toHaveTitle(askHomeEnglishTitle);
   await page.locator('.editorial-tabs a[href="/en?view=food"]').click();
   await expect(page).toHaveTitle(homeEnglishTitle);
   await expect(page.locator(".fh-intro h1")).toContainText("eat next?");

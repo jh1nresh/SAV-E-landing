@@ -1,0 +1,1363 @@
+/* ============================================================================
+   Ask Savvy Homepage (/, /zh-cn, /en, /ja, /ko)
+   Scoped strictly to the 5 locale homepages; /app remains untouched.
+   Tokens aligned 100% with DESIGN.md & public/assets/sakura-theme.css.
+   ============================================================================ */
+
+.ask-home {
+  width: min(100% - clamp(2rem, 5vw, 4rem), var(--inner-shell-max));
+  max-width: var(--inner-shell-max);
+  margin-inline: auto;
+  padding-block: clamp(16px, 2.4vw, 32px) clamp(40px, 5vw, 72px);
+  color: var(--sakura-ink);
+}
+
+.ask-interactive {
+  display: block;
+}
+
+.ask-home .rfm-strip--home {
+  width: 100%;
+  margin-inline: 0;
+}
+
+/* Override generic .guide-shell link color only on structured buttons/cards */
+.ask-home a.ask-btn-primary,
+.ask-home a.ask-btn-primary:hover {
+  color: var(--sakura-action-ink);
+  text-decoration: none;
+}
+
+.ask-home a.ask-btn-secondary,
+.ask-home a.ask-btn-secondary:hover,
+.ask-home a.ask-entry-card,
+.ask-home a.ask-entry-card:hover {
+  color: var(--sakura-ink);
+  text-decoration: none;
+}
+
+/* Screen-reader only live announcements */
+.ask-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ----------------------------------------------------------------------------
+   1. Above-the-Fold Hero Header & Initial Prompt Chips
+   ---------------------------------------------------------------------------- */
+
+.ask-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: clamp(20px, 2.5vw, 28px);
+}
+
+.ask-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.ask-kicker {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--sakura-muted);
+}
+
+.ask-kicker-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--ink-accent);
+  flex: none;
+}
+
+.ask-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.ask-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  font: 600 0.875rem/1.3 var(--sakura-type);
+  color: var(--sakura-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--sakura-edge);
+  text-underline-offset: 4px;
+  transition: color 150ms var(--ease-out), text-decoration-color 150ms var(--ease-out);
+}
+
+.ask-inline-link:hover {
+  color: var(--ink-accent);
+  text-decoration-color: var(--ink-accent);
+}
+
+.ask-hero-title {
+  margin: 0;
+  font-family: var(--sakura-display);
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: var(--sakura-ink);
+  text-wrap: balance;
+}
+
+.ask-hero-prompt {
+  margin: 0;
+  font: 400 clamp(1rem, 1.4vw, 1.125rem)/1.55 var(--sakura-type);
+  color: var(--sakura-muted);
+  max-width: 58ch;
+}
+
+.ask-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.ask-scenario-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--sakura-edge);
+  border-radius: 9999px;
+  background: var(--sakura-paper);
+  color: var(--sakura-ink);
+  font: 600 0.9375rem/1.3 var(--sakura-type);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
+}
+
+.ask-scenario-chip:hover {
+  background: var(--sakura-wash);
+  border-color: var(--sakura-primary);
+}
+
+.ask-scenario-chip--primary {
+  background: var(--sakura-primary);
+  border-color: var(--sakura-primary);
+  color: var(--sakura-action-ink);
+}
+
+.ask-scenario-chip--primary:hover {
+  background: var(--sakura-primary);
+  opacity: 0.9;
+}
+
+.ask-scenario-chip[aria-pressed="true"] {
+  background: var(--sakura-primary);
+  border-color: var(--sakura-primary);
+  color: var(--sakura-action-ink);
+  box-shadow: inset 0 0 0 2px var(--sakura-paper);
+}
+
+.ask-scenario-chip:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+/* ----------------------------------------------------------------------------
+   2. Interactive Stage (Desktop 2-col: Left Controls / Right Map / Bottom Cards;
+      Mobile 1-col: Question -> Map -> Current Place Card -> Next Steps)
+   ---------------------------------------------------------------------------- */
+
+.ask-stage {
+  display: grid;
+  grid-template-columns: minmax(330px, 410px) minmax(0, 1fr);
+  grid-template-areas:
+    "header-q map"
+    "next-steps map"
+    "cards cards";
+  gap: 16px 20px;
+  align-items: start;
+}
+
+.ask-region-question {
+  grid-area: header-q;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--sakura-line);
+  border-radius: 16px;
+  background: var(--sakura-paper);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ask-region-map {
+  grid-area: map;
+  min-width: 0;
+  border: 1px solid var(--sakura-line);
+  border-radius: 20px;
+  background: var(--sakura-surface);
+  overflow: hidden;
+}
+
+.ask-region-cards {
+  grid-area: cards;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ask-region-next {
+  grid-area: next-steps;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Question & Answer Box */
+.ask-q-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ask-q-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: var(--sakura-wash);
+  color: var(--sakura-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.ask-q-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ask-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--sakura-line);
+  border-radius: 9999px;
+  background: var(--sakura-paper);
+  color: var(--sakura-ink);
+  font: 600 0.8rem/1 var(--sakura-type);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+.ask-tool-btn:hover:not(:disabled) {
+  background: var(--sakura-wash);
+  border-color: var(--sakura-edge);
+}
+
+.ask-tool-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.ask-q-current {
+  margin: 0;
+  font: 600 1.125rem/1.35 var(--sakura-type);
+  letter-spacing: -0.02em;
+  color: var(--sakura-ink);
+}
+
+.ask-q-answer {
+  margin: 0;
+  font: 400 0.9375rem/1.55 var(--sakura-type);
+  color: var(--sakura-muted);
+}
+
+.ask-count-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--sakura-line);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  color: var(--sakura-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ask-count-missing {
+  color: var(--ink-accent);
+  font-weight: 600;
+}
+
+/* Initial Idle Preview (before user activates interactive map — zero Leaflet loaded) */
+.ask-preview-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: var(--sakura-surface);
+}
+
+.ask-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.ask-preview-title {
+  margin: 0;
+  font: 600 1rem/1.35 var(--sakura-type);
+  color: var(--sakura-ink);
+}
+
+.ask-preview-meta {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  color: var(--sakura-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ask-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ask-preview-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 1px solid var(--sakura-line);
+  border-radius: 12px;
+  background: var(--sakura-paper);
+  overflow: hidden;
+  text-align: left;
+  color: var(--sakura-ink);
+  cursor: pointer;
+  transition: border-color 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+
+.ask-preview-tile:hover {
+  border-color: var(--sakura-primary);
+  transform: translateY(-1px);
+}
+
+.ask-preview-photo-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--sakura-wash);
+  overflow: hidden;
+}
+
+.ask-preview-photo-wrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ask-preview-photo-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font: 700 1.25rem/1 var(--sakura-type);
+  color: var(--sakura-muted);
+}
+
+.ask-preview-name {
+  padding: 0 10px 10px;
+  font: 600 0.8125rem/1.3 var(--sakura-type);
+  color: var(--sakura-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ask-preview-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  font-size: 0.8125rem;
+  color: var(--sakura-muted);
+}
+
+/* ----------------------------------------------------------------------------
+   3. Interactive Leaflet Map Shell & Build 253 Circular Real-Photo Pins
+   ---------------------------------------------------------------------------- */
+
+.ask-map-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+.ask-map-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 46vh, 450px);
+  min-height: 280px;
+  background: var(--sakura-wash);
+  isolation: isolate;
+}
+
+.ask-map-wrap--degraded {
+  background-color: var(--sakura-wash);
+  background-image: radial-gradient(var(--sakura-edge) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.ask-map-canvas {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* Mobile 1-finger scroll guard: touch swipe passes smoothly over locked map */
+.ask-map-wrap--locked,
+.ask-map-wrap--locked .leaflet-container,
+.ask-map-wrap--locked .leaflet-pane,
+.ask-map-wrap--locked .leaflet-grab {
+  touch-action: pan-y !important;
+  cursor: default;
+}
+
+.ask-map-wrap .leaflet-container {
+  background: transparent;
+  font-family: var(--sakura-type);
+}
+
+.ask-map-wrap .leaflet-tile-pane {
+  filter: saturate(0.8) contrast(0.98) brightness(1.02);
+}
+
+:root[data-theme="dark"] .ask-map-wrap .leaflet-tile-pane {
+  filter: brightness(0.76) contrast(1.08) saturate(0.7);
+}
+
+.ask-map-wrap .leaflet-control-attribution {
+  font-size: 10px;
+  line-height: 1.3;
+  background: var(--sakura-paper);
+  color: var(--sakura-muted);
+  padding: 2px 6px;
+}
+
+.ask-map-wrap .leaflet-control-attribution a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.ask-map-wrap .leaflet-control-zoom {
+  border: 1px solid var(--sakura-edge);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px var(--sakura-shadow);
+}
+
+.ask-map-wrap .leaflet-control-zoom a {
+  background: var(--sakura-paper);
+  color: var(--sakura-ink);
+  border-color: var(--sakura-line);
+  width: 34px;
+  height: 34px;
+  line-height: 34px;
+  font-weight: 700;
+}
+
+.ask-map-interact-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 500;
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--sakura-edge);
+  border-radius: 9999px;
+  background: var(--sakura-paper);
+  color: var(--sakura-ink);
+  box-shadow: 0 3px 12px var(--sakura-shadow);
+  font: 600 0.78rem/1 var(--sakura-type);
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out);
+}
+
+.ask-map-interact-toggle[aria-pressed="true"] {
+  background: var(--sakura-primary);
+  border-color: var(--sakura-primary);
+  color: var(--sakura-action-ink);
+}
+
+.ask-map-tile-banner {
+  margin: 0;
+  padding: 10px 14px;
+  border-top: 1px solid var(--sakura-line);
+  background: var(--sakura-paper);
+  color: var(--sakura-muted);
+  font: 500 0.8125rem/1.45 var(--sakura-type);
+}
+
+.ask-map-skeleton,
+.ask-map-empty {
+  width: 100%;
+  min-height: 280px;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  background: var(--sakura-wash);
+  color: var(--sakura-muted);
+  font: 500 0.9rem/1.5 var(--sakura-type);
+}
+
+/* Circular Real-Photo Pins */
+.ask-pin-icon {
+  background: transparent;
+  border: 0;
+}
+
+.ask-pin-btn {
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 3px solid var(--sakura-paper);
+  border-radius: 9999px;
+  background: var(--sakura-primary);
+  color: var(--sakura-action-ink);
+  box-shadow: 0 4px 14px var(--sakura-shadow);
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
+}
+
+.ask-pin-btn.is-focused {
+  transform: scale(1.16);
+  border-color: var(--sakura-primary);
+  box-shadow: 0 0 0 3px var(--sakura-paper), 0 6px 20px var(--sakura-shadow);
+}
+
+.ask-pin-btn.is-selected {
+  border-color: var(--ink-accent);
+  box-shadow: 0 0 0 2px var(--sakura-paper), 0 6px 18px var(--sakura-shadow);
+}
+
+.ask-pin-btn.is-focused.is-selected {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 3px var(--sakura-paper), 0 0 0 5px var(--ink-accent);
+}
+
+.ask-pin-photo,
+.ask-map-wrap .leaflet-container .leaflet-marker-pane .ask-pin-photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  border-radius: 9999px;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.ask-pin-monogram {
+  display: none;
+  font: 700 0.875rem/1 var(--sakura-type);
+  letter-spacing: -0.02em;
+}
+
+.ask-pin-btn.is-fallback .ask-pin-monogram {
+  display: block;
+}
+
+.ask-pin-order {
+  position: absolute;
+  z-index: 2;
+  top: -6px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 9999px;
+  border: 2px solid var(--sakura-paper);
+  background: var(--ink-accent);
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.ask-pin-order[hidden] {
+  display: none;
+}
+
+/* ----------------------------------------------------------------------------
+   4. Next Steps, Selected Stops List, Pre-Save Notice & Verified Save Result
+   ---------------------------------------------------------------------------- */
+
+.ask-panel-card {
+  padding: 16px 18px;
+  border: 1px solid var(--sakura-line);
+  border-radius: 16px;
+  background: var(--sakura-paper);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ask-panel-label {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--sakura-muted);
+  letter-spacing: 0.02em;
+}
+
+/* Selected Stops List (Order 1..N only — no routes or walk times) */
+.ask-selected-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ask-selected-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--sakura-line);
+  border-radius: 12px;
+  background: var(--sakura-surface);
+}
+
+.ask-selected-focus-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--sakura-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ask-order-pill {
+  flex: none;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 9999px;
+  background: var(--sakura-primary);
+  color: var(--sakura-action-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ask-selected-name {
+  min-width: 0;
+  font: 600 0.875rem/1.35 var(--sakura-type);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ask-remove-btn {
+  flex: none;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--sakura-line);
+  border-radius: 9999px;
+  background: var(--sakura-paper);
+  color: var(--sakura-muted);
+  font: 600 0.75rem/1 var(--sakura-type);
+  cursor: pointer;
+  transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+.ask-remove-btn:hover {
+  color: var(--ink-accent);
+  border-color: var(--ink-accent);
+}
+
+.ask-order-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--sakura-muted);
+}
+
+/* Pre-save Target Trip Notice & Cross-City Guard */
+.ask-notice-box {
+  padding: 10px 12px;
+  border: 1px solid var(--sakura-line);
+  border-radius: 12px;
+  background: var(--sakura-wash);
+  color: var(--sakura-ink);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ask-notice-box--warn {
+  border-color: var(--ink-accent);
+}
+
+.ask-notice-box p {
+  margin: 0;
+}
+
+/* Primary & Secondary Action Buttons */
+.ask-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ask-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--sakura-primary);
+  border-radius: 9999px;
+  background: var(--sakura-primary);
+  color: var(--sakura-action-ink);
+  font: 600 0.9rem/1.2 var(--sakura-type);
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+
+.ask-btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.ask-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ask-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--sakura-edge);
+  border-radius: 9999px;
+  background: var(--sakura-paper);
+  color: var(--sakura-ink);
+  font: 600 0.875rem/1.2 var(--sakura-type);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+.ask-btn-secondary:hover:not(:disabled) {
+  background: var(--sakura-wash);
+  border-color: var(--sakura-primary);
+}
+
+.ask-btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Post-Save Verified Summary */
+.ask-save-summary {
+  padding: 14px 16px;
+  border: 1px solid var(--sakura-edge);
+  border-radius: 14px;
+  background: var(--sakura-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ask-save-summary-title {
+  margin: 0;
+  font: 600 0.9375rem/1.4 var(--sakura-type);
+  color: var(--sakura-ink);
+}
+
+.ask-save-summary-detail {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--sakura-muted);
+}
+
+.ask-save-item-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+}
+
+.ask-save-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ask-save-status {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--sakura-paper);
+  border: 1px solid var(--sakura-line);
+  color: var(--sakura-ink);
+}
+
+.ask-save-status--failed {
+  border-color: var(--ink-accent);
+  color: var(--ink-accent);
+}
+
+/* ----------------------------------------------------------------------------
+   5. Synced Place Detail Card & Card Switcher (Prev/Next + All Candidates)
+   ---------------------------------------------------------------------------- */
+
+.ask-cards-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ask-cards-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ask-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--sakura-edge);
+  border-radius: 9999px;
+  background: var(--sakura-paper);
+  color: var(--sakura-ink);
+  font: 600 0.84rem/1 var(--sakura-type);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+.ask-nav-btn:hover:not(:disabled) {
+  background: var(--sakura-wash);
+  border-color: var(--sakura-primary);
+}
+
+.ask-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ask-cards-pos {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8125rem;
+  color: var(--sakura-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focused Active Detail Card */
+.ask-active-card {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: 18px;
+  padding: 18px;
+  border: 1.5px solid var(--sakura-edge);
+  border-radius: 20px;
+  background: var(--sakura-paper);
+}
+
+.ask-active-card.is-selected {
+  border-color: var(--sakura-primary);
+}
+
+.ask-active-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--sakura-wash);
+}
+
+.ask-active-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ask-photo-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
+  text-align: center;
+  background: var(--sakura-wash);
+  color: var(--sakura-muted);
+  font: 600 0.84rem/1.35 var(--sakura-type);
+}
+
+.ask-photo-fallback-char {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--sakura-ink);
+}
+
+.ask-active-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ask-active-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ask-active-name {
+  margin: 0;
+  font: 600 clamp(1.125rem, 1.8vw, 1.35rem)/1.3 var(--sakura-type);
+  letter-spacing: -0.02em;
+  color: var(--sakura-ink);
+  overflow-wrap: anywhere;
+}
+
+.ask-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--sakura-line);
+  background: var(--sakura-wash);
+  color: var(--sakura-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.ask-status-pill--selected {
+  background: var(--sakura-primary);
+  border-color: var(--sakura-primary);
+  color: var(--sakura-action-ink);
+}
+
+.ask-status-pill--warn {
+  border-color: var(--ink-accent);
+  color: var(--ink-accent);
+}
+
+.ask-active-meta {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--sakura-muted);
+}
+
+.ask-active-curation {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--sakura-ink);
+}
+
+.ask-active-address {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--sakura-muted);
+  overflow-wrap: anywhere;
+}
+
+.ask-active-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 0.8125rem;
+  color: var(--sakura-muted);
+}
+
+.ask-active-actions {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Compact Synced Candidate Strip below Active Card */
+.ask-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.ask-mini-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1.5px solid var(--sakura-line);
+  border-radius: 14px;
+  background: var(--sakura-paper);
+  color: var(--sakura-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+
+.ask-mini-card:hover {
+  background: var(--sakura-wash);
+}
+
+.ask-mini-card.is-focused {
+  border-color: var(--sakura-primary);
+  background: var(--sakura-surface);
+}
+
+.ask-mini-card.is-selected {
+  box-shadow: inset 3px 0 0 var(--ink-accent);
+}
+
+.ask-mini-thumb {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--sakura-wash);
+  display: grid;
+  place-items: center;
+  font: 700 0.82rem/1 var(--sakura-type);
+  color: var(--sakura-muted);
+}
+
+.ask-mini-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ask-mini-info {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ask-mini-name {
+  font: 600 0.84rem/1.3 var(--sakura-type);
+  color: var(--sakura-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ask-mini-sub {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  color: var(--sakura-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Zero-Results Empty State */
+.ask-zero-box {
+  padding: 20px;
+  border: 1px solid var(--sakura-line);
+  border-radius: 16px;
+  background: var(--sakura-paper);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ask-zero-title {
+  margin: 0;
+  font: 600 1rem/1.4 var(--sakura-type);
+  color: var(--sakura-ink);
+}
+
+.ask-zero-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--sakura-muted);
+}
+
+/* ----------------------------------------------------------------------------
+   6. Secondary Entry Strip (Explore Full Map + Locale /app + Source Guide)
+      Works cleanly both with JS and in SSR / No-JS fallback
+   ---------------------------------------------------------------------------- */
+
+.ask-entries {
+  margin-top: clamp(32px, 4vw, 48px);
+  padding-top: clamp(24px, 3vw, 36px);
+  border-top: 1px solid var(--sakura-line);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ask-entry-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  border: 1px solid var(--sakura-line);
+  border-radius: 16px;
+  background: var(--sakura-paper);
+  color: var(--sakura-ink);
+  text-decoration: none;
+  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+
+.ask-entry-card:hover {
+  border-color: var(--sakura-primary);
+  background: var(--sakura-surface);
+}
+
+.ask-entry-kicker {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.74rem;
+  color: var(--sakura-muted);
+}
+
+.ask-entry-title {
+  margin: 0;
+  font: 600 1rem/1.35 var(--sakura-type);
+  color: var(--sakura-ink);
+}
+
+.ask-entry-desc {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--sakura-muted);
+}
+
+/* No-JS / SSR Guide Fallback List */
+.ask-noscript-guide {
+  margin-top: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--sakura-line);
+  border-radius: 16px;
+  background: var(--sakura-surface);
+}
+
+.ask-noscript-guide h2 {
+  margin: 0 0 8px;
+  font: 600 1.05rem/1.35 var(--sakura-type);
+  color: var(--sakura-ink);
+}
+
+.ask-noscript-guide ul {
+  margin: 8px 0 12px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ----------------------------------------------------------------------------
+   7. Focus Visibility & Accessibility
+   ---------------------------------------------------------------------------- */
+
+.ask-home :is(button, a):focus-visible {
+  outline: 2.5px solid var(--sakura-focus);
+  outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------------------------
+   8. Responsive Breakpoints (390x844 Mobile & Tablet)
+   ---------------------------------------------------------------------------- */
+
+@media (max-width: 959px) {
+  .ask-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "header-q"
+      "map"
+      "cards"
+      "next-steps";
+    gap: 14px;
+  }
+
+  .ask-map-wrap {
+    height: min(42vh, 320px);
+    min-height: 250px;
+  }
+
+  .ask-active-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .ask-entries {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .ask-home {
+    width: calc(100% - 2rem);
+    padding-block: 12px 36px;
+  }
+
+  .ask-hero-title {
+    font-size: clamp(1.75rem, 7.6vw, 2.25rem);
+  }
+
+  .ask-preview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ask-mini-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ask-region-question,
+  .ask-panel-card {
+    padding: 14px;
+  }
+
+  .ask-scenario-chip {
+    font-size: 0.875rem;
+    padding: 9px 14px;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   9. Reduced Motion Overrides (DESIGN.md & Emil Design Engineering Gate 5)
+   ---------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-inline-link,
+  .ask-scenario-chip,
+  .ask-tool-btn,
+  .ask-preview-tile,
+  .ask-map-interact-toggle,
+  .ask-pin-btn,
+  .ask-remove-btn,
+  .ask-btn-primary,
+  .ask-btn-secondary,
+  .ask-nav-btn,
+  .ask-mini-card,
+  .ask-entry-card {
+    transition: none;
+  }
+
+  .ask-preview-tile:hover {
+    transform: none;
+  }
+}
