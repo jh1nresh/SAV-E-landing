@@ -73,55 +73,34 @@ function formatLastMod(value: string | Date | undefined): string | null {
 }
 
 let cachedCoreSitemap: MetadataRoute.Sitemap | null = null;
+let cachedMetroSitemap: MetadataRoute.Sitemap | null = null;
+let cachedTravelSitemap: MetadataRoute.Sitemap | null = null;
+let cachedPostsSitemap: MetadataRoute.Sitemap | null = null;
 let cachedPlaceSitemap: MetadataRoute.Sitemap | null = null;
 let cachedAllSitemap: MetadataRoute.Sitemap | null = null;
 
+function getIndexableTravelCollections() {
+  const zhTw = travelGuides.filter((g) => !EXCLUDED_DUPLICATE_TRAVEL_SLUGS.has(g.slug));
+  const zhCn = zhCnTravelGuides.filter((g) => !EXCLUDED_DUPLICATE_TRAVEL_SLUGS.has(g.slug));
+  const en = enTravelGuides.filter((g) => !EXCLUDED_DUPLICATE_TRAVEL_SLUGS.has(g.slug));
+  const ja = jaTravelGuides.filter((g) => !EXCLUDED_DUPLICATE_TRAVEL_SLUGS.has(g.slug));
+  const ko = koTravelGuides.filter((g) => !EXCLUDED_DUPLICATE_TRAVEL_SLUGS.has(g.slug));
+  return { zhTw, zhCn, en, ja, ko };
+}
+
 /**
- * Core real-travel, metro food review, and city hub URLs (no `/place/*` tail).
- * Placed first in `/sitemap.xml` and exposed independently at `/sitemap-core.xml`
- * so crawl budget & GSC diagnostics prioritize core travel and food review hubs.
+ * Core homepages, BoFu/GEO guides, App showcase, Explore city hubs, and static info pages.
+ * Disjoint from `/sitemap-travel.xml`, `/sitemap-metro.xml`, `/sitemap-posts.xml`, and `/sitemap-places.xml`.
  */
 export function getCoreSitemapEntries(): MetadataRoute.Sitemap {
   if (cachedCoreSitemap) return cachedCoreSitemap;
-  const taipeiStations = getFoodStations();
-  const taipeiBySlug = new Map(taipeiStations.map((s) => [s.slug, s]));
-  const shanghaiStations = getShanghaiFoodStations();
-  const allStations = [...taipeiStations, ...shanghaiStations];
-
-  const shanghaiLastMod = maxDate(shanghaiStations.map(guideUpdatedAt));
+  const allStations = [...getFoodStations(), ...getShanghaiFoodStations()];
   const metroLastMod = maxDate(allStations.map(guideUpdatedAt));
-  const taipeiLineHubEntries = TAIPEI_LINES.map((line) => {
-    const covered = getLineStations(line.code)
-      .map((net) => taipeiBySlug.get(net.slug))
-      .filter((s): s is NonNullable<typeof s> => Boolean(s));
-    return {
-      url: `${SITE_ORIGIN}/en/metro/lines/${line.slug}`,
-      lastModified: maxDate(covered.map(guideUpdatedAt)) ?? metroLastMod,
-    };
-  });
-  const indexableTravelGuides = travelGuides.filter(
-    (g) => !EXCLUDED_DUPLICATE_TRAVEL_SLUGS.has(g.slug),
-  );
-  const indexableZhCnTravelGuides = zhCnTravelGuides.filter(
-    (g) => !EXCLUDED_DUPLICATE_TRAVEL_SLUGS.has(g.slug),
-  );
-  const indexableEnTravelGuides = enTravelGuides.filter(
-    (g) => !EXCLUDED_DUPLICATE_TRAVEL_SLUGS.has(g.slug),
-  );
-  const indexableJaTravelGuides = jaTravelGuides.filter(
-    (g) => !EXCLUDED_DUPLICATE_TRAVEL_SLUGS.has(g.slug),
-  );
-  const indexableKoTravelGuides = koTravelGuides.filter(
-    (g) => !EXCLUDED_DUPLICATE_TRAVEL_SLUGS.has(g.slug),
-  );
+  const { zhTw } = getIndexableTravelCollections();
+  const travelLastMod = maxDate(zhTw.map((g) => g.date));
   const indexableThreadPosts = threadPosts.filter(
     (p) => !EXCLUDED_STATION_MIRROR_POST_SLUGS.has(p.slug),
   );
-  const travelLastMod = maxDate(indexableTravelGuides.map((g) => g.date));
-  const zhCnTravelLastMod = maxDate(indexableZhCnTravelGuides.map((g) => g.date)) ?? travelLastMod;
-  const enTravelLastMod = maxDate(indexableEnTravelGuides.map((g) => g.date));
-  const jaTravelLastMod = maxDate(indexableJaTravelGuides.map((g) => g.date)) ?? travelLastMod;
-  const koTravelLastMod = maxDate(indexableKoTravelGuides.map((g) => g.date)) ?? travelLastMod;
   const postsLastMod = maxDate(indexableThreadPosts.map((p) => p.date));
   const guidesLastMod = maxDate(guides.map((g) => g.updatedAt));
   const enGuidesLastMod = maxDate(enGuides.map((g) => g.updatedAt));
@@ -158,7 +137,38 @@ export function getCoreSitemapEntries(): MetadataRoute.Sitemap {
     { url: `${SITE_ORIGIN}/en/app`, lastModified: homeLastMod },
     { url: `${SITE_ORIGIN}/ja/app`, lastModified: homeLastMod },
     { url: `${SITE_ORIGIN}/ko/app`, lastModified: homeLastMod },
-    // 3. Real Travel Guides (5 languages; ja/ko emit translated slugs only)
+    // 3. City Store-Review Hubs (/explore + 81 cities)
+    { url: `${SITE_ORIGIN}/explore`, lastModified: exploreLastMod },
+    ...exploreCities.map((city) => ({ url: `${SITE_ORIGIN}/explore/${city.id}`, lastModified: exploreLastMod })),
+    // 4. Community Index & Static Info Pages
+    { url: `${SITE_ORIGIN}/threads`, lastModified: travelLastMod },
+    ...["about", "contact", "privacy", "terms", "support", "docs", "earlyaccess"].map((path) => ({
+      url: `${SITE_ORIGIN}/${path}`,
+    })),
+  ];
+  return cachedCoreSitemap;
+}
+
+/**
+ * Real Travel Guides across all 5 locales (excluding canonicalized duplicate slugs).
+ * Exposed independently at `/sitemap-travel.xml` for weekly GSC index tracking.
+ */
+export function getTravelSitemapEntries(): MetadataRoute.Sitemap {
+  if (cachedTravelSitemap) return cachedTravelSitemap;
+  const {
+    zhTw: indexableTravelGuides,
+    zhCn: indexableZhCnTravelGuides,
+    en: indexableEnTravelGuides,
+    ja: indexableJaTravelGuides,
+    ko: indexableKoTravelGuides,
+  } = getIndexableTravelCollections();
+  const travelLastMod = maxDate(indexableTravelGuides.map((g) => g.date));
+  const zhCnTravelLastMod = maxDate(indexableZhCnTravelGuides.map((g) => g.date)) ?? travelLastMod;
+  const enTravelLastMod = maxDate(indexableEnTravelGuides.map((g) => g.date));
+  const jaTravelLastMod = maxDate(indexableJaTravelGuides.map((g) => g.date)) ?? travelLastMod;
+  const koTravelLastMod = maxDate(indexableKoTravelGuides.map((g) => g.date)) ?? travelLastMod;
+
+  cachedTravelSitemap = [
     { url: `${SITE_ORIGIN}${TRAVEL_ROOT}`, lastModified: travelLastMod },
     ...indexableTravelGuides.map((g) => ({ url: SITE_ORIGIN + travelPath(g.slug), lastModified: g.date })),
     { url: `${SITE_ORIGIN}${EN_TRAVEL_ROOT}`, lastModified: enTravelLastMod },
@@ -169,7 +179,34 @@ export function getCoreSitemapEntries(): MetadataRoute.Sitemap {
     ...indexableJaTravelGuides.map((g) => ({ url: SITE_ORIGIN + jaTravelPath(g.slug), lastModified: g.date })),
     { url: `${SITE_ORIGIN}${KO_TRAVEL_ROOT}`, lastModified: koTravelLastMod },
     ...indexableKoTravelGuides.map((g) => ({ url: SITE_ORIGIN + koTravelPath(g.slug), lastModified: g.date })),
-    // 4. Metro Exit Food Reviews (primary zh-Hant & en hubs first, then zh-cn/ja/ko)
+  ];
+  return cachedTravelSitemap;
+}
+
+/**
+ * Taipei MRT & Shanghai Metro exit food guides across all 5 locales, plus MRT line hubs.
+ * Exposed independently at `/sitemap-metro.xml` for weekly GSC index tracking.
+ */
+export function getMetroSitemapEntries(): MetadataRoute.Sitemap {
+  if (cachedMetroSitemap) return cachedMetroSitemap;
+  const taipeiStations = getFoodStations();
+  const taipeiBySlug = new Map(taipeiStations.map((s) => [s.slug, s]));
+  const shanghaiStations = getShanghaiFoodStations();
+  const allStations = [...taipeiStations, ...shanghaiStations];
+
+  const shanghaiLastMod = maxDate(shanghaiStations.map(guideUpdatedAt));
+  const metroLastMod = maxDate(allStations.map(guideUpdatedAt));
+  const taipeiLineHubEntries = TAIPEI_LINES.map((line) => {
+    const covered = getLineStations(line.code)
+      .map((net) => taipeiBySlug.get(net.slug))
+      .filter((s): s is NonNullable<typeof s> => Boolean(s));
+    return {
+      url: `${SITE_ORIGIN}/en/metro/lines/${line.slug}`,
+      lastModified: maxDate(covered.map(guideUpdatedAt)) ?? metroLastMod,
+    };
+  });
+
+  cachedMetroSitemap = [
     { url: `${SITE_ORIGIN}/metro`, lastModified: metroLastMod },
     ...allStations.map((s) => ({ url: `${SITE_ORIGIN}/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
     { url: `${SITE_ORIGIN}/en/metro`, lastModified: metroLastMod },
@@ -182,18 +219,25 @@ export function getCoreSitemapEntries(): MetadataRoute.Sitemap {
     ...allStations.map((s) => ({ url: `${SITE_ORIGIN}/ja/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
     { url: `${SITE_ORIGIN}/ko/metro`, lastModified: metroLastMod },
     ...allStations.map((s) => ({ url: `${SITE_ORIGIN}/ko/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
-    // 5. City Store-Review Hubs (/explore + 81 cities)
-    { url: `${SITE_ORIGIN}/explore`, lastModified: exploreLastMod },
-    ...exploreCities.map((city) => ({ url: `${SITE_ORIGIN}/explore/${city.id}`, lastModified: exploreLastMod })),
-    // 6. Thematic Food Lists & Info Pages
-    { url: `${SITE_ORIGIN}/threads`, lastModified: travelLastMod },
+  ];
+  return cachedMetroSitemap;
+}
+
+/**
+ * Thematic food lists & editorial posts (`/zh-tw/posts/*`, excluding station-mirror redirects).
+ * Exposed independently at `/sitemap-posts.xml` for weekly GSC index tracking.
+ */
+export function getPostsSitemapEntries(): MetadataRoute.Sitemap {
+  if (cachedPostsSitemap) return cachedPostsSitemap;
+  const indexableThreadPosts = threadPosts.filter(
+    (p) => !EXCLUDED_STATION_MIRROR_POST_SLUGS.has(p.slug),
+  );
+  const postsLastMod = maxDate(indexableThreadPosts.map((p) => p.date));
+  cachedPostsSitemap = [
     { url: `${SITE_ORIGIN}/zh-tw/posts`, lastModified: postsLastMod },
     ...indexableThreadPosts.map((p) => ({ url: SITE_ORIGIN + postPath(p), lastModified: p.date })),
-    ...["about", "contact", "privacy", "terms", "support", "docs", "earlyaccess"].map((path) => ({
-      url: `${SITE_ORIGIN}/${path}`,
-    })),
   ];
-  return cachedCoreSitemap;
+  return cachedPostsSitemap;
 }
 
 /**
@@ -249,16 +293,17 @@ export type SitemapIndexItem = {
   lastModified?: string | Date;
 };
 
+function latestEntryMod(entries: MetadataRoute.Sitemap): string | undefined {
+  return maxDate(entries.map((entry) => formatLastMod(entry.lastModified) ?? undefined));
+}
+
 export function getSitemapIndexEntries(): SitemapIndexItem[] {
-  const coreLastMod = maxDate(
-    getCoreSitemapEntries().map((entry) => formatLastMod(entry.lastModified) ?? undefined),
-  );
-  const placeLastMod = maxDate(
-    getPlaceSitemapEntries().map((entry) => formatLastMod(entry.lastModified) ?? undefined),
-  );
   return [
-    { url: `${SITE_ORIGIN}/sitemap-core.xml`, lastModified: coreLastMod },
-    { url: `${SITE_ORIGIN}/sitemap-places.xml`, lastModified: placeLastMod },
+    { url: `${SITE_ORIGIN}/sitemap-core.xml`, lastModified: latestEntryMod(getCoreSitemapEntries()) },
+    { url: `${SITE_ORIGIN}/sitemap-travel.xml`, lastModified: latestEntryMod(getTravelSitemapEntries()) },
+    { url: `${SITE_ORIGIN}/sitemap-metro.xml`, lastModified: latestEntryMod(getMetroSitemapEntries()) },
+    { url: `${SITE_ORIGIN}/sitemap-posts.xml`, lastModified: latestEntryMod(getPostsSitemapEntries()) },
+    { url: `${SITE_ORIGIN}/sitemap-places.xml`, lastModified: latestEntryMod(getPlaceSitemapEntries()) },
   ];
 }
 
@@ -288,9 +333,15 @@ export function buildSitemapIndexXmlResponse(
 }
 
 // Explicit public-content allowlist. Never derive entries from user/share data.
-// Core real-travel & metro food hubs are emitted before `/place/*` store reviews.
+// Core, travel, metro, and posts hubs are emitted strictly before `/place/*` store reviews.
 export default function sitemap(): MetadataRoute.Sitemap {
   if (cachedAllSitemap) return cachedAllSitemap;
-  cachedAllSitemap = [...getCoreSitemapEntries(), ...getPlaceSitemapEntries()];
+  cachedAllSitemap = [
+    ...getCoreSitemapEntries(),
+    ...getTravelSitemapEntries(),
+    ...getMetroSitemapEntries(),
+    ...getPostsSitemapEntries(),
+    ...getPlaceSitemapEntries(),
+  ];
   return cachedAllSitemap;
 }

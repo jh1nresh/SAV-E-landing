@@ -838,6 +838,38 @@ export function checkPlannerDataContracts(rootDir) {
   return { ok: errors.length === 0, guidesChecked, scenesChecked, errors };
 }
 
+const REQUIRED_SPLIT_SITEMAP_PATHS = [
+  "/sitemap-index.xml",
+  "/sitemap-core.xml",
+  "/sitemap-travel.xml",
+  "/sitemap-metro.xml",
+  "/sitemap-posts.xml",
+  "/sitemap-places.xml",
+];
+
+/**
+ * Verify every split sitemap route handler exists under app/ and is allowlisted in proxy.ts
+ * PUBLIC_STATIC_PATHS so XML crawlers bypass HTML/Markdown negotiation cleanly.
+ */
+export function checkSplitSitemapContracts(rootDir) {
+  const root = resolve(rootDir);
+  const errors = [];
+  const proxyPath = join(root, "proxy.ts");
+  const proxySrc = existsSync(proxyPath) ? readFileSync(proxyPath, "utf8") : "";
+
+  for (const sitemapPath of REQUIRED_SPLIT_SITEMAP_PATHS) {
+    const routeFile = join(root, "app", sitemapPath.slice(1), "route.ts");
+    if (!existsSync(routeFile)) {
+      errors.push(`missing split sitemap route handler: app${sitemapPath}/route.ts`);
+    }
+    if (proxySrc && !proxySrc.includes(`"${sitemapPath}"`) && !proxySrc.includes(`'${sitemapPath}'`)) {
+      errors.push(`proxy.ts PUBLIC_STATIC_PATHS missing ${sitemapPath}`);
+    }
+  }
+
+  return { ok: errors.length === 0, sitemapsChecked: REQUIRED_SPLIT_SITEMAP_PATHS.length, errors };
+}
+
 export function runRouteContractChecks(rootDir) {
   const assets = checkPublicAssetRefs(rootDir);
   const parity = checkRouteHeaderParity(rootDir);
@@ -847,6 +879,7 @@ export function runRouteContractChecks(rootDir) {
   const plannerRetirement = checkRetiredPlannerContracts(rootDir);
   const plannerLinks = checkRetiredPlannerLinks(rootDir);
   const plannerData = checkPlannerDataContracts(rootDir);
+  const splitSitemaps = checkSplitSitemapContracts(rootDir);
   const errors = [
     ...assets.errors,
     ...parity.errors,
@@ -856,6 +889,7 @@ export function runRouteContractChecks(rootDir) {
     ...plannerRetirement.errors,
     ...plannerLinks.errors,
     ...plannerData.errors,
+    ...splitSitemaps.errors,
   ];
   return {
     ok: errors.length === 0,
@@ -867,6 +901,7 @@ export function runRouteContractChecks(rootDir) {
     contentLinksChecked: contentLinks.linksChecked,
     plannerGuidesChecked: plannerData.guidesChecked,
     plannerScenesChecked: plannerData.scenesChecked,
+    sitemapsChecked: splitSitemaps.sitemapsChecked,
     errors,
   };
 }

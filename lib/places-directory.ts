@@ -2,6 +2,10 @@ import { closeSync, existsSync, openSync, readFileSync, readSync } from "node:fs
 import { join } from "node:path";
 import { constants as zlibConstants, gunzipSync } from "node:zlib";
 import { normalizeExploreCitySlug } from "./explore-cities.mjs";
+import {
+  isBogusOrDefunctTransitText,
+  validateAndResolvePlaceTransit,
+} from "./place-transit.mjs";
 import { foldCjkForSearch, splitShopNameAndBranch } from "./zh-convert.mjs";
 import type {
   PlaceCategory,
@@ -184,6 +188,7 @@ function hydrateTuple(t: RawDirectoryTuple): DirectoryEntry {
     ? (t[5] as PlaceCategory)
     : "other";
   const nameCompact = compactDirectoryText(t[1]);
+  const rawTransit = t[12] && !isBogusOrDefunctTransitText(t[12]) ? t[12] : null;
   return {
     id: t[0],
     name: t[1],
@@ -197,13 +202,13 @@ function hydrateTuple(t: RawDirectoryTuple): DirectoryEntry {
     gcjLat: jur === "CN_MAINLAND" ? t[9] : null,
     gcjLng: jur === "CN_MAINLAND" ? t[10] : null,
     address: t[11],
-    transit: t[12],
+    transit: rawTransit,
     nameCompact,
     baseNameCompact: nameCompact,
     enCompact: t[2] ? compactDirectoryText(t[2]) : "",
     districtNorm: t[4] ? normalizeDirectorySearchText(t[4]) : "",
     addressNorm: t[11] ? normalizeDirectorySearchText(t[11]) : "",
-    transitCompact: t[12] ? compactDirectoryText(t[12]) : "",
+    transitCompact: rawTransit ? compactDirectoryText(rawTransit) : "",
   };
 }
 
@@ -321,11 +326,30 @@ export function getDirectoryEntryById(id: string): DirectoryEntry | null {
     idx.rawById = byId;
   }
   const tuple = idx.rawById.get(trimmed);
-  return tuple ? hydrateTuple(tuple) : null;
+  if (!tuple) return null;
+  const entry = hydrateTuple(tuple);
+  if (entry.transit) {
+    entry.transit = validateAndResolvePlaceTransit({
+      city: entry.city,
+      region_jurisdiction: entry.jurisdiction,
+      canonical_wgs84: { lat: entry.lat, lng: entry.lng },
+      nearest_transit: entry.transit,
+    }).transit;
+    entry.transitCompact = entry.transit ? compactDirectoryText(entry.transit) : "";
+  }
+  return entry;
 }
 
 export function toDirectorySocialPlace(entry: DirectoryEntry, generatedAt: string): SocialPlaceWithLinks {
   const isChina = entry.jurisdiction === "CN_MAINLAND";
+  const verifiedTransit = entry.transit
+    ? validateAndResolvePlaceTransit({
+        city: entry.city,
+        region_jurisdiction: entry.jurisdiction,
+        canonical_wgs84: { lat: entry.lat, lng: entry.lng },
+        nearest_transit: entry.transit,
+      }).transit
+    : null;
   return {
     savvy_place_id: entry.id,
     canonical_name: entry.name,
@@ -340,7 +364,7 @@ export function toDirectorySocialPlace(entry: DirectoryEntry, generatedAt: strin
     city: entry.city,
     district: entry.district,
     address: entry.address,
-    nearest_transit: entry.transit,
+    nearest_transit: verifiedTransit,
     region_jurisdiction: entry.jurisdiction,
     canonical_wgs84: { lat: entry.lat, lng: entry.lng },
     display_gcj02:
@@ -357,7 +381,7 @@ export function toDirectorySocialPlace(entry: DirectoryEntry, generatedAt: strin
     inbound_china_kit: isChina
       ? {
           zh_taxi_card: `师傅，请带我去：${entry.name}${entry.address ? `（${entry.address}）` : ""}`,
-          nearest_metro_exit: entry.transit ?? "unknown",
+          nearest_metro_exit: verifiedTransit ?? "unknown",
           payment_support: ["unknown"],
           ordering_mode: "unknown",
           booking_friction: "unknown",

@@ -10,12 +10,15 @@ import { EXPLORE_PRECISION_LABELS } from "../../../lib/explore-seo.mjs";
 import { safeJsonLd } from "../../../lib/metro-guide.mjs";
 import {
   PLACE_STATIC_LIMIT,
+  buildLocalizedPlaceSeo,
   buildPlaceFaq,
   buildPlaceMeta,
   buildPlaceSchema,
   cleanPlaceCaveats,
   cleanPlaceHighlights,
+  extractPlaceStructuredFacts,
   formatOfficialSocialLabel,
+  formatPlaceDistanceLabel,
   getVerifiedPlaceLinks,
   isSafeExternalUrl,
   isSafeImageUrl,
@@ -101,10 +104,11 @@ export async function generateMetadata({
   if (!base) notFound();
 
   const { meta, place, city } = base;
-  const {text,lang}=localizedUI(await searchParams);
-  const title = lang === "en" ? meta.title : text(
-    meta.displayName+" · "+city.labelZh+"店家資訊｜Savvy",meta.title,
-    meta.displayName+" · 店舗情報｜Savvy",meta.displayName+" · 매장 정보 | Savvy");
+  const { lang } = localizedUI(await searchParams);
+  const facts = extractPlaceStructuredFacts(place);
+  const localizedSeo = buildLocalizedPlaceSeo({ place, city, meta, lang, facts });
+  const title = localizedSeo.title;
+  const description = localizedSeo.description;
   const coverUrl = isSafeImageUrl(place.cover_image?.url) ? place.cover_image!.url : storefronts[place.savvy_place_id];
   const ogImageUrl = coverUrl
     ? coverUrl.startsWith("/")
@@ -116,7 +120,7 @@ export async function generateMetadata({
 
   return {
     title,
-    description: meta.description,
+    description,
     ...(indexable ? {} : { robots: { index: false, follow: true } }),
     alternates: {
       canonical: meta.canonicalUrl,
@@ -124,11 +128,11 @@ export async function generateMetadata({
     },
     openGraph: {
       title,
-      description: meta.description,
+      description,
       url: meta.canonicalUrl,
       type: "article",
-      locale: "en_US",
-      alternateLocale: ["zh_TW"],
+      locale: lang === "en" ? "en_US" : lang === "ja" ? "ja_JP" : lang === "ko" ? "ko_KR" : "zh_TW",
+      alternateLocale: lang === "en" ? ["zh_TW"] : ["en_US"],
       images: [
         {
           url: ogImageUrl,
@@ -141,7 +145,7 @@ export async function generateMetadata({
     twitter: {
       card: "summary_large_image",
       title,
-      description: meta.description,
+      description,
       images: [ogImageUrl],
     },
   };
@@ -176,15 +180,18 @@ export default async function VerifiedPlacePage({
   });
 
   const consensus = place.unbiased_consensus;
-  const recommendation = consensus.highlights.find(item =>
-    item.startsWith("推薦重點：") && item.length < 64
-  )?.slice("推薦重點：".length);
+  const structured = extractPlaceStructuredFacts(place, generatedAt);
+  const localizedSeo = buildLocalizedPlaceSeo({ place, city, meta, lang, facts: structured });
+  const verifiedTransit = structured.transitInfo.transit;
+  const nearbyMetroSlug = structured.transitInfo.metroSlug;
+  const nearbyMetroName = structured.transitInfo.metroStation?.nameZh ?? null;
+  const nearbyMetroHref = nearbyMetroSlug ? `${metroHref(lang)}/${nearbyMetroSlug}` : null;
   const precLabel =
     EXPLORE_PRECISION_LABELS[place.coord_precision] ?? EXPLORE_PRECISION_LABELS.street;
-  const mustOrder = consensus.must_order ?? [];
+  const mustOrder = structured.mustOrder;
   const verifiedLinks = getVerifiedPlaceLinks(place);
   const appleMapsUrl = buildAppleMapsLink(place);
-  const updatedDate = (place.updated_at || generatedAt).slice(0, 10);
+  const updatedDate = structured.updatedDate || generatedAt.slice(0, 10);
   const lat = place.canonical_wgs84?.lat;
   const lng = place.canonical_wgs84?.lng;
   const hasValidCoords =
@@ -222,6 +229,14 @@ export default async function VerifiedPlacePage({
           <a href={link(`/explore/${city.id}`)}>
             {cityName}
           </a>
+          {nearbyMetroHref && nearbyMetroName && (
+            <>
+              <span className="place-breadcrumb__sep" aria-hidden="true">/</span>
+              <a href={nearbyMetroHref}>
+                {nearbyMetroName}
+              </a>
+            </>
+          )}
           <span className="place-breadcrumb__sep" aria-hidden="true">/</span>
           <span className="place-breadcrumb__current" aria-current="page">
             {meta.displayName}
@@ -242,14 +257,14 @@ export default async function VerifiedPlacePage({
 
           <p className="guide-lead">{international
             ? consensus.summary_en || text("口碑來源","Independent reviews","広告なしの口コミ","광고 없는 후기")+" · "+consensus.source_count
-            : local(recommendation ? "口碑亮點　" + recommendation : consensus.summary || consensus.summary_en || "")}</p>
+            : local(localizedSeo.zhLead || consensus.summary || consensus.summary_en || "")}</p>
           {!international && consensus.summary_en && consensus.summary && consensus.summary.trim() !== consensus.summary_en.trim() && (
             <details className="detail-english" lang="en">
               <summary>English summary</summary>
               <p>{consensus.summary_en}</p>
             </details>
           )}
-          {safeCoverUrl && place.nearest_transit && <p className="detail-access"><SectionMark kind="train" />{place.nearest_transit}</p>}
+          {safeCoverUrl && verifiedTransit && <p className="detail-access"><SectionMark kind="train" />{verifiedTransit}</p>}
           <div className="explore-hub-cta-row">
             <a
               className="guide-button"
@@ -291,7 +306,7 @@ export default async function VerifiedPlacePage({
               <SectionMark kind="map" />
               <h2>{cityName}{place.district && place.district !== city.labelZh ? " · " + place.district : ""}</h2>
               {place.address && <p>{place.address}</p>}
-              {place.nearest_transit && <p>{place.nearest_transit}</p>}
+              {verifiedTransit && <p>{verifiedTransit}</p>}
               <small>{precLabel[lang==="zh-Hant"?"zh":lang==="zh-Hans"?"zhHans":lang]}</small>
             </aside>
           )}
@@ -333,8 +348,10 @@ export default async function VerifiedPlacePage({
             <div className="place-fact">
               <dt>{text("城市區域", "Area", "エリア", "지역")}</dt>
               <dd>
-                {city.labelEn} ({cityName})
-                {place.district ? ` · ${place.district}` : ""}
+                <a href={link(`/explore/${city.id}`)}>
+                  {city.labelEn} ({cityName})
+                </a>
+                {place.district && place.district !== city.labelZh ? ` · ${place.district}` : ""}
               </dd>
             </div>
             {place.address && (
@@ -343,24 +360,44 @@ export default async function VerifiedPlacePage({
                 <dd>{place.address}</dd>
               </div>
             )}
-            {place.nearest_transit && (
+            {verifiedTransit && (
               <div className="place-fact">
-                <dt>{text("鄰近捷運／地鐵", "Nearest station", "最寄り駅", "가까운 역")}</dt>
-                <dd>{place.nearest_transit}</dd>
+                <dt>{text("交通方式", "Transit access", "アクセス", "교통편")}</dt>
+                <dd>
+                  {verifiedTransit}
+                  {nearbyMetroHref && nearbyMetroName && (
+                    <>
+                      {" · "}
+                      <a href={nearbyMetroHref}>
+                        {text("看周邊捷運美食", "Station food guide", "駅グルメを見る", "역 맛집 보기")} →
+                      </a>
+                    </>
+                  )}
+                </dd>
               </div>
             )}
-            {place.place_info?.opening_hours && (
+            {structured.openingHours && (
               <div className="place-fact">
                 <dt>{text("營業時間", "Hours", "営業時間", "영업시간")}</dt>
-                <dd>{place.place_info.opening_hours}</dd>
+                <dd>{structured.openingHours}</dd>
               </div>
             )}
-            {place.place_info?.phone && (
+            {structured.priceNote && (
+              <div className="place-fact">
+                <dt>{text("參考價位／一人預算", "Price guidance", "予算目安", "가격대")}</dt>
+                <dd>{structured.priceNote}</dd>
+              </div>
+            )}
+            {structured.phone && (
               <div className="place-fact">
                 <dt>{text("電話", "Phone", "電話", "전화")}</dt>
-                <dd>{place.place_info.phone}</dd>
+                <dd>{structured.phone}</dd>
               </div>
             )}
+            <div className="place-fact">
+              <dt>{text("資料確認日期", "Last verified", "最終確認日", "최근 확인일")}</dt>
+              <dd>{updatedDate}</dd>
+            </div>
             {hasValidCoords && (
               <div className="place-fact">
                 <dt>{text("WGS-84 座標", "Coordinates", "座標", "좌표")}</dt>
@@ -402,10 +439,12 @@ export default async function VerifiedPlacePage({
           <section className="place-section-card" aria-labelledby="place-must-order-heading">
             <div className="place-section-card__head">
               <h2 id="place-must-order-heading" className="place-section-card__title">
-                {text("必點招牌", "What to order", "おすすめメニュー", "추천 메뉴")}
+                {text("菜單必點與招牌推薦", "Menu & What to Order", "おすすめメニュー", "추천 메뉴")}
               </h2>
               <span className="place-section-card__meta">
-                {text("點餐時可出示當地名稱", "Show the local name when ordering", "注文時に現地名を提示", "주문할 때 현지 이름을 보여주세요")}
+                {structured.priceNote
+                  ? `${text("參考價位", "Price", "予算目安", "가격대")}：${structured.priceNote}`
+                  : text("實際菜單與價格以現場公告為準", "Show the local name when ordering · check on-site menu for current prices", "注文時に現地名を提示（最新価格は店頭でご確認ください）", "주문 시 현지 이름을 보여주세요 · 최신 가격은 매장 확인")}
               </span>
             </div>
             <ul className="place-dishes-grid">
@@ -554,7 +593,7 @@ export default async function VerifiedPlacePage({
           <section className="place-section-card" aria-labelledby="place-related-heading">
             <div className="place-section-card__head">
               <h2 id="place-related-heading" className="place-section-card__title">
-                {cityName} · {text("同城口碑好店","More places","他のおすすめ","다른 맛집")}
+                {cityName} · {text("附近順吃與同城好店","Nearby & more places","周辺・他のおすすめ","주변 및 다른 맛집")}
               </h2>
               <a className="explore-card__action-link" href={link(`/explore/${city.id}`)}>
                 {text("查看全部","All places","すべて見る","전체 보기")} ({city.count}) →
@@ -565,6 +604,7 @@ export default async function VerifiedPlacePage({
                 const otherEn = other.localized_names?.en?.trim();
                 const showOtherEn =
                   otherEn && otherEn.toLowerCase() !== other.canonical_name.trim().toLowerCase();
+                const distLabel = formatPlaceDistanceLabel(place, other, lang);
                 return (
                   <li key={other.savvy_place_id}>
                     <a
@@ -577,6 +617,7 @@ export default async function VerifiedPlacePage({
                       </span>
                       <span className="place-related-card__meta">
                         {other.district ? `${other.district} · ` : ""}
+                        {distLabel ? `${distLabel} · ` : ""}
                         {other.unbiased_consensus.source_count} sources ·{" "}
                         {other.unbiased_consensus.creator_count} creators
                       </span>
@@ -631,8 +672,13 @@ export default async function VerifiedPlacePage({
           <a href={link(`/explore/${city.id}`)}>
             {cityName}{text("美食地圖", " food map", "グルメマップ", " 맛집 지도")} →
           </a>
+          {nearbyMetroHref && nearbyMetroName && (
+            <a href={nearbyMetroHref}>
+              {nearbyMetroName}{text("周邊美食指南", " food guide", "周辺グルメガイド", " 주변 맛집 가이드")} →
+            </a>
+          )}
           <a href={link("/explore")}>{text("全部城市無業配地圖", "All cities", "すべての都市", "모든 도시")} →</a>
-          {city.id === "taipei" && (
+          {(city.id === "taipei" || city.id === "new_taipei") && (
             <a href={metroHref(lang)}>{text("台北捷運美食地圖", "Taipei MRT food guide", "台北MRTグルメ", "타이베이 MRT 맛집")} →</a>
           )}
           {city.id === "shanghai" && (
