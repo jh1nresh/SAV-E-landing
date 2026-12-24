@@ -49,6 +49,10 @@ const OSM_ATTRIBUTION =
 
 const SPIDERFY_CLUSTER_THRESHOLD = 0.00004;
 const SPIDERFY_BASE_RADIUS = 0.00015;
+const MIN_PIN_SEPARATION_M = 135;
+const METERS_PER_DEG_LAT = 111_320;
+const FOCUS_ZOOM = 15;
+const PIN_SIZE_PX = 44;
 
 function isValidLatLng(lat: unknown, lng: unknown): boolean {
   if (typeof lat !== "number" || typeof lng !== "number") return false;
@@ -104,6 +108,40 @@ function applyDeterministicSpiderfy(places: readonly AskSavvyMapPlace[]): Mappab
     }
   }
 
+  // Deterministic minimum-separation relaxation so dense neighborhood clusters
+  // never occlude each other's clickable pin centers at FOCUS_ZOOM (15).
+  if (out.length > 1) {
+    const meanLat = out.reduce((sum, p) => sum + p.lat, 0) / out.length;
+    const metersPerDegLng = Math.max(
+      10_000,
+      METERS_PER_DEG_LAT * Math.cos((meanLat * Math.PI) / 180),
+    );
+    for (let iter = 0; iter < 16; iter += 1) {
+      let moved = false;
+      for (let i = 0; i < out.length; i += 1) {
+        for (let j = i + 1; j < out.length; j += 1) {
+          const dx = (out[j].displayLng - out[i].displayLng) * metersPerDegLng;
+          const dy = (out[j].displayLat - out[i].displayLat) * METERS_PER_DEG_LAT;
+          const dist = Math.hypot(dx, dy);
+          if (dist < MIN_PIN_SEPARATION_M) {
+            const safeDist = dist > 0.01 ? dist : 0.01;
+            const push = (MIN_PIN_SEPARATION_M - dist) * 0.52;
+            const ux = dist > 0.01 ? dx / safeDist : Math.cos(i + j);
+            const uy = dist > 0.01 ? dy / safeDist : Math.sin(i + j);
+            const dLng = (ux * push) / metersPerDegLng;
+            const dLat = (uy * push) / METERS_PER_DEG_LAT;
+            out[i].displayLng -= dLng;
+            out[i].displayLat -= dLat;
+            out[j].displayLng += dLng;
+            out[j].displayLat += dLat;
+            moved = true;
+          }
+        }
+      }
+      if (!moved) break;
+    }
+  }
+
   return out;
 }
 
@@ -149,8 +187,8 @@ function buildPinElement(
     img.className = "ask-pin-photo";
     img.src = place.photoSrc;
     img.alt = "";
-    img.width = 48;
-    img.height = 48;
+    img.width = PIN_SIZE_PX;
+    img.height = PIN_SIZE_PX;
     img.decoding = "async";
     img.loading = "eager";
     img.addEventListener(
@@ -272,8 +310,8 @@ export default function AskSavvyMap({
       const icon = L.divIcon({
         className: "ask-pin-icon",
         html: el,
-        iconSize: [48, 48],
-        iconAnchor: [24, 24],
+        iconSize: [PIN_SIZE_PX, PIN_SIZE_PX],
+        iconAnchor: [PIN_SIZE_PX / 2, PIN_SIZE_PX / 2],
       });
       const marker = L.marker([place.displayLat, place.displayLng], {
         icon,
@@ -302,11 +340,11 @@ export default function AskSavvyMap({
     });
 
     if (allCoords.length === 1) {
-      map.setView(allCoords[0], 16, { animate: false });
+      map.setView(allCoords[0], FOCUS_ZOOM, { animate: false });
     } else if (allCoords.length > 1) {
       map.fitBounds(L.latLngBounds(allCoords), {
         padding: [44, 44],
-        maxZoom: 16,
+        maxZoom: FOCUS_ZOOM,
         animate: false,
       });
     }
@@ -360,6 +398,8 @@ export default function AskSavvyMap({
     const map = mapRef.current;
     if (!map || displayPlaces.length === 0) return;
 
+    map.invalidateSize(false);
+
     const reduced = prefersReducedMotion();
     const shouldAnimate = !reduced && initialCameraDoneRef.current;
     initialCameraDoneRef.current = true;
@@ -368,11 +408,11 @@ export default function AskSavvyMap({
     const frameAll = () => {
       const coords = displayPlaces.map((p) => [p.displayLat, p.displayLng] as L.LatLngExpression);
       if (coords.length === 1) {
-        map.setView(coords[0], 16, { animate: shouldAnimate });
+        map.setView(coords[0], FOCUS_ZOOM, { animate: shouldAnimate });
       } else if (coords.length > 1) {
         map.fitBounds(L.latLngBounds(coords), {
           padding: [44, 44],
-          maxZoom: 16,
+          maxZoom: FOCUS_ZOOM,
           animate: shouldAnimate,
           duration: shouldAnimate ? 0.4 : 0,
         });
@@ -381,12 +421,12 @@ export default function AskSavvyMap({
 
     const focusOne = (target: MappablePlace) => {
       if (shouldAnimate) {
-        map.flyTo([target.displayLat, target.displayLng], 16, {
+        map.flyTo([target.displayLat, target.displayLng], FOCUS_ZOOM, {
           animate: true,
           duration: 0.45,
         });
       } else {
-        map.setView([target.displayLat, target.displayLng], 16, {
+        map.setView([target.displayLat, target.displayLng], FOCUS_ZOOM, {
           animate: false,
         });
       }
@@ -402,7 +442,7 @@ export default function AskSavvyMap({
         );
         map.fitBounds(bounds, {
           padding: [56, 56],
-          maxZoom: 16,
+          maxZoom: FOCUS_ZOOM,
           animate: shouldAnimate,
           duration: shouldAnimate ? 0.45 : 0,
         });

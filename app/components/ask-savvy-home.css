@@ -440,6 +440,8 @@
   width: 100%;
   height: clamp(320px, 46vh, 450px);
   min-height: 280px;
+  scroll-margin-top: 96px;
+  scroll-margin-bottom: 48px;
   background: var(--sakura-wash);
   isolation: isolate;
 }
@@ -569,9 +571,11 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   padding: 0;
+  scroll-margin-top: 96px;
+  scroll-margin-bottom: 48px;
   border: 3px solid var(--sakura-paper);
   border-radius: 9999px;
   background: var(--sakura-primary);
@@ -585,7 +589,7 @@
 }
 
 .ask-pin-btn.is-focused {
-  transform: scale(1.16);
+  transform: scale(1.12);
   border-color: var(--sakura-primary);
   box-shadow: 0 0 0 3px var(--sakura-paper), 0 6px 20px var(--sakura-shadow);
 }
@@ -596,7 +600,7 @@
 }
 
 .ask-pin-btn.is-focused.is-selected {
-  transform: scale(1.18);
+  transform: scale(1.14);
   box-shadow: 0 0 0 3px var(--sakura-paper), 0 0 0 5px var(--ink-accent);
 }
 
