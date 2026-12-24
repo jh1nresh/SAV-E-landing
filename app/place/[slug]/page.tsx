@@ -170,18 +170,18 @@ export default async function VerifiedPlacePage({
   const {lang,link,text,local,international}=localizedUI(await searchParams);
   const appCta = getAppCtaCopy(lang);
   const cityName=cityLabel(city,lang);
+  const consensus = place.unbiased_consensus;
+  const structured = extractPlaceStructuredFacts(place, generatedAt);
+  const localizedSeo = buildLocalizedPlaceSeo({ place, city, meta, lang, facts: structured });
   const schema = buildPlaceSchema({
     origin: SITE_ORIGIN,
     place,
     city,
-    meta,
+    meta: localizedSeo.reference ? { ...meta, title: localizedSeo.title, description: localizedSeo.description } : meta,
     faqs,
     generatedAt,
   });
 
-  const consensus = place.unbiased_consensus;
-  const structured = extractPlaceStructuredFacts(place, generatedAt);
-  const localizedSeo = buildLocalizedPlaceSeo({ place, city, meta, lang, facts: structured });
   const verifiedTransit = structured.transitInfo.transit;
   const nearbyMetroSlug = structured.transitInfo.metroSlug;
   const nearbyMetroName = structured.transitInfo.metroStation?.nameZh ?? null;
@@ -258,6 +258,13 @@ export default async function VerifiedPlacePage({
           <p className="guide-lead">{international
             ? consensus.summary_en || text("口碑來源","Independent reviews","広告なしの口コミ","광고 없는 후기")+" · "+consensus.source_count
             : local(localizedSeo.zhLead || consensus.summary || consensus.summary_en || "")}</p>
+          {localizedSeo.reference && (
+            <p className="guide-small">
+              <a href={localizedSeo.reference.href} target="_blank" rel="noopener noreferrer">
+                {localizedSeo.reference.label} ↗
+              </a>
+            </p>
+          )}
           {!international && consensus.summary_en && consensus.summary && consensus.summary.trim() !== consensus.summary_en.trim() && (
             <details className="detail-english" lang="en">
               <summary>English summary</summary>

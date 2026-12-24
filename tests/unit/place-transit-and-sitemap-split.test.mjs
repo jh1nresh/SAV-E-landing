@@ -465,3 +465,29 @@ test("4-way sitemap split (+ core) serves valid XML across all 6 route handlers 
     assert.ok(uniq.has(e.url), `URL ${e.url} from default sitemap missing from split sitemaps`);
   }
 });
+
+test("featured place results answer menu or access queries in the visible lead and stay discoverable", async () => {
+  const xml = await sitemapPlacesRoute.GET().text();
+  for (const [id, query, answer] of [
+    ["svp_yilan_poi_70fc20bb", "福春堡菜單", "白板"],
+    ["svp_taitung_poi_01cb2116", "阿興小吃菜單", "什錦蛋炒飯"],
+    ["svp_taitung_poi_a3278b8f", "陶坊咖啡菜單", "簡餐"],
+    ["svp_taipei_55_brunch_e74c1507", "55號早餐", "葫洲站"],
+    ["svp_taipei_poi_7aad8729", "益全便當", "明德站"],
+    ["svp_pingtung_poi_fdab8a87", "林森路小叮噹", "21之6號"],
+  ]) {
+    const place = socialPlacesMod.getVerifiedSocialPlaceBySlug(id);
+    const city = socialPlacesMod.getSocialCityById(place.city);
+    const meta = placeSeoMod.buildPlaceMeta({ origin: ORIGIN, place, city });
+    const seo = placeSeoMod.buildLocalizedPlaceSeo({ place, city, meta });
+    assert.ok(seo.title.includes(query) && seo.title.length <= 60, id);
+    assert.ok(seo.description.includes(answer) && seo.description.length <= 155, id);
+    assert.ok(seo.zhLead.includes(answer), id);
+    assert.equal(new URL(seo.reference.href).protocol, "https:");
+    assert.equal(placeSeoMod.buildLocalizedPlaceSeo({ place, city, meta, lang: "en" }).title, meta.title);
+    assert.ok(xml.includes(`<loc>${ORIGIN}/place/${id}</loc>`), id);
+    for (const missing of [{ address: "" }, { canonical_wgs84: null }, { city: "" }]) {
+      assert.equal(placeSeoMod.isVerifiedPlaceIndexable({ ...place, ...missing }), false, id);
+    }
+  }
+});
