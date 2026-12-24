@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
+const repoRoot = new URL("../../", import.meta.url);
 const agentsPath = new URL("../../AGENTS.md", import.meta.url);
+const verifySkillPath = new URL("../../.claude/skills/verify/SKILL.md", import.meta.url);
 const pkgPath = new URL("../../package.json", import.meta.url);
 
 const BEGIN_NEXTJS = "<!-- BEGIN:nextjs-agent-rules -->";
 const END_NEXTJS = "<!-- END:nextjs-agent-rules -->";
 const MAX_CUSTOM_PROSE_BYTES = 1024;
+const MAX_VERIFY_SKILL_BYTES = 4096;
 
 const FORBIDDEN_PATTERNS = [
   /\bSwift\/Xcode\b/i,
@@ -121,5 +124,111 @@ test("negative probes: validateAgentsMd catches script drift, wrong-stack/paths,
   assert.ok(
     bloated.some((e) => e.includes("custom prose is")),
     `Expected prose budget violation, got: ${bloated.join("; ")}`,
+  );
+});
+
+/**
+ * Validate repo-local `.claude/skills/verify/SKILL.md` against deterministic invariants:
+ * - Valid YAML frontmatter with `name: verify` and non-empty `description`
+ * - No wrong-stack boilerplate or machine-specific paths
+ * - Every `npm run <script>` exists in package.json#scripts
+ * - Every referenced repo-relative script or e2e spec path exists on disk
+ * - Hard safety boundaries (secrets + explicit approval) remain intact
+ * - File stays concise under MAX_VERIFY_SKILL_BYTES
+ */
+export function validateVerifySkillMd(text, packageScripts, fileExists = (rel) => existsSync(new URL(rel, repoRoot))) {
+  const errors = [];
+
+  const fmMatch = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!fmMatch) {
+    errors.push("verify SKILL.md missing YAML frontmatter");
+  } else {
+    const fm = fmMatch[1];
+    if (!/^name:\s*verify\s*$/m.test(fm)) {
+      errors.push("verify SKILL.md frontmatter must declare `name: verify`");
+    }
+    if (!/^description:\s*\S+/m.test(fm)) {
+      errors.push("verify SKILL.md frontmatter missing non-empty `description`");
+    }
+  }
+
+  for (const forbidden of FORBIDDEN_PATTERNS) {
+    if (forbidden.test(text)) {
+      errors.push(`verify SKILL.md matched forbidden pattern ${forbidden}`);
+    }
+  }
+
+  for (const match of text.matchAll(/\bnpm run ([a-zA-Z0-9:_-]+)\b/g)) {
+    const scriptName = match[1];
+    if (!Object.prototype.hasOwnProperty.call(packageScripts, scriptName)) {
+      errors.push(`verify SKILL.md references unknown package.json script: npm run ${scriptName}`);
+    }
+  }
+
+  for (const match of text.matchAll(/\b((?:scripts|tests\/e2e)\/[a-zA-Z0-9._/-]+\.(?:mjs|ts))\b/g)) {
+    const relPath = match[1];
+    if (!fileExists(relPath)) {
+      errors.push(`verify SKILL.md references missing repo path: ${relPath}`);
+    }
+  }
+
+  if (!/never commit secrets/i.test(text)) {
+    errors.push("verify SKILL.md missing secrets/credentials safety boundary");
+  }
+  if (!/explicit approval/i.test(text)) {
+    errors.push("verify SKILL.md missing explicit-approval safety boundary");
+  }
+
+  const bytes = Buffer.byteLength(text, "utf8");
+  if (bytes > MAX_VERIFY_SKILL_BYTES) {
+    errors.push(`verify SKILL.md is ${bytes} bytes (max ${MAX_VERIFY_SKILL_BYTES} bytes)`);
+  }
+
+  return errors;
+}
+
+test(".claude/skills/verify/SKILL.md passes frontmatter, script/path parity, boundary, and budget checks", () => {
+  const text = readFileSync(verifySkillPath, "utf8");
+  const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+  const errors = validateVerifySkillMd(text, pkg.scripts ?? {});
+  assert.deepEqual(errors, [], `verify SKILL.md contract violations:\n${errors.join("\n")}`);
+});
+
+test("negative probes: validateVerifySkillMd catches bad frontmatter, phantom scripts, missing paths, and stripped boundaries", () => {
+  const validText = readFileSync(verifySkillPath, "utf8");
+  const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+  const scripts = pkg.scripts ?? {};
+
+  const badName = validateVerifySkillMd(validText.replace("name: verify", "name: other"), scripts);
+  assert.ok(
+    badName.some((e) => e.includes("name: verify")),
+    `Expected frontmatter name violation, got: ${badName.join("; ")}`,
+  );
+
+  const badScript = validateVerifySkillMd(
+    validText.replace("npm run check", "npm run phantom-verify"),
+    scripts,
+  );
+  assert.ok(
+    badScript.some((e) => e.includes("npm run phantom-verify")),
+    `Expected unknown script violation, got: ${badScript.join("; ")}`,
+  );
+
+  const badPath = validateVerifySkillMd(
+    validText.replace("scripts/verify-evidence.mjs", "scripts/does-not-exist.mjs"),
+    scripts,
+  );
+  assert.ok(
+    badPath.some((e) => e.includes("scripts/does-not-exist.mjs")),
+    `Expected missing path violation, got: ${badPath.join("; ")}`,
+  );
+
+  const strippedSafety = validateVerifySkillMd(
+    validText.replace(/explicit approval/gi, "auto"),
+    scripts,
+  );
+  assert.ok(
+    strippedSafety.some((e) => e.includes("explicit-approval")),
+    `Expected safety boundary violation, got: ${strippedSafety.join("; ")}`,
   );
 });
