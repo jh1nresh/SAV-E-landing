@@ -49,9 +49,42 @@ test("Suzuka leads the Pixar guide with the exhibition ticket still visible on a
   await expect(first).toContainText("鈴鹿");
   await expect(first).toHaveAttribute("href", /8302-suzuka/);
   const ticket = page.locator('[data-affiliate-subid="hero_travel_kaohsiung-mundo-pixar_klook_ticket_top"]');
-  await expect(ticket).toBeInViewport();
+  await expect(ticket).toBeInViewport({ ratio: 1 });
+  await expect(first).toHaveAttribute("data-affiliate-position", "0");
+  await expect(ticket).toHaveAttribute("data-affiliate-position", "1");
+  await expect(ticket).toHaveAttribute("rel", /sponsored/);
+  const amounts = await page.locator(".exhibit-prices strong").allTextContents();
+  expect(amounts).toHaveLength(2);
+  for (const [index, amount] of amounts.entries()) {
+    await expect(page.locator("#section-1 tbody tr").nth(index)).toContainText("Klook NT$" + amount);
+  }
   await expect(ticket).toContainText("皮克斯");
   await expect(ticket).toHaveAttribute("href", /228488-mundo-pixar/);
   await expect(first).toHaveAttribute("rel", /sponsored/);
   await expect(page.locator('[data-affiliate-subid="top_travel_kaohsiung-mundo-pixar_klook_ticket_top"]')).toHaveCount(1);
+});
+
+test("Ximen shows a photo, save action and usable directory before the notes with JS off", async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto("/metro/ximen");
+    const heading = page.locator("main h1");
+    expect(await heading.innerText()).toBe("西門站6號出口美食｜步行5分鐘內必吃、價格與地圖");
+    await expect(page.locator(".station-scene img")).toBeInViewport();
+    await expect(page.locator('[data-cta-label="save_map"]')).toBeInViewport({ ratio: 1 });
+    const directory = page.locator(".food-quick-index");
+    const first = directory.getByRole("link", { name: "阿宗麵線" });
+    await expect(first).toBeInViewport();
+    await expect(directory.locator("tbody a")).toHaveCount(5);
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      const table = directory.locator(".guide-table-scroll");
+      expect(await table.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+    await first.click();
+    await expect(page.locator("#shop-azong")).toBeFocused();
+  } finally {
+    await page.close();
+  }
 });

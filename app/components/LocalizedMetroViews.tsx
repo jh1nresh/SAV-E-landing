@@ -1,3 +1,4 @@
+import ReaderTitle from "./ReaderTitle";
 import MetroDirectory from "./MetroDirectory";
 import SectionMark from "./SectionMark";
 import { notFound } from "next/navigation";
@@ -1118,7 +1119,7 @@ export function LocalizedMetroStationView({
         style={{ "--metro-track": trackAccent } as CSSProperties}
       >
         <div className="detail-intro">
-        <h1 className="guide-title">{heading}</h1>
+        <h1 className="guide-title"><ReaderTitle title={heading} /></h1>
         <p className="guide-lead food-intro">{intro}</p>
 
         <div className="food-meta-chips">

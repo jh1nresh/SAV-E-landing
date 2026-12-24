@@ -1,3 +1,4 @@
+import ReaderTitle from "../../../components/ReaderTitle";
 import { localizedUI, postLabels, type LocaleQuery } from "../../../components/local-ui";
 import { notFound } from "next/navigation";
 import {
@@ -295,7 +296,7 @@ export default async function PostPage(props: Props) {
         <header className="guide-header">
           <div className="detail-intro">
           <p className="guide-eyebrow">{labels.area(post.region)} · {labels.area(post.city)}{international && " · "+text("繁體中文","Traditional Chinese","繁体字中国語","중국어 번체")}</p>
-          <h1 lang={lang==="zh-Hans"?lang:"zh-Hant"} className="guide-title">{local(seo?.title ?? (titleInBody ? firstLine : post.title))}</h1>
+          <h1 lang={lang==="zh-Hans"?lang:"zh-Hant"} className="guide-title"><ReaderTitle title={local(seo?.title ?? (titleInBody ? firstLine : post.title))} /></h1>
           <p className="guide-small">
             <a href={link("/about")}>Jhin · Savvy</a> · @savvysave_ ·{" "}
             <time dateTime={post.date}>{international?post.date:postDate(post.date)}</time>

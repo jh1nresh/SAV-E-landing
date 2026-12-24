@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import {
   getAffiliatesForPage,
   type AffiliateItem,
@@ -17,6 +18,7 @@ export type BookingCtaProps = {
   variant?: "card" | "pill" | "footer";
   subIdPrefix?: string;
   offers?: AffiliateItem[];
+  ticketPill?: { subId: string; intro: React.ReactNode; label: string };
   showReassurance?: boolean;
   featuredMerchant?: AffiliateMerchant;
 };
@@ -146,6 +148,7 @@ export default function BookingCta({
   variant = "card",
   subIdPrefix,
   offers,
+  ticketPill,
   showReassurance = true,
   featuredMerchant,
 }: BookingCtaProps) {
@@ -211,7 +214,8 @@ export default function BookingCta({
             const actionText =
               item.ctaText?.trim() || fallbackCtaText(item.merchant, locale);
 
-            return (
+            const ticket = ticketPill?.subId === item.subId ? ticketPill : undefined;
+            const link = (
               <a
                 key={item.subId}
                 className={
@@ -235,12 +239,21 @@ export default function BookingCta({
                     {pickLang(TOP_PICK, locale)}
                   </span>
                 )}
-                <span className="booking-cta__pill-label">{item.label}</span>
-                <span className="booking-cta__pill-action">
-                  {actionText} <span aria-hidden="true">↗</span>
-                </span>
+                {ticket ? (
+                  <span className="booking-cta__ticket">{ticket.label} <span aria-hidden="true">↗</span></span>
+                ) : (
+                  <>
+                    <span className="booking-cta__pill-label">{item.label}</span>
+                    <span className="booking-cta__pill-action">
+                      {actionText} <span aria-hidden="true">↗</span>
+                    </span>
+                  </>
+                )}
               </a>
             );
+            return ticket
+              ? <Fragment key={item.subId}>{ticket.intro}{link}</Fragment>
+              : link;
           })}
         </div>
       ) : (
