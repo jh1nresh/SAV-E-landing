@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   OPTION_A_REQUIRED_ROUTES,
   checkAppRouterCoverage,
+  checkAppShowcaseIsolation,
   checkHomepageBundleIsolation,
   checkPlannerDataContracts,
   checkPublicAssetRefs,
@@ -445,6 +446,10 @@ test("Option A App-Router coverage, root / parity, sitemap/markdown coverage, an
   assert.equal(liveIsolation.ok, true, `Homepage bundle boundary violation:\n${liveIsolation.errors.join("\n")}`);
   assert.ok(liveIsolation.filesChecked >= 5, `expected >= 5 checked homepage files, got ${liveIsolation.filesChecked}`);
 
+  const liveAppIsolation = checkAppShowcaseIsolation(repoRoot);
+  assert.equal(liveAppIsolation.ok, true, `/app showcase isolation violation:\n${liveAppIsolation.errors.join("\n")}`);
+  assert.ok(liveAppIsolation.filesChecked >= 5, `expected >= 5 checked /app files, got ${liveAppIsolation.filesChecked}`);
+
   // All 10 Option A routes exist in sitemap.ts and return non-empty markdownFor()
   const sitemapPathnames = new Set(sitemapMod.default().map((e) => new URL(e.url).pathname));
   for (const route of OPTION_A_REQUIRED_ROUTES) {
@@ -468,7 +473,11 @@ test("Option A App-Router coverage, root / parity, sitemap/markdown coverage, an
     );
     writeFileSync(
       join(dir, "app/components/Helper.tsx"),
-      'import { ExploreClient } from "../explore/ExploreClient";\nexport const Helper = ExploreClient;\n',
+      'import { ExploreClient } from "../explore/ExploreClient";\nimport AskSavvyMap from "./AskSavvyMap";\nexport const Helper = [ExploreClient, AskSavvyMap];\n',
+    );
+    writeFileSync(
+      join(dir, "app/app/page.tsx"),
+      'import AskSavvyHome from "../components/AskSavvyHome";\nexport default function App() { return <AskSavvyHome />; }\n',
     );
     writeFileSync(
       join(dir, "proxy.ts"),
@@ -513,6 +522,11 @@ export default nextConfig;
     const isoProbe = checkHomepageBundleIsolation(dir);
     assert.equal(isoProbe.ok, false);
     assert.ok(isoProbe.errors.some((e) => e.includes("Helper.tsx") && e.includes("ExploreClient")));
+    assert.ok(isoProbe.errors.some((e) => e.includes("Helper.tsx") && e.includes("AskSavvyMap")));
+
+    const appIsoProbe = checkAppShowcaseIsolation(dir);
+    assert.equal(appIsoProbe.ok, false);
+    assert.ok(appIsoProbe.errors.some((e) => e.includes("app/app/page.tsx") && e.includes("AskSavvyHome")));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

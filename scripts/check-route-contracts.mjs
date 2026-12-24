@@ -409,7 +409,22 @@ const HOME_ENTRYPOINT_FILES = [
 ];
 
 const HOME_BANNED_IMPORT_RE =
-  /(?:^|\/)(?:ExploreClient|ExplorePlannerPanel|TrustLensStage|InteractivePhotoMap|interactive-photo-map\.css|leaflet(?:\/.*)?|social-places\.public\.json)(?:\.(?:ts|tsx|js|jsx|mjs|cjs))?$/;
+  /(?:^|\/)(?:ExploreClient|ExplorePlannerPanel|TrustLensStage|ExploreHomeView|AppShowcasePage|LandingClient|InteractivePhotoMap|interactive-photo-map\.css|leaflet(?:\/.*)?|social-places\.public\.json|lib\/social-places|lib\/home-curated)(?:\.(?:ts|tsx|js|jsx|mjs|cjs))?$/;
+
+// Interactive map chunks on the homepage must be lazy-loaded via next/dynamic after interaction,
+// never statically imported into the initial SSR homepage graph.
+const HOME_BANNED_STATIC_ONLY_RE = /(?:^|\/)AskSavvyMap(?:\.(?:ts|tsx|js|jsx|mjs|cjs))?$/;
+
+const APP_ENTRYPOINT_FILES = [
+  "app/app/page.tsx",
+  "app/zh-cn/app/page.tsx",
+  "app/en/app/page.tsx",
+  "app/ja/app/page.tsx",
+  "app/ko/app/page.tsx",
+];
+
+const APP_BANNED_ASK_SAVVY_IMPORT_RE =
+  /(?:^|\/)(?:AskSavvy[A-Za-z0-9_-]*|ask-savvy-[A-Za-z0-9_-]*)(?:\.(?:ts|tsx|js|jsx|mjs|cjs|css))?$/;
 
 function resolveLocalAppImport(fromFile, specifier) {
   if (!specifier.startsWith("./") && !specifier.startsWith("../")) return null;
@@ -469,9 +484,9 @@ export function checkHomepageBundleIsolation(rootDir) {
       const specifier = m[2];
       if (isTypeOnly) continue;
       const line = lineNumberAt(src, m.index + (m[0].startsWith("\n") || m[0].startsWith("\r") ? 1 : 0));
-      if (HOME_BANNED_IMPORT_RE.test(specifier)) {
+      if (HOME_BANNED_IMPORT_RE.test(specifier) || HOME_BANNED_STATIC_ONLY_RE.test(specifier)) {
         errors.push(
-          `${rel}:${line}: homepage SSR bundle boundary violation — must not import "${specifier}" (via ${chain.join(" -> ")})`,
+          `${rel}:${line}: homepage SSR bundle boundary violation — must not statically import "${specifier}" (via ${chain.join(" -> ")})`,
         );
         continue;
       }
@@ -489,6 +504,75 @@ export function checkHomepageBundleIsolation(rootDir) {
         errors.push(
           `${rel}:${line}: homepage SSR bundle boundary violation — must not dynamically load "${specifier}" (via ${chain.join(" -> ")})`,
         );
+      }
+    }
+  }
+
+  return { ok: errors.length === 0, filesChecked: visited.size, errors };
+}
+
+/**
+ * Enforce /app showcase isolation boundary:
+ * Neither `/app` nor any localized `/<locale>/app` page nor any app/ module transitively
+ * imported by them (statically or dynamically) may import Ask Savvy homepage components,
+ * styles, or data/logic modules.
+ */
+export function checkAppShowcaseIsolation(rootDir) {
+  const root = resolve(rootDir);
+  const appRoot = join(root, "app");
+  const errors = [];
+  const visited = new Set();
+  const queue = [];
+
+  for (const rel of APP_ENTRYPOINT_FILES) {
+    const abs = join(root, rel);
+    if (existsSync(abs)) {
+      queue.push({ abs, chain: [rel] });
+    }
+  }
+
+  const staticImportRe =
+    /(?:^|\r?\n)[ \t]*import\s+(?:(type\b)[\s\S]*?from\s*|[\s\S]*?\bfrom\s*)?["']([^"']+)["']/g;
+  const dynamicImportRe = /\b(?:import|require)\s*\(\s*["']([^"']+)["']\s*\)/g;
+
+  while (queue.length > 0) {
+    const { abs, chain } = queue.shift();
+    if (visited.has(abs)) continue;
+    visited.add(abs);
+
+    const rel = toPosix(relative(root, abs));
+    const src = readFileSync(abs, "utf8");
+
+    staticImportRe.lastIndex = 0;
+    let m;
+    while ((m = staticImportRe.exec(src)) !== null) {
+      const specifier = m[2];
+      const line = lineNumberAt(src, m.index + (m[0].startsWith("\n") || m[0].startsWith("\r") ? 1 : 0));
+      if (APP_BANNED_ASK_SAVVY_IMPORT_RE.test(specifier)) {
+        errors.push(
+          `${rel}:${line}: /app showcase isolation violation — must not import Ask Savvy module "${specifier}" (via ${chain.join(" -> ")})`,
+        );
+        continue;
+      }
+      const resolvedTarget = resolveLocalAppImport(abs, specifier);
+      if (resolvedTarget && resolvedTarget.startsWith(appRoot + "/") && !visited.has(resolvedTarget)) {
+        queue.push({ abs: resolvedTarget, chain: [...chain, toPosix(relative(root, resolvedTarget))] });
+      }
+    }
+
+    dynamicImportRe.lastIndex = 0;
+    while ((m = dynamicImportRe.exec(src)) !== null) {
+      const specifier = m[1];
+      const line = lineNumberAt(src, m.index);
+      if (APP_BANNED_ASK_SAVVY_IMPORT_RE.test(specifier)) {
+        errors.push(
+          `${rel}:${line}: /app showcase isolation violation — must not dynamically load Ask Savvy module "${specifier}" (via ${chain.join(" -> ")})`,
+        );
+        continue;
+      }
+      const resolvedTarget = resolveLocalAppImport(abs, specifier);
+      if (resolvedTarget && resolvedTarget.startsWith(appRoot + "/") && !visited.has(resolvedTarget)) {
+        queue.push({ abs: resolvedTarget, chain: [...chain, toPosix(relative(root, resolvedTarget))] });
       }
     }
   }
@@ -875,6 +959,7 @@ export function runRouteContractChecks(rootDir) {
   const parity = checkRouteHeaderParity(rootDir);
   const appCoverage = checkAppRouterCoverage(rootDir);
   const homeIsolation = checkHomepageBundleIsolation(rootDir);
+  const appIsolation = checkAppShowcaseIsolation(rootDir);
   const contentLinks = checkContentInternalLinks(rootDir);
   const plannerRetirement = checkRetiredPlannerContracts(rootDir);
   const plannerLinks = checkRetiredPlannerLinks(rootDir);
@@ -885,6 +970,7 @@ export function runRouteContractChecks(rootDir) {
     ...parity.errors,
     ...appCoverage.errors,
     ...homeIsolation.errors,
+    ...appIsolation.errors,
     ...contentLinks.errors,
     ...plannerRetirement.errors,
     ...plannerLinks.errors,
@@ -898,6 +984,7 @@ export function runRouteContractChecks(rootDir) {
     checkedRoutes: parity.checkedRoutes,
     staticRoutesChecked: appCoverage.staticRoutesChecked,
     homeBoundaryFilesChecked: homeIsolation.filesChecked,
+    appBoundaryFilesChecked: appIsolation.filesChecked,
     contentLinksChecked: contentLinks.linksChecked,
     plannerGuidesChecked: plannerData.guidesChecked,
     plannerScenesChecked: plannerData.scenesChecked,
@@ -919,7 +1006,7 @@ if (isCli) {
     process.exit(1);
   }
   console.log(
-    `check-route-contracts: ok (${result.refsChecked} asset refs across ${result.filesScanned} files, ${result.checkedRoutes} cacheable route contracts, ${result.staticRoutesChecked} static App Router pages, ${result.homeBoundaryFilesChecked} home bundle-boundary files, ${result.contentLinksChecked} internal content links, ${result.plannerGuidesChecked} planner guides, ${result.plannerScenesChecked} pocket-city scenes)`,
+    `check-route-contracts: ok (${result.refsChecked} asset refs across ${result.filesScanned} files, ${result.checkedRoutes} cacheable route contracts, ${result.staticRoutesChecked} static App Router pages, ${result.homeBoundaryFilesChecked} home bundle-boundary files, ${result.appBoundaryFilesChecked} app isolation files, ${result.contentLinksChecked} internal content links, ${result.plannerGuidesChecked} planner guides, ${result.plannerScenesChecked} pocket-city scenes)`,
   );
   // Stop before any statement appended after this call can run.
   process.exit(0);
