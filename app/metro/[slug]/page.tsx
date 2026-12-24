@@ -53,6 +53,7 @@ import {
   stationNameEn,
 } from '../../../lib/metro-guide.mjs';
 import { findSocialPlaceForMetroShop } from '../../../lib/social-places';
+import SaveMapCta from '../../components/SaveMapCta';
 import BookingCta from '../../components/BookingCta';
 import EmailCaptureBar from '../../components/EmailCaptureBar';
 import ShanghaiPlanningHub from '../../components/ShanghaiPlanningHub';
@@ -585,6 +586,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
           <LocalizedText zh={editorial.intro} zhHans={editorial.intro} en={tagline ? '' : enIntro} ja={tagline ? '' : enIntro} ko={tagline ? '' : enIntro} />
         </p>
       )}
+      {slug === "ximen" && <SaveMapCta hint="把想吃的店存進 Savvy 地圖，從西門站出來就能找附近美食。" />}
       <div className="food-meta-chips" aria-label="本站重點速覽">
         <span className="food-meta-chip">
           <LocalizedText
@@ -905,7 +907,8 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
       surface="metro"
       slug={slug}
       variant="pill"
-      title={shanghai ? '上海這站周邊住宿、門票與上網' : '台北溫泉、樂園、近郊一日遊與住宿優惠'}
+      showReassurance={slug !== 'ximen'}
+      title={slug === 'ximen' ? '逛西門町前，先找行李寄放點' : shanghai ? '上海這站周邊住宿、門票與上網' : '台北溫泉、樂園、近郊一日遊與住宿優惠'}
     />
 
     {station.shops.length > 2 && (

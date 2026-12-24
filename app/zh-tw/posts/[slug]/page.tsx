@@ -16,6 +16,7 @@ import { hasCustomPostAffiliates } from "../../../../lib/affiliates";
 import { getFoodStations, getShanghaiFoodStations } from "../../../../lib/metro";
 import { SITE_ORIGIN } from "../../../../lib/site-content";
 import { guideHeading, safeJsonLd } from "../../../../lib/metro-guide.mjs";
+import SaveMapCta from "../../../components/SaveMapCta";
 import BookingCta from "../../../components/BookingCta";
 import EmailCaptureBar from "../../../components/EmailCaptureBar";
 import DetailCover from "../../../components/DetailCover";
@@ -245,6 +246,7 @@ export default async function PostPage(props: Props) {
     ],
   };
 
+  const winterFood = lang === "zh-Hant" && ["taipei-lamb-hot-pot-top-6", "taipei-sesame-oil-chicken-top-6"].includes(post.slug);
   const customCtaTitle =
     post.slug === "taipei-coffee-festival-top-10"
       ? "線上購票"
@@ -306,6 +308,7 @@ export default async function PostPage(props: Props) {
           <h2 id="post-tldr-heading">{text("快速看重點", "Key takeaways", "ポイント", "핵심 요약")}</h2>
           <p className="guide-lead" lang={lang==="zh-Hans"?lang:"zh-Hant"}>{local(tldr)}</p>
         </section>
+        {winterFood && <SaveMapCta hint="把想吃的店存進 Savvy 地圖，下次聚餐就能找附近的選擇。" />}
         {entries.length >= 3 && (
           <section className="guide-section" aria-labelledby="post-summary-table-heading">
             <h2 id="post-summary-table-heading">{text("完整名單速查表","At a glance","一覧","한눈에 보기")} ({entries.length})</h2>
@@ -347,7 +350,11 @@ export default async function PostPage(props: Props) {
         )}
         <div className="guide-section">
           {bodyBeforeCta.map((paragraph, index) => renderParagraph(paragraph, `before-${index}`))}
-          {showMidArticleCta && (
+          {winterFood && (
+            <BookingCta surface="post" slug={post.slug} featuredMerchant="kkday"
+              title="查台北餐券與適用餐廳" subIdPrefix="inline" />
+          )}
+          {showMidArticleCta && !winterFood && (
             <BookingCta locale={lang} surface="post" slug={post.slug} variant="pill" title={inlineCtaTitle} />
           )}
           {bodyAfterCta.map((paragraph, index) => renderParagraph(paragraph, `after-${index}`))}
@@ -380,7 +387,7 @@ export default async function PostPage(props: Props) {
         <a href={post.url}>{labels.source} ↗</a>
       </nav>
       {!hasCustomCta && (
-        <BookingCta locale={lang} surface="post" slug={post.slug} variant="footer" />
+        <BookingCta locale={lang} surface="post" slug={post.slug} variant="footer" showReassurance={!winterFood} />
       )}
       <EmailCaptureBar source="post-footer" guideSlug={post.slug} city={post.city} pagePath={postPath(post)} lang={lang} />
       {relatedPosts.length > 0 && (

@@ -16,6 +16,9 @@ export type BookingCtaProps = {
   locale?: AffiliateLocale;
   variant?: "card" | "pill" | "footer";
   subIdPrefix?: string;
+  offers?: AffiliateItem[];
+  showReassurance?: boolean;
+  featuredMerchant?: AffiliateMerchant;
 };
 
 type ExtendedAffiliateItem = AffiliateItem & {
@@ -142,13 +145,31 @@ export default function BookingCta({
   locale = "zh-Hant",
   variant = "card",
   subIdPrefix,
+  offers,
+  showReassurance = true,
+  featuredMerchant,
 }: BookingCtaProps) {
-  const items = getAffiliatesForPage(surface, slug, {
+  const items = offers ?? getAffiliatesForPage(surface, slug, {
     locale,
     ...(subIdPrefix ? { subIdPrefix } : {}),
   }) as ExtendedAffiliateItem[];
   if (items.length === 0) return null;
 
+  if (featuredMerchant) {
+    const item = items.find(offer => offer.merchant === featuredMerchant);
+    if (!item) return null;
+    return (
+      <div className="guide-action">
+        <a className="guide-button" href={item.href} target="_blank" rel="nofollow sponsored noopener noreferrer"
+          data-affiliate-subid={item.subId} data-affiliate-merchant={item.merchant}
+          data-affiliate-surface={surface} data-affiliate-slug={slug}
+          data-affiliate-variant="featured" data-affiliate-position={0} data-affiliate-label={item.label}>
+          {title ?? item.label} ↗
+        </a>
+        <small>{item.merchantLabel} · {pickLang(DISCLOSURE, locale)}</small>
+      </div>
+    );
+  }
   const heading = title ?? DEFAULT_TITLES[locale][surface];
   const headingId = `booking-cta-${surface}-${slug}-${locale}-${variant}`.replace(/[^a-zA-Z0-9_-]/g, "-");
   const hasExplicitPrimary = items.some((item) => item.primary === true);
@@ -174,9 +195,11 @@ export default function BookingCta({
         <h2 className="booking-cta__title" id={headingId}>
           {heading}
         </h2>
-        <span className="booking-cta__reassurance">
-          {pickLang(REASSURANCE, locale)}
-        </span>
+        {showReassurance && (
+          <span className="booking-cta__reassurance">
+            {pickLang(REASSURANCE, locale)}
+          </span>
+        )}
       </div>
 
       {variant === "pill" ? (
