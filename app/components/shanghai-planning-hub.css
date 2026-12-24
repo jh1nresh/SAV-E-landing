@@ -1,0 +1,259 @@
+/* Shanghai Content -> Monetization Internal-Linking Hub (DESIGN.md Gallery White / Obsidian tokens) */
+
+.sh-funnel {
+  margin-block: 36px;
+  padding: clamp(20px, 3vw, 28px);
+  border: 1px solid var(--sakura-line, #e4e4e7);
+  border-radius: 16px;
+  background: var(--sakura-paper, #ffffff);
+  box-shadow: 0 2px 10px rgba(17, 17, 17, 0.04);
+}
+
+.sh-funnel__head {
+  margin-bottom: 18px;
+}
+
+.sh-funnel__eyebrow {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-accent, #c93b1e);
+}
+
+.sh-funnel__heading {
+  margin: 0 0 8px;
+  font-size: clamp(1.2rem, 2.2vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--sakura-ink, #111111);
+  text-wrap: balance;
+}
+
+.sh-funnel__lead {
+  margin: 0;
+  max-width: 66ch;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: var(--sakura-muted, #6e6e73);
+}
+
+.sh-funnel__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.sh-funnel__card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--sakura-line, #e4e4e7);
+  border-radius: 12px;
+  background: var(--sakura-surface, #f4f4f5);
+  color: var(--sakura-ink, #111111);
+  text-decoration: none;
+  transition:
+    border-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.sh-funnel__card:focus-visible,
+.sh-funnel__chip:focus-visible {
+  outline: 2.5px solid var(--sakura-focus, #c93b1e);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sh-funnel__card:hover {
+    border-color: var(--sakura-ink, #111111);
+    background: var(--sakura-paper, #ffffff);
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
+}
+
+.sh-funnel__tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--sakura-muted, #6e6e73);
+}
+
+.sh-funnel__title {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--sakura-ink, #111111);
+  overflow-wrap: break-word;
+}
+
+.sh-funnel__summary {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--sakura-muted, #6e6e73);
+}
+
+.sh-funnel__cta {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--sakura-ink, #111111);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sh-funnel__card:hover .sh-funnel__cta {
+    color: var(--ink-accent, #c93b1e);
+  }
+}
+
+.sh-funnel__more {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--sakura-line, #e4e4e7);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sh-funnel__more-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--sakura-muted, #6e6e73);
+}
+
+.sh-funnel__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sh-funnel__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--sakura-line, #e4e4e7);
+  border-radius: 9999px;
+  background: var(--sakura-paper, #ffffff);
+  color: var(--sakura-ink, #111111);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    border-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sh-funnel__chip:hover {
+    border-color: var(--sakura-ink, #111111);
+    color: var(--ink-accent, #c93b1e);
+    background: var(--sakura-surface, #f4f4f5);
+    text-decoration: none;
+  }
+}
+
+:root[data-theme="dark"] .sh-funnel {
+  background: var(--sakura-paper, #141414);
+  border-color: var(--sakura-line, rgba(255, 255, 255, 0.11));
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .sh-funnel__card {
+  background: var(--sakura-canvas, #0a0a0a);
+  border-color: var(--sakura-line, rgba(255, 255, 255, 0.11));
+}
+
+:root[data-theme="dark"] .sh-funnel__chip {
+  background: var(--sakura-canvas, #0a0a0a);
+  border-color: var(--sakura-line, rgba(255, 255, 255, 0.11));
+}
+
+@media (max-width: 680px) {
+  .sh-funnel {
+    margin-block: 24px;
+    padding: 16px;
+  }
+
+  .sh-funnel__head {
+    margin-bottom: 12px;
+  }
+
+  .sh-funnel__lead {
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+
+  .sh-funnel__grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .sh-funnel__card {
+    padding: 11px 13px;
+    gap: 3px;
+  }
+
+  .sh-funnel__title {
+    font-size: 0.92rem;
+    line-height: 1.35;
+  }
+
+  .sh-funnel__summary {
+    font-size: 0.82rem;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .sh-funnel__cta {
+    display: none;
+  }
+
+  .sh-funnel--compact .sh-funnel__lead,
+  .sh-funnel--compact .sh-funnel__summary {
+    display: none;
+  }
+
+  .sh-funnel--compact .sh-funnel__card {
+    padding: 9px 12px;
+  }
+
+  .sh-funnel__more {
+    margin-top: 10px;
+    padding-top: 10px;
+    gap: 6px;
+  }
+
+  .sh-funnel__links {
+    gap: 6px;
+  }
+
+  .sh-funnel__chip {
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-funnel__card,
+  .sh-funnel__chip {
+    transition: none;
+  }
+
+  .sh-funnel__card:hover {
+    transform: none;
+  }
+}

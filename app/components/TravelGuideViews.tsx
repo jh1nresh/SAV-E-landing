@@ -39,7 +39,9 @@ import { toZhHans } from "../../lib/zh-convert.mjs";
 import BookingCta from "./BookingCta";
 import MobileStickyTicketBar from "./MobileStickyTicketBar";
 import PostGallery from "./PostGallery";
+import ShanghaiPlanningHub from "./ShanghaiPlanningHub";
 import TestList from "../TestList";
+import { isShanghaiTravelGuide } from "../../lib/shanghai-funnel.mjs";
 import { getAppCtaCopy } from "../../lib/release-state.mjs";
 import { APP_STORE_URL } from "../site";
 import {
@@ -1375,6 +1377,13 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
         </div>
         </div>
       </article>
+      {isShanghaiTravelGuide(guide) && (
+        <ShanghaiPlanningHub
+          currentPath={travelPathForLocale(guide.slug, locale)}
+          currentSlug={guide.slug}
+          locale={locale}
+        />
+      )}
       <BookingCta
         surface="travel"
         slug={guide.slug}
