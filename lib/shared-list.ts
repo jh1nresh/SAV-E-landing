@@ -365,7 +365,10 @@ export function buildAttributedListAppStoreUrl(
   providerToken?: string,
 ): string {
   const resolvedProvider =
-    providerToken ?? process.env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN ?? undefined;
+    providerToken?.trim() ||
+    process.env.NEXT_PUBLIC_APPLE_APP_STORE_PROVIDER_TOKEN?.trim() ||
+    process.env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN?.trim() ||
+    undefined;
   const attribution = {
     utm_source: query.utmSource ?? query.ref ?? "shared_list",
     ...(query.utmMedium ? { utm_medium: query.utmMedium } : {}),

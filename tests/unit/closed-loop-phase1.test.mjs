@@ -245,6 +245,41 @@ test("/list SSR resolves short-code (?c=), renders OG + app-clip-display=card + 
   assert.match(html, /name="website"/);
 });
 
+test("buildAttributedListAppStoreUrl resolves NEXT_PUBLIC_APPLE_APP_STORE_PROVIDER_TOKEN with fallback to NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN", () => {
+  const savedApple = process.env.NEXT_PUBLIC_APPLE_APP_STORE_PROVIDER_TOKEN;
+  const savedLegacy = process.env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN;
+  const base = "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556";
+  const query = parseSharedListQuery(
+    new URLSearchParams({ utm_source: "threads", utm_campaign: "taipei_coffee" }),
+  );
+  const cases = [
+    { name: "apple env only", apple: "126789012", legacy: undefined, arg: undefined, expectedPt: "126789012" },
+    { name: "apple env beats legacy env", apple: " 126789012 ", legacy: "98765432", arg: undefined, expectedPt: "126789012" },
+    { name: "blank apple env falls back to legacy env", apple: "   ", legacy: " 98765432 ", arg: undefined, expectedPt: "98765432" },
+    { name: "explicit arg overrides both envs", apple: "126789012", legacy: "98765432", arg: "55443322", expectedPt: "55443322" },
+    { name: "invalid token omitted safely", apple: "bad-pt", legacy: undefined, arg: undefined, expectedPt: null },
+  ];
+
+  try {
+    for (const tc of cases) {
+      if (tc.apple === undefined) delete process.env.NEXT_PUBLIC_APPLE_APP_STORE_PROVIDER_TOKEN;
+      else process.env.NEXT_PUBLIC_APPLE_APP_STORE_PROVIDER_TOKEN = tc.apple;
+      if (tc.legacy === undefined) delete process.env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN;
+      else process.env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN = tc.legacy;
+
+      const parsed = new URL(buildAttributedListAppStoreUrl(base, query, "List99", tc.arg));
+      assert.equal(parsed.searchParams.get("pt"), tc.expectedPt, tc.name);
+      assert.equal(parsed.searchParams.get("ct"), "threads_taipei_coffee", tc.name);
+      assert.equal(parsed.searchParams.get("mt"), "8", tc.name);
+    }
+  } finally {
+    if (savedApple === undefined) delete process.env.NEXT_PUBLIC_APPLE_APP_STORE_PROVIDER_TOKEN;
+    else process.env.NEXT_PUBLIC_APPLE_APP_STORE_PROVIDER_TOKEN = savedApple;
+    if (savedLegacy === undefined) delete process.env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN;
+    else process.env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN = savedLegacy;
+  }
+});
+
 test("/list SSR enforces consistent ?d= token budget: <= MAX_LIST_TOKEN_CHARS preserves d everywhere, > limit degrades explicitly without dropping d on a success page", async () => {
   assert.equal(MAX_LIST_TOKEN_CHARS, 7600);
 
