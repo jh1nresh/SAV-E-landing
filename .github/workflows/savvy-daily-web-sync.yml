@@ -23,26 +23,49 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Verify SAVVY_AUTOMATION_PAT is configured
+      - name: Mint short-lived GitHub App token (preferred — reuses repo APP_ID / APP_PRIVATE_KEY)
+        id: app-token
+        if: ${{ vars.APP_ID != '' }}
+        uses: actions/create-github-app-token@67018539274d69449ef7c02e8e71183d1719ab42 # v2.1.4
+        continue-on-error: true
+        with:
+          app-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: |
+            ${{ github.event.repository.name }}
+            savvy-content-ops
+
+      - name: Resolve automation token (GitHub App token or SAVVY_AUTOMATION_PAT fallback)
+        id: auth
         env:
-          PAT: ${{ secrets.SAVVY_AUTOMATION_PAT }}
+          APP_TOKEN: ${{ steps.app-token.outputs.token }}
+          PAT_TOKEN: ${{ secrets.SAVVY_AUTOMATION_PAT }}
         run: |
-          if [ -z "$PAT" ]; then
-            echo "::error::Missing repository secret SAVVY_AUTOMATION_PAT (needed to read private jh1nresh/savvy-content-ops and open PRs that trigger CI + auto-merge)."
+          if [ -n "$APP_TOKEN" ]; then
+            echo "::add-mask::$APP_TOKEN"
+            echo "token=$APP_TOKEN" >> "$GITHUB_OUTPUT"
+            echo "Using short-lived GitHub App token (APP_ID=${{ vars.APP_ID }})."
+          elif [ -n "$PAT_TOKEN" ]; then
+            echo "::add-mask::$PAT_TOKEN"
+            echo "token=$PAT_TOKEN" >> "$GITHUB_OUTPUT"
+            echo "Using SAVVY_AUTOMATION_PAT fallback."
+          else
+            echo "::error::No usable automation token. Grant GitHub App (${{ vars.APP_ID }}) access to jh1nresh/savvy-content-ops (preferred), or set repository secret SAVVY_AUTOMATION_PAT."
             exit 1
           fi
 
       - name: Checkout SAV-E-landing
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          token: ${{ secrets.SAVVY_AUTOMATION_PAT }}
+          token: ${{ steps.auth.outputs.token }}
           fetch-depth: 0
 
       - name: Checkout private savvy-content-ops
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: jh1nresh/savvy-content-ops
-          token: ${{ secrets.SAVVY_AUTOMATION_PAT }}
+          token: ${{ steps.auth.outputs.token }}
           path: .savvy-ops
           fetch-depth: 1
           persist-credentials: false
@@ -69,7 +92,7 @@ jobs:
 
       - name: Validate and sync new packs to content-only PR
         env:
-          GH_TOKEN: ${{ secrets.SAVVY_AUTOMATION_PAT }}
+          GH_TOKEN: ${{ steps.auth.outputs.token }}
           DRY_RUN: ${{ inputs.dry_run || false }}
         run: |
           ARGS=(--output-dir .savvy-ops)
