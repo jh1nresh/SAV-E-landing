@@ -184,7 +184,7 @@ export default async function VerifiedPlacePage({
   const localizedSeo = buildLocalizedPlaceSeo({ place, city, meta, lang, facts: structured });
   const verifiedTransit = structured.transitInfo.transit;
   const nearbyMetroSlug = structured.transitInfo.metroSlug;
-  const nearbyMetroName = structured.transitInfo.nearestStation?.nameZh ?? null;
+  const nearbyMetroName = structured.transitInfo.metroStation?.nameZh ?? null;
   const nearbyMetroHref = nearbyMetroSlug ? `${metroHref(lang)}/${nearbyMetroSlug}` : null;
   const precLabel =
     EXPLORE_PRECISION_LABELS[place.coord_precision] ?? EXPLORE_PRECISION_LABELS.street;

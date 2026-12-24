@@ -33,6 +33,7 @@ export interface PlaceTransitResolution {
   distanceMeters: number | null;
   walkMinutes: number | null;
   metroSlug: string | null;
+  metroStation: VerifiedTaiwanStation | null;
   reason?: string;
 }
 

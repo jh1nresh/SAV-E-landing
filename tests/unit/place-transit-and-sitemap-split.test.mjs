@@ -301,10 +301,23 @@ test("full-pack & gazetteer invariants: all 7,166 places have 0 invalid transit 
     }
   }
 
-  // Every non-null metroSlug in TAIWAN_VERIFIED_STATIONS must exist in app/metro/metro.public.json
+  // Every non-null metroSlug in TAIWAN_VERIFIED_STATIONS must exist in app/metro/metro.public.json,
+  // and NO verified operating station name or alias may ever be false-flagged by isBogusOrDefunctTransitText.
   const metroJson = JSON.parse(readFileSync(join(repoRoot, "app/metro/metro.public.json"), "utf8"));
   const validMetroSlugs = new Set(metroJson.foodStations.map((s) => s.slug));
   for (const st of transitMod.TAIWAN_VERIFIED_STATIONS) {
+    assert.equal(
+      transitMod.isBogusOrDefunctTransitText(`${st.nameZh}步行約 3 分鐘`),
+      false,
+      `verified station ${st.id} (${st.nameZh}) was false-flagged by isBogusOrDefunctTransitText`,
+    );
+    for (const alias of st.aliases) {
+      assert.equal(
+        transitMod.isBogusOrDefunctTransitText(`${alias}步行約 3 分鐘`),
+        false,
+        `verified station alias ${st.id} (${alias}) was false-flagged by isBogusOrDefunctTransitText`,
+      );
+    }
     if (st.metroSlug) {
       assert.ok(
         validMetroSlugs.has(st.metroSlug),
@@ -313,7 +326,25 @@ test("full-pack & gazetteer invariants: all 7,166 places have 0 invalid transit 
     }
   }
 
-  // Tier-3 directory hydration also strips bogus stations like 張ㄏ襪車站
+  // Metro link label parity: whenever metroSlug is emitted, metroStation.metroSlug MUST match it (Codex P2)
+  for (const place of pack.places) {
+    const res = transitMod.validateAndResolvePlaceTransit(place);
+    if (res.metroSlug) {
+      assert.equal(
+        res.metroStation?.metroSlug,
+        res.metroSlug,
+        `${place.savvy_place_id}: metroStation (${res.metroStation?.nameZh}) does not match metroSlug "${res.metroSlug}"`,
+      );
+    }
+  }
+  const badong = socialPlacesMod.getVerifiedSocialPlaceBySlug("svp_taipei_poi_4b3677da");
+  if (badong) {
+    const badongRes = transitMod.validateAndResolvePlaceTransit(badong);
+    assert.equal(badongRes.metroSlug, "xiaonanmen");
+    assert.equal(badongRes.metroStation?.nameZh, "捷運小南門站");
+  }
+
+  // Tier-3 directory hydration strips bogus stations while preserving real stations like 三多商圈站 & 科技大樓站 (Codex P2)
   const changhuaSearch = placesDirMod.searchPlacesDirectory({ q: "彰化", city: "changhua", limit: 20 });
   for (const dirPlace of changhuaSearch.places) {
     assert.equal(
@@ -322,6 +353,12 @@ test("full-pack & gazetteer invariants: all 7,166 places have 0 invalid transit 
       `directory place ${dirPlace.savvy_place_id} leaked bogus transit: ${dirPlace.nearest_transit}`,
     );
   }
+  const sanduoEntry = placesDirMod.getDirectoryEntryById("svp_kaohsiung_cat_33da211793");
+  assert.ok(sanduoEntry, "expected Cold Stone Sanduo directory entry");
+  assert.match(sanduoEntry.transit ?? "", /三多商圈站/);
+  assert.equal(transitMod.isBogusOrDefunctTransitText("捷運科技大樓站步行約 3 分鐘"), false);
+  assert.equal(transitMod.isBogusOrDefunctTransitText("捷運台電大樓站步行約 4 分鐘"), false);
+  assert.equal(transitMod.isBogusOrDefunctTransitText("捷運三多商圈站步行約 1 分鐘"), false);
 });
 
 test("high-impression Place SEO enrichment surfaces real verified hours/price/dishes/transit without fabricating missing fields", () => {
