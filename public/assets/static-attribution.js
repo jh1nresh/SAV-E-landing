@@ -10,7 +10,7 @@
     "https://save-backend-production.up.railway.app/v0/analytics/events";
   const ATTR_STORAGE_KEY = "savvy_aff_attr_v1";
   const SESSION_STORAGE_KEY = "savvy_aff_sid_v1";
-  const APPLE_CAMPAIGN_TOKEN_MAX_LEN = 40;
+  const APPLE_CAMPAIGN_TOKEN_MAX_LEN = 30;
   const PROVIDER_TOKEN_RE = /^\d{4,16}$/;
   const SESSION_ID_RE = /^[a-zA-Z0-9_-]{8,64}$/;
   const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"];
@@ -196,6 +196,15 @@
     return null;
   }
 
+  // Mirror lib/app-store-attribution.mjs on the standalone landing pages.
+  function fitCampaignToken(token) {
+    if (token.length <= APPLE_CAMPAIGN_TOKEN_MAX_LEN) return token;
+    // Keep long campaigns with the same prefix distinguishable within Apple's limit.
+    let hash = 2166136261;
+    for (const char of token) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+    return `${token.slice(0, APPLE_CAMPAIGN_TOKEN_MAX_LEN - 9)}_${(hash >>> 0).toString(16).padStart(8, "0")}`;
+  }
+
   function buildAppleCampaignToken(attribution) {
     const source = sanitizeTokenSegment(attribution && attribution.utm_source);
     if (!source) return undefined;
@@ -206,8 +215,8 @@
     if (campaign && campaign !== source) parts.push(campaign);
     if (content && content !== campaign && content !== source) parts.push(content);
 
-    const joined = parts.join("_").slice(0, APPLE_CAMPAIGN_TOKEN_MAX_LEN).replace(/[_-]+$/g, "");
-    return joined || source.slice(0, APPLE_CAMPAIGN_TOKEN_MAX_LEN);
+    const joined = parts.join("_").replace(/[_-]+$/g, "");
+    return fitCampaignToken(joined || source);
   }
 
   function appendAppleCampaignParams(rawHref, attribution, providerToken) {

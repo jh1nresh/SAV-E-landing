@@ -164,8 +164,8 @@ test("All 8 verified *.tpx.lu shortlinks canonicalize to tp.media/r with determi
   assert.equal(/\.tpx\.lu\//i.test(editorialRaw), false, "lib/editorial.public.json must contain zero *.tpx.lu links");
 });
 
-test("kaohsiung-mundo-pixar conversion order puts Mundo Pixar ticket primary -> Trip.com hotels secondary -> parks/eSIM below with distinct placement SubIDs", () => {
-  for (const locale of ["zh-Hant", "en"]) {
+test("kaohsiung-mundo-pixar conversion order puts Suzuka first and the excluded ticket last with distinct placement SubIDs", () => {
+  for (const locale of ["zh-Hant", "zh-Hans", "en", "ja", "ko"]) {
     const topItems = getAffiliatesForPage("travel", "kaohsiung-mundo-pixar", {
       locale,
       subIdPrefix: "top",
@@ -178,10 +178,10 @@ test("kaohsiung-mundo-pixar conversion order puts Mundo Pixar ticket primary -> 
     assert.equal(topItems.length, 5);
     assert.equal(topItems[0].primary, true);
     assert.equal(topItems[0].merchant, "klook");
-    assert.equal(topItems[0].subId, "top_travel_kaohsiung-mundo-pixar_klook_ticket_top");
+    assert.equal(topItems[0].subId, "top_travel_kaohsiung-mundo-pixar_klook_suzuka");
     assert.match(
       new URL(topItems[0].href).searchParams.get("u") ?? "",
-      /\/activity\/228488-mundo-pixar-experience\/$/,
+      /\/activity\/8302-suzuka-circuit-park-ticket-kaohsiung\/$/,
     );
 
     assert.equal(topItems[1].merchant, "tripcom");
@@ -196,14 +196,20 @@ test("kaohsiung-mundo-pixar conversion order puts Mundo Pixar ticket primary -> 
     assert.deepEqual(
       topItems.slice(2).map((i) => i.subId),
       [
-        "top_travel_kaohsiung-mundo-pixar_klook_suzuka",
         "top_travel_kaohsiung-mundo-pixar_klook_eda",
         "top_travel_kaohsiung-mundo-pixar_airalo_esim",
+        "top_travel_kaohsiung-mundo-pixar_klook_ticket_top",
       ],
     );
 
     // Bottom placement carries distinct SubIDs from top placement
-    assert.equal(bottomItems[0].subId, "bottom_travel_kaohsiung-mundo-pixar_klook_ticket_top");
+    assert.equal(bottomItems[0].subId, "bottom_travel_kaohsiung-mundo-pixar_klook_suzuka");
+    for (const items of [topItems, bottomItems]) {
+      assert.equal(items.filter(item => item.primary).length, 1);
+      assert.equal(items[0].primary, true);
+      assert.match(new URL(items.at(-1).href).searchParams.get("u"), /228488-mundo-pixar/);
+    }
+    assert.equal(bottomItems.at(-1).subId, "bottom_travel_kaohsiung-mundo-pixar_klook_ticket_top");
     assert.notEqual(topItems[0].subId, bottomItems[0].subId);
     assert.notEqual(topItems[1].subId, bottomItems[1].subId);
 
@@ -245,10 +251,11 @@ test("kaohsiung-mundo-pixar conversion order puts Mundo Pixar ticket primary -> 
   );
 });
 
-test("SEO guards enforce nofollow+sponsored on all outbound affiliate links and still reject non-Pixar Klook exhibition primaries", () => {
+test("SEO guards enforce nofollow+sponsored on all outbound affiliate links and reject all Klook exhibition primaries", () => {
   assert.deepEqual(checkAffiliateLinkRelAttributes(REPO_ROOT), []);
 
-  // Narrow allowlist permits Mundo Pixar 228488 primary, while other Klook exhibitions remain blocked
+  const pixar = '[{ merchant: "klook", primary: true, label: "皮克斯", targetUrl: "https://www.klook.com/zh-TW/activity/228488-mundo-pixar-experience/" }]';
+  assert.equal(findKlookPrimaryExclusionsInSource(pixar).length, 1);
   const nonPixarExhibition = `
     const SEEDS = {
       "other-exhibition": [{

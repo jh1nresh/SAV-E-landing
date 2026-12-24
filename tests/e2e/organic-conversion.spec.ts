@@ -40,12 +40,18 @@ test("search entry identifies the shop on both outbound links and survives inter
   await expect(page.locator("body")).toHaveAttribute("data-campaign", "gseo_place_01cb2116");
 });
 
-test("the exhibition ticket is visible on arrival and separate from later booking placements", async ({ page }) => {
+test("Suzuka leads the Pixar guide with the exhibition ticket still visible on arrival", async ({ page }) => {
   await page.route("**/*", route => new URL(route.request().url()).hostname === "127.0.0.1" ? route.continue() : route.abort());
   await page.goto("/zh-tw/travel/kaohsiung-mundo-pixar");
   const first = page.locator("a[data-affiliate-subid]").first();
   await expect(first).toBeInViewport();
-  await expect(first).toHaveAttribute("data-affiliate-subid", "hero_travel_kaohsiung-mundo-pixar_klook_ticket_top");
+  await expect(first).toHaveAttribute("data-affiliate-subid", "hero_travel_kaohsiung-mundo-pixar_klook_suzuka");
+  await expect(first).toContainText("鈴鹿");
+  await expect(first).toHaveAttribute("href", /8302-suzuka/);
+  const ticket = page.locator('[data-affiliate-subid="hero_travel_kaohsiung-mundo-pixar_klook_ticket_top"]');
+  await expect(ticket).toBeInViewport();
+  await expect(ticket).toContainText("皮克斯");
+  await expect(ticket).toHaveAttribute("href", /228488-mundo-pixar/);
   await expect(first).toHaveAttribute("rel", /sponsored/);
   await expect(page.locator('[data-affiliate-subid="top_travel_kaohsiung-mundo-pixar_klook_ticket_top"]')).toHaveCount(1);
 });

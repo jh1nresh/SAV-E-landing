@@ -309,6 +309,19 @@ test("insertAffiliateClick posts to Supabase PostgREST with service role headers
   assert.deepEqual(JSON.parse(calls[0].init.body), row);
 });
 
+test("merchant CHECK covers exactly the programs supported by click ingestion", () => {
+  const sql = readFileSync("supabase/migrations/20261224110000_affiliate_click_merchants.sql", "utf8");
+  const check = sql.match(/add constraint affiliate_clicks_merchant_check\s+check\s*\(merchant in\s*\(([^)]+)\)\)/i);
+  assert.ok(check);
+  const merchants = [...check[1].matchAll(/'([a-z]+)'/g)].map(m => m[1]);
+  assert.deepEqual(merchants.sort(), Object.keys(TRAVELPAYOUTS_PROGRAMS).sort());
+  for (const merchant of merchants) {
+    const payload = validPayload({ merchant, href: "https://tp.media/r?sub_id=merchant_test" });
+    assert.equal(normalizeAffiliateClick(payload, {}, now)?.merchant, merchant);
+  }
+  assert.equal(normalizeAffiliateClick(validPayload({ merchant: "unknown" }), {}, now), null);
+});
+
 test("Supabase migration enables RLS, revokes anon/authenticated access, and uses security_invoker views", () => {
   const sql = readFileSync(
     resolve("supabase/migrations/20261204020000_affiliate_clicks.sql"),

@@ -363,7 +363,7 @@ test("static-attribution.js captures UTM + external referrer into savvy_aff_attr
       href: "https://apps.apple.com/app/savvy-turn-links-into-pins/id6769216556",
     },
     {
-      name: "Long campaign token truncated to 40 chars",
+      name: "Long campaign token shortened to 30 chars",
       url: "https://savvy.jeezlabs.io/earlyaccess?utm_source=instagram&utm_campaign=very-long-taipei-food-carousel-campaign-2026-12&utm_content=bio-cta-slide-08",
       referrer: "https://l.instagram.com/",
       metas: { "savvy-apple-pt": "99887766" },
