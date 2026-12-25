@@ -103,6 +103,11 @@ test("Rule 1: stale pricing drift catches 15-place variants and ignores clean 50
     "Savvy Free includes 50 saved places and 10 daily AI requests. 免費版可存 50 處地點。拉麵一碗 NT$15，Top 15 排行榜，步行 15 分鐘。";
   assert.deepEqual(findStalePricingDriftInText(clean), []);
 
+  for (const claim of ["免費先存 15 家", "免費存15家", "免費就能先存 15 家", "免费先存15家"]) {
+    assert.equal(findStalePricingDriftInText(claim).length, 1);
+  }
+  assert.deepEqual(findStalePricingDriftInText("免費先存 50 家。15 家餐廳推薦，免費接駁 15 分鐘。"), []);
+
   const violating = [
     "免費版可存 15 處地點且 AI 擷取免費開放。",
     "Savvy 免費版可保存 15 個已確認地點，若口袋名單超過 15 處可升級 Pro。",

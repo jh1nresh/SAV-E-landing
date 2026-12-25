@@ -44,6 +44,7 @@ const UNSCOPED_E2E_ANCHOR_RE =
   /\bpage\.locator\(\s*(['"`])a\[href[^\n]*?\1\s*\)(?!\s*\.(?:first|last|nth|count)\s*\()/g;
 // Savvy Free tier is 50 saved places (never stale 15-place copy).
 const STALE_PRICING_PATTERNS = [
+  { label: "stale '免費先存 15 家'", re: /免[費费](?:版)?(?:就能|可)?先?存\s*15\s*家/g },
   { label: "stale '15 處地點'", re: /15\s*處地點/g },
   { label: "stale '15 個已確認地點'", re: /15\s*個已確認地點/g },
   { label: "stale '15 個地點'", re: /15\s*個地點/g },
