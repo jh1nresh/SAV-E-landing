@@ -1,11 +1,15 @@
-(() => {
-  'use strict';
+// Shared by the standalone poster and the Early Access page.
+function mountSavvyPoster(options = {}) {
+  const { signal, onLanguageChange } = options;
+  function listen(target, event, handler, settings) {
+    target.addEventListener(event, handler, { ...settings, signal });
+  }
 
   const params = new URLSearchParams(window.location.search);
-  const isScreenshot = params.get('screenshot') === '1';
+  const isScreenshot = !signal && params.get('screenshot') === '1';
   const LEGACY_WORKSPACE_HASH_RE =
     /^#(?:trips|new-trip|trip\/[^?\s]+|collection|atlas|journey)(?:\?.*)?$/i;
-  if (!isScreenshot && LEGACY_WORKSPACE_HASH_RE.test(window.location.hash)) {
+  if (!signal && !isScreenshot && LEGACY_WORKSPACE_HASH_RE.test(window.location.hash)) {
     params.set('tab', 'planner');
     window.location.replace(`/explore?${params.toString()}${window.location.hash}`);
     return;
@@ -187,7 +191,7 @@
     return 'zh';
   }
 
-  let currentLang = resolveInitialLang();
+  let currentLang = options.language || resolveInitialLang();
   let currentApp3Tab = 'map';
 
   const header = document.getElementById('corner-header');
@@ -349,8 +353,10 @@
   function applyLanguage(lang) {
     const dict = I18N[lang] || I18N.zh;
     currentLang = lang === 'en' ? 'en' : 'zh';
-    document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-Hant';
-    document.title = dict.docTitle;
+    if (!onLanguageChange) {
+      document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-Hant';
+      document.title = dict.docTitle;
+    }
 
     const toggleBtn = document.getElementById('lang-toggle');
     if (toggleBtn) toggleBtn.textContent = dict.toggleLabel;
@@ -712,7 +718,7 @@
   function setupInteractions() {
     const navMenu = document.getElementById('nav-menu');
     document.querySelectorAll('[data-open-modal]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      listen(btn, 'click', () => {
         if (navMenu) navMenu.open = false;
         const id = btn.getAttribute('data-open-modal');
         const dlg = id && document.getElementById(id);
@@ -723,25 +729,25 @@
     });
 
     if (navMenu) {
-      document.addEventListener('click', (ev) => {
+      listen(document, 'click', (ev) => {
         if (navMenu.open && !navMenu.contains(ev.target)) navMenu.open = false;
       });
-      document.addEventListener('keydown', (ev) => {
+      listen(document, 'keydown', (ev) => {
         if (ev.key === 'Escape' && navMenu.open) navMenu.open = false;
       });
     }
 
     document.querySelectorAll('dialog.savvy-dialog').forEach((dlg) => {
       dlg.querySelectorAll('[data-close-modal]').forEach((closeBtn) => {
-        closeBtn.addEventListener('click', () => dlg.close());
+        listen(closeBtn, 'click', () => dlg.close());
       });
-      dlg.addEventListener('click', (ev) => {
+      listen(dlg, 'click', (ev) => {
         if (ev.target === dlg) dlg.close();
       });
     });
 
     document.querySelectorAll('[data-scroll-top]').forEach((link) => {
-      link.addEventListener('click', (ev) => {
+      listen(link, 'click', (ev) => {
         ev.preventDefault();
         window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
       });
@@ -749,13 +755,15 @@
 
     const langBtn = document.getElementById('lang-toggle');
     if (langBtn) {
-      langBtn.addEventListener('click', () => {
-        applyLanguage(currentLang === 'zh' ? 'en' : 'zh');
+      listen(langBtn, 'click', () => {
+        const next = currentLang === 'zh' ? 'en' : 'zh';
+        if (onLanguageChange) onLanguageChange(next);
+        applyLanguage(next);
       });
     }
 
     app3Btns.forEach((btn) => {
-      btn.addEventListener('click', () => {
+      listen(btn, 'click', () => {
         currentApp3Tab = btn.getAttribute('data-app3-tab') || 'map';
         app3Btns.forEach((b) => b.classList.toggle('is-active', b === btn));
         syncSlidingPill(app3Switch, app3Pill, btn);
@@ -764,7 +772,7 @@
     });
 
     chapterTriggers.forEach((btn) => {
-      btn.addEventListener('click', () => {
+      listen(btn, 'click', () => {
         const idx = parseInt(btn.getAttribute('data-chapter') || '0', 10);
         const stopP = CHAPTER_STOPS[idx] ?? 0;
         const maxScroll = Math.max(1, (track ? track.offsetHeight : document.body.scrollHeight) - window.innerHeight);
@@ -794,7 +802,7 @@
     );
     let idx = 0;
     function next() {
-      if (idx >= offscreen.length) return;
+      if (signal?.aborted || idx >= offscreen.length) return;
       const img = offscreen[idx++];
       if (typeof img.decode === 'function') {
         img.decode().catch(() => {}).finally(() => setTimeout(next, 60));
@@ -857,7 +865,7 @@
       syncRestoredScroll();
     }
 
-    window.addEventListener(
+    listen(window,
       'scroll',
       () => {
         targetP = readScrollP();
@@ -866,16 +874,17 @@
       { passive: true }
     );
 
-    window.addEventListener('pageshow', (ev) => {
+    listen(window, 'pageshow', (ev) => {
       if (ev.persisted) syncRestoredScroll();
     });
 
     await waitForImages([layers.s1Scene, layers.s1Mid, layers.s1Near], 5500);
+    if (signal?.aborted) return;
     syncRestoredScroll();
     if (loader) loader.classList.add('is-hidden');
     warmDecodeRemaining();
 
-    window.addEventListener('resize', () => {
+    listen(window, 'resize', () => {
       targetP = readScrollP();
       currentP = targetP;
       render(currentP, smoothPtrX, smoothPtrY);
@@ -884,7 +893,7 @@
     });
 
     if (!prefersReduced && !isCoarsePointer) {
-      window.addEventListener(
+      listen(window,
         'pointermove',
         (ev) => {
           ptrX = (ev.clientX / window.innerWidth - 0.5) * 2;
@@ -893,7 +902,7 @@
         },
         { passive: true }
       );
-      window.addEventListener('pointerleave', () => {
+      listen(window, 'pointerleave', () => {
         ptrX = 0;
         ptrY = 0;
         scheduleTick();
@@ -901,5 +910,13 @@
     }
   }
 
+  signal?.addEventListener('abort', () => cancelAnimationFrame(rafId), { once: true });
   boot();
-})();
+}
+
+// Keep the original <script defer> entry point without mounting during a Next import.
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = mountSavvyPoster;
+} else {
+  mountSavvyPoster();
+}

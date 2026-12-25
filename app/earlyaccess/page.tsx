@@ -1,3 +1,7 @@
+import parse, { attributesToProps, Element } from "html-react-parser";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { renderLandingHtml } from "../../lib/landing-ssr.mjs";
 import type { Metadata } from "next";
 import { WAITLIST } from "./copy";
 import { safeJsonLd } from "../../lib/metro-guide.mjs";
@@ -100,6 +104,35 @@ function earlyAccessStructuredData(lang: SiteLang) {
   };
 }
 
+// Reuse the checked-in poster. Only the three signup surfaces differ from the original.
+function posterBody(lang: SiteLang) {
+  const template = readFileSync(join(process.cwd(), "public/landing/index.html"), "utf8");
+  const body = renderLandingHtml(template, lang).split("<body>")[1].split("</body>")[0];
+  return parse(body, {
+    replace(node) {
+      if (!(node instanceof Element)) return;
+      const attrs = node.attribs;
+      // Next provides the page shell, attribution and the shared poster controller.
+      if (node.name === "script" || attrs.id === "modal-download") return <></>;
+      if (node.name === "main") node.name = "div";
+      if (node.name === "img" && attrs.fetchpriority === "high") {
+        const props = attributesToProps(attrs, "img");
+        delete props.fetchpriority;
+        return <img {...props} alt={attrs.alt} fetchPriority="high" />;
+      }
+      if (attrs["data-i18n"] === "ctaTestflight") return <></>;
+      if (attrs["data-i18n"] === "navCta" || attrs.href?.startsWith("https://apps.apple.com/")) {
+        return (
+          <button type="button" className={attrs.class} data-waitlist="" aria-haspopup="dialog" aria-controls="early-access">
+            {WAITLIST[lang].entry}
+          </button>
+        );
+      }
+      return undefined;
+    },
+  });
+}
+
 export default async function EarlyAccessPage({
   searchParams,
 }: {
@@ -114,7 +147,11 @@ export default async function EarlyAccessPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(earlyAccessStructuredData(lang)) }}
       />
-      <EarlyAccessPageClient initialLang={lang} />
+      <link rel="stylesheet" href="/landing/styles.css" />
+      <main className="sl-ea-page" id="main-content">
+        {posterBody(lang)}
+        <EarlyAccessPageClient initialLang={lang} />
+      </main>
     </>
   );
 }

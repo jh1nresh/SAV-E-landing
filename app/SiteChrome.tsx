@@ -461,7 +461,7 @@ function SiteNav() {
   );
 }
 
-export function LanguageSelector() {
+function LanguageSelector() {
   const { lang, hydrated, setLang } = useSiteLang();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);

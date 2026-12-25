@@ -475,7 +475,7 @@ test("/earlyaccess App Router page wires waitlist signup, canonical metadata, CD
   assert.ok(readFileSync(join(process.cwd(), "app", "sitemap.ts"), "utf8").includes('"earlyaccess"'));
 });
 
-test("navbar CTA uses release-state copy and /app + /earlyaccess implement Gate 2A dual-track gated by testflightDirectEnabled", () => {
+test("navbar and /app honor release state while /earlyaccess only offers email signup", () => {
   const chromeSource = readFileSync(join(process.cwd(), "app", "SiteChrome.tsx"), "utf8");
   assert.match(
     chromeSource,
@@ -494,12 +494,9 @@ test("navbar CTA uses release-state copy and /app + /earlyaccess implement Gate 
     "Launch Finale must not render redundant sl-btn-launch-ghost button above the email form",
   );
   const eaBlock = readFileSync(join(process.cwd(), "app", "earlyaccess", "EarlyAccessPageClient.tsx"), "utf8");
-  const confirmed = eaBlock.indexOf("{showDirectDownload &&");
-  assert.ok(confirmed > eaBlock.indexOf('action="/api/test-list"'));
-  assert.doesNotMatch(eaBlock.slice(0, confirmed), /href=\{(?:TESTFLIGHT_URL|APP_STORE_URL)\}/);
-  assert.match(eaBlock.slice(confirmed), /cta\.testflightDirectEnabled && \(\s*<a href=\{TESTFLIGHT_URL\}/);
-  assert.ok(eaBlock.slice(confirmed).includes('href={APP_STORE_URL}'));
-  assert.ok(eaBlock.includes("cta.storePrimaryLabel"));
+  assert.doesNotMatch(eaBlock, /TESTFLIGHT_URL|APP_STORE_URL|data-swap=/);
+  assert.ok(eaBlock.includes('state === "confirmation_unknown"'));
+  assert.ok(eaBlock.includes('hrefWithLang("/contact", lang)'));
 
   const formCardBlock = clientSource.slice(
     clientSource.indexOf("function EarlyAccessFormCard("),
@@ -514,5 +511,4 @@ test("navbar CTA uses release-state copy and /app + /earlyaccess implement Gate 
     /\{isLive\s*\?[\s\S]*?Pre-order free on the App Store/,
     "EarlyAccessFormCard pre-order lead copy must be gated behind !isLive",
   );
-
 });
