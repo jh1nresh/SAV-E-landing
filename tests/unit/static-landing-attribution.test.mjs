@@ -572,3 +572,23 @@ test("static-attribution.js gracefully survives blocked sessionStorage, corrupt 
     utm_source: "ig",
   });
 });
+
+test("new social arrivals replace stale campaign fields without losing untagged internal attribution", () => {
+  const saved = { utm_source: "instagram", utm_campaign: "map", utm_content: "story", referrer_host: "l.instagram.com" };
+  for (const [query, expected] of [
+    ["?utm_source=threads", "threads"],
+    ["?utm_source=instagram&utm_campaign=trip", "instagram_trip"],
+    ["", "instagram_map_story"],
+  ]) {
+    const anchor = makeAnchor({ href: "https://apps.apple.com/app/id6769216556" });
+    const env = createMockBrowser({
+      url: "https://savvy.jeezlabs.io/trips" + query,
+      anchors: [anchor],
+      initialStorage: { savvy_aff_attr_v1: JSON.stringify(saved) },
+    });
+    env.runScript();
+    assert.equal(new URL(anchor.href).searchParams.get("ct"), expected);
+    const current = JSON.parse(env.storageMap.get("savvy_aff_attr_v1"));
+    assert.equal(current.referrer_host, query ? undefined : saved.referrer_host);
+  }
+});

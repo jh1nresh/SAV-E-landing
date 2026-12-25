@@ -141,11 +141,21 @@ export default function ThreadsHubPage() {
       />
 
       <header className="th-hero">
-        <p className="th-eyebrow">@savvysave_ · Threads 1-Link 實拍地圖總覽</p>
-        <h1 className="th-title">最新 Threads 實拍美食地圖</h1>
+        <p className="th-eyebrow">@savvysave_ · Threads</p>
+        <h1 className="th-title">Threads 實拍美食地圖</h1>
         <p className="th-lead">
-          點開任一篇直接看互動實拍照片地標，一鍵把整份名單存進 Savvy 地圖或網頁行程。
+          點開清單就能看地圖。也可以把貼文分享給 Savvy，出門時看看附近有哪些你存過的店。
         </p>
+        <a
+          className="th-cta-primary"
+          href={APP_STORE_URL}
+          data-swap="appstore-url"
+          data-cta-surface="threads_hero"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {cta.storePrimaryLabel} ↗
+        </a>
       </header>
 
       <ThreadsHubShelf entries={filterEntries} cities={topCities}>

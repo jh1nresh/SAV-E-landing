@@ -27,7 +27,7 @@ main.guide-shell.th-shell,
 }
 
 .th-lead {
-  margin: 8px 0 0;
+  margin: 8px 0 12px;
   font: 450 clamp(14px, 1.3vw, 16px)/1.55 var(--sakura-type);
   color: var(--sakura-muted, #6e6e73);
   max-width: 56ch;
@@ -378,7 +378,7 @@ main.guide-shell.th-shell,
     gap: 12px;
   }
 
-  .th-card {
+  .th-shell a.th-card {
     display: grid;
     grid-template-columns: 112px minmax(0, 1fr);
     border-radius: 15px;
@@ -396,13 +396,19 @@ main.guide-shell.th-shell,
     font-size: 0.65rem;
   }
 
-  .th-card-body {
-    padding: 10px 12px;
+  main.th-shell a.th-card .th-card-body {
+    padding: 4px 0 4px 12px;
     gap: 4px;
   }
 
   .th-card-title {
     font-size: 0.95rem;
+  }
+
+  .th-card-foot {
+    flex-wrap: wrap;
+    column-gap: 6px;
+    row-gap: 2px;
   }
 
   .th-card-shops {
