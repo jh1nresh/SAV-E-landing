@@ -225,9 +225,9 @@ export function SiteChrome({ children }: { children: ReactNode }) {
 
   return (
     <LangContext.Provider value={{ lang, hydrated, setLang }}>
-      <SiteNav />
+      {pathname !== "/earlyaccess" && <SiteNav />}
       {children}
-      <SiteFooter />
+      {pathname !== "/earlyaccess" && <SiteFooter />}
     </LangContext.Provider>
   );
 }
@@ -461,7 +461,7 @@ function SiteNav() {
   );
 }
 
-function LanguageSelector() {
+export function LanguageSelector() {
   const { lang, hydrated, setLang } = useSiteLang();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);

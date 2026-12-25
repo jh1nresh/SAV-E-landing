@@ -177,7 +177,7 @@ test("Gate 3: every inner Next.js page enforces single-chrome and canonical <mai
     "app/en/app/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
     "app/ja/app/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
     "app/ko/app/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
-    "app/earlyaccess/page.tsx": ["app/landing/LandingClient.tsx"],
+    "app/earlyaccess/page.tsx": ["app/earlyaccess/EarlyAccessPageClient.tsx"],
     "app/about/page.tsx": ["app/InfoPage.tsx"],
     "app/contact/page.tsx": ["app/InfoPage.tsx"],
     "app/privacy/page.tsx": ["app/components/LegalDocumentView.tsx"],

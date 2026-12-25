@@ -1,49 +1,12 @@
 import type { Metadata } from "next";
+import { WAITLIST } from "./copy";
 import { safeJsonLd } from "../../lib/metro-guide.mjs";
 import { PRODUCT_TERMS, SITE_ORIGIN } from "../../lib/site-content";
 import { APP_STORE_URL, getAppCtaCopy, parseSiteLang, type SiteLang } from "../site";
-import { EarlyAccessPageClient } from "../landing/LandingClient";
+import { EarlyAccessPageClient } from "./EarlyAccessPageClient";
+import "./waitlist.css";
 
 type EarlyAccessSearchParams = Promise<{ lang?: string | string[] }>;
-
-interface EarlyAccessLocaleMeta {
-  title: string;
-  description: string;
-  ogLocale: string;
-}
-
-const EARLY_ACCESS_META: Record<SiteLang, EarlyAccessLocaleMeta> = {
-  "zh-Hant": {
-    title: "加入 Savvy TestFlight 搶先測試 · App Store 免費預購",
-    description:
-      "今天即可透過 iOS TestFlight 立即安裝試用 Savvy，並前往 Apple App Store 免費預購（上架自動下載），也可選填 Email 接收上架通知與每週無業配新店。",
-    ogLocale: "zh_TW",
-  },
-  "zh-Hans": {
-    title: "加入 Savvy TestFlight 抢先测试 · App Store 免费预订",
-    description:
-      "今天即可通过 iOS TestFlight 立即安装试用 Savvy，并前往 Apple App Store 免费预订（上架自动下载），也可选填 Email 接收上线通知与每周无广新店。",
-    ogLocale: "zh_CN",
-  },
-  en: {
-    title: "Savvy Early Access: Try on TestFlight & Pre-Order on App Store",
-    description:
-      "Install Savvy today via public iOS TestFlight or pre-order free on the Apple App Store (auto-installs on launch), plus optional launch & weekly ad-free food alerts.",
-    ogLocale: "en_US",
-  },
-  ja: {
-    title: "Savvy 先行テスト参加 · TestFlight & App Store 予約",
-    description:
-      "公開 iOS TestFlight で今すぐ試用、または Apple App Store で無料予約できます。任意でリリース通知メールも受け取れます。",
-    ogLocale: "ja_JP",
-  },
-  ko: {
-    title: "Savvy 얼리 액세스 · TestFlight 체험 및 App Store 사전 예약",
-    description:
-      "공개 iOS TestFlight로 오늘 바로 체험하거나 Apple App Store에서 무료 사전 예약하세요. 출시 알림 이메일도 선택 등록할 수 있습니다.",
-    ogLocale: "ko_KR",
-  },
-};
 
 function resolveEarlyAccessLang(raw: string | string[] | undefined): SiteLang {
   const first = Array.isArray(raw) ? raw[0] : raw;
@@ -57,7 +20,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const resolvedParams = searchParams ? await searchParams : undefined;
   const lang = resolveEarlyAccessLang(resolvedParams?.lang);
-  const copy = EARLY_ACCESS_META[lang];
+  const copy = WAITLIST[lang];
   const ogUrl =
     lang === "zh-Hant"
       ? `${SITE_ORIGIN}/earlyaccess`
@@ -85,7 +48,7 @@ export async function generateMetadata({
           url: "/assets/savvy-share-monochrome.png",
           width: 1200,
           height: 630,
-          alt: "Savvy TestFlight Early Access",
+          alt: copy.title,
         },
       ],
     },
@@ -99,7 +62,7 @@ export async function generateMetadata({
 }
 
 function earlyAccessStructuredData(lang: SiteLang) {
-  const copy = EARLY_ACCESS_META[lang];
+  const copy = WAITLIST[lang];
   const cta = getAppCtaCopy(lang);
   const url = `${SITE_ORIGIN}/earlyaccess`;
   const orgId = `${SITE_ORIGIN}/#organization`;
@@ -151,7 +114,7 @@ export default async function EarlyAccessPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(earlyAccessStructuredData(lang)) }}
       />
-      <EarlyAccessPageClient />
+      <EarlyAccessPageClient initialLang={lang} />
     </>
   );
 }
