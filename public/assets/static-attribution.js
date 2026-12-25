@@ -133,7 +133,8 @@
 
   function captureSessionAttribution() {
     const stored = {};
-    const raw = readSessionStorage(ATTR_STORAGE_KEY);
+    const params = new URLSearchParams((window.location && window.location.search) || "");
+    const raw = params.get("utm_source")?.trim() ? null : readSessionStorage(ATTR_STORAGE_KEY);
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
@@ -149,8 +150,6 @@
       }
     }
 
-    const search = (window.location && window.location.search) || "";
-    const params = new URLSearchParams(search);
     const current = {};
     for (const key of UTM_KEYS) {
       const val = params.get(key);
