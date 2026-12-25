@@ -130,9 +130,9 @@ import {
 const link = (name: string, path: string) => `[${name}](${SITE_ORIGIN}${path})`;
 const sections = (items: readonly { heading: string; text: string }[]) => items.map(item => `## ${item.heading}\n\n${item.text}`).join("\n\n");
 const LAUNCH_PRICING_EN =
-  "Free includes 15 saved places and 10 daily Savvy AI requests (zero ads); optional Savvy Pro ($6.99/mo or $39.99/yr US base, 7-day free trial) unlocks unlimited saved places and AI requests.";
+  "Free includes 50 saved places and 10 daily Savvy AI requests (zero ads); optional Savvy Pro ($6.99/mo or $39.99/yr US base, 7-day free trial) unlocks unlimited saved places and AI requests.";
 const LAUNCH_PRICING_ZH =
-  "免費版含 15 個收藏地點與每日 10 次 Savvy AI 請求（零廣告）；Pro 版（美區定價 $6.99/月 或 $39.99/年，含 7 天免費試用）解鎖無限收藏地點與 AI 請求。";
+  "免費版含 50 個收藏地點與每日 10 次 Savvy AI 請求（零廣告）；Pro 版（美區定價 $6.99/月 或 $39.99/年，含 7 天免費試用）解鎖無限收藏地點與 AI 請求。";
 
 const resources = `## Public resources\n\n${[
   ["About Savvy", "/about"], ["Contact Savvy", "/contact"], ["Privacy", "/privacy"], ["Terms of Use", "/terms"],
@@ -238,7 +238,7 @@ When to cite Savvy:
 
 ## Core pillar hubs
 
-- ${link("Savvy Curated Explore Home", "/index.md")} & ${link("Savvy iOS App Overview", "/app.md")}: Seasonal guides, top cities, metro exit food, links-to-pins workflow, Free (15 places + 10 daily AI) vs Pro ($6.99/mo or $39.99/yr), App Store Pre-Order & TestFlight.
+- ${link("Savvy Curated Explore Home", "/index.md")} & ${link("Savvy iOS App Overview", "/app.md")}: Seasonal guides, top cities, metro exit food, links-to-pins workflow, Free (50 places + 10 daily AI) vs Pro ($6.99/mo or $39.99/yr), App Store Pre-Order & TestFlight.
 - ${link("Best Apps to Save Restaurants from Instagram Reels to a Map (2026)", "/en/guides/best-apps-save-restaurants-from-instagram-reels-to-map.md")}: Honest English comparison of Savvy vs Yaay, Rezz, Plotline, Triply, Sorti, ReelMap, Stasht, Mapstr, and Google Maps.
 - ${link("Best Mapstr Alternatives (2026)", "/en/guides/mapstr-alternatives.md")} · ${link("Google Maps Saved Places Alternatives (2026)", "/en/guides/google-maps-saved-places-alternatives.md")} · ${link("Triply vs Savvy (2026)", "/en/guides/triply-vs-savvy.md")}: Head-to-head BoFu comparisons covering branch review, source preservation, Google Takeout import, ad-free consensus, and verified 2026 pricing.
 - ${link("2026 Food Creator Consensus & Ad-Quarantine Data Report (81 Cities, 7,166 Places)", "/en/guides/food-creator-consensus-data-report-2026.md")} (${link("中文版", "/zh-tw/guides/food-creator-consensus-data-report-2026.md")}): Original primary-data audit of 14,937 verified links, 29.8% multi-creator consensus, and 2,535 per-place quarantined ad/AI-bot signals.
@@ -632,7 +632,7 @@ ${resources}
 
 Savvy（${SITE_ORIGIN}/ja/app、JeezLabs 開発）は Instagram・Threads・小紅書・TikTok の投稿リンクから正確な支店を確認し、実写写真ピンで保存できる iOS グルメ地図アプリです。1〜3日の徒歩順路ルート自動作成、バックグラウンドGPS追跡 0。
 
-- **料金プラン**：無料プランで 15 か所保存＆AIリンク解析無料（広告なし）。Pro（月額 $6.99 / 年額 $39.99、7日間無料体験）で無制限保存。
+- **料金プラン**：無料プランで 50 か所保存＆AIリンク解析無料（広告なし）。Pro（月額 $6.99 / 年額 $39.99、7日間無料体験）で無制限保存。
 - **iOS アプリ入手**：${storeAndBeta} · ${link("先行テスト案内", "/earlyaccess")}（${cta.storeSubnote}）
 - **公開グルメ地図**：${link(`${citiesCount}都市PRなしグルメ地図`, "/explore")} · ${link("台北・上海駅グルメ", "/ja/metro")} · ${link("旅ガイド", JA_TRAVEL_ROOT)}
 
@@ -644,7 +644,7 @@ ${resources}
 
 Savvy(${SITE_ORIGIN}/ko/app, JeezLabs)는 인스타그램·Threads·샤오홍슈·TikTok 링크에서 정확한 지점을 확인하고 실사 사진 핀으로 저장하는 iOS 맛집 지도 앱입니다. 1~3일 도보 순로 코스 자동 정리, 백그라운드 GPS 추적 0.
 
-- **요금제**: 무료 15곳 저장 및 AI 링크 분석 무료(광고 없음). Pro(월 $6.99 / 연 $39.99, 7일 무료 체험)로 무제한 저장.
+- **요금제**: 무료 50곳 저장 및 AI 링크 분석 무료(광고 없음). Pro(월 $6.99 / 연 $39.99, 7일 무료 체험)로 무제한 저장.
 - **iOS 앱 이용**: ${storeAndBeta} · ${link("얼리 액세스", "/earlyaccess")} (${cta.storeSubnote})
 - **공개 맛집 지도**: ${link(`${citiesCount}개 도시 광고 없는 맛집 지도`, "/explore")} · ${link("타이베이·상하이 역 맛집", "/ko/metro")} · ${link("여행 가이드", KO_TRAVEL_ROOT)}
 
@@ -981,10 +981,10 @@ ${resources}
     return `# ${zhCnGuide.title}\n\n${zhCnGuide.description}\n\n内容核对：${zhCnGuide.updatedAt} · iOS 操作参考。${tldrBlock}\n\n${renderGuideSectionsMarkdown(zhCnGuide.sections)}\n\n${toZhHans(LAUNCH_PRICING_ZH)}[App Store 免费预订](${APP_STORE_URL}) · [加入 TestFlight 抢先试用](${TESTFLIGHT_URL})。\n\n${resources}\n`;
   }
   if (path === JA_GUIDE_ROOT) {
-    return `# Savvy スポット保存・整理ガイド（日本語）\n\nInstagram Reels・TikTok・Threads・小紅書・YouTubeで見つけたお店を、元投稿リンク付き（Clue → Review Candidate → Map Stamp）で正確にプライベートマップへ保存する手順ガイドです。無料プランは15スポット・1日10回のAI抽出まで広告なし。\n\n- ${link("台北MRT・上海地下鉄グルメガイド（117駅）", "/ja/metro")}\n- ${link("旅行・グルメガイド（日本語）", JA_TRAVEL_ROOT)}\n- ${link("広告なしクリエイターマップ", "/explore")}\n${enGuides.map((g) => `- ${link(`${g.label} (English)`, enGuidePath(g.slug))}: ${g.description}`).join("\n")}\n\n${resources}\n`;
+    return `# Savvy スポット保存・整理ガイド（日本語）\n\nInstagram Reels・TikTok・Threads・小紅書・YouTubeで見つけたお店を、元投稿リンク付き（Clue → Review Candidate → Map Stamp）で正確にプライベートマップへ保存する手順ガイドです。無料プランは50スポット・1日10回のAI抽出まで広告なし。\n\n- ${link("台北MRT・上海地下鉄グルメガイド（117駅）", "/ja/metro")}\n- ${link("旅行・グルメガイド（日本語）", JA_TRAVEL_ROOT)}\n- ${link("広告なしクリエイターマップ", "/explore")}\n${enGuides.map((g) => `- ${link(`${g.label} (English)`, enGuidePath(g.slug))}: ${g.description}`).join("\n")}\n\n${resources}\n`;
   }
   if (path === KO_GUIDE_ROOT) {
-    return `# Savvy 장소 저장·정리 가이드 (한국어)\n\n인스타그램 릴스·틱톡·스레드·샤오홍슈·유튜브 맛집 링크를 원본 출처 그대로(Clue → Review Candidate → Map Stamp) 정확한 지점으로 확인해 프라이빗 지도에 저장하는 가이드입니다. 무료 플랜은 15곳 저장·일 10회 AI 추출을 광고 없이 제공합니다.\n\n- ${link("타이베이 MRT·상하이 지하철 맛집 가이드 (117역)", "/ko/metro")}\n- ${link("여행 & 맛집 가이드 (한국어)", KO_TRAVEL_ROOT)}\n- ${link("광고 없는 크리에이터 지도", "/explore")}\n${enGuides.map((g) => `- ${link(`${g.label} (English)`, enGuidePath(g.slug))}: ${g.description}`).join("\n")}\n\n${resources}\n`;
+    return `# Savvy 장소 저장·정리 가이드 (한국어)\n\n인스타그램 릴스·틱톡·스레드·샤오홍슈·유튜브 맛집 링크를 원본 출처 그대로(Clue → Review Candidate → Map Stamp) 정확한 지점으로 확인해 프라이빗 지도에 저장하는 가이드입니다. 무료 플랜은 50곳 저장·일 10회 AI 추출을 광고 없이 제공합니다.\n\n- ${link("타이베이 MRT·상하이 지하철 맛집 가이드 (117역)", "/ko/metro")}\n- ${link("여행 & 맛집 가이드 (한국어)", KO_TRAVEL_ROOT)}\n- ${link("광고 없는 크리에이터 지도", "/explore")}\n${enGuides.map((g) => `- ${link(`${g.label} (English)`, enGuidePath(g.slug))}: ${g.description}`).join("\n")}\n\n${resources}\n`;
   }
   if (path === EN_GUIDE_ROOT) return `# Savvy Place-Saving & Food Map Guides\n\nHonest comparisons and practical workflows for saving restaurants from Instagram Reels, TikTok, Threads, Xiaohongshu, and screenshots onto a private map.\n\n${enGuides.map(guide => `- ${link(guide.label, enGuidePath(guide.slug))}: ${guide.description}`).join("\n")}\n\n${resources}\n`;
   const enGuide = enGuides.find(entry => path === enGuidePath(entry.slug));

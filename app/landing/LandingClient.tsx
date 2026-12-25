@@ -412,11 +412,11 @@ function EarlyAccessFormCard({
         <div className="sl-early-top-row">
           <p className="sg-mono sl-early-meta">
             <BilingualText
-              zh="Savvy for iOS · 免費存 15 處 · AI 免費 · 7 天 Pro 試用"
-              zhHans="Savvy for iOS · 免费存 15 处 · AI 免费 · 7 天 Pro 试用"
-              en="Savvy for iOS · 15 free places · AI free · 7-day Pro trial"
-              ja="Savvy for iOS · 15か所無料 · AI解析無料 · Pro 7日間無料体験"
-              ko="Savvy for iOS · 15곳 무료 · AI 무료 · Pro 7일 무료 체험"
+              zh="Savvy for iOS · 免費存 50 處 · AI 免費 · 7 天 Pro 試用"
+              zhHans="Savvy for iOS · 免费存 50 处 · AI 免费 · 7 天 Pro 试用"
+              en="Savvy for iOS · 50 free places · AI free · 7-day Pro trial"
+              ja="Savvy for iOS · 50か所無料 · AI解析無料 · Pro 7日間無料体験"
+              ko="Savvy for iOS · 50곳 무료 · AI 무료 · Pro 7일 무료 체험"
             />
           </p>
           <ArrivalStampSeal code="iOS" lang={lang} variant="launch" />
@@ -777,7 +777,7 @@ const PROOF_METRICS = [
 
 const LAUNCH_SPECS = [
   {
-    value: "15",
+    value: "50",
     label: {
       zh: "免費收藏地點",
       zhHans: "免费收藏地点",
@@ -1541,11 +1541,11 @@ export function LandingClient() {
                 <div className="sl-faq-answer">
                   <p>
                     <BilingualText
-                      zh="免費版即可收藏 15 個已確認地點與每日 10 次 Savvy AI（AI 連結解析免費開放、零廣告），所有收藏與印章永久保留。需要無限收藏與無限 Savvy AI 時，可升級 Pro（美國基準 $6.99/月或 $39.99/年，年訂享 7 天免費試用）。"
-                      zhHans="免费版即可收藏 15 个已确认地点与每日 10 次 Savvy AI（AI 链接解析免费开放、零广告），所有收藏与印章永久保留。需要无限收藏与无限 Savvy AI 时，可升级 Pro（美国基准 $6.99/月或 $39.99/年，年订享 7 天免费试用）。"
-                      en="Free includes 15 confirmed saved places and 10 daily Savvy AI requests (AI link extraction included on Free, zero ads), and your saved spots never disappear. Savvy Pro ($6.99/mo or $39.99/yr US base, with a 7-day free trial on Annual) unlocks unlimited saved places and Savvy AI."
-                      ja="無料プランで15か所まで保存と1日10回の Savvy AI（AIリンク解析を含む・広告ゼロ）が利用できます。無制限の保存と Savvy AI は Pro プラン（米国基準 $6.99/月または $39.99/年、年額7日間無料体験）で解放されます。"
-                      ko="무료 플랜은 15곳 저장과 하루 10회 Savvy AI(AI 링크 분석 포함·무광고)를 제공합니다. 무제한 저장과 Savvy AI는 Pro 플랜(미국 기준 월 $6.99 / 연 $39.99, 연간 7일 무료 체험)으로 업그레이드해 이용할 수 있습니다."
+                      zh="免費版即可收藏 50 個已確認地點與每日 10 次 Savvy AI（AI 連結解析免費開放、零廣告），所有收藏與印章永久保留。需要無限收藏與無限 Savvy AI 時，可升級 Pro（美國基準 $6.99/月或 $39.99/年，年訂享 7 天免費試用）。"
+                      zhHans="免费版即可收藏 50 个已确认地点与每日 10 次 Savvy AI（AI 链接解析免费开放、零广告），所有收藏与印章永久保留。需要无限收藏与无限 Savvy AI 时，可升级 Pro（美国基准 $6.99/月或 $39.99/年，年订享 7 天免费试用）。"
+                      en="Free includes 50 confirmed saved places and 10 daily Savvy AI requests (AI link extraction included on Free, zero ads), and your saved spots never disappear. Savvy Pro ($6.99/mo or $39.99/yr US base, with a 7-day free trial on Annual) unlocks unlimited saved places and Savvy AI."
+                      ja="無料プランで50か所まで保存と1日10回の Savvy AI（AIリンク解析を含む・広告ゼロ）が利用できます。無制限の保存と Savvy AI は Pro プラン（米国基準 $6.99/月または $39.99/年、年額7日間無料体験）で解放されます。"
+                      ko="무료 플랜은 50곳 저장과 하루 10회 Savvy AI(AI 링크 분석 포함·무광고)를 제공합니다. 무제한 저장과 Savvy AI는 Pro 플랜(미국 기준 월 $6.99 / 연 $39.99, 연간 7일 무료 체험)으로 업그레이드해 이용할 수 있습니다."
                     />
                   </p>
                 </div>

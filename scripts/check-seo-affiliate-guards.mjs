@@ -42,14 +42,14 @@ const STALE_LAUNCH_DATE_PATTERNS = [
 // breaks whenever a matching link is added to SiteChrome header/footer. Scope to main/header/footer/nav/container.
 const UNSCOPED_E2E_ANCHOR_RE =
   /\bpage\.locator\(\s*(['"`])a\[href[^\n]*?\1\s*\)(?!\s*\.(?:first|last|nth|count)\s*\()/g;
-// Savvy Free tier is 15 saved places (never stale 50-place copy).
+// Savvy Free tier is 50 saved places (never stale 15-place copy).
 const STALE_PRICING_PATTERNS = [
-  { label: "stale '50 處地點'", re: /50\s*處地點/g },
-  { label: "stale '50 個已確認地點'", re: /50\s*個已確認地點/g },
-  { label: "stale '50 個地點'", re: /50\s*個地點/g },
-  { label: "stale '超過 50 處/筆/個地點'", re: /超過\s*50\s*(?:處|筆|個地點)/g },
-  { label: "stale '50 saved places'", re: /\b50\s+(?:free\s+)?saved\s+places\b/gi },
-  { label: "stale '50 free places'", re: /\b50\s+free\s+places\b/gi },
+  { label: "stale '15 處地點'", re: /15\s*處地點/g },
+  { label: "stale '15 個已確認地點'", re: /15\s*個已確認地點/g },
+  { label: "stale '15 個地點'", re: /15\s*個地點/g },
+  { label: "stale '超過 15 處/筆/個地點'", re: /超過\s*15\s*(?:處|筆|個地點)/g },
+  { label: "stale '15 saved places'", re: /\b15\s+(?:free\s+)?saved\s+places\b/gi },
+  { label: "stale '15 free places'", re: /\b15\s+free\s+places\b/gi },
 ];
 
 const UNWRAPPED_AFFILIATE_HOST_RE =
@@ -163,7 +163,7 @@ function safeDecodePercent(text) {
 }
 
 /**
- * 1. Stale pricing drift check ("50 saved places" / "50 處地點" vs canonical 15 free places).
+ * 1. Stale pricing drift check ("15 saved places" / "15 處地點" vs canonical 50 free places).
  */
 export function findStalePricingDriftInText(text) {
   const hits = [];

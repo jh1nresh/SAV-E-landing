@@ -112,12 +112,12 @@ const SAMPLE_LIST_PAYLOAD = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Deliverable 1: 50 -> 15 Free-tier FAQ & Copy Parity Invariant
+// Deliverable 1: 15 -> 50 Free-tier FAQ & Copy Parity Invariant
 // ─────────────────────────────────────────────────────────────────────────────
 
-test("FAQ & pricing parity: every locale in lib/site-content.ts and README/guides enforces 15 places (zero 50-place regressions)", () => {
-  const stale50Re =
-    /50\s*(?:saved\s+places|places|spots|個地點|个地点|處|处|件|곳|家|軒|か所)|50-place|Free\s*=\s*50/i;
+test("FAQ & pricing parity: every locale in lib/site-content.ts and README/guides enforces 50 places (zero 15-place regressions)", () => {
+  const stale15Re =
+    /15\s*(?:saved\s+places|places|spots|個地點|个地点|處|处|件|곳|家|軒|か所)|15-place|Free\s*=\s*15/i;
 
   const locales = ["en", "zh-Hant", "zh-Hans", "ja", "ko"];
   for (const locale of locales) {
@@ -130,14 +130,14 @@ test("FAQ & pricing parity: every locale in lib/site-content.ts and README/guide
     ].join("\n");
     assert.doesNotMatch(
       combined,
-      stale50Re,
-      `stale 50-place Free plan wording regressed in lib/site-content.ts (${locale})`,
+      stale15Re,
+      `stale 15-place Free plan wording regressed in lib/site-content.ts (${locale})`,
     );
     const pricingSection = about.sections[2]?.text ?? "";
     assert.match(
       pricingSection,
-      /15\s*(?:saved places|個地點|个地点|件|곳)/i,
-      `expected Free plan 15-place limit in lib/site-content.ts (${locale})`,
+      /50\s*(?:saved places|個地點|个地点|件|곳)/i,
+      `expected Free plan 50-place limit in lib/site-content.ts (${locale})`,
     );
   }
 
@@ -156,7 +156,7 @@ test("FAQ & pricing parity: every locale in lib/site-content.ts and README/guide
   ];
   for (const relPath of guardedFiles) {
     const content = readFileSync(resolve(repoRoot, relPath), "utf8");
-    assert.doesNotMatch(content, stale50Re, `stale 50-place claim found in ${relPath}`);
+    assert.doesNotMatch(content, stale15Re, `stale 15-place claim found in ${relPath}`);
   }
 });
 

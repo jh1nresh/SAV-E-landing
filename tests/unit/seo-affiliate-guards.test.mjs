@@ -98,27 +98,27 @@ const CLEAN_TRAVEL_JSON = {
   ],
 };
 
-test("Rule 1: stale pricing drift catches 50-place variants and ignores clean 15-place / non-pricing copy", () => {
+test("Rule 1: stale pricing drift catches 15-place variants and ignores clean 50-place / non-pricing copy", () => {
   const clean =
-    "Savvy Free includes 15 saved places and 10 daily AI requests. 免費版可存 15 處地點。拉麵一碗 NT$50，Top 50 排行榜，步行 50 分鐘。";
+    "Savvy Free includes 50 saved places and 10 daily AI requests. 免費版可存 50 處地點。拉麵一碗 NT$15，Top 15 排行榜，步行 15 分鐘。";
   assert.deepEqual(findStalePricingDriftInText(clean), []);
 
   const violating = [
-    "免費版可存 50 處地點且 AI 擷取免費開放。",
-    "Savvy 免費版可保存 50 個已確認地點，若口袋名單超過 50 處可升級 Pro。",
-    "若原有口袋名單超過 50 筆請先精選。",
-    "Free tier allows 50 saved places without ads.",
-    "Get 50 free places on the starter plan.",
+    "免費版可存 15 處地點且 AI 擷取免費開放。",
+    "Savvy 免費版可保存 15 個已確認地點，若口袋名單超過 15 處可升級 Pro。",
+    "若原有口袋名單超過 15 筆請先精選。",
+    "Free tier allows 15 saved places without ads.",
+    "Get 15 free places on the starter plan.",
   ].join("\n");
 
   const hits = findStalePricingDriftInText(violating);
   assert.ok(hits.length >= 6, `Expected >= 6 stale pricing hits, got ${hits.length}`);
-  assert.ok(hits.some((h) => h.match.includes("50 處地點")));
-  assert.ok(hits.some((h) => h.match.includes("50 個已確認地點")));
-  assert.ok(hits.some((h) => h.match.includes("超過 50 處")));
-  assert.ok(hits.some((h) => h.match.includes("超過 50 筆")));
-  assert.ok(hits.some((h) => /50 saved places/i.test(h.match)));
-  assert.ok(hits.some((h) => /50 free places/i.test(h.match)));
+  assert.ok(hits.some((h) => h.match.includes("15 處地點")));
+  assert.ok(hits.some((h) => h.match.includes("15 個已確認地點")));
+  assert.ok(hits.some((h) => h.match.includes("超過 15 處")));
+  assert.ok(hits.some((h) => h.match.includes("超過 15 筆")));
+  assert.ok(hits.some((h) => /15 saved places/i.test(h.match)));
+  assert.ok(hits.some((h) => /15 free places/i.test(h.match)));
 });
 
 test("Rule 2: travel JSON audit catches threads_ sub-IDs and raw unwrapped klook/kkday/airalo URLs, passes wrapped links", () => {
@@ -271,7 +271,7 @@ test("End-to-end CLI and runner pass on clean synthetic workspace and exit non-z
     writeFileSync(join(cleanDir, "lib/affiliates-core.mjs"), CLEAN_AFFILIATES_SOURCE);
     writeFileSync(
       join(cleanDir, "data/guides.json"),
-      JSON.stringify({ description: "免費版可存 15 處地點，AI 免費開放。" }),
+      JSON.stringify({ description: "免費版可存 50 處地點，AI 免費開放。" }),
     );
     writeFileSync(
       join(cleanDir, "content/travel/north-taiwan-hot-springs.json"),
@@ -287,7 +287,7 @@ test("End-to-end CLI and runner pass on clean synthetic workspace and exit non-z
     // Inject one violation into data/guides.json and verify CLI exits non-zero.
     writeFileSync(
       join(cleanDir, "data/guides.json"),
-      JSON.stringify({ description: "免費版可存 50 處地點。" }),
+      JSON.stringify({ description: "免費版可存 15 處地點。" }),
     );
     const badResult = runSeoAffiliateGuards(cleanDir);
     assert.equal(badResult.ok, false);
@@ -304,7 +304,7 @@ test("End-to-end CLI and runner pass on clean synthetic workspace and exit non-z
 
 test("Rule 6 & 7: guards catch stale 12/21 launch date claims and unscoped E2E page.locator('a[href...]') calls", () => {
   // Rule 6: catches stale launch date, ignores unrelated shop hours like 12/21–22 臨時調整
-  assert.equal(findStaleLaunchDateDriftInText("Savvy 12/21 iOS 上線，免費存 15 家").length, 1);
+  assert.equal(findStaleLaunchDateDriftInText("Savvy 12/21 iOS 上線，免費存 50 家").length, 1);
   assert.equal(findStaleLaunchDateDriftInText("Dec 21, 2026 iOS app launch").length, 1);
   assert.equal(findStaleLaunchDateDriftInText("2027/1/12 iOS 上線；首頁另有 12/21–22 臨時調整公告").length, 0);
 
