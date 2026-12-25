@@ -44,6 +44,15 @@ export function isSuspiciousClickHeaders(headers?: {
   secPurpose?: string | null;
   secFetchSite?: string | null;
 }): "cross_site" | "prefetch" | "bot_ua" | null;
+export function isSuspiciousOutboundHeaders(headers?: {
+  userAgent?: string | null;
+  purpose?: string | null;
+  secPurpose?: string | null;
+  xMoz?: string | null;
+  secFetchSite?: string | null;
+  secFetchMode?: string | null;
+  secFetchDest?: string | null;
+}): "cross_site" | "prefetch" | "bot_ua" | "non_navigate" | "non_document" | null;
 export function classifyDeviceType(
   userAgent?: string | null,
 ): "mobile" | "tablet" | "desktop" | "unknown";

@@ -8,6 +8,7 @@ import {
   getExploreAffiliatesForCity,
   getExploreTopAffiliatesForCity,
 } from "../../../lib/affiliates";
+import { buildAffiliateOutboundHref } from "../../../lib/affiliate-outbound.mjs";
 import { groupCitiesByRegion } from "../../../lib/explore-cities.mjs";
 import {
   CITY_HUB_SSR_LIMIT,
@@ -251,7 +252,7 @@ export default async function ExploreCityHubPage({
                       ? "booking-strip__card booking-strip__card--primary"
                       : "booking-strip__card"
                   }
-                  href={item.href}
+                  href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })}
                   target="_blank"
                   rel="nofollow sponsored noopener noreferrer"
                   data-affiliate-subid={item.subId}
@@ -608,7 +609,7 @@ export default async function ExploreCityHubPage({
                       ? "booking-cta__item booking-cta__item--primary"
                       : "booking-cta__item"
                   }
-                  href={item.href}
+                  href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })}
                   target="_blank"
                   rel="nofollow sponsored noopener noreferrer"
                   data-affiliate-subid={item.subId}

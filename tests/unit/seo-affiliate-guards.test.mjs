@@ -36,6 +36,7 @@ const CLEAN_ROBOTS_TS = `export const PRIVATE_DISALLOW_PATHS = [
   "/u/",
   "/my/",
   "/api/affiliate-click/",
+  "/api/out/",
   "/*?*place=",
   "/*?*city=",
   "/*?*lang=",

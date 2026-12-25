@@ -5,6 +5,7 @@ import SectionMark from "../components/SectionMark";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AffiliateItem } from "../../lib/affiliates";
+import { buildAffiliateOutboundHref } from "../../lib/affiliate-outbound.mjs";
 import {
   groupCitiesByRegion,
   normalizeExploreCitySlug,
@@ -3737,7 +3738,7 @@ export default function ExploreClient({
               <a
                 key={item.subId}
                 className="booking-cta__item"
-                href={item.href}
+                href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })}
                 target="_blank"
                 rel="nofollow sponsored noopener noreferrer"
                 data-affiliate-subid={item.subId}
