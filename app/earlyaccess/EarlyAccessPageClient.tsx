@@ -1,25 +1,43 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useRef } from "react";
 import mountSavvyPoster from "../../public/landing/app.js";
 import { DocumentTitleSync, useSiteLang } from "../SiteChrome";
-import { hrefWithLang, pickLang, type SiteLang } from "../site";
+import { contentHref, hrefWithLang, pickLang, SITE_LANG_OPTIONS, type SiteLang } from "../site";
 import { useTestListSignup } from "../landing/useTestListSignup";
+import { POSTER_COPY } from "./poster-copy";
 import { WAITLIST } from "./copy";
 
+export function PosterLanguage({ initialLang }: { initialLang: SiteLang }) {
+  const { hydrated, lang, setLang } = useSiteLang();
+  const current = hydrated ? lang : initialLang;
+  return (
+    <select className="corner-btn corner-btn--ghost ea-language" value={current}
+      aria-label={pickLang({ "zh-Hant": "語言", "zh-Hans": "语言", en: "Language", ja: "言語", ko: "언어" }, current)}
+      onChange={event => setLang(event.target.value as SiteLang)}>
+      {SITE_LANG_OPTIONS.map(({ code, shortLabel }) => (
+        <option key={code} value={code} lang={code}>{shortLabel}</option>
+      ))}
+    </select>
+  );
+}
+
 export function EarlyAccessPageClient({ initialLang }: { initialLang: SiteLang }) {
-  const { lang: selected, hydrated, setLang } = useSiteLang();
+  const { lang: selected, hydrated } = useSiteLang();
   const lang = hydrated ? selected : initialLang;
   const copy = WAITLIST[lang];
   const dialog = useRef<HTMLDialogElement>(null);
   const { state, busy, message, showDirectDownload: complete, handleSubmit, clearFeedbackOnInput } =
     useTestListSignup(lang, "earlyaccess");
 
-  const onLanguageChange = useEffectEvent((next: string) => setLang(next === "en" ? "en" : "zh-Hant"));
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    mountSavvyPoster({ signal, language: initialLang === "en" ? "en" : "zh", onLanguageChange });
+    // The original screenshots exist in Chinese and English only.
+    mountSavvyPoster({ signal, language: lang.startsWith("zh") ? "zh" : "en", translations: POSTER_COPY[lang] });
+    document.querySelectorAll<HTMLAnchorElement>("[data-poster-path]").forEach(link => {
+      link.href = contentHref(link.dataset.posterPath!, lang);
+    });
     document.querySelectorAll("[data-waitlist]").forEach(button => {
       button.addEventListener("click", () => {
         dialog.current?.showModal();
@@ -27,7 +45,7 @@ export function EarlyAccessPageClient({ initialLang }: { initialLang: SiteLang }
       }, { signal });
     });
     return () => controller.abort();
-  }, [initialLang]);
+  }, [lang]);
 
   useEffect(() => {
     document.querySelectorAll("[data-waitlist]").forEach(button => { button.textContent = copy.entry; });

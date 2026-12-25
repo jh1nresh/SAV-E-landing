@@ -1,6 +1,6 @@
 // Shared by the standalone poster and the Early Access page.
 function mountSavvyPoster(options = {}) {
-  const { signal, onLanguageChange } = options;
+  const { signal, translations } = options;
   function listen(target, event, handler, settings) {
     target.addEventListener(event, handler, { ...settings, signal });
   }
@@ -351,9 +351,9 @@ function mountSavvyPoster(options = {}) {
   }
 
   function applyLanguage(lang) {
-    const dict = I18N[lang] || I18N.zh;
+    const dict = { ...(I18N[lang] || I18N.zh), ...translations };
     currentLang = lang === 'en' ? 'en' : 'zh';
-    if (!onLanguageChange) {
+    if (!signal) {
       document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-Hant';
       document.title = dict.docTitle;
     }
@@ -389,7 +389,7 @@ function mountSavvyPoster(options = {}) {
         };
     document.querySelectorAll('[data-guide-link]').forEach((link) => {
       const k = link.getAttribute('data-guide-link');
-      if (k && guideHrefs[k]) link.setAttribute('href', guideHrefs[k]);
+      if (!signal && k && guideHrefs[k]) link.setAttribute('href', guideHrefs[k]);
     });
 
     if (appImgs[2]) appImgs[2].src = dict.screens.s2;
@@ -400,7 +400,7 @@ function mountSavvyPoster(options = {}) {
     if (appImgs[5]) appImgs[5].src = dict.screens.s5;
 
     try {
-      window.localStorage.setItem('savvy-parallax-lang', currentLang);
+      if (!signal) window.localStorage.setItem('savvy-parallax-lang', currentLang);
     } catch (_) {}
 
     requestAnimationFrame(() => {
@@ -756,9 +756,7 @@ function mountSavvyPoster(options = {}) {
     const langBtn = document.getElementById('lang-toggle');
     if (langBtn) {
       listen(langBtn, 'click', () => {
-        const next = currentLang === 'zh' ? 'en' : 'zh';
-        if (onLanguageChange) onLanguageChange(next);
-        applyLanguage(next);
+        applyLanguage(currentLang === 'zh' ? 'en' : 'zh');
       });
     }
 

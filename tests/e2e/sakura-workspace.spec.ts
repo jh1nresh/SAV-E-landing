@@ -304,6 +304,29 @@ test("/earlyaccess reuses the entire poster and all three email buttons share on
   expect(payloads[1]).toEqual({ email: "early-en@example.com", guideSlug: "earlyaccess", lang: "en" });
 });
 
+test("/earlyaccess preserves the requested language across the poster, FAQ and signup", async ({ page, request }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/earlyaccess?lang=ja");
+  const picker = page.locator(".ea-language");
+  await expect(picker).toHaveValue("ja");
+  await expect(picker.locator("option")).toHaveCount(5);
+  for (const [lang, cover, faq, entry, title] of [
+    ["ja", "気になるお店を", "よくある質問", "メールを入力", "先行登録"],
+    ["ko", "눈여겨본 맛집", "자주 묻는 질문", "이메일 입력", "대기자 명단"],
+    ["zh-Hans", "把刷到的好店，变成", "常见问题", "填邮箱", "候补名单"],
+  ]) {
+    const html = await (await request.get(`/earlyaccess?lang=${lang}`)).text();
+    expect(html).toContain(cover);
+    await picker.selectOption(lang);
+    await expect(page.locator("#cover-subtitle")).toContainText(cover);
+    await expect(page.locator("#modal-info .dialog-faq h3")).toHaveText(faq);
+    await expect(page.locator("[data-waitlist]")).toHaveText([entry, entry, entry]);
+    await page.locator("#cover-actions [data-waitlist]").click();
+    await expect(page.locator("#ea-title")).toContainText(title);
+    await page.keyboard.press("Escape");
+  }
+});
+
 test("/earlyaccess offers contact help when invitation delivery is uncertain", async ({ page }) => {
   await page.route("**/api/test-list", route => route.fulfill({ json: { state: "confirmation_unknown" } }));
   await page.goto("/earlyaccess");
@@ -315,7 +338,7 @@ test("/earlyaccess offers contact help when invitation delivery is uncertain", a
   const status = page.locator("#ea-status");
   await expect(status.getByRole("link", { name: "聯絡 Savvy" })).toHaveAttribute("href", "/contact");
   await page.keyboard.press("Escape");
-  await page.locator("#lang-toggle").click();
+  await page.locator(".ea-language").selectOption("en");
   await page.locator("#cover-actions [data-waitlist]").click();
   await expect(status.getByRole("link", { name: "Contact Savvy" })).toHaveAttribute("href", "/contact?lang=en");
   await expect(status.locator("[data-swap]")).toHaveCount(0);

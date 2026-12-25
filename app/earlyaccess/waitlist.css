@@ -24,3 +24,5 @@ main.sl-ea-page {
 .ea-form button:disabled { opacity: .65; cursor: default; }
 .ea-form input:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
 #ea-status:not(:empty) { margin-top: 16px; line-height: 1.6; font-weight: 600; }
+.sl-ea-page .ea-language { appearance: auto; padding-inline: 5px; text-align: center; }
+.sl-ea-page .ea-language option { color: #162235; background: #f3ecdc; }

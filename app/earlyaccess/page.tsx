@@ -1,4 +1,4 @@
-import parse, { attributesToProps, Element } from "html-react-parser";
+import parse, { attributesToProps, Element, Text } from "html-react-parser";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderLandingHtml } from "../../lib/landing-ssr.mjs";
@@ -7,7 +7,8 @@ import { WAITLIST } from "./copy";
 import { safeJsonLd } from "../../lib/metro-guide.mjs";
 import { PRODUCT_TERMS, SITE_ORIGIN } from "../../lib/site-content";
 import { APP_STORE_URL, getAppCtaCopy, parseSiteLang, type SiteLang } from "../site";
-import { EarlyAccessPageClient } from "./EarlyAccessPageClient";
+import { POSTER_COPY } from "./poster-copy";
+import { EarlyAccessPageClient, PosterLanguage } from "./EarlyAccessPageClient";
 import "./waitlist.css";
 
 type EarlyAccessSearchParams = Promise<{ lang?: string | string[] }>;
@@ -115,6 +116,10 @@ function posterBody(lang: SiteLang) {
       // Next provides the page shell, attribution and the shared poster controller.
       if (node.name === "script" || attrs.id === "modal-download") return <></>;
       if (node.name === "main") node.name = "div";
+      if (attrs.id === "lang-toggle") return <PosterLanguage initialLang={lang} />;
+      const translation = POSTER_COPY[lang]?.[attrs["data-i18n"]];
+      if (translation) node.children = [new Text(translation)];
+      if (node.name === "a" && attrs.href?.startsWith("/")) attrs["data-poster-path"] = attrs.href;
       if (node.name === "img" && attrs.fetchpriority === "high") {
         const props = attributesToProps(attrs, "img");
         delete props.fetchpriority;
