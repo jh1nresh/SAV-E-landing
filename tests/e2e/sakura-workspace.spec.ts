@@ -315,6 +315,21 @@ test("/earlyaccess keeps one email waitlist across all five posters in zh-Hant a
   expect(payloads[1]).toEqual({ email: "early-en@example.com", guideSlug: "earlyaccess", lang: "en" });
 });
 
+test("/earlyaccess offers contact help when invitation delivery is uncertain", async ({ page }) => {
+  await page.route("**/api/test-list", route => route.fulfill({ json: { state: "confirmation_unknown" } }));
+  await page.goto("/earlyaccess");
+  await page.getByRole("textbox", { name: "Email" }).fill("pending@example.com");
+  const join = page.getByRole("button", { name: "加入候補名單" });
+  await join.click();
+  await expect(join).toBeDisabled();
+  const status = page.getByRole("status");
+  await expect(status.getByRole("link", { name: "聯絡 Savvy" })).toHaveAttribute("href", "/contact");
+  await page.locator("[data-lang-trigger]").click();
+  await page.locator('[role="option"][data-l="en"]').click();
+  await expect(status.getByRole("link", { name: "Contact Savvy" })).toHaveAttribute("href", "/contact?lang=en");
+  await expect(status.locator("[data-swap]")).toHaveCount(0);
+});
+
 test("/earlyaccess keeps the form accessible on scroll and allows retry after an outage", async ({ page }) => {
   let attempts = 0;
   await page.route("**/api/test-list", route => {

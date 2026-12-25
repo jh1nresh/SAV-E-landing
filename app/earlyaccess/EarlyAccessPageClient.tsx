@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DocumentTitleSync, LanguageSelector, useSiteLang } from "../SiteChrome";
+import { BilingualText, DocumentTitleSync, LanguageSelector, useSiteLang } from "../SiteChrome";
 import { APP_STORE_URL, TESTFLIGHT_URL, getAppCtaCopy, hrefWithLang, pickLang, type SiteLang } from "../site";
 import { useTestListSignup } from "../landing/useTestListSignup";
 import { WAITLIST } from "./copy";
@@ -110,6 +110,14 @@ export function EarlyAccessPageClient({ initialLang }: { initialLang: SiteLang }
           )}
           <div className="ea-feedback" role="status" id="ea-status">
             {state === "confirmed" ? copy.joined : !busy && message && pickLang(message, lang)}
+            {state === "confirmation_unknown" && (
+              <div className="ea-links">
+                <a href={hrefWithLang("/contact", lang)}>
+                  <BilingualText zh="聯絡 Savvy" zhHans="联系 Savvy" en="Contact Savvy"
+                    ja="Savvy に問い合わせる" ko="Savvy 문의하기" />
+                </a>
+              </div>
+            )}
             {showDirectDownload && (
               <div className="ea-links">
                 {cta.testflightDirectEnabled && (
