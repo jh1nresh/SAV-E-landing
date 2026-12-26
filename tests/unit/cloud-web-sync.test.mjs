@@ -429,6 +429,96 @@ test('validateNewPackForWebSync stages Drive original PNGs into a temp dir, runs
   }
 });
 
+test('stage-drive-pack.py verifies PNG integrity and dimensions without Pillow (PIL)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'savvy-stage-nopil-'));
+  try {
+    const validPng = makeValidGrayscalePng(1080, 1350, 0x44);
+    const validPath = join(root, '01.png');
+    writeFileSync(validPath, validPng);
+
+    // Flip a byte inside IDAT without fixing CRC (CRC mismatch)
+    const badCrcPng = Buffer.from(validPng);
+    badCrcPng[badCrcPng.length - 16] ^= 0xff;
+    const badCrcPath = join(root, '02.png');
+    writeFileSync(badCrcPath, badCrcPng);
+
+    // Replace IDAT payload with corrupt zlib data and valid chunk CRC
+    const ihdrEnd = 8 + 4 + 4 + 13 + 4;
+    const badIdatPng = Buffer.concat([
+      validPng.subarray(0, ihdrEnd),
+      pngChunk('IDAT', Buffer.from([0x78, 0x9c, 0xff, 0xff])),
+      pngChunk('IEND', Buffer.alloc(0)),
+    ]);
+    const badIdatPath = join(root, '03.png');
+    writeFileSync(badIdatPath, badIdatPng);
+
+    // Valid CRC + valid zlib stream, but invalid PNG filter byte (5)
+    const rawInvalidFilter = Buffer.alloc((1 + 4) * 4, 0);
+    rawInvalidFilter[0] = 5;
+    const badFilterIhdr = Buffer.alloc(13);
+    badFilterIhdr.writeUInt32BE(4, 0);
+    badFilterIhdr.writeUInt32BE(4, 4);
+    badFilterIhdr[8] = 8;
+    badFilterIhdr[9] = 0;
+    const badFilterPng = Buffer.concat([
+      validPng.subarray(0, 8),
+      pngChunk('IHDR', badFilterIhdr),
+      pngChunk('IDAT', deflateSync(rawInvalidFilter)),
+      pngChunk('IEND', Buffer.alloc(0)),
+    ]);
+    const badFilterPath = join(root, '04.png');
+    writeFileSync(badFilterPath, badFilterPng);
+
+    // Truncated PNG and non-PNG bytes
+    const truncatedPath = join(root, '05.png');
+    writeFileSync(truncatedPath, validPng.subarray(0, 20));
+    const nonPngPath = join(root, '06.jpg');
+    writeFileSync(
+      nonPngPath,
+      Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46]),
+    );
+
+    const stageScript = join(process.cwd(), 'scripts', 'stage-drive-pack.py');
+    const pyCheck = [
+      'import hashlib, importlib.util, sys',
+      'from pathlib import Path',
+      'sys.modules["PIL"] = None',
+      'sys.modules["PIL.Image"] = None',
+      'spec = importlib.util.spec_from_file_location("stage_drive_pack", sys.argv[1])',
+      'mod = importlib.util.module_from_spec(spec)',
+      'spec.loader.exec_module(mod)',
+      'def make_spec(p):',
+      '    b = p.read_bytes()',
+      '    return {"size": len(b), "sha256": hashlib.sha256(b).hexdigest()}',
+      'root = Path(sys.argv[2])',
+      'mod.verify_staged_slide(root / "01.png", make_spec(root / "01.png"), expected_dims=(1080, 1350))',
+      'for fname, dims, needle in [',
+      '    ("01.png", (1080, 1440), "dimension"),',
+      '    ("02.png", (1080, 1350), "CRC mismatch"),',
+      '    ("03.png", (1080, 1350), "IDAT"),',
+      '    ("04.png", (4, 4), "filter byte"),',
+      '    ("05.png", (1080, 1350), "truncated"),',
+      '    ("06.jpg", (1080, 1350), "Pillow"),',
+      ']:',
+      '    p = root / fname',
+      '    try:',
+      '        mod.verify_staged_slide(p, make_spec(p), expected_dims=dims)',
+      '    except mod.DriveStageError as exc:',
+      '        assert needle in str(exc), f"{fname}: expected {needle!r} in {exc!r}"',
+      '    else:',
+      '        raise AssertionError(f"{fname}: expected DriveStageError")',
+      'print("ok")',
+    ].join('\n');
+
+    const out = execFileSync('python3', ['-c', pyCheck, stageScript, root], {
+      encoding: 'utf8',
+    });
+    assert.equal(out.trim(), 'ok');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('syncOutputToWeb copies prebuilt pin-01.webp when raw real_bgs is absent (cloud mode)', () => {
   const root = mkdtempSync(join(tmpdir(), 'savvy-prebuilt-pin-'));
   try {

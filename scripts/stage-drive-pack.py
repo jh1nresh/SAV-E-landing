@@ -23,10 +23,12 @@ from pathlib import Path
 import random
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 import time
+import zlib
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
@@ -406,6 +408,238 @@ def resolve_drive_slide_specs(output_dir: Path, pack_dir: Path) -> list[dict[str
     return specs
 
 
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+PNG_COLOR_CHANNELS: dict[int, tuple[int, set[int]]] = {
+    0: (1, {1, 2, 4, 8, 16}),
+    2: (3, {8, 16}),
+    3: (1, {1, 2, 4, 8}),
+    4: (2, {8, 16}),
+    6: (4, {8, 16}),
+}
+ADAM7_PASSES: tuple[tuple[int, int, int, int], ...] = (
+    (0, 0, 8, 8),
+    (4, 0, 8, 8),
+    (0, 4, 4, 8),
+    (2, 0, 4, 4),
+    (0, 2, 2, 4),
+    (1, 0, 2, 2),
+    (0, 1, 1, 2),
+)
+MAX_PNG_DECOMPRESSED_BYTES = 128 * 1024 * 1024
+
+
+def _expected_png_raw_length(
+    width: int,
+    height: int,
+    bit_depth: int,
+    channels: int,
+    interlace: int,
+    name: str,
+) -> int:
+    passes = ((0, 0, 1, 1),) if interlace == 0 else ADAM7_PASSES
+    total = 0
+    for x0, y0, dx, dy in passes:
+        pw = (width - x0 + dx - 1) // dx if width > x0 else 0
+        ph = (height - y0 + dy - 1) // dy if height > y0 else 0
+        if pw <= 0 or ph <= 0:
+            continue
+        stride = 1 + (pw * channels * bit_depth + 7) // 8
+        total += stride * ph
+        if total > MAX_PNG_DECOMPRESSED_BYTES:
+            raise DriveStageError(
+                f"Corrupted or unreadable image downloaded for {name}: PNG decompressed size {total} exceeds limit"
+            )
+    return total
+
+
+def _validate_png_filter_bytes(
+    raw: bytes,
+    width: int,
+    height: int,
+    bit_depth: int,
+    channels: int,
+    interlace: int,
+    name: str,
+) -> None:
+    passes = ((0, 0, 1, 1),) if interlace == 0 else ADAM7_PASSES
+    offset = 0
+    for x0, y0, dx, dy in passes:
+        pw = (width - x0 + dx - 1) // dx if width > x0 else 0
+        ph = (height - y0 + dy - 1) // dy if height > y0 else 0
+        if pw <= 0 or ph <= 0:
+            continue
+        stride = 1 + (pw * channels * bit_depth + 7) // 8
+        for y in range(ph):
+            if raw[offset + y * stride] > 4:
+                raise DriveStageError(
+                    f"Corrupted or unreadable image downloaded for {name}: invalid PNG filter byte"
+                )
+        offset += stride * ph
+
+
+def _verify_png_dimensions_stdlib(path: Path) -> tuple[int, int]:
+    file_size = path.stat().st_size
+    if file_size < len(PNG_SIGNATURE):
+        raise DriveStageError(f"Corrupted or unreadable image downloaded for {path.name}: file too short")
+
+    with path.open("rb") as fh:
+        sig = fh.read(len(PNG_SIGNATURE))
+        if sig != PNG_SIGNATURE:
+            raise DriveStageError(
+                f"Pillow (PIL) is required to verify non-PNG slide {path.name}"
+            )
+
+        pos = len(PNG_SIGNATURE)
+        chunk_index = 0
+        ihdr: tuple[int, int, int, int, int, int] | None = None
+        expected_len = 0
+        seen_plte = False
+        seen_idat = False
+        idat_ended = False
+        seen_iend = False
+        decomp = zlib.decompressobj()
+        raw_parts: list[bytes] = []
+        raw_total = 0
+
+        while pos < file_size:
+            if pos + 12 > file_size:
+                raise DriveStageError(
+                    f"Corrupted or unreadable image downloaded for {path.name}: truncated PNG chunk header"
+                )
+            length_raw = fh.read(4)
+            chunk_type = fh.read(4)
+            length = struct.unpack(">I", length_raw)[0]
+            if pos + 12 + length > file_size:
+                raise DriveStageError(
+                    f"Corrupted or unreadable image downloaded for {path.name}: truncated PNG chunk payload"
+                )
+            data = fh.read(length)
+            crc_raw = fh.read(4)
+            pos += 12 + length
+
+            expected_crc = struct.unpack(">I", crc_raw)[0]
+            actual_crc = zlib.crc32(data, zlib.crc32(chunk_type)) & 0xFFFFFFFF
+            if actual_crc != expected_crc:
+                raise DriveStageError(
+                    f"Corrupted or unreadable image downloaded for {path.name}: PNG CRC mismatch in {chunk_type.decode('latin1', errors='replace')}"
+                )
+
+            if chunk_index == 0:
+                if chunk_type != b"IHDR" or length != 13:
+                    raise DriveStageError(
+                        f"Corrupted or unreadable image downloaded for {path.name}: missing valid IHDR chunk"
+                    )
+                width, height, bit_depth, color_type, compression, filter_method, interlace = struct.unpack(
+                    ">IIBBBBB", data
+                )
+                if width <= 0 or height <= 0:
+                    raise DriveStageError(
+                        f"Corrupted or unreadable image downloaded for {path.name}: invalid PNG dimensions"
+                    )
+                if compression != 0 or filter_method != 0 or interlace not in (0, 1):
+                    raise DriveStageError(
+                        f"Corrupted or unreadable image downloaded for {path.name}: unsupported PNG header flags"
+                    )
+                spec_info = PNG_COLOR_CHANNELS.get(color_type)
+                if spec_info is None or bit_depth not in spec_info[1]:
+                    raise DriveStageError(
+                        f"Corrupted or unreadable image downloaded for {path.name}: invalid PNG color/bit depth"
+                    )
+                channels = spec_info[0]
+                expected_len = _expected_png_raw_length(
+                    width, height, bit_depth, channels, interlace, path.name
+                )
+                ihdr = (width, height, bit_depth, color_type, channels, interlace)
+            elif chunk_type == b"IHDR":
+                raise DriveStageError(
+                    f"Corrupted or unreadable image downloaded for {path.name}: duplicate IHDR chunk"
+                )
+            elif chunk_type == b"PLTE":
+                if seen_idat or length == 0 or length % 3 != 0 or length > 768:
+                    raise DriveStageError(
+                        f"Corrupted or unreadable image downloaded for {path.name}: invalid PLTE chunk"
+                    )
+                seen_plte = True
+            elif chunk_type == b"IDAT":
+                if idat_ended:
+                    raise DriveStageError(
+                        f"Corrupted or unreadable image downloaded for {path.name}: non-contiguous IDAT chunks"
+                    )
+                seen_idat = True
+                try:
+                    out = decomp.decompress(data, max_length=max(1, expected_len - raw_total + 1))
+                except zlib.error as exc:
+                    raise DriveStageError(
+                        f"Corrupted or unreadable image downloaded for {path.name}: invalid PNG IDAT stream ({exc})"
+                    ) from exc
+                raw_parts.append(out)
+                raw_total += len(out)
+                if decomp.unconsumed_tail or raw_total > expected_len:
+                    raise DriveStageError(
+                        f"Corrupted or unreadable image downloaded for {path.name}: PNG payload exceeds declared dimensions"
+                    )
+            elif chunk_type == b"IEND":
+                if length != 0:
+                    raise DriveStageError(
+                        f"Corrupted or unreadable image downloaded for {path.name}: invalid IEND chunk"
+                    )
+                seen_iend = True
+                if pos != file_size:
+                    raise DriveStageError(
+                        f"Corrupted or unreadable image downloaded for {path.name}: trailing bytes after IEND"
+                    )
+                break
+            else:
+                if seen_idat:
+                    idat_ended = True
+
+            chunk_index += 1
+
+    if ihdr is None or not seen_idat or not seen_iend:
+        raise DriveStageError(
+            f"Corrupted or unreadable image downloaded for {path.name}: incomplete PNG structure"
+        )
+    width, height, bit_depth, color_type, channels, interlace = ihdr
+    if color_type == 3 and not seen_plte:
+        raise DriveStageError(
+            f"Corrupted or unreadable image downloaded for {path.name}: indexed PNG missing PLTE chunk"
+        )
+
+    try:
+        tail = decomp.flush()
+    except zlib.error as exc:
+        raise DriveStageError(
+            f"Corrupted or unreadable image downloaded for {path.name}: invalid PNG zlib trailer ({exc})"
+        ) from exc
+    if tail:
+        raw_parts.append(tail)
+        raw_total += len(tail)
+    if not decomp.eof or decomp.unused_data or decomp.unconsumed_tail or raw_total != expected_len:
+        raise DriveStageError(
+            f"Corrupted or unreadable image downloaded for {path.name}: PNG decompressed length mismatch ({raw_total} != {expected_len})"
+        )
+
+    raw_bytes = b"".join(raw_parts)
+    _validate_png_filter_bytes(raw_bytes, width, height, bit_depth, channels, interlace, path.name)
+    return (width, height)
+
+
+def _read_and_verify_image_dimensions(path: Path) -> tuple[int, int]:
+    try:
+        from PIL import Image
+    except ModuleNotFoundError as exc:
+        if exc.name not in ("PIL", "PIL.Image"):
+            raise
+        return _verify_png_dimensions_stdlib(path)
+
+    try:
+        with Image.open(path) as im:
+            im.load()
+            return im.size
+    except Exception as exc:
+        raise DriveStageError(f"Corrupted or unreadable image downloaded for {path.name}: {exc}") from exc
+
+
 def verify_staged_slide(
     path: Path,
     spec: dict[str, Any],
@@ -428,14 +662,7 @@ def verify_staged_slide(
                 f"SHA-256 mismatch for Drive slide {path.name}: got {actual_sha}, expected {spec['sha256']}"
             )
 
-    from PIL import Image
-
-    try:
-        with Image.open(path) as im:
-            im.load()
-            actual_dims = im.size
-    except Exception as exc:
-        raise DriveStageError(f"Corrupted or unreadable image downloaded for {path.name}: {exc}") from exc
+    actual_dims = _read_and_verify_image_dimensions(path)
 
     if expected_dims is not None and actual_dims != expected_dims:
         raise DriveStageError(
