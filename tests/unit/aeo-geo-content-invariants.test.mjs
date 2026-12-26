@@ -72,15 +72,15 @@ function walkTextFiles(dir, acc = []) {
   return acc;
 }
 
-test("(a) zero stale 50-place pricing contradictions across data/, lib/, app/, and content/", () => {
-  const stale50Re =
-    /50\s*(?:saved\s+places|處地點|处地点|個地點|个地点|個已確認地點|个已确认地点|places\s+on\s+free)|超過\s*50\s*(?:處|筆)|50-place/i;
+test("(a) zero stale 15-place pricing contradictions across data/, lib/, app/, and content/", () => {
+  const stale15Re =
+    /15\s*(?:saved\s+places|處地點|处地点|個地點|个地点|個已確認地點|个已确认地点|places\s+on\s+free)|超過\s*15\s*(?:處|筆)|15-place/i;
   const dirs = ["data", "lib", "app", "content"];
   const violations = [];
   for (const dir of dirs) {
     for (const file of walkTextFiles(join(repoRoot, dir))) {
       const content = readFileSync(file, "utf8");
-      if (stale50Re.test(content)) {
+      if (stale15Re.test(content)) {
         violations.push(relative(repoRoot, file));
       }
     }
@@ -88,16 +88,16 @@ test("(a) zero stale 50-place pricing contradictions across data/, lib/, app/, a
   assert.deepEqual(
     violations,
     [],
-    `Found stale 50-place pricing claims in:\n${violations.join("\n")}`,
+    `Found stale 15-place pricing claims in:\n${violations.join("\n")}`,
   );
 });
 
-test("(b) /llms.txt is slimmed to <= 12 KB, leads with Q5 entity facts + 15-place pricing, and never leaks 50-place claims", () => {
+test("(b) /llms.txt is slimmed to <= 12 KB, leads with Q5 entity facts + 50-place pricing, and never leaks 15-place claims", () => {
   const llms = markdownMod.getLlmsText();
   const byteLen = Buffer.byteLength(llms, "utf8");
   assert.ok(byteLen >= 2_500 && byteLen <= 12 * 1024, `expected /llms.txt between 2.5 KB and 12 KB, got ${byteLen} bytes`);
   assert.match(llms, /Instagram Reels/i);
-  assert.match(llms, /15 saved places/);
+  assert.match(llms, /50 saved places/);
   assert.match(llms, /\$6\.99\/mo/);
   assert.match(llms, /\$39\.99\/yr/);
   assert.match(llms, /id6769216556/);
@@ -105,7 +105,7 @@ test("(b) /llms.txt is slimmed to <= 12 KB, leads with Q5 entity facts + 15-plac
   assert.match(llms, /\/openapi\.json/);
   assert.match(llms, /best-apps-save-restaurants-from-instagram-reels-to-map\.md/);
   assert.match(llms, /food-map-apps-comparison-2026\.md/);
-  assert.doesNotMatch(llms, /50\s*(?:saved places|處|個地點|筆)/i);
+  assert.doesNotMatch(llms, /15\s*(?:saved places|處|個地點|筆)/i);
 });
 
 test("(c) postMetadata and sanitizePostMetaText strip raw Markdown tokens and avoid title repetition across all 51 posts", () => {

@@ -99,8 +99,8 @@ test("P1 BoFu Batch 1 guides emit complete AEO structure, live catalog stats, ca
     assert.ok(blob.includes(livePlaces), `${target.slug} must cite live verified places (${livePlaces})`);
     assert.ok(blob.includes(`${liveCities} cities`), `${target.slug} must cite live cities (${liveCities} cities)`);
     assert.ok(blob.includes("$6.99") && blob.includes("$39.99"), `${target.slug} must cite canonical Pro pricing`);
-    assert.ok(blob.includes("15") && blob.includes("10 daily"), `${target.slug} must cite canonical Free tier limits`);
-    assert.doesNotMatch(blob, /5,127|\b73\s*cities|50 saved places/i, `${target.slug} must never cite stale stats/limits`);
+    assert.ok(blob.includes("50") && blob.includes("10 daily"), `${target.slug} must cite canonical Free tier limits`);
+    assert.doesNotMatch(blob, /5,127|\b73\s*cities|15 saved places/i, `${target.slug} must never cite stale stats/limits`);
 
     const tables = guide.sections.flatMap((s) => s.blocks.filter((b) => b.type === "table"));
     assert.ok(tables.length >= target.minTables, `${target.slug} expected >= ${target.minTables} HTML tables`);

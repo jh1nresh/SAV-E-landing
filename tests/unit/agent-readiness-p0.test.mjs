@@ -112,7 +112,7 @@ test("Harness Gate A (live factual drift): openapi.json, /app, /about, ExploreHo
   }
 });
 
-test("P0 pricing parity gate: ExploreHomeView, AppShowcasePage FAQs, LandingClient, and /about align on Free (15 places + 10 daily AI) and Pro ($6.99/mo, $39.99/yr)", () => {
+test("P0 pricing parity gate: ExploreHomeView, AppShowcasePage FAQs, LandingClient, and /about align on Free (50 places + 10 daily AI) and Pro ($6.99/mo, $39.99/yr)", () => {
   const appShowcaseSrc = readFileSync(join(repoRoot, "app/components/AppShowcasePage.tsx"), "utf8");
   const exploreHomeSrc = readFileSync(join(repoRoot, "app/components/ExploreHomeView.tsx"), "utf8");
   const landingClientSrc = readFileSync(join(repoRoot, "app/landing/LandingClient.tsx"), "utf8");
@@ -132,6 +132,10 @@ test("P0 pricing parity gate: ExploreHomeView, AppShowcasePage FAQs, LandingClie
     assert.doesNotMatch(src, /不鎖牆|不锁墙/, `${label} must not contradict 10 daily Savvy AI Free-tier quota`);
   }
 
+  for (const source of [appShowcaseSrc, exploreHomeSrc, landingClientSrc]) {
+    assert.match(source, /50 (?:confirmed saved |free )?places/);
+    assert.doesNotMatch(source, /\b15\s*(?:個|个|處|处|か所|곳|(?:confirmed saved |free )?places)/);
+  }
   assert.match(appShowcaseSrc, /每日 10 次 Savvy AI/);
   assert.match(appShowcaseSrc, /10 daily Savvy AI requests/);
   assert.match(appShowcaseSrc, /\$6\.99/);

@@ -115,11 +115,11 @@ test("Privacy Policy maintains 5-locale structural parity and covers limits, pro
     const text = flattenDocText(doc);
     assert.doesNotMatch(
       text,
-      /50 saved places|50 個地點|50 个地点|50件|50곳/i,
-      `stale 50-place cap leaked in privacy (${lang})`,
+      /15 saved places|15 個地點|15 个地点|15件|15곳/i,
+      `stale 15-place cap leaked in privacy (${lang})`,
     );
     assert.doesNotMatch(text, /support@sav-e\.app/i, `stale email leaked in privacy (${lang})`);
-    assert.match(text, /\b15\b/, `missing 15 saved places limit in privacy (${lang})`);
+    assert.match(text, /\b50\b/, `missing 50 saved places limit in privacy (${lang})`);
     assert.match(text, /\b10\b/, `missing 10 AI queries/day limit in privacy (${lang})`);
     assert.match(text, /SHA-256/, `missing SHA-256 telemetry disclosure in privacy (${lang})`);
     assert.match(text, /NSPrivacyTracking\s*=\s*false/, `missing NSPrivacyTracking disclosure in privacy (${lang})`);
@@ -177,11 +177,11 @@ test("Terms of Use maintains 5-locale structural parity and covers subscriptions
     const text = flattenDocText(doc);
     assert.doesNotMatch(
       text,
-      /50 saved places|50 個地點|50 个地点|50件|50곳/i,
-      `stale 50-place cap leaked in terms (${lang})`,
+      /15 saved places|15 個地點|15 个地点|15件|15곳/i,
+      `stale 15-place cap leaked in terms (${lang})`,
     );
     assert.doesNotMatch(text, /support@sav-e\.app/i, `stale email leaked in terms (${lang})`);
-    assert.match(text, /\b15\b/, `missing 15 saved places limit in terms (${lang})`);
+    assert.match(text, /\b50\b/, `missing 50 saved places limit in terms (${lang})`);
     assert.match(text, /\b10\b/, `missing 10 AI queries/day limit in terms (${lang})`);
     assert.match(text, /\$6\.99/, `missing monthly $6.99 pricing in terms (${lang})`);
     assert.match(text, /\$39\.99/, `missing annual $39.99 pricing in terms (${lang})`);
