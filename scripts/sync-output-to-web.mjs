@@ -933,7 +933,7 @@ function inspectPackDir(outputDir, folder) {
  * Scan outputDir (or a single named folder) for valid editorial output packs
  * containing numbered WebP cards and slides.json or copy markdown.
  */
-export function discoverOutputPacks(outputDir = DEFAULT_OUTPUT_DIR, { folder } = {}) {
+export function discoverOutputPacks(outputDir = DEFAULT_OUTPUT_DIR, { folder, folders } = {}) {
   const root = resolve(outputDir);
   if (!existsSync(root) || !statSync(root).isDirectory()) {
     throw new Error(`Output directory does not exist: ${root}`);
@@ -947,9 +947,12 @@ export function discoverOutputPacks(outputDir = DEFAULT_OUTPUT_DIR, { folder } =
     }
     return [pack];
   }
+  const allowedFolders =
+    Array.isArray(folders) || folders instanceof Set ? new Set(folders) : null;
   const packs = [];
   for (const name of readdirSync(root).sort()) {
     if (name.startsWith('.') || name.startsWith('_')) continue;
+    if (allowedFolders && !allowedFolders.has(name)) continue;
     const pack = inspectPackDir(root, name);
     if (pack) packs.push(pack);
   }
@@ -2157,6 +2160,7 @@ export function syncOutputToWeb(rawOptions = {}) {
     outputDir: DEFAULT_OUTPUT_DIR,
     repoRoot: process.cwd(),
     folder: null,
+    folders: null,
     slug: null,
     kind: 'travel',
     threadsUrl: null,
@@ -2168,7 +2172,10 @@ export function syncOutputToWeb(rawOptions = {}) {
   };
 
   const repoRoot = resolve(opts.repoRoot);
-  const packs = discoverOutputPacks(opts.outputDir, { folder: opts.folder });
+  const packs = discoverOutputPacks(opts.outputDir, {
+    folder: opts.folder,
+    folders: opts.folders,
+  });
 
   if (opts.slug && packs.length > 1) {
     throw new Error('--slug override requires --folder when multiple output packs exist');
