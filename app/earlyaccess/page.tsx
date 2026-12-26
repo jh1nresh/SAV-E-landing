@@ -7,7 +7,7 @@ import { WAITLIST } from "./copy";
 import { safeJsonLd } from "../../lib/metro-guide.mjs";
 import { PRODUCT_TERMS, SITE_ORIGIN } from "../../lib/site-content";
 import { APP_STORE_URL, getAppCtaCopy, parseSiteLang, type SiteLang } from "../site";
-import { POSTER_COPY } from "./poster-copy";
+import { POSTER_COPY, posterScreens } from "./poster-copy";
 import { EarlyAccessPageClient, PosterLanguage } from "./EarlyAccessPageClient";
 import "./waitlist.css";
 
@@ -105,10 +105,17 @@ function earlyAccessStructuredData(lang: SiteLang) {
   };
 }
 
-// Reuse the checked-in poster. Only the three signup surfaces differ from the original.
+// Keep the first render in sync with the interactive poster after hydration.
 function posterBody(lang: SiteLang) {
   const template = readFileSync(join(process.cwd(), "public/landing/index.html"), "utf8");
   const body = renderLandingHtml(template, lang).split("<body>")[1].split("</body>")[0];
+  const screens = posterScreens(lang);
+  const sources: Record<string, string> = {
+    "app-2-img": screens.s2,
+    "app-3-img": screens.s3Map,
+    "app-4-img": screens.s4,
+    "app-5-img": screens.s5,
+  };
   return parse(body, {
     replace(node) {
       if (!(node instanceof Element)) return;
@@ -117,6 +124,7 @@ function posterBody(lang: SiteLang) {
       if (node.name === "script" || attrs.id === "modal-download") return <></>;
       if (node.name === "main") node.name = "div";
       if (attrs.id === "lang-toggle") return <PosterLanguage initialLang={lang} />;
+      if (node.name === "img" && sources[attrs.id]) attrs.src = sources[attrs.id];
       const translation = POSTER_COPY[lang]?.[attrs["data-i18n"]];
       if (translation) node.children = [new Text(translation)];
       if (node.name === "a" && attrs.href?.startsWith("/")) attrs["data-poster-path"] = attrs.href;

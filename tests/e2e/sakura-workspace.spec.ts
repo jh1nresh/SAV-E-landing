@@ -285,6 +285,12 @@ test("/earlyaccess reuses the entire poster and all three email buttons share on
   for (let i = 3; i <= 5; i++) {
     await poster.locator(`#story-scrubber [data-chapter="${i - 1}"]`).click();
     await expect(poster.locator(`#scene-${i}`)).toHaveClass(/is-active/);
+    if (i === 3) {
+      await poster.locator('[data-app3-tab="plan"]').click();
+      await expect(poster.locator("#app-3-img")).toHaveAttribute("src", /trip-planner-zh\.webp$/);
+      await poster.locator('[data-app3-tab="map"]').click();
+      await expect(poster.locator("#app-3-img")).toHaveAttribute("src", "/earlyaccess/ios-264/map.webp");
+    }
   }
   await poster.locator("#beat-5 [data-waitlist]").click();
   await expect(email).toHaveValue("early@example.com");
@@ -322,6 +328,13 @@ test("/earlyaccess preserves the requested language across the poster, FAQ and s
     expect(html).toContain(`>${action}</button>`);
     await picker.selectOption(lang);
     await expect(page.locator("#cover-subtitle")).toContainText(cover);
+    for (const [scene, file] of [["2", "saved"], ["3", "map"], ["4", `detail-${lang}`], ["5", `checkins-${lang}`]]) {
+      const src = `/earlyaccess/ios-264/${file}.webp`;
+      expect(html).toContain(`src="${src}"`);
+      const image = page.locator(`#app-${scene}-img`);
+      await expect(image).toHaveAttribute("src", src);
+      await expect(image).toHaveJSProperty("naturalWidth", 720);
+    }
     await expect(page.locator("#modal-info .dialog-faq h3")).toHaveText(faq);
     await expect(page.locator("[data-waitlist]")).toHaveText([action, action, action]);
     // Restoring focus must not scroll the oversize parallax canvas sideways.

@@ -5,7 +5,7 @@ import mountSavvyPoster from "../../public/landing/app.js";
 import { DocumentTitleSync, useSiteLang } from "../SiteChrome";
 import { contentHref, hrefWithLang, pickLang, SITE_LANG_OPTIONS, type SiteLang } from "../site";
 import { useTestListSignup } from "../landing/useTestListSignup";
-import { POSTER_COPY } from "./poster-copy";
+import { POSTER_COPY, posterScreens } from "./poster-copy";
 import { WAITLIST } from "./copy";
 
 export function PosterLanguage({ initialLang }: { initialLang: SiteLang }) {
@@ -33,8 +33,11 @@ export function EarlyAccessPageClient({ initialLang }: { initialLang: SiteLang }
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    // The original screenshots exist in Chinese and English only.
-    mountSavvyPoster({ signal, language: lang.startsWith("zh") ? "zh" : "en", translations: POSTER_COPY[lang] });
+    mountSavvyPoster({
+      signal,
+      language: lang.startsWith("zh") ? "zh" : "en",
+      translations: { ...POSTER_COPY[lang], screens: posterScreens(lang) },
+    });
     document.querySelectorAll<HTMLAnchorElement>("[data-poster-path]").forEach(link => {
       link.href = contentHref(link.dataset.posterPath!, lang);
     });
