@@ -9,7 +9,7 @@ export const WAITLIST = {
     joining: "登記中…",
     joined: "你已加入 Savvy 候補名單！",
     privacy: "隱私權政策",
-    entry: "填信箱",
+    entry: "加入測試名單",
     close: "關閉",
     contact: "聯絡 Savvy",
     ogLocale: "zh_TW",

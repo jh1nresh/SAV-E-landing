@@ -265,7 +265,7 @@ test("/earlyaccess reuses the entire poster and all three email buttons share on
   await expect(poster.locator(".scene")).toHaveCount(5);
   await expect(poster.locator(".wipe-layer")).toHaveCount(5);
   await expect(poster.locator(".app-stage")).toHaveCount(4);
-  await expect(poster.locator("[data-waitlist]")).toHaveText(["填信箱", "填信箱", "填信箱"]);
+  await expect(poster.locator("[data-waitlist]")).toHaveText(["加入測試名單", "加入測試名單", "加入測試名單"]);
   await expect(poster.locator('a[href*="testflight.apple.com"], a[href*="apps.apple.com"]')).toHaveCount(0);
   await expect(poster.locator("#cover-subtitle")).toHaveText("把刷到的好店，變成真的去過。");
   const dialog = page.getByRole("dialog", { name: "加入 Savvy 候補名單" });
