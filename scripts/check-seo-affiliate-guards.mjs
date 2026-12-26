@@ -81,6 +81,7 @@ const REQUIRED_ROBOTS_PRIVATE_DISALLOWS = [
   "/u/",
   "/my/",
   "/api/affiliate-click/",
+  "/api/out/",
 ];
 
 const BEGIN_NEXTJS = "<!-- BEGIN:nextjs-agent-rules -->";
