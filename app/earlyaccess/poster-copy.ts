@@ -124,3 +124,16 @@ const english: typeof simplified = {
 export const POSTER_COPY: Partial<Record<SiteLang, Record<string, string>>> = {
   "zh-Hans": simplified, en: english, ja: japanese, ko: korean,
 };
+
+// The Saved grid shows original place names and icons in every locale.
+export function posterScreens(lang: SiteLang) {
+  const base = "/earlyaccess/ios-264";
+  const plannerLanguage = lang.startsWith("zh") ? "zh" : "en";
+  return {
+    s2: `${base}/saved.webp`,
+    s3Map: `${base}/map.webp`,
+    s3Plan: `/landing/assets/app/trip-planner-${plannerLanguage}.webp`,
+    s4: `${base}/detail-${lang}.webp`,
+    s5: `${base}/checkins-${lang}.webp`,
+  };
+}
