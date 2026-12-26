@@ -23,6 +23,7 @@
     "verify:evidence": "node scripts/verify-evidence.mjs"
   },
   "dependencies": {
+    "html-react-parser": "6.1.14",
     "leaflet": "1.9.4",
     "next": "16.4.6",
     "react": "^19.2.7",

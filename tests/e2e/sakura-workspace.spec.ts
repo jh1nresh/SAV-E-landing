@@ -245,7 +245,7 @@ test("the brand, language controls, and hamburger fit at 320px in both languages
   }
 });
 
-test("/earlyaccess renders the dedicated TestFlight & Pre-Order conversion page in zh-Hant and English", async ({ page, request }) => {
+test("/earlyaccess reuses the entire poster and all three email buttons share one draft", async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const payloads: Array<Record<string, unknown>> = [];
@@ -253,44 +253,132 @@ test("/earlyaccess renders the dedicated TestFlight & Pre-Order conversion page 
     payloads.push(route.request().postDataJSON());
     await route.fulfill({ json: { state: "confirmed" } });
   });
-
   const enSsr = await request.get("/earlyaccess?lang=en");
   expect(enSsr.ok()).toBe(true);
-  const enSsrHtml = await enSsr.text();
-  expect(enSsrHtml).toContain("Savvy Early Access: Try on TestFlight &amp; Pre-Order on App Store");
-  expect(enSsrHtml).toContain('property="og:locale" content="en_US"');
+  const html = await enSsr.text();
+  expect(html).toContain("Savvy beta waitlist");
+  expect(html).toContain('property="og:locale" content="en_US"');
+  expect(html).toContain("Visit the places you save.");
 
   await page.goto("/earlyaccess");
-  await expect(page.locator(".sl-ea-hero")).toHaveCount(0);
-  await expect(page.locator(".sl-craft-device")).toHaveCount(0);
-  await expect(page.locator("#sl-ea-title")).toContainText("搶先試用 Savvy");
-  const zhCard = page.locator("#early-access");
-  await expect(zhCard).toBeVisible();
-  const zhEmailInput = zhCard.getByRole("textbox", { name: "Email" });
-  const zhEmailBox = await zhEmailInput.boundingBox();
-  expect(zhEmailBox, "Email input must be immediately visible above the fold on mobile").not.toBeNull();
-  expect((zhEmailBox?.y ?? 9999) + (zhEmailBox?.height ?? 0)).toBeLessThanOrEqual(844);
-  await expect(zhCard.locator('a[href*="testflight.apple.com"]')).toHaveCount(1);
-  await expect(zhCard.locator('a[href*="apps.apple.com"]')).toHaveCount(1);
-  await zhEmailInput.fill("early@example.com");
-  await zhCard.getByRole("button", { name: "接收上架通知與連結" }).click();
-  await expect(zhCard.getByRole("status")).toContainText("已登記通知並寄出確認信");
-  await expect(zhCard.locator('a[href*="testflight.apple.com"]').first()).toBeVisible();
+  const poster = page.locator("main.sl-ea-page");
+  await expect(poster.locator(".scene")).toHaveCount(5);
+  await expect(poster.locator(".wipe-layer")).toHaveCount(5);
+  await expect(poster.locator(".app-stage")).toHaveCount(4);
+  await expect(poster.locator("[data-waitlist]")).toHaveText(["加入測試名單", "加入測試名單", "加入測試名單"]);
+  await expect(poster.locator('a[href*="testflight.apple.com"], a[href*="apps.apple.com"]')).toHaveCount(0);
+  await expect(poster.locator("#cover-subtitle")).toHaveText("把刷到的好店，變成真的去過。");
+  const dialog = page.getByRole("dialog", { name: "加入 Savvy 測試名單" });
+  const email = dialog.getByRole("textbox", { name: "電子信箱" });
+  const join = dialog.getByRole("button", { name: "加入測試名單" });
+  await poster.locator("#cover-actions [data-waitlist]").click();
+  await expect(email).toBeFocused();
+  await expect(join).toBeInViewport();
+  await expect(dialog.getByRole("link", { name: "隱私權政策" })).toHaveAttribute("href", "/privacy");
+  await email.fill("invalid");
+  await join.click();
+  expect(payloads).toHaveLength(0);
+  await email.fill("early@example.com");
+  await page.keyboard.press("Escape");
+  await poster.locator("#cover-scroll-cue").click();
+  await expect(poster.locator("#scene-2")).toHaveClass(/is-active/);
+  for (let i = 3; i <= 5; i++) {
+    await poster.locator(`#story-scrubber [data-chapter="${i - 1}"]`).click();
+    await expect(poster.locator(`#scene-${i}`)).toHaveClass(/is-active/);
+  }
+  await poster.locator("#beat-5 [data-waitlist]").click();
+  await expect(email).toHaveValue("early@example.com");
+  await dialog.getByRole("button", { name: "關閉" }).click();
+  await poster.locator("#corner-header [data-waitlist]").click();
+  await expect(email).toHaveValue("early@example.com");
+  await join.click();
+  await expect(dialog.getByRole("status")).toContainText("你已加入 Savvy 測試名單");
   expect(payloads).toEqual([{ email: "early@example.com", guideSlug: "earlyaccess" }]);
-  await page.locator(".sl-ea-back").click();
-  await expect(page).toHaveURL(/\/app$/);
-
   await page.goto("/earlyaccess?lang=en");
-  await expect(page.locator("#sl-ea-title")).toContainText("Try Savvy early");
-  const enCard = page.locator("#early-access");
-  await expect(enCard).toBeVisible();
-  await expect(enCard.locator('a[href*="testflight.apple.com"]')).toHaveCount(1);
-  await expect(enCard.locator('a[href*="apps.apple.com"]')).toHaveCount(1);
-  await enCard.getByRole("textbox", { name: "Email" }).fill("early-en@example.com");
-  await enCard.getByRole("button", { name: "Send launch alerts & link" }).click();
-  await expect(enCard.getByRole("status")).toContainText("You’re signed up and your confirmation email is on the way.");
-  await expect(enCard.locator('a[href*="testflight.apple.com"]').first()).toBeVisible();
+  await expect(poster.locator("[data-waitlist]")).toHaveText(["Join the beta waitlist", "Join the beta waitlist", "Join the beta waitlist"]);
+  await poster.locator("#cover-actions [data-waitlist]").click();
+  const enDialog = page.getByRole("dialog", { name: "Savvy beta waitlist" });
+  await enDialog.getByRole("textbox", { name: "Email address" }).fill("early-en@example.com");
+  await enDialog.getByRole("button", { name: "Join the beta waitlist" }).click();
+  await expect(enDialog.getByRole("status")).toContainText("You’re on the Savvy beta waitlist!");
   expect(payloads[1]).toEqual({ email: "early-en@example.com", guideSlug: "earlyaccess", lang: "en" });
+});
+
+test("/earlyaccess preserves the requested language across the poster, FAQ and signup", async ({ page, request }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/earlyaccess?lang=ja");
+  const picker = page.locator(".ea-language");
+  await expect(picker).toHaveValue("ja");
+  await expect(picker.locator("option")).toHaveCount(5);
+  for (const [lang, cover, faq, action, title, email] of [
+    ["ja", "保存したあのお店へ", "よくある質問", "ベータ版に先行登録", "ベータ版先行登録", "メールアドレス"],
+    ["ko", "저장해 둔 맛집", "자주 묻는 질문", "베타 테스트 신청", "베타 테스트 신청", "이메일 주소"],
+    ["zh-Hans", "收藏的好店", "常见问题", "加入测试名单", "测试名单", "电子邮箱"],
+    ["en", "Visit the places you save.", "Frequently asked questions", "Join the beta waitlist", "beta waitlist", "Email address"],
+    ["zh-Hant", "把刷到的好店", "常見問題", "加入測試名單", "測試名單", "電子信箱"],
+  ]) {
+    const html = await (await request.get(`/earlyaccess?lang=${lang}`)).text();
+    expect(html).toContain(cover);
+    expect(html).toContain(`>${action}</button>`);
+    await picker.selectOption(lang);
+    await expect(page.locator("#cover-subtitle")).toContainText(cover);
+    await expect(page.locator("#modal-info .dialog-faq h3")).toHaveText(faq);
+    await expect(page.locator("[data-waitlist]")).toHaveText([action, action, action]);
+    // Restoring focus must not scroll the oversize parallax canvas sideways.
+    await page.locator("#stage").evaluate(stage => { stage.scrollLeft = 64; });
+    await expect(page.locator("#stage")).toHaveJSProperty("scrollLeft", 0);
+    for (const selector of ["#cover-subtitle", "#corner-header [data-waitlist]", "#cover-actions [data-waitlist]"]) {
+      await expect(page.locator(selector)).toBeInViewport({ ratio: 0.99 });
+    }
+    await page.locator("#cover-actions [data-waitlist]").click();
+    const dialog = page.getByRole("dialog");
+    await expect(page.locator("#ea-title")).toContainText(title);
+    await expect(dialog.getByRole("textbox", { name: email })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: action })).toBeInViewport({ ratio: 0.99 });
+    await page.keyboard.press("Escape");
+  }
+});
+
+test("/earlyaccess offers contact help when invitation delivery is uncertain", async ({ page }) => {
+  await page.route("**/api/test-list", route => route.fulfill({ json: { state: "confirmation_unknown" } }));
+  await page.goto("/earlyaccess");
+  await page.locator("#corner-header [data-waitlist]").click();
+  await page.getByRole("textbox", { name: "電子信箱" }).fill("pending@example.com");
+  const join = page.getByRole("dialog").getByRole("button", { name: "加入測試名單" });
+  await join.click();
+  await expect(join).toBeDisabled();
+  const status = page.locator("#ea-status");
+  await expect(status.getByRole("link", { name: "聯絡 Savvy" })).toHaveAttribute("href", "/contact");
+  await page.keyboard.press("Escape");
+  await page.locator(".ea-language").selectOption("en");
+  await page.locator("#cover-actions [data-waitlist]").click();
+  await expect(status.getByRole("link", { name: "Contact Savvy" })).toHaveAttribute("href", "/contact?lang=en");
+  await expect(status.locator("[data-swap]")).toHaveCount(0);
+});
+
+test("/earlyaccess allows retry after an outage and keeps the original poster independent", async ({ page }) => {
+  let attempts = 0;
+  await page.route("**/api/test-list", route => {
+    attempts++;
+    return attempts === 1
+      ? route.fulfill({ status: 503, json: { state: "unavailable" } })
+      : route.fulfill({ json: { state: "confirmed" } });
+  });
+  await page.goto("/landing/index.html");
+  await expect(page.locator("#scene-1")).toHaveClass(/is-active/);
+  await expect(page.locator('#cover-actions a[href*="apps.apple.com"]')).toBeVisible();
+  await page.locator('#cover-actions [data-open-modal="modal-download"]').click();
+  await expect(page.locator("#modal-download")).toBeVisible();
+  await page.goto("/earlyaccess");
+  await page.locator("#cover-actions [data-waitlist]").click();
+  const input = page.getByRole("textbox", { name: "電子信箱" });
+  await input.fill("retry@example.com");
+  await input.press("Enter");
+  await expect(page.locator("#ea-status")).toContainText("暫時無法完成報名");
+  await expect(input).toHaveValue("retry@example.com");
+  await input.press("Enter");
+  await expect(page.locator("#ea-status")).toContainText("你已加入 Savvy 測試名單");
+  expect(attempts).toBe(2);
 });
 
 test("/explore?tab=planner has zero horizontal overflow across desktop and mobile viewports", async ({ page }) => {

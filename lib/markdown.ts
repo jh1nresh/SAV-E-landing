@@ -722,17 +722,12 @@ ${resources}
 `;
   }
   if (path === "/earlyaccess") {
-    const zhCta = getAppCtaCopy("zh-Hant");
-    const tfLine = zhCta.testflightDirectEnabled
-      ? `- ${zhCta.testflightLabel}：[${TESTFLIGHT_URL}](${TESTFLIGHT_URL})`
-      : `- ${zhCta.testflightLabel}：${link("https://savvy.jeezlabs.io/earlyaccess", "/earlyaccess")}`;
-    return `# Savvy Early Access · ${zhCta.storePrimaryLabel}
+    return `# 加入 Savvy 測試名單
 
-${zhCta.storeSubnote}（${LAUNCH_PRICING_ZH}）。
+用 Savvy 把社群裡看到的美食和景點存成一張地圖。
+在${link("測試名單頁面", "/earlyaccess")}留下信箱，等候測試邀請。
 
-${tfLine}
-- ${zhCta.storePrimaryLabel}：[${APP_STORE_URL}](${APP_STORE_URL})
-- 報名與更新頁：${link("https://savvy.jeezlabs.io/earlyaccess", "/earlyaccess")}
+${link("認識 Savvy", "/app")} · ${link("隱私權政策", "/privacy")}
 
 ${resources}
 `;
