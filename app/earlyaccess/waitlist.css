@@ -26,3 +26,21 @@ main.sl-ea-page {
 #ea-status:not(:empty) { margin-top: 16px; line-height: 1.6; font-weight: 600; }
 .sl-ea-page .ea-language { appearance: auto; padding-inline: 5px; text-align: center; }
 .sl-ea-page .ea-language option { color: #162235; background: #f3ecdc; }
+
+/* The poster canvas extends beyond the viewport for the parallax effect. */
+.sl-ea-page .cover-subtitle { max-width: calc(100vw - 24px); text-wrap: balance; }
+.sl-ea-page:is(:lang(en), :lang(ko)) :is(.cover-subtitle, .cover-scroll-cue, .beat p) { letter-spacing: normal; }
+.sl-ea-page:lang(ko) :is(.cover-subtitle, .beat, .dialog-body, .dialog-head) { word-break: keep-all; }
+#early-access .dialog-close { flex-shrink: 0; }
+#early-access .dialog-head h2 { text-wrap: balance; }
+@media (max-width: 450px) {
+  .sl-ea-page:is(:lang(en), :lang(ja)) .corner-brand-name { display: none; }
+  .sl-ea-page:lang(en) .ea-language { width: 50px; }
+  #early-access .dialog-head { padding: 16px; gap: 8px; }
+  #early-access .dialog-head h2 { font-size: 1.125rem; }
+  #early-access .dialog-body { padding: 18px 16px; }
+}
+@media (max-width: 360px) {
+  .sl-ea-page:lang(ko) .corner-brand-name { display: none; }
+  .sl-ea-page .corner-actions .corner-btn { padding-inline: 5px; }
+}

@@ -722,10 +722,10 @@ ${resources}
 `;
   }
   if (path === "/earlyaccess") {
-    return `# 加入 Savvy 候補名單
+    return `# 加入 Savvy 測試名單
 
 用 Savvy 把社群裡看到的美食和景點存成一張地圖。
-在${link("候補名單頁面", "/earlyaccess")}填寫 Email，接收試用邀請和開放通知。
+在${link("測試名單頁面", "/earlyaccess")}留下信箱，等候測試邀請。
 
 ${link("認識 Savvy", "/app")} · ${link("隱私權政策", "/privacy")}
 

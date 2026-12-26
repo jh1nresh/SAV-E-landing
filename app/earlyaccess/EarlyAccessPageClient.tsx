@@ -48,8 +48,8 @@ export function EarlyAccessPageClient({ initialLang }: { initialLang: SiteLang }
   }, [lang]);
 
   useEffect(() => {
-    document.querySelectorAll("[data-waitlist]").forEach(button => { button.textContent = copy.entry; });
-  }, [copy.entry]);
+    document.querySelectorAll("[data-waitlist]").forEach(button => { button.textContent = copy.join; });
+  }, [copy.join]);
 
   return (
     <>
@@ -66,7 +66,7 @@ export function EarlyAccessPageClient({ initialLang }: { initialLang: SiteLang }
               <p className="dialog-lead" id="ea-lead">{copy.lead}</p>
               <form method="post" action="/api/test-list" onSubmit={handleSubmit}
                 className="ea-form" aria-label={copy.join}>
-                <label htmlFor="ea-email">Email</label>
+                <label htmlFor="ea-email">{copy.email}</label>
                 <input id="ea-email" type="email" name="email" placeholder="you@example.com"
                   inputMode="email" enterKeyHint="send" autoComplete="email" autoCapitalize="none"
                   autoCorrect="off" spellCheck={false} maxLength={254} required readOnly={busy}

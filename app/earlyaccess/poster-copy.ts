@@ -1,10 +1,10 @@
 import type { SiteLang } from "../site";
 
-// The original poster already supplies Traditional Chinese and English.
+// Route-specific copy for the original five scenes.
 const simplified = {
   navInfo: "方案与问答", navExplore: "探索地图", navMetro: "地铁美食", navTravel: "旅行攻略",
   navPosts: "城市帖子", navPlanner: "行程规划", navGuidesMenu: "攻略",
-  coverSub: "把刷到的好店，变成真正去过的地方。", coverScroll: "向下探索五幕体验",
+  coverSub: "收藏的好店，这次就去。", coverScroll: "下滑了解 Savvy",
   b2Title: "刷到的好店，\n一键收进照片墙",
   b2Body: "分享来自 IG、小红书、Threads 或抖音的链接，AI 免费识别分店并保留原作者出处。在照片墙上，一眼分清想去和去过的地方。",
   b3Title: "实景地图标记，\n自动规划步行路线",
@@ -34,7 +34,7 @@ const simplified = {
 const japanese: typeof simplified = {
   navInfo: "プランとFAQ", navExplore: "地図を探索", navMetro: "駅近グルメ", navTravel: "旅行ガイド",
   navPosts: "街の投稿", navPlanner: "旅程作成", navGuidesMenu: "ガイド",
-  coverSub: "気になるお店を、行ったお店に。", coverScroll: "スクロールして5つの場面を見る",
+  coverSub: "保存したあのお店へ、今度こそ。", coverScroll: "スクロールして詳しく見る",
   b2Title: "気になるお店を\n写真で一覧に",
   b2Body: "Instagram、RED、Threads、抖音のリンクを共有すると、AI が支店を無料で特定。元の投稿者も記録し、行きたい場所と訪れた場所を写真で見分けられます。",
   b3Title: "写真のピンから\n散歩コースを作成",
@@ -64,7 +64,7 @@ const japanese: typeof simplified = {
 const korean: typeof simplified = {
   navInfo: "요금제 및 FAQ", navExplore: "지도 탐색", navMetro: "역 주변 맛집", navTravel: "여행 가이드",
   navPosts: "도시별 게시물", navPlanner: "일정 짜기", navGuidesMenu: "가이드",
-  coverSub: "눈여겨본 맛집을 직접 찾아가세요.", coverScroll: "스크롤해서 다섯 장면 보기",
+  coverSub: "저장해 둔 맛집, 이제 가볼까요?", coverScroll: "아래로 내려 더 알아보기",
   b2Title: "발견한 맛집을\n사진으로 한눈에",
   b2Body: "Instagram, 샤오홍슈, Threads, 더우인의 링크를 공유하면 AI가 무료로 지점을 찾아 원작자와 함께 저장해요. 가고 싶은 곳과 다녀온 곳을 사진으로 구분하세요.",
   b3Title: "사진 핀을 따라\n산책 코스 만들기",
@@ -91,6 +91,36 @@ const korean: typeof simplified = {
   footShanghai: "상하이 역 주변 맛집", footTravel: "여행 가이드", footPosts: "도시별 게시물", footGuides: "저장 방법", footPlanner: "일정 짜기",
 };
 
+const english: typeof simplified = {
+  navInfo: "Plans & FAQ", navExplore: "Explore", navMetro: "Metro eats", navTravel: "Travel guides",
+  navPosts: "City posts", navPlanner: "Trip planner", navGuidesMenu: "Guides",
+  coverSub: "Visit the places you save.", coverScroll: "Scroll to explore",
+  b2Title: "Find that place by its photo",
+  b2Body: "Share a post from Instagram, Xiaohongshu, Threads or Douyin. Savvy finds the branch and saves the original post alongside the photo.",
+  b3Title: "Plan a walk around your saves",
+  b3Body: "Recognize each stop by its storefront or signature dish. Group nearby places into a walking route for one to three days.",
+  b4Title: "See what people recommend",
+  b4Body: "Compare creators’ favorite dishes and tips from different platforms. Go straight to the original posts for the details.",
+  b5Title: "A stamp for every visit",
+  b5Body: "Keep track of where you’ve been and where you want to go next. Each visit adds a stamp to your travel passport.",
+  tabMap: "Photos", tabPlan: "Route",
+  ch0: "Home", ch1: "Photos", ch2: "Map", ch3: "Tips", ch4: "Passport",
+  ctaPlans: "Plans & FAQ", linkExplore: "Explore 73 cities", btnClose: "Close",
+  mInfoTitle: "Plans & FAQ", planFreeTitle: "Free",
+  free1: "Save up to 15 confirmed places and ask Savvy AI 10 questions a day. Your saves stay available when you reach the limit.",
+  free2: "Import places for free from Instagram, Xiaohongshu, Threads, Douyin and the web",
+  free3: "Browse photos, map pins, creator tips and travel stamps",
+  free4: "Five languages and no ads",
+  pro1: "Save unlimited places and keep a travel passport across cities", pro2: "Plan one to three days of walks around opening hours",
+  pro3: "Share lists and plan routes with friends", pro4: "Try the annual plan free for 7 days. US prices are $39.99/year or $6.99/month. See the App Store for local pricing. Cancel anytime.",
+  faqTitle: "Frequently asked questions", q1: "How is Savvy different from saving places on a map?",
+  a1: "Savvy keeps the original post with each place so you can see who recommended it, what to order and what to watch out for.",
+  q2: "Where can I use Savvy?", a2: "Save places worldwide and browse guides for 73 cities. In mainland China you can also find tips on using foreign cards and show your destination to a taxi driver in Chinese.",
+  q3: "What happens when I save 15 places?", a3: "Your places, original links and stamps stay available. Upgrade to Pro if you want to save more places.",
+  footPrivacy: "Privacy policy", footSupport: "Support", footExplore: "Explore 73 cities", footMetro: "Taipei MRT eats",
+  footShanghai: "Shanghai Metro eats", footTravel: "Travel guides", footPosts: "City posts", footGuides: "How to save places", footPlanner: "Trip planner",
+};
+
 export const POSTER_COPY: Partial<Record<SiteLang, Record<string, string>>> = {
-  "zh-Hans": simplified, ja: japanese, ko: korean,
+  "zh-Hans": simplified, en: english, ja: japanese, ko: korean,
 };

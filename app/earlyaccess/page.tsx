@@ -129,7 +129,7 @@ function posterBody(lang: SiteLang) {
       if (attrs["data-i18n"] === "navCta" || attrs.href?.startsWith("https://apps.apple.com/")) {
         return (
           <button type="button" className={attrs.class} data-waitlist="" aria-haspopup="dialog" aria-controls="early-access">
-            {WAITLIST[lang].entry}
+            {WAITLIST[lang].join}
           </button>
         );
       }

@@ -256,9 +256,9 @@ test("/earlyaccess reuses the entire poster and all three email buttons share on
   const enSsr = await request.get("/earlyaccess?lang=en");
   expect(enSsr.ok()).toBe(true);
   const html = await enSsr.text();
-  expect(html).toContain("Join the Savvy waitlist");
+  expect(html).toContain("Savvy beta waitlist");
   expect(html).toContain('property="og:locale" content="en_US"');
-  expect(html).toContain("Turn saved links into places you actually walk.");
+  expect(html).toContain("Visit the places you save.");
 
   await page.goto("/earlyaccess");
   const poster = page.locator("main.sl-ea-page");
@@ -268,9 +268,9 @@ test("/earlyaccess reuses the entire poster and all three email buttons share on
   await expect(poster.locator("[data-waitlist]")).toHaveText(["加入測試名單", "加入測試名單", "加入測試名單"]);
   await expect(poster.locator('a[href*="testflight.apple.com"], a[href*="apps.apple.com"]')).toHaveCount(0);
   await expect(poster.locator("#cover-subtitle")).toHaveText("把刷到的好店，變成真的去過。");
-  const dialog = page.getByRole("dialog", { name: "加入 Savvy 候補名單" });
-  const email = dialog.getByRole("textbox", { name: "Email" });
-  const join = dialog.getByRole("button", { name: "加入候補名單" });
+  const dialog = page.getByRole("dialog", { name: "加入 Savvy 測試名單" });
+  const email = dialog.getByRole("textbox", { name: "電子信箱" });
+  const join = dialog.getByRole("button", { name: "加入測試名單" });
   await poster.locator("#cover-actions [data-waitlist]").click();
   await expect(email).toBeFocused();
   await expect(join).toBeInViewport();
@@ -292,37 +292,46 @@ test("/earlyaccess reuses the entire poster and all three email buttons share on
   await poster.locator("#corner-header [data-waitlist]").click();
   await expect(email).toHaveValue("early@example.com");
   await join.click();
-  await expect(dialog.getByRole("status")).toContainText("你已加入 Savvy 候補名單");
+  await expect(dialog.getByRole("status")).toContainText("你已加入 Savvy 測試名單");
   expect(payloads).toEqual([{ email: "early@example.com", guideSlug: "earlyaccess" }]);
   await page.goto("/earlyaccess?lang=en");
-  await expect(poster.locator("[data-waitlist]")).toHaveText(["Enter email", "Enter email", "Enter email"]);
+  await expect(poster.locator("[data-waitlist]")).toHaveText(["Join the beta waitlist", "Join the beta waitlist", "Join the beta waitlist"]);
   await poster.locator("#cover-actions [data-waitlist]").click();
-  const enDialog = page.getByRole("dialog", { name: "Join the Savvy waitlist" });
-  await enDialog.getByRole("textbox", { name: "Email" }).fill("early-en@example.com");
-  await enDialog.getByRole("button", { name: "Join the waitlist" }).click();
-  await expect(enDialog.getByRole("status")).toContainText("You’re on the Savvy waitlist!");
+  const enDialog = page.getByRole("dialog", { name: "Savvy beta waitlist" });
+  await enDialog.getByRole("textbox", { name: "Email address" }).fill("early-en@example.com");
+  await enDialog.getByRole("button", { name: "Join the beta waitlist" }).click();
+  await expect(enDialog.getByRole("status")).toContainText("You’re on the Savvy beta waitlist!");
   expect(payloads[1]).toEqual({ email: "early-en@example.com", guideSlug: "earlyaccess", lang: "en" });
 });
 
 test("/earlyaccess preserves the requested language across the poster, FAQ and signup", async ({ page, request }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/earlyaccess?lang=ja");
   const picker = page.locator(".ea-language");
   await expect(picker).toHaveValue("ja");
   await expect(picker.locator("option")).toHaveCount(5);
-  for (const [lang, cover, faq, entry, title] of [
-    ["ja", "気になるお店を", "よくある質問", "メールを入力", "先行登録"],
-    ["ko", "눈여겨본 맛집", "자주 묻는 질문", "이메일 입력", "대기자 명단"],
-    ["zh-Hans", "把刷到的好店，变成", "常见问题", "填邮箱", "候补名单"],
+  for (const [lang, cover, faq, action, title, email] of [
+    ["ja", "保存したあのお店へ", "よくある質問", "ベータ版に先行登録", "ベータ版先行登録", "メールアドレス"],
+    ["ko", "저장해 둔 맛집", "자주 묻는 질문", "베타 테스트 신청", "베타 테스트 신청", "이메일 주소"],
+    ["zh-Hans", "收藏的好店", "常见问题", "加入测试名单", "测试名单", "电子邮箱"],
+    ["en", "Visit the places you save.", "Frequently asked questions", "Join the beta waitlist", "beta waitlist", "Email address"],
+    ["zh-Hant", "把刷到的好店", "常見問題", "加入測試名單", "測試名單", "電子信箱"],
   ]) {
     const html = await (await request.get(`/earlyaccess?lang=${lang}`)).text();
     expect(html).toContain(cover);
+    expect(html).toContain(`>${action}</button>`);
     await picker.selectOption(lang);
     await expect(page.locator("#cover-subtitle")).toContainText(cover);
     await expect(page.locator("#modal-info .dialog-faq h3")).toHaveText(faq);
-    await expect(page.locator("[data-waitlist]")).toHaveText([entry, entry, entry]);
+    await expect(page.locator("[data-waitlist]")).toHaveText([action, action, action]);
+    for (const selector of ["#cover-subtitle", "#corner-header [data-waitlist]", "#cover-actions [data-waitlist]"]) {
+      await expect(page.locator(selector)).toBeInViewport({ ratio: 0.99 });
+    }
     await page.locator("#cover-actions [data-waitlist]").click();
+    const dialog = page.getByRole("dialog");
     await expect(page.locator("#ea-title")).toContainText(title);
+    await expect(dialog.getByRole("textbox", { name: email })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: action })).toBeInViewport({ ratio: 0.99 });
     await page.keyboard.press("Escape");
   }
 });
@@ -331,8 +340,8 @@ test("/earlyaccess offers contact help when invitation delivery is uncertain", a
   await page.route("**/api/test-list", route => route.fulfill({ json: { state: "confirmation_unknown" } }));
   await page.goto("/earlyaccess");
   await page.locator("#corner-header [data-waitlist]").click();
-  await page.getByRole("textbox", { name: "Email" }).fill("pending@example.com");
-  const join = page.getByRole("button", { name: "加入候補名單" });
+  await page.getByRole("textbox", { name: "電子信箱" }).fill("pending@example.com");
+  const join = page.getByRole("dialog").getByRole("button", { name: "加入測試名單" });
   await join.click();
   await expect(join).toBeDisabled();
   const status = page.locator("#ea-status");
@@ -359,13 +368,13 @@ test("/earlyaccess allows retry after an outage and keeps the original poster in
   await expect(page.locator("#modal-download")).toBeVisible();
   await page.goto("/earlyaccess");
   await page.locator("#cover-actions [data-waitlist]").click();
-  const input = page.getByRole("textbox", { name: "Email" });
+  const input = page.getByRole("textbox", { name: "電子信箱" });
   await input.fill("retry@example.com");
   await input.press("Enter");
   await expect(page.locator("#ea-status")).toContainText("暫時無法完成報名");
   await expect(input).toHaveValue("retry@example.com");
   await input.press("Enter");
-  await expect(page.locator("#ea-status")).toContainText("你已加入 Savvy 候補名單");
+  await expect(page.locator("#ea-status")).toContainText("你已加入 Savvy 測試名單");
   expect(attempts).toBe(2);
 });
 
