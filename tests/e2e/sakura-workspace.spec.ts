@@ -324,6 +324,9 @@ test("/earlyaccess preserves the requested language across the poster, FAQ and s
     await expect(page.locator("#cover-subtitle")).toContainText(cover);
     await expect(page.locator("#modal-info .dialog-faq h3")).toHaveText(faq);
     await expect(page.locator("[data-waitlist]")).toHaveText([action, action, action]);
+    // Restoring focus must not scroll the oversize parallax canvas sideways.
+    await page.locator("#stage").evaluate(stage => { stage.scrollLeft = 64; });
+    await expect(page.locator("#stage")).toHaveJSProperty("scrollLeft", 0);
     for (const selector of ["#cover-subtitle", "#corner-header [data-waitlist]", "#cover-actions [data-waitlist]"]) {
       await expect(page.locator(selector)).toBeInViewport({ ratio: 0.99 });
     }

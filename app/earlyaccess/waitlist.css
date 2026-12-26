@@ -27,8 +27,10 @@ main.sl-ea-page {
 .sl-ea-page .ea-language { appearance: auto; padding-inline: 5px; text-align: center; }
 .sl-ea-page .ea-language option { color: #162235; background: #f3ecdc; }
 
-/* The poster canvas extends beyond the viewport for the parallax effect. */
-.sl-ea-page .cover-subtitle { max-width: calc(100vw - 24px); text-wrap: balance; }
+/* Keep the oversized artwork fixed when focus returns from the signup dialog. */
+.sl-ea-page .stage { overflow: clip; }
+.sl-ea-page .cover-title-plane { width: 100vw; margin-inline: auto; padding-inline: 12px; }
+.sl-ea-page .cover-subtitle { width: 100%; max-width: 100%; text-wrap: balance; }
 .sl-ea-page:is(:lang(en), :lang(ko)) :is(.cover-subtitle, .cover-scroll-cue, .beat p) { letter-spacing: normal; }
 .sl-ea-page:lang(ko) :is(.cover-subtitle, .beat, .dialog-body, .dialog-head) { word-break: keep-all; }
 #early-access .dialog-close { flex-shrink: 0; }
