@@ -548,6 +548,12 @@ export function findMissingAffiliateRelInSource(source, relPath = "component.tsx
         `${relPath}:${line}: outbound affiliate <a> rel="${relMatch[1]}" missing required token(s): ${missing.join(", ")}`,
       );
     }
+    const hrefMatch = tag.match(/\bhref\s*=\s*(\{[\s\S]*?\}|["'][^"']*["'])/);
+    if (!hrefMatch || !/\bbuildAffiliateOutboundHref\s*\(/.test(hrefMatch[1])) {
+      errors.push(
+        `${relPath}:${line}: outbound affiliate <a> must route href through buildAffiliateOutboundHref(...) to prevent crawler click inflation`,
+      );
+    }
   }
   return errors;
 }

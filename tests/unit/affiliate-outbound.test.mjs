@@ -228,4 +228,50 @@ test("/api/out route blocks crawlers, HEAD probes, prefetchers, cross-site fetch
     if (prevTripActive === undefined) delete process.env.NEXT_PUBLIC_TRAVELPAYOUTS_TRIPCOM_ACTIVE;
     else process.env.NEXT_PUBLIC_TRAVELPAYOUTS_TRIPCOM_ACTIVE = prevTripActive;
   }
+
+  // Overlord grief replay seeds: non-standard port, backslash confusion, CRLF, zero-width, short script UA, raw Trip.com auto-decoration
+  for (const hostile of [
+    "https://www.klook.com:8443/zh-TW/activity/125664/",
+    "https://www.klook.com\\@evil.com/phish",
+    "https://www.klook.com/zh-TW/\r\nX-Inject:1",
+    "https://www.klook.com/zh-TW/activity/242\u200b781-monet/",
+  ]) {
+    assert.equal(
+      isAllowedMerchantTargetUrl(hostile, "klook"),
+      null,
+      `hostile target must be rejected: ${JSON.stringify(hostile)}`,
+    );
+  }
+  assert.equal(
+    isSuspiciousOutboundHeaders({ userAgent: "x", secFetchMode: "navigate", secFetchDest: "document" }),
+    "bot_ua",
+    "trivial 1-char script UA must be blocked on /api/out",
+  );
+  assert.equal(
+    isSuspiciousOutboundHeaders({ userAgent: "CustomScript/1.0", secFetchMode: "navigate" }),
+    "bot_ua",
+    "non-browser script UA must be blocked on /api/out",
+  );
+  // Inactive Trip.com target missing Allianceid/SID is automatically decorated with native attribution
+  const decoratedTrip = resolveAffiliateOutboundTarget({
+    merchant: "tripcom",
+    subId: "web_trip_direct_01",
+    rawTarget: "https://tw.trip.com/hotels/detail/?hotelId=15231149",
+  });
+  assert.ok(decoratedTrip, "expected decorated Trip.com direct URL");
+  const tripUrl = new URL(decoratedTrip);
+  assert.equal(tripUrl.searchParams.get("Allianceid"), "11467744");
+  assert.equal(tripUrl.searchParams.get("SID"), "336761006");
+  assert.equal(tripUrl.searchParams.get("trip_sub1"), "web_trip_direct_01");
+
+  // Idempotency: wrapping an already-wrapped /api/out href returns it unchanged
+  const wrappedOnce = buildAffiliateOutboundHref({
+    href: "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_idem_01&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2F",
+    merchant: "klook",
+    subId: "web_idem_01",
+  });
+  assert.equal(
+    buildAffiliateOutboundHref({ href: wrappedOnce, merchant: "klook", subId: "web_idem_01" }),
+    wrappedOnce,
+  );
 });

@@ -322,24 +322,28 @@ test("Rule 6 & 7: guards catch stale 12/21 launch date claims and unscoped E2E p
   assert.match(hits[0], /tests\/e2e\/sample\.spec\.ts:3:.*unscoped page\.locator/);
 });
 
-test("Rule 9: outbound affiliate rel guard enforces nofollow sponsored noopener noreferrer", () => {
+test("Rule 9: outbound affiliate guard enforces rel tokens AND buildAffiliateOutboundHref(/api/out) wrapping", () => {
   const cleanTsx = `
-    <a href={item.href} target="_blank" rel="nofollow sponsored noopener noreferrer" data-affiliate-subid={item.subId}>
+    <a href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })} target="_blank" rel="nofollow sponsored noopener noreferrer" data-affiliate-subid={item.subId}>
       Book
     </a>
   `;
   assert.deepEqual(findMissingAffiliateRelInSource(cleanTsx, "app/components/Sample.tsx"), []);
 
   const badTsx = `
-    <a href={item.href} target="_blank" rel="sponsored noopener noreferrer" data-affiliate-subid={item.subId}>
+    <a href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })} target="_blank" rel="sponsored noopener noreferrer" data-affiliate-subid={item.subId}>
       Missing nofollow
     </a>
-    <a href={item.href} target="_blank" data-affiliate-subid={item.subId}>
+    <a href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })} target="_blank" data-affiliate-subid={item.subId}>
       Missing rel completely
+    </a>
+    <a href={item.href} target="_blank" rel="nofollow sponsored noopener noreferrer" data-affiliate-subid={item.subId}>
+      Bypassed /api/out wrapper
     </a>
   `;
   const errs = findMissingAffiliateRelInSource(badTsx, "app/components/Bad.tsx");
-  assert.equal(errs.length, 2);
+  assert.equal(errs.length, 3);
   assert.match(errs[0], /missing required token\(s\): nofollow/);
   assert.match(errs[1], /missing rel attribute/);
+  assert.match(errs[2], /must route href through buildAffiliateOutboundHref/);
 });
