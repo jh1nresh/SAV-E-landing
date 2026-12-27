@@ -29,7 +29,8 @@ test("search entry identifies the shop on both outbound links and survives inter
   await expect(page.locator("body")).toHaveAttribute("data-campaign", "gseo_place_01cb2116");
   const offer = page.locator("a[data-affiliate-subid]").first();
   const subId = id + "_explore_taitung_klook";
-  const url = new URL((await offer.getAttribute("href"))!);
+  const url = new URL((await offer.getAttribute("href"))!, baseURL);
+  expect(url.pathname).toBe("/api/out");
   expect(url.searchParams.get("sub_id")).toBe(subId);
   expect(url.searchParams.get("u")).toContain("/activity/43657-");
   await offer.click();

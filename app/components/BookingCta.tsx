@@ -6,6 +6,7 @@ import {
   type AffiliateMerchant,
   type AffiliateSurface,
 } from "../../lib/affiliates";
+import { buildAffiliateOutboundHref } from "../../lib/affiliate-outbound.mjs";
 import { pickLang } from "../site";
 import AffiliateClickTracker from "./AffiliateClickTracker";
 import "./booking-cta.css";
@@ -163,7 +164,7 @@ export default function BookingCta({
     if (!item) return null;
     return (
       <div className="guide-action">
-        <a className="guide-button" href={item.href} target="_blank" rel="nofollow sponsored noopener noreferrer"
+        <a className="guide-button" href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })} target="_blank" rel="nofollow sponsored noopener noreferrer"
           data-affiliate-subid={item.subId} data-affiliate-merchant={item.merchant}
           data-affiliate-surface={surface} data-affiliate-slug={slug}
           data-affiliate-variant="featured" data-affiliate-position={0} data-affiliate-label={item.label}>
@@ -223,7 +224,7 @@ export default function BookingCta({
                     ? "booking-cta__pill booking-cta__pill--primary"
                     : "booking-cta__pill"
                 }
-                href={item.href}
+                href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })}
                 target="_blank"
                 rel="nofollow sponsored noopener noreferrer"
                 data-affiliate-subid={item.subId}
@@ -273,7 +274,7 @@ export default function BookingCta({
                     ? "booking-cta__item booking-cta__item--primary"
                     : "booking-cta__item"
                 }
-                href={item.href}
+                href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })}
                 target="_blank"
                 rel="nofollow sponsored noopener noreferrer"
                 data-affiliate-subid={item.subId}

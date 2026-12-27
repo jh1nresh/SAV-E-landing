@@ -4,6 +4,7 @@ import {
   getExploreAffiliatesForCity,
   type AffiliateItem,
 } from "../../lib/affiliates";
+import { buildAffiliateOutboundHref } from "../../lib/affiliate-outbound.mjs";
 import { groupCitiesByRegion } from "../../lib/explore-cities.mjs";
 import {
   buildExploreIndexFaq,
@@ -49,9 +50,18 @@ export default async function ExplorePage({searchParams}:{searchParams:Promise<R
 
   // Only serialize the unique affiliate seed buckets (~8 keys) instead of duplicating
   // fallback arrays per city — keeps explore.html well under 500 KB even at 73+ cities.
+  // Convert hrefs to same-origin /api/out before RSC serialization so raw tp.media
+  // URLs are never embedded in SSR HTML payloads.
   const affiliatesByCity: Record<string, AffiliateItem[]> = {};
   for (const bucket of EXPLORE_AFFILIATE_BUCKETS) {
-    affiliatesByCity[bucket] = getExploreAffiliatesForCity(bucket);
+    affiliatesByCity[bucket] = getExploreAffiliatesForCity(bucket).map((item) => ({
+      ...item,
+      href: buildAffiliateOutboundHref({
+        href: item.href,
+        merchant: item.merchant,
+        subId: item.subId,
+      }),
+    }));
   }
 
   const regionGroups = groupCitiesByRegion(cities);
