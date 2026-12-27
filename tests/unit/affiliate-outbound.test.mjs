@@ -194,4 +194,38 @@ test("/api/out route blocks crawlers, HEAD probes, prefetchers, cross-site fetch
   );
   assert.equal(badTargetRes.status, 400);
   assert.equal(badTargetRes.headers.get("Location"), null);
+
+  // Prototype-pollution merchant names (e.g., __proto__, constructor, toString) return 400 instead of throwing
+  for (const protoMerchant of ["__proto__", "constructor", "toString"]) {
+    const protoRes = outRoute.GET(
+      new Request(
+        `https://savvy.jeezlabs.io/api/out?merchant=${protoMerchant}&sub_id=web_ok&u=https%3A%2F%2Fwww.klook.com%2F`,
+        {
+          headers: {
+            "User-Agent": REAL_MOBILE_UA,
+            "Sec-Fetch-Site": "same-origin",
+            "Sec-Fetch-Mode": "navigate",
+            "x-forwarded-for": "203.0.113.44",
+          },
+        },
+      ),
+    );
+    assert.equal(protoRes.status, 400, `expected 400 for merchant=${protoMerchant}`);
+  }
+
+  // NEXT_PUBLIC_TRAVELPAYOUTS_TRIPCOM_ACTIVE=true honors isProgramActive() in resolveAffiliateOutboundTarget
+  const prevTripActive = process.env.NEXT_PUBLIC_TRAVELPAYOUTS_TRIPCOM_ACTIVE;
+  try {
+    process.env.NEXT_PUBLIC_TRAVELPAYOUTS_TRIPCOM_ACTIVE = "true";
+    const resolvedTrip = resolveAffiliateOutboundTarget({
+      merchant: "tripcom",
+      subId: "web_trip_active_01",
+      rawTarget: "https://tw.trip.com/hotels/detail/?hotelId=15231149&locale=zh-TW",
+    });
+    assert.ok(resolvedTrip?.startsWith("https://tp.media/r?"), `expected tp.media when Trip.com active, got ${resolvedTrip}`);
+    assert.ok(resolvedTrip?.includes("p=3778"));
+  } finally {
+    if (prevTripActive === undefined) delete process.env.NEXT_PUBLIC_TRAVELPAYOUTS_TRIPCOM_ACTIVE;
+    else process.env.NEXT_PUBLIC_TRAVELPAYOUTS_TRIPCOM_ACTIVE = prevTripActive;
+  }
 });
