@@ -70,7 +70,7 @@
       "metroEn": "MRT Blue Line Taipei City Hall Exit 3 (6-min walk)",
       "category": "世界級真跡特展",
       "categoryEn": "Masterpiece Art Exhibition",
-      "curation": "美國托雷多美術館 57 件世界級真跡登台，包含莫內巨幅《睡蓮》、梵谷與畢卡索名作。12/12 開展，12/11 前預售 400 元（展期全票 500 元），Klook 有售且可用文化幣；台北市民週三現場另享 400 元優惠。",
+      "curation": "美國托雷多美術館 57 件世界級真跡登台，包含莫內巨幅《睡蓮》、梵谷與畢卡索名作。12/12 開展，展期全票 500 元，可於 KKday 線上直接購買電子票免現場排隊；台北市民週三現場另享 400 元優惠。",
       "curationEn": "57 masterpieces from the Toledo Museum of Art including Monet's Water Lilies, Van Gogh, and Picasso. Opens Dec 12; presale NT$400 through Dec 11 (NT$500 on-site).",
       "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E5%AF%8C%E9%82%A6%E7%BE%8E%E8%A1%93%E9%A4%A8%20%E6%9D%BE%E9%AB%98%E8%B7%AF79%E8%99%9F",
       "mapLabel": "Apple 地圖查看位置",
@@ -106,7 +106,7 @@
       "metroEn": "MRT Zhongxiao Xinsheng Exit 1 (5-min walk)",
       "category": "動漫海外首展",
       "categoryEn": "Overseas Premiere Anime Exhibition",
-      "curation": "Science SARU 監修海外巡迴首站，實景還原高速婆婆隧道、邪視符咒地下室、大佛機器人造景，並公開分鏡與作畫原稿。12/25 開展至 2027/4/6，預售單人 390 元（現場全票 450），Klook 有獨家海報與迷你鏡面燈箱套票。",
+      "curation": "Science SARU 監修海外巡迴首站，實景還原高速婆婆隧道、邪視符咒地下室、大佛機器人造景，並公開分鏡與作畫原稿。12/25 開展至 2027/4/6，展期全票 450 元，可於 KKday 線上購買電子票即買即用。",
       "curationEn": "First overseas stop of the Science SARU animation exhibition featuring full-scale Turbo Granny Tunnel and Evil Eye Basement sets plus storyboards. Opens Dec 25; presale NT$390.",
       "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E8%8F%AF%E5%B1%B11914%E6%96%87%E5%8C%96%E5%89%B5%E6%84%8F%E7%94%A2%E6%A5%AD%E5%9C%92%E5%8D%80%20%E5%85%AB%E5%BE%B7%E8%B7%AF%E4%B8%80%E6%AE%B51%E8%99%9F",
       "mapLabel": "Apple 地圖查看位置",
@@ -191,7 +191,7 @@
             "莫內到馬諦斯",
             "富邦美術館（信義區）",
             "2026/12/12 起",
-            "12/11 前預售 400 元（展期 500 元）；Klook 可用文化幣"
+            "12/11 前預售 400 元（展期 500 元）；KKday 線上直購電子票"
           ],
           [
             "藥師少女的獨語《宮廷的試煉》",
@@ -209,7 +209,7 @@
             "膽大黨海外首展 Animation Works",
             "華山東2A/B館",
             "2026/12/25–2027/4/6",
-            "12/24 前預售 390 元（原價 450）；Klook 獨家海報／燈箱套票"
+            "12/24 前預售 390 元（原價 450）；KKday 線上即買即用電子票"
           ],
           [
             "排球少年 10 週年展",
@@ -238,10 +238,10 @@
       ]
     },
     {
-      "heading": "預售省錢與購票平台比較（Klook／官方／文化幣）",
+      "heading": "購票平台比較（KKday／Klook／現場購票）",
       "paragraphs": [
         {
-          "text": "台灣大型特展的早鳥預售票大多同步在 Klook 與國內售票平台上架，差異主要在於「獨家周邊特典」、「文化幣折抵」與「平台週末搶碼優惠」。《藥師少女的獨語》雙路線壓克力宮牌特典與《膽大黨》獨家海報／迷你鏡面燈箱套票都可在 Klook 一次入手；若想搶更低價，12 月每週五晚間 Klook 常有台灣商品限量折扣碼，12/25 才開展的《膽大黨》與《排球少年》可以先加入購物車卡時間下單。"
+          "text": "台灣大型特展的電子票多在 KKday 與 Klook 上架，最大差別在於單品選擇與搭配體驗：《莫內到馬諦斯》、《排球少年 10 週年展》、《膽大黨海外首展》與《國家地理影像方舟》皆可直接於 KKday 線上購票、掃碼入場，並可順便合購台北交通卡或市區體驗；《藥師少女的獨語》雙路線特典與《與幾米頭碰頭沉浸展》則可透過 Klook 訂購，也能搭配看展後的北投享溫泉泡湯方案。"
         }
       ],
       "table": {
@@ -336,7 +336,7 @@
               "From Monet to Matisse",
               "Fubon Art Museum (Xinyi)",
               "From Dec 12, 2026",
-              "NT$400 presale until Dec 11 (NT$500 regular); available on Klook"
+              "NT$400 presale until Dec 11 (NT$500 regular); instant e-ticket on KKday"
             ],
             [
               "The Apothecary Diaries: Trial of the Palace",
@@ -354,7 +354,7 @@
               "DAN DA DAN Animation Works (Overseas Premiere)",
               "Huashan 1914 (E2A/B)",
               "Dec 25, 2026 – Apr 6, 2027",
-              "NT$390 presale until Dec 24 (NT$450 regular); Klook exclusive bundles"
+              "NT$390 presale until Dec 24 (NT$450 regular); instant QR e-ticket on KKday"
             ],
             [
               "Haikyu!! 10th Anniversary Immersive Exhibition",
