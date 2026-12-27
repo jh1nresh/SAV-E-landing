@@ -790,3 +790,105 @@ test("getTravelMerchantLink KKday table fallback preserves non-Taiwan destinatio
     );
   }
 });
+
+test("contextual Taipei metro station overrides replace Wulai fallback with nearby massage or Beitou hot springs", () => {
+  const stationCases = [
+    ["fuzhong", "125664-rar-spa-in-banqiao", "metro_fuzhong_klook_rar_massage"],
+    ["banqiao", "125664-rar-spa-in-banqiao", "metro_banqiao_klook_rar_massage"],
+    ["xinpu", "83305-syuan-wu-massage-in-banqiao", "metro_xinpu_klook_syuanwu_massage"],
+    ["beitou", "47700-xiang-hot-spring-spa-beitou", "metro_beitou_klook_xiang_hotspring"],
+    ["xinbeitou", "47700-xiang-hot-spring-spa-beitou", "metro_xinbeitou_klook_xiang_hotspring"],
+  ];
+
+  for (const [slug, expectedActivity, expectedSubId] of stationCases) {
+    const zhItems = getAffiliatesForPage("metro", slug, { locale: "zh-Hant" });
+    assertOfferQualityInvariants(zhItems, `metro/${slug}/zh-Hant`);
+    const primary = zhItems[0];
+    assert.equal(primary.merchant, "klook");
+    assert.equal(primary.primary, true);
+    assert.equal(primary.subId, expectedSubId);
+    assertValidOfferHref(primary);
+    const primaryTarget = new URL(primary.href).searchParams.get("u") ?? "";
+    assert.ok(
+      primaryTarget.includes(expectedActivity),
+      `metro/${slug} zh-Hant primary should target ${expectedActivity}, got ${primaryTarget}`,
+    );
+    for (const item of zhItems) {
+      assert.equal(
+        item.href.includes("60461-trio-hot-spring-newtaipei"),
+        false,
+        `metro/${slug} must not fall back to Wulai hot spring: ${item.href}`,
+      );
+    }
+
+    const enItems = getAffiliatesForPage("metro", slug, { locale: "en" });
+    assertOfferQualityInvariants(enItems, `metro/${slug}/en`);
+    assert.equal(enItems[0].merchant, "tripcom", `metro/${slug} en keeps Taipei hotels primary`);
+    const enKlook = enItems.find((item) => item.merchant === "klook");
+    assert.ok(enKlook, `expected Klook offer on metro/${slug} en`);
+    assertValidOfferHref(enKlook);
+    assert.ok(
+      (new URL(enKlook.href).searchParams.get("u") ?? "").includes(expectedActivity),
+      `metro/${slug} en Klook should target ${expectedActivity}`,
+    );
+  }
+});
+
+test("taipei-banqiao-foot-spa-massage pitches Banqiao massage booking instead of Wulai fallback", () => {
+  for (const locale of ["zh-Hant", "en"]) {
+    const items = getAffiliatesForPage("travel", "taipei-banqiao-foot-spa-massage", { locale });
+    assertOfferQualityInvariants(items, `travel/taipei-banqiao-foot-spa-massage/${locale}`);
+    assert.equal(items[0].merchant, "klook");
+    assert.equal(items[0].subId, "travel_taipei-banqiao-foot-spa-massage_klook_rar");
+    const target = new URL(items[0].href).searchParams.get("u") ?? "";
+    assert.ok(target.includes("125664-rar-spa-in-banqiao"), `expected RAR Spa primary, got ${target}`);
+    for (const item of items) {
+      assertValidOfferHref(item);
+      assert.equal(
+        item.href.includes("60461-trio-hot-spring-newtaipei"),
+        false,
+        `banqiao massage guide must not recommend Wulai: ${item.href}`,
+      );
+    }
+  }
+});
+
+test("taipei-dec-2026-exhibitions prioritizes commissionable KKday banner and routes 4 eligible shows to KKday (p=9074)", () => {
+  for (const locale of ["zh-Hant", "en"]) {
+    const items = getAffiliatesForPage("travel", "taipei-dec-2026-exhibitions", { locale });
+    assertOfferQualityInvariants(items, `travel/taipei-dec-2026-exhibitions/${locale}`);
+    assert.equal(items[0].merchant, "kkday", `expected KKday primary on exhibitions (${locale})`);
+    assert.equal(new URL(items[0].href).searchParams.get("p"), TRAVELPAYOUTS_PROGRAMS.kkday.id);
+  }
+
+  const exhibitionsDoc = JSON.parse(
+    readFileSync(resolve("content/travel/taipei-dec-2026-exhibitions.json"), "utf8"),
+  );
+  const expectedKkdayByName = new Map([
+    ["莫內到馬諦斯｜富邦美術館", "840924"],
+    ["膽大黨海外首展 Animation Works 展｜華山東2A/B館", "927060"],
+    ["排球少年!! 動畫 10 週年紀念展｜松山文創園區 2F", "789211"],
+    ["國家地理影像方舟 20 週年特展｜華山文創園區", "926769"],
+  ]);
+  const seenSubIds = new Set();
+
+  for (const place of exhibitionsDoc.places) {
+    const parsed = new URL(place.ticketHref);
+    assert.equal(parsed.origin + parsed.pathname, "https://tp.media/r");
+    const subId = parsed.searchParams.get("sub_id") ?? "";
+    assert.match(subId, /^web_[a-z0-9_]+$/);
+    assert.equal(seenSubIds.has(subId), false, `duplicate exhibition sub_id: ${subId}`);
+    seenSubIds.add(subId);
+
+    const expectedProductId = expectedKkdayByName.get(place.name);
+    if (expectedProductId) {
+      assert.equal(parsed.searchParams.get("p"), TRAVELPAYOUTS_PROGRAMS.kkday.id);
+      assert.equal(
+        parsed.searchParams.get("u"),
+        `https://www.kkday.com/zh-tw/product/${expectedProductId}`,
+      );
+      assert.match(place.ticketLabel, /KKday/);
+      assert.match(place.ticketLabelEn, /KKday/);
+    }
+  }
+});

@@ -929,7 +929,19 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
       slug={slug}
       variant="pill"
       showReassurance={slug !== 'ximen'}
-      title={slug === 'ximen' ? '逛西門町前，先找行李寄放點' : shanghai ? '上海這站周邊住宿、門票與上網' : '台北溫泉、樂園、近郊一日遊與住宿優惠'}
+      title={
+        slug === 'ximen'
+          ? '逛西門町前，先找行李寄放點'
+          : slug === 'fuzhong'
+            ? '板橋黃石市場吃完逛完，走到腳痠可以去哪？'
+            : slug === 'banqiao' || slug === 'xinpu'
+              ? '板橋吃完美食順路鬆一下：周邊高評價足湯按摩'
+              : slug === 'beitou' || slug === 'xinbeitou'
+                ? '吃完北投市場，順路去泡白磺泉雙人湯屋'
+                : shanghai
+                  ? '上海這站周邊住宿、門票與上網'
+                  : '台北溫泉、樂園、近郊一日遊與住宿優惠'
+      }
     />
 
     {station.shops.length > 2 && (
