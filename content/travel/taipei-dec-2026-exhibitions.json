@@ -4,7 +4,7 @@
   "region": "台灣",
   "city": "台北",
   "date": "2026-12-03",
-  "description": "整理 2026 年 12 月台北 6 檔最強話題特展——富邦美術館《莫內到馬諦斯》、華山《藥師少女的獨語》、《膽大黨海外首展》、《與幾米頭碰頭沉浸展》、《國家地理影像方舟》與松菸《排球少年 10 週年展》，附完整展期、早鳥預售票價、捷運交通、華山半日打包路線與 Klook 省錢買法。",
+  "description": "整理 2026 年 12 月台北 6 檔最強話題特展——富邦美術館《莫內到馬諦斯》、華山《藥師少女的獨語》、《膽大黨海外首展》、《與幾米頭碰頭沉浸展》、《國家地理影像方舟》與松菸《排球少年 10 週年展》，附完整展期、票價、捷運交通、華山半日打包路線與 KKday／Klook 購票比較。",
   "images": [
     {
       "src": "/posts/taipei-dec-2026-exhibitions/01.webp",
@@ -58,7 +58,7 @@
   "tldr": [
     "2026 年 12 月 12 日起台北進入全年最強看展檔期，6 大特展集中在「華山文創園區（4 檔）」、「松山文創園區（1 檔）」與「信義區富邦美術館（1 檔）」，全數在捷運板南線（忠孝新生、國父紀念館、市政府）一線串聯。",
     "開展前預售票每張可省 60–100 元：《莫內到馬諦斯》預售 400 元只到 12/11；《藥師少女》預售 550 元到 12/18；《膽大黨》與《排球少年》預售 390 元（排球少年雙人 740 元最划算）到 12/24。",
-    "《與幾米頭碰頭沉浸展》展期最短只到 2027/2/14，建議優先卡平日場次；台灣展覽門票優先透過 Klook 購買，可搭週五晚間限量折扣活動與文化幣折抵。"
+    "《與幾米頭碰頭沉浸展》展期最短只到 2027/2/14，建議優先卡平日場次；《莫內到馬諦斯》、《排球少年 10 週年展》、《膽大黨》與《影像方舟》皆可直接於 KKday 線上購買電子票，掃碼免排隊入場。"
   ],
   "places": [
     {
@@ -70,14 +70,14 @@
       "metroEn": "MRT Blue Line Taipei City Hall Exit 3 (6-min walk)",
       "category": "世界級真跡特展",
       "categoryEn": "Masterpiece Art Exhibition",
-      "curation": "美國托雷多美術館 57 件世界級真跡登台，包含莫內巨幅《睡蓮》、梵谷與畢卡索名作。12/12 開展，12/11 前預售 400 元（展期全票 500 元），Klook 有售且可用文化幣；台北市民週三現場另享 400 元優惠。",
+      "curation": "美國托雷多美術館 57 件世界級真跡登台，包含莫內巨幅《睡蓮》、梵谷與畢卡索名作。12/12 開展，展期全票 500 元，可於 KKday 線上直接購買電子票免現場排隊；台北市民週三現場另享 400 元優惠。",
       "curationEn": "57 masterpieces from the Toledo Museum of Art including Monet's Water Lilies, Van Gogh, and Picasso. Opens Dec 12; presale NT$400 through Dec 11 (NT$500 on-site).",
       "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E5%AF%8C%E9%82%A6%E7%BE%8E%E8%A1%93%E9%A4%A8%20%E6%9D%BE%E9%AB%98%E8%B7%AF79%E8%99%9F",
       "mapLabel": "Apple 地圖查看位置",
       "mapLabelEn": "Open in Apple Maps",
-      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_taipei_dec_2026_exhibitions_monet&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F242781-monet%2F",
-      "ticketLabel": "Klook 購買莫內預售票",
-      "ticketLabelEn": "Book Monet Tickets on Klook"
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=9074&sub_id=web_taipei_dec_2026_exhibitions_kkday_monet&u=https%3A%2F%2Fwww.kkday.com%2Fzh-tw%2Fproduct%2F840924",
+      "ticketLabel": "KKday 購買莫內門票",
+      "ticketLabelEn": "Book Monet Tickets on KKday"
     },
     {
       "name": "藥師少女的獨語《宮廷的試煉》｜華山中4B館",
@@ -106,14 +106,14 @@
       "metroEn": "MRT Zhongxiao Xinsheng Exit 1 (5-min walk)",
       "category": "動漫海外首展",
       "categoryEn": "Overseas Premiere Anime Exhibition",
-      "curation": "Science SARU 監修海外巡迴首站，實景還原高速婆婆隧道、邪視符咒地下室、大佛機器人造景，並公開分鏡與作畫原稿。12/25 開展至 2027/4/6，預售單人 390 元（現場全票 450），Klook 有獨家海報與迷你鏡面燈箱套票。",
+      "curation": "Science SARU 監修海外巡迴首站，實景還原高速婆婆隧道、邪視符咒地下室、大佛機器人造景，並公開分鏡與作畫原稿。12/25 開展至 2027/4/6，展期全票 450 元，可於 KKday 線上購買電子票即買即用。",
       "curationEn": "First overseas stop of the Science SARU animation exhibition featuring full-scale Turbo Granny Tunnel and Evil Eye Basement sets plus storyboards. Opens Dec 25; presale NT$390.",
       "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E8%8F%AF%E5%B1%B11914%E6%96%87%E5%8C%96%E5%89%B5%E6%84%8F%E7%94%A2%E6%A5%AD%E5%9C%92%E5%8D%80%20%E5%85%AB%E5%BE%B7%E8%B7%AF%E4%B8%80%E6%AE%B51%E8%99%9F",
       "mapLabel": "Apple 地圖查看位置",
       "mapLabelEn": "Open in Apple Maps",
-      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_taipei_dec_2026_exhibitions_dandadan&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F245342-dan-da-dan-animation-works%2F",
-      "ticketLabel": "Klook 購買膽大黨預售票",
-      "ticketLabelEn": "Book DAN DA DAN Tickets on Klook"
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=9074&sub_id=web_taipei_dec_2026_exhibitions_kkday_dandadan&u=https%3A%2F%2Fwww.kkday.com%2Fzh-tw%2Fproduct%2F927060",
+      "ticketLabel": "KKday 購買膽大黨門票",
+      "ticketLabelEn": "Book DAN DA DAN Tickets on KKday"
     },
     {
       "name": "排球少年!! 動畫 10 週年紀念展｜松山文創園區 2F",
@@ -129,9 +129,9 @@
       "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E6%9D%BE%E5%B1%B1%E6%96%87%E5%89%B5%E5%9C%92%E5%8D%80%20%E5%85%89%E5%BE%A9%E5%8D%97%E8%B7%AF133%E8%99%9F",
       "mapLabel": "Apple 地圖查看位置",
       "mapLabelEn": "Open in Apple Maps",
-      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_taipei_dec_2026_exhibitions_haikyu&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F247010-haikyu-anime-10th-anniversary-memorial-exhibition-immersive-exhibition%2F",
-      "ticketLabel": "Klook 購買排球少年預售票",
-      "ticketLabelEn": "Book Haikyu!! Tickets on Klook"
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=9074&sub_id=web_taipei_dec_2026_exhibitions_kkday_haikyu&u=https%3A%2F%2Fwww.kkday.com%2Fzh-tw%2Fproduct%2F789211",
+      "ticketLabel": "KKday 購買排球少年門票",
+      "ticketLabelEn": "Book Haikyu!! Tickets on KKday"
     },
     {
       "name": "與幾米頭碰頭 全境式沉浸互動展｜華山東3A館",
@@ -165,9 +165,9 @@
       "mapHref": "https://maps.apple.com/?q=%E5%8F%B0%E5%8C%97%20%E8%8F%AF%E5%B1%B11914%E6%96%87%E5%8C%96%E5%89%B5%E6%84%8F%E7%94%A2%E6%A5%AD%E5%9C%92%E5%8D%80%20%E5%85%AB%E5%BE%B7%E8%B7%AF%E4%B8%80%E6%AE%B51%E8%99%9F",
       "mapLabel": "Apple 地圖查看位置",
       "mapLabelEn": "Open in Apple Maps",
-      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=4110&sub_id=web_taipei_dec_2026_exhibitions_photo_ark&u=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Factivity%2F243151-national-geographic-photo-ark-20th-anniversary-exhibition%2F",
-      "ticketLabel": "Klook 購買影像方舟門票",
-      "ticketLabelEn": "Book Photo Ark Tickets on Klook"
+      "ticketHref": "https://tp.media/r?marker=810133&trs=605221&p=9074&sub_id=web_taipei_dec_2026_exhibitions_kkday_photo_ark&u=https%3A%2F%2Fwww.kkday.com%2Fzh-tw%2Fproduct%2F926769",
+      "ticketLabel": "KKday 購買影像方舟門票",
+      "ticketLabelEn": "Book Photo Ark Tickets on KKday"
     }
   ],
   "sections": [
@@ -191,7 +191,7 @@
             "莫內到馬諦斯",
             "富邦美術館（信義區）",
             "2026/12/12 起",
-            "12/11 前預售 400 元（展期 500 元）；Klook 可用文化幣"
+            "12/11 前預售 400 元（展期 500 元）；KKday 線上直購電子票"
           ],
           [
             "藥師少女的獨語《宮廷的試煉》",
@@ -209,7 +209,7 @@
             "膽大黨海外首展 Animation Works",
             "華山東2A/B館",
             "2026/12/25–2027/4/6",
-            "12/24 前預售 390 元（原價 450）；Klook 獨家海報／燈箱套票"
+            "12/24 前預售 390 元（原價 450）；KKday 線上即買即用電子票"
           ],
           [
             "排球少年 10 週年展",
@@ -238,10 +238,10 @@
       ]
     },
     {
-      "heading": "預售省錢與購票平台比較（Klook／官方／文化幣）",
+      "heading": "購票平台比較（KKday／Klook／現場購票）",
       "paragraphs": [
         {
-          "text": "台灣大型特展的早鳥預售票大多同步在 Klook 與國內售票平台上架，差異主要在於「獨家周邊特典」、「文化幣折抵」與「平台週末搶碼優惠」。《藥師少女的獨語》雙路線壓克力宮牌特典與《膽大黨》獨家海報／迷你鏡面燈箱套票都可在 Klook 一次入手；若想搶更低價，12 月每週五晚間 Klook 常有台灣商品限量折扣碼，12/25 才開展的《膽大黨》與《排球少年》可以先加入購物車卡時間下單。"
+          "text": "台灣大型特展的電子票多在 KKday 與 Klook 上架，最大差別在於單品選擇與搭配體驗：《莫內到馬諦斯》、《排球少年 10 週年展》、《膽大黨海外首展》與《國家地理影像方舟》皆可直接於 KKday 線上購票、掃碼入場，並可順便合購台北交通卡或市區體驗；《藥師少女的獨語》雙路線特典與《與幾米頭碰頭沉浸展》則可透過 Klook 訂購，也能搭配看展後的北投享溫泉泡湯方案。"
         }
       ],
       "table": {
@@ -254,16 +254,16 @@
         ],
         "rows": [
           [
-            "Klook",
-            "一站式電子憑證、獨家周邊特典套票、支援文化幣與週五搶碼",
-            "莫內預售 400、藥師少女特典 990、膽大黨／排球少年預售 390",
-            "想一次集齊多檔特展票券、搶特典或湊平台折扣碼者"
+            "KKday",
+            "繁體中文介面、即買即用 QR 電子票，涵蓋多檔台北人氣特展與交通聯票",
+            "莫內到馬諦斯、排球少年 10 週年展、膽大黨、影像方舟線上電子票",
+            "想直接線上訂好台北熱門特展門票、順便合購市區體驗或交通票券者"
           ],
           [
-            "KKday",
-            "繁體中文介面、台灣本地活動與景點聯票選擇多",
-            "搭配北北基好玩卡、台北交通與周邊咖啡館體驗",
-            "習慣用 KKday 累積點數或合購市區體驗者"
+            "Klook",
+            "一站式電子憑證、特定展覽周邊特典與順遊北投／烏來泡湯方案",
+            "藥師少女／幾米展門票，以及看展後順遊北投享溫泉或近郊一日遊",
+            "想合購獨家特典套票或安排看展＋泡湯順遊行程者"
           ],
           [
             "Trip.com",
@@ -336,7 +336,7 @@
               "From Monet to Matisse",
               "Fubon Art Museum (Xinyi)",
               "From Dec 12, 2026",
-              "NT$400 presale until Dec 11 (NT$500 regular); available on Klook"
+              "NT$400 presale until Dec 11 (NT$500 regular); instant e-ticket on KKday"
             ],
             [
               "The Apothecary Diaries: Trial of the Palace",
@@ -354,7 +354,7 @@
               "DAN DA DAN Animation Works (Overseas Premiere)",
               "Huashan 1914 (E2A/B)",
               "Dec 25, 2026 – Apr 6, 2027",
-              "NT$390 presale until Dec 24 (NT$450 regular); Klook exclusive bundles"
+              "NT$390 presale until Dec 24 (NT$450 regular); instant QR e-ticket on KKday"
             ],
             [
               "Haikyu!! 10th Anniversary Immersive Exhibition",
@@ -399,16 +399,16 @@
           ],
           "rows": [
             [
-              "Klook",
-              "English UI, instant QR entry, exclusive anime merch ticket bundles",
-              "Monet, Apothecary Diaries, DAN DA DAN & Haikyu!! presale e-tickets",
-              "Booking multiple exhibitions in one checkout with exclusive perks"
+              "KKday",
+              "Instant QR exhibition e-tickets + local Taiwan pass & café/city bundles",
+              "Monet to Matisse, Haikyu!! 10th Anniversary, DAN DA DAN & Photo Ark tickets",
+              "Travelers booking major Taipei exhibitions online with instant QR entry"
             ],
             [
-              "KKday",
-              "Strong local Taiwan pass & bundled café/city experiences",
-              "Combining exhibition visits with Taipei Fun Pass & day tours",
-              "Travelers bundling exhibitions with broader Taipei sightseeing"
+              "Klook",
+              "English UI, exclusive anime merch ticket bundles & Beitou hot springs",
+              "Apothecary Diaries & Jimmy Liao tickets plus post-exhibition hot spring passes",
+              "Visitors pairing exhibitions with exclusive merch bundles or Beitou baths"
             ],
             [
               "Trip.com",
