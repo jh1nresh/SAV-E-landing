@@ -1,6 +1,14 @@
 import { APP_STORE_URL, getAppCtaCopy, APP_RELEASE_STATE } from "../../lib/release-state.mjs";
 
-export default function SaveMapCta({ hint, intent }: { hint?: string; intent?: string }) {
+export default function SaveMapCta({
+  hint,
+  intent,
+  ideaId,
+}: {
+  hint?: string;
+  intent?: string;
+  ideaId?: string;
+}) {
   const copy = getAppCtaCopy("zh-Hant");
   return (
     <div className="guide-action">
@@ -10,6 +18,7 @@ export default function SaveMapCta({ hint, intent }: { hint?: string; intent?: s
         href={APP_STORE_URL}
         data-swap="appstore-url"
         data-cta-label="save_map"
+        data-idea-id={ideaId}
         target="_blank"
         rel="noopener noreferrer"
       >

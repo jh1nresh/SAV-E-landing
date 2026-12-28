@@ -34,7 +34,7 @@ import {
   zhCnTravelGuides,
   zhCnTravelPath,
 } from "./zh-tw/travel/content";
-import { threadPosts, postPath } from "./zh-tw/posts/content";
+import { threadPosts, postPath, postUpdatedAt } from "./zh-tw/posts/content";
 
 export const EXCLUDED_DUPLICATE_TRAVEL_SLUGS = new Set(
   Object.keys(DUPLICATE_TRAVEL_CANONICAL_REDIRECTS),
@@ -232,10 +232,10 @@ export function getPostsSitemapEntries(): MetadataRoute.Sitemap {
   const indexableThreadPosts = threadPosts.filter(
     (p) => !EXCLUDED_STATION_MIRROR_POST_SLUGS.has(p.slug),
   );
-  const postsLastMod = maxDate(indexableThreadPosts.map((p) => p.date));
+  const postsLastMod = maxDate(indexableThreadPosts.map((p) => postUpdatedAt(p)));
   cachedPostsSitemap = [
     { url: `${SITE_ORIGIN}/zh-tw/posts`, lastModified: postsLastMod },
-    ...indexableThreadPosts.map((p) => ({ url: SITE_ORIGIN + postPath(p), lastModified: p.date })),
+    ...indexableThreadPosts.map((p) => ({ url: SITE_ORIGIN + postPath(p), lastModified: postUpdatedAt(p) })),
   ];
   return cachedPostsSitemap;
 }
