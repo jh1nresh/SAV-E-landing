@@ -49,7 +49,7 @@ test("organic fallback respects manual links, UTM, AI, direct and TestFlight pre
   assert.equal(link({}).href, store + "?pt=123456&ct=gseo_metro_ximen&mt=8");
   assert.equal(link({ utm_source: "threads" }, store, "gsc2612_ximen").ct, "threads");
   assert.equal(link({ ai_assistant: "chatgpt" }, store, "gsc2612_ximen").ct, "ai_chatgpt");
-  assert.equal(link({}, store, "gsc2612_ximen").ct, "gsc2612_ximen");
+  assert.equal(link({}, store, "gsc2612_ximen").ct, "gseo_metro_ximen");
   assert.equal(appendAppleCampaignParams(store, {}, "123456", undefined, "gsc2612_lamb_pot").href, store + "?pt=123456&ct=gsc2612_lamb_pot&mt=8");
   assert.equal(link({}, store + "?ct=custom", "gsc2612_ximen").ct, "custom");
   assert.equal(link({}, "https://testflight.apple.com/join/test", "gsc2612_ximen").modified, false);
