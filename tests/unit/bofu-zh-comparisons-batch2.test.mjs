@@ -97,8 +97,8 @@ test("P1 BoFu Batch 2 zh-TW + zh-CN guides emit complete AEO structure, live cat
     assert.ok(blob.includes(livePlaces), `${target.slug} must cite live verified places (${livePlaces})`);
     assert.ok(blob.includes(liveCities), `${target.slug} must cite live cities (${liveCities})`);
     assert.ok(blob.includes("$6.99") && blob.includes("$39.99"), `${target.slug} must cite canonical Pro pricing`);
-    assert.ok(blob.includes("15") && blob.includes("10"), `${target.slug} must cite canonical Free tier limits`);
-    assert.doesNotMatch(blob, /5,127|73\s*座城市|50\s*個地點/i, `${target.slug} must never cite stale stats/limits`);
+    assert.ok(blob.includes("50") && blob.includes("10"), `${target.slug} must cite canonical Free tier limits`);
+    assert.doesNotMatch(blob, /5,127|73\s*座城市|15\s*個地點/i, `${target.slug} must never cite stale stats/limits`);
     assert.doesNotMatch(blob, /https:\/\/savvy\.jeezlabs\.io\/explore\?tab=planner/, `${target.slug} must not embed query-string full URL that fails markdownFor checks`);
 
     const tables = guide.sections.flatMap((s) => s.blocks.filter((b) => b.type === "table"));

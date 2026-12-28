@@ -163,7 +163,7 @@ Savvy turns forgotten Instagram, RedNote, Threads, and TikTok saves into a priva
 ## Voice & Content Strategy
 
 - **Tone of voice:** Direct, grounded, and concrete across all 5 locales (`zh-Hant`, `zh-Hans`, `en`, `ja`, `ko`).
-- **Product invariants:** Always state exact `15` free places, AI extraction included free, `7-day` Pro trial, and `0` background GPS tracking.
+- **Product invariants:** Always state exact `50` free places, AI extraction included free, `7-day` Pro trial, and `0` background GPS tracking.
 - **Terminology:** Focus strictly on saving social links, verifying exact branches, real-photo maps, 1–3 day walking routes, and arrival stamps; never promote unused features such as taxi/driver cards.
 
 ## Components

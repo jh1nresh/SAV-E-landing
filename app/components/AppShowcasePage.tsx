@@ -31,7 +31,7 @@ export function appCanonicalPath(locale: SiteLang): string {
 export const HOME_META_ZH: AppLocaleMeta = {
   title: "Savvy · 存了就忘的好店，直接釘上地圖",
   description:
-    "Savvy 是美食地圖收藏 App：儲存 IG、小紅書或 Threads 連結、確認店家與分店後收藏到口袋地圖，抵達時按「我到了」蓋章。免費存 15 個地點，Pro 提供 7 天免費試用。",
+    "Savvy 是美食地圖收藏 App：儲存 IG、小紅書或 Threads 連結、確認店家與分店後收藏到口袋地圖，抵達時按「我到了」蓋章。免費存 50 個地點，Pro 提供 7 天免費試用。",
   ogLocale: "zh_TW",
   imageAlt: "Savvy 美食地圖收藏 App",
   appDescription:
@@ -44,7 +44,7 @@ const APP_META_BY_LOCALE: Record<SiteLang, AppLocaleMeta> = {
   "zh-Hans": {
     title: "Savvy · 存了就忘的好店，直接钉上地图",
     description:
-      "Savvy 是美食地图收藏 App：保存 IG、小红书或 Threads 链接，确认店铺与分店后收藏到口袋地图，抵达时点「我到了」盖章。免费存 15 个地点，Pro 提供 7 天免费试用。",
+      "Savvy 是美食地图收藏 App：保存 IG、小红书或 Threads 链接，确认店铺与分店后收藏到口袋地图，抵达时点「我到了」盖章。免费存 50 个地点，Pro 提供 7 天免费试用。",
     ogLocale: "zh_CN",
     imageAlt: "Savvy 美食地图收藏 App",
     appDescription:
@@ -54,7 +54,7 @@ const APP_META_BY_LOCALE: Record<SiteLang, AppLocaleMeta> = {
   en: {
     title: "Savvy · Turn Forgotten Saves Into Your Food Map",
     description:
-      "Savvy is an iOS food-map app: share Instagram, RedNote, or Threads links, confirm the exact branch, save real-photo pins, and stamp on arrival. 15 free places + 7-day Pro trial.",
+      "Savvy is an iOS food-map app: share Instagram, RedNote, or Threads links, confirm the exact branch, save real-photo pins, and stamp on arrival. 50 free places + 7-day Pro trial.",
     ogLocale: "en_US",
     imageAlt: "Savvy iOS Food Map App",
     appDescription:
@@ -64,7 +64,7 @@ const APP_META_BY_LOCALE: Record<SiteLang, AppLocaleMeta> = {
   ja: {
     title: "Savvy · 保存して忘れたお店を、すぐ地図ピンへ",
     description:
-      "Savvy は iOS グルメ地図アプリ：IG・小紅書・Threads のリンクから正確な支店を確認し、実写写真ピンで保存。到着時にワンタップでスタンプ記録。15か所無料・Pro 7日間無料体験。",
+      "Savvy は iOS グルメ地図アプリ：IG・小紅書・Threads のリンクから正確な支店を確認し、実写写真ピンで保存。到着時にワンタップでスタンプ記録。50か所無料・Pro 7日間無料体験。",
     ogLocale: "ja_JP",
     imageAlt: "Savvy iOS グルメ地図アプリ",
     appDescription:
@@ -74,7 +74,7 @@ const APP_META_BY_LOCALE: Record<SiteLang, AppLocaleMeta> = {
   ko: {
     title: "Savvy · 저장만 해둔 맛집을 바로 지도 핀으로",
     description:
-      "Savvy는 iOS 맛집 지도 앱입니다. IG·샤오홍슈·Threads 링크에서 정확한 지점을 확인하고 실사 사진 핀으로 저장한 뒤 도착 시 스탬프로 기록하세요. 15곳 무료 · Pro 7일 무료 체험.",
+      "Savvy는 iOS 맛집 지도 앱입니다. IG·샤오홍슈·Threads 링크에서 정확한 지점을 확인하고 실사 사진 핀으로 저장한 뒤 도착 시 스탬프로 기록하세요. 50곳 무료 · Pro 7일 무료 체험.",
     ogLocale: "ko_KR",
     imageAlt: "Savvy iOS 맛집 지도 앱",
     appDescription:
@@ -93,7 +93,7 @@ const APP_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<{ question: string; answ
     {
       question: "免費版可以用到哪些功能？Pro 方案怎麼算？",
       answer:
-        "免費版即可收藏 15 個已確認地點與每日 10 次 Savvy AI（AI 連結解析免費開放、零廣告），所有收藏與印章永久保留。需要無限收藏與無限 Savvy AI 時，可升級 Pro（美國基準 $6.99/月或 $39.99/年，年訂享 7 天免費試用）。",
+        "免費版即可收藏 50 個已確認地點與每日 10 次 Savvy AI（AI 連結解析免費開放、零廣告），所有收藏與印章永久保留。需要無限收藏與無限 Savvy AI 時，可升級 Pro（美國基準 $6.99/月或 $39.99/年，年訂享 7 天免費試用）。",
     },
     {
       question: "附近收藏提醒或「我到了」會把背景定位上傳嗎？",
@@ -114,7 +114,7 @@ const APP_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<{ question: string; answ
     {
       question: "免费版可以用到哪些功能？Pro 方案怎么算？",
       answer:
-        "免费版即可收藏 15 个已确认地点与每日 10 次 Savvy AI（AI 链接解析免费开放、零广告），所有收藏与印章永久保留。需要无限收藏与无限 Savvy AI 时，可升级 Pro（美国基准 $6.99/月或 $39.99/年，年订享 7 天免费试用）。",
+        "免费版即可收藏 50 个已确认地点与每日 10 次 Savvy AI（AI 链接解析免费开放、零广告），所有收藏与印章永久保留。需要无限收藏与无限 Savvy AI 时，可升级 Pro（美国基准 $6.99/月或 $39.99/年，年订享 7 天免费试用）。",
     },
     {
       question: "附近收藏提醒或「我到了」会把后台定位上传吗？",
@@ -135,7 +135,7 @@ const APP_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<{ question: string; answ
     {
       question: "What is included for free, and how does Pro work?",
       answer:
-        "Free includes 15 confirmed saved places and 10 daily Savvy AI requests (AI link extraction included on Free, zero ads), and your saved spots never disappear. Savvy Pro ($6.99/mo or $39.99/yr US base, with a 7-day free trial on Annual) unlocks unlimited saved places and Savvy AI.",
+        "Free includes 50 confirmed saved places and 10 daily Savvy AI requests (AI link extraction included on Free, zero ads), and your saved spots never disappear. Savvy Pro ($6.99/mo or $39.99/yr US base, with a 7-day free trial on Annual) unlocks unlimited saved places and Savvy AI.",
     },
     {
       question: "Do nearby reminders or Arrived upload my background location?",
@@ -156,7 +156,7 @@ const APP_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<{ question: string; answ
     {
       question: "無料プランの範囲と Pro プランの仕組みは？",
       answer:
-        "無料プランで15か所まで保存と1日10回の Savvy AI（AIリンク解析を含む・広告ゼロ）が利用できます。無制限の保存と Savvy AI は Pro プラン（米国基準 $6.99/月または $39.99/年、年額7日間無料体験）で解放されます。",
+        "無料プランで50か所まで保存と1日10回の Savvy AI（AIリンク解析を含む・広告ゼロ）が利用できます。無制限の保存と Savvy AI は Pro プラン（米国基準 $6.99/月または $39.99/年、年額7日間無料体験）で解放されます。",
     },
     {
       question: "付近リマインドや「着いた」で位置情報が送信されますか？",
@@ -177,7 +177,7 @@ const APP_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<{ question: string; answ
     {
       question: "무료 플랜과 Pro 플랜은 어떻게 다른가요?",
       answer:
-        "무료 플랜은 15곳 저장과 하루 10회 Savvy AI(AI 링크 분석 포함·무광고)를 제공합니다. 무제한 저장과 Savvy AI는 Pro 플랜(미국 기준 월 $6.99 / 연 $39.99, 연간 7일 무료 체험)으로 업그레이드해 이용할 수 있습니다.",
+        "무료 플랜은 50곳 저장과 하루 10회 Savvy AI(AI 링크 분석 포함·무광고)를 제공합니다. 무제한 저장과 Savvy AI는 Pro 플랜(미국 기준 월 $6.99 / 연 $39.99, 연간 7일 무료 체험)으로 업그레이드해 이용할 수 있습니다.",
     },
     {
       question: "근처 알림이나 ‘도착했어요’가 백그라운드 위치를 전송하나요?",
@@ -284,7 +284,7 @@ export function buildAppShowcaseSchema(locale: SiteLang = "zh-Hant", home = fals
             priceCurrency: "USD",
             availability: cta.schemaAvailability,
             description:
-              "Free tier includes 15 saved places, 10 daily Savvy AI requests, and zero ads.",
+              "Free tier includes 50 saved places, 10 daily Savvy AI requests, and zero ads.",
           },
           {
             "@type": "Offer",

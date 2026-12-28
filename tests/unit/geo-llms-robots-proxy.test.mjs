@@ -155,7 +155,7 @@ test("proxy.ts serves /llms.txt, /llms-full.txt, and valid explicit .md with pub
   assert.equal(notAcceptable.headers.get("Cache-Control"), "private, no-store");
 });
 
-test("markdown.ts syncs 12/21 launch pricing (zero stale '50 saved places') across llms.txt, llms-full.txt, and public markdown endpoints", () => {
+test("markdown.ts syncs 12/21 launch pricing (zero stale '15 saved places') across llms.txt, llms-full.txt, and public markdown endpoints", () => {
   const llms = markdownMod.getLlmsText();
   const llmsFull = markdownMod.getLlmsFullText();
 
@@ -174,7 +174,7 @@ test("markdown.ts syncs 12/21 launch pricing (zero stale '50 saved places') acro
 
   for (const [label, body] of docsToCheck) {
     assert.ok(typeof body === "string" && body.length > 100, `expected non-empty markdown for ${label}`);
-    assert.doesNotMatch(body, /50 saved places|Free 50 places|50 個地點|保存 50/i, `stale 50-place pricing leaked in ${label}`);
+    assert.doesNotMatch(body, /15 saved places|Free 15 places|15 個地點|保存 15/i, `stale 15-place pricing leaked in ${label}`);
     assert.equal(hasUnapprovedVendorMention(body), false, `unapproved vendor mention in ${label}`);
   }
 
@@ -183,7 +183,7 @@ test("markdown.ts syncs 12/21 launch pricing (zero stale '50 saved places') acro
     ["/llms-full.txt", llmsFull],
     ["/about", markdownMod.markdownFor("/about")],
   ]) {
-    assert.match(body, /15 saved places/, `${label} missing 15 saved places`);
+    assert.match(body, /50 saved places/, `${label} missing 50 saved places`);
     assert.match(body, /10 daily Savvy AI requests/, `${label} missing 10 daily Savvy AI requests`);
     assert.match(body, /\$6\.99\/mo/, `${label} missing $6.99/mo`);
     assert.match(body, /\$39\.99\/yr/, `${label} missing $39.99/yr`);
@@ -503,9 +503,9 @@ test("sitemap.ts and bilingual hreflang pairs maintain reciprocal symmetry for g
   }
 });
 
-test("launch-domino parity: zero stale 50-place claims across web HTML/JS/TSX surfaces and ?lang=en SSR works", async () => {
+test("launch-domino parity: zero stale 15-place claims across web HTML/JS/TSX surfaces and ?lang=en SSR works", async () => {
   const { isEnglishLandingLang, renderLandingHtml } = await import("../../lib/landing-ssr.mjs");
-  const stale50Pattern = /50\s*(?:處|处|spots|places|家|個|个|軒|곳|か所|件)|50-place/i;
+  const stale15Pattern = /15\s*(?:處|处|spots|places|家|個|个|軒|곳|か所|件)|15-place/i;
 
   const surfaces = [
     "public/landing/index.html",
@@ -520,7 +520,7 @@ test("launch-domino parity: zero stale 50-place claims across web HTML/JS/TSX su
   ];
   for (const relPath of surfaces) {
     const content = readFileSync(resolve(repoRoot, relPath), "utf8");
-    assert.doesNotMatch(content, stale50Pattern, `stale 50-place claim found in ${relPath}`);
+    assert.doesNotMatch(content, stale15Pattern, `stale 15-place claim found in ${relPath}`);
   }
 
   const baseHtml = readFileSync(resolve(repoRoot, "public/landing/index.html"), "utf8");
@@ -531,7 +531,7 @@ test("launch-domino parity: zero stale 50-place claims across web HTML/JS/TSX su
     assert.ok(enHtml.includes("<title>Savvy saved-place app: Keep food and travel finds on your map</title>"));
     assert.ok(enHtml.includes('<meta property="og:locale" content="en_US">'));
     assert.ok(enHtml.includes("Turn saved links into places you actually walk."));
-    assert.doesNotMatch(enHtml, stale50Pattern);
+    assert.doesNotMatch(enHtml, stale15Pattern);
   }
 
   for (const nonEnParam of [null, undefined, "", "zh", "zh-Hant", "ja", "ko", "fr"]) {

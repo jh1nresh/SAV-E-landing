@@ -170,7 +170,7 @@ export default async function EnglishGuidePage({ params }: Props) {
           <p>
             Savvy: Save Places (iOS, zero ads) turns Reels, TikTok, Threads, Xiaohongshu,
             screenshots, and notes into one private map—confirming every branch before it pins.
-            Free includes 15 saved places and 10 daily Savvy AI requests; optional Savvy Pro
+            Free includes 50 saved places and 10 daily Savvy AI requests; optional Savvy Pro
             ($6.99/mo or $39.99/yr US base, 7-day free trial) unlocks unlimited places and AI. You
             can also open the <a href="/explore?tab=planner">no-login browser trip planner</a> right now.
           </p>

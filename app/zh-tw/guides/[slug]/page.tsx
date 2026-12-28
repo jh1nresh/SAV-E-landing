@@ -123,7 +123,7 @@ export default async function GuidePage({ params }: Props) {
         ))}
         <aside className="guide-next" aria-label="下一步">
           <h2>從一個小步驟開始</h2>
-          <p>Savvy 免費版含 15 個收藏地點與每日 10 次 Savvy AI 擷取（Pro 享 7 天免費試用與無上限，全程零廣告）。也可以先在<a href="/">免登入瀏覽器工作區</a>試排行程。</p>
+          <p>Savvy 免費版含 50 個收藏地點與每日 10 次 Savvy AI 擷取（Pro 享 7 天免費試用與無上限，全程零廣告）。也可以先在<a href="/">免登入瀏覽器工作區</a>試排行程。</p>
           <div className="food-map-actions">
             <a
               className="guide-button"

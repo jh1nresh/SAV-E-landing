@@ -87,7 +87,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         heading: "1. Private by Default & Plan Limits",
         paragraphs: [
           "Places you confirm and save stay private to your account by default. Savvy has no public social feed, displays zero ads, and never sells your personal data or saved map.",
-          "Free accounts include up to 15 saved places and 10 Savvy AI queries per day (zero ads). Optional Savvy Pro subscriptions ($6.99/month or $39.99/year US base, or local App Store equivalent, with a 7-day free trial for eligible new subscribers) unlock unlimited saved places and unlimited Savvy AI queries.",
+          "Free accounts include up to 50 saved places and 10 Savvy AI queries per day (zero ads). Optional Savvy Pro subscriptions ($6.99/month or $39.99/year US base, or local App Store equivalent, with a 7-day free trial for eligible new subscribers) unlock unlimited saved places and unlimited Savvy AI queries.",
         ],
       },
       {
@@ -243,7 +243,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         heading: "1. 預設私密原則與方案額度",
         paragraphs: [
           "你確認並收藏的地點預設只屬於你的私人帳號。Savvy 沒有公開社群動態牆、完全零廣告，也絕不販售你的個人資料或地圖收藏。",
-          "免費方案包含 15 個收藏地點與每日 10 次 Savvy AI 查詢（零廣告）。可選購之 Savvy Pro 訂閱（美區定價每月 $6.99 或每年 $39.99 美元，或依 Apple App Store 當地幣別定價；符合資格的新訂戶享有 7 天免費試用）可解鎖無限收藏地點與無限 Savvy AI 查詢。",
+          "免費方案包含 50 個收藏地點與每日 10 次 Savvy AI 查詢（零廣告）。可選購之 Savvy Pro 訂閱（美區定價每月 $6.99 或每年 $39.99 美元，或依 Apple App Store 當地幣別定價；符合資格的新訂戶享有 7 天免費試用）可解鎖無限收藏地點與無限 Savvy AI 查詢。",
         ],
       },
       {
@@ -399,7 +399,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         heading: "1. 默认私密原则与方案额度",
         paragraphs: [
           "你确认并收藏的地点默认仅属于你的个人账号。Savvy 没有公开社交动态流、完全零广告，也绝不出售你的个人数据或地图收藏。",
-          "免费方案包含 15 个收藏地点与每日 10 次 Savvy AI 查询（零广告）。可选 Savvy Pro 订阅（美区基准价每月 $6.99 或每年 $39.99 美元，或按 Apple App Store 当地货币计价；符合条件的新订户享有 7 天免费试用）可解锁无限收藏地点与无限 Savvy AI 查询。",
+          "免费方案包含 50 个收藏地点与每日 10 次 Savvy AI 查询（零广告）。可选 Savvy Pro 订阅（美区基准价每月 $6.99 或每年 $39.99 美元，或按 Apple App Store 当地货币计价；符合条件的新订户享有 7 天免费试用）可解锁无限收藏地点与无限 Savvy AI 查询。",
         ],
       },
       {
@@ -555,7 +555,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         heading: "1. デフォルト非公開とプラン上限",
         paragraphs: [
           "確認して保存したスポットはデフォルトであなた専用の非公開データとして保管されます。公開SNSフィードや広告は一切なく、個人データや地図データを販売することはありません。",
-          "無料プランでは最大 15 件のスポット保存と 1 日 10 回の Savvy AI クエリを広告なしで利用できます。任意の Savvy Pro サブスクリプション（米国基準 月額 $6.99 または年額 $39.99、または App Store の現地通貨価格。対象の新規登録者には 7 日間の無料トライアルあり）では、スポット保存および Savvy AI クエリが無制限になります。",
+          "無料プランでは最大 50 件のスポット保存と 1 日 10 回の Savvy AI クエリを広告なしで利用できます。任意の Savvy Pro サブスクリプション（米国基準 月額 $6.99 または年額 $39.99、または App Store の現地通貨価格。対象の新規登録者には 7 日間の無料トライアルあり）では、スポット保存および Savvy AI クエリが無制限になります。",
         ],
       },
       {
@@ -711,7 +711,7 @@ export const PRIVACY_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         heading: "1. 기본 비공개 원칙 및 요금제 한도",
         paragraphs: [
           "확인 후 저장한 장소는 기본적으로 사용자 본인에게만 비공개로 보관됩니다. Savvy에는 공개 소셜 피드나 광고가 없으며, 사용자의 개인정보나 지도 데이터를 절대 판매하지 않습니다.",
-          "무료 요금제는 최대 15개 장소 저장과 일일 10회 Savvy AI 질의(광고 없음)를 제공합니다. 선택적 Savvy Pro 구독(미국 기준 월 $6.99 또는 연 $39.99, 또는 Apple App Store 현지 통화 가격, 자격 대상 신규 구독자 7일 무료 체험 제공)은 무제한 장소 저장 및 무제한 Savvy AI 질의를 지원합니다.",
+          "무료 요금제는 최대 50개 장소 저장과 일일 10회 Savvy AI 질의(광고 없음)를 제공합니다. 선택적 Savvy Pro 구독(미국 기준 월 $6.99 또는 연 $39.99, 또는 Apple App Store 현지 통화 가격, 자격 대상 신규 구독자 7일 무료 체험 제공)은 무제한 장소 저장 및 무제한 Savvy AI 질의를 지원합니다.",
         ],
       },
       {
@@ -887,7 +887,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         id: "subscriptions-and-billing",
         heading: "3. Free Tier & Savvy Pro Auto-Renewable Subscriptions",
         paragraphs: [
-          "Savvy offers a Free tier (up to 15 confirmed saved places and 10 Savvy AI queries per day, zero ads) and optional Savvy Pro auto-renewable subscriptions unlocking unlimited saved places and unlimited Savvy AI queries (subject to reasonable anti-abuse rate limits).",
+          "Savvy offers a Free tier (up to 50 confirmed saved places and 10 Savvy AI queries per day, zero ads) and optional Savvy Pro auto-renewable subscriptions unlocking unlimited saved places and unlimited Savvy AI queries (subject to reasonable anti-abuse rate limits).",
         ],
         bullets: [
           "Subscription Plans & Pricing: Savvy Pro is offered at $6.99/month (Monthly) or $39.99/year (Annual) USD base pricing, or the local currency equivalent displayed in the Apple App Store prior to purchase.",
@@ -978,7 +978,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         id: "subscriptions-and-billing",
         heading: "3. 免費方案與 Savvy Pro 自動續訂訂閱",
         paragraphs: [
-          "Savvy 提供免費方案（最多 15 個已確認收藏地點與每日 10 次 Savvy AI 查詢，零廣告），以及可選購的 Savvy Pro 自動續訂方案，解鎖無限收藏地點與無限 Savvy AI 查詢（仍受合理防濫用速率限制保護）。",
+          "Savvy 提供免費方案（最多 50 個已確認收藏地點與每日 10 次 Savvy AI 查詢，零廣告），以及可選購的 Savvy Pro 自動續訂方案，解鎖無限收藏地點與無限 Savvy AI 查詢（仍受合理防濫用速率限制保護）。",
         ],
         bullets: [
           "訂閱方案與價格：Savvy Pro 提供月費方案（美區基準 $6.99/月）與年費方案（美區基準 $39.99/年），實際扣款金額以購買前 Apple App Store 顯示的當地幣別價格為準。",
@@ -1069,7 +1069,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         id: "subscriptions-and-billing",
         heading: "3. 免费方案与 Savvy Pro 自动续订订阅",
         paragraphs: [
-          "Savvy 提供免费方案（最多 15 个已确认收藏地点与每日 10 次 Savvy AI 查询，零广告），以及可选的 Savvy Pro 自动续订订阅，解锁无限收藏地点与无限 Savvy AI 查询（受合理防滥用速率限制约束）。",
+          "Savvy 提供免费方案（最多 50 个已确认收藏地点与每日 10 次 Savvy AI 查询，零广告），以及可选的 Savvy Pro 自动续订订阅，解锁无限收藏地点与无限 Savvy AI 查询（受合理防滥用速率限制约束）。",
         ],
         bullets: [
           "订阅方案与定价：Savvy Pro 提供月度（美区基准 $6.99/月）和年度（美区基准 $39.99/年）订阅，实际扣款以购买前 Apple App Store 显示的当地货币价格为准。",
@@ -1160,7 +1160,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         id: "subscriptions-and-billing",
         heading: "3. 無料プランおよび Savvy Pro 自動更新サブスクリプション",
         paragraphs: [
-          "Savvy は無料プラン（確定スポット最大 15 件・1 日 10 回の Savvy AI クエリ、広告なし）と、スポット保存および Savvy AI クエリを無制限にする任意の Savvy Pro 自動更新サブスクリプション（不正利用防止のための合理的なレート制限あり）を提供します。",
+          "Savvy は無料プラン（確定スポット最大 50 件・1 日 10 回の Savvy AI クエリ、広告なし）と、スポット保存および Savvy AI クエリを無制限にする任意の Savvy Pro 自動更新サブスクリプション（不正利用防止のための合理的なレート制限あり）を提供します。",
         ],
         bullets: [
           "料金プラン：Savvy Pro は月額 $6.99 または年額 $39.99（米国基準）、または購入前に Apple App Store に表示される現地通貨価格で提供されます。",
@@ -1251,7 +1251,7 @@ export const TERMS_DOC_BY_LANG: Record<SiteLang, LegalDocument> = {
         id: "subscriptions-and-billing",
         heading: "3. 무료 요금제 및 Savvy Pro 자동 갱신 구독",
         paragraphs: [
-          "Savvy는 무료 요금제(확정 저장 장소 최대 15곳, 일일 Savvy AI 질의 10회, 광고 없음)와 무제한 장소 저장 및 무제한 Savvy AI 질의를 제공하는 선택적 Savvy Pro 자동 갱신 구독(악용 방지를 위한 합리적 속도 제한 적용)을 제공합니다.",
+          "Savvy는 무료 요금제(확정 저장 장소 최대 50곳, 일일 Savvy AI 질의 10회, 광고 없음)와 무제한 장소 저장 및 무제한 Savvy AI 질의를 제공하는 선택적 Savvy Pro 자동 갱신 구독(악용 방지를 위한 합리적 속도 제한 적용)을 제공합니다.",
         ],
         bullets: [
           "구독 요금제 및 가격: Savvy Pro는 월간 $6.99 또는 연간 $39.99(미국 기준) 또는 결제 전 Apple App Store에 표시되는 현지 통화 금액으로 제공됩니다.",
