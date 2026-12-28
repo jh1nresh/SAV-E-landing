@@ -3,7 +3,7 @@
   color: var(--sakura-ink, #111111);
 }
 
-.rfm-strip--home {
+section.rfm-strip--home {
   width: min(1180px, 100% - clamp(36px, 6vw, 80px));
   margin: clamp(44px, 5vw, 72px) auto clamp(48px, 5vw, 72px);
   padding-top: clamp(32px, 4vw, 48px);
@@ -177,7 +177,7 @@
 }
 
 @media (max-width: 640px) {
-  .rfm-strip--home {
+  section.rfm-strip--home {
     width: calc(100% - 36px);
     margin: 34px auto 40px;
     padding-top: 26px;

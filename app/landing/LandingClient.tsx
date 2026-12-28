@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import {
   APP_RELEASE_STATE,
@@ -31,6 +32,7 @@ import {
   DEMO_CLUES,
   EDITORIAL_DESTINATIONS,
 } from "./landing-data";
+import { resolveLegacyWorkspaceRedirect } from "../../lib/home-routing.mjs";
 import { useTestListSignup } from "./useTestListSignup";
 import "./landing.css";
 
@@ -578,9 +580,6 @@ function EarlyAccessFormCard({
    Preserved Original Hero (origin/main) + 4-Chapter Product Launch Flow
    ============================================================================ */
 
-const LEGACY_WORKSPACE_HASH_RE =
-  /^#(?:trips|new-trip|trip\/[^?\s]+|collection|atlas|journey)(?:\?.*)?$/i;
-
 const LAUNCH_ACTS = [
   {
     id: "act-extract",
@@ -797,7 +796,7 @@ const LAUNCH_SPECS = [
   },
 ] as const;
 
-export function LandingClient() {
+export function LandingClient({ children }: { children?: ReactNode } = {}) {
   const { lang } = useSiteLang();
   const [activeActIdx, setActiveActIdx] = useState(0);
   const [activeClueIdx, setActiveClueIdx] = useState(0);
@@ -815,12 +814,12 @@ export function LandingClient() {
 
   useEffect(() => {
     const redirectIfLegacyWorkspaceHash = () => {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("screenshot") === "1") return;
-      if (LEGACY_WORKSPACE_HASH_RE.test(window.location.hash)) {
-        params.set("tab", "planner");
-        window.location.replace(`/explore?${params.toString()}${window.location.hash}`);
-      }
+      const target = resolveLegacyWorkspaceRedirect(
+        window.location.pathname,
+        window.location.search,
+        window.location.hash,
+      );
+      if (target) window.location.replace(target);
     };
     redirectIfLegacyWorkspaceHash();
     window.addEventListener("hashchange", redirectIfLegacyWorkspaceHash);
@@ -1585,6 +1584,7 @@ export function LandingClient() {
           </div>
         </div>
       </section>
+      {children}
     </main>
   );
 }

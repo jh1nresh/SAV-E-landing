@@ -8,7 +8,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   OPTION_A_REQUIRED_ROUTES,
   checkAppRouterCoverage,
-  checkAppShowcaseIsolation,
   checkHomepageBundleIsolation,
   checkPlannerDataContracts,
   checkPublicAssetRefs,
@@ -446,10 +445,6 @@ test("Option A App-Router coverage, root / parity, sitemap/markdown coverage, an
   assert.equal(liveIsolation.ok, true, `Homepage bundle boundary violation:\n${liveIsolation.errors.join("\n")}`);
   assert.ok(liveIsolation.filesChecked >= 5, `expected >= 5 checked homepage files, got ${liveIsolation.filesChecked}`);
 
-  const liveAppIsolation = checkAppShowcaseIsolation(repoRoot);
-  assert.equal(liveAppIsolation.ok, true, `/app showcase isolation violation:\n${liveAppIsolation.errors.join("\n")}`);
-  assert.ok(liveAppIsolation.filesChecked >= 5, `expected >= 5 checked /app files, got ${liveAppIsolation.filesChecked}`);
-
   // All 10 Option A routes exist in sitemap.ts and return non-empty markdownFor()
   const sitemapPathnames = new Set(sitemapMod.default().map((e) => new URL(e.url).pathname));
   for (const route of OPTION_A_REQUIRED_ROUTES) {
@@ -473,11 +468,11 @@ test("Option A App-Router coverage, root / parity, sitemap/markdown coverage, an
     );
     writeFileSync(
       join(dir, "app/components/Helper.tsx"),
-      'import { ExploreClient } from "../explore/ExploreClient";\nimport AskSavvyMap from "./AskSavvyMap";\nexport const Helper = [ExploreClient, AskSavvyMap];\n',
+      'import { ExploreClient } from "../explore/ExploreClient";\nimport { ExploreHomeView } from "./ExploreHomeView";\nexport const Helper = [ExploreClient, ExploreHomeView];\n',
     );
     writeFileSync(
       join(dir, "app/app/page.tsx"),
-      'import AskSavvyHome from "../components/AskSavvyHome";\nexport default function App() { return <AskSavvyHome />; }\n',
+      'import { getCuratedHomeData } from "../../lib/home-curated";\nexport default function App() { return getCuratedHomeData("zh-Hant") ? null : null; }\n',
     );
     writeFileSync(
       join(dir, "proxy.ts"),
@@ -522,13 +517,53 @@ export default nextConfig;
     const isoProbe = checkHomepageBundleIsolation(dir);
     assert.equal(isoProbe.ok, false);
     assert.ok(isoProbe.errors.some((e) => e.includes("Helper.tsx") && e.includes("ExploreClient")));
-    assert.ok(isoProbe.errors.some((e) => e.includes("Helper.tsx") && e.includes("AskSavvyMap")));
-
-    const appIsoProbe = checkAppShowcaseIsolation(dir);
-    assert.equal(appIsoProbe.ok, false);
-    assert.ok(appIsoProbe.errors.some((e) => e.includes("app/app/page.tsx") && e.includes("AskSavvyHome")));
+    assert.ok(isoProbe.errors.some((e) => e.includes("Helper.tsx") && e.includes("ExploreHomeView")));
+    assert.ok(isoProbe.errors.some((e) => e.includes("app/app/page.tsx") && e.includes("lib/home-curated")));
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("resolveLegacyWorkspaceRedirect preserves locale, query params, and screenshot bypass across all 5 locales on / and /app", async () => {
+  const { resolveLegacyWorkspaceRedirect } = await import("../../lib/home-routing.mjs");
+
+  const localePaths = [
+    ["/", null],
+    ["/app", null],
+    ["/zh-cn", "zh-Hans"],
+    ["/zh-cn/app", "zh-Hans"],
+    ["/en", "en"],
+    ["/en/app", "en"],
+    ["/ja", "ja"],
+    ["/ja/app", "ja"],
+    ["/ko", "ko"],
+    ["/ko/app", "ko"],
+  ];
+  const legacyHashes = ["#trips", "#new-trip", "#trip/tokyo-weekend", "#collection", "#atlas", "#journey", "#TRIPS?from=old"];
+
+  for (const [pathname, expectedLang] of localePaths) {
+    for (const hash of legacyHashes) {
+      const target = resolveLegacyWorkspaceRedirect(pathname, "?utm_source=threads", hash);
+      assert.ok(target, `expected redirect for ${pathname}${hash}`);
+      const url = new URL(target, "https://savvy.jeezlabs.io");
+      assert.equal(url.pathname, "/explore");
+      assert.equal(url.searchParams.get("tab"), "planner");
+      assert.equal(url.searchParams.get("utm_source"), "threads");
+      assert.equal(url.searchParams.get("lang"), expectedLang, `locale drift for ${pathname}${hash}`);
+      assert.equal(url.hash, hash);
+
+      // ?screenshot=1 must bypass redirect
+      assert.equal(resolveLegacyWorkspaceRedirect(pathname, "?screenshot=1", hash), null);
+
+      // Explicit ?lang= wins over pathname locale
+      const explicitTarget = resolveLegacyWorkspaceRedirect(pathname, "?lang=ja", hash);
+      assert.equal(new URL(explicitTarget, "https://savvy.jeezlabs.io").searchParams.get("lang"), "ja");
+    }
+
+    // Non-legacy hashes must never redirect
+    for (const ignored of ["", "#app", "#faq", "#features", "#trip/"]) {
+      assert.equal(resolveLegacyWorkspaceRedirect(pathname, "", ignored), null, `unexpected redirect for ${pathname}${ignored}`);
+    }
   }
 });
 
