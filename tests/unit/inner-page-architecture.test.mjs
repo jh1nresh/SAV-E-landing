@@ -19,7 +19,6 @@ const INNER_STYLESHEETS = [
   "app/components/unbiased-consensus.css",
   "app/components/china-survival-kit.css",
   "app/components/explore-home.css",
-  "app/components/ask-savvy-home.css",
   "app/zh-tw/posts/post-gallery.css",
   "app/test-list.css",
 ];
@@ -167,11 +166,11 @@ test("Gate 3: every inner Next.js page enforces single-chrome and canonical <mai
 
   const delegateMap = {
     "app/discover/[lang]/page.tsx": ["app/components/FoodHome.tsx"],
-    "app/page.tsx": ["app/components/AskSavvyHome.tsx"],
-    "app/zh-cn/page.tsx": ["app/components/AskSavvyHome.tsx"],
-    "app/en/page.tsx": ["app/components/AskSavvyHome.tsx"],
-    "app/ja/page.tsx": ["app/components/AskSavvyHome.tsx"],
-    "app/ko/page.tsx": ["app/components/AskSavvyHome.tsx"],
+    "app/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
+    "app/zh-cn/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
+    "app/en/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
+    "app/ja/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
+    "app/ko/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
     "app/app/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
     "app/zh-cn/app/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
     "app/en/app/page.tsx": ["app/components/AppShowcasePage.tsx", "app/landing/LandingClient.tsx"],
@@ -204,14 +203,12 @@ test("Gate 3: every inner Next.js page enforces single-chrome and canonical <mai
     "app/ja/guides/page.tsx": ["app/components/LocalizedGuidesViews.tsx"],
     "app/ko/guides/page.tsx": ["app/components/LocalizedGuidesViews.tsx"],
   };
-  const askHomeRoutes = new Set([
+  const landingRoutes = new Set([
     "app/page.tsx",
     "app/en/page.tsx",
     "app/zh-cn/page.tsx",
     "app/ja/page.tsx",
     "app/ko/page.tsx",
-  ]);
-  const landingRoutes = new Set([
     "app/app/page.tsx",
     "app/zh-cn/app/page.tsx",
     "app/en/app/page.tsx",
@@ -219,7 +216,6 @@ test("Gate 3: every inner Next.js page enforces single-chrome and canonical <mai
     "app/ko/app/page.tsx",
     "app/earlyaccess/page.tsx",
   ]);
-  const askHomeMainRe = /<main\b[^>]*className=["'][^"']*\bask-home\b/;
   const landingMainRe = /<main\b[^>]*className=["'][^"']*\b(?:sl-page|sl-ea-page)\b/;
 
   const violations = [];
@@ -227,27 +223,22 @@ test("Gate 3: every inner Next.js page enforces single-chrome and canonical <mai
     const src = readRel(relPath);
     const delegates = (delegateMap[relPath] ?? []).map(readRel);
     const isFood = relPath === "app/discover/[lang]/page.tsx";
-    const isAskHome = askHomeRoutes.has(relPath);
     const isLandingRoute = landingRoutes.has(relPath);
     violations.push(
       ...checkPageSingleChromeAndShell(
         relPath,
         src,
         [src, ...delegates],
-        isAskHome
-          ? askHomeMainRe
-          : isLandingRoute
-            ? landingMainRe
-            : isFood
-              ? /<main\b[^>]*className="food-home"/
-              : undefined,
-        isAskHome
-          ? "ask-home"
-          : isLandingRoute
-            ? "sl-page|sl-ea-page"
-            : isFood
-              ? "food-home"
-              : "guide-shell|legal",
+        isLandingRoute
+          ? landingMainRe
+          : isFood
+            ? /<main\b[^>]*className="food-home"/
+            : undefined,
+        isLandingRoute
+          ? "sl-page|sl-ea-page"
+          : isFood
+            ? "food-home"
+            : "guide-shell|legal",
       ),
     );
   }
@@ -325,7 +316,7 @@ test("Gate 5: Emil Design Engineering motion & reduced-motion invariants across 
   assert.match(sakuraTheme, /@starting-style\s*\{[\s\S]*?\.lang-menu:not\(\[hidden\]\)[\s\S]*?scale\(0\.95\)/);
 });
 
-test("Gate 6: Home (/) Ask Savvy entrypoint and /app Kree8 iOS showcase stay cleanly isolated, with food discovery & legacy hash redirects intact", () => {
+test("Gate 6: Home (/) and /app both render AppShowcaseView across 5 locales, with food discovery & legacy hash redirects intact", () => {
   const homePages = [
     ["app/page.tsx", "zh-Hant"],
     ["app/en/page.tsx", "en"],
@@ -340,33 +331,23 @@ test("Gate 6: Home (/) Ask Savvy entrypoint and /app Kree8 iOS showcase stay cle
     ["app/ko/app/page.tsx", "ko"],
     ["app/zh-cn/app/page.tsx", "zh-Hans"],
   ];
-  const askSavvyHome = readRel("app/components/AskSavvyHome.tsx");
   const exploreHomeView = readRel("app/components/ExploreHomeView.tsx");
   const appShowcase = readRel("app/components/AppShowcasePage.tsx");
   const landingClient = readRel("app/landing/LandingClient.tsx");
   const siteChrome = readRel("app/SiteChrome.tsx");
 
-  // All 5 localized homepages mount isolated AskSavvyHome with metadata + JSON-LD and no AppShowcase/ExploreClient bloat
+  // All 5 localized homepages mount static AppShowcaseView (home) without ExploreClient bloat
   for (const [relPath, locale] of homePages) {
     const src = readRel(relPath);
     assert.match(src, /export async function generateMetadata/, `${relPath} must export generateMetadata`);
-    assert.match(src, new RegExp(`<AskSavvyHome locale="${locale}"`), `${relPath} must render <AskSavvyHome locale="${locale}" />`);
-    assert.match(src, /application\/ld\+json/, `${relPath} must emit JSON-LD structured data`);
+    assert.match(src, new RegExp(`getAppShowcaseMetadata\\("${locale}", true\\)`), `${relPath} must use getAppShowcaseMetadata("${locale}", true)`);
+    assert.match(src, new RegExp(`<AppShowcaseView home locale="${locale}"`), `${relPath} must render <AppShowcaseView home locale="${locale}" />`);
     assert.doesNotMatch(src, /searchParams/, `${relPath} must stay static (no searchParams)`);
-    assert.doesNotMatch(src, /AppShowcaseView|AppShowcasePage|LandingClient|ExploreClient/, `${relPath} must stay isolated from /app showcase & ExploreClient`);
+    assert.doesNotMatch(src, /ExploreClient|AskSavvy|ask-savvy/, `${relPath} must stay isolated from ExploreClient and removed Ask Savvy`);
     assert.doesNotMatch(src, /location\.replace\(["']\/planner/, `${relPath} must never redirect to retired /planner`);
   }
 
-  // AskSavvyHome keeps legacy hash redirects (#app -> /app, #trips -> /explore?tab=planner) and stays isolated
-  const askSavvyHomeCode = askSavvyHome.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, "");
-  assert.match(askSavvyHomeCode, /ASK_SAVVY_LEGACY_HASH_SCRIPT/);
-  assert.match(askSavvyHomeCode, /#app/);
-  assert.match(askSavvyHomeCode, /const target = pathLang \? p \+ "\/app" : "\/app"/);
-  assert.match(askSavvyHomeCode, /trips\|new-trip\|trip\\\\\/\[\^\?\\\\s\]\+\|collection\|atlas\|journey/);
-  assert.doesNotMatch(askSavvyHomeCode, /AppShowcaseView|AppShowcasePage|LandingClient|ExploreClient|ExploreHomeView/);
-  assert.doesNotMatch(askSavvyHomeCode, /location\.replace\(["']\/planner/);
-
-  // SiteChrome must never inject a sitewide Ask Savvy dialog
+  // SiteChrome must never inject Ask Savvy markup
   assert.doesNotMatch(siteChrome, /AskSavvy|ask-savvy/);
 
   // ?view=food discovery rewrite and ExploreHomeView stay intact without ExploreClient
@@ -379,14 +360,15 @@ test("Gate 6: Home (/) Ask Savvy entrypoint and /app Kree8 iOS showcase stay cle
   assert.match(exploreHomeView, /const target = pathLang \? p \+ "\/app" : "\/app"/);
   assert.doesNotMatch(exploreHomeView, /location\.replace\(["']\/planner/);
 
-  // All 5 /app pages remain frozen on AppShowcaseView + LandingClient and NEVER import Ask Savvy
+  // All 5 /app pages remain on AppShowcaseView + LandingClient
   for (const [relPath, locale] of appPages) {
     const src = readRel(relPath);
     assert.match(src, new RegExp(`<AppShowcaseView locale="${locale}"`), `${relPath} must keep <AppShowcaseView locale="${locale}" />`);
     assert.match(src, /getAppShowcaseMetadata/, `${relPath} must keep getAppShowcaseMetadata`);
-    assert.doesNotMatch(src, /AskSavvy|ask-savvy/, `${relPath} must never import Ask Savvy modules`);
+    assert.doesNotMatch(src, /AskSavvy|ask-savvy/, `${relPath} must never import removed Ask Savvy modules`);
   }
   assert.match(appShowcase, /LandingClient/);
+  assert.match(appShowcase, /LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT/);
   assert.match(appShowcase, /"@type":\s*"SoftwareApplication"/);
   assert.match(appShowcase, /"@type":\s*"FAQPage"/);
   assert.doesNotMatch(appShowcase, /AskSavvy|ask-savvy/);

@@ -1,5 +1,5 @@
 /* Reader surfaces opt in. App showcases share SiteChrome but keep their own navigation. */
-body:has(main:is(.guide-shell,.ask-home,.legal,.sl-ea-page)) .site-chrome .top .header-cta {
+body:has(main:is(.guide-shell,.legal,.sl-ea-page)) .site-chrome .top .header-cta {
   background:transparent;
   color:var(--ink);
   border:0;
@@ -8,18 +8,17 @@ body:has(main:is(.guide-shell,.ask-home,.legal,.sl-ea-page)) .site-chrome .top .
   padding-inline:8px;
   min-height:44px;
 }
-body:has(main:is(.guide-shell,.ask-home,.legal,.sl-ea-page)) .site-chrome .top .header-cta:hover {
+body:has(main:is(.guide-shell,.legal,.sl-ea-page)) .site-chrome .top .header-cta:hover {
   background:var(--sakura-wash);
 }
 
-main:is(.guide-shell,.ask-home,.legal,.sl-ea-page) {
+main:is(.guide-shell,.legal,.sl-ea-page) {
   --action-radius:10px;
   --reader-gutter:clamp(18px,5.5vw,32px);
 }
-main:is(.guide-shell,.ask-home,.legal,.sl-ea-page) :is(
+main:is(.guide-shell,.legal,.sl-ea-page) :is(
   .guide-button,.guide-place-ticket,.guide-table-cta,.test-list-launch,.ecb-submit,
   .explore-sentence-cta,.explore-planner__primary-btn,.explore-card__save-btn,
-  .ask-btn-primary,.ask-btn-secondary,.ask-scenario-chip,.ask-tool-btn,
   .th-cta-primary,.th-cta-secondary,.docs-copy-btn,.sl-btn-primary,.sl-btn-ghost,
   .booking-cta__action,.booking-strip__cta,.mobile-sticky-ticket-bar__cta,.metro-threads-featured-cta
 ) {
@@ -114,22 +113,6 @@ main.guide-shell :is(.metro-price-tag,.metro-exit-tag,.post-card-source,.food-me
 }
 main.guide-shell :is(.food-meta-chips,.food-exit-group-meta) {gap:6px 18px}
 
-/* The question is the homepage headline. Keep context and the live result close to it. */
-main.ask-home .ask-hero {gap:10px;padding-bottom:24px}
-main.ask-home .ask-hero-title {line-height:1.24}
-main.ask-home .ask-hero-top {margin-top:5px}
-main.ask-home .ask-kicker {font-family:var(--savvy-type)}
-main.ask-home .ask-chip-row {margin-top:8px}
-main.ask-home :is(.ask-region-question,.ask-preview-stage,.ask-panel-card,.ask-entry-card) {
-  padding-inline:0;
-  border:0;
-  border-radius:0;
-  box-shadow:none;
-  background:none;
-  border-top:1px solid var(--line);
-}
-main.ask-home .ask-q-badge {padding:0;background:none;color:var(--muted)}
-main.ask-home .ask-preview-tile {border-radius:8px;box-shadow:none}
 main.legal {line-height:1.8}
 main.legal h1.h,
 main.guide-shell:is(.docs-hub,.metro-hub) .guide-header .guide-title {
@@ -285,8 +268,6 @@ main.guide-shell .reader-qualifier {
   letter-spacing:-.015em;
 }
 .reader-qualifier>span {font-size:0}
-main.ask-home .ask-stage[data-status=idle] .ask-region-map {background:none;border:0;border-radius:0}
-main.ask-home .ask-stage[data-status=idle] .ask-preview-stage {border:0;padding:0}
 main.guide-shell.detail-station .guide-header .guide-title {font-size:clamp(32px,3.6vw,50px)}
 main.guide-shell .detail-intro .food-eyebrow-row {margin-bottom:0}
 main.guide-shell .detail-intro .food-tagline {margin-bottom:0}
@@ -307,8 +288,7 @@ main.guide-shell .station-notes .food-posts {margin-top:10px}
   .detail-intro:has(>.exhibit-scene)>.booking-cta {grid-column:2;grid-row:4 / span 3}
 }
 @media (max-width:900px) {
-  main.guide-shell:is(.detail-station,.guide-article,.place-shell,.detail-city,.preview-metro,.preview-index,.preview-explore),
-  main.ask-home {width:calc(100% - 2 * var(--reader-gutter))}
+  main.guide-shell:is(.detail-station,.guide-article,.place-shell,.detail-city,.preview-metro,.preview-index,.preview-explore) {width:calc(100% - 2 * var(--reader-gutter))}
   main.guide-shell.detail-station .guide-header:has(.detail-cover) {gap:0}
   main.detail-station .guide-header:has(.detail-cover) .detail-intro:has(.guide-action) {display:contents}
   main.detail-station .detail-intro .guide-action {order:1;margin:16px 0 0}
