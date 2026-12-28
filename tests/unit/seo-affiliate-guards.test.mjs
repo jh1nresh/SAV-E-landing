@@ -322,24 +322,56 @@ test("Rule 6 & 7: guards catch stale 12/21 launch date claims and unscoped E2E p
   assert.match(hits[0], /tests\/e2e\/sample\.spec\.ts:3:.*unscoped page\.locator/);
 });
 
-test("Rule 9: outbound affiliate rel guard enforces nofollow sponsored noopener noreferrer", () => {
-  const cleanTsx = `
-    <a href={item.href} target="_blank" rel="nofollow sponsored noopener noreferrer" data-affiliate-subid={item.subId}>
-      Book
-    </a>
-  `;
-  assert.deepEqual(findMissingAffiliateRelInSource(cleanTsx, "app/components/Sample.tsx"), []);
+test("Rule 9: outbound affiliate guard enforces rel tokens AND real buildAffiliateOutboundHref(/api/out) JSX call expressions", () => {
+  const cleanCases = [
+    `<a href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })} target="_blank" rel="nofollow sponsored noopener noreferrer" data-affiliate-subid={item.subId}>Book</a>`,
+    `<a href={(\n  buildAffiliateOutboundHref({\n    href: "https://example.com/?q=(1}",\n    merchant: "klook",\n    subId: item.subId,\n  })\n)} target="_blank" rel="nofollow sponsored noopener noreferrer" data-affiliate-subid={item.subId}>Multiline</a>`,
+  ];
+  for (const snippet of cleanCases) {
+    assert.deepEqual(findMissingAffiliateRelInSource(snippet, "app/components/Sample.tsx"), []);
+  }
 
   const badTsx = `
-    <a href={item.href} target="_blank" rel="sponsored noopener noreferrer" data-affiliate-subid={item.subId}>
+    <a href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })} target="_blank" rel="sponsored noopener noreferrer" data-affiliate-subid={item.subId}>
       Missing nofollow
     </a>
-    <a href={item.href} target="_blank" data-affiliate-subid={item.subId}>
+    <a href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })} target="_blank" data-affiliate-subid={item.subId}>
       Missing rel completely
+    </a>
+    <a href={item.href} target="_blank" rel="nofollow sponsored noopener noreferrer" data-affiliate-subid={item.subId}>
+      Bypassed /api/out wrapper
     </a>
   `;
   const errs = findMissingAffiliateRelInSource(badTsx, "app/components/Bad.tsx");
-  assert.equal(errs.length, 2);
+  assert.equal(errs.length, 3);
   assert.match(errs[0], /missing required token\(s\): nofollow/);
   assert.match(errs[1], /missing rel attribute/);
+  assert.match(errs[2], /must route href through buildAffiliateOutboundHref/);
+
+  // Table-driven bypass counterexamples: string literals, comments, fallbacks,
+  // member calls, data-href decoys, and empty-arg calls must ALL be rejected.
+  const bypassCases = [
+    ["double-quoted literal containing call text", `href="https://www.klook.com/buildAffiliateOutboundHref("`],
+    ["single-quoted literal containing call text", `href='https://www.klook.com/buildAffiliateOutboundHref()'`],
+    ["JSX string expression containing call text", `href={"https://www.klook.com/buildAffiliateOutboundHref("}`],
+    ["JSX template literal containing call text", "href={`https://www.klook.com/buildAffiliateOutboundHref(${item.id})`}"],
+    ["comment spoof inside JSX expression", `href={/* buildAffiliateOutboundHref(item) */ item.href}`],
+    ["fallback to raw href after wrapper call", `href={buildAffiliateOutboundHref({ href: item.href }) || item.href}`],
+    ["conditional with unwrapped branch", `href={cond ? item.href : buildAffiliateOutboundHref({ href: item.href })}`],
+    ["member expression spoofing wrapper name", `href={evil.buildAffiliateOutboundHref({ href: item.href })}`],
+    ["empty-argument call", `href={buildAffiliateOutboundHref()}`],
+    ["comment-only argument call", `href={buildAffiliateOutboundHref(/* empty */)}`],
+    ["data-href decoy with raw href", `data-href={buildAffiliateOutboundHref({ href: item.href })} href={item.href}`],
+    ["missing href attribute", ``],
+  ];
+  for (const [label, hrefAttr] of bypassCases) {
+    const snippet = `<a ${hrefAttr} target="_blank" rel="nofollow sponsored noopener noreferrer" data-affiliate-subid={item.subId}>Bypass</a>`;
+    const bypassErrs = findMissingAffiliateRelInSource(snippet, "app/components/Bypass.tsx");
+    assert.equal(
+      bypassErrs.length,
+      1,
+      `Expected bypass case "${label}" to produce 1 error, got ${JSON.stringify(bypassErrs)}`,
+    );
+    assert.match(bypassErrs[0], /must route href through buildAffiliateOutboundHref/);
+  }
 });
