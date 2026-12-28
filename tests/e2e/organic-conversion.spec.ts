@@ -114,7 +114,7 @@ test("GSC rank 11-20 refreshed pages attach unique ideaId fallback on direct arr
     const save = page.locator(`[data-cta-label="save_map"][data-idea-id="${item.ideaId}"]`);
     await expect(save).toBeVisible();
     await expect(page.locator("main")).toContainText(item.mustContain);
-    const jsonLd = await page.locator('script[type="application/ld+json"]').first().textContent();
+    const jsonLd = await page.locator('main script[type="application/ld+json"]').first().textContent();
     expect(jsonLd).toContain('"dateModified":"2026-12-28"');
     await save.click();
     await expect(page.locator("body")).toHaveAttribute("data-campaign", item.ideaId);
