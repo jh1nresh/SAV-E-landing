@@ -82,6 +82,7 @@ const REQUIRED_ROBOTS_PRIVATE_DISALLOWS = [
   "/u/",
   "/my/",
   "/api/affiliate-click/",
+  "/api/out/",
 ];
 
 const BEGIN_NEXTJS = "<!-- BEGIN:nextjs-agent-rules -->";
@@ -523,10 +524,46 @@ export function checkKlookPrimaryExclusions(rootDir) {
   return errors;
 }
 
+function findBalancedEnd(masked, openIdx, openChar, closeChar) {
+  let depth = 0;
+  for (let i = openIdx; i < masked.length; i += 1) {
+    if (masked[i] === openChar) depth += 1;
+    else if (masked[i] === closeChar) {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+function hasAffiliateOutboundHrefCall(tag) {
+  const masked = maskCommentsAndStrings(tag);
+  const hrefMatch = /(?<![\w$-])href\s*=\s*\{/.exec(masked);
+  if (!hrefMatch) return false;
+
+  const openBrace = hrefMatch.index + hrefMatch[0].length - 1;
+  const closeBrace = findBalancedEnd(masked, openBrace, "{", "}");
+  if (closeBrace === -1) return false;
+
+  let expr = masked.slice(openBrace + 1, closeBrace).trim();
+  while (expr.startsWith("(") && findBalancedEnd(expr, 0, "(", ")") === expr.length - 1) {
+    expr = expr.slice(1, -1).trim();
+  }
+
+  const callMatch = /^buildAffiliateOutboundHref\s*\(/.exec(expr);
+  if (!callMatch) return false;
+  const openParen = callMatch[0].length - 1;
+  const closeParen = findBalancedEnd(expr, openParen, "(", ")");
+  if (closeParen !== expr.length - 1) return false;
+
+  return expr.slice(openParen + 1, closeParen).trim().length > 0;
+}
+
 /**
- * 9. Outbound affiliate anchor rel attribute guard:
+ * 9. Outbound affiliate anchor rel & /api/out href guard:
  *    Every `<a ... data-affiliate-subid=...>` across `app/` must carry
- *    `rel="nofollow sponsored noopener noreferrer"` so bots/crawlers do not follow
+ *    `rel="nofollow sponsored noopener noreferrer"` and route `href` through a real
+ *    `buildAffiliateOutboundHref(...)` JSX call expression so bots/crawlers do not follow
  *    affiliate redirects and inflate click metrics.
  */
 export function findMissingAffiliateRelInSource(source, relPath = "component.tsx") {
@@ -536,16 +573,21 @@ export function findMissingAffiliateRelInSource(source, relPath = "component.tsx
   while ((match = anchorRe.exec(source)) !== null) {
     const tag = match[0];
     const line = lineNumberAt(source, match.index);
-    const relMatch = tag.match(/\brel\s*=\s*["']([^"']+)["']/);
+    const relMatch = tag.match(/(?<![\w$-])rel\s*=\s*["']([^"']+)["']/);
     if (!relMatch) {
       errors.push(`${relPath}:${line}: outbound affiliate <a> missing rel attribute`);
-      continue;
+    } else {
+      const tokens = new Set(relMatch[1].trim().toLowerCase().split(/\s+/));
+      const missing = REQUIRED_AFFILIATE_REL_TOKENS.filter((tok) => !tokens.has(tok));
+      if (missing.length > 0) {
+        errors.push(
+          `${relPath}:${line}: outbound affiliate <a> rel="${relMatch[1]}" missing required token(s): ${missing.join(", ")}`,
+        );
+      }
     }
-    const tokens = new Set(relMatch[1].trim().toLowerCase().split(/\s+/));
-    const missing = REQUIRED_AFFILIATE_REL_TOKENS.filter((tok) => !tokens.has(tok));
-    if (missing.length > 0) {
+    if (!hasAffiliateOutboundHrefCall(tag)) {
       errors.push(
-        `${relPath}:${line}: outbound affiliate <a> rel="${relMatch[1]}" missing required token(s): ${missing.join(", ")}`,
+        `${relPath}:${line}: outbound affiliate <a> must route href through buildAffiliateOutboundHref(...) to prevent crawler click inflation`,
       );
     }
   }

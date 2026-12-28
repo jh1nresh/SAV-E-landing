@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
     root: __dirname,
   },
   outputFileTracingIncludes: {
+    "/earlyaccess": ["./public/landing/index.html"],
     "/api/v1/places/*": ["./lib/places-directory.public.json.gz"],
     "/api/mcp": ["./lib/places-directory.public.json.gz"],
     "/place/[slug]": [

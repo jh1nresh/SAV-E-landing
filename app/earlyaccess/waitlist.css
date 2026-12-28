@@ -1,0 +1,48 @@
+/* Restore the standalone poster's typography inside the site layout. */
+main.sl-ea-page {
+  font: 16px/normal var(--font-sans);
+  color: var(--ink-dark);
+  color-scheme: light;
+}
+.sl-ea-page .scene { padding: 0; }
+.sl-ea-page [data-waitlist] { min-height: 44px; }
+#early-access { width: min(480px, 100vw - 32px); }
+#early-access .dialog-close { min-height: 44px; }
+#early-access .dialog-foot-links a, #ea-status a { color: var(--ink-dark); text-decoration: underline; }
+.ea-form { display: grid; gap: 10px; font-weight: 700; }
+.ea-form input {
+  min-width: 0;
+  width: 100%;
+  color: var(--ink-dark);
+  background: var(--cream-white);
+  border: 1px solid var(--ink-body);
+  border-radius: 9px;
+  padding: 0 14px;
+  font: 17px var(--font-sans);
+}
+.ea-form input, .ea-form button { min-height: 48px; }
+.ea-form button:disabled { opacity: .65; cursor: default; }
+.ea-form input:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
+#ea-status:not(:empty) { margin-top: 16px; line-height: 1.6; font-weight: 600; }
+.sl-ea-page .ea-language { appearance: auto; padding-inline: 5px; text-align: center; }
+.sl-ea-page .ea-language option { color: #162235; background: #f3ecdc; }
+
+/* Keep the oversized artwork fixed when focus returns from the signup dialog. */
+.sl-ea-page .stage { overflow: clip; }
+.sl-ea-page .cover-title-plane { width: 100vw; margin-inline: auto; padding-inline: 12px; }
+.sl-ea-page .cover-subtitle { width: 100%; max-width: 100%; text-wrap: balance; }
+.sl-ea-page:is(:lang(en), :lang(ko)) :is(.cover-subtitle, .cover-scroll-cue, .beat p) { letter-spacing: normal; }
+.sl-ea-page:lang(ko) :is(.cover-subtitle, .beat, .dialog-body, .dialog-head) { word-break: keep-all; }
+#early-access .dialog-close { flex-shrink: 0; }
+#early-access .dialog-head h2 { text-wrap: balance; }
+@media (max-width: 450px) {
+  .sl-ea-page:is(:lang(en), :lang(ja)) .corner-brand-name { display: none; }
+  .sl-ea-page:lang(en) .ea-language { width: 50px; }
+  #early-access .dialog-head { padding: 16px; gap: 8px; }
+  #early-access .dialog-head h2 { font-size: 1.125rem; }
+  #early-access .dialog-body { padding: 18px 16px; }
+}
+@media (max-width: 360px) {
+  .sl-ea-page:lang(ko) .corner-brand-name { display: none; }
+  .sl-ea-page .corner-actions .corner-btn { padding-inline: 5px; }
+}

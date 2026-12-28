@@ -32,6 +32,7 @@ import {
   getTravelMerchantLink,
   resolveAffiliateParagraphLink,
 } from "../../lib/affiliates";
+import { buildAffiliateOutboundHref } from "../../lib/affiliate-outbound.mjs";
 import DetailCover from "./DetailCover";
 import { getTravelCover } from "../../lib/editorial-covers";
 import { DUPLICATE_TRAVEL_CANONICAL_REDIRECTS } from "../../lib/canonical-redirects.mjs";
@@ -1229,7 +1230,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                       {ticketHref && ticketLabel && placeMerchant ? (
                         <a
                           className="guide-place-ticket"
-                          href={ticketHref}
+                          href={buildAffiliateOutboundHref({ href: ticketHref, merchant: placeMerchant, subId: ticketSubId })}
                           target="_blank"
                           rel="nofollow sponsored noopener noreferrer"
                           data-affiliate-subid={ticketSubId}
@@ -1281,7 +1282,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                         <span key={href}>
                           {" "}
                           <a
-                            href={resolved.href}
+                            href={buildAffiliateOutboundHref({ href: resolved.href, merchant: resolved.merchant, subId: resolved.subId })}
                             target="_blank"
                             rel="nofollow sponsored noopener noreferrer"
                             data-affiliate-subid={resolved.subId}
@@ -1336,7 +1337,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                               <th scope="row">
                                 {merchantLink ? (
                                   <a
-                                    href={merchantLink.href}
+                                    href={buildAffiliateOutboundHref({ href: merchantLink.href, merchant: merchantLink.merchant, subId: merchantLink.subId })}
                                     target="_blank"
                                     rel="nofollow sponsored noopener noreferrer"
                                     data-affiliate-subid={merchantLink.subId}
@@ -1361,7 +1362,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                                   {merchantLink ? (
                                     <a
                                       className="guide-table-cta"
-                                      href={merchantLink.href}
+                                      href={buildAffiliateOutboundHref({ href: merchantLink.href, merchant: merchantLink.merchant, subId: merchantLink.subId })}
                                       target="_blank"
                                       rel="nofollow sponsored noopener noreferrer"
                                       data-affiliate-subid={merchantLink.subId}

@@ -1,11 +1,10 @@
-/* Savvy Flagship Homepage (/) & /earlyaccess
+/* Savvy Flagship Homepage
    Preserved Original Hero (origin/main) + Build 253 Product Launch Chapters 2-5
    Light Gallery: #FFFFFF / #F4F4F5 / #111111 / #6E6E73 / #E4E4E7 / #C93B1E (<2%)
    Obsidian Cinema: #0A0A0A / #141414 / #F5F5F7 / #A1A1AA / rgba(255,255,255,0.12) / #FF6B4A (<2%)
    Explicit GPU-safe CSS transitions only; full reduced-motion support. */
 
-.sl-page,
-.sl-ea-page {
+.sl-page {
   --sl-canvas: var(--sakura-canvas, #ffffff);
   --sl-surface: var(--sakura-surface, #f4f4f5);
   --sl-elevated: var(--sakura-paper, #ffffff);
@@ -45,18 +44,15 @@
   overflow-x: clip;
 }
 
-:root[data-theme="dark"] .sl-page,
-:root[data-theme="dark"] .sl-ea-page {
+:root[data-theme="dark"] .sl-page {
   --sl-accent-text: #ff6b4a;
 }
 
-.sl-page :where(section),
-.sl-ea-page :where(section) {
+.sl-page :where(section) {
   padding: 0;
 }
 
-.sl-page :focus-visible,
-.sl-ea-page :focus-visible {
+.sl-page :focus-visible {
   outline: 2px solid var(--sl-focus);
   outline-offset: 2px;
 }
@@ -2108,183 +2104,6 @@
 }
 
 /* ==========================================================================
-   Dedicated /earlyaccess Page — Focused Centered Email Modal Box
-   ========================================================================== */
-
-.sl-ea-page {
-  min-block-size: calc(100dvh - 140px);
-  display: grid;
-  place-items: center;
-  padding: clamp(24px, 5vw, 56px) clamp(16px, 4vw, 24px);
-}
-
-.sl-ea-shell {
-  width: min(100%, 29rem);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.sl-ea-back {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 6px;
-  min-block-size: 40px;
-  color: var(--sl-muted);
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: color 150ms var(--sl-ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sl-ea-back:hover {
-    color: var(--sl-ink);
-  }
-}
-
-.sl-ea-modal {
-  padding: clamp(24px, 4vw, 34px);
-  border-radius: 24px;
-  border: 1px solid var(--sl-line);
-  background-color: var(--sl-elevated);
-  box-shadow: 0 24px 64px -24px rgba(17, 17, 17, 0.14);
-}
-
-:root[data-theme="dark"] .sl-ea-modal {
-  box-shadow: 0 24px 64px -20px rgba(0, 0, 0, 0.55);
-}
-
-.sl-ea-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-block-end: 18px;
-}
-
-.sl-ea-icon {
-  display: block;
-  border-radius: 10px;
-  border: 1px solid var(--sl-line);
-}
-
-.sl-ea-brand-name {
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--sl-ink);
-}
-
-.sl-ea-badge {
-  margin-inline-start: auto;
-  padding: 4px 10px;
-  border-radius: 9999px;
-  border: 1px solid var(--sl-line);
-  background-color: var(--sl-surface);
-  color: var(--sl-muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.sl-ea-title {
-  margin: 0;
-  font-family: var(--sl-type);
-  font-size: clamp(1.5rem, 3.2vw, 1.875rem);
-  font-weight: 600;
-  line-height: 1.16;
-  letter-spacing: -0.03em;
-  color: var(--sl-ink);
-  text-wrap: balance;
-}
-
-.sl-ea-lead {
-  margin: 10px 0 0;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  color: var(--sl-muted);
-  text-wrap: pretty;
-}
-
-.sl-ea-lead a {
-  color: var(--sl-ink);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.sl-ea-form {
-  margin-block-start: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.sl-ea-label {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--sl-ink);
-}
-
-.sl-ea-input {
-  width: 100%;
-  min-inline-size: 0;
-  min-block-size: 46px;
-  padding: 0 16px;
-  border: 1px solid var(--sl-line);
-  border-radius: 12px;
-  background-color: var(--sl-surface);
-  color: var(--sl-ink);
-  font-family: var(--sl-type);
-  font-size: 0.9375rem;
-  transition: border-color 150ms var(--sl-ease-out), background-color 150ms var(--sl-ease-out);
-}
-
-.sl-ea-input::placeholder {
-  color: var(--sl-muted);
-}
-
-.sl-ea-input:focus {
-  border-color: var(--sl-ink);
-  background-color: var(--sl-elevated);
-}
-
-.sl-ea-submit {
-  width: 100%;
-  margin-block-start: 4px;
-  border-radius: 12px;
-}
-
-.sl-ea-feedback {
-  margin-block-start: 14px;
-  min-block-size: 1.25em;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-}
-
-.sl-ea-status {
-  margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--sl-ink);
-  font-weight: 600;
-}
-
-.sl-ea-download-links {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.sl-ea-download-btn {
-  width: 100%;
-  border-radius: 12px;
-}
-
-/* ==========================================================================
    Motion Keyframes
    ========================================================================== */
 
@@ -2470,9 +2289,7 @@
   .sg-directory-media img,
   .sg-arrow-upright,
   .sl-faq-plus,
-  .sl-early-input,
-  .sl-ea-input,
-  .sl-ea-back {
+  .sl-early-input {
     transition: none;
   }
 

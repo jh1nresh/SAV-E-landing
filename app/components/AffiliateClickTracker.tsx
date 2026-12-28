@@ -122,7 +122,9 @@ function parseExternalReferrerHost(): string | undefined {
 
 function captureSessionAttribution(freshLanding = false): AffiliateAttribution {
   let stored: AffiliateAttribution = {};
-  const raw = freshLanding ? null : readSessionStorage(ATTR_STORAGE_KEY);
+  const params = new URLSearchParams(window.location.search);
+  // A tagged arrival owns the entire campaign, even when it omits medium or content.
+  const raw = freshLanding || params.get("utm_source")?.trim() ? null : readSessionStorage(ATTR_STORAGE_KEY);
   if (raw) {
     try {
       const parsed = JSON.parse(raw);
@@ -132,7 +134,6 @@ function captureSessionAttribution(freshLanding = false): AffiliateAttribution {
     }
   }
 
-  const params = new URLSearchParams(window.location.search);
   const current: AffiliateAttribution = {};
   const utmKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_content"] as const;
   for (const key of utmKeys) {
