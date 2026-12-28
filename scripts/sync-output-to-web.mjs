@@ -782,8 +782,8 @@ export function parseCopyMarkdown(mdText) {
 }
 
 const LOCATION_RULES = [
-  { pattern: /新北|new[-_\s]?taipei|永和|中和|頂溪|景安|南勢角|板橋|新莊|三重|蘆洲|淡水|新店|汐止|林口|九份/i, city: '新北', region: '台灣', cityEn: 'New Taipei', regionEn: 'Taiwan' },
-  { pattern: /台北|臺北|taipei|通化|雙連|古亭|南機場|華西街|永康街|忠孝復興|瑞安街|華山|松菸|信義區/i, city: '台北', region: '台灣', cityEn: 'Taipei', regionEn: 'Taiwan' },
+  { pattern: /新北(?!投)|new[-_\s]?taipei|永和|中和|頂溪|景安|南勢角|板橋|新莊|三重|蘆洲|淡水|新店|汐止|林口|九份/i, city: '新北', region: '台灣', cityEn: 'New Taipei', regionEn: 'Taiwan' },
+  { pattern: /台北|臺北|北投|taipei|通化|雙連|古亭|南機場|華西街|永康街|忠孝復興|瑞安街|華山|松菸|信義區/i, city: '台北', region: '台灣', cityEn: 'Taipei', regionEn: 'Taiwan' },
   { pattern: /台中|臺中|taichung|逢甲|第二市場|第五市場|模範街|英才路|一中商圈/i, city: '台中', region: '台灣', cityEn: 'Taichung', regionEn: 'Taiwan' },
   { pattern: /嘉義|嘉义|chiayi|文化路|林聰明|和平路|光彩街/i, city: '嘉義', region: '台灣', cityEn: 'Chiayi', regionEn: 'Taiwan' },
   { pattern: /台南|臺南|tainan/i, city: '台南', region: '台灣', cityEn: 'Tainan', regionEn: 'Taiwan' },
@@ -1690,6 +1690,11 @@ export function buildTravelGuideFromPack(pack, options = {}) {
               : merchant === 'airalo'
                 ? { zh: 'Airalo 購買 eSIM', en: 'Get eSIM on Airalo' }
                 : { zh: 'Klook 查優惠票價', en: 'Check Tickets on Klook' };
+        const itemLocText = audit?.formattedAddress || `${zone || ''} ${tagValue || ''}`;
+        const matchedRule = LOCATION_RULES.find((rule) => rule.pattern.test(itemLocText));
+        const itemCity = matchedRule
+          ? (isEn ? matchedRule.cityEn : matchedRule.city)
+          : city;
         structuredPlaces.push({
           name,
           nameEn: name,
@@ -1714,7 +1719,7 @@ export function buildTravelGuideFromPack(pack, options = {}) {
                 : 'Curated Pick'),
           curation: curationText,
           curationEn: curationText,
-          mapHref: `https://maps.apple.com/?q=${encodeURIComponent(`${name} ${city}`)}`,
+          mapHref: `https://maps.apple.com/?q=${encodeURIComponent(`${name} ${itemCity}`)}`,
           mapLabel: 'Apple 地圖查看位置',
           mapLabelEn: 'Open in Apple Maps',
           ...(primaryAffiliateLink
