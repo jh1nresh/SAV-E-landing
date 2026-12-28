@@ -305,10 +305,13 @@ def resolve_expected_canvas(pack_dir: Path) -> tuple[int | None, tuple[int, int]
         return None, None
     data = json.loads(slides_path.read_text(encoding="utf-8"))
     items = data.get("items") or []
+    routes = data.get("routes") or []
     has_map_preview = bool(data.get("map_preview"))
     has_cheat = bool(data.get("cheat_sheet"))
     has_cta = bool(data.get("cta") or data.get("native_cta"))
-    expected_count = 1 + int(has_map_preview) + len(items) + int(has_cheat) + int(has_cta)
+    expected_count = (
+        1 + int(has_map_preview) + len(items) + len(routes) + int(has_cheat) + int(has_cta)
+    )
     platform = str(data.get("platform") or ("xhs" if pack_dir.name.endswith("-xhs") else "threads")).strip().lower()
     dims = (1080, 1440) if platform == "xhs" else (1080, 1350)
     return expected_count, dims

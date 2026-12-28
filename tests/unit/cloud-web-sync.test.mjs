@@ -519,6 +519,61 @@ test('stage-drive-pack.py verifies PNG integrity and dimensions without Pillow (
   }
 });
 
+test('resolve_expected_canvas counts slides.json.routes alongside cover, items, cheat_sheet, and cta', () => {
+  const root = mkdtempSync(join(tmpdir(), 'savvy-route-canvas-'));
+  try {
+    const stageScript = join(process.cwd(), 'scripts', 'stage-drive-pack.py');
+    const routePack = join(root, '2026-12-27-route-pack');
+    mkdirSync(routePack, { recursive: true });
+    writeFileSync(
+      join(routePack, 'slides.json'),
+      JSON.stringify({
+        platform: 'threads',
+        cover: { title_lines: ['路線測試'] },
+        routes: [
+          { eyebrow: '路線 A', title: '上午散步' },
+          { eyebrow: '路線 B', title: '下午順遊' },
+        ],
+        cta: { title: '收藏地圖' },
+      }),
+    );
+
+    const mixedPack = join(root, '2026-12-27-mixed-xhs');
+    mkdirSync(mixedPack, { recursive: true });
+    writeFileSync(
+      join(mixedPack, 'slides.json'),
+      JSON.stringify({
+        platform: 'xhs',
+        cover: { title_lines: ['綜合測試'] },
+        map_preview: { title: '地圖' },
+        items: [{ index: '01', title: '店一' }],
+        routes: [{ eyebrow: '路線 1', title: '串聯走法' }],
+        cheat_sheet: { title: '速查表', rows: [] },
+        cta: { title: '收藏' },
+      }),
+    );
+
+    const pyCheck = [
+      'import importlib.util, sys',
+      'from pathlib import Path',
+      'spec = importlib.util.spec_from_file_location("stage_drive_pack", sys.argv[1])',
+      'mod = importlib.util.module_from_spec(spec)',
+      'spec.loader.exec_module(mod)',
+      'root = Path(sys.argv[2])',
+      'assert mod.resolve_expected_canvas(root / "2026-12-27-route-pack") == (4, (1080, 1350))',
+      'assert mod.resolve_expected_canvas(root / "2026-12-27-mixed-xhs") == (6, (1080, 1440))',
+      'print("ok")',
+    ].join('\n');
+
+    const out = execFileSync('python3', ['-c', pyCheck, stageScript, root], {
+      encoding: 'utf8',
+    });
+    assert.equal(out.trim(), 'ok');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('syncOutputToWeb copies prebuilt pin-01.webp when raw real_bgs is absent (cloud mode)', () => {
   const root = mkdtempSync(join(tmpdir(), 'savvy-prebuilt-pin-'));
   try {
