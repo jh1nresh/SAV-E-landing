@@ -32,6 +32,12 @@ test("homepage / and /app HTML and Markdown identify curated explore home, iOS a
   const appHome = await homeRes.text();
   expect(appHome).toContain(`<title>${appTitle}</title>`);
   expect(appHome).toContain('href="/?view=food"');
+  const homeMainStart = appHome.indexOf("<main ");
+  const homeStripIdx = appHome.indexOf('data-testid="recent-food-maps-strip"');
+  const homeMainEnd = appHome.indexOf("</main>");
+  expect(homeMainStart).toBeGreaterThan(-1);
+  expect(homeStripIdx).toBeGreaterThan(homeMainStart);
+  expect(homeStripIdx).toBeLessThan(homeMainEnd);
   const discovery = await request.get("/?view=food");
   expect(discovery.ok()).toBe(true);
   const homeHtml = await discovery.text();
@@ -96,6 +102,7 @@ test("homepage / and /app HTML and Markdown identify curated explore home, iOS a
   expect(appRes.headers()["cache-control"]).toContain("s-maxage=3600");
   const appHtml = await appRes.text();
   expect(appHtml).toContain(`<title>${appTitle}</title>`);
+  expect(appHtml).not.toContain('data-testid="recent-food-maps-strip"');
   expect(appHtml).toContain('rel="canonical" href="https://savvy.jeezlabs.io/app"');
   const appLd = [...appHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   const appGraph = appLd.find((b: { "@graph"?: unknown[] }) => Array.isArray(b["@graph"]))?.["@graph"];

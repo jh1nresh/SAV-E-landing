@@ -350,17 +350,20 @@ test("Gate 6: Home (/) and /app both render AppShowcaseView across 5 locales, wi
   // SiteChrome must never inject Ask Savvy markup
   assert.doesNotMatch(siteChrome, /AskSavvy|ask-savvy/);
 
-  // ?view=food discovery rewrite and ExploreHomeView stay intact without ExploreClient
+  // ?view=food discovery rewrite and shared home-routing helpers stay intact without ExploreClient
   const discovery = readRel("app/discover/[lang]/page.tsx");
+  const homeRouting = readRel("lib/home-routing.mjs");
   assert.match(discovery, /<FoodHome locale=/);
   assert.doesNotMatch(discovery, /ExploreClient/);
   assert.doesNotMatch(exploreHomeView, /ExploreClient/);
-  assert.match(exploreHomeView, /trips\|new-trip\|trip\\\\\/\[\^\?\\\\s\]\+\|collection\|atlas\|journey/);
-  assert.match(exploreHomeView, /#app/);
-  assert.match(exploreHomeView, /const target = pathLang \? p \+ "\/app" : "\/app"/);
+  assert.match(exploreHomeView, /home-routing\.mjs/);
+  assert.match(homeRouting, /trips\|new-trip\|trip\\\\\/\[\^\?\\\\s\]\+\|collection\|atlas\|journey/);
+  assert.match(homeRouting, /#app/);
+  assert.match(homeRouting, /const target = pathLang \? p \+ "\/app" : "\/app"/);
+  assert.doesNotMatch(homeRouting, /location\.replace\(["']\/planner/);
   assert.doesNotMatch(exploreHomeView, /location\.replace\(["']\/planner/);
 
-  // All 5 /app pages remain on AppShowcaseView + LandingClient
+  // All 5 /app pages remain on AppShowcaseView + LandingClient and never pull ExploreHomeView/explore-home.css
   for (const [relPath, locale] of appPages) {
     const src = readRel(relPath);
     assert.match(src, new RegExp(`<AppShowcaseView locale="${locale}"`), `${relPath} must keep <AppShowcaseView locale="${locale}" />`);
@@ -370,6 +373,7 @@ test("Gate 6: Home (/) and /app both render AppShowcaseView across 5 locales, wi
   assert.match(appShowcase, /LandingClient/);
   assert.match(appShowcase, /<LandingClient>[\s\S]*?<RecentFoodMapsStrip[\s\S]*?<\/LandingClient>/, "RecentFoodMapsStrip must render inside LandingClient <main> landmark");
   assert.match(appShowcase, /LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT/);
+  assert.doesNotMatch(appShowcase, /ExploreHomeView|explore-home\.css|home-curated/, "AppShowcasePage must not transitively import ExploreHomeView or explore-home.css");
   assert.match(appShowcase, /"@type":\s*"SoftwareApplication"/);
   assert.match(appShowcase, /"@type":\s*"FAQPage"/);
   assert.doesNotMatch(appShowcase, /AskSavvy|ask-savvy/);

@@ -1,4 +1,8 @@
-import { LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT, HOME_HREFLANG, homePathForLocale } from "./ExploreHomeView";
+import {
+  HOME_HREFLANG,
+  LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT,
+  homePathForLocale,
+} from "../../lib/home-routing.mjs";
 import type { Metadata } from "next";
 import { safeJsonLd } from "../../lib/metro-guide.mjs";
 import { buildOrganizationNode, PRODUCT_TERMS, SITE_ORIGIN } from "../../lib/site-content";
