@@ -102,13 +102,22 @@ function buildPostFaqs(post: ThreadPost, entries: ParsedPostEntry[]) {
   return faqs;
 }
 
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function resolveModifiedDate(published: string, updated?: string): string {
+  if (updated && ISO_DATE_RE.test(updated) && (!ISO_DATE_RE.test(published) || updated >= published)) {
+    return updated;
+  }
+  return published;
+}
+
 export async function generateMetadata(props: Props) {
   const post = await getPost(props);
   const seo = POST_SEO_OVERRIDES[post.slug];
   const metaTitle = seo?.title ?? post.title;
   const metaDesc = seo?.description ?? sanitizePostMetaText(post.text, post.title);
   const metadata = postMetadata(metaTitle, metaDesc, postPath(post));
-  const modifiedAt = seo?.updatedAt ?? post.date;
+  const modifiedAt = resolveModifiedDate(post.date, seo?.updatedAt);
   const cover = post.images?.[0];
   metadata.openGraph = {
     ...metadata.openGraph,
@@ -181,7 +190,7 @@ export default async function PostPage(props: Props) {
         headline: seo?.title ?? post.title,
         description,
         datePublished: post.date,
-        dateModified: seo?.updatedAt ?? post.date,
+        dateModified: resolveModifiedDate(post.date, seo?.updatedAt),
         url: canonical,
         mainEntityOfPage: canonical,
         inLanguage: "zh-Hant",

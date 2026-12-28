@@ -89,3 +89,36 @@ test("Ximen shows a photo, save action and usable directory before the notes wit
     await page.close();
   }
 });
+
+test("GSC rank 11-20 refreshed pages attach unique ideaId fallback on direct arrival without breaking layout", async ({ page, baseURL }) => {
+  await page.route("**/*", route => {
+    const request = route.request();
+    return request.method() === "GET" && request.url().startsWith(baseURL + "/")
+      ? route.continue() : route.abort();
+  });
+  await page.addInitScript(() => {
+    document.addEventListener("click", event => event.preventDefault(), true);
+    window.addEventListener("savvy:app_store_click", event => {
+      const detail = (event as CustomEvent).detail;
+      document.body.dataset.campaign = detail.apple_ct ?? "";
+      document.body.dataset.ideaId = detail.idea_id ?? "";
+    });
+  });
+
+  const cases = [
+    { path: "/metro/xiangshan", ideaId: "gsc2612_xiangshan", mustContain: "象山站 2 號出口與松仁路步行美食路線" },
+    { path: "/zh-tw/posts/taipei-ginger-duck-hot-pot-top-6", ideaId: "gsc2612_ginger_duck", mustContain: "收藏台北薑母鴨 6 家" },
+  ];
+  for (const item of cases) {
+    await page.goto(item.path);
+    const save = page.locator(`[data-cta-label="save_map"][data-idea-id="${item.ideaId}"]`);
+    await expect(save).toBeVisible();
+    await expect(page.locator("main")).toContainText(item.mustContain);
+    const jsonLd = await page.locator('script[type="application/ld+json"]').first().textContent();
+    expect(jsonLd).toContain('"dateModified":"2026-12-28"');
+    await save.click();
+    await expect(page.locator("body")).toHaveAttribute("data-campaign", item.ideaId);
+    await expect(page.locator("body")).toHaveAttribute("data-idea-id", item.ideaId);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
