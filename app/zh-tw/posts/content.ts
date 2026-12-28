@@ -151,6 +151,16 @@ const dateFormatter = new Intl.DateTimeFormat("zh-TW", {
   year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Taipei",
 });
 
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function postUpdatedAt(post: Pick<ThreadPost, "slug" | "date">): string {
+  const updated = POST_SEO_OVERRIDES[post.slug]?.updatedAt;
+  if (updated && ISO_DATE_RE.test(updated) && (!ISO_DATE_RE.test(post.date) || updated >= post.date)) {
+    return updated;
+  }
+  return post.date;
+}
+
 export function postDate(date: string) {
   return dateFormatter.format(new Date(date));
 }
