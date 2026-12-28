@@ -331,8 +331,9 @@ export function AppShowcaseView({ locale = "zh-Hant", home = false }: { locale?:
         dangerouslySetInnerHTML={{ __html: safeJsonLd(buildAppShowcaseSchema(locale, home)) }}
       />
       {home && <script dangerouslySetInnerHTML={{ __html: LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT }} />}
-      <LandingClient />
-      {home ? <RecentFoodMapsStrip locale={locale} variant="home" /> : null}
+      <LandingClient>
+        {home ? <RecentFoodMapsStrip locale={locale} variant="home" /> : null}
+      </LandingClient>
     </>
   );
 }

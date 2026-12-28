@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import {
   APP_RELEASE_STATE,
@@ -797,7 +798,7 @@ const LAUNCH_SPECS = [
   },
 ] as const;
 
-export function LandingClient() {
+export function LandingClient({ children }: { children?: ReactNode } = {}) {
   const { lang } = useSiteLang();
   const [activeActIdx, setActiveActIdx] = useState(0);
   const [activeClueIdx, setActiveClueIdx] = useState(0);
@@ -1585,6 +1586,7 @@ export function LandingClient() {
           </div>
         </div>
       </section>
+      {children}
     </main>
   );
 }

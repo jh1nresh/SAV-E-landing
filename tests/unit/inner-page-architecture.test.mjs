@@ -368,6 +368,7 @@ test("Gate 6: Home (/) and /app both render AppShowcaseView across 5 locales, wi
     assert.doesNotMatch(src, /AskSavvy|ask-savvy/, `${relPath} must never import removed Ask Savvy modules`);
   }
   assert.match(appShowcase, /LandingClient/);
+  assert.match(appShowcase, /<LandingClient>[\s\S]*?<RecentFoodMapsStrip[\s\S]*?<\/LandingClient>/, "RecentFoodMapsStrip must render inside LandingClient <main> landmark");
   assert.match(appShowcase, /LEGACY_WORKSPACE_HASH_REDIRECT_SCRIPT/);
   assert.match(appShowcase, /"@type":\s*"SoftwareApplication"/);
   assert.match(appShowcase, /"@type":\s*"FAQPage"/);
