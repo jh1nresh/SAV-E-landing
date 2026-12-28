@@ -216,6 +216,19 @@ function formatFeaturedAddressSnippet(place: TravelPlace): string {
   return raw.replace(/^\d{3,6}\s*(?:台灣|臺灣)\s*/, '').trim();
 }
 
+const METRO_HERO_CTA: Readonly<Record<string, { ideaId: string; hint: string; intent: string }>> = {
+  ximen: {
+    ideaId: 'gsc2612_ximen',
+    hint: '6 號出口步行 2–5 分鐘，存進地圖現場照著走。',
+    intent: '收藏西門站這 5 家',
+  },
+  xiangshan: {
+    ideaId: 'gsc2612_xiangshan',
+    hint: '出 2 號出口或走完象山步道，直接開地圖看公休與路線。',
+    intent: '收藏象山站這 5 家',
+  },
+};
+
 export default async function StationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const station = stationBySlug.get(slug);
@@ -586,7 +599,13 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
           <LocalizedText zh={editorial.intro} zhHans={editorial.intro} en={enIntro} />
         </p>
       )}
-      {slug === "ximen" && <SaveMapCta intent={`收藏這 ${station.shops.length} 家`} />}
+      {Object.hasOwn(METRO_HERO_CTA, slug) && (
+        <SaveMapCta
+          hint={METRO_HERO_CTA[slug].hint}
+          intent={METRO_HERO_CTA[slug].intent}
+          ideaId={METRO_HERO_CTA[slug].ideaId}
+        />
+      )}
       </div>
       {slug === "ximen" ? (
         <figure className="detail-cover station-scene">

@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { appendAppleCampaignParams, organicLandingCampaign } from "../../lib/app-store-attribution.mjs";
+import {
+  appendAppleCampaignParams,
+  buildAppStoreClickEventPayload,
+  normalizeIdeaId,
+  organicLandingCampaign,
+} from "../../lib/app-store-attribution.mjs";
 import { getExploreAffiliatesForCity } from "../../lib/affiliates-core.mjs";
 import { normalizeAffiliateClick } from "../../lib/affiliate-clicks.mjs";
 
@@ -40,13 +45,51 @@ test("long place IDs and legacy organic session tokens stay within the Apple lim
 
 test("organic fallback respects manual links, UTM, AI, direct and TestFlight precedence", () => {
   const token = "gseo_metro_ximen";
-  const link = (attr, url = store) => appendAppleCampaignParams(url, attr, "123456", token);
+  const link = (attr, url = store, ideaId = undefined) => appendAppleCampaignParams(url, attr, "123456", token, ideaId);
   assert.equal(link({}).href, store + "?pt=123456&ct=gseo_metro_ximen&mt=8");
-  assert.equal(link({ utm_source: "threads" }).ct, "threads");
-  assert.equal(link({ ai_assistant: "chatgpt" }).ct, "ai_chatgpt");
-  assert.equal(link({}, store + "?ct=custom").ct, "custom");
-  assert.equal(link({}, "https://testflight.apple.com/join/test").modified, false);
+  assert.equal(link({ utm_source: "threads" }, store, "gsc2612_ximen").ct, "threads");
+  assert.equal(link({ ai_assistant: "chatgpt" }, store, "gsc2612_ximen").ct, "ai_chatgpt");
+  assert.equal(link({}, store, "gsc2612_ximen").ct, "gsc2612_ximen");
+  assert.equal(appendAppleCampaignParams(store, {}, "123456", undefined, "gsc2612_lamb_pot").href, store + "?pt=123456&ct=gsc2612_lamb_pot&mt=8");
+  assert.equal(link({}, store + "?ct=custom", "gsc2612_ximen").ct, "custom");
+  assert.equal(link({}, "https://testflight.apple.com/join/test", "gsc2612_ximen").modified, false);
   assert.equal(appendAppleCampaignParams(store, {}, "123456").href, store);
+  assert.equal(appendAppleCampaignParams(store, {}, "123456", undefined, "bad id!").modified, false);
+});
+
+test("GSC rank 11-20 top-5 idea IDs are valid, unique, and round-trip into click telemetry", () => {
+  const top5Ids = [
+    "gsc2612_ximen",
+    "gsc2612_lamb_pot",
+    "gsc2612_sesame_chk",
+    "gsc2612_xiangshan",
+    "gsc2612_ginger_duck",
+  ];
+  assert.equal(new Set(top5Ids).size, 5);
+  for (const id of top5Ids) {
+    assert.equal(normalizeIdeaId(id), id);
+    assert.ok(id.length <= 30);
+    const { detail, analyticsBody } = buildAppStoreClickEventPayload({
+      destination: "app_store",
+      href: `${store}?ct=${id}&mt=8`,
+      page: "/metro/ximen",
+      locale: "zh-Hant",
+      label: "save_map",
+      ideaId: id,
+      appleCt: id,
+    });
+    assert.equal(detail.idea_id, id);
+    assert.equal(analyticsBody.properties.idea_id, id);
+  }
+  const withoutId = buildAppStoreClickEventPayload({
+    destination: "app_store",
+    href: store,
+    page: "/metro/ximen",
+    locale: "zh-Hant",
+    label: "save_map",
+  });
+  assert.equal("idea_id" in withoutId.detail, false);
+  assert.equal("idea_id" in withoutId.analyticsBody.properties, false);
 });
 
 test("place campaign keys are unique across the catalog and SubIDs round-trip on both outbound channels", () => {

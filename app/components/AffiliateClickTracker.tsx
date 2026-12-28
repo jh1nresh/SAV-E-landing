@@ -372,7 +372,14 @@ function dispatchAppleCtaClick(anchor: HTMLAnchorElement) {
       process.env.NEXT_PUBLIC_APP_STORE_PROVIDER_TOKEN ||
       "");
 
-  const attributed = appendAppleCampaignParams(anchor.href, attribution, providerToken, organicCampaign);
+  const ideaId = anchor.dataset.ideaId?.trim() || undefined;
+  const attributed = appendAppleCampaignParams(
+    anchor.href,
+    attribution,
+    providerToken,
+    organicCampaign,
+    ideaId,
+  );
   if (attributed.modified) {
     try {
       anchor.href = attributed.href;
@@ -394,6 +401,7 @@ function dispatchAppleCtaClick(anchor: HTMLAnchorElement) {
     surface: anchor.dataset.ctaSurface,
     attribution,
     sessionId,
+    ideaId,
     appleCt: attributed.ct,
     applePt: attributed.pt,
   });

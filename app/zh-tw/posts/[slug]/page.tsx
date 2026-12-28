@@ -108,11 +108,17 @@ export async function generateMetadata(props: Props) {
   const metaTitle = seo?.title ?? post.title;
   const metaDesc = seo?.description ?? sanitizePostMetaText(post.text, post.title);
   const metadata = postMetadata(metaTitle, metaDesc, postPath(post));
+  const modifiedAt = seo?.updatedAt ?? post.date;
   const cover = post.images?.[0];
+  metadata.openGraph = {
+    ...metadata.openGraph,
+    type: "article",
+    publishedTime: post.date,
+    modifiedTime: modifiedAt,
+    ...(cover ? { images: [{ ...cover, url: SITE_ORIGIN + cover.src }] } : {}),
+  };
   if (cover) {
-    const coverUrl = SITE_ORIGIN + cover.src;
-    metadata.openGraph = { ...metadata.openGraph, images: [{ ...cover, url: coverUrl }] };
-    metadata.twitter = { ...metadata.twitter, images: [coverUrl] };
+    metadata.twitter = { ...metadata.twitter, images: [SITE_ORIGIN + cover.src] };
   }
   return metadata;
 }
@@ -175,7 +181,7 @@ export default async function PostPage(props: Props) {
         headline: seo?.title ?? post.title,
         description,
         datePublished: post.date,
-        dateModified: post.date,
+        dateModified: seo?.updatedAt ?? post.date,
         url: canonical,
         mainEntityOfPage: canonical,
         inLanguage: "zh-Hant",
@@ -247,7 +253,13 @@ export default async function PostPage(props: Props) {
     ],
   };
 
-  const winterFood = lang === "zh-Hant" && ["taipei-lamb-hot-pot-top-6", "taipei-sesame-oil-chicken-top-6"].includes(post.slug);
+  const winterFood =
+    lang === "zh-Hant" &&
+    [
+      "taipei-lamb-hot-pot-top-6",
+      "taipei-sesame-oil-chicken-top-6",
+      "taipei-ginger-duck-hot-pot-top-6",
+    ].includes(post.slug);
   const customCtaTitle =
     post.slug === "taipei-coffee-festival-top-10"
       ? "線上購票"
@@ -309,7 +321,13 @@ export default async function PostPage(props: Props) {
           <h2 id="post-tldr-heading">{text("快速看重點", "Key takeaways", "ポイント", "핵심 요약")}</h2>
           <p className="guide-lead" lang={lang==="zh-Hans"?lang:"zh-Hant"}>{local(tldr)}</p>
         </section>
-        {winterFood && <SaveMapCta hint="把想吃的店存進 Savvy 地圖，下次聚餐就能找附近的選擇。" />}
+        {winterFood && (
+          <SaveMapCta
+            hint={seo?.ctaHint ?? "把想吃的店存進 Savvy 地圖，下次聚餐就能找附近的選擇。"}
+            intent={seo?.ctaIntent}
+            ideaId={seo?.ideaId}
+          />
+        )}
         {entries.length >= 3 && (
           <section className="guide-section" aria-labelledby="post-summary-table-heading">
             <h2 id="post-summary-table-heading">{text("完整名單速查表","At a glance","一覧","한눈에 보기")} ({entries.length})</h2>
