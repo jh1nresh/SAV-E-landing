@@ -154,6 +154,49 @@
           "text": "若目標是高空景觀餐廳（饗 A Joy、捌伍添第 85TD），記得不要排購物中心電梯，須由信義路五段側的「台北 101 辦公大樓」大廳報到換證搭專屬電梯上樓；若想吃平價在地美食，直接從捷運「2 號出口」往莊敬路與吳興街走，會瞬間離開百貨觀光人潮，順道還能經過四四南村拍照。"
         }
       ]
+    },
+    {
+      "heading": "台北 101 行程門票、住宿與上網預訂比較",
+      "paragraphs": [
+        {
+          "text": "若同時規劃台北 101 觀景台門票、信義區住宿、機場接送或台灣旅遊上網 eSIM，可比較以下平台提前預訂："
+        }
+      ],
+      "table": {
+        "caption": "台北 101 自由行門票、住宿與上網平台比較",
+        "columns": [
+          "平台／管道",
+          "主要優勢",
+          "推薦預訂項目",
+          "適合對象"
+        ],
+        "rows": [
+          [
+            "Klook",
+            "繁體中文介面、QR 憑證即買即用",
+            "台北 101 觀景台門票、桃園機場捷運車票、北北基好玩卡",
+            "想把台北 101 觀景台與市區交通一次買齊的旅人"
+          ],
+          [
+            "KKday",
+            "在地套票與機場接送選擇豐富",
+            "台北 101 觀景台套票、九份／象山周邊一日遊、機場專車接送",
+            "想省現場排隊或同行有長輩的旅客"
+          ],
+          [
+            "Trip.com",
+            "飯店與高鐵聯票比價直覺",
+            "信義區／台北 101／市府站周邊飯店",
+            "想住信義區步行圈內、飯後直接回飯店的旅人"
+          ],
+          [
+            "Trip.com eSIM",
+            "落地掃碼即連、免換實體 SIM 卡",
+            "台灣 5G 旅遊數據 eSIM",
+            "海外旅客即時查捷運出口、訂位與步行地圖"
+          ]
+        ]
+      }
     }
   ],
   "faqs": [
@@ -247,6 +290,49 @@
             "text": "For normal neighborhood prices within walking distance of the tower, leave via MRT Taipei 101 / World Trade Center Exit 2 and walk south past 44 South Village. Mu Ji Beef Noodles (No. 239 Wuxing St) is a longtime local anchor for braised or clear beef noodle soup paired with crispy beef-stuffed scallion pancakes; Kai Xi Braised Pork Rice (No. 441 Zhuangjing Rd) handles quick comfort bowls; and Chen Gen Zhao Cha (No. 7, Ln. 391, Zhuangjing Rd) is a cult morning stop for dry-griddled crispy egg crepes (dan bing)."
           }
         ]
+      },
+      {
+        "heading": "Taipei 101 Tickets, Hotels & eSIM Booking Comparison",
+        "paragraphs": [
+          {
+            "text": "Pair lunch or dinner near Taipei 101 with Observatory tickets, a walkable Xinyi District hotel, or instant Taiwan mobile data using these booking platforms:"
+          }
+        ],
+        "table": {
+          "caption": "Taipei 101 Trip Tickets, Hotel & eSIM Comparison",
+          "columns": [
+            "Platform",
+            "Language & Payment",
+            "Best Used For",
+            "Why It Fits This Itinerary"
+          ],
+          "rows": [
+            [
+              "Klook",
+              "English UI · Apple Pay & international cards",
+              "Taipei 101 Observatory tickets, Taoyuan Airport MRT & Taipei Fun Pass",
+              "Bundle tower entry with transit before dinner"
+            ],
+            [
+              "KKday",
+              "English UI · Instant mobile vouchers",
+              "Taipei 101 combos, northern coast day tours & airport transfers",
+              "Skip ticket-counter queues on busy evenings"
+            ],
+            [
+              "Trip.com",
+              "English UI · International credit cards",
+              "Hotels around Taipei 101 / Xinyi / City Hall MRT",
+              "Walk back after high-altitude dining or late-night snacks"
+            ],
+            [
+              "Trip.com eSIM",
+              "Instant QR install · Keep home SIM active",
+              "High-speed Taiwan 5G travel data eSIM",
+              "Check MRT exits, reservations, and walking routes live"
+            ]
+          ]
+        }
       }
     ],
     "faqs": [
