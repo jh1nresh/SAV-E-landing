@@ -51,6 +51,8 @@ const sitemapMod = await import("../../app/sitemap.ts");
 const robotsMod = await import("../../app/robots.ts");
 const proxyMod = await import("../../proxy.ts");
 const siteMod = await import("../../app/site.ts");
+const redirectsMod = await import("../../lib/canonical-redirects.mjs");
+const socialFilterMod = await import("../../lib/social-places-filter.mjs");
 
 function makeReq(path, { method = "GET", accept = "*/*" } = {}) {
   return new NextRequest(`${ORIGIN}${path}`, {
@@ -239,6 +241,7 @@ test("SEO invariant (a2): sitemap.xml orders core/travel/metro/posts hubs before
   for (const bofuUrl of [
     `${ORIGIN}/zh-tw/guides/food-map-apps-comparison-2026`,
     `${ORIGIN}/en/guides/mapstr-alternatives`,
+    `${ORIGIN}/en/guides/google-maps-saved-places-alternatives`,
     `${ORIGIN}/en/guides/triply-vs-savvy`,
     `${ORIGIN}/en/guides/food-creator-consensus-data-report-2026`,
   ]) {
@@ -277,6 +280,7 @@ test("SEO invariant (a2): sitemap.xml orders core/travel/metro/posts hubs before
     "/zh-tw/guides/food-map-apps-comparison-2026",
     "/zh-tw/guides/food-creator-consensus-data-report-2026",
     "/en/guides/mapstr-alternatives",
+    "/en/guides/google-maps-saved-places-alternatives",
     "/en/guides/triply-vs-savvy",
     "/en/guides/food-creator-consensus-data-report-2026",
   ]) {
@@ -554,4 +558,124 @@ test("SEO invariant (g): app/layout.tsx emits sitewide Organization JSON-LD, dro
     false,
     "place page must not render crawlable raw .md <a> links",
   );
+  assert.match(placePageSrc, /resolvePublicSourceHref\(/);
+});
+
+test("SEO invariant (h): social-places source hrefs never emit 404s, redirect hops, or robots.txt-disallowed query URLs, and legacy /zh-tw/guides/* redirects stay valid", () => {
+  const sitemapUrls = new Set(sitemapMod.default().map((e) => e.url));
+  const pack = socialPlacesMod.getSocialPlacePack();
+  const validPlaceIds = new Set(pack.places.map((p) => p.savvy_place_id));
+
+  // 1. Every legacy /zh-tw/guides/* redirect resolves to a live sitemap URL and is wired in next.config.ts
+  const nextConfigSrc = readFileSync(join(repoRoot, "next.config.ts"), "utf8");
+  assert.match(nextConfigSrc, /LEGACY_GUIDE_TRAVEL_REDIRECTS/);
+  for (const [slug, dest] of Object.entries(redirectsMod.LEGACY_GUIDE_TRAVEL_REDIRECTS)) {
+    assert.equal(redirectsMod.resolveCanonicalRedirectPath(`/zh-tw/guides/${slug}`), dest);
+    assert.ok(
+      sitemapUrls.has(`${ORIGIN}${dest}`),
+      `LEGACY_GUIDE_TRAVEL_REDIRECTS target ${dest} missing from sitemap.xml`,
+    );
+  }
+
+  // 2. Across the entire bundled public pack, resolved Savvy source hrefs must never 404,
+  //    never hit a redirect hop, and never match any robots.txt disallow rule
+  const disallowedQueryKeys = robotsMod.PARAMETER_DISALLOW_PATHS.map((p) =>
+    p.replace(/^\/\*\?\*/, "").replace(/=$/, ""),
+  );
+  for (const link of pack.social_links) {
+    if (link.canonical_url.startsWith(`${ORIGIN}/`)) {
+      const parsedRaw = new URL(link.canonical_url);
+      const rawPath = parsedRaw.pathname.replace(/\/+$/, "") || "/";
+      assert.equal(
+        redirectsMod.resolveCanonicalRedirectPath(rawPath),
+        null,
+        `bundled social link still points to redirected/legacy URL: ${link.canonical_url}`,
+      );
+    }
+
+    const resolved = socialFilterMod.resolvePublicSourceHref(link.canonical_url, link.savvy_place_id);
+    if (!resolved || !resolved.startsWith(`${ORIGIN}/`)) continue;
+    const parsed = new URL(resolved);
+    for (const priv of robotsMod.PRIVATE_DISALLOW_PATHS) {
+      assert.equal(
+        parsed.pathname.startsWith(priv),
+        false,
+        `resolved source href matches disallowed private path ${priv}: ${resolved}`,
+      );
+    }
+    for (const qk of disallowedQueryKeys) {
+      assert.equal(
+        parsed.searchParams.has(qk),
+        false,
+        `resolved source href emits robots-disallowed query param "${qk}": ${resolved}`,
+      );
+    }
+    const isValidPlaceUrl =
+      parsed.pathname.startsWith("/place/") &&
+      validPlaceIds.has(parsed.pathname.slice("/place/".length));
+    assert.ok(
+      isValidPlaceUrl || sitemapUrls.has(resolved),
+      `resolved Savvy source href is neither a valid /place/* nor in sitemap.xml: ${resolved}`,
+    );
+  }
+
+  // 3. Property/table checks for resolvePublicSourceHref & sanitizeSocialPlacePack
+  const sampleId = "svp_taichung_poi_1cb10a5f";
+  for (const url of [
+    `https://savvy.jeezlabs.io/explore?city=taichung&place=foo`,
+    `https://savvy.jeezlabs.io/explore/?place=foo&city=taichung`,
+    `https://SAVVY.JEEZLABS.IO/explore?lang=en&city=taipei`,
+  ]) {
+    assert.equal(
+      socialFilterMod.resolvePublicSourceHref(url, sampleId),
+      `${ORIGIN}/place/${sampleId}`,
+      `expected canonical /place rewrite for ${url}`,
+    );
+    assert.equal(
+      socialFilterMod.resolvePublicSourceHref(url, sampleId, sampleId),
+      null,
+      `expected self-link suppression on /place/${sampleId} for ${url}`,
+    );
+    assert.equal(
+      socialFilterMod.resolvePublicSourceHref(url, null),
+      null,
+      `expected fail-closed null when savvyPlaceId missing for ${url}`,
+    );
+  }
+  assert.equal(
+    socialFilterMod.resolvePublicSourceHref("https://www.threads.com/@savvysave_/post/DRk9mXpA2bC", sampleId, sampleId),
+    "https://www.threads.com/@savvysave_/post/DRk9mXpA2bC",
+  );
+  for (const [slug, dest] of Object.entries(redirectsMod.LEGACY_GUIDE_TRAVEL_REDIRECTS)) {
+    const cleaned = socialFilterMod.sanitizeSocialPlacePack({
+      places: [
+        {
+          savvy_place_id: sampleId,
+          canonical_name: "Test Shop",
+          city: "taichung",
+          region_jurisdiction: "TW",
+          category: "restaurant",
+          canonical_wgs84: { lat: 24.14, lng: 120.68 },
+          coord_precision: "rooftop",
+          updated_at: "2026-12-30T00:00:00.000Z",
+        },
+      ],
+      social_links: [
+        {
+          link_id: `psl_test_${slug}`,
+          savvy_place_id: sampleId,
+          canonical_url: `${ORIGIN}/zh-tw/guides/${slug}/`,
+          platform: "xiaohongshu",
+          creator_handle: "@savvysave_",
+          ownership: "owned",
+          trust_tier: "verified_creator",
+          anti_shill_flags: [],
+          evidence_quote: "Verified editorial note.",
+        },
+      ],
+      creators: [],
+    });
+    assert.equal(cleaned.social_links.length, 1);
+    assert.equal(cleaned.social_links[0].canonical_url, `${ORIGIN}${dest}`);
+  }
 });

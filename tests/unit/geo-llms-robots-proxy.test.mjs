@@ -66,7 +66,7 @@ function makeReq(path, { method = "GET", accept = "*/*" } = {}) {
 
 test("robots.ts explicitly allows major AI crawlers, preserves sitemap, and disallows private share/click paths", () => {
   const config = robotsMod.default();
-  assert.equal(config.sitemap, "https://savvy.jeezlabs.io/sitemap.xml");
+  assert.equal(config.sitemap, "https://savvy.jeezlabs.io/sitemap-index.xml");
   assert.ok(Array.isArray(config.rules), "robots.ts should return an array of rule objects");
 
   const byAgent = new Map(config.rules.map((r) => [r.userAgent, r]));

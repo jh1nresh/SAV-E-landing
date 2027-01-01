@@ -32,6 +32,7 @@ import {
 } from "../app/zh-tw/travel/content";
 import { toZhHans } from "./zh-convert.mjs";
 import { DUPLICATE_TRAVEL_CANONICAL_REDIRECTS } from "./canonical-redirects.mjs";
+import { resolvePublicSourceHref } from "./social-places-filter.mjs";
 import { canonicalPostPath, postPath, sourceOnlyPosts, threadPosts } from "../app/zh-tw/posts/content";
 import { getFoodStations, getShanghaiFoodStations } from "./metro";
 import {
@@ -756,7 +757,10 @@ ${resources}
         place.unbiased_consensus.caveats.length
           ? `- 老實說注意：${place.unbiased_consensus.caveats.join("；")}`
           : null,
-        `- 來源：${place.links.slice(0, 3).map((l) => `[${l.creator_handle} (${l.platform})](${l.canonical_url})`).join(" · ")}`,
+        `- 來源：${place.links.slice(0, 3).map((l) => {
+          const href = resolvePublicSourceHref(l.canonical_url, l.savvy_place_id || place.savvy_place_id);
+          return href ? `[${l.creator_handle} (${l.platform})](${href})` : `${l.creator_handle} (${l.platform})`;
+        }).join(" · ")}`,
       ].filter(Boolean).join("\n")),
       `## Frequently Asked Questions\n\n${faqs.map((faq) => `### ${faq.question}\n\n${faq.answer}`).join("\n\n")}`,
       resources,
