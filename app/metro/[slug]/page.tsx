@@ -53,6 +53,7 @@ import {
   stationNameEn,
 } from '../../../lib/metro-guide.mjs';
 import { findSocialPlaceForMetroShop } from '../../../lib/social-places';
+import SaveMapCta from '../../components/SaveMapCta';
 import BookingCta from '../../components/BookingCta';
 import EmailCaptureBar from '../../components/EmailCaptureBar';
 import ShanghaiPlanningHub from '../../components/ShanghaiPlanningHub';
@@ -214,6 +215,19 @@ function formatFeaturedAddressSnippet(place: TravelPlace): string {
   if (!raw) return '';
   return raw.replace(/^\d{3,6}\s*(?:台灣|臺灣)\s*/, '').trim();
 }
+
+const METRO_HERO_CTA: Readonly<Record<string, { ideaId: string; hint: string; intent: string }>> = {
+  ximen: {
+    ideaId: 'gsc2612_ximen',
+    hint: '6 號出口步行 2–5 分鐘，存進地圖現場照著走。',
+    intent: '收藏西門站這 5 家',
+  },
+  xiangshan: {
+    ideaId: 'gsc2612_xiangshan',
+    hint: '出 2 號出口或走完象山步道，直接開地圖看公休與路線。',
+    intent: '收藏象山站這 5 家',
+  },
+};
 
 export default async function StationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -573,79 +587,32 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         </span>
       </div>
       <h1 className="guide-title">
-        <LocalizedText zh={guideHeading(station)} zhHans={guideHeading(station)} en={enHeading} ja={jaHeading} ko={koHeading} />
+        <LocalizedText headline zh={guideHeading(station)} zhHans={guideHeading(station)} en={enHeading} ja={jaHeading} ko={koHeading} />
       </h1>
       {tagline ? (
         <p className="food-tagline">
           <LocalizedText zh={tagline} zhHans={tagline} en={enIntro} ja={enIntro} ko={enIntro} />
         </p>
       ) : null}
-      {editorial.intro && editorial.intro !== tagline && (
+      {editorial.intro && !tagline && (
         <p className="guide-lead food-intro">
-          <LocalizedText zh={editorial.intro} zhHans={editorial.intro} en={tagline ? '' : enIntro} ja={tagline ? '' : enIntro} ko={tagline ? '' : enIntro} />
+          <LocalizedText zh={editorial.intro} zhHans={editorial.intro} en={enIntro} />
         </p>
       )}
-      <div className="food-meta-chips" aria-label="本站重點速覽">
-        <span className="food-meta-chip">
-          <LocalizedText
-            zh={`收錄 ${station.shops.length} 家店`}
-            zhHans={`收录 ${station.shops.length} 家店`}
-            en={`${station.shops.length} curated ${station.shops.length === 1 ? 'spot' : 'spots'}`}
-            ja={`厳選 ${station.shops.length}軒`}
-            ko={`엄선 ${station.shops.length}곳`}
-          />
-        </span>
-        {exitSummary && (
-          <span className="food-meta-chip">
-            <LocalizedText
-              zh={`主要出口：${exitSummary}`}
-              zhHans={`主要出口：${exitSummary}`}
-              en={`Main exits: ${exitSummaryEn}`}
-              ja={`主な出口：${exitSummaryEn}`}
-              ko={`주요 출구: ${exitSummaryEn}`}
-            />
-          </span>
-        )}
-        {priceSummary && (
-          <span className="food-meta-chip">
-            <LocalizedText
-              zh={`參考價位：${priceSummary}`}
-              zhHans={`参考价位：${priceSummary}`}
-              en={`Prices: ${priceSummaryEn}`}
-              ja={`目安価格：${priceSummaryEn}`}
-              ko={`참고 가격: ${priceSummaryEn}`}
-            />
-          </span>
-        )}
-      </div>
-      <p className="guide-small">
-        <LocalizedText zh="實測整理：" zhHans="实测整理：" en="Curated by " ja="編集：" ko="검수: " />
-        <a href="/about">Jhin（Savvy 編輯部）</a>
-        <LocalizedText zh=" · 原始筆記 " zhHans=" · 原始笔记 " en=" · Original notes " ja=" · 元ノート " ko=" · 원본 기록 " />
-        <time dateTime={station.date}>{station.date}</time>
-        <LocalizedText zh=" · 頁面更新 " zhHans=" · 页面更新 " en=" · Updated " ja=" · 更新 " ko=" · 업데이트 " />
-        <time dateTime={guideUpdatedAt(station)}>{guideUpdatedAt(station)}</time>
-      </p>
-      <p className="guide-small">
-        <LocalizedText
-          zh={FOOD_DISCLAIMER}
-          zhHans={FOOD_DISCLAIMER_BY_LANG['zh-Hans']}
-          en={FOOD_DISCLAIMER_EN}
-          ja={FOOD_DISCLAIMER_BY_LANG.ja}
-          ko={FOOD_DISCLAIMER_BY_LANG.ko}
+      {Object.hasOwn(METRO_HERO_CTA, slug) && (
+        <SaveMapCta
+          hint={METRO_HERO_CTA[slug].hint}
+          intent={METRO_HERO_CTA[slug].intent}
+          ideaId={METRO_HERO_CTA[slug].ideaId}
         />
-      </p>
-      {station.posts && (station.posts.instagram || station.posts.threads || station.posts.xiaohongshu) && (
-        <div className="food-posts">
-          {(['instagram', 'threads', 'xiaohongshu'] as const).map(platform => station.posts[platform] && (
-            <a key={platform} href={station.posts[platform]!} target="_blank" rel="noopener noreferrer">
-              {platform === 'instagram' ? 'Instagram' : platform === 'threads' ? 'Threads' : <LocalizedText zh="小紅書" zhHans="小红书" en="Xiaohongshu" ja="小紅書" ko="샤오홍슈" />} ↗
-            </a>
-          ))}
-        </div>
       )}
       </div>
-      {featuredPhoto && <figure className="detail-cover">
+      {slug === "ximen" ? (
+        <figure className="detail-cover station-scene">
+          <img src="/assets/venues/ay-chung-ximen.webp" alt="西門町阿宗麵線店面" width="960" height="720" />
+          <figcaption>阿宗麵線 · 峨眉街<span>6 號出口步行 2–3 分鐘</span></figcaption>
+        </figure>
+      ) : featuredPhoto && <figure className="detail-cover">
         <img src={featuredPhoto} alt={featured?.dish || featured?.name || ""} width="800" height="600" />
         <figcaption>{featured?.name} · <LocalizedText zh="料理示意圖" zhHans="料理示意图" en="Illustration" ja="イメージ" ko="예시 이미지" /></figcaption>
       </figure>}
@@ -721,7 +688,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
       </section>
     )}
     {comparisonRows.length > 0 && (
-      <section className="food-comparison guide-section food-quick-index" aria-labelledby="food-comparison-heading">
+      <section className={`food-comparison guide-section food-quick-index${shuanglian ? "" : " station-directory"}`} aria-labelledby="food-comparison-heading">
         <h2 id="food-comparison-heading">
           <LocalizedText
             zh={`${station.shops.length} 家店怎麼選（快速對照表）`}
@@ -784,12 +751,20 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
               </tr>
             </thead>
             <tbody>
-              {comparisonRows.map(({ name, anchor, cells }) => (
-                <tr key={anchor}>
-                  <th scope="row"><a href={`#${anchor}`}>{name}</a></th>
-                  {cells.map((value, idx) => <td key={comparisonHeaders[idx + 1]}>{value}</td>)}
-                </tr>
-              ))}
+              {comparisonRows.map(({ name, anchor, cells }, index) => {
+                const photo = !shuanglian && shopPhoto(station, station.shops[index]);
+                return (
+                  <tr key={anchor}>
+                    <th scope="row">
+                      <a href={`#${anchor}`}>
+                        {photo && <img src={photo} width="54" height="54" loading="lazy" alt="" />}
+                        {name}
+                      </a>
+                    </th>
+                    {cells.map((value, idx) => <td key={comparisonHeaders[idx + 1]}>{value}</td>)}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -804,6 +779,73 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         </p>
       </section>
     )}
+
+    <aside className="station-notes">
+      {tagline && editorial.intro && editorial.intro !== tagline && (
+        <p className="guide-lead food-intro">
+          <LocalizedText zh={editorial.intro} zhHans={editorial.intro} en="" />
+        </p>
+      )}
+      <div className="food-meta-chips" aria-label="本站重點速覽">
+        <span className="food-meta-chip">
+          <LocalizedText
+            zh={`收錄 ${station.shops.length} 家店`}
+            zhHans={`收录 ${station.shops.length} 家店`}
+            en={`${station.shops.length} curated ${station.shops.length === 1 ? 'spot' : 'spots'}`}
+            ja={`厳選 ${station.shops.length}軒`}
+            ko={`엄선 ${station.shops.length}곳`}
+          />
+        </span>
+        {exitSummary && (
+          <span className="food-meta-chip">
+            <LocalizedText
+              zh={`主要出口：${exitSummary}`}
+              zhHans={`主要出口：${exitSummary}`}
+              en={`Main exits: ${exitSummaryEn}`}
+              ja={`主な出口：${exitSummaryEn}`}
+              ko={`주요 출구: ${exitSummaryEn}`}
+            />
+          </span>
+        )}
+        {priceSummary && (
+          <span className="food-meta-chip">
+            <LocalizedText
+              zh={`參考價位：${priceSummary}`}
+              zhHans={`参考价位：${priceSummary}`}
+              en={`Prices: ${priceSummaryEn}`}
+              ja={`目安価格：${priceSummaryEn}`}
+              ko={`참고 가격: ${priceSummaryEn}`}
+            />
+          </span>
+        )}
+      </div>
+      <p className="guide-small">
+        <LocalizedText zh="實測整理：" zhHans="实测整理：" en="Curated by " ja="編集：" ko="검수: " />
+        <a href="/about">Jhin（Savvy 編輯部）</a>
+        <LocalizedText zh=" · 原始筆記 " zhHans=" · 原始笔记 " en=" · Original notes " ja=" · 元ノート " ko=" · 원본 기록 " />
+        <time dateTime={station.date}>{station.date}</time>
+        <LocalizedText zh=" · 頁面更新 " zhHans=" · 页面更新 " en=" · Updated " ja=" · 更新 " ko=" · 업데이트 " />
+        <time dateTime={guideUpdatedAt(station)}>{guideUpdatedAt(station)}</time>
+      </p>
+      <p className="guide-small">
+        <LocalizedText
+          zh={FOOD_DISCLAIMER}
+          zhHans={FOOD_DISCLAIMER_BY_LANG['zh-Hans']}
+          en={FOOD_DISCLAIMER_EN}
+          ja={FOOD_DISCLAIMER_BY_LANG.ja}
+          ko={FOOD_DISCLAIMER_BY_LANG.ko}
+        />
+      </p>
+      {station.posts && (station.posts.instagram || station.posts.threads || station.posts.xiaohongshu) && (
+        <div className="food-posts">
+          {(['instagram', 'threads', 'xiaohongshu'] as const).map(platform => station.posts[platform] && (
+            <a key={platform} href={station.posts[platform]!} target="_blank" rel="noopener noreferrer">
+              {platform === 'instagram' ? 'Instagram' : platform === 'threads' ? 'Threads' : <LocalizedText zh="小紅書" zhHans="小红书" en="Xiaohongshu" ja="小紅書" ko="샤오홍슈" />} ↗
+            </a>
+          ))}
+        </div>
+      )}
+    </aside>
 
     {shuanglian && (
       <section className="food-plan" aria-labelledby="food-plan-heading">
@@ -905,7 +947,20 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
       surface="metro"
       slug={slug}
       variant="pill"
-      title={shanghai ? '上海這站周邊住宿、門票與上網' : '台北溫泉、樂園、近郊一日遊與住宿優惠'}
+      showReassurance={slug !== 'ximen'}
+      title={
+        slug === 'ximen'
+          ? '逛西門町前，先找行李寄放點'
+          : slug === 'fuzhong'
+            ? '板橋黃石市場吃完逛完，走到腳痠可以去哪？'
+            : slug === 'banqiao' || slug === 'xinpu'
+              ? '板橋吃完美食順路鬆一下：周邊高評價足湯按摩'
+              : slug === 'beitou' || slug === 'xinbeitou'
+                ? '吃完北投市場，順路去泡白磺泉雙人湯屋'
+                : shanghai
+                  ? '上海這站周邊住宿、門票與上網'
+                  : '台北溫泉、樂園、近郊一日遊與住宿優惠'
+      }
     />
 
     {station.shops.length > 2 && (

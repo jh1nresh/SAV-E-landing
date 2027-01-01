@@ -1,20 +1,10 @@
 import type { Metadata } from "next";
-import { safeJsonLd } from "../lib/metro-guide.mjs";
-import AskSavvyHome from "./components/AskSavvyHome";
-import { buildAskSavvyHomeSchema, getAskSavvyHomeMetadata } from "./lib/ask-savvy-home-seo";
+import { AppShowcaseView, getAppShowcaseMetadata } from "./components/AppShowcasePage";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return getAskSavvyHomeMetadata("zh-Hant");
+  return getAppShowcaseMetadata("zh-Hant", true);
 }
 
 export default function HomePage() {
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(buildAskSavvyHomeSchema("zh-Hant")) }}
-      />
-      <AskSavvyHome locale="zh-Hant" />
-    </>
-  );
+  return <AppShowcaseView home locale="zh-Hant" />;
 }

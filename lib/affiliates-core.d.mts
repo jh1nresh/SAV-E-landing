@@ -43,6 +43,7 @@ export type AffiliateResolveOptions = {
   tripcomSid?: string;
   locale?: AffiliateLocale;
   subIdPrefix?: string;
+  placeId?: string;
 };
 
 export const AIRALO_ESIM_URLS: Readonly<Record<string, string>>;

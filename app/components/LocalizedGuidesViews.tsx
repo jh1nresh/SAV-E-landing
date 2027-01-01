@@ -88,7 +88,7 @@ const INDEX_COPY: Record<
       "Instagram Reels・TikTok・Threads・小紅書・YouTubeで見つけたお店を、元投稿リンク付きで正確に自分の地図へ保存・整理する実践ガイド。",
     eyebrow: "SAVVY スポット整理ガイド",
     h1: "保存したSNS投稿を、歩ける自分だけのマップへ",
-    lead: "元投稿を Clue として残し、支店を Review で確認してからプライベートマップに Map Stamp。無料プランは15件・1日10回のAI抽出まで広告なしで使えます。",
+    lead: "元投稿を Clue として残し、支店を Review で確認してからプライベートマップに Map Stamp。無料プランは50件・1日10回のAI抽出まで広告なしで使えます。",
     backHref: "/ja/metro",
     backLabel: "← 駅グルメマップへ戻る",
     countLabel: "日本語ガイドハブ",
@@ -106,7 +106,7 @@ const INDEX_COPY: Record<
       "인스타그램 릴스·틱톡·스레드·샤오홍슈·유튜브에서 발견한 맛집을 원본 링크 그대로 보존하고 정확한 지점을 확인해 나만의 지도로 정리하는 실전 가이드.",
     eyebrow: "SAVVY 장소 정리 가이드",
     h1: "저장만 해둔 SNS 링크를 바로 걸어가는 지도로",
-    lead: "원본 링크를 Clue로 남기고 정확한 지점을 Review로 확인한 뒤 프라이빗 지도에 Map Stamp하세요. 무료 플랜은 15곳 저장·일 10회 AI 추출을 광고 없이 제공합니다.",
+    lead: "원본 링크를 Clue로 남기고 정확한 지점을 Review로 확인한 뒤 프라이빗 지도에 Map Stamp하세요. 무료 플랜은 50곳 저장·일 10회 AI 추출을 광고 없이 제공합니다.",
     backHref: "/ko/metro",
     backLabel: "← 역세권 맛집 지도로 돌아가기",
     countLabel: "한국어 가이드 허브",
@@ -335,10 +335,10 @@ export function LocalizedGuidesIndexView({ locale }: { locale: LocalizedGuidesLo
       <aside className="guide-next">
         <h2>
           {locale === "zh-Hans"
-            ? "免费版即享 15 个收藏地点与每日 10 次 AI 识别"
+            ? "免费版即享 50 个收藏地点与每日 10 次 AI 识别"
             : locale === "ja"
-              ? "無料プランで15スポット・1日10回のAI抽出から始められます"
-              : "무료 플랜으로 15곳 저장 · 일 10회 AI 추출을 바로 시작하세요"}
+              ? "無料プランで50スポット・1日10回のAI抽出から始められます"
+              : "무료 플랜으로 50곳 저장 · 일 10회 AI 추출을 바로 시작하세요"}
         </h2>
         <div className="food-map-actions">
           <a
@@ -537,7 +537,7 @@ export function ZhCnGuidePageView({ slug }: { slug: string }) {
         <aside className="guide-next" aria-label="下一步">
           <h2>从一个小步骤开始</h2>
           <p>
-            Savvy 免费版含 15 个收藏地点与每日 10 次 Savvy AI 识别（Pro 享 7 天免费试用与无限次，全程零广告）。
+            Savvy 免费版含 50 个收藏地点与每日 10 次 Savvy AI 识别（Pro 享 7 天免费试用与无限次，全程零广告）。
           </p>
           <div className="food-map-actions">
             <a

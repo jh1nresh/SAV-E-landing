@@ -26,6 +26,7 @@ import {
   resolvePlaceCityFacet,
 } from "../../../lib/place-seo.mjs";
 import { SITE_ORIGIN } from "../../../lib/site-content";
+import { resolvePublicSourceHref } from "../../../lib/social-places-filter.mjs";
 import {
   buildAppleMapsLink,
   getRelatedVerifiedPlacesInCity,
@@ -37,6 +38,7 @@ import {
 } from "../../../lib/social-places";
 import { TESTFLIGHT_STATE, getAppCtaCopy } from "../../../lib/release-state.mjs";
 import { APP_STORE_URL, TESTFLIGHT_URL } from "../../site";
+import SaveMapCta from "../../components/SaveMapCta";
 import BookingCta from "../../components/BookingCta";
 import ChinaSurvivalKit from "../../components/ChinaSurvivalKit";
 import "../../components/unbiased-consensus.css";
@@ -170,18 +172,18 @@ export default async function VerifiedPlacePage({
   const {lang,link,text,local,international}=localizedUI(await searchParams);
   const appCta = getAppCtaCopy(lang);
   const cityName=cityLabel(city,lang);
+  const consensus = place.unbiased_consensus;
+  const structured = extractPlaceStructuredFacts(place, generatedAt);
+  const localizedSeo = buildLocalizedPlaceSeo({ place, city, meta, lang, facts: structured });
   const schema = buildPlaceSchema({
     origin: SITE_ORIGIN,
     place,
     city,
-    meta,
+    meta: localizedSeo.reference ? { ...meta, title: localizedSeo.title, description: localizedSeo.description } : meta,
     faqs,
     generatedAt,
   });
 
-  const consensus = place.unbiased_consensus;
-  const structured = extractPlaceStructuredFacts(place, generatedAt);
-  const localizedSeo = buildLocalizedPlaceSeo({ place, city, meta, lang, facts: structured });
   const verifiedTransit = structured.transitInfo.transit;
   const nearbyMetroSlug = structured.transitInfo.metroSlug;
   const nearbyMetroName = structured.transitInfo.metroStation?.nameZh ?? null;
@@ -214,7 +216,18 @@ export default async function VerifiedPlacePage({
   const safeOfficialSocials = (place.place_info?.official_socials ?? [])
     .filter(isSafeExternalUrl)
     .slice(0, 4);
-  const hasCityAffiliates = getExploreAffiliatesForCity(city.id, { locale: lang }).length > 0;
+  const offers = getExploreAffiliatesForCity(city.id, { locale: lang, placeId: place.savvy_place_id });
+  const booking = (
+    <BookingCta
+      surface="explore"
+      slug={city.id}
+      offers={offers}
+      showReassurance={!localizedSeo.reference}
+      locale={lang}
+      variant="pill"
+      title={localizedSeo.reference ? `${cityName}行程與票券` : `${cityName}行前預訂`}
+    />
+  );
 
   return (
     <>
@@ -258,16 +271,24 @@ export default async function VerifiedPlacePage({
           <p className="guide-lead">{international
             ? consensus.summary_en || text("口碑來源","Independent reviews","広告なしの口コミ","광고 없는 후기")+" · "+consensus.source_count
             : local(localizedSeo.zhLead || consensus.summary || consensus.summary_en || "")}</p>
+          {localizedSeo.reference && (
+            <p className="guide-small">
+              <a href={localizedSeo.reference.href} target="_blank" rel="noopener noreferrer">
+                {localizedSeo.reference.label} ↗
+              </a>
+            </p>
+          )}
           {!international && consensus.summary_en && consensus.summary && consensus.summary.trim() !== consensus.summary_en.trim() && (
             <details className="detail-english" lang="en">
               <summary>English summary</summary>
               <p>{consensus.summary_en}</p>
             </details>
           )}
+          {localizedSeo.reference && <SaveMapCta hint={`用 Savvy 收藏「${meta.displayName}」，下次到附近就能在地圖上找到。`} />}
           {safeCoverUrl && verifiedTransit && <p className="detail-access"><SectionMark kind="train" />{verifiedTransit}</p>}
           <div className="explore-hub-cta-row">
             <a
-              className="guide-button"
+              className={localizedSeo.reference ? "explore-funnel__secondary" : "guide-button"}
               href={appleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -462,6 +483,8 @@ export default async function VerifiedPlacePage({
           </section>
         )}
 
+        {localizedSeo.reference && booking}
+
         <section className="place-section-card" aria-labelledby="place-consensus-heading">
           <div className="place-section-card__head">
             <h2 id="place-consensus-heading" className="place-section-card__title">
@@ -529,6 +552,11 @@ export default async function VerifiedPlacePage({
             <ul className="place-sources-list">
               {verifiedLinks.slice(0, 12).map((link) => {
                 const platformLabel = formatPlatformDisplay(link);
+                const sourceHref = resolvePublicSourceHref(
+                  link.canonical_url,
+                  link.savvy_place_id || place.savvy_place_id,
+                  place.savvy_place_id,
+                );
                 return (
                   <li key={link.link_id || link.canonical_url} className="place-source-item">
                     <div className="place-source-item__top">
@@ -546,14 +574,16 @@ export default async function VerifiedPlacePage({
                     {link.evidence_quote && (
                       <p className="place-source-item__quote">「{link.evidence_quote}」</p>
                     )}
-                    <a
-                      className="place-source-item__link"
-                      href={link.canonical_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {platformLabel} ↗
-                    </a>
+                    {sourceHref && (
+                      <a
+                        className="place-source-item__link"
+                        href={sourceHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {platformLabel} ↗
+                      </a>
+                    )}
                   </li>
                 );
               })}
@@ -561,15 +591,7 @@ export default async function VerifiedPlacePage({
           </section>
         )}
 
-        {hasCityAffiliates && (
-          <BookingCta
-            surface="explore"
-            slug={city.id}
-            locale={lang}
-            variant="pill"
-            title={`${cityName}行前預訂`}
-          />
-        )}
+        {!localizedSeo.reference && booking}
 
         <section className="explore-faq" aria-labelledby="place-faq-heading">
           <h2 id="place-faq-heading">

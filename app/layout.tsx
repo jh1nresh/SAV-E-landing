@@ -4,6 +4,7 @@ import "./globals.css";
 import "./sakura-editorial.css";
 import "./editorial-sections.css";
 import "./editorial-details.css";
+import "./reader.css";
 import { SiteChrome } from "./SiteChrome";
 import AffiliateClickTracker from "./components/AffiliateClickTracker";
 import {

@@ -227,6 +227,11 @@ export function safeTruncate(value: string, maxLen: number, suffix?: string): st
 export function isDisallowedAiBotHandle(value: unknown): boolean;
 export function isVerifiedSourcePermalink(value: unknown, platform?: string): boolean;
 export function isVerifiedPublicLink(link: unknown): boolean;
+export function resolvePublicSourceHref(
+  canonicalUrl: string | null | undefined,
+  savvyPlaceId?: string | null,
+  currentPlaceId?: string | null,
+): string | null;
 export function sanitizeSocialPlacePack(raw: unknown): SocialPlacePackPublic;
 export function matchSocialPlaceForShop<T extends CanonicalPlacePublic>(
   candidates: readonly T[],

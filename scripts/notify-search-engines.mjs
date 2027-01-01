@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 export const DEFAULT_SITE_ORIGIN = "https://savvy.jeezlabs.io";
 export const DEFAULT_HOST = "savvy.jeezlabs.io";
-export const DEFAULT_SITEMAP_URL = `${DEFAULT_SITE_ORIGIN}/sitemap.xml`;
+export const DEFAULT_SITEMAP_URL = `${DEFAULT_SITE_ORIGIN}/sitemap-index.xml`;
 export const DEFAULT_GSC_SITE_URL = `${DEFAULT_SITE_ORIGIN}/`;
 export const DEFAULT_INDEXNOW_KEY = "850b3fcf1638fd2912636c027536fcaa";
 export const DEFAULT_INDEXNOW_KEY_LOCATION = `${DEFAULT_SITE_ORIGIN}/${DEFAULT_INDEXNOW_KEY}.txt`;

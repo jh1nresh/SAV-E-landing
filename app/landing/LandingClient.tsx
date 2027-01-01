@@ -5,8 +5,8 @@ import {
   useId,
   useRef,
   useState,
-  type FormEvent,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import {
   APP_RELEASE_STATE,
@@ -31,8 +31,9 @@ import {
   ARIA_TEXT,
   DEMO_CLUES,
   EDITORIAL_DESTINATIONS,
-  FEEDBACK,
 } from "./landing-data";
+import { resolveLegacyWorkspaceRedirect } from "../../lib/home-routing.mjs";
+import { useTestListSignup } from "./useTestListSignup";
 import "./landing.css";
 
 /* ============================================================================
@@ -338,54 +339,6 @@ function ArrivalStampSeal({
 }
 
 /* ============================================================================
-   Shared Resend TestFlight Signup Hook (/api/test-list)
-   ============================================================================ */
-
-function useTestListSignup(lang: SiteLang, guideSlug?: string) {
-  const [state, setState] = useState("");
-  const busy = state === "submitting";
-  const message = FEEDBACK[state];
-  const showDirectDownload = state === "confirmed" || state === "preview";
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
-    const form = event.currentTarget;
-    const email = String(new FormData(form).get("email") ?? "");
-    const payload: Record<string, string> = { email };
-    if (guideSlug) payload.guideSlug = guideSlug;
-    if (lang !== "zh-Hant") payload.lang = lang;
-
-    setState("submitting");
-    try {
-      const response = await fetch(form.action, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(30_000),
-      });
-      const result = await response.json();
-      const status =
-        typeof result.state === "string" && Object.hasOwn(FEEDBACK, result.state)
-          ? result.state
-          : "unavailable";
-      setState(status);
-      if (status === "confirmed" || status === "preview") {
-        form.reset();
-      }
-    } catch {
-      setState("unavailable");
-    }
-  }
-
-  function clearFeedbackOnInput() {
-    if (!busy && state) setState("");
-  }
-
-  return { state, busy, message, showDirectDownload, handleSubmit, clearFeedbackOnInput };
-}
-
-/* ============================================================================
    Launch Finale Card on /app (Full-bleed Obsidian + App Store + TestFlight + QR)
    ============================================================================ */
 
@@ -412,11 +365,11 @@ function EarlyAccessFormCard({
         <div className="sl-early-top-row">
           <p className="sg-mono sl-early-meta">
             <BilingualText
-              zh="Savvy for iOS · 免費存 15 處 · AI 免費 · 7 天 Pro 試用"
-              zhHans="Savvy for iOS · 免费存 15 处 · AI 免费 · 7 天 Pro 试用"
-              en="Savvy for iOS · 15 free places · AI free · 7-day Pro trial"
-              ja="Savvy for iOS · 15か所無料 · AI解析無料 · Pro 7日間無料体験"
-              ko="Savvy for iOS · 15곳 무료 · AI 무료 · Pro 7일 무료 체험"
+              zh="Savvy for iOS · 免費存 50 處 · AI 免費 · 7 天 Pro 試用"
+              zhHans="Savvy for iOS · 免费存 50 处 · AI 免费 · 7 天 Pro 试用"
+              en="Savvy for iOS · 50 free places · AI free · 7-day Pro trial"
+              ja="Savvy for iOS · 50か所無料 · AI解析無料 · Pro 7日間無料体験"
+              ko="Savvy for iOS · 50곳 무료 · AI 무료 · Pro 7일 무료 체험"
             />
           </p>
           <ArrivalStampSeal code="iOS" lang={lang} variant="launch" />
@@ -627,9 +580,6 @@ function EarlyAccessFormCard({
    Preserved Original Hero (origin/main) + 4-Chapter Product Launch Flow
    ============================================================================ */
 
-const LEGACY_WORKSPACE_HASH_RE =
-  /^#(?:trips|new-trip|trip\/[^?\s]+|collection|atlas|journey)(?:\?.*)?$/i;
-
 const LAUNCH_ACTS = [
   {
     id: "act-extract",
@@ -777,7 +727,7 @@ const PROOF_METRICS = [
 
 const LAUNCH_SPECS = [
   {
-    value: "15",
+    value: "50",
     label: {
       zh: "免費收藏地點",
       zhHans: "免费收藏地点",
@@ -846,7 +796,7 @@ const LAUNCH_SPECS = [
   },
 ] as const;
 
-export function LandingClient() {
+export function LandingClient({ children }: { children?: ReactNode } = {}) {
   const { lang } = useSiteLang();
   const [activeActIdx, setActiveActIdx] = useState(0);
   const [activeClueIdx, setActiveClueIdx] = useState(0);
@@ -864,12 +814,12 @@ export function LandingClient() {
 
   useEffect(() => {
     const redirectIfLegacyWorkspaceHash = () => {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("screenshot") === "1") return;
-      if (LEGACY_WORKSPACE_HASH_RE.test(window.location.hash)) {
-        params.set("tab", "planner");
-        window.location.replace(`/explore?${params.toString()}${window.location.hash}`);
-      }
+      const target = resolveLegacyWorkspaceRedirect(
+        window.location.pathname,
+        window.location.search,
+        window.location.hash,
+      );
+      if (target) window.location.replace(target);
     };
     redirectIfLegacyWorkspaceHash();
     window.addEventListener("hashchange", redirectIfLegacyWorkspaceHash);
@@ -1541,11 +1491,11 @@ export function LandingClient() {
                 <div className="sl-faq-answer">
                   <p>
                     <BilingualText
-                      zh="免費版即可收藏 15 個已確認地點與每日 10 次 Savvy AI（AI 連結解析免費開放、零廣告），所有收藏與印章永久保留。需要無限收藏與無限 Savvy AI 時，可升級 Pro（美國基準 $6.99/月或 $39.99/年，年訂享 7 天免費試用）。"
-                      zhHans="免费版即可收藏 15 个已确认地点与每日 10 次 Savvy AI（AI 链接解析免费开放、零广告），所有收藏与印章永久保留。需要无限收藏与无限 Savvy AI 时，可升级 Pro（美国基准 $6.99/月或 $39.99/年，年订享 7 天免费试用）。"
-                      en="Free includes 15 confirmed saved places and 10 daily Savvy AI requests (AI link extraction included on Free, zero ads), and your saved spots never disappear. Savvy Pro ($6.99/mo or $39.99/yr US base, with a 7-day free trial on Annual) unlocks unlimited saved places and Savvy AI."
-                      ja="無料プランで15か所まで保存と1日10回の Savvy AI（AIリンク解析を含む・広告ゼロ）が利用できます。無制限の保存と Savvy AI は Pro プラン（米国基準 $6.99/月または $39.99/年、年額7日間無料体験）で解放されます。"
-                      ko="무료 플랜은 15곳 저장과 하루 10회 Savvy AI(AI 링크 분석 포함·무광고)를 제공합니다. 무제한 저장과 Savvy AI는 Pro 플랜(미국 기준 월 $6.99 / 연 $39.99, 연간 7일 무료 체험)으로 업그레이드해 이용할 수 있습니다."
+                      zh="免費版即可收藏 50 個已確認地點與每日 10 次 Savvy AI（AI 連結解析免費開放、零廣告），所有收藏與印章永久保留。需要無限收藏與無限 Savvy AI 時，可升級 Pro（美國基準 $6.99/月或 $39.99/年，年訂享 7 天免費試用）。"
+                      zhHans="免费版即可收藏 50 个已确认地点与每日 10 次 Savvy AI（AI 链接解析免费开放、零广告），所有收藏与印章永久保留。需要无限收藏与无限 Savvy AI 时，可升级 Pro（美国基准 $6.99/月或 $39.99/年，年订享 7 天免费试用）。"
+                      en="Free includes 50 confirmed saved places and 10 daily Savvy AI requests (AI link extraction included on Free, zero ads), and your saved spots never disappear. Savvy Pro ($6.99/mo or $39.99/yr US base, with a 7-day free trial on Annual) unlocks unlimited saved places and Savvy AI."
+                      ja="無料プランで50か所まで保存と1日10回の Savvy AI（AIリンク解析を含む・広告ゼロ）が利用できます。無制限の保存と Savvy AI は Pro プラン（米国基準 $6.99/月または $39.99/年、年額7日間無料体験）で解放されます。"
+                      ko="무료 플랜은 50곳 저장과 하루 10회 Savvy AI(AI 링크 분석 포함·무광고)를 제공합니다. 무제한 저장과 Savvy AI는 Pro 플랜(미국 기준 월 $6.99 / 연 $39.99, 연간 7일 무료 체험)으로 업그레이드해 이용할 수 있습니다."
                     />
                   </p>
                 </div>
@@ -1634,326 +1584,7 @@ export function LandingClient() {
           </div>
         </div>
       </section>
-    </main>
-  );
-}
-
-/* ============================================================================
-   Dedicated /earlyaccess Page Client — Focused Direct Email Signup Box (Resend)
-   ============================================================================ */
-
-export function EarlyAccessPageClient() {
-  const { lang } = useSiteLang();
-  const uid = useId();
-  const descId = `${uid}-ea-desc`;
-  const emailId = `${uid}-ea-email`;
-  const { state, busy, message, showDirectDownload, handleSubmit, clearFeedbackOnInput } =
-    useTestListSignup(lang, "earlyaccess");
-  const cta = getAppCtaCopy(lang);
-  const isLive = APP_RELEASE_STATE === "live";
-  const badgeText = isLive
-    ? cta.testflightDirectEnabled
-      ? "iOS App · TestFlight"
-      : "iOS App"
-    : cta.testflightDirectEnabled
-      ? "TestFlight · Pre-Order"
-      : "Pre-Order · Waitlist";
-
-  return (
-    <main className="sl-ea-page" id="main-content">
-      {isLive ? (
-        <DocumentTitleSync
-          zh="Savvy for iOS · App Store 免費取得與最新測試版"
-          zhHans="Savvy for iOS · App Store 免费获取与最新测试版"
-          en="Savvy for iOS: Get on the App Store & Optional TestFlight Beta"
-          ja="Savvy for iOS · App Store 入手と最新ベータ"
-          ko="Savvy for iOS · App Store 및 TestFlight 베타"
-        />
-      ) : (
-        <DocumentTitleSync
-          zh="加入 Savvy TestFlight 搶先測試 · App Store 免費預購"
-          zhHans="加入 Savvy TestFlight 抢先测试 · App Store 免费预订"
-          en="Savvy Early Access: Try on TestFlight & Pre-Order on App Store"
-          ja="Savvy 先行テスト参加 · TestFlight & App Store 予約"
-          ko="Savvy 얼리 액세스 · TestFlight 체험 및 App Store 사전 예약"
-        />
-      )}
-
-      <div className="sl-ea-shell">
-        <a className="sl-ea-back" href={hrefWithLang("/app", lang)}>
-          <BilingualText
-            zh="← 回到 Savvy iOS App 介紹"
-            zhHans="← 返回 Savvy iOS App 介绍"
-            en="← Back to Savvy iOS App"
-            ja="← Savvy iOS アプリ紹介へ戻る"
-            ko="← Savvy iOS 앱 소개로 돌아가기"
-          />
-        </a>
-
-        <section
-          id="early-access"
-          className="sl-ea-modal"
-          aria-labelledby="sl-ea-title"
-        >
-          <div className="sl-ea-brand">
-            <img
-              src="/assets/icon.png"
-              width={36}
-              height={36}
-              alt=""
-              className="sl-ea-icon"
-            />
-            <span className="sl-ea-brand-name">Savvy</span>
-            <span className="sg-mono sl-ea-badge">{badgeText}</span>
-          </div>
-
-          <h1 id="sl-ea-title" className="sl-ea-title">
-            {isLive ? (
-              <BilingualText
-                zh="取得 Savvy for iOS"
-                zhHans="获取 Savvy for iOS"
-                en="Get Savvy for iOS"
-                ja="Savvy for iOS を入手"
-                ko="Savvy for iOS 받기"
-              />
-            ) : (
-              <BilingualText
-                zh="搶先試用 Savvy"
-                zhHans="抢先试用 Savvy"
-                en="Try Savvy early"
-                ja="Savvy を先行体験"
-                ko="Savvy 먼저 체험하기"
-              />
-            )}
-          </h1>
-
-          <p className="sl-ea-lead">
-            {isLive ? (
-              cta.testflightDirectEnabled ? (
-                <BilingualText
-                  zh="Savvy 已在 App Store 正式上架，免費取得立即使用；也可選擇加入 TestFlight 搶先體驗新版功能。"
-                  zhHans="Savvy 已在 App Store 正式上线，免费获取立即使用；也可选择加入 TestFlight 抢先体验新版功能。"
-                  en="Savvy is live on the App Store — get it free on iOS today, or optionally try upcoming builds on TestFlight."
-                  ja="Savvy は App Store で配信中です。今すぐ無料で入手でき、希望者は TestFlight で最新ベータも試せます。"
-                  ko="Savvy가 App Store에 정식 출시되었습니다. 지금 iOS에서 무료로 받고, 원하시면 TestFlight로 최신 베타도 체험해 보세요."
-                />
-              ) : (
-                <BilingualText
-                  zh="Savvy 已在 App Store 正式上架，現在即可免費取得並開始建立你的城市美食地圖。"
-                  zhHans="Savvy 已在 App Store 正式上线，现在即可免费获取并开始建立你的城市美食地图。"
-                  en="Savvy is live on the App Store — get it free on iOS today and start building your city food map."
-                  ja="Savvy は App Store で配信中です。今すぐ無料で入手して、あなただけのグルメマップを作りましょう。"
-                  ko="Savvy가 App Store에 정식 출시되었습니다. 지금 iOS에서 무료로 받고 나만의 맛집 지도를 만들어 보세요."
-                />
-              )
-            ) : cta.testflightDirectEnabled ? (
-              <BilingualText
-                zh="今日即可用 iOS TestFlight 立即安裝試用，並同步在 App Store 免費預購（上架自動下載）。"
-                zhHans="今天即可用 iOS TestFlight 立即安装试用，并同步在 App Store 免费预订（上架自动下载）。"
-                en="Install today via public iOS TestFlight and pre-order free on the App Store (auto-installs on launch)."
-                ja="公開 iOS TestFlight で今すぐ試用し、App Store で無料予約（配信日に自動インストール）できます。"
-                ko="오늘 바로 iOS TestFlight로 체험하고 App Store에서 무료 사전 예약(출시일 자동 설치)하세요."
-              />
-            ) : (
-              cta.testflightLabel
-            )}
-          </p>
-
-          <div className="sl-ea-download-links" style={{ marginTop: "16px" }}>
-            {cta.testflightDirectEnabled ? (
-              <>
-                <a
-                  className={isLive ? "sl-btn-ghost sl-ea-download-btn" : "sl-btn-primary sl-ea-download-btn"}
-                  href={TESTFLIGHT_URL}
-                  data-swap="testflight-url"
-                  data-cta-surface="earlyaccess_direct_testflight"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {cta.testflightLabel} ↗
-                </a>
-                <a
-                  className={isLive ? "sl-btn-primary sl-ea-download-btn" : "sl-btn-ghost sl-ea-download-btn"}
-                  href={APP_STORE_URL}
-                  data-swap="appstore-url"
-                  data-cta-surface="earlyaccess_appstore"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {cta.storePrimaryLabel} ↗
-                </a>
-              </>
-            ) : (
-              <a
-                className="sl-btn-primary sl-ea-download-btn"
-                href={APP_STORE_URL}
-                data-swap="appstore-url"
-                data-cta-surface="earlyaccess_appstore"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {cta.storePrimaryLabel} ↗
-              </a>
-            )}
-          </div>
-
-          <p className="sg-mono sl-spec-sub" style={{ marginTop: "10px" }}>
-            {cta.storeSubnote} · {cta.iosOnlyBadge}
-          </p>
-
-          <p id={descId} className="sl-ea-lead" style={{ marginTop: "16px" }}>
-            {isLive ? (
-              <BilingualText
-                zh="選填 Email：接收每週無業配新店清單與功能更新通知。閱讀 "
-                zhHans="选填 Email：接收每周无广新店清单与功能更新通知。阅读 "
-                en="Optional email: get weekly ad-free food picks and product updates. Read our "
-                ja="任意メール登録：毎週のPRなしグルメとアップデート情報をお届けします。"
-                ko="선택 이메일: 주간 광고 없는 맛집 리스트와 업데이트 소식을 받아보세요. "
-              />
-            ) : cta.testflightDirectEnabled ? (
-              <BilingualText
-                zh="選填 Email：接收正式上架提醒與每週無業配新店清單。閱讀 "
-                zhHans="选填 Email：接收正式上线提醒与每周无广新店清单。阅读 "
-                en="Optional email: get launch-day reminders and weekly ad-free food picks. Read our "
-                ja="任意メール登録：リリース通知と毎週のPRなしグルメをお届けします。"
-                ko="선택 이메일: 출시 알림과 주간 광고 없는 맛집 리스트를 받아보세요. "
-              />
-            ) : (
-              <BilingualText
-                zh="留 Email 加入候補名單，有新名額或正式上架時第一時間通知你。閱讀 "
-                zhHans="留 Email 加入候补名单，有新名额或正式上线时第一时间通知你。阅读 "
-                en="Leave your email for the waitlist — we’ll notify you as soon as seats open or on launch day. Read our "
-                ja="メールアドレスを登録すると、空き枠やリリース時にすぐお知らせします。"
-                ko="이메일을 남기시면 추가 자리 오픈 및 출시 시 가장 먼저 알려드립니다. "
-              />
-            )}
-            <a href={hrefWithLang("/privacy", lang)}>
-              <BilingualText
-                zh="隱私權政策"
-                zhHans="隐私政策"
-                en="Privacy policy"
-                ja="プライバシーポリシー"
-                ko="개인정보처리방침"
-              />
-            </a>
-          </p>
-
-          <form
-            method="post"
-            action="/api/test-list"
-            onSubmit={handleSubmit}
-            className="sl-ea-form"
-            style={{ marginTop: "14px" }}
-            aria-labelledby="sl-ea-title"
-          >
-            <label htmlFor={emailId} className="sl-ea-label">
-              Email
-            </label>
-            <input
-              id={emailId}
-              name="email"
-              type="email"
-              inputMode="email"
-              enterKeyHint="send"
-              autoComplete="email"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              placeholder={pickLang(ARIA_TEXT.emailPlaceholder, lang)}
-              maxLength={254}
-              required
-              readOnly={busy}
-              aria-describedby={descId}
-              aria-invalid={state === "invalid" || undefined}
-              className="sl-ea-input"
-              onInput={clearFeedbackOnInput}
-            />
-            <button
-              type="submit"
-              className="sl-btn-primary sl-ea-submit"
-              disabled={busy || state === "confirmed" || state === "confirmation_unknown"}
-            >
-              {isLive ? (
-                <BilingualText
-                  zh="訂閱每週新店與更新"
-                  zhHans="订阅每周新店与更新"
-                  en="Send weekly picks & updates"
-                  ja="毎週のグルメを受け取る"
-                  ko="주간 맛집·업데이트 받기"
-                />
-              ) : cta.testflightDirectEnabled ? (
-                <BilingualText
-                  zh="接收上架通知與連結"
-                  zhHans="接收上线通知与链接"
-                  en="Send launch alerts & link"
-                  ja="リリース通知とリンクを受け取る"
-                  ko="출시 알림 및 링크 받기"
-                />
-              ) : (
-                <BilingualText
-                  zh="加入候補名單"
-                  zhHans="加入候补名单"
-                  en="Join waitlist"
-                  ja="順番待ちに登録"
-                  ko="대기자 명단 등록"
-                />
-              )}
-            </button>
-          </form>
-
-          <div className="sl-ea-feedback" role="status" aria-live="polite">
-            {message && <p className="sl-ea-status">{pickLang(message, lang)}</p>}
-            {showDirectDownload && (
-              <div className="sl-ea-download-links">
-                {cta.testflightDirectEnabled && (
-                  <a
-                    className="sl-inline-link"
-                    href={TESTFLIGHT_URL}
-                    data-swap="testflight-url"
-                    data-cta-surface="earlyaccess_confirmed"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {cta.testflightLabel} ↗
-                  </a>
-                )}
-                <a
-                  className="sl-inline-link"
-                  href={APP_STORE_URL}
-                  data-swap="appstore-url"
-                  data-cta-surface="earlyaccess_confirmed"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {cta.storePrimaryLabel} ↗
-                </a>
-              </div>
-            )}
-            {state === "preview" && (
-              <a className="sl-inline-link" href="/api/test-list?preview=email">
-                <BilingualText
-                  zh="查看本機確認信預覽"
-                  zhHans="查看本地确认邮件预览"
-                  en="Preview the confirmation email"
-                  ja="確認メールをプレビュー"
-                  ko="확인 이메일 미리보기"
-                />
-              </a>
-            )}
-            {state === "confirmation_unknown" && (
-              <a className="sl-inline-link" href={hrefWithLang("/contact", lang)}>
-                <BilingualText
-                  zh="聯絡 Savvy"
-                  zhHans="联系 Savvy"
-                  en="Contact Savvy"
-                  ja="Savvy に問い合わせる"
-                  ko="Savvy 문의하기"
-                />
-              </a>
-            )}
-          </div>
-        </section>
-      </div>
+      {children}
     </main>
   );
 }

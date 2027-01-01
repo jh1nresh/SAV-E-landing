@@ -42,14 +42,15 @@ const STALE_LAUNCH_DATE_PATTERNS = [
 // breaks whenever a matching link is added to SiteChrome header/footer. Scope to main/header/footer/nav/container.
 const UNSCOPED_E2E_ANCHOR_RE =
   /\bpage\.locator\(\s*(['"`])a\[href[^\n]*?\1\s*\)(?!\s*\.(?:first|last|nth|count)\s*\()/g;
-// Savvy Free tier is 15 saved places (never stale 50-place copy).
+// Savvy Free tier is 50 saved places (never stale 15-place copy).
 const STALE_PRICING_PATTERNS = [
-  { label: "stale '50 處地點'", re: /50\s*處地點/g },
-  { label: "stale '50 個已確認地點'", re: /50\s*個已確認地點/g },
-  { label: "stale '50 個地點'", re: /50\s*個地點/g },
-  { label: "stale '超過 50 處/筆/個地點'", re: /超過\s*50\s*(?:處|筆|個地點)/g },
-  { label: "stale '50 saved places'", re: /\b50\s+(?:free\s+)?saved\s+places\b/gi },
-  { label: "stale '50 free places'", re: /\b50\s+free\s+places\b/gi },
+  { label: "stale '免費先存 15 家'", re: /免[費费](?:版)?(?:就能|可)?先?存\s*15\s*家/g },
+  { label: "stale '15 處地點'", re: /15\s*處地點/g },
+  { label: "stale '15 個已確認地點'", re: /15\s*個已確認地點/g },
+  { label: "stale '15 個地點'", re: /15\s*個地點/g },
+  { label: "stale '超過 15 處/筆/個地點'", re: /超過\s*15\s*(?:處|筆|個地點)/g },
+  { label: "stale '15 saved places'", re: /\b15\s+(?:free\s+)?saved\s+places\b/gi },
+  { label: "stale '15 free places'", re: /\b15\s+free\s+places\b/gi },
 ];
 
 const UNWRAPPED_AFFILIATE_HOST_RE =
@@ -60,12 +61,9 @@ const TRIPCOM_HOST_RE = /(?:^|\.)trip\.com$/i;
 const URL_TOKEN_RE = /https?:\/\/[^\s"'<>)\]]+/gi;
 const SUB_ID_FIELD_KEY_RE = /^(?:sub_?id|trip_sub1)$/i;
 
-// Narrow allowlist for verified Klook exclusive flagship tickets explicitly promoted as primary.
-const KLOOK_PRIMARY_ALLOWLIST_RE = /\/activity\/228488-mundo-pixar-experience\/?/i;
-
 // Klook 0%-commission exclusion signals (Events/Exhibitions, Dining Vouchers, Taipei 101 18104, Maokong 16902).
 const KLOOK_EXCLUSION_PATTERNS = [
-  { label: "Klook 0%-commission Events/Exhibitions ('展覽'/'特展'/'exhibition')", re: /展覽|特展|\bexhibition/i },
+  { label: "Klook 0%-commission Events/Exhibitions ('展覽'/'特展'/'exhibition')", re: /展覽|特展|\bexhibition|\/activity\/228488\b|PIXAR_TICKET_URL/i },
   { label: "Klook 0%-commission Dining Vouchers ('餐券'/'dining voucher')", re: /餐券|\bdining\s+voucher/i },
   { label: "Klook 0%-commission Taipei 101 activity 18104", re: /(?:\/activity\/|\b)18104(?:-|\b)/i },
   { label: "Klook 0%-commission Maokong Gondola activity 16902", re: /(?:\/activity\/|\b)16902(?:-|\b)/i },
@@ -84,6 +82,7 @@ const REQUIRED_ROBOTS_PRIVATE_DISALLOWS = [
   "/u/",
   "/my/",
   "/api/affiliate-click/",
+  "/api/out/",
 ];
 
 const BEGIN_NEXTJS = "<!-- BEGIN:nextjs-agent-rules -->";
@@ -166,7 +165,7 @@ function safeDecodePercent(text) {
 }
 
 /**
- * 1. Stale pricing drift check ("50 saved places" / "50 處地點" vs canonical 15 free places).
+ * 1. Stale pricing drift check ("15 saved places" / "15 處地點" vs canonical 50 free places).
  */
 export function findStalePricingDriftInText(text) {
   const hits = [];
@@ -493,7 +492,6 @@ export function findKlookPrimaryExclusionsInSource(source) {
       if (!/^["']klook["']/.test(slice.slice(valStart))) continue;
 
       const decoded = safeDecodePercent(slice);
-      if (KLOOK_PRIMARY_ALLOWLIST_RE.test(decoded)) continue;
       const line = lineNumberAt(source, start);
       const labelMatch = slice.match(/\blabel\s*:\s*["']([^"']+)["']/);
       const labelSummary = labelMatch ? ` ("${labelMatch[1]}")` : "";
@@ -526,10 +524,46 @@ export function checkKlookPrimaryExclusions(rootDir) {
   return errors;
 }
 
+function findBalancedEnd(masked, openIdx, openChar, closeChar) {
+  let depth = 0;
+  for (let i = openIdx; i < masked.length; i += 1) {
+    if (masked[i] === openChar) depth += 1;
+    else if (masked[i] === closeChar) {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+function hasAffiliateOutboundHrefCall(tag) {
+  const masked = maskCommentsAndStrings(tag);
+  const hrefMatch = /(?<![\w$-])href\s*=\s*\{/.exec(masked);
+  if (!hrefMatch) return false;
+
+  const openBrace = hrefMatch.index + hrefMatch[0].length - 1;
+  const closeBrace = findBalancedEnd(masked, openBrace, "{", "}");
+  if (closeBrace === -1) return false;
+
+  let expr = masked.slice(openBrace + 1, closeBrace).trim();
+  while (expr.startsWith("(") && findBalancedEnd(expr, 0, "(", ")") === expr.length - 1) {
+    expr = expr.slice(1, -1).trim();
+  }
+
+  const callMatch = /^buildAffiliateOutboundHref\s*\(/.exec(expr);
+  if (!callMatch) return false;
+  const openParen = callMatch[0].length - 1;
+  const closeParen = findBalancedEnd(expr, openParen, "(", ")");
+  if (closeParen !== expr.length - 1) return false;
+
+  return expr.slice(openParen + 1, closeParen).trim().length > 0;
+}
+
 /**
- * 9. Outbound affiliate anchor rel attribute guard:
+ * 9. Outbound affiliate anchor rel & /api/out href guard:
  *    Every `<a ... data-affiliate-subid=...>` across `app/` must carry
- *    `rel="nofollow sponsored noopener noreferrer"` so bots/crawlers do not follow
+ *    `rel="nofollow sponsored noopener noreferrer"` and route `href` through a real
+ *    `buildAffiliateOutboundHref(...)` JSX call expression so bots/crawlers do not follow
  *    affiliate redirects and inflate click metrics.
  */
 export function findMissingAffiliateRelInSource(source, relPath = "component.tsx") {
@@ -539,16 +573,21 @@ export function findMissingAffiliateRelInSource(source, relPath = "component.tsx
   while ((match = anchorRe.exec(source)) !== null) {
     const tag = match[0];
     const line = lineNumberAt(source, match.index);
-    const relMatch = tag.match(/\brel\s*=\s*["']([^"']+)["']/);
+    const relMatch = tag.match(/(?<![\w$-])rel\s*=\s*["']([^"']+)["']/);
     if (!relMatch) {
       errors.push(`${relPath}:${line}: outbound affiliate <a> missing rel attribute`);
-      continue;
+    } else {
+      const tokens = new Set(relMatch[1].trim().toLowerCase().split(/\s+/));
+      const missing = REQUIRED_AFFILIATE_REL_TOKENS.filter((tok) => !tokens.has(tok));
+      if (missing.length > 0) {
+        errors.push(
+          `${relPath}:${line}: outbound affiliate <a> rel="${relMatch[1]}" missing required token(s): ${missing.join(", ")}`,
+        );
+      }
     }
-    const tokens = new Set(relMatch[1].trim().toLowerCase().split(/\s+/));
-    const missing = REQUIRED_AFFILIATE_REL_TOKENS.filter((tok) => !tokens.has(tok));
-    if (missing.length > 0) {
+    if (!hasAffiliateOutboundHrefCall(tag)) {
       errors.push(
-        `${relPath}:${line}: outbound affiliate <a> rel="${relMatch[1]}" missing required token(s): ${missing.join(", ")}`,
+        `${relPath}:${line}: outbound affiliate <a> must route href through buildAffiliateOutboundHref(...) to prevent crawler click inflation`,
       );
     }
   }

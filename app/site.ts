@@ -327,6 +327,11 @@ export function getFeaturedBofuGuideLinks(lang: SiteLang): readonly FeaturedBofu
   }
   return [
     { href: "/en/guides/mapstr-alternatives", label: "Mapstr Alternatives (2026)", lang: "en" },
+    {
+      href: "/en/guides/google-maps-saved-places-alternatives",
+      label: "Google Maps Saved Places Alternatives",
+      lang: "en",
+    },
     { href: "/en/guides/triply-vs-savvy", label: "Triply vs Savvy", lang: "en" },
     { href: "/en/guides/food-creator-consensus-data-report-2026", label: "2026 Ad-Free Data Report", lang: "en" },
   ];

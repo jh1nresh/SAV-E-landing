@@ -8,6 +8,7 @@ import {
   getExploreAffiliatesForCity,
   getExploreTopAffiliatesForCity,
 } from "../../../lib/affiliates";
+import { buildAffiliateOutboundHref } from "../../../lib/affiliate-outbound.mjs";
 import { groupCitiesByRegion } from "../../../lib/explore-cities.mjs";
 import {
   CITY_HUB_SSR_LIMIT,
@@ -21,6 +22,7 @@ import {
 } from "../../../lib/explore-seo.mjs";
 import { safeJsonLd } from "../../../lib/metro-guide.mjs";
 import { SITE_ORIGIN } from "../../../lib/site-content";
+import { resolvePublicSourceHref } from "../../../lib/social-places-filter.mjs";
 import {
   buildAppleMapsLink,
   getSocialCities,
@@ -251,7 +253,7 @@ export default async function ExploreCityHubPage({
                       ? "booking-strip__card booking-strip__card--primary"
                       : "booking-strip__card"
                   }
-                  href={item.href}
+                  href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })}
                   target="_blank"
                   rel="nofollow sponsored noopener noreferrer"
                   data-affiliate-subid={item.subId}
@@ -468,18 +470,32 @@ export default async function ExploreCityHubPage({
 
                     {place.links.length > 0 && (
                       <div className="consensus-sources-compact" aria-label="Verified sources">
-                        {place.links.map((link) => (
-                          <a
-                            key={link.link_id || link.canonical_url}
-                            className="consensus-source-chip"
-                            href={link.canonical_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <strong>{link.creator_handle}</strong>
-                            <span>{link.platform} ↗</span>
-                          </a>
-                        ))}
+                        {place.links.map((link) => {
+                          const sourceHref = resolvePublicSourceHref(
+                            link.canonical_url,
+                            link.savvy_place_id || place.savvy_place_id,
+                          );
+                          return sourceHref ? (
+                            <a
+                              key={link.link_id || link.canonical_url}
+                              className="consensus-source-chip"
+                              href={sourceHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <strong>{link.creator_handle}</strong>
+                              <span>{link.platform} ↗</span>
+                            </a>
+                          ) : (
+                            <span
+                              key={link.link_id || link.canonical_url}
+                              className="consensus-source-chip"
+                            >
+                              <strong>{link.creator_handle}</strong>
+                              <span>{link.platform}</span>
+                            </span>
+                          );
+                        })}
                       </div>
                     )}
                   </section>
@@ -608,7 +624,7 @@ export default async function ExploreCityHubPage({
                       ? "booking-cta__item booking-cta__item--primary"
                       : "booking-cta__item"
                   }
-                  href={item.href}
+                  href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })}
                   target="_blank"
                   rel="nofollow sponsored noopener noreferrer"
                   data-affiliate-subid={item.subId}

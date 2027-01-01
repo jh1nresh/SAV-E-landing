@@ -36,6 +36,7 @@ const CLEAN_ROBOTS_TS = `export const PRIVATE_DISALLOW_PATHS = [
   "/u/",
   "/my/",
   "/api/affiliate-click/",
+  "/api/out/",
   "/*?*place=",
   "/*?*city=",
   "/*?*lang=",
@@ -98,27 +99,32 @@ const CLEAN_TRAVEL_JSON = {
   ],
 };
 
-test("Rule 1: stale pricing drift catches 50-place variants and ignores clean 15-place / non-pricing copy", () => {
+test("Rule 1: stale pricing drift catches 15-place variants and ignores clean 50-place / non-pricing copy", () => {
   const clean =
-    "Savvy Free includes 15 saved places and 10 daily AI requests. 免費版可存 15 處地點。拉麵一碗 NT$50，Top 50 排行榜，步行 50 分鐘。";
+    "Savvy Free includes 50 saved places and 10 daily AI requests. 免費版可存 50 處地點。拉麵一碗 NT$15，Top 15 排行榜，步行 15 分鐘。";
   assert.deepEqual(findStalePricingDriftInText(clean), []);
 
+  for (const claim of ["免費先存 15 家", "免費存15家", "免費就能先存 15 家", "免费先存15家"]) {
+    assert.equal(findStalePricingDriftInText(claim).length, 1);
+  }
+  assert.deepEqual(findStalePricingDriftInText("免費先存 50 家。15 家餐廳推薦，免費接駁 15 分鐘。"), []);
+
   const violating = [
-    "免費版可存 50 處地點且 AI 擷取免費開放。",
-    "Savvy 免費版可保存 50 個已確認地點，若口袋名單超過 50 處可升級 Pro。",
-    "若原有口袋名單超過 50 筆請先精選。",
-    "Free tier allows 50 saved places without ads.",
-    "Get 50 free places on the starter plan.",
+    "免費版可存 15 處地點且 AI 擷取免費開放。",
+    "Savvy 免費版可保存 15 個已確認地點，若口袋名單超過 15 處可升級 Pro。",
+    "若原有口袋名單超過 15 筆請先精選。",
+    "Free tier allows 15 saved places without ads.",
+    "Get 15 free places on the starter plan.",
   ].join("\n");
 
   const hits = findStalePricingDriftInText(violating);
   assert.ok(hits.length >= 6, `Expected >= 6 stale pricing hits, got ${hits.length}`);
-  assert.ok(hits.some((h) => h.match.includes("50 處地點")));
-  assert.ok(hits.some((h) => h.match.includes("50 個已確認地點")));
-  assert.ok(hits.some((h) => h.match.includes("超過 50 處")));
-  assert.ok(hits.some((h) => h.match.includes("超過 50 筆")));
-  assert.ok(hits.some((h) => /50 saved places/i.test(h.match)));
-  assert.ok(hits.some((h) => /50 free places/i.test(h.match)));
+  assert.ok(hits.some((h) => h.match.includes("15 處地點")));
+  assert.ok(hits.some((h) => h.match.includes("15 個已確認地點")));
+  assert.ok(hits.some((h) => h.match.includes("超過 15 處")));
+  assert.ok(hits.some((h) => h.match.includes("超過 15 筆")));
+  assert.ok(hits.some((h) => /15 saved places/i.test(h.match)));
+  assert.ok(hits.some((h) => /15 free places/i.test(h.match)));
 });
 
 test("Rule 2: travel JSON audit catches threads_ sub-IDs and raw unwrapped klook/kkday/airalo URLs, passes wrapped links", () => {
@@ -271,7 +277,7 @@ test("End-to-end CLI and runner pass on clean synthetic workspace and exit non-z
     writeFileSync(join(cleanDir, "lib/affiliates-core.mjs"), CLEAN_AFFILIATES_SOURCE);
     writeFileSync(
       join(cleanDir, "data/guides.json"),
-      JSON.stringify({ description: "免費版可存 15 處地點，AI 免費開放。" }),
+      JSON.stringify({ description: "免費版可存 50 處地點，AI 免費開放。" }),
     );
     writeFileSync(
       join(cleanDir, "content/travel/north-taiwan-hot-springs.json"),
@@ -287,7 +293,7 @@ test("End-to-end CLI and runner pass on clean synthetic workspace and exit non-z
     // Inject one violation into data/guides.json and verify CLI exits non-zero.
     writeFileSync(
       join(cleanDir, "data/guides.json"),
-      JSON.stringify({ description: "免費版可存 50 處地點。" }),
+      JSON.stringify({ description: "免費版可存 15 處地點。" }),
     );
     const badResult = runSeoAffiliateGuards(cleanDir);
     assert.equal(badResult.ok, false);
@@ -304,7 +310,7 @@ test("End-to-end CLI and runner pass on clean synthetic workspace and exit non-z
 
 test("Rule 6 & 7: guards catch stale 12/21 launch date claims and unscoped E2E page.locator('a[href...]') calls", () => {
   // Rule 6: catches stale launch date, ignores unrelated shop hours like 12/21–22 臨時調整
-  assert.equal(findStaleLaunchDateDriftInText("Savvy 12/21 iOS 上線，免費存 15 家").length, 1);
+  assert.equal(findStaleLaunchDateDriftInText("Savvy 12/21 iOS 上線，免費存 50 家").length, 1);
   assert.equal(findStaleLaunchDateDriftInText("Dec 21, 2026 iOS app launch").length, 1);
   assert.equal(findStaleLaunchDateDriftInText("2027/1/12 iOS 上線；首頁另有 12/21–22 臨時調整公告").length, 0);
 
@@ -321,24 +327,56 @@ test("Rule 6 & 7: guards catch stale 12/21 launch date claims and unscoped E2E p
   assert.match(hits[0], /tests\/e2e\/sample\.spec\.ts:3:.*unscoped page\.locator/);
 });
 
-test("Rule 9: outbound affiliate rel guard enforces nofollow sponsored noopener noreferrer", () => {
-  const cleanTsx = `
-    <a href={item.href} target="_blank" rel="nofollow sponsored noopener noreferrer" data-affiliate-subid={item.subId}>
-      Book
-    </a>
-  `;
-  assert.deepEqual(findMissingAffiliateRelInSource(cleanTsx, "app/components/Sample.tsx"), []);
+test("Rule 9: outbound affiliate guard enforces rel tokens AND real buildAffiliateOutboundHref(/api/out) JSX call expressions", () => {
+  const cleanCases = [
+    `<a href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })} target="_blank" rel="nofollow sponsored noopener noreferrer" data-affiliate-subid={item.subId}>Book</a>`,
+    `<a href={(\n  buildAffiliateOutboundHref({\n    href: "https://example.com/?q=(1}",\n    merchant: "klook",\n    subId: item.subId,\n  })\n)} target="_blank" rel="nofollow sponsored noopener noreferrer" data-affiliate-subid={item.subId}>Multiline</a>`,
+  ];
+  for (const snippet of cleanCases) {
+    assert.deepEqual(findMissingAffiliateRelInSource(snippet, "app/components/Sample.tsx"), []);
+  }
 
   const badTsx = `
-    <a href={item.href} target="_blank" rel="sponsored noopener noreferrer" data-affiliate-subid={item.subId}>
+    <a href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })} target="_blank" rel="sponsored noopener noreferrer" data-affiliate-subid={item.subId}>
       Missing nofollow
     </a>
-    <a href={item.href} target="_blank" data-affiliate-subid={item.subId}>
+    <a href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })} target="_blank" data-affiliate-subid={item.subId}>
       Missing rel completely
+    </a>
+    <a href={item.href} target="_blank" rel="nofollow sponsored noopener noreferrer" data-affiliate-subid={item.subId}>
+      Bypassed /api/out wrapper
     </a>
   `;
   const errs = findMissingAffiliateRelInSource(badTsx, "app/components/Bad.tsx");
-  assert.equal(errs.length, 2);
+  assert.equal(errs.length, 3);
   assert.match(errs[0], /missing required token\(s\): nofollow/);
   assert.match(errs[1], /missing rel attribute/);
+  assert.match(errs[2], /must route href through buildAffiliateOutboundHref/);
+
+  // Table-driven bypass counterexamples: string literals, comments, fallbacks,
+  // member calls, data-href decoys, and empty-arg calls must ALL be rejected.
+  const bypassCases = [
+    ["double-quoted literal containing call text", `href="https://www.klook.com/buildAffiliateOutboundHref("`],
+    ["single-quoted literal containing call text", `href='https://www.klook.com/buildAffiliateOutboundHref()'`],
+    ["JSX string expression containing call text", `href={"https://www.klook.com/buildAffiliateOutboundHref("}`],
+    ["JSX template literal containing call text", "href={`https://www.klook.com/buildAffiliateOutboundHref(${item.id})`}"],
+    ["comment spoof inside JSX expression", `href={/* buildAffiliateOutboundHref(item) */ item.href}`],
+    ["fallback to raw href after wrapper call", `href={buildAffiliateOutboundHref({ href: item.href }) || item.href}`],
+    ["conditional with unwrapped branch", `href={cond ? item.href : buildAffiliateOutboundHref({ href: item.href })}`],
+    ["member expression spoofing wrapper name", `href={evil.buildAffiliateOutboundHref({ href: item.href })}`],
+    ["empty-argument call", `href={buildAffiliateOutboundHref()}`],
+    ["comment-only argument call", `href={buildAffiliateOutboundHref(/* empty */)}`],
+    ["data-href decoy with raw href", `data-href={buildAffiliateOutboundHref({ href: item.href })} href={item.href}`],
+    ["missing href attribute", ``],
+  ];
+  for (const [label, hrefAttr] of bypassCases) {
+    const snippet = `<a ${hrefAttr} target="_blank" rel="nofollow sponsored noopener noreferrer" data-affiliate-subid={item.subId}>Bypass</a>`;
+    const bypassErrs = findMissingAffiliateRelInSource(snippet, "app/components/Bypass.tsx");
+    assert.equal(
+      bypassErrs.length,
+      1,
+      `Expected bypass case "${label}" to produce 1 error, got ${JSON.stringify(bypassErrs)}`,
+    );
+    assert.match(bypassErrs[0], /must route href through buildAffiliateOutboundHref/);
+  }
 });

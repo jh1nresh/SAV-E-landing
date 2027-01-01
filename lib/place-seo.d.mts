@@ -76,6 +76,7 @@ export interface LocalizedPlaceSeo {
   title: string;
   description: string;
   zhLead: string | null;
+  reference?: { href: string; label: string };
 }
 
 export function resolveVerifiedPlaceTransit(

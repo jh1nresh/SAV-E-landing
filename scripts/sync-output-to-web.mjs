@@ -782,8 +782,8 @@ export function parseCopyMarkdown(mdText) {
 }
 
 const LOCATION_RULES = [
-  { pattern: /新北|new[-_\s]?taipei|永和|中和|頂溪|景安|南勢角|板橋|新莊|三重|蘆洲|淡水|新店|汐止|林口|九份/i, city: '新北', region: '台灣', cityEn: 'New Taipei', regionEn: 'Taiwan' },
-  { pattern: /台北|臺北|taipei|通化|雙連|古亭|南機場|華西街|永康街|忠孝復興|瑞安街|華山|松菸|信義區/i, city: '台北', region: '台灣', cityEn: 'Taipei', regionEn: 'Taiwan' },
+  { pattern: /新北(?!投)|new[-_\s]?taipei|永和|中和|頂溪|景安|南勢角|板橋|新莊|三重|蘆洲|淡水|新店|汐止|林口|九份/i, city: '新北', region: '台灣', cityEn: 'New Taipei', regionEn: 'Taiwan' },
+  { pattern: /台北|臺北|北投|taipei|通化|雙連|古亭|南機場|華西街|永康街|忠孝復興|瑞安街|華山|松菸|信義區/i, city: '台北', region: '台灣', cityEn: 'Taipei', regionEn: 'Taiwan' },
   { pattern: /台中|臺中|taichung|逢甲|第二市場|第五市場|模範街|英才路|一中商圈/i, city: '台中', region: '台灣', cityEn: 'Taichung', regionEn: 'Taiwan' },
   { pattern: /嘉義|嘉义|chiayi|文化路|林聰明|和平路|光彩街/i, city: '嘉義', region: '台灣', cityEn: 'Chiayi', regionEn: 'Taiwan' },
   { pattern: /台南|臺南|tainan/i, city: '台南', region: '台灣', cityEn: 'Tainan', regionEn: 'Taiwan' },
@@ -933,7 +933,7 @@ function inspectPackDir(outputDir, folder) {
  * Scan outputDir (or a single named folder) for valid editorial output packs
  * containing numbered WebP cards and slides.json or copy markdown.
  */
-export function discoverOutputPacks(outputDir = DEFAULT_OUTPUT_DIR, { folder } = {}) {
+export function discoverOutputPacks(outputDir = DEFAULT_OUTPUT_DIR, { folder, folders } = {}) {
   const root = resolve(outputDir);
   if (!existsSync(root) || !statSync(root).isDirectory()) {
     throw new Error(`Output directory does not exist: ${root}`);
@@ -947,9 +947,12 @@ export function discoverOutputPacks(outputDir = DEFAULT_OUTPUT_DIR, { folder } =
     }
     return [pack];
   }
+  const allowedFolders =
+    Array.isArray(folders) || folders instanceof Set ? new Set(folders) : null;
   const packs = [];
   for (const name of readdirSync(root).sort()) {
     if (name.startsWith('.') || name.startsWith('_')) continue;
+    if (allowedFolders && !allowedFolders.has(name)) continue;
     const pack = inspectPackDir(root, name);
     if (pack) packs.push(pack);
   }
@@ -1314,6 +1317,17 @@ function resolvePackBgSource(packDir, bgRelPath) {
 }
 
 export function generatePinThumbnail(srcPath, dstPath) {
+  if (/\.webp$/i.test(srcPath) && existsSync(srcPath)) {
+    try {
+      const dims = readWebpDimensions(readFileSync(srcPath));
+      if (dims.width <= PIN_THUMBNAIL_WIDTH + 80) {
+        copyFileSync(srcPath, dstPath);
+        if (existsSync(dstPath) && statSync(dstPath).size > 0) return true;
+      }
+    } catch {
+      // Fall through to re-encode attempts
+    }
+  }
   const attempts = [
     [
       'python3',
@@ -1339,6 +1353,14 @@ export function generatePinThumbnail(srcPath, dstPath) {
   return false;
 }
 
+function resolvePackPinSource(packDir, bgRelPath, pinFile) {
+  const realBg = resolvePackBgSource(packDir, bgRelPath);
+  if (realBg) return realBg;
+  if (!packDir || !pinFile) return null;
+  const prebuiltPin = join(packDir, pinFile);
+  return existsSync(prebuiltPin) && statSync(prebuiltPin).isFile() ? prebuiltPin : null;
+}
+
 function collectPlannedPinSources(pack) {
   if (!pack?.slidesPath || !existsSync(pack.slidesPath)) return [];
   let slides;
@@ -1351,9 +1373,9 @@ function collectPlannedPinSources(pack) {
   const entries = [];
   for (let idx = 0; idx < slides.items.length; idx += 1) {
     const item = slides.items[idx];
-    const srcPath = resolvePackBgSource(pack.dir, item?.bg);
-    if (!srcPath) continue;
     const pinFile = `pin-${String(idx + 1).padStart(2, '0')}.webp`;
+    const srcPath = resolvePackPinSource(pack.dir, item?.bg, pinFile);
+    if (!srcPath) continue;
     const fallbackCardFile = `${String(idx + 2).padStart(2, '0')}.webp`;
     entries.push({
       idx,
@@ -1652,10 +1674,10 @@ export function buildTravelGuideFromPack(pack, options = {}) {
           auditByName.get(normalizeAuditShopKey(name, false)) ??
           auditByName.get(normalizeAuditShopKey(item.title, convertSc)) ??
           null;
-        const realBgSource = resolvePackBgSource(pack.dir, item.bg);
         const pinFile = `pin-${String(idx + 1).padStart(2, '0')}.webp`;
+        const pinSource = resolvePackPinSource(pack.dir, item.bg, pinFile);
         const fallbackCardFile = `${String(idx + 2).padStart(2, '0')}.webp`;
-        const photoSrc = realBgSource
+        const photoSrc = pinSource
           ? `/posts/${slug}/${pinFile}`
           : pack.webpFiles.includes(fallbackCardFile)
             ? `/posts/${slug}/${fallbackCardFile}`
@@ -1671,6 +1693,11 @@ export function buildTravelGuideFromPack(pack, options = {}) {
               : merchant === 'airalo'
                 ? { zh: 'Airalo 購買 eSIM', en: 'Get eSIM on Airalo' }
                 : { zh: 'Klook 查優惠票價', en: 'Check Tickets on Klook' };
+        const itemLocText = audit?.formattedAddress || `${zone || ''} ${tagValue || ''}`;
+        const matchedRule = LOCATION_RULES.find((rule) => rule.pattern.test(itemLocText));
+        const itemCity = matchedRule
+          ? (isEn ? matchedRule.cityEn : matchedRule.city)
+          : city;
         structuredPlaces.push({
           name,
           nameEn: name,
@@ -1695,7 +1722,7 @@ export function buildTravelGuideFromPack(pack, options = {}) {
                 : 'Curated Pick'),
           curation: curationText,
           curationEn: curationText,
-          mapHref: `https://maps.apple.com/?q=${encodeURIComponent(`${name} ${city}`)}`,
+          mapHref: `https://maps.apple.com/?q=${encodeURIComponent(`${name} ${itemCity}`)}`,
           mapLabel: 'Apple 地圖查看位置',
           mapLabelEn: 'Open in Apple Maps',
           ...(primaryAffiliateLink
@@ -2138,6 +2165,7 @@ export function syncOutputToWeb(rawOptions = {}) {
     outputDir: DEFAULT_OUTPUT_DIR,
     repoRoot: process.cwd(),
     folder: null,
+    folders: null,
     slug: null,
     kind: 'travel',
     threadsUrl: null,
@@ -2149,7 +2177,10 @@ export function syncOutputToWeb(rawOptions = {}) {
   };
 
   const repoRoot = resolve(opts.repoRoot);
-  const packs = discoverOutputPacks(opts.outputDir, { folder: opts.folder });
+  const packs = discoverOutputPacks(opts.outputDir, {
+    folder: opts.folder,
+    folders: opts.folders,
+  });
 
   if (opts.slug && packs.length > 1) {
     throw new Error('--slug override requires --folder when multiple output packs exist');

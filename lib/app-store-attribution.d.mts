@@ -35,6 +35,7 @@ export type AppStoreClickDetail = {
   utm_campaign?: string;
   utm_content?: string;
   session_id?: string;
+  idea_id?: string;
   apple_ct?: string;
   apple_pt?: string;
 };
@@ -46,12 +47,16 @@ export type FunnelAnalyticsBody = {
   properties: Record<string, string>;
 };
 
+export function normalizeIdeaId(raw: string | undefined | null): string | undefined;
 export function classifyAppleCtaHref(rawHref: string): AppleCtaDestination | null;
 export function buildAppleCampaignToken(attribution?: SessionUtmAttribution): string | undefined;
+export function organicLandingCampaign(host: string | undefined, pathname: string, search: string): string | undefined;
 export function appendAppleCampaignParams(
   rawHref: string,
   attribution?: SessionUtmAttribution,
   providerToken?: string,
+  organicCampaign?: string,
+  ideaId?: string,
 ): AppendAppleCampaignResult;
 export function inferCtaSurface(pathname: string): string;
 export function buildAppStoreClickEventPayload(params: {
@@ -63,6 +68,7 @@ export function buildAppStoreClickEventPayload(params: {
   surface?: string;
   attribution?: SessionUtmAttribution;
   sessionId?: string;
+  ideaId?: string;
   appleCt?: string;
   applePt?: string;
   ts?: number;

@@ -1,11 +1,15 @@
-(() => {
-  'use strict';
+// Shared by the standalone poster and the Early Access page.
+function mountSavvyPoster(options = {}) {
+  const { signal, translations } = options;
+  function listen(target, event, handler, settings) {
+    target.addEventListener(event, handler, { ...settings, signal });
+  }
 
   const params = new URLSearchParams(window.location.search);
-  const isScreenshot = params.get('screenshot') === '1';
+  const isScreenshot = !signal && params.get('screenshot') === '1';
   const LEGACY_WORKSPACE_HASH_RE =
     /^#(?:trips|new-trip|trip\/[^?\s]+|collection|atlas|journey)(?:\?.*)?$/i;
-  if (!isScreenshot && LEGACY_WORKSPACE_HASH_RE.test(window.location.hash)) {
+  if (!signal && !isScreenshot && LEGACY_WORKSPACE_HASH_RE.test(window.location.hash)) {
     params.set('tab', 'planner');
     window.location.replace(`/explore?${params.toString()}${window.location.hash}`);
     return;
@@ -47,7 +51,7 @@
       b4Title: '跨平台真實共識，\n好評踩雷一次看',
       b4Body: '不收店家買榜、不混入灌水星等。Savvy 彙整跨平台創作者真實評價、缺點提醒與必點菜單並保留原文出處，進大陸更內建外卡實測與打車卡。',
       b5Title: '把每次造訪，\n收成你的散步護照',
-      b5Body: '清楚分開想去與去過，每一次真實造訪都留下專屬花邊郵票與跨城足跡。繁簡英日韓五語支援，免費版存滿 15 處後所有收藏與印章永久保留。',
+      b5Body: '清楚分開想去與去過，每一次真實造訪都留下專屬花邊郵票與跨城足跡。繁簡英日韓五語支援，免費版存滿 50 處後所有收藏與印章永久保留。',
       ctaPreorder: 'App Store 免費預購',
       ctaTestflight: 'TestFlight 搶先試用',
       ctaPlans: '方案與常見問題',
@@ -56,7 +60,7 @@
       btnClose: '關閉',
       mDlLead: '目前提供 App Store 免費預購（上架日自動下載），也可以立刻加入 TestFlight 搶先版開始整理你的城市口袋名單。',
       mDlAppTitle: 'App Store 免費預購',
-      mDlAppDesc: '上架當天自動安裝，免費存 15 處確認地點＋每日 10 次 Savvy AI，Pro 年訂享 7 天免費試用。',
+      mDlAppDesc: '上架當天自動安裝，免費存 50 處確認地點＋每日 10 次 Savvy AI，Pro 年訂享 7 天免費試用。',
       mDlAppCta: '前往 App Store 預購',
       mDlTfTitle: 'TestFlight 搶先試用',
       mDlTfDesc: '今天就在 iPhone 上體驗照片牆、實景圓形圖釘、跨平台真實共識與散步護照。',
@@ -64,7 +68,7 @@
       mFootExplore: '免下載逛全球 73 城美食地圖',
       mInfoTitle: '透明方案與常見問題',
       planFreeTitle: 'Free 免費使用',
-      free1: '最多收藏 15 處已確認地點＋每日 10 次 Savvy AI，存滿後資料永久保留',
+      free1: '最多收藏 50 處已確認地點＋每日 10 次 Savvy AI，存滿後資料永久保留',
       free2: 'IG、小紅書、Threads、抖音與網頁 AI 連結擷取完全免費',
       free3: '照片牆、實景圓形圖釘地圖、跨平台真實共識與散步郵票',
       free4: '繁中、簡中、英、日、韓五語支援，零業配廣告',
@@ -77,7 +81,7 @@
       a1: '一般導航地圖存了兩百個愛心之後往往忘記誰推薦、必點什麼。Savvy 永久保留原始貼文與創作者出處，彙整跨平台無業配好評與踩雷提醒，並用實景圖釘與散步郵票留住每次造訪。',
       q2: '支援台灣、大陸與海外城市嗎？',
       a2: '完整支援全球城市，特別針對台灣與大陸（IG、小紅書、Threads、抖音貼文解析、外卡付款實測與中文打車卡）做深度體驗優化。',
-      q3: '免費版存滿 15 處地點後資料會被刪掉嗎？',
+      q3: '免費版存滿 50 處地點後資料會被刪掉嗎？',
       a3: '完全不會。你所有的收藏店家、原文連結與去過印章都會永久完整保留，隨時可檢視整理，需要無上限空間時再升級即可。',
       footPrivacy: '隱私權政策',
       footSupport: '支援中心',
@@ -124,7 +128,7 @@
       b4Title: 'Unbiased social consensus, with real caveats',
       b4Body: 'Zero paid placements and zero inflated stars. Savvy distills cross-platform highlights, real caveats, must-order dishes, and original posts, plus China foreign-card notes and taxi cards.',
       b5Title: 'Collect every real visit in your walk passport',
-      b5Body: 'Keep Want-to-Go separate from Visited, earning scalloped city stamps with every real stop. Available in 5 languages, with 15 free confirmed spots kept forever.',
+      b5Body: 'Keep Want-to-Go separate from Visited, earning scalloped city stamps with every real stop. Available in 5 languages, with 50 free confirmed spots kept forever.',
       ctaPreorder: 'Pre-Order on App Store',
       ctaTestflight: 'Join TestFlight Beta',
       ctaPlans: 'Plans & FAQ',
@@ -133,7 +137,7 @@
       btnClose: 'Close',
       mDlLead: 'Pre-order free on the App Store for automatic launch-day download, or join TestFlight today to start building your pocket map.',
       mDlAppTitle: 'App Store Free Pre-Order',
-      mDlAppDesc: 'Auto-installs on release day. Free for 15 confirmed places + 10 daily Savvy AI requests, with a 7-day free trial on Pro Annual.',
+      mDlAppDesc: 'Auto-installs on release day. Free for 50 confirmed places + 10 daily Savvy AI requests, with a 7-day free trial on Pro Annual.',
       mDlAppCta: 'Open App Store Pre-Order',
       mDlTfTitle: 'TestFlight Early Access',
       mDlTfDesc: 'Try the photo wall, circular photo pins, unbiased consensus, and walk passport on iPhone today.',
@@ -141,7 +145,7 @@
       mFootExplore: 'Browse 73 ad-free city maps on the web',
       mInfoTitle: 'Transparent Plans & FAQ',
       planFreeTitle: 'Free Forever',
-      free1: 'Save up to 15 confirmed places + 10 daily Savvy AI requests, kept permanently even when full',
+      free1: 'Save up to 50 confirmed places + 10 daily Savvy AI requests, kept permanently even when full',
       free2: 'Free AI link extraction for IG, Xiaohongshu, Threads, Douyin, and web',
       free3: 'Photo wall, real photo-pin map, unbiased consensus, and walk stamps',
       free4: '5 languages supported (ZH-Hant, ZH-Hans, EN, JA, KO) with zero ads',
@@ -154,8 +158,8 @@
       a1: 'Standard navigation maps leave you with two hundred generic hearts and no memory of who recommended each place or what to order. Savvy keeps the original creator post attached, distills unbiased highlights and caveats, and marks every real visit with a scalloped city stamp.',
       q2: 'Does Savvy work in Taiwan, Mainland China, and worldwide?',
       a2: 'Yes. Savvy covers 73 curated cities and works worldwide, with deep optimization for Taiwan and Mainland China including Xiaohongshu, Douyin, Instagram, Threads extraction, foreign-card payment notes, and full-screen taxi cards.',
-      q3: 'What happens when I reach 15 confirmed places on the Free plan?',
-      a3: 'Nothing is ever deleted. All 15 saved places, original creator links, and visited city stamps stay permanently accessible; upgrade to Savvy Pro (with a 7-day free trial on Annual) only if you want unlimited capacity.',
+      q3: 'What happens when I reach 50 confirmed places on the Free plan?',
+      a3: 'Nothing is ever deleted. All 50 saved places, original creator links, and visited city stamps stay permanently accessible; upgrade to Savvy Pro (with a 7-day free trial on Annual) only if you want unlimited capacity.',
       footPrivacy: 'Privacy Policy',
       footSupport: 'Support',
       mFootPlanner: 'Open web trip planner',
@@ -187,7 +191,7 @@
     return 'zh';
   }
 
-  let currentLang = resolveInitialLang();
+  let currentLang = options.language || resolveInitialLang();
   let currentApp3Tab = 'map';
 
   const header = document.getElementById('corner-header');
@@ -347,10 +351,12 @@
   }
 
   function applyLanguage(lang) {
-    const dict = I18N[lang] || I18N.zh;
+    const dict = { ...(I18N[lang] || I18N.zh), ...translations };
     currentLang = lang === 'en' ? 'en' : 'zh';
-    document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-Hant';
-    document.title = dict.docTitle;
+    if (!signal) {
+      document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-Hant';
+      document.title = dict.docTitle;
+    }
 
     const toggleBtn = document.getElementById('lang-toggle');
     if (toggleBtn) toggleBtn.textContent = dict.toggleLabel;
@@ -383,7 +389,7 @@
         };
     document.querySelectorAll('[data-guide-link]').forEach((link) => {
       const k = link.getAttribute('data-guide-link');
-      if (k && guideHrefs[k]) link.setAttribute('href', guideHrefs[k]);
+      if (!signal && k && guideHrefs[k]) link.setAttribute('href', guideHrefs[k]);
     });
 
     if (appImgs[2]) appImgs[2].src = dict.screens.s2;
@@ -394,7 +400,7 @@
     if (appImgs[5]) appImgs[5].src = dict.screens.s5;
 
     try {
-      window.localStorage.setItem('savvy-parallax-lang', currentLang);
+      if (!signal) window.localStorage.setItem('savvy-parallax-lang', currentLang);
     } catch (_) {}
 
     requestAnimationFrame(() => {
@@ -712,7 +718,7 @@
   function setupInteractions() {
     const navMenu = document.getElementById('nav-menu');
     document.querySelectorAll('[data-open-modal]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      listen(btn, 'click', () => {
         if (navMenu) navMenu.open = false;
         const id = btn.getAttribute('data-open-modal');
         const dlg = id && document.getElementById(id);
@@ -723,25 +729,25 @@
     });
 
     if (navMenu) {
-      document.addEventListener('click', (ev) => {
+      listen(document, 'click', (ev) => {
         if (navMenu.open && !navMenu.contains(ev.target)) navMenu.open = false;
       });
-      document.addEventListener('keydown', (ev) => {
+      listen(document, 'keydown', (ev) => {
         if (ev.key === 'Escape' && navMenu.open) navMenu.open = false;
       });
     }
 
     document.querySelectorAll('dialog.savvy-dialog').forEach((dlg) => {
       dlg.querySelectorAll('[data-close-modal]').forEach((closeBtn) => {
-        closeBtn.addEventListener('click', () => dlg.close());
+        listen(closeBtn, 'click', () => dlg.close());
       });
-      dlg.addEventListener('click', (ev) => {
+      listen(dlg, 'click', (ev) => {
         if (ev.target === dlg) dlg.close();
       });
     });
 
     document.querySelectorAll('[data-scroll-top]').forEach((link) => {
-      link.addEventListener('click', (ev) => {
+      listen(link, 'click', (ev) => {
         ev.preventDefault();
         window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
       });
@@ -749,13 +755,13 @@
 
     const langBtn = document.getElementById('lang-toggle');
     if (langBtn) {
-      langBtn.addEventListener('click', () => {
+      listen(langBtn, 'click', () => {
         applyLanguage(currentLang === 'zh' ? 'en' : 'zh');
       });
     }
 
     app3Btns.forEach((btn) => {
-      btn.addEventListener('click', () => {
+      listen(btn, 'click', () => {
         currentApp3Tab = btn.getAttribute('data-app3-tab') || 'map';
         app3Btns.forEach((b) => b.classList.toggle('is-active', b === btn));
         syncSlidingPill(app3Switch, app3Pill, btn);
@@ -764,7 +770,7 @@
     });
 
     chapterTriggers.forEach((btn) => {
-      btn.addEventListener('click', () => {
+      listen(btn, 'click', () => {
         const idx = parseInt(btn.getAttribute('data-chapter') || '0', 10);
         const stopP = CHAPTER_STOPS[idx] ?? 0;
         const maxScroll = Math.max(1, (track ? track.offsetHeight : document.body.scrollHeight) - window.innerHeight);
@@ -794,7 +800,7 @@
     );
     let idx = 0;
     function next() {
-      if (idx >= offscreen.length) return;
+      if (signal?.aborted || idx >= offscreen.length) return;
       const img = offscreen[idx++];
       if (typeof img.decode === 'function') {
         img.decode().catch(() => {}).finally(() => setTimeout(next, 60));
@@ -857,7 +863,7 @@
       syncRestoredScroll();
     }
 
-    window.addEventListener(
+    listen(window,
       'scroll',
       () => {
         targetP = readScrollP();
@@ -866,16 +872,17 @@
       { passive: true }
     );
 
-    window.addEventListener('pageshow', (ev) => {
+    listen(window, 'pageshow', (ev) => {
       if (ev.persisted) syncRestoredScroll();
     });
 
     await waitForImages([layers.s1Scene, layers.s1Mid, layers.s1Near], 5500);
+    if (signal?.aborted) return;
     syncRestoredScroll();
     if (loader) loader.classList.add('is-hidden');
     warmDecodeRemaining();
 
-    window.addEventListener('resize', () => {
+    listen(window, 'resize', () => {
       targetP = readScrollP();
       currentP = targetP;
       render(currentP, smoothPtrX, smoothPtrY);
@@ -884,7 +891,7 @@
     });
 
     if (!prefersReduced && !isCoarsePointer) {
-      window.addEventListener(
+      listen(window,
         'pointermove',
         (ev) => {
           ptrX = (ev.clientX / window.innerWidth - 0.5) * 2;
@@ -893,7 +900,7 @@
         },
         { passive: true }
       );
-      window.addEventListener('pointerleave', () => {
+      listen(window, 'pointerleave', () => {
         ptrX = 0;
         ptrY = 0;
         scheduleTick();
@@ -901,5 +908,13 @@
     }
   }
 
+  signal?.addEventListener('abort', () => cancelAnimationFrame(rafId), { once: true });
   boot();
-})();
+}
+
+// Keep the original <script defer> entry point without mounting during a Next import.
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = mountSavvyPoster;
+} else {
+  mountSavvyPoster();
+}

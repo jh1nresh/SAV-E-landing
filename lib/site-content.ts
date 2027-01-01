@@ -51,7 +51,7 @@ export const ABOUT_KEY_FACTS_BY_LOCALE: Record<SiteLang, ReadonlyArray<KeyFactRo
     { label: "Canonical Website", value: "https://savvy.jeezlabs.io" },
     { label: "Core Workflow", value: "Share social link or screenshot → Clue → Review Candidate (verify exact branch) → confirmed Map Stamp" },
     { label: "Platforms", value: "iOS App (App Store Pre-Order & public TestFlight) + no-login web Explore & Trip Planner (/explore?tab=planner); no Android app yet" },
-    { label: "Pricing (US Base)", value: "Free: 15 saved places + 10 daily Savvy AI requests (AI extraction included, zero ads). Pro: $6.99/mo or $39.99/yr (7-day free trial on Annual) for unlimited places & AI" },
+    { label: "Pricing (US Base)", value: "Free: 50 saved places + 10 daily Savvy AI requests (AI extraction included, zero ads). Pro: $6.99/mo or $39.99/yr (7-day free trial on Annual) for unlimited places & AI" },
     { label: "Public Coverage", value: "81 cities, 7,166+ creator-consensus places, 109 Taipei MRT + 8 Shanghai Metro station guides (117 stations), zero paid restaurant ads" },
     { label: "Agent & API Access", value: "Read-only, zero-auth Clean Reviews REST API (/api/v1/places/*), Streamable HTTP Remote MCP (/api/mcp, /.well-known/mcp.json), OpenAPI 3.1.1 (/openapi.json), and /llms.txt" },
     { label: "Privacy & GPS", value: "Private map by default; 0 background GPS tracking (single proximity check only when you tap Arrived)" },
@@ -62,7 +62,7 @@ export const ABOUT_KEY_FACTS_BY_LOCALE: Record<SiteLang, ReadonlyArray<KeyFactRo
     { label: "官方網址", value: "https://savvy.jeezlabs.io" },
     { label: "核心流程", value: "分享社群連結或截圖 → Clue 線索 → Review Candidate 核對分店 → 使用者確認為 Map Stamp 圖釘" },
     { label: "支援平台", value: "iOS App（App Store 免費預購與公開 TestFlight）＋ 免登入網頁探索與行程工作台（/explore?tab=planner）；尚無 Android 版" },
-    { label: "方案與定價（美國基準）", value: "Free：15 個已確認地點＋每日 10 次 Savvy AI（AI 擷取免費開放、零廣告）。Pro：$6.99/月或 $39.99/年（年訂享 7 天免費試用）解鎖無限收藏與 AI" },
+    { label: "方案與定價（美國基準）", value: "Free：50 個已確認地點＋每日 10 次 Savvy AI（AI 擷取免費開放、零廣告）。Pro：$6.99/月或 $39.99/年（年訂享 7 天免費試用）解鎖無限收藏與 AI" },
     { label: "公開資料覆蓋", value: "81 座城市、7,166+ 處無業配創作者核實好店、台北捷運 109 站＋上海地鐵 8 站（共 117 站）出口美食攻略" },
     { label: "Agent 與 API 介面", value: "免金鑰唯讀 Clean Reviews REST API（/api/v1/places/*）、Remote MCP（/api/mcp、/.well-known/mcp.json）、OpenAPI 3.1.1（/openapi.json）與 /llms.txt" },
     { label: "隱私與定位", value: "私人地圖預設不公開；0 背景定位追蹤，僅在主動點「我到了」時單次確認距離" },
@@ -73,7 +73,7 @@ export const ABOUT_KEY_FACTS_BY_LOCALE: Record<SiteLang, ReadonlyArray<KeyFactRo
     { label: "官方网站", value: "https://savvy.jeezlabs.io" },
     { label: "核心流程", value: "分享社媒链接或截图 → Clue 线索 → Review Candidate 核对分店 → 用户确认为 Map Stamp 图钉" },
     { label: "支持平台", value: "iOS App（App Store 免费预订与公开 TestFlight）＋ 免登录网页探索与行程工作台（/explore?tab=planner）；暂未推出 Android 版" },
-    { label: "方案与定价（美国基准）", value: "Free：15 个已确认地点＋每日 10 次 Savvy AI（AI 提取免费开放、零广告）。Pro：$6.99/月或 $39.99/年（年订享 7 天免费试用）解锁无限收藏与 AI" },
+    { label: "方案与定价（美国基准）", value: "Free：50 个已确认地点＋每日 10 次 Savvy AI（AI 提取免费开放、零广告）。Pro：$6.99/月或 $39.99/年（年订享 7 天免费试用）解锁无限收藏与 AI" },
     { label: "公开数据覆盖", value: "81 座城市、7,166+ 处无广创作者核实好店、台北捷运 109 站＋上海地铁 8 站（共 117 站）出口美食攻略" },
     { label: "Agent 与 API 接口", value: "免密钥只读 Clean Reviews REST API（/api/v1/places/*）、Remote MCP（/api/mcp、/.well-known/mcp.json）、OpenAPI 3.1.1（/openapi.json）与 /llms.txt" },
     { label: "隐私与定位", value: "私人地图默认不公开；0 后台定位追踪，仅在主动点击「我到了」时单次确认距离" },
@@ -84,7 +84,7 @@ export const ABOUT_KEY_FACTS_BY_LOCALE: Record<SiteLang, ReadonlyArray<KeyFactRo
     { label: "公式URL", value: "https://savvy.jeezlabs.io" },
     { label: "ワークフロー", value: "SNSリンク・スクショ共有 → Clue → Review Candidate（正確な支店を確認）→ 確定 Map Stamp" },
     { label: "対応環境", value: "iOS アプリ（App Store 予約注文・公開 TestFlight）＋ ログイン不要の Web 探索・旅程プランナー（/explore?tab=planner）。Android 版は未提供" },
-    { label: "料金プラン（米国基準）", value: "Free：15件保存＋1日10回の Savvy AI（AI抽出含む・広告ゼロ）。Pro：$6.99/月または $39.99/年（年額7日間無料体験）で無制限" },
+    { label: "料金プラン（米国基準）", value: "Free：50件保存＋1日10回の Savvy AI（AI抽出含む・広告ゼロ）。Pro：$6.99/月または $39.99/年（年額7日間無料体験）で無制限" },
     { label: "公開データ範囲", value: "81都市・7,166件以上のPRなし検証グルメ、台北MRT 109駅＋上海地下鉄 8駅（計117駅）ガイド" },
     { label: "Agent・API アクセス", value: "認証不要・読み取り専用の REST API（/api/v1/places/*）、Remote MCP（/api/mcp・/.well-known/mcp.json）、OpenAPI 3.1.1（/openapi.json）、/llms.txt" },
     { label: "プライバシー・GPS", value: "地図はデフォルトで非公開。バックグラウンドGPS追跡 0（「着いた」タップ時のみ1回確認）" },
@@ -95,7 +95,7 @@ export const ABOUT_KEY_FACTS_BY_LOCALE: Record<SiteLang, ReadonlyArray<KeyFactRo
     { label: "공식 웹사이트", value: "https://savvy.jeezlabs.io" },
     { label: "핵심 워크플로우", value: "SNS 링크·스크린샷 공유 → Clue → Review Candidate(정확한 지점 확인) → 확정 Map Stamp" },
     { label: "지원 플랫폼", value: "iOS 앱(App Store 사전 예약·공개 TestFlight) + 로그인 없는 웹 탐색·일정 플래너(/explore?tab=planner), Android 앱 미제공" },
-    { label: "요금제(미국 기준)", value: "Free: 15곳 저장 + 일 10회 Savvy AI(AI 추출 포함·무광고). Pro: 월 $6.99 / 연 $39.99(연간 7일 무료 체험) 무제한" },
+    { label: "요금제(미국 기준)", value: "Free: 50곳 저장 + 일 10회 Savvy AI(AI 추출 포함·무광고). Pro: 월 $6.99 / 연 $39.99(연간 7일 무료 체험) 무제한" },
     { label: "공개 데이터 범위", value: "81개 도시 7,166+ 무광고 검증 맛집, 타이베이 MRT 109역 + 상하이 지하철 8역(총 117역) 가이드" },
     { label: "Agent·API 접근", value: "무인증 읽기 전용 REST API(/api/v1/places/*), Remote MCP(/api/mcp, /.well-known/mcp.json), OpenAPI 3.1.1(/openapi.json), /llms.txt" },
     { label: "프라이버시·GPS", value: "기본 비공개 지도 · 백그라운드 GPS 추적 0(‘도착했어요’ 탭 시에만 1회 확인)" },
@@ -111,7 +111,7 @@ export const ABOUT_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<AboutFaqItem>> 
     },
     {
       question: "How much does Savvy cost?",
-      answer: "Savvy Free includes 15 confirmed saved places and 10 daily Savvy AI requests with zero ads, and AI link extraction is available on Free. Savvy Pro costs $6.99/month or $39.99/year (US base, with a 7-day free trial on the annual plan) for unlimited saved places and Savvy AI.",
+      answer: "Savvy Free includes 50 confirmed saved places and 10 daily Savvy AI requests with zero ads, and AI link extraction is available on Free. Savvy Pro costs $6.99/month or $39.99/year (US base, with a 7-day free trial on the annual plan) for unlimited saved places and Savvy AI.",
     },
     {
       question: "How does Savvy keep public food guides free of paid ads?",
@@ -133,7 +133,7 @@ export const ABOUT_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<AboutFaqItem>> 
     },
     {
       question: "Savvy 免費版與 Pro 方案費用怎麼算？",
-      answer: "Free 方案免費提供 15 個已確認地點與每日 10 次 Savvy AI（AI 連結擷取在免費版即可使用、零廣告）。Pro 方案美國基準為 $6.99/月或 $39.99/年（年訂含 7 天免費試用），解鎖無限收藏與無限 Savvy AI。",
+      answer: "Free 方案免費提供 50 個已確認地點與每日 10 次 Savvy AI（AI 連結擷取在免費版即可使用、零廣告）。Pro 方案美國基準為 $6.99/月或 $39.99/年（年訂含 7 天免費試用），解鎖無限收藏與無限 Savvy AI。",
     },
     {
       question: "Savvy 的公開美食地圖如何做到零業配？",
@@ -155,7 +155,7 @@ export const ABOUT_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<AboutFaqItem>> 
     },
     {
       question: "Savvy 免费版与 Pro 方案费用怎么算？",
-      answer: "Free 方案免费提供 15 个已确认地点与每日 10 次 Savvy AI（AI 链接提取在免费版即可使用、零广告）。Pro 方案美国基准为 $6.99/月或 $39.99/年（年订含 7 天免费试用），解锁无限收藏与无限 Savvy AI。",
+      answer: "Free 方案免费提供 50 个已确认地点与每日 10 次 Savvy AI（AI 链接提取在免费版即可使用、零广告）。Pro 方案美国基准为 $6.99/月或 $39.99/年（年订含 7 天免费试用），解锁无限收藏与无限 Savvy AI。",
     },
     {
       question: "Savvy 的公开美食地图如何做到零广？",
@@ -177,7 +177,7 @@ export const ABOUT_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<AboutFaqItem>> 
     },
     {
       question: "Savvy の料金体系は？",
-      answer: "Free プランは15か所まで保存・1日10回の Savvy AI（AIリンク抽出含む・広告ゼロ）が無料です。Pro プランは米国基準で月額 $6.99 または年額 $39.99（年額7日間無料体験）で無制限になります。",
+      answer: "Free プランは50か所まで保存・1日10回の Savvy AI（AIリンク抽出含む・広告ゼロ）が無料です。Pro プランは米国基準で月額 $6.99 または年額 $39.99（年額7日間無料体験）で無制限になります。",
     },
     {
       question: "公開グルメガイドはどのようにPR投稿を除外していますか？",
@@ -199,7 +199,7 @@ export const ABOUT_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<AboutFaqItem>> 
     },
     {
       question: "Savvy 요금제는 어떻게 되나요?",
-      answer: "Free 요금제는 15곳 저장과 하루 10회 Savvy AI(AI 링크 추출 포함·무광고)를 무료로 제공합니다. Pro 요금제는 미국 기준 월 $6.99 또는 연 $39.99(연간 7일 무료 체험)로 무제한 저장과 AI를 지원합니다.",
+      answer: "Free 요금제는 50곳 저장과 하루 10회 Savvy AI(AI 링크 추출 포함·무광고)를 무료로 제공합니다. Pro 요금제는 미국 기준 월 $6.99 또는 연 $39.99(연간 7일 무료 체험)로 무제한 저장과 AI를 지원합니다.",
     },
     {
       question: "공개 맛집 지도는 협찬 게시물을 어떻게 걸러내나요?",
@@ -253,7 +253,7 @@ export const infoPages = {
       },
       {
         heading: "Pricing and user control",
-        text: "A list of places stays editable, and a suggestion is not a booking. Check current details with the original place or source before you go. Free keeps up to 15 saved places and 10 daily Savvy AI requests (zero ads), and Pro ($6.99/mo or $39.99/yr US base with a 7-day free trial) unlocks unlimited saved places and Savvy AI; AI place extraction is available on Free and is not a Pro-only feature. Savvy is available for iOS App Store Pre-Order and public TestFlight testing (see /earlyaccess and /support) plus the no-login browser workspace, with no Android app yet. Visit Contact for help and Savvy API documentation for the website's read-only agent access.",
+        text: "A list of places stays editable, and a suggestion is not a booking. Check current details with the original place or source before you go. Free keeps up to 50 saved places and 10 daily Savvy AI requests (zero ads), and Pro ($6.99/mo or $39.99/yr US base with a 7-day free trial) unlocks unlimited saved places and Savvy AI; AI place extraction is available on Free and is not a Pro-only feature. Savvy is available for iOS App Store Pre-Order and public TestFlight testing (see /earlyaccess and /support) plus the no-login browser workspace, with no Android app yet. Visit Contact for help and Savvy API documentation for the website's read-only agent access.",
       },
     ],
   },
@@ -323,7 +323,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "方案與使用者自主權",
-          text: "清單隨時可編輯，推薦點位不代表訂位，出發前請與原始店家確認最新資訊。Free 方案免費保存 15 個地點與每日 10 次 Savvy AI，Pro 解鎖無上限收藏與無限 AI（年訂享 7 天免費試用）；AI 地點擷取在 Free 方案即可使用，不鎖付費牆。Savvy 目前提供 iOS App Store 免費預購、公開 TestFlight 搶先試用（詳見 /earlyaccess 與 /support）以及免登入網頁工作區，尚無 Android 版本。",
+          text: "清單隨時可編輯，推薦點位不代表訂位，出發前請與原始店家確認最新資訊。Free 方案免費保存 50 個地點與每日 10 次 Savvy AI，Pro 解鎖無上限收藏與無限 AI（年訂享 7 天免費試用）；AI 地點擷取在 Free 方案即可使用，不鎖付費牆。Savvy 目前提供 iOS App Store 免費預購、公開 TestFlight 搶先試用（詳見 /earlyaccess 與 /support）以及免登入網頁工作區，尚無 Android 版本。",
         },
       ],
     },
@@ -389,7 +389,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "方案与用户自主权",
-          text: "清单随时可编辑，推荐点位不代表预订，出发前请与原始店家核实最新信息。Free 方案免费保存 15 个地点与每日 10 次 Savvy AI，Pro 解锁无限收藏与无限 AI（年订享 7 天免费试用）；AI 地点提取在 Free 方案即可使用，不设付费墙。Savvy 目前提供 iOS App Store 免费预订、公开 TestFlight 抢先试用（详见 /earlyaccess 与 /support）以及免登录网页工作区，暂未推出 Android 版本。",
+          text: "清单随时可编辑，推荐点位不代表预订，出发前请与原始店家核实最新信息。Free 方案免费保存 50 个地点与每日 10 次 Savvy AI，Pro 解锁无限收藏与无限 AI（年订享 7 天免费试用）；AI 地点提取在 Free 方案即可使用，不设付费墙。Savvy 目前提供 iOS App Store 免费预订、公开 TestFlight 抢先试用（详见 /earlyaccess 与 /support）以及免登录网页工作区，暂未推出 Android 版本。",
         },
       ],
     },
@@ -455,7 +455,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "料金プランとユーザー管理",
-          text: "リストはいつでも編集可能で、おすすめ表示は予約ではありません。お出かけ前に店舗の最新情報をご確認ください。Free プランは15件まで無料保存と1日10回の Savvy AI が利用でき、AIによるスポット抽出も無料枠で利用可能です。Pro プラン（年額7日間無料トライアル付き）では保存件数と Savvy AI が無制限になります。現在は iOS の App Store 予約注文・公開 TestFlight（/earlyaccess・/support）とブラウザ版ワークスペースに対応しており、Android 版は未提供です。",
+          text: "リストはいつでも編集可能で、おすすめ表示は予約ではありません。お出かけ前に店舗の最新情報をご確認ください。Free プランは50件まで無料保存と1日10回の Savvy AI が利用でき、AIによるスポット抽出も無料枠で利用可能です。Pro プラン（年額7日間無料トライアル付き）では保存件数と Savvy AI が無制限になります。現在は iOS の App Store 予約注文・公開 TestFlight（/earlyaccess・/support）とブラウザ版ワークスペースに対応しており、Android 版は未提供です。",
         },
       ],
     },
@@ -522,7 +522,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         },
         {
           heading: "요금제와 사용자 제어권",
-          text: "저장 목록은 언제든 편집할 수 있으며 추천 장소는 예약이 아니므로 방문 전 최신 정보를 확인해 주세요. Free 요금제는 최대 15곳 무료 저장과 하루 10회 Savvy AI를 제공하며 AI 장소 추출도 무료로 이용할 수 있습니다. Pro(연간 7일 무료 체험 포함)는 무제한 저장과 AI를 지원합니다. 현재 iOS App Store 사전 예약·공개 TestFlight(/earlyaccess · /support)와 로그인 없는 웹 워크스페이스를 지원하며 Android 앱은 준비 중입니다.",
+          text: "저장 목록은 언제든 편집할 수 있으며 추천 장소는 예약이 아니므로 방문 전 최신 정보를 확인해 주세요. Free 요금제는 최대 50곳 무료 저장과 하루 10회 Savvy AI를 제공하며 AI 장소 추출도 무료로 이용할 수 있습니다. Pro(연간 7일 무료 체험 포함)는 무제한 저장과 AI를 지원합니다. 현재 iOS App Store 사전 예약·공개 TestFlight(/earlyaccess · /support)와 로그인 없는 웹 워크스페이스를 지원하며 Android 앱은 준비 중입니다.",
         },
       ],
     },

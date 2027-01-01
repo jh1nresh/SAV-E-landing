@@ -3,6 +3,7 @@ import metro from "./app/metro/metro.public.json";
 import editorial from "./lib/editorial.public.json";
 import {
   DUPLICATE_TRAVEL_CANONICAL_REDIRECTS,
+  LEGACY_GUIDE_TRAVEL_REDIRECTS,
   STATION_POST_CANONICAL_REDIRECTS,
 } from "./lib/canonical-redirects.mjs";
 
@@ -18,6 +19,7 @@ const nextConfig: NextConfig = {
     root: __dirname,
   },
   outputFileTracingIncludes: {
+    "/earlyaccess": ["./public/landing/index.html"],
     "/api/v1/places/*": ["./lib/places-directory.public.json.gz"],
     "/api/mcp": ["./lib/places-directory.public.json.gz"],
     "/place/[slug]": [
@@ -58,6 +60,16 @@ const nextConfig: NextConfig = {
             })),
           );
         }),
+      ),
+      // Consolidate legacy /zh-tw/guides/* slugs that moved under /zh-tw/travel/*.
+      ...Object.entries(LEGACY_GUIDE_TRAVEL_REDIRECTS).flatMap(([slug, dest]) =>
+        ["", ".md"].flatMap((format) =>
+          ["", "/"].map((slash) => ({
+            source: `/zh-tw/guides/${slug}${format}${slash}`,
+            destination: `${dest}${format}`,
+            statusCode: 301,
+          })),
+        ),
       ),
       // Consolidate the 25 station-overlapping Threads mirrors into canonical /metro/[slug] hubs.
       // Protected thematic non-station listicles (26 posts) stay live under /zh-tw/posts/*.

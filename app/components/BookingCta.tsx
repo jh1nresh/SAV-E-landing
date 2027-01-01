@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import {
   getAffiliatesForPage,
   type AffiliateItem,
@@ -5,6 +6,7 @@ import {
   type AffiliateMerchant,
   type AffiliateSurface,
 } from "../../lib/affiliates";
+import { buildAffiliateOutboundHref } from "../../lib/affiliate-outbound.mjs";
 import { pickLang } from "../site";
 import AffiliateClickTracker from "./AffiliateClickTracker";
 import "./booking-cta.css";
@@ -16,6 +18,10 @@ export type BookingCtaProps = {
   locale?: AffiliateLocale;
   variant?: "card" | "pill" | "footer";
   subIdPrefix?: string;
+  offers?: AffiliateItem[];
+  ticketPill?: { subId: string; intro: React.ReactNode; label: string };
+  showReassurance?: boolean;
+  featuredMerchant?: AffiliateMerchant;
 };
 
 type ExtendedAffiliateItem = AffiliateItem & {
@@ -142,15 +148,34 @@ export default function BookingCta({
   locale = "zh-Hant",
   variant = "card",
   subIdPrefix,
+  offers,
+  ticketPill,
+  showReassurance = true,
+  featuredMerchant,
 }: BookingCtaProps) {
-  const items = getAffiliatesForPage(surface, slug, {
+  const items = offers ?? getAffiliatesForPage(surface, slug, {
     locale,
     ...(subIdPrefix ? { subIdPrefix } : {}),
   }) as ExtendedAffiliateItem[];
   if (items.length === 0) return null;
 
+  if (featuredMerchant) {
+    const item = items.find(offer => offer.merchant === featuredMerchant);
+    if (!item) return null;
+    return (
+      <div className="guide-action">
+        <a className="guide-button" href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })} target="_blank" rel="nofollow sponsored noopener noreferrer"
+          data-affiliate-subid={item.subId} data-affiliate-merchant={item.merchant}
+          data-affiliate-surface={surface} data-affiliate-slug={slug}
+          data-affiliate-variant="featured" data-affiliate-position={0} data-affiliate-label={item.label}>
+          {title ?? item.label} ↗
+        </a>
+        <small>{item.merchantLabel} · {pickLang(DISCLOSURE, locale)}</small>
+      </div>
+    );
+  }
   const heading = title ?? DEFAULT_TITLES[locale][surface];
-  const headingId = `booking-cta-${surface}-${slug}-${locale}-${variant}`.replace(/[^a-zA-Z0-9_-]/g, "-");
+  const headingId = `booking-cta-${surface}-${slug}-${locale}-${variant}${subIdPrefix ? `-${subIdPrefix}` : ""}`.replace(/[^a-zA-Z0-9_-]/g, "-");
   const hasExplicitPrimary = items.some((item) => item.primary === true);
 
   const primaryIndex = hasExplicitPrimary
@@ -174,9 +199,11 @@ export default function BookingCta({
         <h2 className="booking-cta__title" id={headingId}>
           {heading}
         </h2>
-        <span className="booking-cta__reassurance">
-          {pickLang(REASSURANCE, locale)}
-        </span>
+        {showReassurance && (
+          <span className="booking-cta__reassurance">
+            {pickLang(REASSURANCE, locale)}
+          </span>
+        )}
       </div>
 
       {variant === "pill" ? (
@@ -188,7 +215,8 @@ export default function BookingCta({
             const actionText =
               item.ctaText?.trim() || fallbackCtaText(item.merchant, locale);
 
-            return (
+            const ticket = ticketPill?.subId === item.subId ? ticketPill : undefined;
+            const link = (
               <a
                 key={item.subId}
                 className={
@@ -196,7 +224,7 @@ export default function BookingCta({
                     ? "booking-cta__pill booking-cta__pill--primary"
                     : "booking-cta__pill"
                 }
-                href={item.href}
+                href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })}
                 target="_blank"
                 rel="nofollow sponsored noopener noreferrer"
                 data-affiliate-subid={item.subId}
@@ -212,12 +240,21 @@ export default function BookingCta({
                     {pickLang(TOP_PICK, locale)}
                   </span>
                 )}
-                <span className="booking-cta__pill-label">{item.label}</span>
-                <span className="booking-cta__pill-action">
-                  {actionText} <span aria-hidden="true">↗</span>
-                </span>
+                {ticket ? (
+                  <span className="booking-cta__ticket">{ticket.label} <span aria-hidden="true">↗</span></span>
+                ) : (
+                  <>
+                    <span className="booking-cta__pill-label">{item.label}</span>
+                    <span className="booking-cta__pill-action">
+                      {actionText} <span aria-hidden="true">↗</span>
+                    </span>
+                  </>
+                )}
               </a>
             );
+            return ticket
+              ? <Fragment key={item.subId}>{ticket.intro}{link}</Fragment>
+              : link;
           })}
         </div>
       ) : (
@@ -237,7 +274,7 @@ export default function BookingCta({
                     ? "booking-cta__item booking-cta__item--primary"
                     : "booking-cta__item"
                 }
-                href={item.href}
+                href={buildAffiliateOutboundHref({ href: item.href, merchant: item.merchant, subId: item.subId })}
                 target="_blank"
                 rel="nofollow sponsored noopener noreferrer"
                 data-affiliate-subid={item.subId}

@@ -7,6 +7,7 @@ import type {
   SocialPlatform,
   UnbiasedConsensusData,
 } from "../../lib/social-places";
+import { resolvePublicSourceHref } from "../../lib/social-places-filter.mjs";
 import { pickLang, type SiteLang } from "../site";
 import { useSiteLang } from "../SiteChrome";
 import PlaceFeedbackStrip from "./PlaceFeedbackStrip";
@@ -428,16 +429,27 @@ export default function UnbiasedConsensus({
               </span>
               {verifiedLinks.map((link) => {
                 const platformText = resolvePlatformLabel(link, activeLang);
-                return (
+                const sourceHref = resolvePublicSourceHref(
+                  link.canonical_url,
+                  link.savvy_place_id || savvyPlaceId,
+                );
+                return sourceHref ? (
                   <a
                     key={link.link_id || link.canonical_url}
                     className="consensus-source-inline"
-                    href={link.canonical_url}
+                    href={sourceHref}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
                     {link.creator_handle} ({platformText}) ↗
                   </a>
+                ) : (
+                  <span
+                    key={link.link_id || link.canonical_url}
+                    className="consensus-source-inline"
+                  >
+                    {link.creator_handle} ({platformText})
+                  </span>
                 );
               })}
             </div>
@@ -536,6 +548,10 @@ export default function UnbiasedConsensus({
                 >
                   {verifiedLinks.map((link) => {
                     const platformText = resolvePlatformLabel(link, activeLang);
+                    const sourceHref = resolvePublicSourceHref(
+                      link.canonical_url,
+                      link.savvy_place_id || savvyPlaceId,
+                    );
                     return (
                       <div className="consensus-source" key={link.link_id || link.canonical_url}>
                         <div className="consensus-source__top">
@@ -565,14 +581,16 @@ export default function UnbiasedConsensus({
                           </span>
                         </div>
                         <p className="consensus-source__quote">「{link.evidence_quote}」</p>
-                        <a
-                          className="consensus-source__link"
-                          href={link.canonical_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {formatReadOriginal(platformText, activeLang)}
-                        </a>
+                        {sourceHref && (
+                          <a
+                            className="consensus-source__link"
+                            href={sourceHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {formatReadOriginal(platformText, activeLang)}
+                          </a>
+                        )}
                       </div>
                     );
                   })}

@@ -1,3 +1,4 @@
+import ReaderTitle from "./ReaderTitle";
 import SectionMark from "./SectionMark";
 import TravelShelf from "./TravelShelf";
 import { notFound } from "next/navigation";
@@ -27,9 +28,11 @@ import {
   type TravelLocale,
 } from "../zh-tw/travel/content";
 import {
+  getAffiliatesForPage,
   getTravelMerchantLink,
   resolveAffiliateParagraphLink,
 } from "../../lib/affiliates";
+import { buildAffiliateOutboundHref } from "../../lib/affiliate-outbound.mjs";
 import DetailCover from "./DetailCover";
 import { getTravelCover } from "../../lib/editorial-covers";
 import { DUPLICATE_TRAVEL_CANONICAL_REDIRECTS } from "../../lib/canonical-redirects.mjs";
@@ -1015,6 +1018,18 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
   }
   const encodedSwiftList =
     mappablePlaces.length >= 1 ? encodeGuideToSwiftListUrl(guide, SITE_ORIGIN) : null;
+  const showPixarOffers = guide.slug === "kaohsiung-mundo-pixar" && locale === "zh-Hant";
+  const heroOffers = showPixarOffers
+    ? getAffiliatesForPage("travel", guide.slug, { locale, subIdPrefix: "hero" })
+        .filter(item => item.primary || item.subId.endsWith("_klook_ticket_top"))
+    : [];
+  const ticket = heroOffers.find(item => item.subId.endsWith("_klook_ticket_top"));
+  const scene = showPixarOffers && guide.images?.find(image => image.src.endsWith("/05.webp"));
+  const prices = showPixarOffers && guide.sections[0]?.table?.rows.flatMap(([label, price]) => {
+    const day = label.match(/^展期(平日|假日)全票/)?.[1];
+    const amount = price?.match(/^Klook NT\$([\d,]+)｜/)?.[1];
+    return day && amount ? [{ day, amount }] : [];
+  });
   const merchantOpts = { locale } as const;
   let paragraphAffiliateCounter = 0;
 
@@ -1026,8 +1041,40 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
         <header className="guide-header">
           <div className="detail-intro">
           <p className="guide-eyebrow">{content.region} · {content.city}</p>
-          <h1 className="guide-title">{content.title}</h1>
+          <h1 className="guide-title"><ReaderTitle title={content.title} /></h1>
           <p className="guide-lead">{content.description}</p>
+          {scene && (
+            <figure className="exhibit-scene">
+              <img src={scene.src} width={scene.width} height={scene.height} alt="皮克斯世界巡迴展的腦筋急轉彎展區" />
+              <figcaption>Mundo Pixar · 高雄站</figcaption>
+            </figure>
+          )}
+          {showPixarOffers && (
+            <BookingCta
+              surface="travel"
+              slug={guide.slug}
+              locale={locale}
+              title="看展與順遊票券"
+              subIdPrefix="hero"
+              variant="pill"
+              showReassurance={false}
+              offers={heroOffers}
+              ticketPill={ticket ? {
+                subId: ticket.subId,
+                label: "選皮克斯展日期與入場時段",
+                intro: prices && prices.length === 2 && (
+                  <div className="exhibit-prices">
+                    <dl>
+                      {prices.map(({ day, amount }) => (
+                        <div key={day}><dt>{day}全票</dt><dd>NT$ <strong>{amount}</strong></dd></div>
+                      ))}
+                    </dl>
+                    <a href="#section-1">優待票與免票</a>
+                  </div>
+                ),
+              } : undefined}
+            />
+          )}
           <p className="guide-small">
             {ui.bylinePrefix}
             <time dateTime={guide.date}>{guide.date}</time>
@@ -1045,7 +1092,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
             </p>
           ) : null}
           </div>
-          <DetailCover cover={getTravelCover(guide.slug, guide.region, guide.city)} locale={locale} />
+          {!scene && <DetailCover cover={getTravelCover(guide.slug, guide.region, guide.city)} locale={locale} />}
         </header>
         <div className="reading-layout">
         <nav className="guide-toc" aria-label={ui.tocAria}>
@@ -1104,7 +1151,8 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
           surface="travel"
           slug={guide.slug}
           locale={locale}
-          title={ui.pillCtaTitle(content.city)}
+          showReassurance={!showPixarOffers}
+          title={showPixarOffers ? "高雄展覽館周邊住宿與順遊票券" : ui.pillCtaTitle(content.city)}
           variant="pill"
           subIdPrefix="top"
         />
@@ -1182,7 +1230,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                       {ticketHref && ticketLabel && placeMerchant ? (
                         <a
                           className="guide-place-ticket"
-                          href={ticketHref}
+                          href={buildAffiliateOutboundHref({ href: ticketHref, merchant: placeMerchant, subId: ticketSubId })}
                           target="_blank"
                           rel="nofollow sponsored noopener noreferrer"
                           data-affiliate-subid={ticketSubId}
@@ -1234,7 +1282,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                         <span key={href}>
                           {" "}
                           <a
-                            href={resolved.href}
+                            href={buildAffiliateOutboundHref({ href: resolved.href, merchant: resolved.merchant, subId: resolved.subId })}
                             target="_blank"
                             rel="nofollow sponsored noopener noreferrer"
                             data-affiliate-subid={resolved.subId}
@@ -1289,7 +1337,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                               <th scope="row">
                                 {merchantLink ? (
                                   <a
-                                    href={merchantLink.href}
+                                    href={buildAffiliateOutboundHref({ href: merchantLink.href, merchant: merchantLink.merchant, subId: merchantLink.subId })}
                                     target="_blank"
                                     rel="nofollow sponsored noopener noreferrer"
                                     data-affiliate-subid={merchantLink.subId}
@@ -1314,7 +1362,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                                   {merchantLink ? (
                                     <a
                                       className="guide-table-cta"
-                                      href={merchantLink.href}
+                                      href={buildAffiliateOutboundHref({ href: merchantLink.href, merchant: merchantLink.merchant, subId: merchantLink.subId })}
                                       target="_blank"
                                       rel="nofollow sponsored noopener noreferrer"
                                       data-affiliate-subid={merchantLink.subId}
@@ -1358,7 +1406,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
           </section>
         ) : null}
         <aside className="guide-next" aria-label={ui.nextAria}>
-          <h2>{ui.nextHeading}</h2>
+          <h2>{showPixarOffers ? "把展場和想吃的店存進同一張地圖" : ui.nextHeading}</h2>
           <p>{ui.nextBody}</p>
           <div className="food-map-actions">
             <a
@@ -1390,6 +1438,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
         locale={locale}
         title={ui.cardCtaTitle(content.city)}
         variant="card"
+        showReassurance={!showPixarOffers}
         subIdPrefix="bottom"
       />
       <nav className="guide-related" aria-label={ui.relatedAria}>

@@ -15,13 +15,29 @@ export const postPath = (post: Pick<ThreadPost, "slug">) => `${POSTS_ROOT}/${pos
 export const STATION_POST_REDIRECTS: Readonly<Record<string, string>> = STATION_POST_CANONICAL_REDIRECTS;
 
 export const POST_SEO_OVERRIDES: Readonly<
-  Record<string, { title: string; description: string; tldr?: string; metroLinks?: readonly { href: string; label: string }[] }>
+  Record<
+    string,
+    {
+      title: string;
+      description: string;
+      tldr?: string;
+      updatedAt?: string;
+      ideaId?: string;
+      ctaHint?: string;
+      ctaIntent?: string;
+      metroLinks?: readonly { href: string; label: string }[];
+    }
+  >
 > = {
   "taipei-lamb-hot-pot-top-6": {
-    title: "2026 台北羊肉爐推薦 6 家｜下港吔・車庫・莫宰羊紅燒＆清燉必吃清單",
+    title: "2026 台北羊肉爐推薦 6 家｜下港吔紅燒 vs 林家蔬菜・訂位與捷運地址",
     description:
-      "台北羊肉爐吃哪家？精選 6 家在地激推名店：吉林路下港吔、林家、預約制車庫羊肉爐、莫宰羊、阿財與萬華義村，紅燒／清燉蔬菜湯底差異、捷運站與完整地址一次看。",
-    tldr: "台北吃羊肉爐首選 6 家實測清單：重口味紅燒湯底先收吉林路下港吔、林家與預約制車庫羊肉爐；偏好清甜不燥蔬菜清燉湯底選阿財與莫宰羊；萬華老字號推義村。6 家湯底差異、完整門牌與捷運順遊攻略一次對照。",
+      "台北羊肉爐怎麼選？吉林路下港吔（286號）紅燒湯頭 vs 林家（327號）蔬菜湯底，附合江街車庫羊肉爐預約提醒，與莫宰羊、阿財、萬華義村完整地址和鄰近捷運站。",
+    tldr: "台北吉林路吃羊肉爐先分湯頭：濃郁紅燒選 286 號下港吔，清爽蔬菜湯底走去 327 號林家；要去合江街巷內車庫羊肉爐記得先預約。下面 6 家都附完整地址與鄰近捷運站。",
+    updatedAt: "2026-12-28",
+    ideaId: "gsc2612_lamb_pot",
+    ctaHint: "聚餐前先把這 6 家羊肉爐存進 Savvy 地圖，到現場直接看預約提醒與地址。",
+    ctaIntent: "收藏台北羊肉爐 6 家",
     metroLinks: [
       { href: "/metro/xingtian-temple", label: "行天宮站美食攻略（近下港吔・林家）" },
       { href: "/metro/nanjing-fuxing", label: "南京復興站美食攻略（近莫宰羊・車庫）" },
@@ -29,10 +45,14 @@ export const POST_SEO_OVERRIDES: Readonly<
     ],
   },
   "taipei-sesame-oil-chicken-top-6": {
-    title: "2026 台北麻油雞推薦 6 家｜阿男・環記・阿圖雞腿湯價位、公休與地址",
+    title: "台北麻油雞推薦 6 家｜阿男雞腿湯、環記、阿圖麵線價格比較",
     description:
-      "台北麻油雞必吃哪幾家？實測整理南機場必比登阿男（150元起）、寧夏環記、林森北阿圖、麗姐、遼寧阿柱與民生東全記，6 家雞腿湯價格、公休日與捷運步行路線一次看。",
-    tldr: "台北天冷必喝 6 家麻油雞名店：必比登人氣王選南機場阿男（雞塊 150／雞腿 180，週一休）、寧夏夜市吃環記（230 元）、林森北宵夜吃阿圖（雞湯加麵線 180 元），另收錄麗姐、阿柱與全記價格與公休提醒。",
+      "台北麻油雞一碗多少錢？南機場阿男雞塊湯 150 元、雞腿湯 180 元（週一休），寧夏環記麻油雞 230 元，林森北路阿圖雞湯加麵線 180 元。另附麗姐、阿柱與全記地址。",
+    tldr: "預算 180 元，想喝雞腿湯選南機場阿男（週一公休），想配麵線選林森北路阿圖；逛寧夏夜市可到寧夏路 44 號吃環記（230 元）。下列為公開食記參考價（阿柱雞腿湯為舊菜單價），出發前可先核對現場。",
+    updatedAt: "2026-12-28",
+    ideaId: "gsc2612_sesame_chk",
+    ctaHint: "把這 6 家麻油雞與公休日存進 Savvy 地圖，天冷想喝熱湯直接挑最近一家。",
+    ctaIntent: "收藏台北麻油雞 6 家",
     metroLinks: [
       { href: "/metro/shuanglian", label: "雙連站美食攻略（步行可達寧夏環記）" },
       { href: "/metro/xingtian-temple", label: "行天宮站美食攻略（近林森北・民生東）" },
@@ -40,10 +60,14 @@ export const POST_SEO_OVERRIDES: Readonly<
     ],
   },
   "taipei-ginger-duck-hot-pot-top-6": {
-    title: "2026 台北薑母鴨必吃 6 家｜老主顧炭燒紅蟳・鴨味仔炭火地址清單",
+    title: "2026 台北薑母鴨推薦 6 家｜老主顧炭燒紅蟳、鴨味仔炭火地址比較",
     description:
-      "2026 台北薑母鴨推薦 6 家：老主顧炭燒紅蟳薑母鴨、萬華鴨味仔炭火、南港阿和師、帝王食補世貿店、松山五吉火鍋城與士林侯薑母鴨完整地址。",
-    tldr: "台北約吃薑母鴨先收這 6 家：想吃澎湃紅蟳薑母鴨選中山老主顧與松山五吉；偏愛傳統炭火濃香選萬華鴨味仔；東區南港選阿和師與帝王食補；士林在地推侯薑母鴨。",
+      "台北薑母鴨吃哪家？想點紅蟳薑母鴨看中山老主顧、松山五吉，偏好炭火濃香看萬華鴨味仔；另整理南港阿和師、帝王食補世貿店與士林侯薑母鴨完整地址與鄰近捷運站。",
+    tldr: "台北吃薑母鴨先分湯頭與配料：想點紅蟳薑母鴨選中山民權東路老主顧或松山五吉；偏愛傳統炭火濃香選萬華鴨味仔；東區南港選阿和師與帝王食補世貿店，士林區可選侯薑母鴨。",
+    updatedAt: "2026-12-28",
+    ideaId: "gsc2612_ginger_duck",
+    ctaHint: "把這 6 家薑母鴨存進 Savvy 地圖，天冷約聚餐直接找最近的一家。",
+    ctaIntent: "收藏台北薑母鴨 6 家",
     metroLinks: [
       { href: "/metro/xingtian-temple", label: "行天宮站美食攻略（近民權東路老主顧）" },
       { href: "/metro/longshan-temple", label: "龍山寺站美食攻略（近萬華鴨味仔）" },
@@ -126,6 +150,16 @@ export const sourceOnlyPosts = [...new Map(stationThreads
 const dateFormatter = new Intl.DateTimeFormat("zh-TW", {
   year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Taipei",
 });
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function postUpdatedAt(post: Pick<ThreadPost, "slug" | "date">): string {
+  const updated = POST_SEO_OVERRIDES[post.slug]?.updatedAt;
+  if (updated && ISO_DATE_RE.test(updated) && (!ISO_DATE_RE.test(post.date) || updated >= post.date)) {
+    return updated;
+  }
+  return post.date;
+}
 
 export function postDate(date: string) {
   return dateFormatter.format(new Date(date));
