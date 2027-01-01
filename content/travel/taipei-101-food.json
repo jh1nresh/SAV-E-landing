@@ -1,0 +1,267 @@
+{
+  "slug": "taipei-101-food",
+  "stationSlug": "taipei-101-world-trade-center",
+  "title": "台北 101 附近吃什麼？除了鼎泰豐之外的 6 間餐廳與在地小吃完整指南",
+  "region": "台灣",
+  "city": "台北",
+  "date": "2027-01-01",
+  "description": "不想在台北 101 排鼎泰豐？整理高空景觀大餐（饗 A Joy、捌伍添第 85TD）、鄰近百貨中價位（永心鳳茶微風南山、燒肉中山）與南側吳興街／莊敬路平價在地美食（穆記牛肉麵、陳根找茶），含地址與捷運步行分鐘。",
+  "tldr": [
+    "想邊吃邊看信義區高空景觀，選台北 101 86F「饗 A Joy」或 85F「捌伍添第 85TD」（皆需提前訂位，預算高）。",
+    "不想大排長龍又想在冷氣百貨內吃得有質感，步行 5 分鐘內可選微風南山 2F「永心鳳茶奶茶專門所」或 ATT 4 FUN 10F「燒肉中山」。",
+    "預算有限想吃台北在地味道，從台北 101／世貿站 2 號出口往南走 8 分鐘到吳興街與莊敬路一帶，直攻「穆記牛肉麵」或早餐名店「陳根找茶」。"
+  ],
+  "places": [
+    {
+      "name": "饗 A Joy（台北 101 86 樓）",
+      "nameEn": "A Joy (Taipei 101, 86F)",
+      "localName": "饗 A Joy",
+      "localAddress": "台北市信義區信義路五段7號86樓",
+      "metro": "捷運淡水信義線台北 101／世貿站 4 號出口步行約 3 分鐘（辦公大樓入口報到）",
+      "metroEn": "MRT Red Line Taipei 101 / World Trade Center Exit 4 (~3-min walk; office tower lobby check-in)",
+      "category": "高空景觀・奢華自助餐",
+      "categoryEn": "High-Altitude · Splurge Buffet",
+      "curation": "台北 101 86 樓的高端景觀 Buffet，以台灣山海風土與海鮮吧（龍蝦、干貝、鮑魚等）為主打，搭配整片落地窗市景；價格高且極搶手，務必提前上網訂位。",
+      "curationEn": "Taipei 101's 86th-floor luxury buffet showcasing panoramic skyline views and elevated Taiwanese seafood stations. Book well in advance online.",
+      "mapHref": "https://maps.apple.com/?q=%E9%A5%97%20A%20Joy%20%E5%8F%B0%E5%8C%97101",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "捌伍添第 85TD（台北 101 85 樓）",
+      "nameEn": "85TD (Taipei 101, 85F)",
+      "localName": "捌伍添第 85TD",
+      "localAddress": "台北市信義區信義路五段7號85樓",
+      "metro": "捷運淡水信義線台北 101／世貿站 4 號出口步行約 3 分鐘（辦公大樓入口報到）",
+      "metroEn": "MRT Red Line Taipei 101 / World Trade Center Exit 4 (~3-min walk; office tower lobby check-in)",
+      "category": "高空景觀・精緻中菜／米其林推薦",
+      "categoryEn": "High-Altitude · Upscale Chinese",
+      "curation": "位於台北 101 85 樓的高空粵菜與中式料理餐廳，主打精緻燒臘、燉湯與海鮮菜色，適合慶生、商務聚餐或想在 101 內安靜享用桌菜的旅人。",
+      "curationEn": "Upscale Cantonese and Chinese dining on the 85th floor of Taipei 101 with sweeping city views—ideal for special occasions or a calmer seated alternative to crowded buffets.",
+      "mapHref": "https://maps.apple.com/?q=%E6%8D%8C%E4%BC%8D%E6%B7%BB%E7%AC%AC%2085TD%20%E5%8F%B0%E5%8C%97101",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "永心鳳茶奶茶專門所（微風南山店）",
+      "nameEn": "Yonshin Milktea Mansion (Breeze Nan Shan, 2F)",
+      "localName": "永心鳳茶奶茶專門所 微風南山店",
+      "localAddress": "台北市信義區松智路17號 微風南山2樓",
+      "metro": "捷運台北 101／世貿站 4 號出口步行約 5 分鐘（微風南山 2 樓）",
+      "metroEn": "MRT Taipei 101 / World Trade Center Exit 4 (~5-min walk; Breeze Nan Shan 2F)",
+      "category": "百貨中價位・台味套餐與鍋煮奶茶",
+      "categoryEn": "Nearby Mall · Modern Taiwanese Sets",
+      "curation": "緊鄰台北 101 的台式復古茶餐廳，主打台味主食套餐（炸豬排、剝皮辣椒雞等）搭配招牌鍋煮奶茶與冷泡台灣茶；想吃台菜又不想等鼎泰豐時最穩妥。",
+      "curationEn": "Stylish retro-Taiwanese tea house directly across from Taipei 101 serving comforting Taiwanese rice sets alongside signature pot-brewed milk teas and cold-brew oolong.",
+      "mapHref": "https://maps.apple.com/?q=%E6%B0%B8%E5%BF%83%E9%B3%B3%E8%8C%B6%E5%A5%B6%E8%8C%B6%E5%B0%88%E9%96%80%E6%89%80%20%E5%BE%AE%E9%A2%A8%E5%8D%97%E5%B1%B1",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "燒肉中山（台北信義店）",
+      "nameEn": "Yakiniku Zonzen (ATT 4 FUN, 10F)",
+      "localName": "燒肉中山 台北信義店",
+      "localAddress": "台北市信義區松壽路12號 ATT 4 FUN 10樓",
+      "metro": "捷運台北 101／世貿站 4 號出口步行約 6 分鐘（ATT 4 FUN 10 樓）",
+      "metroEn": "MRT Taipei 101 / World Trade Center Exit 4 (~6-min walk; ATT 4 FUN 10F)",
+      "category": "百貨中價位・日式燒肉／夜景",
+      "categoryEn": "Nearby Mall · Japanese Yakiniku",
+      "curation": "信義區人氣極高的日式燒肉，由專人代烤，雙人套餐肉量與和牛品質口碑穩定，高樓層部分座位還能遠眺台北 101，建議提前線上訂位。",
+      "curationEn": "Popular grilled-meat spot on the 10th floor of ATT 4 FUN with staff-tended grilling, generous wagyu sets for two, and partial Taipei 101 views. Reserve ahead.",
+      "mapHref": "https://maps.apple.com/?q=%E7%87%92%E8%82%89%E4%B8%AD%E5%B1%B1%20ATT%204%20FUN",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "穆記牛肉麵（吳興街）",
+      "nameEn": "Mu Ji Beef Noodles (Wuxing St)",
+      "localName": "穆記小吃牛肉麵館",
+      "localAddress": "台北市信義區吳興街239號",
+      "metro": "捷運台北 101／世貿站 2 號出口往吳興街步行約 8 分鐘",
+      "metroEn": "MRT Taipei 101 / World Trade Center Exit 2 (~8-min walk south toward Wuxing St)",
+      "category": "南側平價在地・經典牛肉麵",
+      "categoryEn": "South-Side Local · Classic Beef Noodles",
+      "curation": "避開信義區百貨溢價最直接的在地老店，以紅燒與清燉牛肉麵、搭配現煎酥香斤餅包牛肉聞名，翻桌快且價格比商場親民許多。",
+      "curationEn": "Beloved neighborhood beef-noodle shop on Wuxing Street south of Taipei 101—skip mall markups for rich braised or clear beef broth and crisp scallion pancake beef rolls.",
+      "mapHref": "https://maps.apple.com/?q=%E7%A9%86%E8%A8%98%E7%89%9B%E8%82%89%E9%BA%B5%20%E5%90%B3%E8%88%88%E8%A1%97239%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    },
+    {
+      "name": "陳根找茶（莊敬路）",
+      "nameEn": "Chen Gen Zhao Cha (Zhuangjing Rd)",
+      "localName": "陳根找茶",
+      "localAddress": "台北市信義區莊敬路391巷7號",
+      "metro": "捷運台北 101／世貿站 2 號出口步行約 8 分鐘",
+      "metroEn": "MRT Taipei 101 / World Trade Center Exit 2 (~8-min walk south to Zhuangjing Rd)",
+      "category": "南側平價在地・脆皮蛋餅早午餐",
+      "categoryEn": "South-Side Local · Crispy Egg Crepe Breakfast",
+      "curation": "信義區傳奇在地早餐店，必點乾煎無油脆皮蛋餅（乳酪、火腿等口味）與法式吐司配奶茶；適合早起逛完四四南村或象山步道後來吃。",
+      "curationEn": "Cult-favorite Taipei breakfast spot tucked in a Zhuangjing Road lane, famous for dry-griddled crispy Taiwanese egg crepes (dan bing), French toast, and milk tea.",
+      "mapHref": "https://maps.apple.com/?q=%E9%99%B3%E6%A0%B9%E6%89%BE%E8%8C%B6%20%E8%8E%8A%E6%95%AC%E8%B7%AF391%E5%B7%B77%E8%99%9F",
+      "mapLabel": "Apple 地圖查看位置",
+      "mapLabelEn": "Open in Apple Maps"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "台北 101 周邊用餐怎麼選？三層價格帶決策表",
+      "paragraphs": [
+        {
+          "text": "台北 101 館內的鼎泰豐尖峰時段常需久候，其實只要往樓上走、過馬路進鄰近百貨，或從 2 號出口往南步行 8 分鐘進吳興街生活圈，就能依預算快速找到更合適的選擇："
+        }
+      ],
+      "table": {
+        "caption": "台北 101 周邊三大價格帶餐廳比較表（不含鼎泰豐）",
+        "columns": [
+          "類型與預算帶",
+          "代表店家",
+          "位置／交通",
+          "適合情境"
+        ],
+        "rows": [
+          [
+            "高空景觀／大餐（需訂位）",
+            "饗 A Joy（86F）、捌伍添第 85TD（85F）",
+            "台北 101 辦公大樓入口報到搭梯",
+            "慶生、觀景、一次體驗高空信義區天際線"
+          ],
+          [
+            "館內與鄰近百貨中價位",
+            "永心鳳茶（微風南山 2F）、燒肉中山（ATT 4 FUN 10F）、養心茶樓mini（101 B1）、小小樹食（微風南山 6F）",
+            "捷運台北 101／世貿站 4 號出口步行 3–6 分鐘",
+            "吹冷氣舒適用餐、台菜／燒肉／蔬食皆有"
+          ],
+          [
+            "南側平價在地小吃",
+            "穆記牛肉麵（吳興街）、陳根找茶（莊敬路）、開囍滷肉專賣店（莊敬路）",
+            "捷運台北 101／世貿站 2 號出口往南步行 8–9 分鐘",
+            "避開觀光客溢價，快速吃道地牛肉麵、蛋餅、滷肉飯"
+          ],
+          [
+            "最快速備案",
+            "台北 101 B1 美食街",
+            "捷運 4 號出口連通道直達",
+            "單人快吃、雨天不出站、不限用餐時段"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "不想排隊怎麼走最順？避開人潮的小技巧",
+      "paragraphs": [
+        {
+          "text": "若目標是高空景觀餐廳（饗 A Joy、捌伍添第 85TD），記得不要排購物中心電梯，須由信義路五段側的「台北 101 辦公大樓」大廳報到換證搭專屬電梯上樓；若想吃平價在地美食，直接從捷運「2 號出口」往莊敬路與吳興街走，會瞬間離開百貨觀光人潮，順道還能經過四四南村拍照。"
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "q": "除了鼎泰豐，台北 101 館內還有哪些推薦餐廳？",
+      "a": "高空景觀可選 86F「饗 A Joy」自助餐或 85F「捌伍添第 85TD」粵菜中餐廳（皆建議提前訂位）；B1 美食街也有「養心茶樓mini」蔬食港點與多間台日平價櫃位，翻桌速度比鼎泰豐快很多。"
+    },
+    {
+      "q": "台北 101 附近有平價在地小吃嗎？",
+      "a": "有。從捷運台北 101／世貿站 2 號出口往南步行約 8–9 分鐘進入吳興街與莊敬路商圈，就能吃到「穆記牛肉麵」、「開囍滷肉專賣店」與早餐名店「陳根找茶」，價格與氛圍都比百貨商場親民許多。"
+    },
+    {
+      "q": "去饗 A Joy 或 85TD 應該從哪個入口進去？",
+      "a": "高空餐廳位於台北 101 辦公大樓高樓層，須由「信義路五段 7 號辦公大樓入口」於 1 樓接待處報到後搭乘專用電梯上樓，與一般購物中心入口不同，建議預留 10–15 分鐘報到時間。"
+    }
+  ],
+  "en": {
+    "title": "Where to Eat Near Taipei 101 Besides Din Tai Fung (2027 Guide)",
+    "region": "Taiwan",
+    "city": "Taipei",
+    "description": "Skip the Din Tai Fung queue at Taipei 101. Compare high-altitude splurge dining (A Joy 86F, 85TD 85F), nearby mall favorites (Yonshin Milktea Mansion, Yakiniku Zonzen, Yang Shin Mini), and casual local eats south on Wuxing St & Zhuangjing Rd (Mu Ji Beef Noodles, Chen Gen Zhao Cha).",
+    "tldr": [
+      "For skyline views and a special-occasion splurge inside Taipei 101, book A Joy (86F luxury buffet) or 85TD (85F upscale Cantonese/Chinese)—check in via the office tower lobby on Xinyi Rd.",
+      "For comfortable mid-range dining without the Din Tai Fung wait, walk 3–6 minutes to Yonshin Milktea Mansion (Breeze Nan Shan 2F), Yakiniku Zonzen (ATT 4 FUN 10F), Yang Shin Tea House Mini (101 B1), or Little Tree Food (Breeze Nan Shan 6F).",
+      "For authentic Taipei neighborhood prices, exit MRT Taipei 101 / World Trade Center Exit 2 and walk 8 minutes south to Wuxing Street and Zhuangjing Road for Mu Ji Beef Noodles, Chen Gen Zhao Cha breakfast crepes, or Kai Xi Braised Pork Rice."
+    ],
+    "sections": [
+      {
+        "heading": "Taipei 101 Dining Beyond Din Tai Fung: 3 Price Tiers Compared",
+        "paragraphs": [
+          {
+            "text": "You do not need to wait an hour at Din Tai Fung B1 to eat well around Taipei 101. Choices cluster into three clear zones—high-altitude tower dining, adjacent Xinyi mall favorites, and casual local eateries just south of the tower:"
+          }
+        ],
+        "table": {
+          "caption": "Best Restaurants Near Taipei 101 Besides Din Tai Fung (by Tier)",
+          "columns": [
+            "Tier",
+            "Recommended Spots",
+            "Access from Taipei 101",
+            "Best For"
+          ],
+          "rows": [
+            [
+              "High-Altitude Splurge (Reserve Ahead)",
+              "A Joy (86F buffet), 85TD (85F Cantonese/Chinese)",
+              "Taipei 101 Office Tower Lobby (No. 7, Sec. 5, Xinyi Rd)",
+              "Panoramic city views, celebrations, once-in-a-trip dining"
+            ],
+            [
+              "Nearby Mall Mid-Range",
+              "Yonshin Milktea Mansion (Breeze Nan Shan 2F), Yakiniku Zonzen (ATT 4 FUN 10F), Yang Shin Tea House Mini (101 B1), Little Tree Food (Breeze Nan Shan 6F)",
+              "3–6 min walk from MRT Exit 4",
+              "Modern Taiwanese rice sets, wagyu yakiniku, or vegetarian dining in A/C"
+            ],
+            [
+              "South-Side Casual Local Eats",
+              "Mu Ji Beef Noodles (Wuxing St), Chen Gen Zhao Cha (Zhuangjing Rd), Kai Xi Braised Pork Rice (Zhuangjing Rd)",
+              "8–9 min walk south from MRT Exit 2",
+              "Skipping mall markups for everyday Taipei comfort food"
+            ],
+            [
+              "Fast No-Wait Fallback",
+              "Taipei 101 B1 Food Court",
+              "Direct underground link from MRT Exit 4",
+              "Solo quick bites, rainy days, off-peak hours"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "High-Altitude & Splurge Dining (Taipei 101 Tower)",
+        "paragraphs": [
+          {
+            "text": "Both A Joy (86F) and 85TD (85F) sit inside the Taipei 101 office tower rather than the retail mall. Enter at No. 7, Section 5, Xinyi Road, check in at the ground-floor reception desk, and take the dedicated sky-lobby elevators. A Joy suits travelers wanting a theatrical all-you-can-eat Taiwanese seafood and local-terroir buffet with city views; 85TD is calmer and better for seated Cantonese and Chinese courses. Book both well ahead."
+          }
+        ]
+      },
+      {
+        "heading": "Nearby Malls & Mid-Range Favorites (Breeze Nan Shan & ATT 4 FUN)",
+        "paragraphs": [
+          {
+            "text": "Just steps across Songzhi Road from Taipei 101, Breeze Nan Shan 2F hosts Yonshin Milktea Mansion—a reliable pick for Taiwanese pork-chop rice sets and pot-brewed oolong milk tea—while Little Tree Food (6F) covers vibrant vegetarian bowls. Next door at ATT 4 FUN (10F), Yakiniku Zonzen delivers staff-grilled Japanese yakiniku with partial 101 views. Staying indoors? Yang Shin Tea House Mini on Taipei 101 B1 (Counter 39) offers vegetarian dim sum without the main Din Tai Fung queue."
+          }
+        ]
+      },
+      {
+        "heading": "Casual Local Eats South of Taipei 101 (Wuxing St & Zhuangjing Rd)",
+        "paragraphs": [
+          {
+            "text": "For normal neighborhood prices within walking distance of the tower, leave via MRT Taipei 101 / World Trade Center Exit 2 and walk south past 44 South Village. Mu Ji Beef Noodles (No. 239 Wuxing St) is a longtime local anchor for braised or clear beef noodle soup paired with crispy beef-stuffed scallion pancakes; Kai Xi Braised Pork Rice (No. 441 Zhuangjing Rd) handles quick comfort bowls; and Chen Gen Zhao Cha (No. 7, Ln. 391, Zhuangjing Rd) is a cult morning stop for dry-griddled crispy egg crepes (dan bing)."
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Where can I eat inside Taipei 101 besides Din Tai Fung?",
+        "a": "Inside the tower, A Joy (86F buffet) and 85TD (85F upscale Chinese) offer skyline views with advance reservations. Down on B1, the food court and counters like Yang Shin Tea House Mini (Counter 39) serve fast casual meals with much shorter waits than Din Tai Fung."
+      },
+      {
+        "q": "Where do locals eat cheap food near Taipei 101?",
+        "a": "Walk 8–9 minutes south from MRT Taipei 101 / World Trade Center Exit 2 into the Wuxing Street and Zhuangjing Road neighborhood. Favorites include Mu Ji Beef Noodles (No. 239 Wuxing St), Kai Xi Braised Pork Rice (No. 441 Zhuangjing Rd), and Chen Gen Zhao Cha for crispy Taiwanese breakfast egg crepes."
+      },
+      {
+        "q": "Which entrance do I use for A Joy or 85TD at Taipei 101?",
+        "a": "Use the Taipei 101 Office Tower entrance at No. 7, Section 5, Xinyi Road—not the shopping mall doors. Register at the ground-floor reception desk for the high-zone elevators, and allow 10–15 extra minutes before your reservation."
+      }
+    ]
+  }
+}

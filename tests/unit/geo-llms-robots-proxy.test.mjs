@@ -232,7 +232,7 @@ test("llms-full.txt and /en/metro markdown cover all Taipei MRT and Shanghai Met
   assert.ok(allStations.length >= 117, `expected >= 117 metro stations, got ${allStations.length}`);
 
   const llmsFull = markdownMod.getLlmsFullText();
-  assert.match(llmsFull, /Best Apps to Save Restaurants from Instagram Reels to a Map \(2026\)/);
+  assert.match(llmsFull, /Best Apps to Save Restaurants from Instagram Reels to a Map \(2027\)/);
   assert.match(llmsFull, /## 3\. Bilingual Travel Guides/);
   assert.match(llmsFull, /## 5\. Taipei MRT & Shanghai Metro Station Food Directory/);
   assert.match(llmsFull, /\/en\/metro\.md/);
