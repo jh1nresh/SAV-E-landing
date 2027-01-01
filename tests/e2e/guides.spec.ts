@@ -113,7 +113,7 @@ test("guide links, keyboard navigation and sitemap use only public canonical pag
   expect(urls.some((url) => new URL(url).pathname === "/planner")).toBe(false);
   expect(urls.some(url => /\?|token|\/p\/|\/trip\/|\/list|\/r\/|\/u\/|\/my\//.test(url))).toBe(false);
   const robots = await request.get("/robots.txt");
-  expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap.xml`);
+  expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap-index.xml`);
   for (const path of [`${root}/not-a-guide`, "/does-not-exist", "/.well-known/missing-fixture"]) {
     const response = await request.get(path);
     expect(response.status()).toBe(404);

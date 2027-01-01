@@ -50,6 +50,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow,
       })),
     ],
-    sitemap: `${SITE_ORIGIN}/sitemap.xml`,
+    sitemap: `${SITE_ORIGIN}/sitemap-index.xml`,
   };
 }

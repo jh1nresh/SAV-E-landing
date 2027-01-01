@@ -143,7 +143,7 @@ test("every public sitemap page has raw HTML, canonical identity and matching Ma
   await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);
-  expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap.xml`);
+  expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap-index.xml`);
   const instructions = await request.get("/llms.txt");
   expect(instructions.status()).toBe(200);
   const text = await instructions.text();

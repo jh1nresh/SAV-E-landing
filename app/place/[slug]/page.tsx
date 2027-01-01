@@ -26,6 +26,7 @@ import {
   resolvePlaceCityFacet,
 } from "../../../lib/place-seo.mjs";
 import { SITE_ORIGIN } from "../../../lib/site-content";
+import { resolvePublicSourceHref } from "../../../lib/social-places-filter.mjs";
 import {
   buildAppleMapsLink,
   getRelatedVerifiedPlacesInCity,
@@ -551,6 +552,11 @@ export default async function VerifiedPlacePage({
             <ul className="place-sources-list">
               {verifiedLinks.slice(0, 12).map((link) => {
                 const platformLabel = formatPlatformDisplay(link);
+                const sourceHref = resolvePublicSourceHref(
+                  link.canonical_url,
+                  link.savvy_place_id || place.savvy_place_id,
+                  place.savvy_place_id,
+                );
                 return (
                   <li key={link.link_id || link.canonical_url} className="place-source-item">
                     <div className="place-source-item__top">
@@ -568,14 +574,16 @@ export default async function VerifiedPlacePage({
                     {link.evidence_quote && (
                       <p className="place-source-item__quote">「{link.evidence_quote}」</p>
                     )}
-                    <a
-                      className="place-source-item__link"
-                      href={link.canonical_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {platformLabel} ↗
-                    </a>
+                    {sourceHref && (
+                      <a
+                        className="place-source-item__link"
+                        href={sourceHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {platformLabel} ↗
+                      </a>
+                    )}
                   </li>
                 );
               })}
