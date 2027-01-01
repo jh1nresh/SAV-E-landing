@@ -121,16 +121,16 @@
         ],
         "rows": [
           [
-            "高空景觀／大餐（需訂位）",
-            "饗 A Joy（86F）、捌伍添第 85TD（85F）",
-            "台北 101 辦公大樓入口報到搭梯",
-            "慶生、觀景、一次體驗高空信義區天際線"
+            "高空景觀／咖啡與大餐（需訂位）",
+            "饗 A Joy（86F）、捌伍添第 85TD（85F）、天空興波 Simple Kaffa Sola（88F）",
+            "台北 101 辦公大樓入口（信義路五段 7 號）報到搭梯",
+            "慶生、觀景、高空精品咖啡與信義區天際線"
           ],
           [
             "館內與鄰近百貨中價位",
-            "永心鳳茶（微風南山 2F）、燒肉中山（ATT 4 FUN 10F）、養心茶樓mini（101 B1）、小小樹食（微風南山 6F）",
-            "捷運台北 101／世貿站 4 號出口步行 3–6 分鐘",
-            "吹冷氣舒適用餐、台菜／燒肉／蔬食皆有"
+            "永心鳳茶（微風南山 2F）、心潮飯店 Sinchao Rice Shoppe（微風信義 2F・必比登）、SALT&STONE（101 4F）、燒肉中山（ATT 4 FUN 10F）、養心茶樓mini（101 B1）",
+            "台北 101 館內或捷運 4 號出口／市府商圈步行 3–12 分鐘",
+            "吹冷氣舒適用餐、新派台式炒飯／義式烘焙／燒肉／蔬食皆有"
           ],
           [
             "南側平價在地小吃",
@@ -202,7 +202,7 @@
   "faqs": [
     {
       "q": "除了鼎泰豐，台北 101 館內還有哪些推薦餐廳？",
-      "a": "高空景觀可選 86F「饗 A Joy」自助餐或 85F「捌伍添第 85TD」粵菜中餐廳（皆建議提前訂位）；B1 美食街也有「養心茶樓mini」蔬食港點與多間台日平價櫃位，翻桌速度比鼎泰豐快很多。"
+      "a": "高空景觀可選 86F「饗 A Joy」自助餐、85F「捌伍添第 85TD」粵菜中餐廳或 88F「天空興波 Simple Kaffa Sola」高空咖啡（皆由辦公大樓報到）；購物中心 4F 有輕鬆加州風義大利麵與披薩「SALT&STONE」，B1 美食街則有「養心茶樓mini」蔬食港點與多間台日平價櫃位，候位都比鼎泰豐友善。"
     },
     {
       "q": "台北 101 附近有平價在地小吃嗎？",
@@ -241,16 +241,16 @@
           ],
           "rows": [
             [
-              "High-Altitude Splurge (Reserve Ahead)",
-              "A Joy (86F buffet), 85TD (85F Cantonese/Chinese)",
+              "High-Altitude Views & Coffee (Reserve Ahead)",
+              "A Joy (86F buffet), 85TD (85F Cantonese/Chinese), Simple Kaffa Sola (88F sky cafe)",
               "Taipei 101 Office Tower Lobby (No. 7, Sec. 5, Xinyi Rd)",
-              "Panoramic city views, celebrations, once-in-a-trip dining"
+              "Panoramic city views, celebrations, specialty coffee above the clouds"
             ],
             [
-              "Nearby Mall Mid-Range",
-              "Yonshin Milktea Mansion (Breeze Nan Shan 2F), Yakiniku Zonzen (ATT 4 FUN 10F), Yang Shin Tea House Mini (101 B1), Little Tree Food (Breeze Nan Shan 6F)",
-              "3–6 min walk from MRT Exit 4",
-              "Modern Taiwanese rice sets, wagyu yakiniku, or vegetarian dining in A/C"
+              "Inside-101 & Xinyi Mall Mid-Range",
+              "SALT&STONE (Taipei 101 4F), Yonshin Milktea Mansion (Breeze Nan Shan 2F), Sinchao Rice Shoppe (Breeze Xin Yi 2F · Michelin Bib Gourmand), Yakiniku Zonzen (ATT 4 FUN 10F), Yang Shin Tea House Mini (101 B1)",
+              "Inside 101 or 3–12 min walk across Xinyi malls",
+              "California pasta/pizza inside 101, Bib Gourmand Taiwanese fried rice, wagyu yakiniku, or vegetarian dim sum"
             ],
             [
               "South-Side Casual Local Eats",
@@ -271,15 +271,15 @@
         "heading": "High-Altitude & Splurge Dining (Taipei 101 Tower)",
         "paragraphs": [
           {
-            "text": "Both A Joy (86F) and 85TD (85F) sit inside the Taipei 101 office tower rather than the retail mall. Enter at No. 7, Section 5, Xinyi Road, check in at the ground-floor reception desk, and take the dedicated sky-lobby elevators. A Joy suits travelers wanting a theatrical all-you-can-eat Taiwanese seafood and local-terroir buffet with city views; 85TD is calmer and better for seated Cantonese and Chinese courses. Book both well ahead."
+            "text": "A Joy (86F), 85TD (85F), and Simple Kaffa Sola (88F) all sit inside the Taipei 101 office tower rather than the retail mall. Enter at No. 7, Section 5, Xinyi Road, check in at the ground-floor reception desk, and take the dedicated sky-lobby elevators. A Joy suits travelers wanting a theatrical all-you-can-eat Taiwanese seafood buffet with city views; 85TD is calmer and better for seated Cantonese and Chinese courses; Simple Kaffa Sola is ideal for championship specialty coffee and light bites high above Xinyi. Book ahead."
           }
         ]
       },
       {
-        "heading": "Nearby Malls & Mid-Range Favorites (Breeze Nan Shan & ATT 4 FUN)",
+        "heading": "Inside-101 & Xinyi Mall Mid-Range Favorites (SALT&STONE, Yonshin & Sinchao Rice Shoppe)",
         "paragraphs": [
           {
-            "text": "Just steps across Songzhi Road from Taipei 101, Breeze Nan Shan 2F hosts Yonshin Milktea Mansion—a reliable pick for Taiwanese pork-chop rice sets and pot-brewed oolong milk tea—while Little Tree Food (6F) covers vibrant vegetarian bowls. Next door at ATT 4 FUN (10F), Yakiniku Zonzen delivers staff-grilled Japanese yakiniku with partial 101 views. Staying indoors? Yang Shin Tea House Mini on Taipei 101 B1 (Counter 39) offers vegetarian dim sum without the main Din Tai Fung queue."
+            "text": "Staying right inside Taipei 101 Mall? Head up to SALT&STONE on 4F for California-style handmade pasta, wood-fired pizza, and bakery items, or grab vegetarian dim sum at Yang Shin Tea House Mini on B1 (Counter 39) without the Din Tai Fung queue. Across Songzhi Road at Breeze Nan Shan, Yonshin Milktea Mansion (2F) serves Taiwanese pork-chop rice sets and pot-brewed oolong milk tea, while Little Tree Food (6F) covers vegetarian bowls. Next door at ATT 4 FUN (10F), Yakiniku Zonzen grills Japanese wagyu with partial 101 views, and a short walk north across the Xinyi skywalk to Breeze Xin Yi (2F, No. 68, Sec. 5, Zhongxiao E. Rd) lands you at Michelin Bib Gourmand favorite Sinchao Rice Shoppe (心潮飯店) for elevated Taiwanese wok-fried rice and tea cocktails."
           }
         ]
       },
@@ -338,7 +338,7 @@
     "faqs": [
       {
         "q": "Where can I eat inside Taipei 101 besides Din Tai Fung?",
-        "a": "Inside the tower, A Joy (86F buffet) and 85TD (85F upscale Chinese) offer skyline views with advance reservations. Down on B1, the food court and counters like Yang Shin Tea House Mini (Counter 39) serve fast casual meals with much shorter waits than Din Tai Fung."
+        "a": "Inside the tower, A Joy (86F buffet), 85TD (85F upscale Chinese), and Simple Kaffa Sola (88F coffee) offer skyline views via the office tower lobby. Inside the retail mall, SALT&STONE (4F) serves casual California pasta, pizza, and bakery items, while the B1 food court and counters like Yang Shin Tea House Mini (Counter 39) handle fast casual meals with much shorter waits than Din Tai Fung."
       },
       {
         "q": "Where do locals eat cheap food near Taipei 101?",

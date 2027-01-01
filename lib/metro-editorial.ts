@@ -1243,6 +1243,7 @@ export function relatedEnglishTravelGuidesForStation<T extends EnglishTravelGuid
  */
 export const TAIPEI_LINE_TRAVEL_SLUGS: Readonly<Record<TaipeiLineCode, readonly string[]>> = {
   R: [
+    "taipei-101-food",
     "taipei-raohe-vs-ningxia-night-market",
     "taipei-dan-bing-by-mrt",
     "taipei-lu-rou-fan-by-mrt",

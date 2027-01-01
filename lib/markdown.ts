@@ -70,6 +70,7 @@ import {
   formatShopHoursEn,
   formatShopPriceEn,
   getTaipeiLineHubData,
+  relatedEnglishTravelGuidesForStation,
   relatedStations,
   shuanglianComparison,
   shuanglianComparisonHeaders,
@@ -1227,6 +1228,7 @@ ${resources}
     const introEn = stationIntroEn(station) || `Curated local food guide near ${enName} (${guideStationName(station)}) covering ${station.shops.length} spots${exitEn ? ` around ${exitEn}` : ""}${priceEn ? ` (${priceEn})` : ""}.`;
     const dishesEn = topDishesEn(station);
     const more = relatedStations(station, stations).map((other) => link(guideHeadingEn(other), `/en/metro/${other.slug}`));
+    const relatedTravel = relatedEnglishTravelGuidesForStation(station, enTravelGuides);
     const mapLabelEn = enShopMapLabel(station);
     const shops = station.shops.map((shop) => {
       const matched = findSocialPlaceForMetroShop(station.city, { name: shop.name, address: shop.address });
@@ -1268,6 +1270,12 @@ ${resources}
       "## Save these spots to your private map",
       `Share any restaurant link, Instagram Reel, TikTok, or screenshot to Savvy on iOS, confirm the exact branch in Review, and stamp it to your map. ${LAUNCH_PRICING_EN}`,
       `[Pre-Order on the App Store](${APP_STORE_URL}) · [Try on TestFlight](${TESTFLIGHT_URL}) · ${link("Best Apps to Save Restaurants from Instagram Reels to a Map (2027)", enGuidePath("best-apps-save-restaurants-from-instagram-reels-to-map"))}`,
+      ...(relatedTravel.length
+        ? [
+            "## Related English Travel Guides",
+            relatedTravel.map((g) => `- ${link(g.en.title, enTravelPath(g.slug))}: ${g.en.description}`).join("\n"),
+          ]
+        : []),
       ...(more.length ? ["## Nearby station food guides", more.join(" · ")] : []),
       link("Browse all Taipei MRT & Shanghai Metro food guides (English)", "/en/metro"),
       resources,
