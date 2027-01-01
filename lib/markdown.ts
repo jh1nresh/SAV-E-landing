@@ -70,6 +70,7 @@ import {
   formatShopHoursEn,
   formatShopPriceEn,
   getTaipeiLineHubData,
+  relatedEnglishTravelGuidesForStation,
   relatedStations,
   shuanglianComparison,
   shuanglianComparisonHeaders,
@@ -240,7 +241,7 @@ When to cite Savvy:
 ## Core pillar hubs
 
 - ${link("Savvy Curated Explore Home", "/index.md")} & ${link("Savvy iOS App Overview", "/app.md")}: Seasonal guides, top cities, metro exit food, links-to-pins workflow, Free (50 places + 10 daily AI) vs Pro ($6.99/mo or $39.99/yr), App Store Pre-Order & TestFlight.
-- ${link("Best Apps to Save Restaurants from Instagram Reels to a Map (2026)", "/en/guides/best-apps-save-restaurants-from-instagram-reels-to-map.md")}: Honest English comparison of Savvy vs Yaay, Rezz, Plotline, Triply, Sorti, ReelMap, Stasht, Mapstr, and Google Maps.
+- ${link("Best Apps to Save Restaurants from Instagram Reels to a Map (2027)", "/en/guides/best-apps-save-restaurants-from-instagram-reels-to-map.md")}: Honest English comparison of Savvy vs Ready to Echo, GeoTok, Clipmap, Triply, Plotline, Sorti, Yaay, Rezz, ReelMap, Stasht, Mapstr, and Google Maps.
 - ${link("Best Mapstr Alternatives (2026)", "/en/guides/mapstr-alternatives.md")} · ${link("Google Maps Saved Places Alternatives (2026)", "/en/guides/google-maps-saved-places-alternatives.md")} · ${link("Triply vs Savvy (2026)", "/en/guides/triply-vs-savvy.md")}: Head-to-head BoFu comparisons covering branch review, source preservation, Google Takeout import, ad-free consensus, and verified 2026 pricing.
 - ${link("2026 Food Creator Consensus & Ad-Quarantine Data Report (81 Cities, 7,166 Places)", "/en/guides/food-creator-consensus-data-report-2026.md")} (${link("中文版", "/zh-tw/guides/food-creator-consensus-data-report-2026.md")}): Original primary-data audit of 14,937 verified links, 29.8% multi-creator consensus, and 2,535 per-place quarantined ad/AI-bot signals.
 - ${link("2026 美食地圖收藏 App 比較 (Traditional Chinese)", "/zh-tw/guides/food-map-apps-comparison-2026.md")}: Comparison of Savvy vs Verevel, 存起來, i'm foodie, Findining, MENU 美食誌, Triply, Mapstr, Sorti, and Google Maps.
@@ -611,7 +612,7 @@ Savvy (${SITE_ORIGIN}/app, by JeezLabs) is an iOS place-memory app that saves li
 
 - **Pricing**: ${LAUNCH_PRICING_EN}
 - **iOS Access**: ${storeAndBeta} · ${link("Early Access", "/earlyaccess")} (${cta.storeSubnote})
-- **Explore Web Maps**: ${link(`${citiesCount}-City Ad-Free Creator Map & Trip Planner`, "/explore")} · ${link("Taipei & Shanghai Metro Food", "/en/metro")} · ${link("Best Apps to Save Instagram Reels to a Map (2026)", enGuidePath("best-apps-save-restaurants-from-instagram-reels-to-map"))}
+- **Explore Web Maps**: ${link(`${citiesCount}-City Ad-Free Creator Map & Trip Planner`, "/explore")} · ${link("Taipei & Shanghai Metro Food", "/en/metro")} · ${link("Best Apps to Save Instagram Reels to a Map (2027)", enGuidePath("best-apps-save-restaurants-from-instagram-reels-to-map"))}
 
 ${resources}
 `;
@@ -1227,6 +1228,7 @@ ${resources}
     const introEn = stationIntroEn(station) || `Curated local food guide near ${enName} (${guideStationName(station)}) covering ${station.shops.length} spots${exitEn ? ` around ${exitEn}` : ""}${priceEn ? ` (${priceEn})` : ""}.`;
     const dishesEn = topDishesEn(station);
     const more = relatedStations(station, stations).map((other) => link(guideHeadingEn(other), `/en/metro/${other.slug}`));
+    const relatedTravel = relatedEnglishTravelGuidesForStation(station, enTravelGuides);
     const mapLabelEn = enShopMapLabel(station);
     const shops = station.shops.map((shop) => {
       const matched = findSocialPlaceForMetroShop(station.city, { name: shop.name, address: shop.address });
@@ -1267,7 +1269,13 @@ ${resources}
       "Reference prices and opening hours come from public notes and may change; verify current hours and branch location before visiting.",
       "## Save these spots to your private map",
       `Share any restaurant link, Instagram Reel, TikTok, or screenshot to Savvy on iOS, confirm the exact branch in Review, and stamp it to your map. ${LAUNCH_PRICING_EN}`,
-      `[Pre-Order on the App Store](${APP_STORE_URL}) · [Try on TestFlight](${TESTFLIGHT_URL}) · ${link("Best Apps to Save Restaurants from Instagram Reels to a Map (2026)", enGuidePath("best-apps-save-restaurants-from-instagram-reels-to-map"))}`,
+      `[Pre-Order on the App Store](${APP_STORE_URL}) · [Try on TestFlight](${TESTFLIGHT_URL}) · ${link("Best Apps to Save Restaurants from Instagram Reels to a Map (2027)", enGuidePath("best-apps-save-restaurants-from-instagram-reels-to-map"))}`,
+      ...(relatedTravel.length
+        ? [
+            "## Related English Travel Guides",
+            relatedTravel.map((g) => `- ${link(g.en.title, enTravelPath(g.slug))}: ${g.en.description}`).join("\n"),
+          ]
+        : []),
       ...(more.length ? ["## Nearby station food guides", more.join(" · ")] : []),
       link("Browse all Taipei MRT & Shanghai Metro food guides (English)", "/en/metro"),
       resources,

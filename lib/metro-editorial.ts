@@ -1130,7 +1130,7 @@ const STATION_TRAVEL_SLUGS: Record<string, readonly string[]> = {
   daqiaotou: ["taipei-raohe-vs-ningxia-night-market", "taipei-traditional-breakfast"],
   "shandao-temple": ["taipei-traditional-breakfast"],
   daan: ["taipei-traditional-breakfast"],
-  "taipei-101-world-trade-center": ["taipei-dec-2026-exhibitions"],
+  "taipei-101-world-trade-center": ["taipei-101-food", "taipei-dec-2026-exhibitions"],
   "shanghai-yuyuan": ["shanghai-bib-gourmand", "shanghai-streets-disney"],
   "shanghai-jingan-temple": ["shanghai-bib-gourmand", "shanghai-wukang-walk"],
   "shanghai-jiaotong-university": ["shanghai-wukang-walk", "shanghai-bib-gourmand"],
@@ -1243,6 +1243,7 @@ export function relatedEnglishTravelGuidesForStation<T extends EnglishTravelGuid
  */
 export const TAIPEI_LINE_TRAVEL_SLUGS: Readonly<Record<TaipeiLineCode, readonly string[]>> = {
   R: [
+    "taipei-101-food",
     "taipei-raohe-vs-ningxia-night-market",
     "taipei-dan-bing-by-mrt",
     "taipei-lu-rou-fan-by-mrt",
