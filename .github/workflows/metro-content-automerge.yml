@@ -64,14 +64,44 @@ jobs:
     needs: [gate, validate]
     if: needs.gate.outputs.eligible == 'true' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
       pull-requests: write
     steps:
-      - name: Enable squash auto-merge with repository protections
+      # Run the review gate from the trusted base SHA, never executable code from the PR.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - name: Verify human approval or clean Codex review on PR head
+        id: review
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if test -f scripts/check-automerge-review.mjs; then
+            node scripts/check-automerge-review.mjs --max-wait-seconds 420 --interval-seconds 20
+          else
+            echo 'Skipping auto-merge: base does not yet contain scripts/check-automerge-review.mjs.'
+            echo 'approved=false' >> "$GITHUB_OUTPUT"
+            echo 'reason=review gate missing on base' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Enable squash auto-merge only after verified review
+        if: steps.review.outputs.approved == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: gh pr merge "$PR_NUMBER" --auto --squash --match-head-commit "$HEAD_SHA"
+      - name: Report paused auto-merge when review is missing or failed
+        if: steps.review.outputs.approved != 'true'
+        env:
+          REASON: ${{ steps.review.outputs.reason }}
+        run: echo "::notice::Auto-merge paused (manual review required): $REASON"

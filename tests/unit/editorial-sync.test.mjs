@@ -26,6 +26,7 @@ import {
   isSelfGuideLink,
   isSimplifiedVariantPack,
   listExistingSyncBranches,
+  normalizeTaiwanAddress,
   parseArgs,
   parseCopyMarkdown,
   readWebpDimensions,
@@ -1657,8 +1658,65 @@ test('daily MRT guide slugs resolve only to known stations, including new statio
   assert.equal(resolveStationSlug('taipei-gongguan-food'), 'gongguan');
   assert.equal(resolveStationSlug('taipei-mrt-jiangzicui-food'), 'jiangzicui');
   assert.equal(resolveStationSlug('taipei-bridge-food'), 'taipei-bridge');
+  assert.equal(resolveStationSlug('taipei-mrt-city-hall'), 'taipei-city-hall');
+  assert.equal(resolveStationSlug('taipei-mrt-nanjing-fuxing'), 'nanjing-fuxing');
+  assert.equal(resolveStationSlug('taipei-mrt-songjiang-nanjing'), 'songjiang-nanjing');
+  assert.equal(resolveStationSlug('taipei-mrt-zhongshan'), 'zhongshan');
+  assert.equal(resolveStationSlug('taipei-mrt-ximen'), 'ximen');
+  assert.equal(resolveStationSlug('taipei-mrt-tech-building'), 'technology-building');
   assert.equal(resolveStationSlug('taipei-not-a-station-food'), null);
   assert.equal(resolveStationSlug('taipei-late-night-supper'), null);
+  assert.equal(resolveStationSlug('beijing-mizhongshan'), null);
+});
+
+test('SC-to-TC conversion preserves Taiwan admin 里 and converts 乌/槛/鱿/为准 accurately', () => {
+  assert.equal(
+    toTraditionalZh('110台湾台北市信义区新仁里忠孝东路四段553巷6弄6号1楼'),
+    '110台灣台北市信義區新仁里忠孝東路四段553巷6弄6號1樓',
+  );
+  assert.equal(
+    toTraditionalZh('10491台灣臺北市中山區中吉里四平街45號'),
+    '10491台灣臺北市中山區中吉里四平街45號',
+  );
+  assert.equal(
+    toTraditionalZh('里面的明太子乌龙与辣鱿鱼，门槛低、打烊以现场为准，已批准。'),
+    '裡面的明太子烏龍與辣魷魚，門檻低、打烊以現場為準，已批准。',
+  );
+  assert.equal(
+    normalizeTaiwanAddress('111台灣臺北市士林區 號 中山北路五段505巷27號 No'),
+    '111台灣臺北市士林區中山北路五段505巷27號',
+  );
+  assert.equal(
+    normalizeTaiwanAddress('111台灣臺北市士林區福佳里美崙街2號'),
+    '111台灣臺北市士林區福佳里美崙街2號',
+  );
+});
+
+test('parseCopyMarkdown strips social comment lead-ins and PR #309/#310 guides meet hygiene invariants', () => {
+  const parsed = parseCopyMarkdown([
+    '# 市政府站美食｜XHS文案包',
+    '## 一、正文',
+    '```text',
+    '市政府站 6 家必吃。',
+    '```',
+    '## 二、留言 1',
+    '```text',
+    '把这次实查避坑清单补在留言区，逛市政府站少跑空👇',
+    '1）胡饕米粉汤台北市府店已永久歇业。',
+    '你在市政府站还有哪家口袋小店？评论区接力！',
+    '```',
+  ].join('\n'));
+  assert.deepEqual(parsed.tips, ['1）胡饕米粉汤台北市府店已永久歇业。']);
+
+  const cityHall = JSON.parse(readFileSync('content/travel/taipei-mrt-city-hall.json', 'utf8'));
+  assert.equal(cityHall.stationSlug, 'taipei-city-hall');
+  const cityHallRaw = JSON.stringify(cityHall);
+  assert.doesNotMatch(cityHallRaw, /[乌槛鱿]|為准|新仁裡|敦厚裡|興雅裡|補在留言區|留言區接力|👇/);
+
+  const shilin = JSON.parse(readFileSync('content/travel/taipei-shilin-food.json', 'utf8'));
+  assert.equal(shilin.stationSlug, 'shilin');
+  assert.equal(shilin.places[0].localAddress, '111台灣臺北市士林區中山北路五段505巷27號');
+  assert.ok(shilin.tldr.every(line => !/[:：]$/.test(line)), 'tldr should not contain dangling colon headers');
 });
 
 test('station picks match the six published food pack entries and have distinct, usable map pins', async () => {
