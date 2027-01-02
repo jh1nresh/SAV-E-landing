@@ -590,9 +590,9 @@
   },
   {
     "slug": "food-map-apps-comparison-2026",
-    "label": "2026 美食地圖收藏 App 比較",
-    "title": "2026 美食地圖收藏 App 比較：Savvy、Verevel、存起來、i'm foodie、Findining、MENU 美食誌與 Triply｜Savvy",
-    "description": "IG 珍藏只存貼文不存座標。2026 誠實比較 Savvy（savvy.jeezlabs.io）、Verevel、存起來、i'm foodie、Findining、MENU 美食誌、Triply、Mapstr、Sorti 與 Google Maps 的來源保留、分店核對、業配過濾與收費差異。",
+    "label": "2027 美食地圖收藏 App 比較",
+    "title": "2027 美食地圖收藏 App 比較：Savvy、Verevel、存起來、i'm foodie、Findining、MENU 美食誌與 Triply｜Savvy",
+    "description": "IG 珍藏只存貼文不存座標。2027 誠實比較 Savvy（savvy.jeezlabs.io）、Verevel、存起來、i'm foodie、Findining、MENU 美食誌、Triply、Mapstr、Sorti 與 Google Maps 的來源保留、分店核對、業配過濾與收費差異。",
     "publishedAt": "2026-12-12",
     "updatedAt": "2026-12-16",
     "sections": [
@@ -610,11 +610,11 @@
         ]
       },
       {
-        "heading": "2026 主流 IG Reels、Threads 與美食地圖收藏工具一覽",
+        "heading": "2027 主流 IG Reels、Threads 與美食地圖收藏工具一覽",
         "blocks": [
           {
             "type": "table",
-            "caption": "2026 美食地圖與 Reels 存店工具比較（依 2026 年 12 月各工具公開資料整理，競品最新定價請以各官網與 App Store 為準）",
+            "caption": "2027 美食地圖與 Reels 存店工具比較（依最新公開商店資料整理，競品最新定價請以各官網與 App Store 為準）",
             "rows": [
               [
                 "工具",
@@ -790,8 +790,8 @@
   },
   {
     "slug": "food-creator-consensus-data-report-2026",
-    "label": "2026 美食口碑共識與業配攔截實證報告",
-    "title": "2026 跨平台美食口碑共識與業配攔截報告：81 城 7,166 處地點實測數據｜Savvy",
+    "label": "2027 美食口碑共識與業配攔截實證報告",
+    "title": "2027 跨平台美食口碑共識與業配攔截報告：81 城 7,166 處地點實測數據｜Savvy",
     "description": "Savvy 直接統計公開資料集（v20261211-cn18-monid）7,166 處地點、14,937 則無業配來源與 6,197 位創作者：揭露 70.2% 僅單一創作者推薦、29.8% 達多位創作者共識、2,535 筆疑似業配與 AI 機器人訊號被隔離的跨城市實證結果。",
     "publishedAt": "2026-12-16",
     "updatedAt": "2026-12-17",
@@ -1153,7 +1153,7 @@
         "blocks": [
           {
             "type": "question",
-            "text": "這份 2026 美食口碑共識報告的數據來源是什麼？有使用估算值嗎？"
+            "text": "這份 2027 美食口碑共識報告的數據來源是什麼？有使用估算值嗎？"
           },
           {
             "type": "paragraph",
@@ -1198,8 +1198,8 @@
   {
     "slug": "verevel-vs-savvy",
     "label": "Verevel vs Savvy 實測比較",
-    "title": "2026 Verevel vs Savvy 實測比較：IG Reels／Threads 美食地圖怎麼選？｜Savvy",
-    "description": "Verevel 與 Savvy 都能把 IG Reels 和 Threads 餐廳貼文變成美食地圖，但在 Android 支援、共享協作、KOL 評分、小紅書／截圖解析、分店核對（Review Candidate）與免費額度上差異極大。2026 透明實測比較表一次看懂誰更適合你。",
+    "title": "2027 Verevel vs Savvy 實測比較：IG Reels／Threads 美食地圖怎麼選？｜Savvy",
+    "description": "Verevel 與 Savvy 都能把 IG Reels 和 Threads 餐廳貼文變成美食地圖，但在 Android 支援、共享協作、KOL 評分、小紅書／截圖解析、分店核對（Review Candidate）與免費額度上差異極大。2027 透明實測比較表一次看懂誰更適合你。",
     "publishedAt": "2026-12-18",
     "updatedAt": "2026-12-18",
     "tldr": [
@@ -1224,7 +1224,7 @@
         ]
       },
       {
-        "heading": "Verevel vs Savvy 核心規格與實測對照表（2026）",
+        "heading": "Verevel vs Savvy 核心規格與實測對照表（2027）",
         "blocks": [
           {
             "type": "table",
@@ -1485,8 +1485,8 @@
   {
     "slug": "cunchilai-vs-savvy",
     "label": "存起來 vs Savvy 實測比較",
-    "title": "2026 存起來 vs Savvy 實測比較：IG／Threads 美食珍藏轉地圖怎麼選？｜Savvy",
-    "description": "「存起來」與 Savvy 同樣是 iOS 專用的社群美食存店地圖 App，但在免費額度（每月 5 次 vs 每日 10 次）、截圖 OCR 門檻、Google Maps 匯出／匯入方向、分店核對與無業配口碑資料上截然不同。2026 完整費用與實測比較表。",
+    "title": "2027 存起來 vs Savvy 實測比較：IG／Threads 美食珍藏轉地圖怎麼選？｜Savvy",
+    "description": "「存起來」與 Savvy 同樣是 iOS 專用的社群美食存店地圖 App，但在免費額度（每月 5 次 vs 每日 10 次）、截圖 OCR 門檻、Google Maps 匯出／匯入方向、分店核對與無業配口碑資料上截然不同。2027 完整費用與實測比較表。",
     "publishedAt": "2026-12-18",
     "updatedAt": "2026-12-18",
     "tldr": [
@@ -1511,7 +1511,7 @@
         ]
       },
       {
-        "heading": "存起來 vs Savvy 功能、免費額度與價格對照表（2026）",
+        "heading": "存起來 vs Savvy 功能、免費額度與價格對照表（2027）",
         "blocks": [
           {
             "type": "table",

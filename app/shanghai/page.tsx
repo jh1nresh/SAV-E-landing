@@ -34,11 +34,11 @@ const shanghaiStations = getShanghaiFoodStations();
 const taipeiCount = getFoodStations().length;
 const totalShops = shanghaiStations.reduce((sum, s) => sum + s.shops.length, 0);
 
-const SHANGHAI_TITLE = "上海地鐵美食攻略（2026）依站點與出口找本幫菜與人氣小館｜Savvy";
-const SHANGHAI_TITLE_ZH_HANS = "上海地铁美食攻略（2026）按站点与出口找本帮菜与人气小馆｜Savvy";
-const SHANGHAI_TITLE_EN = "Shanghai Metro Food Guide (2026) — Local Eats by Station & Exit | Savvy";
-const SHANGHAI_TITLE_JA = "上海地下鉄グルメガイド（2026）駅・出口別の上海料理＆人気店｜Savvy";
-const SHANGHAI_TITLE_KO = "상하이 지하철 맛집 가이드 (2026) — 역·출구별 로컬 맛집 | Savvy";
+const SHANGHAI_TITLE = "上海地鐵美食攻略（2027）依站點與出口找本幫菜與人氣小館｜Savvy";
+const SHANGHAI_TITLE_ZH_HANS = "上海地铁美食攻略（2027）按站点与出口找本帮菜与人气小馆｜Savvy";
+const SHANGHAI_TITLE_EN = "Shanghai Metro Food Guide (2027) — Local Eats by Station & Exit | Savvy";
+const SHANGHAI_TITLE_JA = "上海地下鉄グルメガイド（2027）駅・出口別の上海料理＆人気店｜Savvy";
+const SHANGHAI_TITLE_KO = "상하이 지하철 맛집 가이드 (2027) — 역·출구별 로컬 맛집 | Savvy";
 const SHANGHAI_DESCRIPTION = `精選上海地鐵 ${shanghaiStations.length} 大熱門站點（豫園、靜安寺、陸家嘴、打浦橋、南京西路、徐家匯等）共 ${totalShops} 家在地餐廳、本幫菜招牌必點、人民幣參考價與地鐵出口步行指南。`;
 
 export const metadata = guideMetadata(
