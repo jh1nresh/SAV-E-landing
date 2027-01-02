@@ -16,6 +16,7 @@
 .guide-toc p { margin: 0; font-weight: 600; }
 .guide-tldr { margin: 0 0 24px; padding: 20px 24px; background: var(--paper); border: 1px solid var(--editorial-hairline); border-left: 3px solid var(--forest); border-radius: 12px; }
 .guide-tldr h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+.guide-direct-answer-copy { margin: 0; font-size: 15.5px; line-height: 1.8; color: var(--ink); text-wrap: pretty; overflow-wrap: anywhere; }
 .guide-tldr ul { margin: 0; padding-left: 20px; }
 .guide-tldr li { line-height: 1.8; padding: 4px 0; overflow-wrap: anywhere; }
 .guide-toc a { display: inline-block; padding: 6px 0; }

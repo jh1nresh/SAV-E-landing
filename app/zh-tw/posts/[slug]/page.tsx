@@ -28,6 +28,8 @@ import DetailCover from "../../../components/DetailCover";
 import { getPostCover, type EditorialCover } from "../../../../lib/editorial-covers";
 import PostGallery from "../../../components/PostGallery";
 import ShanghaiPlanningHub from "../../../components/ShanghaiPlanningHub";
+import DirectAnswerBlock from "../../../components/DirectAnswerBlock";
+import { getDirectAnswer } from "../../../../lib/seo-direct-answers";
 import { isShanghaiPost } from "../../../../lib/shanghai-funnel.mjs";
 import "../../guides/guides.css";
 import "../post-gallery.css";
@@ -221,6 +223,11 @@ export default async function PostPage(props: Props) {
   const entries = parsePostEntries(body);
   const tldr = buildPostTldr(post, entries, description);
   const faqs = buildPostFaqs(post, entries);
+  const directAnswer = lang === "zh-Hant" ? getDirectAnswer("post", post.slug, "zh-Hant") : null;
+  const schemaFaqs =
+    directAnswer && faqs.length > 0 && !faqs.some((item) => item.question === directAnswer.heading)
+      ? [{ question: directAnswer.heading, answer: directAnswer.answer }, ...faqs]
+      : faqs;
   const metroLinks = seo?.metroLinks ?? [];
   const heroPhoto = resolvePostHeroPhoto(post);
   const detailCover = resolvePostDetailCover(post, heroPhoto);
@@ -288,14 +295,14 @@ export default async function PostPage(props: Props) {
             },
           ]
         : []),
-      ...(faqs.length > 0
+      ...(schemaFaqs.length > 0
         ? [
             {
               "@type": "FAQPage",
               "@id": `${canonical}#faq`,
               url: canonical,
               inLanguage: "zh-Hant",
-              mainEntity: faqs.map((item) => ({
+              mainEntity: schemaFaqs.map((item) => ({
                 "@type": "Question",
                 name: item.question,
                 acceptedAnswer: {
@@ -373,6 +380,7 @@ export default async function PostPage(props: Props) {
           </div>
           <DetailCover locale={lang} cover={detailCover} />
         </header>
+        {directAnswer && <DirectAnswerBlock entry={directAnswer} />}
         <section className="guide-section" aria-labelledby="post-tldr-heading">
           <h2 id="post-tldr-heading">{text("快速看重點", "Key takeaways", "ポイント", "핵심 요약")}</h2>
           <p className="guide-lead" lang={lang==="zh-Hans"?lang:"zh-Hant"}>{local(tldr)}</p>

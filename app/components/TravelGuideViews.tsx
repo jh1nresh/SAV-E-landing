@@ -51,7 +51,9 @@ import {
 } from "../../lib/social-places";
 import { toZhHans } from "../../lib/zh-convert.mjs";
 import BookingCta from "./BookingCta";
+import DirectAnswerBlock from "./DirectAnswerBlock";
 import MobileStickyTicketBar from "./MobileStickyTicketBar";
+import { getDirectAnswer } from "../../lib/seo-direct-answers";
 import PostGallery from "./PostGallery";
 import ShanghaiPlanningHub from "./ShanghaiPlanningHub";
 import TestList from "../TestList";
@@ -1118,15 +1120,22 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
     });
 
   const alternateLinks = availableAlternateLinks(guide, locale);
+  const directAnswer = getDirectAnswer("travel", guide.slug, locale);
 
-  const faqNodes = content.faqs?.length
+  const schemaFaqItems = content.faqs?.length
+    ? directAnswer && !content.faqs.some(({ q }) => q === directAnswer.heading)
+      ? [{ q: directAnswer.heading, a: directAnswer.answer }, ...content.faqs]
+      : content.faqs
+    : [];
+
+  const faqNodes = schemaFaqItems.length
     ? [
         {
           "@type": "FAQPage",
           "@id": `${canonical}#faq`,
           url: canonical,
           inLanguage: locale,
-          mainEntity: content.faqs.map(({ q, a }) => ({
+          mainEntity: schemaFaqItems.map(({ q, a }) => ({
             "@type": "Question",
             name: q,
             acceptedAnswer: { "@type": "Answer", text: a },
@@ -1368,6 +1377,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
             locale={locale}
           />
         ) : null}
+        {directAnswer ? <DirectAnswerBlock entry={directAnswer} /> : null}
         {content.tldr?.length ? (
           <aside className="guide-tldr" aria-label={ui.tldrHeading}>
             <h2>{ui.tldrHeading}</h2>

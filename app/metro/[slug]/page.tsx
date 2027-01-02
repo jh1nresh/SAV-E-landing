@@ -59,6 +59,8 @@ import BookingCta from '../../components/BookingCta';
 import EmailCaptureBar from '../../components/EmailCaptureBar';
 import ShanghaiPlanningHub from '../../components/ShanghaiPlanningHub';
 import UnbiasedConsensus from '../../components/UnbiasedConsensus';
+import DirectAnswerBlock from '../../components/DirectAnswerBlock';
+import { getDirectAnswer } from '../../../lib/seo-direct-answers';
 import '../../zh-tw/guides/guides.css';
 import '../food.css';
 
@@ -276,6 +278,11 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
     .filter((hub): hub is FoodStation => Boolean(hub && hub.slug !== station.slug));
   const stationPosts = relatedStationPosts(station);
   const faqs = stationFaq(station);
+  const directAnswer = getDirectAnswer('metro', station.slug, 'zh-Hant');
+  const schemaFaqs =
+    directAnswer && faqs.length > 0 && !faqs.some(item => item.question === directAnswer.heading)
+      ? [{ question: directAnswer.heading, answer: directAnswer.answer }, ...faqs]
+      : faqs;
   const { label: exitSummary } = extractStationExits(station, 3);
   const exitSummaryEn = formatExitsEn(exitSummary);
   const { rangeLabel: priceSummary } = extractPriceRange(station);
@@ -556,7 +563,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
       dangerouslySetInnerHTML={{
         __html: safeJsonLd(
           withEditorialPersonAuthor(
-            guideStructuredData(station, SITE_ORIGIN, faqs) as Record<string, unknown>,
+            guideStructuredData(station, SITE_ORIGIN, schemaFaqs) as Record<string, unknown>,
             SITE_ORIGIN,
           ),
         ),
@@ -638,6 +645,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         <figcaption>{featured?.name} · <LocalizedText zh="料理示意圖" zhHans="料理示意图" en="Illustration" ja="イメージ" ko="예시 이미지" /></figcaption>
       </figure>}
     </header>
+    {directAnswer && <DirectAnswerBlock entry={directAnswer} />}
     {comparisonRows.length > 0 && (
       <section className={`food-comparison guide-section food-quick-index${shuanglian ? "" : " station-directory"}`} aria-labelledby="food-comparison-heading">
         <h2 id="food-comparison-heading">
