@@ -56,6 +56,8 @@ import TestList from "../TestList";
 import BookingCta from "./BookingCta";
 import ShanghaiPlanningHub from "./ShanghaiPlanningHub";
 import UnbiasedConsensus from "./UnbiasedConsensus";
+import DirectAnswerBlock from "./DirectAnswerBlock";
+import { getDirectAnswer } from "../../lib/seo-direct-answers";
 
 export type LocalizedMetroLocale = "zh-Hans" | "ja" | "ko";
 
@@ -979,6 +981,11 @@ export function LocalizedMetroStationView({
   const lineNeighbors = stationPrevNextByLine(station, allStations);
   const moreStations = relatedStations(station, allStations, 6);
   const faqs = buildLocalizedStationFaqs(station, locale);
+  const directAnswer = getDirectAnswer("metro", station.slug, locale);
+  const schemaFaqs =
+    directAnswer && faqs.length > 0 && !faqs.some((item) => item.question === directAnswer.heading)
+      ? [{ question: directAnswer.heading, answer: directAnswer.answer }, ...faqs]
+      : faqs;
 
   const { label: exitSummaryZh } = extractStationExits(station, 3);
   const exitSummary = formatExitsForLocale(exitSummaryZh, locale);
@@ -1070,7 +1077,7 @@ export function LocalizedMetroStationView({
         "@id": `${canonical}#faq`,
         url: canonical,
         inLanguage: locale,
-        mainEntity: faqs.map(({ question, answer }) => ({
+        mainEntity: schemaFaqs.map(({ question, answer }) => ({
           "@type": "Question",
           name: question,
           acceptedAnswer: { "@type": "Answer", text: answer },
@@ -1168,6 +1175,8 @@ export function LocalizedMetroStationView({
           </figure>
         )}
       </header>
+
+      {directAnswer && <DirectAnswerBlock entry={directAnswer} />}
 
       {shopViews.length > 0 && (
         <section
