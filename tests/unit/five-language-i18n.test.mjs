@@ -463,7 +463,7 @@ test("Store-Review Substance indexation gate indexes rich single-review places, 
   assert.equal(placeSeo.isVerifiedPlaceIndexable(ultraThinStub), false);
 
   // Full live catalog BFS orphan proof across ALL store-review indexed places
-  assert.ok(indexable.length >= 1800 && indexable.length <= 3200 && indexable.length < eligible.length);
+  assert.ok(indexable.length >= 500 && indexable.length <= 1400 && indexable.length < eligible.length);
   const indexableByCity = new Map();
   for (const p of indexable) {
     const arr = indexableByCity.get(p.city) ?? [];

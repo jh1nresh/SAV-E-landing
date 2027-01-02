@@ -17,10 +17,17 @@ import {
   buildCityHubFaq,
   buildCityHubMeta,
   buildCityHubSchema,
+  buildLocalizedCityHubSeo,
   computeCityHubStats,
   formatChinaKitInlineSummary,
 } from "../../../lib/explore-seo.mjs";
 import { safeJsonLd } from "../../../lib/metro-guide.mjs";
+import {
+  cleanPlaceCaveats,
+  cleanPlaceHighlights,
+  cleanPlaceSourceQuote,
+  normalizeZhHantPlaceCopy,
+} from "../../../lib/place-seo.mjs";
 import { SITE_ORIGIN } from "../../../lib/site-content";
 import { resolvePublicSourceHref } from "../../../lib/social-places-filter.mjs";
 import {
@@ -43,7 +50,7 @@ export function generateStaticParams() {
   return getSocialCities().map((city) => ({ city: city.id }));
 }
 
-function resolveCityContext(rawCity: string) {
+function resolveCityContext(rawCity: string, lang: string = "zh-Hant") {
   const city = getSocialCityById(rawCity);
   if (!city) return null;
   const allCities = getSocialCities();
@@ -61,7 +68,14 @@ function resolveCityContext(rawCity: string) {
     topPlaces,
     stats,
   });
-  const faqs = buildCityHubFaq({ city, topPlaces, stats });
+  const localizedSeo = buildLocalizedCityHubSeo({
+    city,
+    topPlaces,
+    stats,
+    meta,
+    lang,
+  });
+  const faqs = buildCityHubFaq({ city, topPlaces, stats, lang });
   return {
     city,
     allCities,
@@ -70,6 +84,7 @@ function resolveCityContext(rawCity: string) {
     topPlaces,
     stats,
     meta,
+    localizedSeo,
     faqs,
   };
 }
@@ -81,41 +96,43 @@ export async function generateMetadata({
   params: Promise<{ city: string }>;
 }): Promise<Metadata> {
   const { city: rawCity } = await params;
-  const ctx = resolveCityContext(rawCity);
+  const { lang } = localizedUI(await searchParams);
+  const ctx = resolveCityContext(rawCity, lang);
   if (!ctx) notFound();
 
-  const { meta } = ctx;
-  const {text,lang}=localizedUI(await searchParams);
-  const title = cityLabel(ctx.city,lang)+text("美食地圖"," food map","グルメマップ"," 맛집 지도")+" · Savvy";
+  const { meta, localizedSeo } = ctx;
+  const { title, description, ogLocale, alternateLocale } = localizedSeo;
   const ogImageUrl = `${SITE_ORIGIN}/assets/savvy-share-monochrome.png`;
 
   return {
     title,
-    description: meta.description,
+    description,
     alternates: {
       canonical: meta.canonicalUrl,
       types: { "text/markdown": `${meta.canonicalUrl}.md` },
     },
     openGraph: {
       title,
-      description: meta.description,
+      description,
       url: meta.canonicalUrl,
       type: "website",
-      locale: "en_US",
-      alternateLocale: ["zh_TW"],
+      locale: ogLocale,
+      alternateLocale,
       images: [
         {
           url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: `${ctx.city.labelEn} (${ctx.city.labelZh}) — Savvy`,
+          alt: lang.startsWith("zh")
+            ? `${ctx.city.labelZh}無業配美食地圖（2027）｜Savvy`
+            : `${ctx.city.labelEn} (${ctx.city.labelZh}) — Savvy`,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
       title,
-      description: meta.description,
+      description,
       images: [ogImageUrl],
     },
   };
@@ -128,12 +145,12 @@ export default async function ExploreCityHubPage({
   params: Promise<{ city: string }>;
 }) {
   const { city: rawCity } = await params;
-  const ctx = resolveCityContext(rawCity);
+  const {lang,link,text,local,international}=localizedUI(await searchParams);
+  const ctx = resolveCityContext(rawCity, lang);
   if (!ctx) notFound();
 
-  const { city, allCities, generatedAt, topPlaces, stats, meta, faqs } = ctx;
+  const { city, allCities, generatedAt, topPlaces, stats, meta, localizedSeo, faqs } = ctx;
   const artwork = getCityAtlasArtwork(city.id);
-  const {lang,link,text,local,international}=localizedUI(await searchParams);
   const appCta = getAppCtaCopy(lang);
   const cityName=cityLabel(city,lang);
   const schema = buildCityHubSchema({
@@ -141,9 +158,10 @@ export default async function ExploreCityHubPage({
     city,
     topPlaces,
     stats,
-    meta,
+    meta: { ...meta, title: localizedSeo.title, description: localizedSeo.description },
     faqs,
     generatedAt,
+    lang,
   });
   const affiliateLocale =
     lang;
@@ -170,7 +188,9 @@ export default async function ExploreCityHubPage({
 
         <header className="guide-header">
           <div className="detail-intro">
-          <p className="guide-eyebrow">{meta.countryNameEn} · {city.labelEn}</p>
+          <p className="guide-eyebrow">
+            {international ? `${meta.countryNameEn} · ${city.labelEn}` : `${local(meta.countryNameZh)} · ${cityName}`}
+          </p>
           <h1 className="guide-title">{cityName}{text("美食地圖", " food map", "グルメマップ", " 맛집 지도")}</h1>
           <p className="guide-lead">
             {text(`從 ${stats.uniqueCreators} 位創作者的 ${stats.verifiedLinks} 則口碑，整理出 ${stats.totalPlaces} 個地點。`,`Explore ${stats.totalPlaces} places reviewed by ${stats.uniqueCreators} creators. Filter by neighborhood or dish.`,`${stats.uniqueCreators}人の投稿者による${stats.totalPlaces}件のスポットをエリアや料理で検索できます。`,`크리에이터 ${stats.uniqueCreators}명이 소개한 ${stats.totalPlaces}곳을 지역과 메뉴로 검색해 보세요.`)}
@@ -312,8 +332,8 @@ export default async function ExploreCityHubPage({
                 enName &&
                 enName.toLowerCase() !== place.canonical_name.trim().toLowerCase();
               const mustOrder = (place.unbiased_consensus.must_order ?? []).slice(0, 4);
-              const highlights = place.unbiased_consensus.highlights.slice(0, 2);
-              const caveats = place.unbiased_consensus.caveats.slice(0, 2);
+              const highlights = cleanPlaceHighlights(place, 2, lang);
+              const caveats = cleanPlaceCaveats(place, 2, lang);
               const kitSummary = formatChinaKitInlineSummary(place.inbound_china_kit);
 
               return (
@@ -417,7 +437,11 @@ export default async function ExploreCityHubPage({
                     </div>
 
                     <p className="consensus-box__summary">
-                      {international && place.unbiased_consensus.summary_en || local(place.unbiased_consensus.summary)}
+                      {(international && place.unbiased_consensus.summary_en) ||
+                        cleanPlaceSourceQuote(place.unbiased_consensus.summary, lang) ||
+                        local(
+                          `彙整 ${place.unbiased_consensus.creator_count} 位創作者、${place.unbiased_consensus.source_count} 則無業配公開實測整理。`,
+                        )}
                     </p>
                     {mustOrder.length > 0 && (
                       <div
@@ -428,17 +452,37 @@ export default async function ExploreCityHubPage({
                           {text("必點招牌", "What to order", "おすすめメニュー", "추천 메뉴")}
                         </span>
                         <div className="consensus-must-order__chips">
-                          {mustOrder.map((dish) => (
-                            <span
-                              className="consensus-must-order__chip"
-                              key={`${dish.local}|${dish.en}`}
-                            >
-                              <strong>{dish.en}</strong>
-                              <span className="consensus-must-order__local">
-                                {dish.local}
+                          {mustOrder.map((dish) => {
+                            const zhDish = local(normalizeZhHantPlaceCopy(dish.local || ""));
+                            const enDish = (dish.en || "").trim();
+                            const showZhPrimary = !international && Boolean(zhDish);
+                            return (
+                              <span
+                                className="consensus-must-order__chip"
+                                key={`${dish.local}|${dish.en}`}
+                              >
+                                {showZhPrimary ? (
+                                  <>
+                                    <strong>{zhDish}</strong>
+                                    {enDish && enDish !== dish.local && (
+                                      <span className="consensus-must-order__local" lang="en">
+                                        {enDish}
+                                      </span>
+                                    )}
+                                  </>
+                                ) : (
+                                  <>
+                                    <strong>{enDish || zhDish}</strong>
+                                    {zhDish && dish.local !== enDish && (
+                                      <span className="consensus-must-order__local">
+                                        {zhDish}
+                                      </span>
+                                    )}
+                                  </>
+                                )}
                               </span>
-                            </span>
-                          ))}
+                            );
+                          })}
                         </div>
                       </div>
                     )}
@@ -588,15 +632,15 @@ export default async function ExploreCityHubPage({
 
         <section className="explore-faq" aria-labelledby="city-faq-heading">
           <h2 id="city-faq-heading">
-            {cityName}{text("常見問題（英文）", " FAQ", " よくある質問（英語）", " 자주 묻는 질문 (영어)")}
+            {cityName}{text("常見問題", " FAQ", " よくある質問", " 자주 묻는 질문")}
           </h2>
           <dl className="explore-faq__list">
             {faqs.map((faq) => (
               <div key={faq.question} className="explore-faq__item">
-                <dt className="explore-faq__q" lang="en">
+                <dt className="explore-faq__q" lang={international ? "en" : lang}>
                   {faq.question}
                 </dt>
-                <dd className="explore-faq__a" lang="en">
+                <dd className="explore-faq__a" lang={international ? "en" : lang}>
                   {faq.answer}
                 </dd>
               </div>

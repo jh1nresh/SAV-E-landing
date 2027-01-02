@@ -59,9 +59,9 @@ test("every public sitemap page has raw HTML, canonical identity and matching Ma
   for (const path of ["/", "/about", "/contact", "/privacy", "/terms", "/support", "/docs", "/metro", "/zh-tw/guides"]) expect(urls).toContain(origin + path);
   const placeUrls = urls.filter(url => url.startsWith(`${origin}/place/`));
   const nonPlaceUrls = urls.filter(url => !url.startsWith(`${origin}/place/`));
-  // Store-Review Substance gate indexes rich verified store reviews (~2,290) while excluding thin stubs.
-  expect(placeUrls.length).toBeGreaterThanOrEqual(1800);
-  expect(placeUrls.length).toBeLessThanOrEqual(3200);
+  // Option A Store-Review Substance gate indexes high-substance store pages (~830) while excluding thin zero-click stubs.
+  expect(placeUrls.length).toBeGreaterThanOrEqual(500);
+  expect(placeUrls.length).toBeLessThanOrEqual(1400);
   // Core travel & metro hubs appear strictly before /place/* in /sitemap.xml.
   expect(urls.findIndex(url => url.startsWith(`${origin}/place/`))).toBe(nonPlaceUrls.length);
   // Split sitemaps partition /sitemap.xml cleanly into 5 disjoint child sitemaps listed in /sitemap-index.xml.

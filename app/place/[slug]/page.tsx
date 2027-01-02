@@ -16,6 +16,7 @@ import {
   buildPlaceSchema,
   cleanPlaceCaveats,
   cleanPlaceHighlights,
+  cleanPlaceSourceQuote,
   extractPlaceStructuredFacts,
   formatOfficialSocialLabel,
   formatPlaceDistanceLabel,
@@ -23,6 +24,7 @@ import {
   isSafeExternalUrl,
   isSafeImageUrl,
   isVerifiedPlaceIndexable,
+  normalizeZhHantPlaceCopy,
   resolvePlaceCityFacet,
 } from "../../../lib/place-seo.mjs";
 import { SITE_ORIGIN } from "../../../lib/site-content";
@@ -133,14 +135,25 @@ export async function generateMetadata({
       description,
       url: meta.canonicalUrl,
       type: "article",
-      locale: lang === "en" ? "en_US" : lang === "ja" ? "ja_JP" : lang === "ko" ? "ko_KR" : "zh_TW",
+      locale:
+        lang === "en"
+          ? "en_US"
+          : lang === "zh-Hans"
+            ? "zh_CN"
+            : lang === "ja"
+              ? "ja_JP"
+              : lang === "ko"
+                ? "ko_KR"
+                : "zh_TW",
       alternateLocale: lang === "en" ? ["zh_TW"] : ["en_US"],
       images: [
         {
           url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: `${meta.bilingualName} — ${city.labelEn} | Savvy`,
+          alt: lang.startsWith("zh")
+            ? `${meta.displayName} — ${city.labelZh}｜Savvy`
+            : `${meta.bilingualName} — ${city.labelEn} | Savvy`,
         },
       ],
     },
@@ -165,11 +178,11 @@ export default async function VerifiedPlacePage({
 
   const { place, city, meta } = base;
   const generatedAt = getSocialPlaceSummary().generated_at;
-  const highlights = cleanPlaceHighlights(place);
-  const caveats = cleanPlaceCaveats(place);
-  const faqs = buildPlaceFaq({ place, city, meta, highlights, caveats });
-  const related = getRelatedVerifiedPlacesInCity(place, 6);
   const {lang,link,text,local,international}=localizedUI(await searchParams);
+  const highlights = cleanPlaceHighlights(place, 5, lang);
+  const caveats = cleanPlaceCaveats(place, 5, lang);
+  const faqs = buildPlaceFaq({ place, city, meta, highlights, caveats, lang });
+  const related = getRelatedVerifiedPlacesInCity(place, 6);
   const appCta = getAppCtaCopy(lang);
   const cityName=cityLabel(city,lang);
   const consensus = place.unbiased_consensus;
@@ -179,9 +192,10 @@ export default async function VerifiedPlacePage({
     origin: SITE_ORIGIN,
     place,
     city,
-    meta: localizedSeo.reference ? { ...meta, title: localizedSeo.title, description: localizedSeo.description } : meta,
+    meta: { ...meta, title: localizedSeo.title, description: localizedSeo.description },
     faqs,
     generatedAt,
+    lang,
   });
 
   const verifiedTransit = structured.transitInfo.transit;
@@ -192,6 +206,22 @@ export default async function VerifiedPlacePage({
     EXPLORE_PRECISION_LABELS[place.coord_precision] ?? EXPLORE_PRECISION_LABELS.street;
   const mustOrder = structured.mustOrder;
   const verifiedLinks = getVerifiedPlaceLinks(place);
+  const enrichedSourceItems = verifiedLinks.map((linkItem) => ({
+    link: linkItem,
+    platformLabel: formatPlatformDisplay(linkItem),
+    sourceHref: resolvePublicSourceHref(
+      linkItem.canonical_url,
+      linkItem.savvy_place_id || place.savvy_place_id,
+      place.savvy_place_id,
+    ),
+    cleanedQuote: cleanPlaceSourceQuote(linkItem.evidence_quote, lang),
+  }));
+  const nonEmptySourceItems = enrichedSourceItems.filter(
+    (entry) => Boolean(entry.cleanedQuote || entry.sourceHref),
+  );
+  const visibleSourceItems = (
+    nonEmptySourceItems.length > 0 ? nonEmptySourceItems : enrichedSourceItems
+  ).slice(0, 12);
   const appleMapsUrl = buildAppleMapsLink(place);
   const updatedDate = structured.updatedDate || generatedAt.slice(0, 10);
   const lat = place.canonical_wgs84?.lat;
@@ -270,19 +300,13 @@ export default async function VerifiedPlacePage({
 
           <p className="guide-lead">{international
             ? consensus.summary_en || text("口碑來源","Independent reviews","広告なしの口コミ","광고 없는 후기")+" · "+consensus.source_count
-            : local(localizedSeo.zhLead || consensus.summary || consensus.summary_en || "")}</p>
+            : local(normalizeZhHantPlaceCopy(localizedSeo.zhLead || consensus.summary || ""))}</p>
           {localizedSeo.reference && (
             <p className="guide-small">
               <a href={localizedSeo.reference.href} target="_blank" rel="noopener noreferrer">
                 {localizedSeo.reference.label} ↗
               </a>
             </p>
-          )}
-          {!international && consensus.summary_en && consensus.summary && consensus.summary.trim() !== consensus.summary_en.trim() && (
-            <details className="detail-english" lang="en">
-              <summary>English summary</summary>
-              <p>{consensus.summary_en}</p>
-            </details>
           )}
           {localizedSeo.reference && <SaveMapCta hint={`用 Savvy 收藏「${meta.displayName}」，下次到附近就能在地圖上找到。`} />}
           {safeCoverUrl && verifiedTransit && <p className="detail-access"><SectionMark kind="train" />{verifiedTransit}</p>}
@@ -370,9 +394,9 @@ export default async function VerifiedPlacePage({
               <dt>{text("城市區域", "Area", "エリア", "지역")}</dt>
               <dd>
                 <a href={link(`/explore/${city.id}`)}>
-                  {city.labelEn} ({cityName})
+                  {international ? `${city.labelEn} (${cityName})` : cityName}
                 </a>
-                {place.district && place.district !== city.labelZh ? ` · ${place.district}` : ""}
+                {place.district && place.district !== city.labelZh ? ` · ${local(place.district)}` : ""}
               </dd>
             </div>
             {place.address && (
@@ -421,9 +445,11 @@ export default async function VerifiedPlacePage({
             </div>
             {hasValidCoords && (
               <div className="place-fact">
-                <dt>{text("WGS-84 座標", "Coordinates", "座標", "좌표")}</dt>
+                <dt>{text("地圖定位", "Coordinates", "座標", "좌표")}</dt>
                 <dd>
-                  {lat.toFixed(6)}, {lng.toFixed(6)} ({precLabel[lang==="zh-Hant"?"zh":lang==="zh-Hans"?"zhHans":lang]})
+                  {international
+                    ? `${lat.toFixed(6)}, ${lng.toFixed(6)} (${precLabel[lang === "zh-Hant" ? "zh" : lang === "zh-Hans" ? "zhHans" : lang]})`
+                    : `${precLabel[lang === "zh-Hans" ? "zhHans" : "zh"]}（${local("支援 Apple 地圖導航")}）`}
                 </dd>
               </div>
             )}
@@ -469,16 +495,34 @@ export default async function VerifiedPlacePage({
               </span>
             </div>
             <ul className="place-dishes-grid">
-              {mustOrder.map((dish) => (
-                <li key={`${dish.local}|${dish.en}`} className="place-dish-card">
-                  <span className="place-dish-card__en" lang="en">
-                    {dish.en || dish.local}
-                  </span>
-                  {dish.local && dish.local !== dish.en && (
-                    <span className="place-dish-card__local">{dish.local}</span>
-                  )}
-                </li>
-              ))}
+              {mustOrder.map((dish) => {
+                const zhDish = local(normalizeZhHantPlaceCopy(dish.local || ""));
+                const enDish = (dish.en || "").trim();
+                const showZhPrimary = !international && Boolean(zhDish);
+                return (
+                  <li key={`${dish.local}|${dish.en}`} className="place-dish-card">
+                    {showZhPrimary ? (
+                      <>
+                        <span className="place-dish-card__en">{zhDish}</span>
+                        {enDish && enDish !== dish.local && (
+                          <span className="place-dish-card__local" lang="en">
+                            {enDish}
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <span className="place-dish-card__en" lang="en">
+                          {enDish || zhDish}
+                        </span>
+                        {zhDish && dish.local !== enDish && (
+                          <span className="place-dish-card__local">{zhDish}</span>
+                        )}
+                      </>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )}
@@ -550,43 +594,35 @@ export default async function VerifiedPlacePage({
             </div>
 
             <ul className="place-sources-list">
-              {verifiedLinks.slice(0, 12).map((link) => {
-                const platformLabel = formatPlatformDisplay(link);
-                const sourceHref = resolvePublicSourceHref(
-                  link.canonical_url,
-                  link.savvy_place_id || place.savvy_place_id,
-                  place.savvy_place_id,
-                );
-                return (
-                  <li key={link.link_id || link.canonical_url} className="place-source-item">
-                    <div className="place-source-item__top">
-                      <span className="place-source-item__creator">
-                        {link.creator_handle}
-                        {link.creator_display_name &&
-                        link.creator_display_name !== link.creator_handle
-                          ? ` (${link.creator_display_name})`
-                          : ""}
-                      </span>
-                      <span className="place-source-item__platform">
-                        {platformLabel}
-                      </span>
-                    </div>
-                    {link.evidence_quote && (
-                      <p className="place-source-item__quote">「{link.evidence_quote}」</p>
-                    )}
-                    {sourceHref && (
-                      <a
-                        className="place-source-item__link"
-                        href={sourceHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {platformLabel} ↗
-                      </a>
-                    )}
-                  </li>
-                );
-              })}
+              {visibleSourceItems.map(({ link: sourceLink, platformLabel, sourceHref, cleanedQuote }) => (
+                <li key={sourceLink.link_id || sourceLink.canonical_url} className="place-source-item">
+                  <div className="place-source-item__top">
+                    <span className="place-source-item__creator">
+                      {sourceLink.creator_handle}
+                      {sourceLink.creator_display_name &&
+                      sourceLink.creator_display_name !== sourceLink.creator_handle
+                        ? ` (${sourceLink.creator_display_name})`
+                        : ""}
+                    </span>
+                    <span className="place-source-item__platform">
+                      {platformLabel}
+                    </span>
+                  </div>
+                  {cleanedQuote && (
+                    <p className="place-source-item__quote">「{cleanedQuote}」</p>
+                  )}
+                  {sourceHref && (
+                    <a
+                      className="place-source-item__link"
+                      href={sourceHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {platformLabel} ↗
+                    </a>
+                  )}
+                </li>
+              ))}
             </ul>
           </section>
         )}
@@ -595,15 +631,15 @@ export default async function VerifiedPlacePage({
 
         <section className="explore-faq" aria-labelledby="place-faq-heading">
           <h2 id="place-faq-heading">
-            {meta.displayName}{text("常見問題（英文）", " FAQ", " よくある質問（英語）", " 자주 묻는 질문 (영어)")}
+            {meta.displayName}{text("常見問題", " FAQ", " よくある質問", " 자주 묻는 질문")}
           </h2>
           <dl className="explore-faq__list">
             {faqs.map((faq) => (
               <div key={faq.question} className="explore-faq__item">
-                <dt className="explore-faq__q" lang="en">
+                <dt className="explore-faq__q" lang={international ? "en" : lang}>
                   {faq.question}
                 </dt>
-                <dd className="explore-faq__a" lang="en">
+                <dd className="explore-faq__a" lang={international ? "en" : lang}>
                   {faq.answer}
                 </dd>
               </div>
@@ -625,7 +661,9 @@ export default async function VerifiedPlacePage({
               {related.map((other) => {
                 const otherEn = other.localized_names?.en?.trim();
                 const showOtherEn =
-                  otherEn && otherEn.toLowerCase() !== other.canonical_name.trim().toLowerCase();
+                  international &&
+                  otherEn &&
+                  otherEn.toLowerCase() !== other.canonical_name.trim().toLowerCase();
                 const distLabel = formatPlaceDistanceLabel(place, other, lang);
                 return (
                   <li key={other.savvy_place_id}>
@@ -638,10 +676,11 @@ export default async function VerifiedPlacePage({
                         {showOtherEn ? ` (${otherEn})` : ""}
                       </span>
                       <span className="place-related-card__meta">
-                        {other.district ? `${other.district} · ` : ""}
+                        {other.district ? `${local(other.district)} · ` : ""}
                         {distLabel ? `${distLabel} · ` : ""}
-                        {other.unbiased_consensus.source_count} sources ·{" "}
-                        {other.unbiased_consensus.creator_count} creators
+                        {international
+                          ? `${other.unbiased_consensus.source_count} sources · ${other.unbiased_consensus.creator_count} creators`
+                          : `${other.unbiased_consensus.source_count} ${local("則無業配來源")} · ${other.unbiased_consensus.creator_count} ${local("位創作者")}`}
                       </span>
                     </a>
                   </li>
