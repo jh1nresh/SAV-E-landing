@@ -19,15 +19,6 @@ interface AppLocaleMeta {
   appKeywords: string;
 }
 
-export const APP_HREFLANG: Record<SiteLang | "x-default", string> = {
-  "zh-Hant": `${SITE_ORIGIN}/app`,
-  "zh-Hans": `${SITE_ORIGIN}/zh-cn/app`,
-  en: `${SITE_ORIGIN}/en/app`,
-  ja: `${SITE_ORIGIN}/ja/app`,
-  ko: `${SITE_ORIGIN}/ko/app`,
-  "x-default": `${SITE_ORIGIN}/app`,
-};
-
 export function appCanonicalPath(locale: SiteLang): string {
   return locale === "zh-Hant" ? "/app" : `${localePathPrefix(locale)}/app`;
 }
@@ -197,19 +188,21 @@ const APP_FAQ_BY_LOCALE: Record<SiteLang, ReadonlyArray<{ question: string; answ
 
 export function getAppShowcaseMetadata(locale: SiteLang = "zh-Hant", home = false): Metadata {
   const copy = APP_META_BY_LOCALE[locale];
-  const path = home ? homePathForLocale(locale) : appCanonicalPath(locale);
-  const canonicalUrl = `${SITE_ORIGIN}${path}`;
+  const routePath = home ? homePathForLocale(locale) : appCanonicalPath(locale);
+  const canonicalPath = homePathForLocale(locale);
+  const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
 
   return {
     title: copy.title,
     description: copy.description,
     keywords: [...PRODUCT_TERMS],
+    ...(home ? {} : { robots: { index: false, follow: true } }),
     alternates: {
       canonical: canonicalUrl,
       types: {
-        "text/markdown": path === "/" ? `${SITE_ORIGIN}/index.md` : `${canonicalUrl}.md`,
+        "text/markdown": routePath === "/" ? `${SITE_ORIGIN}/index.md` : `${SITE_ORIGIN}${routePath}.md`,
       },
-      languages: home ? HOME_HREFLANG : APP_HREFLANG,
+      ...(home ? { languages: HOME_HREFLANG } : {}),
     },
     openGraph: {
       title: copy.title,
@@ -257,6 +250,23 @@ export function buildAppShowcaseSchema(locale: SiteLang = "zh-Hant", home = fals
   return {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_ORIGIN}/#website`,
+        url: `${SITE_ORIGIN}/`,
+        name: "Savvy",
+        alternateName: ["Savvy 美食地圖", "Savvy App"],
+        inLanguage: locale,
+        publisher: { "@id": orgId },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${SITE_ORIGIN}/explore?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
+      },
       {
         "@type": "WebPage",
         "@id": `${pageUrl}#webpage`,

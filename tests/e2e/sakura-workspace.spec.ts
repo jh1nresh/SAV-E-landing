@@ -10,7 +10,8 @@ test("homepage / and /explore are crawlable with 301 /planner redirects and link
   expect(canonical ? new URL(canonical).href : null).toBe("https://savvy.jeezlabs.io/");
   expect(html).toMatch(/<meta name="apple-itunes-app" content="app-id=6769216556"\s*\/?>/);
   expect(html).toMatch(/<h1\b[^>]*id="sk-hero-heading"/);
-  expect(html).toContain('href="/?view=food"');
+  expect(html).toContain('href="/explore"');
+  expect(html).not.toContain('href="/?view=food"');
   expect(await (await request.get("/?view=food")).text()).toContain('action="/explore"');
   for (const path of ["/app", "/explore", "/zh-tw/travel", "/zh-tw/posts", "/zh-tw/guides", "/metro", "/shanghai", "/explore?tab=planner", "/privacy", "/support"]) {
     expect(html).toContain(`href="${path}"`);
@@ -20,7 +21,8 @@ test("homepage / and /explore are crawlable with 301 /planner redirects and link
   expect(appPage.headers()["cache-control"]).toContain("public");
   expect(appPage.headers()["cache-control"]).toContain("s-maxage=3600");
   const appHtml = await appPage.text();
-  expect(appHtml).toContain('<link rel="canonical" href="https://savvy.jeezlabs.io/app"');
+  const appCanonical = appHtml.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  expect(appCanonical ? new URL(appCanonical).href : null).toBe("https://savvy.jeezlabs.io/");
   expect(appHtml).toMatch(/<h1\b[^>]*id="sk-hero-heading"/);
   expect(appHtml).toContain("釘上地圖");
   for (const [from, to] of [
@@ -74,7 +76,7 @@ test("App home and food discovery and /app Kree8 showcase cover search, seasonal
   await page.setViewportSize({ width: 1280, height: 844 });
   await page.goto("/");
   await expect(page.locator("header.site-chrome nav.top")).toBeVisible();
-  for (const href of ["/?view=food", "/metro", "/zh-tw/travel", "/zh-tw/posts"]) {
+  for (const href of ["/explore", "/metro", "/zh-tw/travel", "/zh-tw/posts"]) {
     await expect(page.locator(`header.site-chrome .editorial-tabs a[href="${href}"]`)).toBeVisible();
   }
   await expect(page.locator('header.site-chrome .editorial-tabs a[href="/planner#app"]')).toHaveCount(0);
@@ -87,7 +89,9 @@ test("App home and food discovery and /app Kree8 showcase cover search, seasonal
   await expect(page.locator("header.site-chrome a.header-cta")).toHaveText("免費預購");
   await expect(page.locator("#sk-hero-heading")).toBeVisible();
   await expect(page.locator('.editorial-tabs a[href="/app"]')).toHaveCount(0);
-  await page.locator('.editorial-tabs a[href="/?view=food"]').click();
+  await page.locator('.editorial-tabs a[href="/explore"]').click();
+  await expect(page).toHaveURL(/\/explore$/);
+  await page.goto("/?view=food");
   await expect(page.locator(".fh-intro h1")).toBeVisible();
   const picks = page.locator(".topic-story .topic-title");
   await expect(picks).toHaveCount(5);
@@ -138,7 +142,7 @@ test("App home and food discovery and /app Kree8 showcase cover search, seasonal
   await page.setViewportSize({ width: 320, height: 740 });
   const mobileNav = page.locator("header.site-chrome details.mobile-nav");
   await mobileNav.locator("summary").click();
-  await expect(mobileNav.locator('a[href="/?view=food"]')).toBeVisible();
+  await expect(mobileNav.locator('a[href="/explore"]')).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(mobileNav).not.toHaveAttribute("open", "");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

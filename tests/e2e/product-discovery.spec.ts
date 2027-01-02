@@ -31,7 +31,8 @@ test("homepage / and /app HTML and Markdown identify curated explore home, iOS a
   expect(homeRes.headers()["cache-control"]).toContain("s-maxage=3600");
   const appHome = await homeRes.text();
   expect(appHome).toContain(`<title>${appTitle}</title>`);
-  expect(appHome).toContain('href="/?view=food"');
+  expect(appHome).toContain('href="/explore"');
+  expect(appHome).not.toContain('href="/?view=food"');
   const homeMainStart = appHome.indexOf("<main ");
   const homeStripIdx = appHome.indexOf('data-testid="recent-food-maps-strip"');
   const homeMainEnd = appHome.indexOf("</main>");
@@ -41,7 +42,8 @@ test("homepage / and /app HTML and Markdown identify curated explore home, iOS a
   const discovery = await request.get("/?view=food");
   expect(discovery.ok()).toBe(true);
   const homeHtml = await discovery.text();
-  expect(homeHtml).toContain('rel="canonical" href="https://savvy.jeezlabs.io/?view=food"');
+  expect(homeHtml).toContain('rel="canonical" href="https://savvy.jeezlabs.io/explore"');
+  expect(homeHtml).toMatch(/<meta name="robots" content="noindex,\s*follow"\s*\/?>/);
   expect(homeHtml).toContain(`<title>${homeTitle}</title>`);
   expect(homeHtml).toContain(`property="og:title" content="${homeTitle}"`);
   const homeLd = [...homeHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
@@ -103,7 +105,9 @@ test("homepage / and /app HTML and Markdown identify curated explore home, iOS a
   const appHtml = await appRes.text();
   expect(appHtml).toContain(`<title>${appTitle}</title>`);
   expect(appHtml).not.toContain('data-testid="recent-food-maps-strip"');
-  expect(appHtml).toContain('rel="canonical" href="https://savvy.jeezlabs.io/app"');
+  const appCanonical = appHtml.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  expect(appCanonical ? new URL(appCanonical).href : null).toBe("https://savvy.jeezlabs.io/");
+  expect(appHtml).toMatch(/<meta name="robots" content="noindex,\s*follow"\s*\/?>/);
   const appLd = [...appHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   const appGraph = appLd.find((b: { "@graph"?: unknown[] }) => Array.isArray(b["@graph"]))?.["@graph"];
   const app = appGraph.find((node: { "@type": string }) => node["@type"] === "SoftwareApplication");
@@ -132,14 +136,17 @@ test("Explore Home (/), App Showcase (/app), and /planner redirects keep product
   await page.goto("/");
   await expect(page.locator("#sk-hero-heading")).toContainText("存了就忘的好店");
   await expect(page).toHaveTitle(appTitle);
-  await page.locator('.editorial-tabs a[href="/?view=food"]').click();
+  await page.locator('.editorial-tabs a[href="/explore"]').click();
+  await expect(page).toHaveURL(/\/explore$/);
+  await page.goto("/?view=food");
   await expect(page.locator(".fh-intro h1")).toContainText("想吃點什麼？");
   await expect(page.locator('form[role="search"][action="/explore"] input[name="q"]')).toBeVisible();
   await expect(page).toHaveTitle(homeTitle);
 
   await page.goto("/?lang=en");
   await expect(page).toHaveTitle(appEnglishTitle);
-  await page.locator('.editorial-tabs a[href="/en?view=food"]').click();
+  await expect(page.locator('.editorial-tabs a[href="/explore"]')).toHaveText("Explore");
+  await page.goto("/en?view=food");
   await expect(page).toHaveTitle(homeEnglishTitle);
   await expect(page.locator(".fh-intro h1")).toContainText("eat next?");
 

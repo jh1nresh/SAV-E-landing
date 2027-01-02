@@ -299,17 +299,12 @@ test("sitemap, proxy x-savvy-locale, .md mirrors, affiliate localization, and /l
   const entries = sitemapMod.default();
   const urls = new Set(entries.map((e) => e.url));
 
-  // All 5-language hubs exist in sitemap
+  // All 5-language indexable hubs exist in sitemap
   for (const path of [
     "/zh-cn",
     "/en",
     "/ja",
     "/ko",
-    "/app",
-    "/zh-cn/app",
-    "/en/app",
-    "/ja/app",
-    "/ko/app",
     "/metro",
     "/zh-cn/metro",
     "/en/metro",
@@ -340,6 +335,14 @@ test("sitemap, proxy x-savvy-locale, .md mirrors, affiliate localization, and /l
     const body = await mdRes.text();
     assert.match(body, /^# .+/, `${path}.md must start with H1`);
     assert.ok(body.length > 100, `${path}.md body too short (${body.length})`);
+  }
+
+  // /app and /<locale>/app remain HTTP-cacheable with .md mirrors but are excluded from sitemap (canonicalized to / and /<locale>)
+  for (const appPath of ["/app", "/zh-cn/app", "/en/app", "/ja/app", "/ko/app"]) {
+    assert.equal(urls.has(`${ORIGIN}${appPath}`), false, `sitemap must exclude duplicate ${appPath}`);
+    assert.equal(proxyMod.isPublicCacheableHtmlPath(appPath), true, `proxy must cache HTML for ${appPath}`);
+    const mdRes = proxyMod.proxy(makeReq(`${appPath}.md`));
+    assert.equal(mdRes.status, 200, `${appPath}.md must return 200`);
   }
 
   // Anti-thin-content: untranslated ja/ko travel slugs are NOT in sitemap
