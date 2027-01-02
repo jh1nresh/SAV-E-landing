@@ -172,6 +172,13 @@ const SC_TO_TC_PHRASES = [
   ['实拍', '實拍'],
   ['宝子', '朋友'],
   ['扣字母', '留言'],
+  ['批准', '批准'],
+  ['为准', '為準'],
+  ['标准', '標準'],
+  ['准备', '準備'],
+  ['精准', '精準'],
+  ['准确', '準確'],
+  ['水准', '水準'],
 ];
 
 const SC_TO_TC_CHARS = new Map([
@@ -445,7 +452,25 @@ const SC_TO_TC_CHARS = new Map([
   ['鸿', '鴻'], ['鸽', '鴿'], ['鹅', '鵝'], ['鹊', '鵲'], ['鹏', '鵬'],
   ['鹤', '鶴'], ['鹰', '鷹'], ['麦', '麥'], ['黄', '黃'], ['齐', '齊'],
   ['齿', '齒'], ['龄', '齡'], ['龙', '龍'], ['龟', '龜'],
+  ['乌', '烏'], ['槛', '檻'], ['鱿', '魷'],
 ]);
+
+// Match Taiwan administrative village names (e.g. 信義區新仁里忠孝東路) only when
+// immediately followed by a Taiwan street/address token, never prose like 信義區這裡 or 菜市場裡.
+const TAIWAN_ADMIN_LI_RE =
+  /([區区鄉乡鎮镇市][^\s\uE000\uE001巷弄街路場场店屋這这那哪]{2,3})里(?=[\u4e00-\u9fff\d]{1,8}(?:路|街|大道|巷|弄|段|鄰|邻|號|号))/g;
+
+/**
+ * Clean up known malformed Taiwan Google Places addresses such as
+ * "111台灣臺北市士林區 號 中山北路五段505巷27號 No".
+ */
+export function normalizeTaiwanAddress(address) {
+  if (typeof address !== 'string') return '';
+  return address
+    .replace(/([區市鄉鎮里])\s+號\s+(.+?號(?:\s*\d+[樓楼Ff])?)\s+No\.?$/i, '$1$2')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
 
 /**
  * Convert Simplified Chinese copy (e.g. from *-xhs output packs) to natural
@@ -461,6 +486,11 @@ export function toTraditionalZh(text) {
     protectedTokens.push(dst);
     out = out.split(src).join(token);
   }
+  out = out.replace(TAIWAN_ADMIN_LI_RE, (_match, prefix) => {
+    const token = `\uE000${protectedTokens.length}\uE001`;
+    protectedTokens.push('里');
+    return `${prefix}${token}`;
+  });
   let mapped = '';
   for (const ch of out) {
     mapped += SC_TO_TC_CHARS.get(ch) ?? ch;
@@ -711,6 +741,13 @@ export function parseCopyMarkdown(mdText) {
       const line = rawLine.trim().replace(/^[・•\-*]\s*/, '').trim();
       if (!line) continue;
       if (/^(?:\d+\s*個|補充\s*\d+|這份清單也在|追蹤\s*@)/.test(line)) continue;
+      if (
+        /(?:补在留言区|補在留言區|补在评论区|補在評論區|留言区接力|留言區接力|评论区接力|評論區接力|评论区聊聊|評論區聊聊|歡迎補店|欢迎补店)/.test(
+          line,
+        )
+      ) {
+        continue;
+      }
       if (BARE_URL_LINE_RE.test(line) && tips.length > blockStart) {
         tips[tips.length - 1] = `${tips[tips.length - 1]} ${line}`;
         continue;
@@ -1236,6 +1273,7 @@ export const STATION_SLUG_MAP = Object.freeze({
   'taipei-bridge-food': 'taipei-bridge',
   'taipei-dingxi-food': 'dingxi',
   'taipei-jingmei-food': 'jingmei',
+  'taipei-mrt-tech-building': 'technology-building',
   'taipei-mrt-xingtian-temple': 'xingtian-temple',
   'taipei-mrt-zhongxiao-xinsheng': 'zhongxiao-xinsheng',
   'taipei-nanjing-sanmin-food': 'nanjing-sanmin',
@@ -1258,8 +1296,13 @@ export function resolveStationSlug(slug) {
   if (typeof slug !== 'string' || !slug.trim()) return null;
   const normalized = slug.trim().toLowerCase();
   if (Object.hasOwn(STATION_SLUG_MAP, normalized)) return STATION_SLUG_MAP[normalized];
-  const candidate = normalized.match(/^taipei-(?:mrt-)?([a-z0-9-]+)-food$/)?.[1];
-  return candidate ? getNetworkStation(candidate)?.slug ?? null : null;
+  const candidate = normalized.match(/^taipei-(?:mrt-)?([a-z0-9-]+?)(?:-food)?$/)?.[1];
+  if (!candidate) return null;
+  return (
+    getNetworkStation(candidate)?.slug ??
+    getNetworkStation(`taipei-${candidate}`)?.slug ??
+    null
+  );
 }
 
 function normalizeAuditShopKey(name, convertSc = false) {
@@ -1421,7 +1464,7 @@ function loadAuditPlacesIndex(packDir, convertSc = false) {
       : [];
     const formattedAddress =
       typeof item.formatted_address === 'string'
-        ? normalizeInlineText(item.formatted_address, convertSc)
+        ? normalizeTaiwanAddress(normalizeInlineText(item.formatted_address, convertSc))
         : '';
     const hasCoords = isValidLatLng(item.lat, item.lng);
     const record = {
@@ -1583,8 +1626,10 @@ export function buildTravelGuideFromPack(pack, options = {}) {
         : `本篇完整收錄 ${itemNames.length} 個精選重點：${itemNames.join('、')}。`,
     );
   }
-  for (const para of tipParagraphs.slice(0, 2)) {
-    if (para.text && !tldr.includes(para.text)) tldr.push(para.text);
+  for (const para of tipParagraphs) {
+    if (tldr.length >= 5) break;
+    if (!para.text || /[:：]$/.test(para.text) || tldr.includes(para.text)) continue;
+    tldr.push(para.text);
   }
 
   const sections = [];
