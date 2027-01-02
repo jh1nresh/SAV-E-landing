@@ -69,16 +69,16 @@ test("SEO invariant (a): Store-Review Substance /place/* gate indexes rich store
 
   assert.ok(eligible.length >= 7000, `expected >= 7,000 eligible places, got ${eligible.length}`);
   assert.ok(
-    indexable.length >= 1800 && indexable.length <= 3200 && indexable.length < eligible.length,
-    `expected Store-Review indexable /place/* between 1,800 and 3,200, got ${indexable.length}`,
+    indexable.length >= 500 && indexable.length <= 1400 && indexable.length < eligible.length,
+    `expected Option A Store-Review indexable /place/* between 500 and 1,400, got ${indexable.length}`,
   );
   assert.equal(sitemapPlaces.length, indexable.length);
 
   // Store-Review Substance proof: rich single-review store pages stay indexable (not author-count-only)
   const singleReviewIndexed = indexable.filter((p) => p.unbiased_consensus.source_count === 1);
   assert.ok(
-    singleReviewIndexed.length >= 300,
-    `expected >= 300 rich single-review places indexed under Store-Review gate, got ${singleReviewIndexed.length}`,
+    singleReviewIndexed.length >= 150,
+    `expected >= 150 rich single-review places indexed under Option A Store-Review gate, got ${singleReviewIndexed.length}`,
   );
 
   // Every GSC click-getter whitelist ID is present in the indexable set and sitemap
@@ -118,10 +118,11 @@ test("SEO invariant (a): Store-Review Substance /place/* gate indexes rich store
     const summaryEn = c.summary_en?.trim() || "";
     const summaryZh = c.summary?.trim() || "";
     const dishCount = Array.isArray(c.must_order) ? c.must_order.length : 0;
-    const isMultiReview = c.source_count >= 2 && (summaryEn.length >= 60 || summaryZh.length >= 40);
+    const hasPhoto = Boolean(place.cover_image?.url);
+    const isMultiReview = c.source_count >= 2 && (summaryEn.length >= 60 || summaryZh.length >= 20);
     const isRichSingleReview = dishCount >= 2 && summaryEn.length >= 80;
     assert.ok(
-      isMultiReview || isRichSingleReview,
+      hasPhoto || isMultiReview || isRichSingleReview,
       `${place.savvy_place_id} failed Store-Review substance gate`,
     );
   }

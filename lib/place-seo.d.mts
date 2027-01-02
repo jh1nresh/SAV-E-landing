@@ -37,6 +37,14 @@ export function isSafeImageUrl(url: unknown): url is string;
 
 export function formatOfficialSocialLabel(url: string): string;
 
+export function normalizeZhHantPlaceCopy(value: unknown): string;
+
+export function cleanPlaceSourceQuote(quote: unknown, lang?: string): string;
+
+export function formatSchemaOpeningHours(
+  rawHours: unknown,
+): string | string[] | null;
+
 export function getVerifiedPlaceLinks(
   place: SocialPlaceWithLinks | null | undefined,
 ): PlaceSocialLinkPublic[];
@@ -105,11 +113,13 @@ export function buildLocalizedPlaceSeo(input: {
 export function cleanPlaceHighlights(
   place: SocialPlaceWithLinks,
   maxItems?: number,
+  lang?: string,
 ): string[];
 
 export function cleanPlaceCaveats(
   place: SocialPlaceWithLinks,
   maxItems?: number,
+  lang?: string,
 ): string[];
 
 export function buildPlaceMeta(input: {
@@ -124,6 +134,7 @@ export function buildPlaceFaq(input: {
   meta: PlacePageMeta;
   highlights: readonly string[];
   caveats: readonly string[];
+  lang?: string;
 }): ExploreFaqItem[];
 
 export function buildPlaceSchema(input: {
@@ -133,6 +144,7 @@ export function buildPlaceSchema(input: {
   meta: PlacePageMeta;
   faqs: readonly ExploreFaqItem[];
   generatedAt: string;
+  lang?: string;
 }): Record<string, unknown>;
 
 export function buildPlaceMarkdown(input: {

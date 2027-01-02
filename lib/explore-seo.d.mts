@@ -57,6 +57,13 @@ export interface ExploreFaqItem {
   answer: string;
 }
 
+export interface LocalizedCityHubSeo {
+  title: string;
+  description: string;
+  ogLocale: string;
+  alternateLocale: string[];
+}
+
 export function schemaTypeForCategory(category: PlaceCategory): string;
 
 export function computeCityHubStats(
@@ -70,10 +77,19 @@ export function buildCityHubMeta(input: {
   stats: CityHubStats;
 }): CityHubMeta;
 
+export function buildLocalizedCityHubSeo(input: {
+  city: CityFacet;
+  topPlaces?: readonly SocialPlaceWithLinks[];
+  stats: CityHubStats;
+  meta: CityHubMeta;
+  lang?: string;
+}): LocalizedCityHubSeo;
+
 export function buildCityHubFaq(input: {
   city: CityFacet;
   topPlaces: readonly SocialPlaceWithLinks[];
   stats: CityHubStats;
+  lang?: string;
 }): ExploreFaqItem[];
 
 export function buildCityHubSchema(input: {
@@ -84,6 +100,7 @@ export function buildCityHubSchema(input: {
   meta: CityHubMeta;
   faqs: readonly ExploreFaqItem[];
   generatedAt: string;
+  lang?: string;
 }): Record<string, unknown>;
 
 export function buildExploreIndexFaq(input: {
