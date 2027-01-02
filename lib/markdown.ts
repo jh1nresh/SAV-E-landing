@@ -101,6 +101,7 @@ import {
   TERMS_DOC_BY_LANG,
   renderLegalMarkdown,
 } from "./legal-content";
+import { renderZhMetroLineMarkdown } from "./metro-lines-zh";
 import {
   findSocialPlaceForMetroShop,
   getSocialCities,
@@ -1107,6 +1108,11 @@ ${resources}
     const shanghaiSection = `## Shanghai Metro (${shanghaiStations.length} stations)\n\n${shanghaiStations.map((s) => formatStationEnBullet(s, { withMdLinks: false })).join("\n")}`;
     cachedEnMetroMarkdown = `# Taipei MRT & Shanghai Metro Food Guides (2026) | Savvy\n\nCurated local food guides for ${taipeiStations.length} Taipei MRT stations across all lines and ${shanghaiStations.length} Shanghai Metro stations — with station exits, reference prices, local Chinese addresses, and Apple Maps / Amap links.\n\n[閱讀繁體中文版：台北捷運美食攻略](${SITE_ORIGIN}/metro) · [上海地鐵美食攻略](${SITE_ORIGIN}/shanghai)\n\n## Browse by Taipei MRT Line\n\n${lineHubLinks}\n\n${taipeiLineSections}\n\n${shanghaiSection}\n\n${resources}\n`;
     return cachedEnMetroMarkdown;
+  }
+  if (path.startsWith("/metro/lines/")) {
+    const lineSlug = path.slice("/metro/lines/".length);
+    if (!lineSlug || lineSlug.includes("/")) return null;
+    return renderZhMetroLineMarkdown(lineSlug, resources);
   }
   if (path.startsWith("/en/metro/lines/")) {
     const lineSlug = path.slice("/en/metro/lines/".length);

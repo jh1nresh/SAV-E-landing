@@ -120,17 +120,26 @@ const INDEX_COPY: Record<
   },
 };
 
+const INDEXABLE_GUIDES_LANGUAGES: Record<string, string> = {
+  "zh-Hant": `${SITE_ORIGIN}${GUIDE_ROOT}`,
+  "zh-Hans": `${SITE_ORIGIN}${ZH_CN_GUIDE_ROOT}`,
+  en: `${SITE_ORIGIN}${EN_GUIDE_ROOT}`,
+  "x-default": `${SITE_ORIGIN}${EN_GUIDE_ROOT}`,
+};
+
 export function getLocalizedGuidesIndexMetadata(locale: LocalizedGuidesLocale): Metadata {
   const copy = INDEX_COPY[locale];
   const root = ROOT_BY_LOCALE[locale];
   const url = `${SITE_ORIGIN}${root}`;
+  const isEmptyGuideShell = locale === "ja" || locale === "ko";
   return {
     title: copy.title,
     description: copy.description,
+    ...(isEmptyGuideShell ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical: url,
       types: { "text/markdown": `${url}.md` },
-      languages: GUIDES_INDEX_LANGUAGES,
+      languages: INDEXABLE_GUIDES_LANGUAGES,
     },
     openGraph: {
       title: copy.title,

@@ -110,6 +110,7 @@ export default function MetroFoodPage() {
       .map(net => net.slug);
     return { code: line.code, slugs };
   }).filter(section => section.slugs.length > 0);
+  const lineCountByCode = new Map(lineSections.map(s => [s.code, s.slugs.length]));
 
   const schema = metroHubSchema({
     origin: SITE_ORIGIN,
@@ -179,6 +180,34 @@ export default function MetroFoodPage() {
           </LangHref>
         </nav>
       </header>
+
+      <nav className="metro-line-hub-band" aria-label="台北捷運六大路線美食總攻略">
+        <p className="metro-line-hub-band-label">
+          <LocalizedText
+            zh="2027 台北捷運 6 大路線美食總攻略"
+            zhHans="2027 台北捷运 6 大线路美食总攻略"
+            en="Browse All 6 Taipei MRT Line Food Guides"
+            ja="台北MRT 6路線別グルメガイド"
+            ko="타이베이 MRT 6개 노선별 맛집 가이드"
+          />
+        </p>
+        <div className="metro-line-chips">
+          {TAIPEI_LINES.map(line => (
+            <a
+              key={line.code}
+              className="metro-line-chip"
+              href={`/metro/lines/${line.slug}`}
+            >
+              <span
+                className="metro-line-dot"
+                style={{ backgroundColor: line.color }}
+                aria-hidden="true"
+              />
+              {line.shortName} · {line.name}美食攻略（{lineCountByCode.get(line.code) ?? 0} 站）
+            </a>
+          ))}
+        </div>
+      </nav>
 
       <MetroGuideDirectory
         placeholder="搜尋站名、料理或區域"

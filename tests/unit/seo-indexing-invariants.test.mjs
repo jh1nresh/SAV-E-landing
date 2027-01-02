@@ -376,8 +376,8 @@ test("SEO invariant (c): sitemap.ts excludes duplicate travel guide & 25 station
     "canonical taipei-zhongxiao-xinsheng-food must remain in sitemap",
   );
 
-  // All 25 station-mirror posts excluded
-  assert.equal(sitemapMod.EXCLUDED_STATION_MIRROR_POST_SLUGS.size, 25);
+  // All 28 station-mirror / 40-char stub posts excluded
+  assert.equal(sitemapMod.EXCLUDED_STATION_MIRROR_POST_SLUGS.size, 28);
   for (const slug of sitemapMod.EXCLUDED_STATION_MIRROR_POST_SLUGS) {
     assert.equal(
       urls.has(`${ORIGIN}/zh-tw/posts/${slug}`),
@@ -395,8 +395,7 @@ test("SEO invariant (c): sitemap.ts excludes duplicate travel guide & 25 station
     "jensen-huang-taiwan-night-market-food-part-1",
     "taipei-hot-pot-top-10",
     "taiwan-beef-noodles-top-10",
-    "shanghai-east-nanjing-road-bund-food-guide",
-    "shanghai-peoples-square-food-guide",
+    "shanghai-crab-roe-noodles-top-4",
   ];
   for (const slug of protectedPosts) {
     assert.ok(
@@ -406,7 +405,7 @@ test("SEO invariant (c): sitemap.ts excludes duplicate travel guide & 25 station
   }
 
   const sitemapPosts = entries.filter((e) => e.url.startsWith(`${ORIGIN}/zh-tw/posts/`));
-  assert.equal(sitemapPosts.length, 26, `expected exactly 26 /zh-tw/posts/* in sitemap, got ${sitemapPosts.length}`);
+  assert.equal(sitemapPosts.length, 23, `expected exactly 23 /zh-tw/posts/* in sitemap, got ${sitemapPosts.length}`);
 });
 
 test("SEO invariant (d): robots.ts blocks parameterized duplicates and explicitly allows all AI crawlers", () => {

@@ -11,8 +11,6 @@ import {
 import { GUIDE_ROOT, SITE_ORIGIN, guidePath, guides } from "./zh-tw/guides/content";
 import { EN_GUIDE_ROOT, enGuidePath, enGuides } from "./en/guides/content";
 import {
-  JA_GUIDE_ROOT,
-  KO_GUIDE_ROOT,
   ZH_CN_GUIDE_ROOT,
   zhCnGuidePath,
   zhCnGuides,
@@ -130,8 +128,6 @@ export function getCoreSitemapEntries(): MetadataRoute.Sitemap {
     ...enGuides.map((guide) => ({ url: `${SITE_ORIGIN}${enGuidePath(guide.slug)}`, lastModified: guide.updatedAt })),
     { url: `${SITE_ORIGIN}${ZH_CN_GUIDE_ROOT}`, lastModified: guidesLastMod },
     ...zhCnGuides.map((guide) => ({ url: `${SITE_ORIGIN}${zhCnGuidePath(guide.slug)}`, lastModified: guide.updatedAt })),
-    { url: `${SITE_ORIGIN}${JA_GUIDE_ROOT}`, lastModified: enGuidesLastMod ?? guidesLastMod },
-    { url: `${SITE_ORIGIN}${KO_GUIDE_ROOT}`, lastModified: enGuidesLastMod ?? guidesLastMod },
     // 3. City Store-Review Hubs (/explore + 81 cities)
     { url: `${SITE_ORIGIN}/explore`, lastModified: exploreLastMod },
     ...exploreCities.map((city) => ({ url: `${SITE_ORIGIN}/explore/${city.id}`, lastModified: exploreLastMod })),
@@ -191,6 +187,15 @@ export function getMetroSitemapEntries(): MetadataRoute.Sitemap {
 
   const shanghaiLastMod = maxDate(shanghaiStations.map(guideUpdatedAt));
   const metroLastMod = maxDate(allStations.map(guideUpdatedAt));
+  const zhTaipeiLineHubEntries = TAIPEI_LINES.map((line) => {
+    const covered = getLineStations(line.code)
+      .map((net) => taipeiBySlug.get(net.slug))
+      .filter((s): s is NonNullable<typeof s> => Boolean(s));
+    return {
+      url: `${SITE_ORIGIN}/metro/lines/${line.slug}`,
+      lastModified: maxDate(covered.map(guideUpdatedAt)) ?? metroLastMod,
+    };
+  });
   const taipeiLineHubEntries = TAIPEI_LINES.map((line) => {
     const covered = getLineStations(line.code)
       .map((net) => taipeiBySlug.get(net.slug))
@@ -203,13 +208,14 @@ export function getMetroSitemapEntries(): MetadataRoute.Sitemap {
 
   cachedMetroSitemap = [
     { url: `${SITE_ORIGIN}/metro`, lastModified: metroLastMod },
+    ...zhTaipeiLineHubEntries,
     ...allStations.map((s) => ({ url: `${SITE_ORIGIN}/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
     { url: `${SITE_ORIGIN}/en/metro`, lastModified: metroLastMod },
     ...taipeiLineHubEntries,
     ...allStations.map((s) => ({ url: `${SITE_ORIGIN}/en/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
     { url: `${SITE_ORIGIN}/shanghai`, lastModified: shanghaiLastMod },
-    { url: `${SITE_ORIGIN}/zh-cn/metro`, lastModified: metroLastMod },
-    ...allStations.map((s) => ({ url: `${SITE_ORIGIN}/zh-cn/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
+    { url: `${SITE_ORIGIN}/zh-cn/metro`, lastModified: shanghaiLastMod ?? metroLastMod },
+    ...shanghaiStations.map((s) => ({ url: `${SITE_ORIGIN}/zh-cn/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
     { url: `${SITE_ORIGIN}/ja/metro`, lastModified: metroLastMod },
     ...allStations.map((s) => ({ url: `${SITE_ORIGIN}/ja/metro/${s.slug}`, lastModified: guideUpdatedAt(s) })),
     { url: `${SITE_ORIGIN}/ko/metro`, lastModified: metroLastMod },

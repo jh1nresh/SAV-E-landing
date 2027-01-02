@@ -94,9 +94,10 @@ export function metroHubHreflang(): Record<string, string> {
 }
 
 export function metroStationHreflang(slug: string): Record<string, string> {
+  const isShanghai = slug.startsWith("shanghai-");
   return {
     "zh-Hant": `${SITE_ORIGIN}/metro/${slug}`,
-    "zh-Hans": `${SITE_ORIGIN}/zh-cn/metro/${slug}`,
+    ...(isShanghai ? { "zh-Hans": `${SITE_ORIGIN}/zh-cn/metro/${slug}` } : {}),
     en: `${SITE_ORIGIN}/en/metro/${slug}`,
     ja: `${SITE_ORIGIN}/ja/metro/${slug}`,
     ko: `${SITE_ORIGIN}/ko/metro/${slug}`,
@@ -790,11 +791,17 @@ export function getLocalizedMetroStationMetadata(
       : `${SITE_ORIGIN}${photo}`
     : `${SITE_ORIGIN}/assets/savvy-share-monochrome.png`;
 
+  const isNonIndexedZhHansTaiwan = locale === "zh-Hans" && station.city !== "shanghai";
+  const canonicalUrl = isNonIndexedZhHansTaiwan
+    ? `${SITE_ORIGIN}/metro/${station.slug}`
+    : url;
+
   return {
     title,
     description,
+    ...(isNonIndexedZhHansTaiwan ? { robots: { index: false, follow: true } } : {}),
     alternates: {
-      canonical: url,
+      canonical: canonicalUrl,
       types: { "text/markdown": `${url}.md` },
       languages: metroStationHreflang(station.slug),
     },
@@ -1106,7 +1113,11 @@ export function LocalizedMetroStationView({
           {langNav.map((item) => (
             <span key={item.code}>
               {" · "}
-              <a href={item.href} hrefLang={item.code} lang={item.code}>
+              <a
+                href={item.href}
+                hrefLang={item.code === "zh-Hans" && !shanghai ? undefined : item.code}
+                lang={item.code}
+              >
                 {item.label}
               </a>
             </span>

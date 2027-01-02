@@ -30,6 +30,7 @@ import {
   type LineHubStationEntry,
 } from "../../../../../lib/metro-editorial";
 import { SITE_ORIGIN } from "../../../../../lib/site-content";
+import { metroLineHubHreflang } from "../../../../../lib/metro-lines-zh";
 import BookingCta from "../../../../components/BookingCta";
 import { getAppCtaCopy } from "../../../../../lib/release-state.mjs";
 import { APP_STORE_URL } from "../../../../site";
@@ -155,6 +156,7 @@ export async function generateMetadata({
     alternates: {
       canonical: url,
       types: { "text/markdown": `${url}.md` },
+      languages: metroLineHubHreflang(line.slug),
     },
     openGraph: {
       title,
@@ -220,6 +222,12 @@ export default async function TaipeiMetroLineHubPage({
           <span aria-hidden="true">/</span>
           <span aria-current="page">
             {line.nameEn} ({line.shortNameEn} Line)
+          </span>
+          <span>
+            {" · "}
+            <a href={`/metro/lines/${line.slug}`} hrefLang="zh-TW" lang="zh-Hant">
+              繁體中文
+            </a>
           </span>
         </nav>
       </div>
