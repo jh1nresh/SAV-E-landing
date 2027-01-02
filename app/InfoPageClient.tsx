@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ABOUT_EDITORIAL_STEPS_BY_LOCALE,
   ABOUT_FAQ_BY_LOCALE,
   ABOUT_KEY_FACTS_BY_LOCALE,
   infoPagesByLang,
@@ -8,7 +9,7 @@ import {
   type InfoPageKey,
 } from "../lib/site-content";
 import { hrefWithLang, pickLang } from "./site";
-import { useSiteLang } from "./SiteChrome";
+import { DocumentTitleSync, useSiteLang } from "./SiteChrome";
 
 const LINK_LABELS = {
   support: {
@@ -70,31 +71,33 @@ const LINK_LABELS = {
 } as const;
 
 export function InfoPageClient({ name }: { name: InfoPageKey }) {
-  const { lang, hydrated } = useSiteLang();
-  // Keep canonical English SSR output for crawlers & no-JS checks, then switch reactively on hydration.
-  const activeLang = hydrated ? lang : "en";
+  const { lang } = useSiteLang();
+  const activeLang = lang;
   const page = infoPagesByLang[activeLang][name];
 
   return (
     <div lang={activeLang}>
+      <DocumentTitleSync
+        zh={infoPagesByLang["zh-Hant"][name].title} zhHans={infoPagesByLang["zh-Hans"][name].title}
+        en={infoPagesByLang.en[name].title} ja={infoPagesByLang.ja[name].title} ko={infoPagesByLang.ko[name].title}
+      />
       <a className="guide-back" href={hrefWithLang("/", lang)}>
-        {activeLang === "zh-Hant"
-          ? "← 回到 Savvy"
-          : activeLang === "zh-Hans"
-            ? "← 返回 Savvy"
-            : activeLang === "ja"
-              ? "← Savvy ホームへ"
-              : activeLang === "ko"
-                ? "← Savvy 홈으로"
-                : "← Back to Savvy"}
+        {activeLang === "zh-Hant" ? "← 回到 Savvy" : activeLang === "zh-Hans" ? "← 返回 Savvy" : activeLang === "ja" ? "← Savvy ホームへ" : activeLang === "ko" ? "← Savvy 홈으로" : "← Back to Savvy"}
       </a>
       <h1 className="h">{page.title}</h1>
-      {page.sections.map((section) => (
-        <div key={section.heading}>
-          <h2>{section.heading}</h2>
-          <p>{section.text}</p>
-        </div>
-      ))}
+      {page.sections.map((section) =>
+        section.id ? (
+          <section key={section.id} id={section.id} aria-labelledby={`${section.id}-heading`}>
+            <h2 id={`${section.id}-heading`}>{section.heading}</h2>
+            <p>{section.text}</p>
+            {section.id === "editor-jhin" && (
+              <ul>{ABOUT_EDITORIAL_STEPS_BY_LOCALE[activeLang].map((step) => <li key={step}>{step}</li>)}</ul>
+            )}
+          </section>
+        ) : (
+          <div key={section.heading}><h2>{section.heading}</h2><p>{section.text}</p></div>
+        ),
+      )}
       {name === "about" && (
         <>
           <section aria-labelledby="about-key-facts-heading">
@@ -143,7 +146,7 @@ export function InfoPageClient({ name }: { name: InfoPageKey }) {
                         style={{
                           padding: "8px 12px 8px 0",
                           borderBottom: "1px solid rgba(128,128,128,0.22)",
-                          whiteSpace: "nowrap",
+                          minWidth: "7rem",
                           verticalAlign: "top",
                           fontWeight: 600,
                         }}

@@ -17,6 +17,7 @@ import {
   discoveryHref,
   getAppCtaCopy,
   hrefWithLang,
+  metroHref,
   pickLang,
   type SiteLang,
 } from "../site";
@@ -796,6 +797,35 @@ const LAUNCH_SPECS = [
   },
 ] as const;
 
+type HubLinkTuple = readonly [id: string, zh: string, zhHans: string, en: string, ja: string, ko: string];
+
+const HOMEPAGE_CORE_HUB_LINKS: readonly HubLinkTuple[] = [
+  ["metro", "台北捷運美食地圖", "台北捷运美食地图", "Taipei MRT Food Map", "台北MRTグルメマップ", "타이베이 MRT 맛집 지도"],
+  ["shanghai", "上海地鐵美食", "上海地铁美食", "Shanghai Metro Food", "上海地下鉄グルメ", "상하이 지하철 맛집"],
+  ["taipei", "台北無業配美食地圖", "台北无广美食地图", "Taipei Ad-Free Food Map", "台北 広告なしグルメマップ", "타이베이 무광고 맛집 지도"],
+];
+
+const HOMEPAGE_TIER1_MRT_STATIONS: readonly HubLinkTuple[] = [
+  ["taipei-main-station", "台北車站美食", "台北车站美食", "Taipei Main Station Food", "台北駅グルメ", "타이베이역 맛집"],
+  ["ximen", "西門站美食", "西门站美食", "Ximen MRT Food", "西門駅グルメ", "시먼역 맛집"],
+  ["zhongshan", "中山站美食", "中山站美食", "Zhongshan MRT Food", "中山駅グルメ", "중산역 맛집"],
+  ["dongmen", "東門站美食", "东门站美食", "Dongmen MRT Food", "東門駅グルメ", "둥먼역 맛집"],
+  ["daan", "大安站美食", "大安站美食", "Daan MRT Food", "大安駅グルメ", "다안역 맛집"],
+  ["gongguan", "公館站美食", "公馆站美食", "Gongguan MRT Food", "公館駅グルメ", "궁관역 맛집"],
+  ["taipei-city-hall", "市政府站美食", "市政府站美食", "Taipei City Hall Food", "市政府駅グルメ", "시정부역 맛집"],
+  ["shilin", "士林站美食", "士林站美食", "Shilin MRT Food", "士林駅グルメ", "스린역 맛집"],
+];
+
+function resolveHomepageHubHref(id: string, lang: SiteLang): string {
+  if (id === "taipei") return "/explore/taipei";
+  if (id === "shanghai") return lang === "zh-Hant" ? "/shanghai" : `${metroHref(lang)}#shanghai`;
+  return lang === "zh-Hans" ? "/metro" : metroHref(lang);
+}
+
+function landingTaipeiStationHref(slug: string, lang: SiteLang): string {
+  return lang === "en" || lang === "ja" || lang === "ko" ? `${metroHref(lang)}/${slug}` : `/metro/${slug}`;
+}
+
 export function LandingClient({ children }: { children?: ReactNode } = {}) {
   const { lang } = useSiteLang();
   const [activeActIdx, setActiveActIdx] = useState(0);
@@ -1402,6 +1432,26 @@ export function LandingClient({ children }: { children?: ReactNode } = {}) {
               );
             })}
           </div>
+
+          <nav
+            aria-label={pickLang({ "zh-Hant": "熱門捷運站與城市美食直達", "zh-Hans": "热门地铁站与城市美食直达", en: "Popular MRT station and city food guides", ja: "人気駅・都市グルメガイド直通リンク", ko: "인기 지하철역 및 도시 맛집 바로가기" }, lang)}
+            data-testid="homepage-seo-hub-links"
+            className="mt-6 flex flex-wrap items-center gap-2 border-t border-[var(--sl-line)] pt-5"
+          >
+            <span className="sg-mono mr-1 text-xs font-semibold text-[var(--sl-muted)]">
+              <BilingualText zh="熱門直達：" zhHans="热门直达：" en="Top hubs:" ja="人気エリア：" ko="인기 허브:" />
+            </span>
+            {HOMEPAGE_CORE_HUB_LINKS.map(([id, zh, zhHans, en, ja, ko]) => (
+              <a key={id} href={resolveHomepageHubHref(id, lang)} className="inline-flex items-center rounded-full border border-[var(--sl-line)] bg-[var(--sl-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--sl-ink)] no-underline transition-colors hover:border-[var(--sl-ink)]">
+                <BilingualText zh={zh} zhHans={zhHans} en={en} ja={ja} ko={ko} />
+              </a>
+            ))}
+            {HOMEPAGE_TIER1_MRT_STATIONS.map(([slug, zh, zhHans, en, ja, ko]) => (
+              <a key={slug} href={landingTaipeiStationHref(slug, lang)} className="inline-flex items-center rounded-full border border-[var(--sl-line)] bg-[var(--sl-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--sl-ink)] no-underline transition-colors hover:border-[var(--sl-ink)]">
+                <BilingualText zh={zh} zhHans={zhHans} en={en} ja={ja} ko={ko} />
+              </a>
+            ))}
+          </nav>
         </div>
       </section>
 

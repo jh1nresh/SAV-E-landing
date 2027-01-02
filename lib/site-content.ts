@@ -22,6 +22,9 @@ export const ORG_CONTACT_POINT = {
   availableLanguage: ["zh-Hant", "zh-Hans", "en", "ja", "ko"],
 } as const;
 
+export const EDITOR_JHIN_ANCHOR = "editor-jhin";
+export const EDITOR_JHIN_PATH = `/about#${EDITOR_JHIN_ANCHOR}`;
+
 export function buildOrganizationNode() {
   return {
     "@type": "Organization",
@@ -32,6 +35,21 @@ export function buildOrganizationNode() {
     email: ORG_SUPPORT_EMAIL,
     contactPoint: ORG_CONTACT_POINT,
     sameAs: [...ORG_SAME_AS],
+  };
+}
+
+export function buildEditorialPersonNode(origin = SITE_ORIGIN) {
+  return {
+    "@type": "Person",
+    "@id": `${origin}${EDITOR_JHIN_PATH}`,
+    name: "Jhin（Savvy 編輯部）",
+    alternateName: "Jhin · Savvy Editorial",
+    jobTitle: "主編與無業配實地查核負責人（Lead Food & Metro Editor）",
+    description: "負責台北捷運 109 站、上海地鐵 8 站與 81 城創作者口碑交叉查核、分店座標比對與疑似公關業配隔離審查。",
+    url: `${origin}${EDITOR_JHIN_PATH}`,
+    worksFor: { "@id": `${origin}/#organization` },
+    knowsAbout: ["台北捷運出口美食", "上海地鐵出口美食", "多創作者交叉核實", "疑似公關業配與五星打卡換菜隔離"],
+    sameAs: ["https://www.threads.com/@savvysave_", "https://www.instagram.com/savvysave_/", "https://github.com/jh1nresh/SAV-E-landing"],
   };
 }
 
@@ -230,18 +248,42 @@ export const SCHEMA_DESCRIPTION =
   "Savvy turns links into places on your map. Confirm the spot, then stamp it — place memory, not navigation.";
 
 export type InfoPageKey = "about" | "contact" | "docs";
+export interface InfoPageSection { id?: string; heading: string; text: string; }
+export interface LocalizedInfoPage { title: string; description: string; sections: ReadonlyArray<InfoPageSection>; }
 
-export interface LocalizedInfoPage {
-  title: string;
-  description: string;
-  sections: ReadonlyArray<{ heading: string; text: string }>;
-}
+export const ABOUT_EDITORIAL_STEPS_BY_LOCALE: Record<SiteLang, ReadonlyArray<string>> = {
+  "zh-Hant": [
+    "多創作者獨立交叉核實：每間收錄餐廳皆比對跨平台（Threads、Instagram、小紅書、YouTube、PTT）多位獨立創作者公開實拍與點餐紀錄，拒絕單一公關稿灌水。",
+    "疑似業配與五星換菜隔離（Ad-Quarantine）：雙重標記「招待／合作／公關邀約」、打卡送小菜換五星好評及異常洗版帳號，隔離於公開推薦分數之外，且公開網站絕不販售付費餐廳名次。",
+    "分店地址與捷運出口實測校對：逐筆核對正確分店、最近捷運出口步行分鐘數、招牌必點、參考價位與排隊／公休注意事項，並保留原始公開貼文出處供讀者查證。",
+  ],
+  "zh-Hans": [
+    "多创作者独立交叉核实：每家收录餐厅均比对跨平台（Threads、Instagram、小红书、YouTube）多位独立创作者公开实拍与点单记录，拒绝单一公关通稿灌水。",
+    "疑似广子与好评返现隔离（Ad-Quarantine）：双重识别“探店合作／公关邀约”、打卡送菜换五星好评及异常刷评账号，在计算公开共识前予以隔离，且公开网站绝不出售付费餐厅排名。",
+    "分店地址与地铁出口实测校对：逐笔核对准确门店、最近地铁出口步行时间、招牌必点、参考价位与排队／公休提醒，并保留原始公开出处供读者查证。",
+  ],
+  en: [
+    "Multi-creator cross-verification: Every listed spot is cross-checked across independent public posts on Threads, Instagram, Xiaohongshu, and YouTube rather than single-source PR releases.",
+    "Suspected-ad & review-bribe quarantine: Sponsored invitations, 5-star check-in freebie campaigns, and coordinated bot bursts are quarantined before consensus scoring; Savvy sells zero paid restaurant rankings.",
+    "Branch, exit-walk & provenance verification: Exact branch addresses, nearest MRT/Metro exit walking minutes, signature dishes, and caveats are verified alongside linked original creator sources.",
+  ],
+  ja: [
+    "複数クリエイターの独立クロス検証：Threads・Instagram・小紅書・YouTube などの独立した実写投稿を横断照合し、単一PR記事による水増しを排除します。",
+    "ステマ・星5特典投稿の事前隔離（Ad-Quarantine）：PR招待・レビュー特典・不自然な連投アカウントを合意形成前に隔離し、有料の店舗掲載枠は一切販売しません。",
+    "正確な支店・駅出口徒歩・出典リンクの確認：支店住所、最寄り駅出口からの徒歩分数、看板メニュー、注意点を照合し、元投稿リンクを保持して検証可能にします。",
+  ],
+  ko: [
+    "다중 크리에이터 교차 검증: Threads·Instagram·샤오홍슈·YouTube 등 독립 크리에이터의 실제 방문 게시물을 교차 대조해 단일 홍보성 원고를 배제합니다.",
+    "협찬 의심·별점 이벤트 사전 격리(Ad-Quarantine): 협찬·초대권, 별점 5점 이벤트, 비정상 봇 계정을 합의 집계 전에 격리하며 유료 식당 노출 순위를 절대 판매하지 않습니다.",
+    "정확한 지점·출구 도보·원문 출처 검증: 지점 주소, 가장 가까운 지하철 출구 도보 시간, 대표 메뉴 및 방문 전 유의사항을 확인하고 원문 출처 링크를 함께 보존합니다.",
+  ],
+};
 
 export const infoPages = {
   about: {
     title: "About Savvy",
     description:
-      "What Savvy (savvy.jeezlabs.io by JeezLabs) does, how place clues become confirmed memory, Free vs Pro pricing, and what the public website provides.",
+      "What Savvy (savvy.jeezlabs.io by JeezLabs) does, how place clues become confirmed memory, Jhin · Savvy Editorial ad-quarantine methodology, Free vs Pro pricing, and public site features.",
     sections: [
       {
         heading: "A place-memory app by JeezLabs",
@@ -254,6 +296,11 @@ export const infoPages = {
       {
         heading: "Pricing and user control",
         text: "A list of places stays editable, and a suggestion is not a booking. Check current details with the original place or source before you go. Free keeps up to 50 saved places and 10 daily Savvy AI requests (zero ads), and Pro ($6.99/mo or $39.99/yr US base with a 7-day free trial) unlocks unlimited saved places and Savvy AI; AI place extraction is available on Free and is not a Pro-only feature. Savvy is available for iOS App Store Pre-Order and public TestFlight testing (see /earlyaccess and /support) plus the no-login browser workspace, with no Android app yet. Visit Contact for help and Savvy API documentation for the website's read-only agent access.",
+      },
+      {
+        id: "editor-jhin",
+        heading: "Jhin · Savvy Editorial & Ad-Quarantine Methodology",
+        text: "All public station guides, travel checklists, and creator-consensus restaurant notes on savvy.jeezlabs.io are curated and audited by Jhin · Savvy Editorial (@savvysave_). Every featured venue undergoes multi-creator cross-verification, exact branch and MRT exit-walk checking, and suspected-ad quarantine before publication so readers get honest signature-dish consensus and real caveats with zero paid placements.",
       },
     ],
   },
@@ -311,7 +358,7 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
     about: {
       title: "關於 Savvy",
       description:
-        "了解 Savvy（JeezLabs 開發，savvy.jeezlabs.io）如何將社群線索轉成已確認的地點記憶、Free 與 Pro 方案差異，以及公開網站提供的功能。",
+        "了解 Savvy（JeezLabs 開發，savvy.jeezlabs.io）如何將社群線索轉成已確認的地點記憶、Jhin · Savvy 編輯部無業配交叉查核方法論、Free 與 Pro 方案差異，以及公開網站功能。",
       sections: [
         {
           heading: "JeezLabs 打造的地點記憶 App",
@@ -325,23 +372,28 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
           heading: "方案與使用者自主權",
           text: "清單隨時可編輯，推薦點位不代表訂位，出發前請與原始店家確認最新資訊。Free 方案免費保存 50 個地點與每日 10 次 Savvy AI，Pro 解鎖無上限收藏與無限 AI（年訂享 7 天免費試用）；AI 地點擷取在 Free 方案即可使用，不鎖付費牆。Savvy 目前提供 iOS App Store 免費預購、公開 TestFlight 搶先試用（詳見 /earlyaccess 與 /support）以及免登入網頁工作區，尚無 Android 版本。",
         },
+        {
+          id: "editor-jhin",
+          heading: "Jhin · Savvy 編輯部與無業配查核方法論",
+          text: "Savvy 公開網站上的台北捷運、上海地鐵美食攻略、旅行清單與創作者口碑摘要，皆由 Jhin（Savvy 編輯部，Threads / Instagram @savvysave_）負責主編與實地交叉查核。我們結合多創作者公開貼文比對與疑似公關業配隔離機制，確保每間入選店家的分店座標、捷運出口步行距離、必點招牌與排隊避坑提醒皆有真實來源佐證，且絕不販售付費餐廳置入。",
+        },
       ],
     },
     contact: {
       title: "聯絡 Savvy",
-      description: "了解如何取得 Savvy 支援、回報公開攻略錯誤，以及在聯繫時保護私人地點資料。",
+      description: "了解如何取得 Savvy 官方支援、向 Jhin · Savvy 編輯部回報公開攻略勘誤或疑似業配線索，以及在聯繫時保護私人地點資料。",
       sections: [
         {
           heading: "找到正確的協助管道",
-          text: "請前往 Savvy 支援頁面查詢官方聯絡信箱、App Store 預購連結與公開 TestFlight 測試連結。回報 App 問題時，建議描述操作步驟、預期結果與實際狀況，並附上 App 版本與機型。",
+          text: "請前往 Savvy 支援頁面（/support）查詢官方聯絡管道、Apple App Store 免費預購連結與公開 iOS TestFlight 測試邀請。回報 App 操作問題時，建議簡要描述你嘗試的動作、預期結果與實際發生的畫面，並附上 iOS 系統版本、App 版本號與 iPhone 機型，方便工程團隊快速重現並排查。",
         },
         {
-          heading: "回報公開攻略或美食筆記錯誤",
-          text: "若發現餐廳攻略或捷運美食筆記有誤，請附上公開頁面網址以及需要核對的段落或店家名稱。提供最新的公開來源連結會比匯出整份私人收藏更有幫助。營業時間、菜單與價格隨時可能調整，出發前請再向店家確認。",
+          heading: "回報公開攻略勘誤或疑似業配線索",
+          text: "若發現餐廳攻略、捷運出口步行資訊、歇業搬遷或價格筆記需要更新，或希望向 Jhin（Savvy 編輯部）檢舉疑似公關業配與打卡換五星活動，請附上該公開頁面的完整網址，以及需要核對的店家分店名稱與段落。附上店家官方公告或最新公開貼文連結，會比匯出整份私人收藏更有幫助；營業時間與菜單價位可能隨季節調整，出發前仍建議向原始店家確認。",
         },
         {
-          heading: "只提供必要資訊",
-          text: "聯繫支援時請勿附上密碼、存取權杖、私人地點連結、完整定位紀錄或整個匯入備份檔；如需說明問題，使用簡短且去識別化的範例即可。瀏覽本網站公開攻略無須上傳個人地點資料，本頁僅提供說明與連結，不會自動建立工單。",
+          heading: "只提供必要資訊與隱私保護",
+          text: "聯繫支援時，請勿傳送帳號密碼、存取權杖、私人分享連結、完整定位歷史紀錄或整個匯入備份壓縮檔；若需舉例說明問題，請使用簡短且已去除個人識別資訊的文字或截圖即可。閱讀本網站所有公開美食攻略與 API 文件皆無須上傳個人地點資料；本聯絡頁僅提供官方指引與入口連結，不會自動送出表單或建立客服工單。",
         },
       ],
     },
@@ -390,6 +442,11 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         {
           heading: "方案与用户自主权",
           text: "清单随时可编辑，推荐点位不代表预订，出发前请与原始店家核实最新信息。Free 方案免费保存 50 个地点与每日 10 次 Savvy AI，Pro 解锁无限收藏与无限 AI（年订享 7 天免费试用）；AI 地点提取在 Free 方案即可使用，不设付费墙。Savvy 目前提供 iOS App Store 免费预订、公开 TestFlight 抢先试用（详见 /earlyaccess 与 /support）以及免登录网页工作区，暂未推出 Android 版本。",
+        },
+        {
+          id: "editor-jhin",
+          heading: "Jhin · Savvy 编辑部与无广核查方法论",
+          text: "Savvy 公开网站上的台北捷运、上海地铁美食攻略、旅行清单与创作者口碑摘要，均由 Jhin（Savvy 编辑部，Threads / Instagram @savvysave_）负责主编与交叉核查。我们结合多创作者公开实拍比对与疑似公关广子隔离机制，确保每家入选门店的地址、地铁出口步行时间、必点招牌与避坑提醒均有真实来源佐证，且绝不出售付费餐厅置入。",
         },
       ],
     },
@@ -457,6 +514,11 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
           heading: "料金プランとユーザー管理",
           text: "リストはいつでも編集可能で、おすすめ表示は予約ではありません。お出かけ前に店舗の最新情報をご確認ください。Free プランは50件まで無料保存と1日10回の Savvy AI が利用でき、AIによるスポット抽出も無料枠で利用可能です。Pro プラン（年額7日間無料トライアル付き）では保存件数と Savvy AI が無制限になります。現在は iOS の App Store 予約注文・公開 TestFlight（/earlyaccess・/support）とブラウザ版ワークスペースに対応しており、Android 版は未提供です。",
         },
+        {
+          id: "editor-jhin",
+          heading: "Jhin · Savvy 編集部と広告排除（Ad-Quarantine）基準",
+          text: "Savvy 公開サイトの台北MRT・上海地下鉄グルメガイド、旅行特集、クリエイター合意サマリーはすべて Jhin（Savvy 編集部、@savvysave_）が編集・検証しています。複数クリエイターの実写投稿の横断照合とステマ・PR疑い投稿の事前隔離を組み合わせ、正確な支店・最寄り出口徒歩・看板メニュー・注意点を検証し、有料の店舗ランキング枠は一切販売しません。",
+        },
       ],
     },
     contact: {
@@ -523,6 +585,11 @@ export const infoPagesByLang: Record<SiteLang, Record<InfoPageKey, LocalizedInfo
         {
           heading: "요금제와 사용자 제어권",
           text: "저장 목록은 언제든 편집할 수 있으며 추천 장소는 예약이 아니므로 방문 전 최신 정보를 확인해 주세요. Free 요금제는 최대 50곳 무료 저장과 하루 10회 Savvy AI를 제공하며 AI 장소 추출도 무료로 이용할 수 있습니다. Pro(연간 7일 무료 체험 포함)는 무제한 저장과 AI를 지원합니다. 현재 iOS App Store 사전 예약·공개 TestFlight(/earlyaccess · /support)와 로그인 없는 웹 워크스페이스를 지원하며 Android 앱은 준비 중입니다.",
+        },
+        {
+          id: "editor-jhin",
+          heading: "Jhin · Savvy 에디토리얼 및 무광고 검수 기준",
+          text: "Savvy 공개 웹사이트의 타이베이 MRT·상하이 지하철 맛집 가이드, 여행 가이드, 크리에이터 합의 요약은 모두 Jhin(Savvy 에디토리얼, @savvysave_)이 편집·검수합니다. 다중 크리에이터 실사 게시물 교차 대조와 협찬 의심 게시물 사전 격리(Ad-Quarantine)를 통해 정확한 지점, 출구 도보 시간, 대표 메뉴와 유의사항을 검증하며 유료 식당 노출을 절대 판매하지 않습니다.",
         },
       ],
     },

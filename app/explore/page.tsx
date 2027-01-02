@@ -109,6 +109,7 @@ export default async function ExplorePage({searchParams}:{searchParams:Promise<R
             {regionGroups.map(({ region, cities: groupCities }) => (
               <details
                 key={region.id}
+                open
                 className="explore-region-group"
               >
                 <summary className="explore-region-group__summary">

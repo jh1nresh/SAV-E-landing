@@ -568,7 +568,13 @@ export default async function ExploreCityHubPage({
                       className="explore-card__action-link"
                       href={link(`/place/${place.savvy_place_id}`)}
                     >
-                      {text("店家資訊", "Place details", "店舗情報", "매장 정보")} →
+                      {text(
+                        `${place.canonical_name.trim()}菜單與必點評價`,
+                        `${enName || place.canonical_name.trim()} menu & reviews`,
+                        `${place.canonical_name.trim()}のメニュー・口コミ評判`,
+                        `${enName || place.canonical_name.trim()} 메뉴 및 후기`,
+                      )}{" "}
+                      →
                     </a>
                     <a
                       className="explore-card__action-link"

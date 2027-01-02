@@ -53,6 +53,7 @@ import {
   stationNameEn,
 } from '../../../lib/metro-guide.mjs';
 import { findSocialPlaceForMetroShop } from '../../../lib/social-places';
+import { toZhHans } from '../../../lib/zh-convert.mjs';
 import SaveMapCta from '../../components/SaveMapCta';
 import BookingCta from '../../components/BookingCta';
 import EmailCaptureBar from '../../components/EmailCaptureBar';
@@ -87,7 +88,7 @@ function withEditorialPersonAuthor(schema: Record<string, unknown>, origin: stri
     '@type': 'Person',
     '@id': `${origin}/about#editor-jhin`,
     name: 'Jhin（Savvy 編輯部）',
-    url: `${origin}/about`,
+    url: `${origin}/about#editor-jhin`,
     sameAs: [
       'https://www.threads.com/@savvysave_',
       'https://github.com/jh1nresh/SAV-E-landing',
@@ -214,6 +215,30 @@ function formatFeaturedAddressSnippet(place: TravelPlace): string {
   const raw = (place.formattedAddress ?? place.localAddress ?? '').trim();
   if (!raw) return '';
   return raw.replace(/^\d{3,6}\s*(?:台灣|臺灣)\s*/, '').trim();
+}
+
+function extractCompactDishCue(rawDish: string | null | undefined, shopName: string): string {
+  const token = rawDish?.split(/[、,，／/·・|｜;；\n（(]+/)[0]?.replace(/^(?:必點|招牌|推薦)[:：\s]*/, '').trim();
+  if (!token || token.length < 2 || token.length > 8 || shopName.includes(token) || token.includes(shopName)) return '';
+  return token;
+}
+
+function buildMetroPlaceAnchorCopy(
+  shopName: string | null | undefined,
+  matchedSocial: NonNullable<ReturnType<typeof findSocialPlaceForMetroShop>>,
+  rawDish?: string | null,
+  includeDishCue = false,
+) {
+  const zhName = (shopName?.trim() || matchedSocial.canonical_name).trim();
+  const enName = (matchedSocial.localized_names?.en?.trim() || zhName).trim();
+  const dishCue = includeDishCue && zhName.length <= 10
+    ? extractCompactDishCue(rawDish || matchedSocial.unbiased_consensus?.must_order?.[0]?.local, zhName)
+    : '';
+  const zhPrefix = dishCue ? `${zhName}（${dishCue}）` : zhName;
+  return {
+    zh: `${zhPrefix}菜單與必點評價 →`, zhHans: `${toZhHans(zhPrefix)}菜单与必点评价 →`,
+    en: `${enName} menu & reviews →`, ja: `${zhName}のメニュー・口コミ評判 →`, ko: `${enName} 메뉴 및 후기 →`,
+  };
 }
 
 const METRO_HERO_CTA: Readonly<Record<string, { ideaId: string; hint: string; intent: string }>> = {
@@ -432,11 +457,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
               href={`/place/${matchedSocial.savvy_place_id}`}
             >
               <LocalizedText
-                zh="無業配口碑詳情 →"
-                zhHans="无广口碑详情 →"
-                en="Ad-free local reviews →"
-                ja="広告なし口コミを見る →"
-                ko="광고 없는 현지 후기 →"
+                {...buildMetroPlaceAnchorCopy(shop.name, matchedSocial, cleanDish, true)}
               />
             </a>
           )}
@@ -821,7 +842,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
       </div>
       <p className="guide-small">
         <LocalizedText zh="實測整理：" zhHans="实测整理：" en="Curated by " ja="編集：" ko="검수: " />
-        <a href="/about">Jhin（Savvy 編輯部）</a>
+        <a href="/about#editor-jhin">Jhin（Savvy 編輯部）</a>
         <LocalizedText zh=" · 原始筆記 " zhHans=" · 原始笔记 " en=" · Original notes " ja=" · 元ノート " ko=" · 원본 기록 " />
         <time dateTime={station.date}>{station.date}</time>
         <LocalizedText zh=" · 頁面更新 " zhHans=" · 页面更新 " en=" · Updated " ja=" · 更新 " ko=" · 업데이트 " />
@@ -919,11 +940,7 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
                               href={`/place/${matchedSocial.savvy_place_id}`}
                             >
                               <LocalizedText
-                                zh="口碑詳情 →"
-                                zhHans="口碑详情 →"
-                                en="Reviews →"
-                                ja="口コミ →"
-                                ko="후기 →"
+                                {...buildMetroPlaceAnchorCopy(item.name, matchedSocial, item.dish, false)}
                               />
                             </a>
                           )}
