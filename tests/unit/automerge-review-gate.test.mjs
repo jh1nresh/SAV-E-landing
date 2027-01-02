@@ -184,6 +184,41 @@ test('evaluateAutomergeReviewGate blocks unreviewed, failed, quota-exhausted, sp
       expected: { approved: false, pending: true },
     },
     {
+      name: 'Human APPROVED with null commit (rebased/deleted commit) must NOT fail open',
+      input: {
+        headSha: HEAD_SHA,
+        headRefOid: HEAD_SHA,
+        reviews: [
+          {
+            state: 'APPROVED',
+            submittedAt: '2027-01-02T03:22:00Z',
+            commit: null,
+            author: { __typename: 'User', login: 'jh1nresh' },
+            authorAssociation: 'OWNER',
+          },
+        ],
+      },
+      expected: { approved: false, pending: true },
+    },
+    {
+      name: 'Truncated GraphQL review/thread history (>100 items) fails closed immediately',
+      input: {
+        headSha: HEAD_SHA,
+        headRefOid: HEAD_SHA,
+        truncated: true,
+        reviews: [
+          {
+            state: 'APPROVED',
+            submittedAt: '2027-01-02T03:22:00Z',
+            commit: { oid: HEAD_SHA },
+            author: { __typename: 'User', login: 'jh1nresh' },
+            authorAssociation: 'OWNER',
+          },
+        ],
+      },
+      expected: { approved: false, pending: false },
+    },
+    {
       name: 'Head commit moved past target SHA aborts immediately',
       input: {
         headSha: OLD_SHA,
@@ -314,6 +349,71 @@ test('waitForReviewGate polls until review completes and fails closed on timeout
   assert.equal(timeoutRes.approved, false);
   assert.equal(timeoutRes.pending, false);
   assert.match(timeoutRes.reason, /timed out/i);
+  // Transient API errors retry up to maxTransientErrors and still recover when API returns
+  clock = 3_000_000;
+  let transientCalls = 0;
+  const recoveredRes = await waitForReviewGate(
+    {
+      repoSlug: 'jh1nresh/SAV-E-landing',
+      prNumber: 313,
+      headSha: HEAD_SHA,
+      maxWaitSeconds: 60,
+      intervalSeconds: 10,
+      maxTransientErrors: 2,
+    },
+    {
+      nowFn: () => clock,
+      sleepFn: async ms => {
+        clock += ms;
+      },
+      fetchFn: async () => {
+        transientCalls += 1;
+        if (transientCalls <= 2) throw new Error('HTTP 502 Bad Gateway');
+        return {
+          headRefOid: HEAD_SHA,
+          reviews: [],
+          comments: [
+            codexComment({
+              code_review: {
+                commit_sha: HEAD_SHA,
+                has_any_findings: false,
+                has_unresolved_findings: false,
+                status: 'completed',
+              },
+            }),
+          ],
+          reviewThreads: [],
+        };
+      },
+    },
+  );
+  assert.equal(recoveredRes.approved, true);
+  assert.equal(recoveredRes.attempts, 3);
+
+  // Persistent API errors fail closed after budget exhaustion
+  clock = 4_000_000;
+  const failedApiRes = await waitForReviewGate(
+    {
+      repoSlug: 'jh1nresh/SAV-E-landing',
+      prNumber: 314,
+      headSha: HEAD_SHA,
+      maxWaitSeconds: 60,
+      intervalSeconds: 10,
+      maxTransientErrors: 1,
+    },
+    {
+      nowFn: () => clock,
+      sleepFn: async ms => {
+        clock += ms;
+      },
+      fetchFn: async () => {
+        throw new Error('HTTP 503 Service Unavailable');
+      },
+    },
+  );
+  assert.equal(failedApiRes.approved, false);
+  assert.equal(failedApiRes.pending, false);
+  assert.match(failedApiRes.reason, /GitHub API error/);
 });
 
 test('helper checks recognize Codex bot forms and ignore malformed markers', () => {
@@ -334,6 +434,11 @@ test('both auto-merge workflows enforce trusted-base review gate before gh pr me
       yaml,
       /if:\s*steps\.review\.outputs\.approved\s*==\s*'true'/,
       `${wfPath} must gate gh pr merge --auto on steps.review.outputs.approved == 'true'`,
+    );
+    assert.match(
+      yaml,
+      /gh pr merge "\$PR_NUMBER" --disable-auto/,
+      `${wfPath} must disable stale auto-merge when review is missing or failed`,
     );
     assert.match(yaml, /timeout-minutes:\s*10/, `${wfPath} automerge job must be bounded`);
   }

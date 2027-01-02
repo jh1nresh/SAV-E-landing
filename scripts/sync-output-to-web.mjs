@@ -455,7 +455,10 @@ const SC_TO_TC_CHARS = new Map([
   ['乌', '烏'], ['槛', '檻'], ['鱿', '魷'],
 ]);
 
-const TAIWAN_ADMIN_LI_RE = /([區区鄉乡鎮镇市][\u4e00-\u9fff]{1,4})里/g;
+// Match Taiwan administrative village names (e.g. 信義區新仁里忠孝東路) only when
+// immediately followed by a Taiwan street/address token, never prose like 信義區這裡 or 菜市場裡.
+const TAIWAN_ADMIN_LI_RE =
+  /([區区鄉乡鎮镇市][^\s\uE000\uE001巷弄街路場场店屋這这那哪]{2,3})里(?=[\u4e00-\u9fff\d]{1,8}(?:路|街|大道|巷|弄|段|鄰|邻|號|号))/g;
 
 /**
  * Clean up known malformed Taiwan Google Places addresses such as
@@ -464,7 +467,7 @@ const TAIWAN_ADMIN_LI_RE = /([區区鄉乡鎮镇市][\u4e00-\u9fff]{1,4})里/g;
 export function normalizeTaiwanAddress(address) {
   if (typeof address !== 'string') return '';
   return address
-    .replace(/([區市鄉鎮])\s+號\s+(.+?號)\s+No\.?$/i, '$1$2')
+    .replace(/([區市鄉鎮里])\s+號\s+(.+?號(?:\s*\d+[樓楼Ff])?)\s+No\.?$/i, '$1$2')
     .replace(/\s{2,}/g, ' ')
     .trim();
 }
@@ -477,17 +480,17 @@ export function toTraditionalZh(text) {
   if (typeof text !== 'string' || !text) return '';
   let out = text;
   const protectedTokens = [];
-  out = out.replace(TAIWAN_ADMIN_LI_RE, (_match, prefix) => {
-    const token = `\uE000${protectedTokens.length}\uE001`;
-    protectedTokens.push('里');
-    return `${prefix}${token}`;
-  });
   for (const [src, dst] of SC_TO_TC_PHRASES) {
     if (!out.includes(src)) continue;
     const token = `\uE000${protectedTokens.length}\uE001`;
     protectedTokens.push(dst);
     out = out.split(src).join(token);
   }
+  out = out.replace(TAIWAN_ADMIN_LI_RE, (_match, prefix) => {
+    const token = `\uE000${protectedTokens.length}\uE001`;
+    protectedTokens.push('里');
+    return `${prefix}${token}`;
+  });
   let mapped = '';
   for (const ch of out) {
     mapped += SC_TO_TC_CHARS.get(ch) ?? ch;
@@ -1270,7 +1273,6 @@ export const STATION_SLUG_MAP = Object.freeze({
   'taipei-bridge-food': 'taipei-bridge',
   'taipei-dingxi-food': 'dingxi',
   'taipei-jingmei-food': 'jingmei',
-  'taipei-mrt-city-hall': 'taipei-city-hall',
   'taipei-mrt-tech-building': 'technology-building',
   'taipei-mrt-xingtian-temple': 'xingtian-temple',
   'taipei-mrt-zhongxiao-xinsheng': 'zhongxiao-xinsheng',

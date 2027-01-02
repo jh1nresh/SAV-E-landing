@@ -100,8 +100,14 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: gh pr merge "$PR_NUMBER" --auto --squash --match-head-commit "$HEAD_SHA"
-      - name: Report paused auto-merge when review is missing or failed
+      - name: Disable stale auto-merge and report pause when review is missing or failed
         if: steps.review.outputs.approved != 'true'
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
           REASON: ${{ steps.review.outputs.reason }}
-        run: echo "::notice::Auto-merge paused (manual review required): $REASON"
+        run: |
+          # Ensure auto-merge enabled on an earlier commit cannot merge an unreviewed push.
+          gh pr merge "$PR_NUMBER" --disable-auto >/dev/null 2>&1 || true
+          echo "::notice::Auto-merge paused (manual review required): $REASON"

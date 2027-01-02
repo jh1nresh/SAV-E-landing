@@ -34,6 +34,7 @@ query($owner: String!, $repo: String!, $number: Int!) {
         }
       }
       reviews(last: 100) {
+        totalCount
         nodes {
           state
           submittedAt
@@ -43,6 +44,7 @@ query($owner: String!, $repo: String!, $number: Int!) {
         }
       }
       comments(last: 100) {
+        totalCount
         nodes {
           body
           createdAt
@@ -51,10 +53,14 @@ query($owner: String!, $repo: String!, $number: Int!) {
         }
       }
       reviewThreads(last: 100) {
+        totalCount
         nodes {
           isResolved
           isOutdated
         }
+      }
+      autoMergeRequest {
+        enabledAt
       }
     }
   }
@@ -65,31 +71,27 @@ function normalizeSha(sha) {
   return typeof sha === 'string' ? sha.trim().toLowerCase() : '';
 }
 
-export function isCodexBotAuthor(author) {
+function isBotAuthor(author) {
   if (!author || typeof author !== 'object') return false;
   const login = String(author.login ?? '').trim().toLowerCase();
-  const isBot =
+  return (
     author.__typename === 'Bot' ||
     author.type === 'Bot' ||
     author.is_bot === true ||
-    login.endsWith('[bot]');
-  return (
-    isBot &&
-    (login === 'chatgpt-codex-connector' || login === 'chatgpt-codex-connector[bot]')
+    login.endsWith('[bot]')
   );
+}
+
+export function isCodexBotAuthor(author) {
+  if (!isBotAuthor(author)) return false;
+  const login = String(author.login ?? '').trim().toLowerCase();
+  return login === 'chatgpt-codex-connector' || login === 'chatgpt-codex-connector[bot]';
 }
 
 export function isTrustedHumanReviewer(review) {
   const author = review?.author;
-  if (!author || typeof author !== 'object') return false;
-  const login = String(author.login ?? '').trim();
-  if (!login) return false;
-  const isBot =
-    author.__typename === 'Bot' ||
-    author.type === 'Bot' ||
-    author.is_bot === true ||
-    login.toLowerCase().endsWith('[bot]');
-  if (isBot) return false;
+  if (!author || typeof author !== 'object' || isBotAuthor(author)) return false;
+  if (!String(author.login ?? '').trim()) return false;
   return TRUSTED_HUMAN_ASSOCIATIONS.has(String(review.authorAssociation ?? '').toUpperCase());
 }
 
@@ -123,10 +125,19 @@ export function evaluateAutomergeReviewGate({
   reviews = [],
   comments = [],
   reviewThreads = [],
+  truncated = false,
 }) {
   const targetSha = normalizeSha(headSha);
   if (!targetSha) {
     return { approved: false, pending: false, reason: 'missing target head SHA' };
+  }
+
+  if (truncated) {
+    return {
+      approved: false,
+      pending: false,
+      reason: 'PR review/comment history exceeded 100-item page limit; manual review required',
+    };
   }
 
   const currentSha = normalizeSha(headRefOid);
@@ -179,7 +190,7 @@ export function evaluateAutomergeReviewGate({
   }
 
   for (const decision of latestHumanDecision.values()) {
-    if (decision.state === 'APPROVED' && (!decision.commitSha || decision.commitSha === targetSha)) {
+    if (decision.state === 'APPROVED' && decision.commitSha === targetSha) {
       return {
         approved: true,
         pending: false,
@@ -318,15 +329,24 @@ export function fetchPullRequestReviewState({ repoSlug, prNumber, execFn = execF
     throw new Error(`Pull request #${num} not found in ${repoSlug}`);
   }
   const latestCommit = pr.commits?.nodes?.[0]?.commit;
+  const reviews = pr.reviews?.nodes ?? [];
+  const comments = pr.comments?.nodes ?? [];
+  const reviewThreads = pr.reviewThreads?.nodes ?? [];
+  const truncated =
+    (pr.reviews?.totalCount ?? reviews.length) > reviews.length ||
+    (pr.comments?.totalCount ?? comments.length) > comments.length ||
+    (pr.reviewThreads?.totalCount ?? reviewThreads.length) > reviewThreads.length;
   return {
     headRefOid: pr.headRefOid ?? '',
     headCommittedAt:
       latestCommit && normalizeSha(latestCommit.oid) === normalizeSha(pr.headRefOid)
         ? latestCommit.committedDate ?? ''
         : '',
-    reviews: pr.reviews?.nodes ?? [],
-    comments: pr.comments?.nodes ?? [],
-    reviewThreads: pr.reviewThreads?.nodes ?? [],
+    reviews,
+    comments,
+    reviewThreads,
+    truncated,
+    autoMergeEnabled: Boolean(pr.autoMergeRequest),
   };
 }
 
@@ -337,6 +357,7 @@ export async function waitForReviewGate(
     headSha,
     maxWaitSeconds = 420,
     intervalSeconds = 20,
+    maxTransientErrors = 2,
   },
   deps = {},
 ) {
@@ -344,9 +365,12 @@ export async function waitForReviewGate(
   const sleepFn =
     deps.sleepFn ?? (ms => new Promise(resolveSleep => setTimeout(resolveSleep, ms)));
   const nowFn = deps.nowFn ?? (() => Date.now());
-  const deadline = nowFn() + Math.max(0, maxWaitSeconds) * 1000;
+  const safeMaxWait = Number.isFinite(maxWaitSeconds) ? Math.max(0, maxWaitSeconds) : 420;
+  const safeInterval = Number.isFinite(intervalSeconds) ? Math.max(1, intervalSeconds) : 20;
+  const deadline = nowFn() + safeMaxWait * 1000;
 
   let attempts = 0;
+  let consecutiveErrors = 0;
   let lastDecision = {
     approved: false,
     pending: false,
@@ -355,7 +379,25 @@ export async function waitForReviewGate(
 
   while (true) {
     attempts += 1;
-    const state = await fetchFn({ repoSlug, prNumber });
+    let state;
+    try {
+      state = await fetchFn({ repoSlug, prNumber });
+      consecutiveErrors = 0;
+    } catch (err) {
+      consecutiveErrors += 1;
+      const msg = err instanceof Error ? err.message : String(err);
+      const remainingMs = deadline - nowFn();
+      if (consecutiveErrors > maxTransientErrors || remainingMs <= 0) {
+        return {
+          approved: false,
+          pending: false,
+          reason: `GitHub API error after ${consecutiveErrors} attempt(s): ${msg}`,
+          attempts,
+        };
+      }
+      await sleepFn(Math.min(safeInterval * 1000, remainingMs));
+      continue;
+    }
     lastDecision = evaluateAutomergeReviewGate({
       headSha,
       ...state,
@@ -368,11 +410,11 @@ export async function waitForReviewGate(
       return {
         approved: false,
         pending: false,
-        reason: `timed out after ${maxWaitSeconds}s (${lastDecision.reason})`,
+        reason: `timed out after ${safeMaxWait}s (${lastDecision.reason})`,
         attempts,
       };
     }
-    await sleepFn(Math.min(Math.max(1, intervalSeconds) * 1000, remainingMs));
+    await sleepFn(Math.min(safeInterval * 1000, remainingMs));
   }
 }
 

@@ -1682,9 +1682,19 @@ test('SC-to-TC conversion preserves Taiwan admin 里 and converts 乌/槛/鱿/�
     toTraditionalZh('里面的明太子乌龙与辣鱿鱼，门槛低、打烊以现场为准，已批准。'),
     '裡面的明太子烏龍與辣魷魚，門檻低、打烊以現場為準，已批准。',
   );
+  // Overlord grief seeds: prose after 市/區 must STILL convert 里 -> 裡
+  assert.equal(toTraditionalZh('夜市里面很多小吃'), '夜市裡面很多小吃');
+  assert.equal(toTraditionalZh('信义区这里很好逛'), '信義區這裡很好逛');
+  assert.equal(toTraditionalZh('菜市场里老店'), '菜市場裡老店');
+  assert.equal(toTraditionalZh('夜市巷子里'), '夜市巷子裡');
+  assert.equal(toTraditionalZh('这区哪里好吃'), '這區哪裡好吃');
   assert.equal(
     normalizeTaiwanAddress('111台灣臺北市士林區 號 中山北路五段505巷27號 No'),
     '111台灣臺北市士林區中山北路五段505巷27號',
+  );
+  assert.equal(
+    normalizeTaiwanAddress('111台灣臺北市士林區福林里 號 中山北路五段505巷27號 1樓 No'),
+    '111台灣臺北市士林區福林里中山北路五段505巷27號 1樓',
   );
   assert.equal(
     normalizeTaiwanAddress('111台灣臺北市士林區福佳里美崙街2號'),
