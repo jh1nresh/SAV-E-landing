@@ -1,16 +1,22 @@
 import { safeJsonLd } from "../lib/metro-guide.mjs";
 import {
   ABOUT_FAQ_BY_LOCALE,
+  buildEditorialPersonNode,
   buildOrganizationNode,
-  infoPages,
+  EDITOR_JHIN_PATH,
+  infoPagesByLang,
+  type InfoPageKey,
   SITE_ORIGIN,
 } from "../lib/site-content";
 import { InfoPageClient } from "./InfoPageClient";
 
-function infoStructuredData(name: keyof typeof infoPages) {
-  const page = infoPages[name];
+const DEFAULT_INFO_LOCALE = "zh-Hant" as const;
+
+export function infoStructuredData(name: InfoPageKey) {
+  const page = infoPagesByLang[DEFAULT_INFO_LOCALE][name];
   const url = `${SITE_ORIGIN}/${name}`;
   const orgId = `${SITE_ORIGIN}/#organization`;
+  const editorId = `${SITE_ORIGIN}${EDITOR_JHIN_PATH}`;
   const entityType = name === "docs" ? "TechArticle" : name === "about" ? "AboutPage" : "ContactPage";
   const primaryNode =
     name === "docs"
@@ -20,7 +26,7 @@ function infoStructuredData(name: keyof typeof infoPages) {
           headline: page.title,
           description: page.description,
           url,
-          inLanguage: "en",
+          inLanguage: DEFAULT_INFO_LOCALE,
           author: { "@id": orgId },
           publisher: { "@id": orgId },
         }
@@ -30,13 +36,15 @@ function infoStructuredData(name: keyof typeof infoPages) {
           name: page.title,
           description: page.description,
           url,
-          inLanguage: "en",
+          inLanguage: DEFAULT_INFO_LOCALE,
           mainEntity: { "@id": orgId },
+          ...(name === "about" ? { accountablePerson: { "@id": editorId } } : {}),
         };
   return {
     "@context": "https://schema.org",
     "@graph": [
       buildOrganizationNode(),
+      ...(name === "about" ? [buildEditorialPersonNode(SITE_ORIGIN)] : []),
       primaryNode,
       {
         "@type": "BreadcrumbList",
@@ -52,8 +60,8 @@ function infoStructuredData(name: keyof typeof infoPages) {
               "@type": "FAQPage",
               "@id": `${url}#faq`,
               url,
-              inLanguage: "en",
-              mainEntity: ABOUT_FAQ_BY_LOCALE.en.map((item) => ({
+              inLanguage: DEFAULT_INFO_LOCALE,
+              mainEntity: ABOUT_FAQ_BY_LOCALE[DEFAULT_INFO_LOCALE].map((item) => ({
                 "@type": "Question",
                 name: item.question,
                 acceptedAnswer: {
@@ -68,8 +76,8 @@ function infoStructuredData(name: keyof typeof infoPages) {
   };
 }
 
-export function infoMetadata(key: keyof typeof infoPages) {
-  const { title, description } = infoPages[key];
+export function infoMetadata(key: InfoPageKey) {
+  const { title, description } = infoPagesByLang[DEFAULT_INFO_LOCALE][key];
   return {
     title,
     description,
@@ -81,13 +89,15 @@ export function infoMetadata(key: keyof typeof infoPages) {
       title,
       description,
       url: `${SITE_ORIGIN}/${key}`,
+      locale: "zh_TW",
+      alternateLocale: ["en_US"],
       type: "website",
       images: [{ url: "/assets/savvy-share-monochrome.png", width: 1200, height: 630, alt: "Savvy" }],
     },
   };
 }
 
-export function InfoPage({ name }: { name: keyof typeof infoPages }) {
+export function InfoPage({ name }: { name: InfoPageKey }) {
   return (
     <main className="legal">
       <script

@@ -36,8 +36,19 @@ import { buildAffiliateOutboundHref } from "../../lib/affiliate-outbound.mjs";
 import DetailCover from "./DetailCover";
 import { getTravelCover } from "../../lib/editorial-covers";
 import { DUPLICATE_TRAVEL_CANONICAL_REDIRECTS } from "../../lib/canonical-redirects.mjs";
-import { SITE_ORIGIN } from "../../lib/site-content";
-import { safeJsonLd } from "../../lib/metro-guide.mjs";
+import { EXPLORE_CITY_BY_ID, EXPLORE_CITY_REGISTRY } from "../../lib/explore-cities.mjs";
+import { getFoodStations, getShanghaiFoodStations, type FoodStation } from "../../lib/metro";
+import { guideStationName, safeJsonLd, stationNameEn } from "../../lib/metro-guide.mjs";
+import {
+  buildEditorialPersonNode,
+  EDITOR_JHIN_PATH,
+  SITE_ORIGIN,
+} from "../../lib/site-content";
+import {
+  getSocialCityById,
+  getVerifiedEligibleSocialPlaces,
+  getVerifiedSocialPlaceBySlug,
+} from "../../lib/social-places";
 import { toZhHans } from "../../lib/zh-convert.mjs";
 import BookingCta from "./BookingCta";
 import MobileStickyTicketBar from "./MobileStickyTicketBar";
@@ -778,11 +789,201 @@ function extractPriceRangeHint(text: string): string | undefined {
   return match ? match[0].trim() : undefined;
 }
 
+/* O(1) Precomputed Hub & Verified Store Link Indexes (Zero Hot-Path Loops) */
+let cachedStationBySlug: Map<string, FoodStation> | null = null;
+let cachedExploreCityLookup: Map<string, string> | null = null;
+let cachedPlaceLookup: {
+  fullMap: Map<string, { id: string; normAddr: string } | null>;
+  baseMap: Map<string, { id: string; branch: string; normAddr: string } | null>;
+} | null = null;
+
+function getStationBySlugIndex(): Map<string, FoodStation> {
+  if (!cachedStationBySlug) cachedStationBySlug = new Map([...getFoodStations(), ...getShanghaiFoodStations()].map((s) => [s.slug, s]));
+  return cachedStationBySlug;
+}
+
+const SUB_AREA_TO_EXPLORE_CITY: Readonly<Record<string, string>> = {
+  信義: "taipei", 北台灣: "taipei", 北台湾: "taipei", 鹿港: "changhua", 那霸: "okinawa", 北谷: "okinawa", 北海道: "sapporo",
+};
+
+function getExploreCityLookupIndex(): Map<string, string> {
+  if (!cachedExploreCityLookup) {
+    const lookup = new Map<string, string>();
+    for (const e of EXPLORE_CITY_REGISTRY) {
+      if (!getSocialCityById(e.id)) continue;
+      for (const k of [e.id.toLowerCase(), e.labelZh, toZhHans(e.labelZh), e.labelEn.toLowerCase()]) lookup.set(k, e.id);
+    }
+    for (const [alias, cid] of Object.entries(SUB_AREA_TO_EXPLORE_CITY)) {
+      if (EXPLORE_CITY_BY_ID.has(cid) && getSocialCityById(cid)) lookup.set(alias, cid);
+    }
+    cachedExploreCityLookup = lookup;
+  }
+  return cachedExploreCityLookup;
+}
+
+export function resolveStationHubHref(stationSlug: string, locale: TravelLocale): string {
+  if (locale === "en" || locale === "ja" || locale === "ko") return `/${locale}/metro/${stationSlug}`;
+  return locale === "zh-Hans" && stationSlug.startsWith("shanghai-") ? `/zh-cn/metro/${stationSlug}` : `/metro/${stationSlug}`;
+}
+
+export function resolveTravelGuideStationHub(guide: Pick<TravelGuide, "stationSlug">, locale: TravelLocale) {
+  const station = guide.stationSlug ? getStationBySlugIndex().get(guide.stationSlug.trim()) : undefined;
+  if (!station) return null;
+  const isSh = station.city === "shanghai" || station.slug.startsWith("shanghai-");
+  const zh = guideStationName(station);
+  const en = stationNameEn(station.slug, station.name_en);
+  const labels: Record<TravelLocale, string> = {
+    "zh-Hant": `${zh}${isSh ? "地鐵" : "捷運"}美食總整理（出口步行與必吃清單） →`,
+    "zh-Hans": `${toZhHans(zh)}${isSh ? "地铁" : "捷运"}美食总整理（出口步行与必吃清单） →`,
+    en: `${en} ${isSh ? "Shanghai Metro" : "MRT Station"} Food Guide (Exits & Must-Eats) →`,
+    ja: `${zh.replace(/站$/, "")}駅 ${isSh ? "上海地下鉄" : "台北MRT"}グルメ総まとめ（出口徒歩・必食リスト）→`,
+    ko: `${en}역 ${isSh ? "상하이 지하철" : "타이베이 MRT"} 맛집 총정리 (출구 도보 & 필수 메뉴) →`,
+  };
+  return { stationSlug: station.slug, href: resolveStationHubHref(station.slug, locale), label: labels[locale] };
+}
+
+export function resolveTravelGuideCityIds(rawCity: string | undefined): string[] {
+  const trimmed = rawCity?.trim();
+  if (!trimmed) return [];
+  const lookup = getExploreCityLookupIndex();
+  const direct = lookup.get(trimmed) ?? lookup.get(trimmed.toLowerCase());
+  if (direct) return [direct];
+  const matched: string[] = [];
+  for (const token of trimmed.split(/[・·／/、,，（）()\s]+/).filter(Boolean)) {
+    const cid = lookup.get(token) ?? lookup.get(token.toLowerCase());
+    if (cid && !matched.includes(cid) && matched.push(cid) >= 3) break;
+  }
+  return matched;
+}
+
+export function resolveTravelGuideCityHubs(guide: Pick<TravelGuide, "city">, locale: TravelLocale) {
+  return resolveTravelGuideCityIds(guide.city).flatMap((cityId) => {
+    const entry = EXPLORE_CITY_BY_ID.get(cityId);
+    const facet = getSocialCityById(cityId);
+    if (!entry || !facet) return [];
+    const labels: Record<TravelLocale, string> = {
+      "zh-Hant": `${entry.labelZh}無業配美食地圖總覽（${facet.count} 家實測好店） →`,
+      "zh-Hans": `${toZhHans(entry.labelZh)}无广美食地图总览（${facet.count} 家实测好店） →`,
+      en: `${entry.labelEn} Ad-Free Food Map (${facet.count} Verified Spots) →`,
+      ja: `${entry.labelZh} 広告なしグルメマップ総覧（${facet.count}軒）→`,
+      ko: `${entry.labelEn} 무광고 맛집 지도 총정리 (${facet.count}곳) →`,
+    };
+    return [{ cityId, href: `/explore/${cityId}`, label: labels[locale] }];
+  });
+}
+
+const normalizePlaceFullToken = (raw: string) =>
+  raw.normalize("NFKC").toLowerCase().replace(/[\s\u3000\-－—–・·（）()【】「」『』.,、/\\|:：'"’&]/g, "");
+
+function splitPlaceBaseAndBranch(raw: string): { base: string; branch: string } {
+  const norm = raw.normalize("NFKC").trim();
+  const m =
+    norm.match(/[（(]([^）)]{1,20})[）)]\s*$/) ??
+    norm.match(/(?:\s*[-－—–]\s*|\s+)([^\s()（）]{1,12}(?:總店|本店|創始店|旗艦店|分店|門市|店))\s*$/);
+  if (!m) return { base: normalizePlaceFullToken(norm), branch: "" };
+  const stripped = norm.slice(0, m.index).trim();
+  return { base: normalizePlaceFullToken(stripped || norm), branch: normalizePlaceFullToken(m[1]) };
+}
+
+const stripGenericBranchSuffix = (t: string) => t.replace(/(?:總店|总店|本店|創始店|创始店|旗艦店|旗舰店|分店|門市|门市|店)$/u, "");
+const extractPrimaryRoadToken = (normAddr: string) =>
+  normAddr.replace(/^.*(?:市|縣|县|區|区|鎮|镇|鄉|乡)/u, "").match(/([\p{Script=Han}]{2,6}(?:路|街|大道))/u)?.[1] ?? "";
+
+function getVerifiedPlaceLookupIndex() {
+  if (!cachedPlaceLookup) {
+    const fullMap = new Map<string, { id: string; normAddr: string } | null>();
+    const baseMap = new Map<string, { id: string; branch: string; normAddr: string } | null>();
+    for (const sp of getVerifiedEligibleSocialPlaces()) {
+      const { savvy_place_id: id, city } = sp;
+      if (!id || !city) continue;
+      const normAddr = normalizePlaceFullToken(sp.address ?? "");
+      const names = [
+        sp.canonical_name, sp.localized_names?.zh_hant, sp.localized_names?.zh_hans, sp.localized_names?.en, ...(sp.aliases ?? []),
+      ].filter((v): v is string => typeof v === "string" && v.trim().length >= 2);
+      for (const name of names) {
+        const full = normalizePlaceFullToken(name);
+        if (full.length >= 2) {
+          const fk = `${city}|${full}`;
+          const prevF = fullMap.get(fk);
+          fullMap.set(fk, prevF === undefined || prevF?.id === id ? { id, normAddr } : null);
+        }
+        const { base, branch } = splitPlaceBaseAndBranch(name);
+        if (base.length >= 2) {
+          const bk = `${city}|${base}`;
+          const prev = baseMap.get(bk);
+          if (prev === undefined) baseMap.set(bk, { id, branch, normAddr });
+          else if (prev !== null && prev.id !== id) baseMap.set(bk, null);
+          else if (prev !== null && !prev.branch && branch) baseMap.set(bk, { id, branch, normAddr });
+        }
+      }
+    }
+    cachedPlaceLookup = { fullMap, baseMap };
+  }
+  return cachedPlaceLookup;
+}
+
+export function resolveTravelPlaceSavvyId(
+  place: NonNullable<TravelGuide["places"]>[number] & { placeSlug?: string },
+  cityIds: readonly string[],
+): string | null {
+  const explicit = place.placeSlug?.trim();
+  if (explicit && getVerifiedSocialPlaceBySlug(explicit)) return explicit;
+  if (cityIds.length === 0) return null;
+  const { fullMap, baseMap } = getVerifiedPlaceLookupIndex();
+  const candidates = [place.name, place.localName, place.nameEn].filter(
+    (v): v is string => typeof v === "string" && v.trim().length >= 2,
+  );
+  const placeRoad = extractPrimaryRoadToken(normalizePlaceFullToken(place.localAddress || place.formattedAddress || ""));
+  const roadsConflict = (entryNormAddr: string) => {
+    const entryRoad = entryNormAddr ? extractPrimaryRoadToken(entryNormAddr) : "";
+    return Boolean(placeRoad && entryRoad && placeRoad !== entryRoad);
+  };
+  for (const cityId of cityIds) {
+    for (const cand of candidates) {
+      const hit = fullMap.get(`${cityId}|${normalizePlaceFullToken(cand)}`);
+      if (hit && !roadsConflict(hit.normAddr)) return hit.id;
+    }
+    for (const cand of candidates) {
+      const { base, branch } = splitPlaceBaseAndBranch(cand);
+      const entry = base.length >= 2 ? baseMap.get(`${cityId}|${base}`) : null;
+      if (!entry) continue;
+      if (branch && entry.branch) {
+        if (branch === entry.branch) return entry.id;
+        continue;
+      }
+      if (roadsConflict(entry.normAddr)) continue;
+      if (branch && !entry.branch) {
+        const hint = stripGenericBranchSuffix(branch);
+        if (hint && entry.normAddr && !entry.normAddr.includes(hint) && !placeRoad) continue;
+      }
+      return entry.id;
+    }
+  }
+  return null;
+}
+
+const TRAVEL_STORE_ANCHOR_SUFFIX: Record<TravelLocale, string> = {
+  "zh-Hant": "菜單與必點評價 →",
+  "zh-Hans": "菜单与必点评价 →",
+  en: " menu & reviews →",
+  ja: "のメニュー・口コミ評判 →",
+  ko: " 메뉴 및 후기 →",
+};
+
+const HUB_BANNER_HEADING: Record<TravelLocale, string> = {
+  "zh-Hant": "所屬捷運站與城市美食總覽",
+  "zh-Hans": "所属地铁站与城市美食总览",
+  en: "Station & City Food Map Hubs",
+  ja: "駅・都市別グルメマップ総覧",
+  ko: "역·도시별 맛집 지도 허브",
+};
+
 function buildTravelPlacesItemList(
   guide: TravelGuide,
   content: TravelGuideTranslation,
   canonical: string,
   locale: TravelLocale,
+  cityIds: readonly string[],
 ) {
   if (!guide.places?.length) return [];
   const isIntl = locale === "en" || locale === "ja" || locale === "ko";
@@ -815,6 +1016,7 @@ function buildTravelPlacesItemList(
             : `${SITE_ORIGIN}${place.photoSrc}`
           : undefined;
         const hasGeo = isValidCoord(place.lat, place.lng);
+        const savvyPlaceId = resolveTravelPlaceSavvyId(place, cityIds);
         const item: Record<string, unknown> = {
           "@type": schemaType,
           name: primaryName,
@@ -836,7 +1038,8 @@ function buildTravelPlacesItemList(
                 },
               }
             : {}),
-          url: place.mapHref,
+          url: savvyPlaceId ? `${SITE_ORIGIN}/place/${savvyPlaceId}` : place.mapHref,
+          ...(savvyPlaceId && place.mapHref ? { sameAs: [place.mapHref] } : {}),
           ...(priceRange ? { priceRange } : {}),
           ...(schemaType === "Restaurant" ? { servesCuisine: category } : {}),
         };
@@ -932,7 +1135,17 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
       ]
     : [];
 
-  const placesItemListNodes = buildTravelPlacesItemList(guide, content, canonical, locale);
+  const stationHub = resolveTravelGuideStationHub(guide, locale);
+  const cityHubs = resolveTravelGuideCityHubs(guide, locale);
+  const resolvedCityIds = cityHubs.map((hub) => hub.cityId);
+
+  const placesItemListNodes = buildTravelPlacesItemList(
+    guide,
+    content,
+    canonical,
+    locale,
+    resolvedCityIds,
+  );
 
   const schema = {
     "@context": "https://schema.org",
@@ -950,7 +1163,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
         image: guide.images?.length
           ? guide.images.map((image) => SITE_ORIGIN + image.src)
           : DEFAULT_SHARE_IMAGE,
-        author: { "@type": "Organization", name: "Savvy", url: SITE_ORIGIN },
+        author: buildEditorialPersonNode(SITE_ORIGIN),
         publisher: {
           "@type": "Organization",
           name: "Savvy",
@@ -1094,6 +1307,8 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
           <p className="guide-small">
             {ui.bylinePrefix}
             <time dateTime={guide.date}>{guide.date}</time>
+            {" · "}
+            <a href={EDITOR_JHIN_PATH}>{isIntl ? "Jhin · Savvy Editorial" : isZhHans ? "Jhin（Savvy 编辑部）" : "Jhin（Savvy 編輯部）"}</a>
           </p>
           {alternateLinks.length > 0 ? (
             <p className="guide-lang-switch">
@@ -1163,6 +1378,15 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
             </ul>
           </aside>
         ) : null}
+        {(stationHub || cityHubs.length > 0) ? (
+          <aside className="guide-tldr" aria-label={HUB_BANNER_HEADING[locale]} data-testid="travel-hub-links">
+            <h2>{HUB_BANNER_HEADING[locale]}</h2>
+            <ul>
+              {stationHub ? <li><a href={stationHub.href}>{stationHub.label}</a></li> : null}
+              {cityHubs.map((hub) => <li key={hub.cityId}><a href={hub.href}>{hub.label}</a></li>)}
+            </ul>
+          </aside>
+        ) : null}
         <BookingCta
           surface="travel"
           slug={guide.slug}
@@ -1219,6 +1443,7 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                 const ticketHref = resolvedTicket?.href ?? place.ticketHref;
                 const ticketSubId =
                   resolvedTicket?.subId ?? `travel_${guide.slug}_place_${index + 1}_${placeMerchant ?? "ext"}`;
+                const savvyPlaceId = resolveTravelPlaceSavvyId(place, resolvedCityIds);
                 return (
                   <div className="guide-place-card" key={isIntl ? place.nameEn : place.name}>
                     {place.photoSrc ? (
@@ -1269,6 +1494,11 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                           data-affiliate-label={ticketLabel}
                         >
                           {ticketLabel} <span aria-hidden="true">↗</span>
+                        </a>
+                      ) : null}
+                      {savvyPlaceId ? (
+                        <a className="guide-place-link" href={`/place/${savvyPlaceId}`}>
+                          {`${placeName}${TRAVEL_STORE_ANCHOR_SUFFIX[locale]}`}
                         </a>
                       ) : null}
                       <a
@@ -1470,6 +1700,8 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
       />
       <nav className="guide-related" aria-label={ui.relatedAria}>
         <h2>{ui.relatedHeading}</h2>
+        {stationHub ? <a href={stationHub.href}>{stationHub.label}</a> : null}
+        {cityHubs.map((hub) => <a key={hub.cityId} href={hub.href}>{hub.label}</a>)}
         {relatedGuides.map((entry) => (
           <a key={entry.slug} href={entry.href}>{entry.label}</a>
         ))}

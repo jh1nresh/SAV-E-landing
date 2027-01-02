@@ -4,10 +4,18 @@ import { isValidCoord } from "../../lib/editorial-list-payload";
 import { toZhHans } from "../../lib/zh-convert.mjs";
 import type { SiteLang } from "../site";
 import {
+  enTravelGuides,
+  enTravelPath,
+  jaTravelGuides,
+  jaTravelPath,
+  koTravelGuides,
+  koTravelPath,
   travelGuides,
   travelPath,
+  zhCnTravelGuides,
   zhCnTravelPath,
   type TravelGuide,
+  type TravelGuideTranslation,
 } from "../zh-tw/travel/content";
 import "./recent-food-maps-strip.css";
 
@@ -78,22 +86,83 @@ export function countMappablePlaces(guide: TravelGuide): number {
   return count;
 }
 
-export function selectRecentFoodMapGuides(limit = 6): TravelGuide[] {
-  const canonical = travelGuides.filter(
-    (guide) => !Object.hasOwn(DUPLICATE_TRAVEL_CANONICAL_REDIRECTS, guide.slug),
-  );
+const isCanonical = (g: TravelGuide) => !Object.hasOwn(DUPLICATE_TRAVEL_CANONICAL_REDIRECTS, g.slug);
+
+type LocaleCatalog = {
+  list: readonly TravelGuide[];
+  bySlug: Map<string, TravelGuide>;
+  path: (slug: string) => string;
+  pick: (g: TravelGuide) => Pick<TravelGuideTranslation, "title" | "city">;
+};
+
+function makeCatalog<T extends TravelGuide>(
+  list: readonly T[],
+  path: (slug: string) => string,
+  pick: (g: T) => Pick<TravelGuideTranslation, "title" | "city">,
+): LocaleCatalog {
+  const filtered = list.filter(isCanonical);
+  return {
+    list: filtered,
+    bySlug: new Map(filtered.map((g) => [g.slug, g])),
+    path,
+    pick: pick as LocaleCatalog["pick"],
+  };
+}
+
+const CATALOGS: Record<SiteLang, LocaleCatalog> = {
+  "zh-Hant": makeCatalog(travelGuides, travelPath, (g) => g),
+  "zh-Hans": makeCatalog(zhCnTravelGuides, zhCnTravelPath, (g) => g.zhHans),
+  en: makeCatalog(enTravelGuides, enTravelPath, (g) => g.en),
+  ja: makeCatalog(jaTravelGuides, jaTravelPath, (g) => g.ja),
+  ko: makeCatalog(koTravelGuides, koTravelPath, (g) => g.ko),
+};
+
+function rankGuidesForStrip(candidates: readonly TravelGuide[], includeTextOnly: boolean): TravelGuide[] {
   const withMap: TravelGuide[] = [];
-  const withoutMap: TravelGuide[] = [];
-
-  for (const guide of canonical) {
-    if (countMappablePlaces(guide) >= 1) {
-      withMap.push(guide);
-    } else if (guide.images?.length) {
-      withoutMap.push(guide);
-    }
+  const withVisuals: TravelGuide[] = [];
+  const rest: TravelGuide[] = [];
+  for (const guide of candidates) {
+    if (!isCanonical(guide)) continue;
+    if (countMappablePlaces(guide) >= 1) withMap.push(guide);
+    else if (guide.images?.length) withVisuals.push(guide);
+    else if (includeTextOnly) rest.push(guide);
   }
+  return [...withMap, ...withVisuals, ...rest];
+}
 
-  return [...withMap, ...withoutMap].slice(0, limit);
+export function resolveRecentTravelGuideForLocale(
+  guideOrSlug: TravelGuide | string,
+  locale: SiteLang = "zh-Hant",
+): { href: string; title: string; city: string; isLocalized: boolean } {
+  const slug = typeof guideOrSlug === "string" ? guideOrSlug : guideOrSlug.slug;
+  const target = CATALOGS[locale] ?? CATALOGS["zh-Hant"];
+  const hit = target.bySlug.get(slug);
+  if (hit) {
+    const t = target.pick(hit);
+    return { href: target.path(slug), title: t.title, city: t.city, isLocalized: true };
+  }
+  const zhHit = CATALOGS["zh-Hant"].bySlug.get(slug);
+  if (zhHit) {
+    const zhTitle = locale === "zh-Hans" ? toZhHans(zhHit.title) : zhHit.title;
+    const zhCity = locale === "zh-Hans" ? toZhHans(zhHit.city) : zhHit.city;
+    return { href: travelPath(slug), title: zhTitle, city: zhCity, isLocalized: false };
+  }
+  const enHit = CATALOGS.en.bySlug.get(slug);
+  if (enHit) return { href: enTravelPath(slug), ...CATALOGS.en.pick(enHit), isLocalized: false };
+  const fb = typeof guideOrSlug === "string" ? undefined : guideOrSlug;
+  return { href: fb?.enOnly ? enTravelPath(slug) : travelPath(slug), title: fb?.title ?? slug, city: fb?.city ?? "", isLocalized: false };
+}
+
+export function selectRecentFoodMapGuides(limit = 6, locale: SiteLang = "zh-Hant"): TravelGuide[] {
+  const catalog = CATALOGS[locale] ?? CATALOGS["zh-Hant"];
+  const picked = rankGuidesForStrip(catalog.list, locale !== "zh-Hant").slice(0, limit);
+  if (locale === "zh-Hant" || picked.length >= limit) return picked;
+  const seen = new Set(picked.map((g) => g.slug));
+  for (const fb of rankGuidesForStrip(CATALOGS["zh-Hant"].list, false)) {
+    if (picked.length >= limit) break;
+    if (!seen.has(fb.slug)) { seen.add(fb.slug); picked.push(fb); }
+  }
+  return picked;
 }
 
 function guideCoverThumb(guide: TravelGuide): { src: string | null; code: string } {
@@ -116,8 +185,7 @@ export default function RecentFoodMapsStrip({
   limit?: number;
 }) {
   const copy = STRIP_COPY[locale] ?? STRIP_COPY["zh-Hant"];
-  const isZhHans = locale === "zh-Hans";
-  const guides = selectRecentFoodMapGuides(limit);
+  const guides = selectRecentFoodMapGuides(limit, locale);
 
   if (guides.length === 0) return null;
 
@@ -144,9 +212,7 @@ export default function RecentFoodMapsStrip({
           const mappableCount = countMappablePlaces(guide);
           const placesCount = guide.places?.length ?? 0;
           const thumb = guideCoverThumb(guide);
-          const href = isZhHans ? zhCnTravelPath(guide.slug) : travelPath(guide.slug);
-          const title = isZhHans ? toZhHans(guide.title) : guide.title;
-          const city = isZhHans ? toZhHans(guide.city) : guide.city;
+          const { href, title, city } = resolveRecentTravelGuideForLocale(guide, locale);
 
           return (
             <a key={guide.slug} className="rfm-card" href={href}>
