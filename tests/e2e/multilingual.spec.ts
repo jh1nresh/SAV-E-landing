@@ -93,9 +93,8 @@ test("5-language selector switches language, updates html[lang], and persists ac
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await expect(page.locator("#shanghai h2").first()).toHaveText("上海地下鉄グルメガイド");
 
-  await page.locator('nav.top .editorial-tabs a[href="/ja?view=food"]').click();
-  await expect(page.locator(".fh-intro h1")).toContainText("何食べる？");
-  await page.locator('.fh-heading a[href="/explore?lang=ja"]').click();
+  await expect(page.locator('nav.top .editorial-tabs a[href="/explore"]')).toHaveText("探索");
+  await page.locator('footer.site a[href="/explore?lang=ja"]').click();
   await expect(page).toHaveURL(/\/explore\?lang=ja$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("お店を探す");

@@ -90,20 +90,22 @@ export const EXPLORE_HOME_META: Record<SiteLang, HomeLocaleMeta> = {
 
 export function getExploreHomeMetadata(locale: SiteLang = "zh-Hant"): Metadata {
   const copy = EXPLORE_HOME_META[locale];
-  const path = homePathForLocale(locale);
-  const canonicalUrl = `${SITE_ORIGIN}${path}?view=food`;
-  const markdownUrl = path === "/" ? `${SITE_ORIGIN}/index.md` : `${SITE_ORIGIN}${path}.md`;
+  const canonicalUrl = `${SITE_ORIGIN}/explore`;
+  const markdownUrl = `${SITE_ORIGIN}/explore.md`;
 
   return {
     title: copy.title,
     description: copy.description,
     keywords: [...PRODUCT_TERMS],
+    robots: {
+      index: false,
+      follow: true,
+    },
     alternates: {
       canonical: canonicalUrl,
       types: {
         "text/markdown": markdownUrl,
       },
-      languages: Object.fromEntries(Object.entries(HOME_HREFLANG).map(([lang, href]) => [lang, href+"?view=food"])),
     },
     openGraph: {
       title: copy.title,
@@ -132,8 +134,7 @@ export function getExploreHomeMetadata(locale: SiteLang = "zh-Hant"): Metadata {
 
 export function buildExploreHomeSchema(locale: SiteLang, data: CuratedHomeData) {
   const copy = EXPLORE_HOME_META[locale];
-  const path = homePathForLocale(locale);
-  const pageUrl = `${SITE_ORIGIN}${path}?view=food`;
+  const pageUrl = `${SITE_ORIGIN}/explore`;
   const orgId = `${SITE_ORIGIN}/#organization`;
   const allCities = [...data.flagshipCities, ...data.moreCities];
 

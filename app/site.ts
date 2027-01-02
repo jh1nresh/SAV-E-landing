@@ -47,8 +47,8 @@ export {
   type SiteLangOption,
 } from "../lib/site-lang.mjs";
 
-export function discoveryHref(lang: SiteLang) {
-  return (lang === "zh-Hant" ? "/" : localePathPrefix(lang)) + "?view=food";
+export function discoveryHref(_lang?: SiteLang) {
+  return "/explore";
 }
 
 export function metroHref(lang: SiteLang) {
@@ -314,25 +314,25 @@ export function getFeaturedBofuGuideLinks(lang: SiteLang): readonly FeaturedBofu
   if (lang === "zh-Hant") {
     const prefix = localePathPrefix(lang);
     return [
-      { href: `${prefix}/guides/food-map-apps-comparison-2026`, label: "2026 美食地圖 App 比較" },
-      { href: `${prefix}/guides/food-creator-consensus-data-report-2026`, label: "2026 無業配口碑數據報告" },
+      { href: `${prefix}/guides/food-map-apps-comparison-2026`, label: "2027 美食地圖 App 比較" },
+      { href: `${prefix}/guides/food-creator-consensus-data-report-2026`, label: "2027 無業配口碑數據報告" },
     ];
   }
   if (lang === "zh-Hans") {
     const prefix = localePathPrefix(lang);
     return [
-      { href: `${prefix}/guides/food-map-apps-comparison-2026`, label: "2026 美食地图 App 对比" },
-      { href: `${prefix}/guides/food-creator-consensus-data-report-2026`, label: "2026 无广口碑数据报告" },
+      { href: `${prefix}/guides/food-map-apps-comparison-2026`, label: "2027 美食地图 App 对比" },
+      { href: `${prefix}/guides/food-creator-consensus-data-report-2026`, label: "2027 无广口碑数据报告" },
     ];
   }
   return [
-    { href: "/en/guides/mapstr-alternatives", label: "Mapstr Alternatives (2026)", lang: "en" },
+    { href: "/en/guides/mapstr-alternatives", label: "Mapstr Alternatives (2027)", lang: "en" },
     {
       href: "/en/guides/google-maps-saved-places-alternatives",
       label: "Google Maps Saved Places Alternatives",
       lang: "en",
     },
     { href: "/en/guides/triply-vs-savvy", label: "Triply vs Savvy", lang: "en" },
-    { href: "/en/guides/food-creator-consensus-data-report-2026", label: "2026 Ad-Free Data Report", lang: "en" },
+    { href: "/en/guides/food-creator-consensus-data-report-2026", label: "2027 Ad-Free Data Report", lang: "en" },
   ];
 }

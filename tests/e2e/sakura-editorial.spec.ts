@@ -32,7 +32,7 @@ test("all six homepage resources use the Sakura reading layout, including articl
       await expect(page.locator("nav.top .editorial-tabs")).toBeHidden();
       await expect(exploreLink).toBeHidden();
       await menu.locator("summary").press("Enter");
-      await expect(exploreLink).toHaveAttribute("href", "/?view=food");
+      await expect(exploreLink).toHaveAttribute("href", "/explore");
       await expect(exploreLink).toBeVisible();
       await menu.locator("summary").press("Enter");
       await expect(exploreLink).toBeHidden();

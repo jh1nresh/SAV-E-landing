@@ -167,7 +167,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     };
     const params = new URLSearchParams(window.location.search);
     if (params.get("view") === "food" && (currentPath === "/" || currentPath === localePathPrefix(lang))) {
-      navigateTo(discoveryHref(next));
+      navigateTo(`${next === "zh-Hant" ? "/" : localePathPrefix(next)}?view=food`);
       return;
     }
     if (currentPath === "/shanghai" && next !== "zh-Hant") {
@@ -355,7 +355,9 @@ function SiteNav() {
   const primaryLinks = primaryNav.map((item) => {
     const isCurrent =
       (item.key === "explore" &&
-        (foodView || pathname === "/explore" ||
+        (foodView ||
+          pathname.startsWith("/discover/") ||
+          pathname === "/explore" ||
           pathname.startsWith("/explore/") ||
           pathname.startsWith("/place/"))) ||
       (item.key === "metro" &&

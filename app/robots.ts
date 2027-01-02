@@ -11,11 +11,12 @@ export const PRIVATE_DISALLOW_PATHS = [
   "/api/out/",
 ] as const;
 
-// Parameterized filter/locale duplicates that waste crawl budget without unique canonical content.
+// Parameterized filter/locale/view duplicates that waste crawl budget without unique canonical content.
 export const PARAMETER_DISALLOW_PATHS = [
   "/*?*place=",
   "/*?*city=",
   "/*?*lang=",
+  "/*?*view=",
 ] as const;
 
 // Explicit opt-in for major AI search, retrieval, and training crawlers.

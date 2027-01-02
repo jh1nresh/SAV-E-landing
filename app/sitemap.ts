@@ -132,11 +132,6 @@ export function getCoreSitemapEntries(): MetadataRoute.Sitemap {
     ...zhCnGuides.map((guide) => ({ url: `${SITE_ORIGIN}${zhCnGuidePath(guide.slug)}`, lastModified: guide.updatedAt })),
     { url: `${SITE_ORIGIN}${JA_GUIDE_ROOT}`, lastModified: enGuidesLastMod ?? guidesLastMod },
     { url: `${SITE_ORIGIN}${KO_GUIDE_ROOT}`, lastModified: enGuidesLastMod ?? guidesLastMod },
-    { url: `${SITE_ORIGIN}/app`, lastModified: homeLastMod },
-    { url: `${SITE_ORIGIN}/zh-cn/app`, lastModified: homeLastMod },
-    { url: `${SITE_ORIGIN}/en/app`, lastModified: homeLastMod },
-    { url: `${SITE_ORIGIN}/ja/app`, lastModified: homeLastMod },
-    { url: `${SITE_ORIGIN}/ko/app`, lastModified: homeLastMod },
     // 3. City Store-Review Hubs (/explore + 81 cities)
     { url: `${SITE_ORIGIN}/explore`, lastModified: exploreLastMod },
     ...exploreCities.map((city) => ({ url: `${SITE_ORIGIN}/explore/${city.id}`, lastModified: exploreLastMod })),

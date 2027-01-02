@@ -445,10 +445,17 @@ test("Option A App-Router coverage, root / parity, sitemap/markdown coverage, an
   assert.equal(liveIsolation.ok, true, `Homepage bundle boundary violation:\n${liveIsolation.errors.join("\n")}`);
   assert.ok(liveIsolation.filesChecked >= 5, `expected >= 5 checked homepage files, got ${liveIsolation.filesChecked}`);
 
-  // All 10 Option A routes exist in sitemap.ts and return non-empty markdownFor()
+  // Canonical Option A homepages exist in sitemap.ts while /app duplicates are excluded; all 10 return non-empty markdownFor()
   const sitemapPathnames = new Set(sitemapMod.default().map((e) => new URL(e.url).pathname));
   for (const route of OPTION_A_REQUIRED_ROUTES) {
-    assert.equal(sitemapPathnames.has(route), true, `sitemap.ts missing Option A route ${route}`);
+    const isDuplicateAppRoute = route === "/app" || route.endsWith("/app");
+    assert.equal(
+      sitemapPathnames.has(route),
+      !isDuplicateAppRoute,
+      isDuplicateAppRoute
+        ? `sitemap.ts must exclude canonicalized duplicate Option A route ${route}`
+        : `sitemap.ts missing Option A route ${route}`,
+    );
     const md = markdownMod.markdownFor(route);
     assert.ok(typeof md === "string" && md.trim().length > 100, `markdownFor(${route}) returned empty/short markdown`);
   }
@@ -579,7 +586,14 @@ test("verify-evidence.mjs DEFAULT_ROUTES match live non-redirecting sitemap rout
   assert.equal(DEFAULT_ROUTES.includes("/zh-tw"), false, "redirecting /zh-tw must not be in DEFAULT_ROUTES");
 
   for (const route of DEFAULT_ROUTES) {
-    assert.equal(sitemapPathnames.has(route), true, `DEFAULT_ROUTES entry ${route} missing from sitemap.ts`);
+    const isDuplicateAppRoute = route === "/app" || route.endsWith("/app");
+    assert.equal(
+      sitemapPathnames.has(route),
+      !isDuplicateAppRoute,
+      isDuplicateAppRoute
+        ? `DEFAULT_ROUTES duplicate ${route} must be excluded from sitemap.ts`
+        : `DEFAULT_ROUTES entry ${route} missing from sitemap.ts`,
+    );
     assert.equal(
       redirects.some((r) => !r.has && r.source === route),
       false,
