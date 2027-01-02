@@ -80,6 +80,9 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION_ZH,
     images: ["/assets/savvy-share-monochrome.png"],
   },
+  ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+    ? { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } }
+    : {}),
 };
 
 export default function RootLayout({

@@ -197,22 +197,26 @@ test("(e) next.config.ts redirects exact 25 station posts + duplicate travel gui
     ...(metroPub.shanghaiFoodStations ?? []).map((s) => s.slug),
   ]);
   const redirectedEntries = Object.entries(postsContentMod.STATION_POST_REDIRECTS);
-  assert.equal(redirectedEntries.length, 25, "expected exact 25 station-overlapping post redirects");
+  assert.equal(redirectedEntries.length, 28, "expected exact 28 station-overlapping/stub post redirects");
 
   for (const [slug, dest] of redirectedEntries) {
-    assert.ok(dest.startsWith("/metro/"), `expected /metro/* destination for ${slug}, got ${dest}`);
-    const stationSlug = dest.slice("/metro/".length);
-    assert.ok(validMetroSlugs.has(stationSlug), `redirect target ${dest} is not a valid metro station`);
+    if (slug === "shanghai-crab-roe-noodles-serving-notes") {
+      assert.equal(dest, "/zh-tw/posts/shanghai-crab-roe-noodles-top-4");
+    } else {
+      assert.ok(dest.startsWith("/metro/"), `expected /metro/* destination for ${slug}, got ${dest}`);
+      const stationSlug = dest.slice("/metro/".length);
+      assert.ok(validMetroSlugs.has(stationSlug), `redirect target ${dest} is not a valid metro station`);
+    }
     const rule = bySource.get(`/zh-tw/posts/${slug}`);
     assert.ok(rule, `next.config.ts missing 301 rule for /zh-tw/posts/${slug}`);
     assert.equal(rule.destination, dest);
     assert.equal(rule.statusCode, 301);
   }
 
-  // All 26 protected thematic posts must NEVER appear as a redirect source
+  // All 23 protected thematic posts must NEVER appear as a redirect source
   const redirectedSet = new Set(Object.keys(postsContentMod.STATION_POST_REDIRECTS));
   const protectedPosts = postsContentMod.threadPosts.filter((p) => !redirectedSet.has(p.slug));
-  assert.equal(protectedPosts.length, 26, `expected 26 protected thematic posts, got ${protectedPosts.length}`);
+  assert.equal(protectedPosts.length, 23, `expected 23 protected thematic posts, got ${protectedPosts.length}`);
 
   const mustProtect = [
     "taipei-coffee-festival-top-10",

@@ -318,9 +318,7 @@ test("sitemap, proxy x-savvy-locale, .md mirrors, affiliate localization, and /l
     "/zh-tw/guides",
     "/zh-cn/guides",
     "/en/guides",
-    "/ja/guides",
-    "/ko/guides",
-    "/zh-cn/metro/shuanglian",
+    "/zh-cn/metro/shanghai-yuyuan",
     "/ja/metro/shuanglian",
     "/ko/metro/shuanglian",
     "/zh-cn/travel/shanghai-bib-gourmand",
@@ -335,6 +333,12 @@ test("sitemap, proxy x-savvy-locale, .md mirrors, affiliate localization, and /l
     const body = await mdRes.text();
     assert.match(body, /^# .+/, `${path}.md must start with H1`);
     assert.ok(body.length > 100, `${path}.md body too short (${body.length})`);
+  }
+
+  // Empty guide shells (/ja/guides, /ko/guides) and Taiwan /zh-cn/metro/* are excluded from sitemap
+  for (const noindexPath of ["/ja/guides", "/ko/guides", "/zh-cn/metro/shuanglian"]) {
+    assert.equal(urls.has(`${ORIGIN}${noindexPath}`), false, `sitemap must exclude ${noindexPath}`);
+    assert.equal(proxyMod.proxy(makeReq(`${noindexPath}.md`)).status, 200);
   }
 
   // /app and /<locale>/app remain HTTP-cacheable with .md mirrors but are excluded from sitemap (canonicalized to / and /<locale>)

@@ -217,7 +217,7 @@ test("Seed 8: Single-source-of-truth redirect/sitemap parity & adversarial /plac
   const redirects = await nextConfigMod.default.redirects();
   const sitemapSet = new Set(sitemapMod.default().map((e) => new URL(e.url).pathname));
 
-  assert.equal(sitemapMod.EXCLUDED_STATION_MIRROR_POST_SLUGS.size, 25);
+  assert.equal(sitemapMod.EXCLUDED_STATION_MIRROR_POST_SLUGS.size, 28);
   assert.deepEqual(
     [...sitemapMod.EXCLUDED_STATION_MIRROR_POST_SLUGS].sort(),
     Object.keys(postsContentMod.STATION_POST_REDIRECTS).sort(),

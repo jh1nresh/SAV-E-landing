@@ -111,6 +111,15 @@ const nextConfig: NextConfig = {
       { source: "/trips/index.html", destination: "/explore?tab=planner", statusCode: 301 },
       { source: "/taipei", destination: "/metro", statusCode: 301 },
       { source: "/taipei.md", destination: "/metro.md", statusCode: 301 },
+      ...["/metro/lines", "/en/metro/lines"].flatMap((prefix) =>
+        ["", ".md"].flatMap((format) =>
+          ["", "/"].map((slash) => ({
+            source: `${prefix}/yellow-line${format}${slash}`,
+            destination: `${prefix}/circular-line${format}`,
+            statusCode: 301,
+          })),
+        ),
+      ),
       // Canonicalize zh-tw home & /apps aliases into / and /app before /:path+/.
       { source: "/zh-tw", destination: "/", statusCode: 301 },
       { source: "/zh-tw/", destination: "/", statusCode: 301 },
