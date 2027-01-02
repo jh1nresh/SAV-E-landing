@@ -41,7 +41,7 @@ const totalTaipeiShops = taipeiStations.reduce((sum, s) => sum + s.shops.length,
 const totalShanghaiShops = shanghaiStations.reduce((sum, s) => sum + s.shops.length, 0);
 const totalShops = totalTaipeiShops + totalShanghaiShops;
 
-const HUB_TITLE = "Taipei & Shanghai MRT Food Guide (2026) — Best Local Eats by Station | Savvy";
+const HUB_TITLE = "Taipei & Shanghai MRT Food Guide (2027) — Best Local Eats by Station | Savvy";
 const HUB_DESCRIPTION = `Browse ${totalShops} curated local restaurants across ${taipeiStations.length} Taipei MRT stations and ${shanghaiStations.length} Shanghai Metro stops — organized by transit line, exit walk time, and reference prices.`;
 
 export const metadata: Metadata = {

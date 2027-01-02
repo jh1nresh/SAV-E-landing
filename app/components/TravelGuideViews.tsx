@@ -809,17 +809,33 @@ function buildTravelPlacesItemList(
             ? toZhHans(place.category)
             : place.category;
         const priceRange = extractPriceRangeHint(curation);
+        const photoUrl = place.photoSrc
+          ? /^https?:\/\//i.test(place.photoSrc)
+            ? place.photoSrc
+            : `${SITE_ORIGIN}${place.photoSrc}`
+          : undefined;
+        const hasGeo = isValidCoord(place.lat, place.lng);
         const item: Record<string, unknown> = {
           "@type": schemaType,
           name: primaryName,
           ...(altName && altName !== primaryName ? { alternateName: altName } : {}),
           description: curation,
+          ...(photoUrl ? { image: photoUrl } : {}),
           address: {
             "@type": "PostalAddress",
             streetAddress: place.localAddress,
             addressLocality: content.city,
             ...(countryCode ? { addressCountry: countryCode } : {}),
           },
+          ...(hasGeo
+            ? {
+                geo: {
+                  "@type": "GeoCoordinates",
+                  latitude: place.lat,
+                  longitude: place.lng,
+                },
+              }
+            : {}),
           url: place.mapHref,
           ...(priceRange ? { priceRange } : {}),
           ...(schemaType === "Restaurant" ? { servesCuisine: category } : {}),
@@ -1205,6 +1221,17 @@ export function TravelGuideView({ slug, locale }: { slug: string; locale: Travel
                   resolvedTicket?.subId ?? `travel_${guide.slug}_place_${index + 1}_${placeMerchant ?? "ext"}`;
                 return (
                   <div className="guide-place-card" key={isIntl ? place.nameEn : place.name}>
+                    {place.photoSrc ? (
+                      <img
+                        className="guide-place-thumb mb-3 block w-full max-h-56 rounded-md object-cover"
+                        src={place.photoSrc}
+                        alt={placeCategory ? `${placeName} — ${placeCategory}` : placeName}
+                        width={320}
+                        height={427}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : null}
                     <div className="guide-place-top">
                       <h3>
                         {placeName}

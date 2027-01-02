@@ -36,11 +36,11 @@ const taipeiStations = getFoodStations();
 const shanghaiCount = getShanghaiFoodStations().length;
 const totalShops = taipeiStations.reduce((sum, s) => sum + s.shops.length, 0);
 
-const HUB_TITLE = '台北捷運美食攻略（2026）依路線與出口找在地餐廳｜Savvy';
-const HUB_TITLE_ZH_HANS = '台北捷运美食攻略（2026）按线路与出口找地道餐厅｜Savvy';
-const HUB_TITLE_EN = 'Taipei MRT Food Guide (2026) — Best Eats by Line & Exit | Savvy';
-const HUB_TITLE_JA = '台北MRTグルメガイド（2026）路線・出口別の人気ローカル店｜Savvy';
-const HUB_TITLE_KO = '타이베이 MRT 맛집 가이드 (2026) — 노선·출구별 로컬 맛집 | Savvy';
+const HUB_TITLE = '台北捷運美食攻略（2027）依路線與出口找在地餐廳｜Savvy';
+const HUB_TITLE_ZH_HANS = '台北捷运美食攻略（2027）按线路与出口找地道餐厅｜Savvy';
+const HUB_TITLE_EN = 'Taipei MRT Food Guide (2027) — Best Eats by Line & Exit | Savvy';
+const HUB_TITLE_JA = '台北MRTグルメガイド（2027）路線・出口別の人気ローカル店｜Savvy';
+const HUB_TITLE_KO = '타이베이 MRT 맛집 가이드 (2027) — 노선·출구별 로컬 맛집 | Savvy';
 const HUB_DESCRIPTION = `依台北捷運淡水信義線、板南線、松山新店線、中和新蘆線、文湖線整理各站出口美食攻略：收錄 ${taipeiStations.length} 站、${totalShops} 家在地餐廳、招牌必點、參考價位與出口步行距離。`;
 
 export const metadata = guideMetadata(HUB_TITLE, HUB_DESCRIPTION, '/metro', '/en/metro');

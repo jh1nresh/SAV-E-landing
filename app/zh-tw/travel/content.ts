@@ -227,6 +227,143 @@ const INDEX_ROOTS = new Set([
   KO_TRAVEL_ROOT,
 ]);
 
+export const MAX_CJK_TRAVEL_TITLE_CHARS = 32;
+export const MAX_CJK_TRAVEL_TITLE_WIDTH = 62;
+export const MAX_INTL_TRAVEL_TITLE_WIDTH = 60;
+
+/**
+ * Estimates SERP display width in halfwidth units (1 ASCII/Latin char = 1, 1 CJK/Hangul/Kana/fullwidth char = 2).
+ */
+export function travelTitleDisplayWidth(text: string): number {
+  let width = 0;
+  for (const ch of text) {
+    const cp = ch.codePointAt(0) ?? 0;
+    width += cp >= 0x1100 ? 2 : 1;
+  }
+  return width;
+}
+
+function fitsTravelTitleBudget(text: string, isPipeLocale: boolean): boolean {
+  const width = travelTitleDisplayWidth(text);
+  if (isPipeLocale) {
+    return width <= MAX_INTL_TRAVEL_TITLE_WIDTH;
+  }
+  return Array.from(text).length <= MAX_CJK_TRAVEL_TITLE_CHARS && width <= MAX_CJK_TRAVEL_TITLE_WIDTH;
+}
+
+function trimDanglingTitleTail(text: string): string {
+  let cur = text.trim();
+  let prev = "";
+  while (cur !== prev) {
+    prev = cur;
+    cur = cur
+      .replace(/[\s｜|:：,，、・／/+＋&＆\-–—]+$/u, "")
+      .replace(/\s+(?:vs\.?|and|or|with|for|in|to|at|by)$/iu, "")
+      .trim();
+    // Drop unclosed trailing opening bracket fragment
+    const lastOpenFull = cur.lastIndexOf("（");
+    if (lastOpenFull >= 0 && cur.indexOf("）", lastOpenFull) === -1) {
+      const candidate = cur.slice(0, lastOpenFull).trim();
+      if (Array.from(candidate).length >= 8) cur = candidate;
+    }
+    const lastOpenHalf = cur.lastIndexOf("(");
+    if (lastOpenHalf >= 0 && cur.indexOf(")", lastOpenHalf) === -1) {
+      const candidate = cur.slice(0, lastOpenHalf).trim();
+      if (Array.from(candidate).length >= 8) cur = candidate;
+    }
+  }
+  return cur;
+}
+
+function sliceToTravelBudget(text: string, isPipeLocale: boolean): string {
+  if (isPipeLocale) {
+    const words = text.split(/\s+/).filter(Boolean);
+    if (words.length > 1) {
+      let acc = "";
+      for (const word of words) {
+        const next = acc ? `${acc} ${word}` : word;
+        if (travelTitleDisplayWidth(next) > MAX_INTL_TRAVEL_TITLE_WIDTH) break;
+        acc = next;
+      }
+      if (travelTitleDisplayWidth(acc) >= 16) {
+        return trimDanglingTitleTail(acc);
+      }
+    }
+  }
+  let out = "";
+  let width = 0;
+  let count = 0;
+  const maxWidth = isPipeLocale ? MAX_INTL_TRAVEL_TITLE_WIDTH : MAX_CJK_TRAVEL_TITLE_WIDTH;
+  for (const ch of text) {
+    const cp = ch.codePointAt(0) ?? 0;
+    const w = cp >= 0x1100 ? 2 : 1;
+    if (width + w > maxWidth) break;
+    if (!isPipeLocale && count + 1 > MAX_CJK_TRAVEL_TITLE_CHARS) break;
+    out += ch;
+    width += w;
+    count += 1;
+  }
+  return trimDanglingTitleTail(out);
+}
+
+/**
+ * Formats a travel `<title>` without >32-char / >62-width SERP truncation bloat:
+ * - Appends `｜Savvy` (` | Savvy` for en/ko) only when the full headline + brand fits within budget.
+ * - Avoids appending `｜Savvy` when the headline already fills the budget on its own or had to be compressed.
+ * - Compresses verbose multi-clause subtitle tails cleanly along natural separators when over budget.
+ */
+export function formatTravelSeoTitle(rawTitle: string, locale: TravelLocale = "zh-Hant"): string {
+  const isPipeLocale = locale === "en" || locale === "ko";
+  const suffix = isPipeLocale ? " | Savvy" : "｜Savvy";
+  const finalize = (candidate: string): string =>
+    fitsTravelTitleBudget(`${candidate}${suffix}`, isPipeLocale) ? `${candidate}${suffix}` : candidate;
+
+  const base = String(rawTitle ?? "")
+    .replace(/\s*(?:｜|\|)\s*Savvy\s*$/iu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!base || /^savvy$/i.test(base)) return "Savvy";
+
+  if (fitsTravelTitleBudget(base, isPipeLocale)) {
+    return finalize(base);
+  }
+
+  // Strip trailing parenthetical aside first if doing so leaves a substantial headline.
+  let working = base;
+  const strippedParen = working.replace(/\s*(?:（[^）]+）|\([^)]+\))\s*$/u, "").trim();
+  if (strippedParen && travelTitleDisplayWidth(strippedParen) >= 24) {
+    working = strippedParen;
+    if (fitsTravelTitleBudget(working, isPipeLocale)) {
+      return finalize(working);
+    }
+  }
+
+  // Progressively accumulate natural semantic segments up to the display budget.
+  // Question marks stay attached to their preceding question clause via lookbehind.
+  const clauseTokens = working.split(
+    /(\s+vs\.?\s+|\s+[—–-]\s+|：\s*|｜|(?<=[？?])\s*|\+\s*|＋|・|／|、|，\s*|,\s*|:\s*|\s+\|\s+)/iu,
+  );
+  if (clauseTokens.length > 1) {
+    let acc = clauseTokens[0] ?? "";
+    if (fitsTravelTitleBudget(acc, isPipeLocale) && travelTitleDisplayWidth(acc) >= 16) {
+      for (let i = 1; i + 1 < clauseTokens.length; i += 2) {
+        const sep = clauseTokens[i] ?? "";
+        const seg = clauseTokens[i + 1] ?? "";
+        const candidate = `${acc}${sep}${seg}`;
+        if (!fitsTravelTitleBudget(candidate, isPipeLocale)) break;
+        acc = candidate;
+      }
+      const cleaned = trimDanglingTitleTail(acc);
+      if (cleaned && travelTitleDisplayWidth(cleaned) >= 16 && fitsTravelTitleBudget(cleaned, isPipeLocale)) {
+        return finalize(cleaned);
+      }
+    }
+  }
+
+  const sliced = sliceToTravelBudget(working, isPipeLocale);
+  return sliced ? finalize(sliced) : "Savvy";
+}
+
 export function travelMetadata(
   title: string,
   description: string,
@@ -240,7 +377,7 @@ export function travelMetadata(
   },
 ): Metadata {
   const locale: TravelLocale = options?.locale ?? "zh-Hant";
-  const usePipe = locale === "en" || locale === "ko";
+  const seoTitle = formatTravelSeoTitle(title, locale);
   const url = new URL(path, SITE_ORIGIN).href;
   const isIndex = INDEX_ROOTS.has(path);
   const coverUrl = options?.cover ? SITE_ORIGIN + options.cover.src : undefined;
@@ -252,7 +389,7 @@ export function travelMetadata(
         : undefined;
 
   return {
-    title: usePipe ? `${title} | Savvy` : `${title}｜Savvy`,
+    title: seoTitle,
     description,
     alternates: {
       canonical: url,

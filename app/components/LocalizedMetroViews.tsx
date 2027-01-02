@@ -291,10 +291,10 @@ const HUB_COPY: Record<
   }
 > = {
   "zh-Hans": {
-    title: "台北捷运与上海地铁美食攻略（2026）按线路与出口找地道餐厅｜Savvy",
+    title: "台北捷运与上海地铁美食攻略（2027）按线路与出口找地道餐厅｜Savvy",
     description: `按台北捷运五大主线与上海地铁整理各站出口美食攻略：收录 ${taipeiStations.length} 个台北站点与 ${shanghaiStations.length} 个上海站点、共 ${totalShops} 家本地餐厅、必点招牌、参考价位与出口步行距离。`,
     eyebrow: "SAVVY 地铁美食攻略",
-    h1: "台北捷运与上海地铁美食攻略（2026）",
+    h1: "台北捷运与上海地铁美食攻略（2027）",
     lead: `收录 ${taipeiStations.length} 个台北捷运站与 ${shanghaiStations.length} 个上海地铁站、共 ${totalShops} 家本地餐厅，按线路、出口步行距离与参考价位快速查找。`,
     backHref: "/?lang=zh-Hans",
     backLabel: "← 返回 Savvy",
@@ -312,10 +312,10 @@ const HUB_COPY: Record<
     saveBody: "在 iPhone 上把餐厅链接或社媒贴文分享给 Savvy，确认分店后即可收入私人地图，出站就能直接开吃。",
   },
   ja: {
-    title: "台北MRT・上海地下鉄グルメガイド（2026）路線・出口別ローカル名店｜Savvy",
+    title: "台北MRT・上海地下鉄グルメガイド（2027）路線・出口別ローカル名店｜Savvy",
     description: `台北MRT ${taipeiStations.length} 駅と上海地下鉄 ${shanghaiStations.length} 駅の厳選ローカルグルメ全 ${totalShops} 店を路線・最寄り出口・目安価格別に収録。`,
     eyebrow: "SAVVY 駅グルメガイド",
-    h1: "台北MRT・上海地下鉄グルメガイド（2026）",
+    h1: "台北MRT・上海地下鉄グルメガイド（2027）",
     lead: `台北MRT ${taipeiStations.length} 駅・上海地下鉄 ${shanghaiStations.length} 駅の厳選ローカル店 ${totalShops} 軒を、路線・出口からの徒歩時間・目安価格別にわかりやすく整理しました。`,
     backHref: "/?lang=ja",
     backLabel: "← Savvy へ戻る",
@@ -333,10 +333,10 @@ const HUB_COPY: Record<
     saveBody: "SNS投稿やお店のリンクを iPhone から Savvy に送るだけ。支店を確認してから自分専用の地図にピン留めできます。",
   },
   ko: {
-    title: "타이베이 MRT·상하이 지하철 맛집 가이드 (2026) — 노선·출구별 로컬 맛집 | Savvy",
+    title: "타이베이 MRT·상하이 지하철 맛집 가이드 (2027) — 노선·출구별 로컬 맛집 | Savvy",
     description: `타이베이 MRT ${taipeiStations.length}개 역과 상하이 지하철 ${shanghaiStations.length}개 역의 엄선 로컬 맛집 ${totalShops}곳을 노선, 출구 도보 시간, 참고 가격별로 정리했습니다.`,
     eyebrow: "SAVVY 역세권 맛집 가이드",
-    h1: "타이베이 MRT·상하이 지하철 맛집 가이드 (2026)",
+    h1: "타이베이 MRT·상하이 지하철 맛집 가이드 (2027)",
     lead: `타이베이 MRT ${taipeiStations.length}개 역과 상하이 지하철 ${shanghaiStations.length}개 역의 검증된 로컬 맛집 ${totalShops}곳을 노선·출구·가격대별로 한눈에 확인하세요.`,
     backHref: "/?lang=ko",
     backLabel: "← Savvy로 돌아가기",

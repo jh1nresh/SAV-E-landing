@@ -617,76 +617,6 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
         <figcaption>{featured?.name} · <LocalizedText zh="料理示意圖" zhHans="料理示意图" en="Illustration" ja="イメージ" ko="예시 이미지" /></figcaption>
       </figure>}
     </header>
-    {featuredGuide && featuredPlaces.length > 0 && (
-      <section className="metro-threads-featured" aria-labelledby="metro-threads-featured-heading">
-        <div className="metro-threads-featured-header">
-          <div className="metro-threads-featured-copy">
-            <span className="metro-threads-featured-eyebrow">
-              <LocalizedText
-                zh={`最新 Threads 實拍精選 · ${featuredGuide.date}`}
-                zhHans={`最新 Threads 实拍精选 · ${featuredGuide.date}`}
-                en={`Latest Threads Real-Photo Picks · ${featuredGuide.date}`}
-                ja={`最新 Threads 実写ピックアップ · ${featuredGuide.date}`}
-                ko={`최신 Threads 실사 픽 · ${featuredGuide.date}`}
-              />
-            </span>
-            <h2 id="metro-threads-featured-heading">{featuredGuide.title}</h2>
-            <p className="guide-small metro-threads-featured-sub">
-              <LocalizedText
-                zh={`最新實拍名單共 ${featuredPlaces.length} 家，與下方本站經典總覽分開整理，點進完整攻略看全部實拍圖卡與避坑提醒。`}
-                zhHans={`最新实拍名单共 ${featuredPlaces.length} 家，与下方本站经典总览分开整理，点进完整攻略看全部实拍图卡与避坑提醒。`}
-                en={`${featuredPlaces.length} fresh real-photo picks curated on Threads, separate from the classic station directory below.`}
-                ja={`Threads で紹介した最新の実写 ${featuredPlaces.length} 軒です。下の定番駅ガイドとは別にまとめています。`}
-                ko={`Threads 최신 실사 추천 ${featuredPlaces.length}곳입니다. 아래 기본 역 가이드와 구분해 정리했습니다.`}
-              />
-            </p>
-          </div>
-          <a className="metro-threads-featured-cta" href={travelPath(featuredGuide.slug)}>
-            <LocalizedText
-              zh="看完整實拍攻略 →"
-              zhHans="看完整实拍攻略 →"
-              en="View full photo guide →"
-              ja="実写ガイド全文を見る →"
-              ko="실사 가이드 전체 보기 →"
-            />
-          </a>
-        </div>
-        <div className="metro-threads-featured-grid">
-          {featuredPlaces.map((place, idx) => {
-            const thumb =
-              place.photoSrc ??
-              featuredGuide.images?.[idx + 1]?.src ??
-              featuredGuide.images?.[0]?.src;
-            const addrSnippet = formatFeaturedAddressSnippet(place);
-            return (
-              <a
-                key={`${place.name}-${idx}`}
-                className="metro-threads-featured-card"
-                href={`${travelPath(featuredGuide.slug)}#places`}
-              >
-                {thumb && (
-                  <div className="metro-threads-featured-thumb">
-                    <img
-                      src={thumb}
-                      alt={place.name}
-                      width={108}
-                      height={135}
-                      loading={idx < 6 ? 'eager' : 'lazy'}
-                      decoding="async"
-                    />
-                  </div>
-                )}
-                <div className="metro-threads-featured-body">
-                  <span className="metro-threads-featured-num">{String(idx + 1).padStart(2, '0')}</span>
-                  <strong className="metro-threads-featured-name">{place.name}</strong>
-                  {addrSnippet && <span className="metro-threads-featured-addr">{addrSnippet}</span>}
-                </div>
-              </a>
-            );
-          })}
-        </div>
-      </section>
-    )}
     {comparisonRows.length > 0 && (
       <section className={`food-comparison guide-section food-quick-index${shuanglian ? "" : " station-directory"}`} aria-labelledby="food-comparison-heading">
         <h2 id="food-comparison-heading">
@@ -777,6 +707,76 @@ export default async function StationPage({ params }: { params: Promise<{ slug: 
             ko="배달 및 과거 메뉴 가격은 참고용입니다. 매장 가격과 공휴일 영업시간은 현장에서 확인해 주세요."
           />
         </p>
+      </section>
+    )}
+    {featuredGuide && featuredPlaces.length > 0 && (
+      <section className="metro-threads-featured" aria-labelledby="metro-threads-featured-heading">
+        <div className="metro-threads-featured-header">
+          <div className="metro-threads-featured-copy">
+            <span className="metro-threads-featured-eyebrow">
+              <LocalizedText
+                zh={`最新 Threads 實拍精選 · ${featuredGuide.date}`}
+                zhHans={`最新 Threads 实拍精选 · ${featuredGuide.date}`}
+                en={`Latest Threads Real-Photo Picks · ${featuredGuide.date}`}
+                ja={`最新 Threads 実写ピックアップ · ${featuredGuide.date}`}
+                ko={`최신 Threads 실사 픽 · ${featuredGuide.date}`}
+              />
+            </span>
+            <h2 id="metro-threads-featured-heading">{featuredGuide.title}</h2>
+            <p className="guide-small metro-threads-featured-sub">
+              <LocalizedText
+                zh={`最新實拍名單共 ${featuredPlaces.length} 家，與上方本站經典總覽分開整理，點進完整攻略看全部實拍圖卡與避坑提醒。`}
+                zhHans={`最新实拍名单共 ${featuredPlaces.length} 家，与上方本站经典总览分开整理，点进完整攻略看全部实拍图卡与避坑提醒。`}
+                en={`${featuredPlaces.length} fresh real-photo picks curated on Threads, separate from the classic station directory above.`}
+                ja={`Threads で紹介した最新の実写 ${featuredPlaces.length} 軒です。上の定番駅ガイドとは別にまとめています。`}
+                ko={`Threads 최신 실사 추천 ${featuredPlaces.length}곳입니다. 위 기본 역 가이드와 구분해 정리했습니다.`}
+              />
+            </p>
+          </div>
+          <a className="metro-threads-featured-cta" href={travelPath(featuredGuide.slug)}>
+            <LocalizedText
+              zh="看完整實拍攻略 →"
+              zhHans="看完整实拍攻略 →"
+              en="View full photo guide →"
+              ja="実写ガイド全文を見る →"
+              ko="실사 가이드 전체 보기 →"
+            />
+          </a>
+        </div>
+        <div className="metro-threads-featured-grid">
+          {featuredPlaces.map((place, idx) => {
+            const thumb =
+              place.photoSrc ??
+              featuredGuide.images?.[idx + 1]?.src ??
+              featuredGuide.images?.[0]?.src;
+            const addrSnippet = formatFeaturedAddressSnippet(place);
+            return (
+              <a
+                key={`${place.name}-${idx}`}
+                className="metro-threads-featured-card"
+                href={`${travelPath(featuredGuide.slug)}#places`}
+              >
+                {thumb && (
+                  <div className="metro-threads-featured-thumb">
+                    <img
+                      src={thumb}
+                      alt={place.name}
+                      width={108}
+                      height={135}
+                      loading={idx < 6 ? 'eager' : 'lazy'}
+                      decoding="async"
+                    />
+                  </div>
+                )}
+                <div className="metro-threads-featured-body">
+                  <span className="metro-threads-featured-num">{String(idx + 1).padStart(2, '0')}</span>
+                  <strong className="metro-threads-featured-name">{place.name}</strong>
+                  {addrSnippet && <span className="metro-threads-featured-addr">{addrSnippet}</span>}
+                </div>
+              </a>
+            );
+          })}
+        </div>
       </section>
     )}
 

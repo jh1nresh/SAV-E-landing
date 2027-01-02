@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import ReaderTitle from "../../../components/ReaderTitle";
 import { localizedUI, postLabels, type LocaleQuery } from "../../../components/local-ui";
 import { notFound } from "next/navigation";
@@ -12,6 +14,7 @@ import {
   sanitizePostMetaText,
   stationThreads,
   threadPosts,
+  type PostCoverImage,
   type ThreadPost,
 } from "../content";
 import { hasCustomPostAffiliates } from "../../../../lib/affiliates";
@@ -22,7 +25,7 @@ import SaveMapCta from "../../../components/SaveMapCta";
 import BookingCta from "../../../components/BookingCta";
 import EmailCaptureBar from "../../../components/EmailCaptureBar";
 import DetailCover from "../../../components/DetailCover";
-import { getPostCover } from "../../../../lib/editorial-covers";
+import { getPostCover, type EditorialCover } from "../../../../lib/editorial-covers";
 import PostGallery from "../../../components/PostGallery";
 import ShanghaiPlanningHub from "../../../components/ShanghaiPlanningHub";
 import { isShanghaiPost } from "../../../../lib/shanghai-funnel.mjs";
@@ -103,6 +106,53 @@ function buildPostFaqs(post: ThreadPost, entries: ParsedPostEntry[]) {
   return faqs;
 }
 
+function resolvePostHeroPhoto(post: ThreadPost): PostCoverImage | null {
+  const seo = POST_SEO_OVERRIDES[post.slug];
+  if (seo?.coverImage) {
+    return seo.coverImage;
+  }
+  if (post.images?.[0]) {
+    return post.images[0];
+  }
+  if (/^[a-z0-9-]+$/.test(post.slug)) {
+    const rel = `/posts/${post.slug}/01.webp`;
+    if (existsSync(join(process.cwd(), "public", "posts", post.slug, "01.webp"))) {
+      return {
+        src: rel,
+        alt: seo?.title ?? post.title,
+        width: 1080,
+        height: 1440,
+      };
+    }
+  }
+  const editorialCover = getPostCover(post);
+  if (editorialCover.kind === "photo") {
+    return {
+      src: editorialCover.src,
+      alt: editorialCover.alt,
+      width: editorialCover.width,
+      height: editorialCover.height,
+    };
+  }
+  return null;
+}
+
+function resolvePostDetailCover(post: ThreadPost, heroPhoto: PostCoverImage | null): EditorialCover {
+  const baseCover = getPostCover(post);
+  if (baseCover.kind === "photo") return baseCover;
+  if (heroPhoto) {
+    return {
+      kind: "photo",
+      src: heroPhoto.src,
+      alt: heroPhoto.alt,
+      width: heroPhoto.width,
+      height: heroPhoto.height,
+      objectPosition: "50% 48%",
+    };
+  }
+  return baseCover;
+}
+
 export async function generateMetadata(props: Props) {
   const post = await getPost(props);
   const seo = POST_SEO_OVERRIDES[post.slug];
@@ -110,7 +160,7 @@ export async function generateMetadata(props: Props) {
   const metaDesc = seo?.description ?? sanitizePostMetaText(post.text, post.title);
   const metadata = postMetadata(metaTitle, metaDesc, postPath(post));
   const modifiedAt = postUpdatedAt(post);
-  const cover = post.images?.[0];
+  const cover = resolvePostHeroPhoto(post);
   metadata.openGraph = {
     ...metadata.openGraph,
     type: "article",
@@ -172,6 +222,13 @@ export default async function PostPage(props: Props) {
   const tldr = buildPostTldr(post, entries, description);
   const faqs = buildPostFaqs(post, entries);
   const metroLinks = seo?.metroLinks ?? [];
+  const heroPhoto = resolvePostHeroPhoto(post);
+  const detailCover = resolvePostDetailCover(post, heroPhoto);
+  const articleImages = post.images?.length
+    ? post.images.map((image) => SITE_ORIGIN + image.src)
+    : heroPhoto
+      ? [SITE_ORIGIN + heroPhoto.src]
+      : [defaultImage];
 
   const schema = {
     "@context": "https://schema.org",
@@ -187,9 +244,7 @@ export default async function PostPage(props: Props) {
         mainEntityOfPage: canonical,
         inLanguage: "zh-Hant",
         isBasedOn: post.url,
-        image: post.images?.length
-          ? post.images.map(image => SITE_ORIGIN + image.src)
-          : [defaultImage],
+        image: articleImages,
         author: {
           "@type": "Person",
           "@id": `${SITE_ORIGIN}/about#editor-jhin`,
@@ -316,7 +371,7 @@ export default async function PostPage(props: Props) {
           </p>
           {post.publishedExcerpt && <p className="guide-small">節錄，兩筆評論價格請見 Threads 原文。</p>}
           </div>
-          <DetailCover locale={lang} cover={getPostCover(post)} />
+          <DetailCover locale={lang} cover={detailCover} />
         </header>
         <section className="guide-section" aria-labelledby="post-tldr-heading">
           <h2 id="post-tldr-heading">{text("快速看重點", "Key takeaways", "ポイント", "핵심 요약")}</h2>

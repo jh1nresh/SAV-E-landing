@@ -14,6 +14,13 @@ export const postPath = (post: Pick<ThreadPost, "slug">) => `${POSTS_ROOT}/${pos
  */
 export const STATION_POST_REDIRECTS: Readonly<Record<string, string>> = STATION_POST_CANONICAL_REDIRECTS;
 
+export type PostCoverImage = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
 export const POST_SEO_OVERRIDES: Readonly<
   Record<
     string,
@@ -25,19 +32,26 @@ export const POST_SEO_OVERRIDES: Readonly<
       ideaId?: string;
       ctaHint?: string;
       ctaIntent?: string;
+      coverImage?: PostCoverImage;
       metroLinks?: readonly { href: string; label: string }[];
     }
   >
 > = {
   "taipei-lamb-hot-pot-top-6": {
-    title: "2026 台北羊肉爐推薦 6 家｜下港吔紅燒 vs 林家蔬菜・訂位與捷運地址",
+    title: "2027 台北羊肉爐推薦 6 家｜下港吔紅燒 vs 林家蔬菜・車庫預約",
     description:
-      "台北羊肉爐怎麼選？吉林路下港吔（286號）紅燒湯頭 vs 林家（327號）蔬菜湯底，附合江街車庫羊肉爐預約提醒，與莫宰羊、阿財、萬華義村完整地址和鄰近捷運站。",
+      "2027 台北羊肉爐必吃 6 家比較：吉林路下港吔（286號）紅燒湯頭 vs 林家（327號）清燉蔬菜湯底，附合江街車庫羊肉爐預約提醒，與莫宰羊、阿財、萬華義村完整地址及捷運站。",
     tldr: "台北吉林路吃羊肉爐先分湯頭：濃郁紅燒選 286 號下港吔，清爽蔬菜湯底走去 327 號林家；要去合江街巷內車庫羊肉爐記得先預約。下面 6 家都附完整地址與鄰近捷運站。",
     updatedAt: "2026-12-28",
     ideaId: "gsc2612_lamb_pot",
     ctaHint: "聚餐前先把這 6 家羊肉爐存進 Savvy 地圖，到現場直接看預約提醒與地址。",
     ctaIntent: "收藏台北羊肉爐 6 家",
+    coverImage: {
+      src: "/posts/taipei-minquan-west-road-food/pin-09.webp",
+      alt: "台北吉林路下港吔羊肉爐實拍",
+      width: 320,
+      height: 427,
+    },
     metroLinks: [
       { href: "/metro/xingtian-temple", label: "行天宮站美食攻略（近下港吔・林家）" },
       { href: "/metro/nanjing-fuxing", label: "南京復興站美食攻略（近莫宰羊・車庫）" },
@@ -45,9 +59,9 @@ export const POST_SEO_OVERRIDES: Readonly<
     ],
   },
   "taipei-sesame-oil-chicken-top-6": {
-    title: "台北麻油雞推薦 6 家｜阿男雞腿湯、環記、阿圖麵線價格比較",
+    title: "2027 台北麻油雞推薦 6 家｜阿男雞腿180元・環記・阿圖價格比較",
     description:
-      "台北麻油雞一碗多少錢？南機場阿男雞塊湯 150 元、雞腿湯 180 元（週一休），寧夏環記麻油雞 230 元，林森北路阿圖雞湯加麵線 180 元。另附麗姐、阿柱與全記地址。",
+      "2027 台北麻油雞一碗多少錢？南機場阿男雞塊湯 150 元、雞腿湯 180 元（週一休），寧夏環記麻油雞 230 元，林森北路阿圖雞湯加麵線 180 元。另附麗姐、阿柱與全記完整地址。",
     tldr: "預算 180 元，想喝雞腿湯選南機場阿男（週一公休），想配麵線選林森北路阿圖；逛寧夏夜市可到寧夏路 44 號吃環記（230 元）。下列為公開食記參考價（阿柱雞腿湯為舊菜單價），出發前可先核對現場。",
     updatedAt: "2026-12-28",
     ideaId: "gsc2612_sesame_chk",
@@ -60,9 +74,9 @@ export const POST_SEO_OVERRIDES: Readonly<
     ],
   },
   "taipei-ginger-duck-hot-pot-top-6": {
-    title: "2026 台北薑母鴨推薦 6 家｜老主顧炭燒紅蟳、鴨味仔炭火地址比較",
+    title: "2027 台北薑母鴨推薦 6 家｜老主顧炭燒紅蟳・鴨味仔炭火地址比較",
     description:
-      "台北薑母鴨吃哪家？想點紅蟳薑母鴨看中山老主顧、松山五吉，偏好炭火濃香看萬華鴨味仔；另整理南港阿和師、帝王食補世貿店與士林侯薑母鴨完整地址與鄰近捷運站。",
+      "2027 台北薑母鴨吃哪家？想點紅蟳薑母鴨看中山老主顧、松山五吉，偏好炭火濃香看萬華鴨味仔；另整理南港阿和師、帝王食補世貿店與士林侯薑母鴨完整地址與鄰近捷運站。",
     tldr: "台北吃薑母鴨先分湯頭與配料：想點紅蟳薑母鴨選中山民權東路老主顧或松山五吉；偏愛傳統炭火濃香選萬華鴨味仔；東區南港選阿和師與帝王食補世貿店，士林區可選侯薑母鴨。",
     updatedAt: "2026-12-28",
     ideaId: "gsc2612_ginger_duck",
@@ -75,10 +89,10 @@ export const POST_SEO_OVERRIDES: Readonly<
     ],
   },
   "taipei-coffee-festival-top-10": {
-    title: "2026 台北咖啡節必喝 10 家｜日本冠軍烘焙・圓山花博票價與攻略",
+    title: "2027 台北咖啡節必喝 10 家｜日本冠軍烘焙・圓山花博名店與攻略",
     description:
-      "2026 台北咖啡節圓山花博 10 家必喝清單：日本兵庫 PCRC 冠軍 CINEMA COFFEE、名古屋 SHRUB、亞太百大 ULT 與台灣 Coffee Sind，含票價與捷運出口。",
-    tldr: "2026 台北咖啡節於圓山花博集結 60+ 精品品牌與 13 家海外首度來台烘焙名店。本篇精選 10 家必喝（含日本 PCRC／JCRC 冠軍與亞太百大 Coffee Sind），附單日票 250 元、啜飲券與捷運圓山站 1 號出口動線。",
+      "2027 台北咖啡節圓山花博 10 家必喝烘焙清單：日本兵庫 PCRC 冠軍 CINEMA COFFEE、名古屋 SHRUB、亞太百大 ULT 與台灣 Coffee Sind，含票價參考與捷運圓山站出口動線。",
+    tldr: "台北咖啡節於圓山花博集結 60+ 精品品牌與 13 家海外首度來台烘焙名店。本篇精選 2027 持續必追的 10 家必喝清單（含日本 PCRC／JCRC 冠軍與亞太百大 Coffee Sind），附單日票 250 元參考與捷運圓山站 1 號出口動線。",
     metroLinks: [
       { href: "/metro/yuanshan", label: "圓山站美食攻略（花博園區步行 3 分鐘）" },
       { href: "/metro/zhongshan", label: "中山站咖啡與美食攻略" },
